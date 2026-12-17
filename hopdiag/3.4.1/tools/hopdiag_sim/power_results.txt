@@ -1,0 +1,11 @@
+# steady-state verdict rates, final core (hopdiag 3), 12 rounds, drift SD 0.016, through the radio script
+mode A model 0 effect 0 pp rounds 12 drift 0.016: {'A VALIDATED': 2, 'A NOTVAL EQUIV': 18}
+mode A model 4 effect 2 pp rounds 12 drift 0.016: {'A VALIDATED': 17, 'A NOTVAL EQUIV': 2, 'A NOTVAL INCONCL': 1}
+mode A model 4 effect 4 pp rounds 12 drift 0.016: {'A VALIDATED': 20}
+mode A model 3 effect 4 pp rounds 12 drift 0.016: {'A GENERIC': 20}
+mode B model 0 effect 0 pp rounds 12 drift 0.016: {'B INCONCL': 2, 'B NEITHER': 18}
+mode B model 1 effect 2 pp rounds 12 drift 0.016: {'B FAV PARITY': 20}
+mode B model 2 effect 2 pp rounds 12 drift 0.016: {'B FAV ROW': 19, 'B NEITHER': 1}
+mode B model 3 effect 4 pp rounds 12 drift 0.016: {'B NEITHER': 20}
+mode A model 0, 60 seeds:
+mode A model 0 effect 0 pp rounds 12 drift 0.016: {'A VALIDATED': 4, 'A NOTVAL EQUIV': 51, 'A NOTVAL INCONCL': 5}

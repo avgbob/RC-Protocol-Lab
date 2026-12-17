@@ -1,0 +1,162 @@
+permutations and identities
+    PASS ident 1: row 4, ASC [24, 39, 55, 71]
+    PASS ident 1: 6 distinct cyclic orders, rank 0 first
+    PASS ident 1: TABLE order == V11 hopping_frequency [24, 55, 39, 71]
+    PASS ident 2: row 0, ASC [12, 27, 42, 57]
+    PASS ident 2: 6 distinct cyclic orders, rank 0 first
+    PASS ident 2: TABLE order == V11 hopping_frequency [12, 42, 27, 57]
+    PASS ident 3: row 0, ASC [12, 27, 42, 57]
+    PASS ident 3: 6 distinct cyclic orders, rank 0 first
+    PASS ident 3: TABLE order == V11 hopping_frequency [12, 42, 27, 57]
+    PASS ident 4: row 1, ASC [15, 30, 45, 61]
+    PASS ident 4: 6 distinct cyclic orders, rank 0 first
+    PASS ident 4: TABLE order == V11 hopping_frequency [15, 45, 30, 61]
+    PASS ident 5: row 2, ASC [18, 33, 49, 65]
+    PASS ident 5: 6 distinct cyclic orders, rank 0 first
+    PASS ident 5: TABLE order == V11 hopping_frequency [18, 49, 33, 65]
+    PASS ident 6: row 3, ASC [21, 36, 52, 68]
+    PASS ident 6: 6 distinct cyclic orders, rank 0 first
+    PASS ident 6: TABLE order == V11 hopping_frequency [21, 52, 36, 68]
+    PASS ident 7: row 4, ASC [24, 39, 55, 71]
+    PASS ident 7: 6 distinct cyclic orders, rank 0 first
+    PASS ident 7: TABLE order == V11 hopping_frequency [24, 55, 39, 71]
+    PASS ident 8: row 0, ASC [12, 27, 42, 57]
+    PASS ident 8: 6 distinct cyclic orders, rank 0 first
+    PASS ident 8: TABLE order == V11 hopping_frequency [12, 42, 27, 57]
+    PASS ident 9: row 1, ASC [15, 30, 45, 61]
+    PASS ident 9: 6 distinct cyclic orders, rank 0 first
+    PASS ident 9: TABLE order == V11 hopping_frequency [15, 45, 30, 61]
+    PASS ident 10: row 2, ASC [18, 33, 49, 65]
+    PASS ident 10: 6 distinct cyclic orders, rank 0 first
+    PASS ident 10: TABLE order == V11 hopping_frequency [18, 49, 33, 65]
+    PASS ident 11: row 3, ASC [21, 36, 52, 68]
+    PASS ident 11: 6 distinct cyclic orders, rank 0 first
+    PASS ident 11: TABLE order == V11 hopping_frequency [21, 52, 36, 68]
+    PASS 08 00 92 ASC == stock TX1 24 39 55 71
+    PASS 08 00 B1 DSC == stock TX2 12 57 42 27
+mode A (stock reference validation)
+  mode A, aircraft model 0: module verdict A NOTVAL EQUIV (flags 0, mean -0.3 pp); radio shows A NOTVAL EQUIV; trials 36, invalid 0
+    PASS radio verdict == module verdict
+    PASS verdict in ['A NOTVAL EQUIV', 'A NOTVAL INCONCL']
+  mode A, aircraft model 4: module verdict A VALIDATED (flags 0, mean +7.9 pp); radio shows A VALIDATED; trials 36, invalid 0
+    PASS radio verdict == module verdict
+    PASS verdict in ['A VALIDATED']
+  mode A, aircraft model 3: module verdict A GENERIC (flags 1, mean -0.3 pp); radio shows A GENERIC; trials 36, invalid 0
+    PASS radio verdict == module verdict
+    PASS verdict in ['A GENERIC']
+mode B (parity vs row discriminator)
+  mode B, aircraft model 1: module verdict B FAV PARITY (flags 0, mean +7.3 pp); radio shows B FAV PARITY; trials 90, invalid 0
+    PASS radio verdict == module verdict
+    PASS verdict in ['B FAV PARITY']
+  mode B, aircraft model 2: module verdict B FAV ROW (flags 0, mean -8.4 pp); radio shows B FAV ROW; trials 90, invalid 0
+    PASS radio verdict == module verdict
+    PASS verdict in ['B FAV ROW']
+  mode B, aircraft model 0: module verdict B NEITHER (flags 0, mean +0.4 pp); radio shows B NEITHER; trials 90, invalid 0
+    PASS radio verdict == module verdict
+    PASS verdict in ['B NEITHER', 'B INCONCL']
+mode C (all six orders)
+  mode C, generic ascending: module verdict DIFF (flags 5, mean +0.0 pp); radio shows DIFF; trials 72, invalid 0
+    PASS differences found
+  mode C, null: module verdict INCONCL (flags 0, mean +0.0 pp); radio shows INCONCL; trials 72, invalid 0
+    PASS no differences claimed
+mode D (uniform vs stock-like timing)
+  mode D, null: module verdict INCONCL (flags 0, mean +0.6 pp); radio shows INCONCL; trials 12, invalid 0
+    PASS no timing difference claimed
+invalidation
+  mode A with scheduler overruns (0.2 % of slots): module verdict A INVALID (flags 0, mean +8.7 pp); radio shows A INVALID; trials 92, invalid 78
+    PASS overrun trials flagged OVR
+    PASS verdict computed from valid trials only
+  mode A with anchor migrations: module verdict A INVALID (flags 0, mean -0.7 pp); radio shows A INVALID; trials 56, invalid 22
+    PASS migrations detected and flagged (13)
+    PASS aircraft silent: PAUSED with NO REPLIES
+    PASS radio shows the error
+bind handling
+    PASS bind not accepted: BIND state, error 'cycle aircraft' after ~30 s
+    PASS STOP during bind returns to idle on the last bound identity
+telemetry loss 30 %
+  mode A, 30 % hub frames lost: module verdict A VALIDATED (flags 0, mean +6.9 pp); radio shows A VALIDATED; trials 36, invalid 0
+    PASS verdict still delivered by the resend cycle
+live mode
+    PASS live windows reported continuously
+    PASS STOP ends live mode
+servo-tag mode (row 0 identity, schedule unchanged, tag only on the selected channel)
+    PASS tag mode running after bind of 08 00 B1
+    tagged ranks per 3 s window: [(0, 1, 2, 3), (0, 1, 2, 3), (1,), (1,), (0,), (0, 2), (2,), (3,), (3,), (0, 1, 2, 3), (0, 1, 2, 3)] anchor rank 1
+    PASS P0 block tags every channel
+    PASS resident block tags only the anchor channel
+    PASS non-resident blocks tag each other channel alone ([0, 2, 3])
+    PASS no tag while the throttle stick is not low
+mode F (autonomous full program: stock baselines, five rows, six orders, reacquisition)
+  mode F, parity-rule receiver: module verdict B FAV PARITY (flags 2, mean +7.2 pp); radio shows B FAV PARITY; trials 336, invalid 0
+    PASS discriminator part favours the parity rule
+    PASS stock-reference part validated (parity rule matches both factory orders)
+    PASS radio shows both parts
+    PASS 336 trials logged, 84 reacquisition trials kept separate (expected 336, 84)
+    PASS all six orders for each of 7 identities (42)
+    PASS independent analyzer reproduces every trial, contrast and verdict from the log
+  mode F, row-rule receiver: module verdict B FAV ROW (flags 2, mean -7.4 pp); radio shows B FAV ROW; trials 336, invalid 0
+    PASS discriminator part favours the row rule
+    PASS stock-reference part validated (row rule also matches both factory orders)
+receiver interrogation modes through the radio (both stock identities)
+  mode X, TX/RX matrix, null receiver: module verdict X NONE (flags 1, mean +0.0 pp); radio shows X NONE; trials 256, invalid 0
+    PASS verdict in ['X NONE']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (64)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+    PASS retune path non-inferior (within 10 pp) under the null receiver
+  mode X, TX/RX matrix, stray replies on the anchor (controls absorb them): module verdict X INCONCL (flags 1, mean +6.3 pp); radio shows X INCONCL; trials 256, invalid 0
+    PASS verdict in ['X NONE', 'X INCONCL']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (64)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+  mode X, TX/RX matrix, stray replies on a neighbour channel (matched controls absorb them): module verdict X INCONCL (flags 1, mean +7.9 pp); radio shows X INCONCL; trials 256, invalid 0
+    PASS verdict in ['X NONE', 'X INCONCL']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (64)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+  mode X, TX/RX matrix, cross-channel leakage of anchor replies (artefact, must be flagged): module verdict X RESP (flags 13, mean +9.9 pp); radio shows X RESP; trials 256, invalid 0
+    PASS verdict in ['X RESP']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (64)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+    PASS analyzer names cross-channel reception as the alternative for every responsive cell
+  mode M, time map, factory-next listener (never contradicts / generic; rate in power table): module verdict M INCONCL (flags 1, mean +0.0 pp); radio shows M INCONCL; trials 0, invalid 0
+    PASS verdict in ['M FACTORY', 'M INCONCL']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (128)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+  mode M, time map, ascending listener for both identities: module verdict M GENERIC (flags 1, mean +6.2 pp); radio shows M GENERIC; trials 0, invalid 0
+    PASS verdict in ['M GENERIC']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (128)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+  mode M, time map, null: module verdict M NOSIG (flags 1, mean +0.0 pp); radio shows M NOSIG; trials 0, invalid 0
+    PASS verdict in ['M NOSIG']
+    PASS radio verdict == module verdict
+    PASS radio received every cell summary (128)
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+  mode S, suppression, factory-next checker: module verdict S IDDEP (flags 3, mean +9.1 pp); radio shows S IDDEP; trials 80, invalid 0
+    PASS verdict in ['S IDDEP']
+    PASS radio verdict == module verdict
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+  mode S, suppression, null: module verdict S INCONCL (flags 3, mean +1.8 pp); radio shows S INCONCL; trials 80, invalid 0
+    PASS verdict in ['S EQUIV', 'S INCONCL']
+    PASS radio verdict == module verdict
+    PASS independent analyzer agrees with the firmware (trials, contrasts, verdict)
+mode M isolated variant (intervening slots suppressed) vs continuous, through the radio
+  mode M, continuous, factory-next listener: module verdict M FACTORY (flags 1, mean +10.9 pp); radio shows M FACTORY; trials 0, invalid 0
+    PASS module configured continuous
+    PASS verdict MATCHES FACTORY or INCONCLUSIVE (never contradicts / generic)
+    PASS radio labels the variant
+  mode M, isolated, factory-next listener: module verdict M FACTORY (flags 1, mean +12.5 pp); radio shows M FACTORY; trials 0, invalid 0
+    PASS module configured isolated
+    PASS verdict MATCHES FACTORY or INCONCLUSIVE (never contradicts / generic)
+    PASS radio labels the variant
+    PASS analyzer reconstructs every probe of both variants from the slot records
+    PASS offset-1 agreement tested statistically
+    PASS reconstruction status reported per session
+    PASS REFS identity refused outside X/S/M (BAD CFG)
+every radio page drawn and scrolled with the Q X7 library set (no table/os), with results present
+    PASS all six pages render, including CELLS and RESULT
+    PASS cell records present while the CELLS page was drawn
+FAILURES: 0

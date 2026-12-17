@@ -1,0 +1,20 @@
+# HOPDIAG3.1 receiver-interrogation verdict rates; seeds 2000+, base reply rate 0.81, drift SD 0.016, both stock identities
+# X (frequency-matched controls, 4 rounds)
+mode X model 0 effect 0.0 rounds 4 ident 12 drift 0.016: {'X_NONE': 20}  (simulated session 9.7 min)
+mode X model 8 effect 0.05 rounds 4 ident 12 drift 0.016: {'X_INCONCLUSIVE': 20}  (simulated session 9.7 min)
+mode X model 10 effect 0.05 rounds 4 ident 12 drift 0.016: {'X_INCONCLUSIVE': 19, 'X_RESPONSIVE': 1}  (simulated session 9.7 min)
+mode X model 11 effect 0.1 rounds 4 ident 12 drift 0.016: {'X_RESPONSIVE': 20}  (simulated session 9.7 min)
+mode X model 6 effect 0.3 rounds 4 ident 12 drift 0.016: {'X_NONE': 10}  (simulated session 9.7 min)
+# X retune check (bit 0 ok, bit 1 deficit), null and retune-path loss
+retune loss 15%: ok 0/10, DEFICIT 10/10
+retune loss 50%: ok 0/10, DEFICIT 10/10
+retune loss 90%: ok 0/10, DEFICIT 10/10
+# same stray-on-neighbour model with the HOPDIAG3 core (anchor-only controls, 6 rounds)
+mode X model 10 effect 0.05 rounds 6 ident 12 drift 0.016: {'X_RESPONSIVE': 10}  (simulated session 9.1 min)
+# M continuous vs isolated (COMP=1)
+mode M model 0 effect 0.0 rounds 4 ident 12 drift 0.016: {'M_NO_SIGNAL': 20}  (simulated session 7.1 min)
+mode M model 0 effect 0.0 rounds 4 ident 12 drift 0.016: {'M_NO_SIGNAL': 20}  (simulated session 7.1 min)
+mode M model 6 effect 0.3 rounds 4 ident 12 drift 0.016: {'M_FACTORY_CONSISTENT': 20}  (simulated session 7.1 min)
+mode M model 6 effect 0.3 rounds 4 ident 12 drift 0.016: {'M_FACTORY_CONSISTENT': 20}  (simulated session 7.1 min)
+mode M model 9 effect 0.3 rounds 4 ident 12 drift 0.016: {'M_GENERIC': 20}  (simulated session 7.1 min)
+mode M model 9 effect 0.3 rounds 4 ident 12 drift 0.016: {'M_GENERIC': 18, 'M_INCONCLUSIVE': 2}  (simulated session 7.1 min)

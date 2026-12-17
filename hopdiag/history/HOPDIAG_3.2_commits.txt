@@ -1,0 +1,12 @@
+b721f12 2026-12-17 F35 hop-order diagnostic (bench only, hopdiag 3): autonomous program, passive USB log, receiver interrogation
+ab81304 2026-12-17 HOPDIAG3 docs/tools only: bench smoke test and Mode A factory-order gate; analyzer reports LIVE/TAG sessions without reconstruction
+8d25fe9 2026-12-17 F35 hop-order diagnostic HOPDIAG3.1 (bench only): frequency-matched X controls, isolated Mode M variant
+a60abaa 2026-12-17 f35hd.lua: remove table library use (absent in EdgeTX Lua on the Q X7: table.remove/table.sort -> local helpers); simulator now runs the script without table/os and draws every page (121/121). Firmware unchanged.
+8486a26 2026-12-17 HOPDIAG3.2 (bench only): USB computer control, gated INIT, neutral payloads, payload-variation mode P
+e6033e5 2026-12-17 remove Python cache files
+88ace4b 2026-12-17 HOST_CONTROL: known issues - radio-UI INIT simulator test hangs and is excluded from 121/121; radio path unverified
+e4fc9c8 2026-12-17 hdconsole: watch shows trial success, validity and activation (bench feedback)
+ca47bf1 2026-12-17 hdagent: file-driven console agent (remote assistant runs console verbs; human answers safety questions locally; STOP file cancels)
+553b52a 2026-12-17 hdagent: rolling live feed (live.txt) for remote monitoring
+86e93d5 2026-12-17 hdagent: bounded live-feed drain
+a8e4227 2026-12-17 hdagent: time-bounded live drain (2 s); hdlab: link errors judged per run

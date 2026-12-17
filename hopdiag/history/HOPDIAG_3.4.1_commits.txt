@@ -1,0 +1,29 @@
+b721f12 2026-12-17 F35 hop-order diagnostic (bench only, hopdiag 3): autonomous program, passive USB log, receiver interrogation
+ab81304 2026-12-17 HOPDIAG3 docs/tools only: bench smoke test and Mode A factory-order gate; analyzer reports LIVE/TAG sessions without reconstruction
+8d25fe9 2026-12-17 F35 hop-order diagnostic HOPDIAG3.1 (bench only): frequency-matched X controls, isolated Mode M variant
+a60abaa 2026-12-17 f35hd.lua: remove table library use (absent in EdgeTX Lua on the Q X7: table.remove/table.sort -> local helpers); simulator now runs the script without table/os and draws every page (121/121). Firmware unchanged.
+8486a26 2026-12-17 HOPDIAG3.2 (bench only): USB computer control, gated INIT, neutral payloads, payload-variation mode P
+e6033e5 2026-12-17 remove Python cache files
+88ace4b 2026-12-17 HOST_CONTROL: known issues - radio-UI INIT simulator test hangs and is excluded from 121/121; radio path unverified
+e4fc9c8 2026-12-17 hdconsole: watch shows trial success, validity and activation (bench feedback)
+ca47bf1 2026-12-17 hdagent: file-driven console agent (remote assistant runs console verbs; human answers safety questions locally; STOP file cancels)
+553b52a 2026-12-17 hdagent: rolling live feed (live.txt) for remote monitoring
+86e93d5 2026-12-17 hdagent: bounded live-feed drain
+a8e4227 2026-12-17 hdagent: time-bounded live drain (2 s); hdlab: link errors judged per run
+a8217da 2026-12-17 HOPDIAG3.3 WIP: mode S retain-one (Compl 1), INIT AUTO, hopping-receiver sim models 15-17, bindid workflow
+c11368a 2026-12-17 HOPDIAG3.3: bindid (stop/rebind after power cycle, INIT AUTO binding confirmation, telemetry verification), retain-one analyzer
+02560d7 2026-12-17 hdlab: verdict name for retain-one (host-scored)
+4a30c42 2026-12-17 retain-one: traversal from session majority, excess latency, circular freq classes, strata, quality; direction test with within-round permutation
+5ed05dc 2026-12-17 retain-one analyzer: per-trial timing-anomaly position, post-anomaly replies, pre-cut anchor rate, session index
+050aa28 2026-12-17 f35sr_cycle: recovery-cycle fit with max-over-cycles permutation test
+4b90b68 2026-12-17 f35sr_cycle_eval: 4x4 matrix, frozen-cycle test, per-transition check, max-statistic selection correction, leave-one-round-out model comparison
+34677e3 2026-12-17 f35sr_strat: zero-centred within-round Kendall cycle test (replaces pooled-Spearman calibration)
+bdedc21 2026-12-17 HOPDIAG3.4: arbitrary identities (IDENT3, ident 13), targeted retain (comp 2, TMAP), probe timing, cut length/phase, frozen gaps up to 5 s (SR), stepped T-line formatting, D line; X/S/P/M records identical to 3.3 in simulation
+ef9aa42 2026-12-17 f35sr_compare: paired round-level comparison of declared cycles
+fabeb96 2026-12-17 host: full-identity labels from B records; exp4 interruption and kept-channel decompositions
+934b36f 2026-12-17 HOPDIAG3.4.1: custom-identity hop-row override (ROW), radio wake before frozen-gap end, F/L records, row-aware binding verification and bindrows, simulator radio power model and regression
+16c3c23 2026-12-17 HOPDIAG3.4.1 docs: ROW, bindrows, F/L records; f35sr_targeted
+4fd4e49 2026-12-17 HOPDIAG3.4.1 host: bindrows records telemetry before and after each throttle step; four-outcome row verdicts
+bf450a7 2026-12-17 f35sr_e2: E2 timing analysis (declared)
+1fa57cb 2026-12-17 f35sr_analyze: tx_row from the F record in force at session start
+b051bf2 2026-12-17 host: bindrows with three candidate rows (final arithmetic discriminator)

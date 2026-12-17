@@ -18,7 +18,8 @@
 | Final findings, evidence matrix, correctness audit | `research/F35_SGF22_FINAL_20261217/` | working-history commit `6e624664` (public copy: see its README, "Public-release changes") |
 | Raw bench data and preregistrations for HOPDIAG 3.2–3.4.1 | `research/F35_SGF22_FINAL_20261217/raw/`, `records/` | same |
 | Cross-family census and XN297Dump AUTO-mode defects | `research/UPSTREAM_MOD4_CENSUS/` | working-history commit `8489e750`, unchanged |
-| Experimental firmware V13 | link | DIY fork `sayzon-f35-v13-experimental` @ `a49be5fc` (firmware change `6a9cb5a7`) |
+| HOPDIAG diagnostic firmware and tools, versions 3.0–3.4.1 (readable source) | `hopdiag/` | from the diagnostic branches; commits in `hopdiag/history/` |
+| Experimental firmware V13 | link | DIY fork `sayzon-f35-v13-experimental` @ `0030585a` (firmware change `66279e95`) |
 
 ## Findings by topic
 

@@ -1,0 +1,171 @@
+// Host simulator for the F35 hop-order diagnostic core. Compiles the SAME F35_hopdiag_core.h as the firmware and
+// replays the F35 driver's per-slot call sequence (FLIGHT_SEND -> WAIT_TX -> LISTEN -> service, acquisition
+// cycles, controlled gaps) against a simulated aircraft. Built as a shared library and driven from sim_run.py.
+#include "../../Multiprotocol/F35_hopdiag_core.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+// ---------------------------------------------------------------- aircraft model
+// models: 0 null, 1 parity rule, 2 row rule, 3 generic ascending, 4 factory references only, 5 parked w/o replies,
+// 6 factory-next listener (after an anchor reply the receiver also answers on its factory-next channel 2-3 slots later,
+//   probability = effect), 7 factory-next checker (anchor success drops by effect while the factory-next rank is
+//   suppressed), 8 stray replies (probability effect per window listened on the anchor channel, independent of TX),
+// 9 generic next listener (as 6 but always the ascending neighbour)
+struct Plane {
+	int model; double effect, p_base, p_migr, p_ret;     // order effect on reply success, base success, migration/slot, return-link
+	int bound_id0, bound_id2; bool bound; int anchor_rank; uint8_t pid; double beat_phase, beat_step;
+	int bind_delay, bind_left;                           // acquisition cycles before the aircraft answers an A0
+} P;
+static uint32_t rng = 1;
+static double urand() { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return (rng & 0xFFFFFF) / 16777216.0; }
+
+// driver state
+static int drv_state;          // 0 flight, 1 acquiring (A0 cycles), 2 confirming (A1 burst)
+static int a1_left; static bool bound_flag;
+static uint8_t packet_count;
+static uint64_t t_us;          // simulated time
+static double p_ovr, p_txto, tel_loss, drift_sd, drift_off; static uint32_t drift_slots;
+static uint16_t hubw[4]; static int hubn = 4;
+static uint32_t frames[4096]; static int nframes; static uint32_t tagcnt[4];
+
+static uint32_t sim_slot, last_reply_slot; static uint8_t ctl_pid;
+static FILE *logfp; static uint32_t log_lines;
+static void sim_log(const char *line) { if(logfp) fputs(line, logfp); log_lines++; }
+static uint32_t sim_drops() { return 0; }
+static int factory_next(int arank, uint8_t id0, uint8_t id2)   // rank after the anchor in the factory traversal of the bound identity
+{	if(P.model == 9) return (arank + 1) & 3;
+	if(id0 == 0x08 && id2 == 0xB1) return (arank + 3) & 3;        // TX2: descending
+	return (arank + 1) & 3; }                                     // TX1 (and anything else, for the model): ascending
+static int plane_pref_desc(uint8_t id0, uint8_t id2)    // -1 no preference, 0 prefers asc, 1 prefers desc
+{	switch(P.model)
+	{	case 1: return hd::predA_desc(id0, id2);
+		case 2: return hd::predB_desc(id0, id2);
+		case 3: return 0;
+		case 4: if(id0 == 0x08 && id2 == 0x92) return 0; if(id0 == 0x08 && id2 == 0xB1) return 1; return -1; }
+	return -1; }
+
+static void start_flight(bool bound)
+{	drv_state = 0; packet_count = 0; hd::on_flight_start(bound);
+	if(bound) { P.bound = true; P.bound_id0 = hd::C.id0; P.bound_id2 = hd::C.id2; P.anchor_rank = (int)(urand() * 4) & 3; } }
+
+static void service_and_telemetry(uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr)
+{	hd::service((uint32_t)(t_us / 1000), c14, c15, c16, thr < 204 + 82);
+	if(hubn >= 4 && hd::pop((uint32_t)(t_us / 1000), hubw)) hubn = 0;
+	if(hubn < 4)       // one hub frame per service call, as the glue does when the link is free
+	{	static const uint8_t id[4] = { 0x24, 0x25, 0x26, 0x28 };
+		if(urand() >= tel_loss && nframes < 4096) frames[nframes++] = ((uint32_t)id[hubn] << 16) | hubw[hubn];
+		hubn++; } }
+
+extern "C" {
+void sim_init(uint32_t seed, int model, double effect, double p_base, double p_migr, double p_ret, int bind_delay,
+              double povr, double ptxto, double tloss)
+{	rng = seed ? seed : 1;
+	P.model = model; P.effect = effect; P.p_base = p_base; P.p_migr = p_migr; P.p_ret = p_ret; P.bind_delay = bind_delay;
+	P.pid = 0; P.beat_phase = 0; P.beat_step = 1.0 / 25.0;
+	p_ovr = povr; p_txto = ptxto; tel_loss = tloss;
+	hd::init(0x08, 0x92, 1);             // module's own identity = 08 00 92 (row 4), assumed already bound
+	P.bound = true; P.bound_id0 = 0x08; P.bound_id2 = 0x92; P.anchor_rank = 2;
+	drv_state = 0; packet_count = 0; t_us = 1000000; hubn = 4; nframes = 0; sim_slot = 0; last_reply_slot = 0; ctl_pid = 0;
+	hd::set_log(sim_log, sim_drops, "sim"); log_lines = 0; }
+
+// advance simulated time by ms; channel values as the module receives them (0..2047)
+int sim_step(int ms, uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr, uint32_t *out, int maxout)
+{	nframes = 0;
+	uint64_t end = t_us + (uint64_t)ms * 1000;
+	while(t_us < end)
+	{	if(drv_state == 1)                 // acquisition: A0, listen, service; aircraft answers after bind_delay cycles
+		{	if(hd::bind_cancel()) { uint8_t a, b; hd::current_identity(a, b); start_flight(false); continue; }
+			hd::on_acq_cycle();
+			if(P.bind_left > 0) P.bind_left--;
+			bool ack = P.bind_delay >= 0 && P.bind_left == 0;
+			service_and_telemetry(c14, c15, c16, thr);
+			t_us += 15910;
+			if(ack) { drv_state = 2; a1_left = 14; }
+			continue; }
+		if(drv_state == 2) { t_us += 15910; if(--a1_left == 0) start_flight(true); continue; }
+		// FLIGHT_SEND
+		uint8_t id0, id2;
+		if(hd::take_bind_request(id0, id2)) { drv_state = 1; P.bind_left = P.bind_delay >= 0 ? P.bind_delay + 1 : 1; P.bound = false; t_us += 15910; continue; }
+		uint64_t jitter = (urand() < p_ovr) ? 120 : (uint64_t)(urand() * 6);
+		hd::SlotPlan pl = hd::slot_begin(packet_count & 7, (uint32_t)(t_us + jitter), ctl_pid, packet_count);
+		if(!pl.send) { t_us += pl.gap; continue; }
+		sim_slot++;
+		ctl_pid = (ctl_pid + 1) & 3;                    // control PID advances for sent and suppressed packets alike
+		if(pl.elev) { for(int r = 0; r < 4; r++) if(hd::C.sorted[r] == pl.channel) tagcnt[r]++; }
+		bool sent = pl.suppress ? false : urand() >= p_txto;
+		if(!pl.suppress) hd::slot_tx(sent);
+		if(sent || pl.suppress)
+		{	// aircraft: parked on one rank of the identity it is bound to; replies go out on the channel it received on
+			bool same_id = P.bound && P.bound_id0 == hd::C.id0 && P.bound_id2 == hd::C.id2;
+			int rank = -1, rxr = -1; for(int r = 0; r < 4; r++) { if(hd::C.sorted[r] == pl.channel) rank = r; if(hd::C.sorted[r] == pl.rx) rxr = r; }
+			int8_t len = -1; uint8_t pid = 0; int reply_rank = -1;
+			if(sent && same_id && rank == P.anchor_rank && P.model != 5)
+			{	double p = P.p_base + drift_off;
+				int pref = plane_pref_desc(hd::C.id0, hd::C.id2);
+				if(pref >= 0) { uint8_t o = hd::C.order; if((pref == 0 && o == hd::O_ASC) || (pref == 1 && o == hd::O_DESC)) p += P.effect; }
+				if(P.model == 7 && ((hd::C.supp >> factory_next(P.anchor_rank, hd::C.id0, hd::C.id2)) & 1)) p -= P.effect;
+				if(urand() < p)
+				{	P.pid = (P.pid + 1) & 3;
+					bool first = !(packet_count & 1);
+					P.beat_phase += P.beat_step; if(P.beat_phase >= 1) P.beat_phase -= 1;
+					bool status = first ? (P.beat_phase > 0.15) : (P.beat_phase <= 0.15);
+					last_reply_slot = sim_slot;
+					if(urand() < P.p_ret) { len = status ? 1 : 0; pid = P.pid; reply_rank = rank; } } }
+			else if(sent && same_id && (P.model == 6 || P.model == 9) && rank == factory_next(P.anchor_rank, hd::C.id0, hd::C.id2)
+			        && (sim_slot - last_reply_slot == 2 || sim_slot - last_reply_slot == 3) && urand() < P.effect)
+			{	P.pid = (P.pid + 1) & 3; len = 0; pid = P.pid; reply_rank = rank; }
+			if(reply_rank >= 0 && rxr != reply_rank) { len = -1; }              // listening elsewhere: reply missed
+			if(len < 0 && P.model == 8 && rxr == P.anchor_rank && urand() < P.effect) { len = 0; pid = (uint8_t)(urand() * 4); }
+			hd::slot_listen(len, pid, len >= 0 ? (urand() < 0.9 ? 'a' : 'b') : '-', len == 1 ? 0xF1 : 0); }
+		packet_count = (uint8_t)((packet_count + 1) % 120);
+		if(++drift_slots >= 1000) { drift_slots = 0; double u = 0; for(int k = 0; k < 12; k++) u += urand(); drift_off = drift_sd * (u - 6); }
+		if(P.p_migr > 0 && urand() < P.p_migr) P.anchor_rank = (P.anchor_rank + 1 + (int)(urand() * 3)) & 3;
+		service_and_telemetry(c14, c15, c16, thr);
+		t_us += pl.period; }
+	int n = nframes < maxout ? nframes : maxout;
+	for(int i = 0; i < n; i++) out[i] = frames[i];
+	return n; }
+
+int sim_state() { return hd::C.state; }
+int sim_tagcnt(int r) { int v = (int)tagcnt[r & 3]; return v; }
+void sim_tagreset() { for(int r = 0; r < 4; r++) tagcnt[r] = 0; }
+int sim_anchor_rank() { return P.anchor_rank; }
+void sim_drift(double sd) { drift_sd = sd; drift_off = 0; drift_slots = 0; }
+int sim_verdict() { return hd::C.verdict; }
+int sim_trials() { return hd::C.tr_n; }
+int sim_err() { return hd::C.err; }
+int sim_cfg(int k) { const hd::Cfg &c = hd::C.cfg; int v[8] = { c.mode, c.ident, c.order, c.timing, c.rounds, c.comp, c.passes, c.gap }; return v[k & 7]; }
+// trial k: ident, cond, rp, anchor, succ, flags
+int sim_trial(int k, int f) { const hd::TrialRec &t = hd::C.tr[k % hd::RING]; int v[8] = { t.ident, t.cond, t.rp, t.anchor, t.succ, t.flags, t.lat, t.pidx }; return v[f & 7]; }
+int sim_contrast(int id, int cid, int f) { const hd::Contrast &c = hd::C.res[id][cid]; int v[8] = { c.a, c.b, c.n, c.verdict, c.mean, c.ci95, c.ci90, c.p10k }; return v[f & 7]; }
+int sim_pair(int k, int f) { const hd::Contrast &c = hd::C.pairs[k]; int v[8] = { c.a, c.b, c.n, c.verdict, c.mean, c.ci95, c.ci90, c.p10k }; return v[f & 7]; }
+int sim_vinfo(int f) { int v[4] = { hd::C.verdict, hd::C.vflags, hd::C.vmean, hd::C.vp10k }; return v[f & 3]; }
+int sim_order_channels(int ident, int order, int rot, uint8_t *out)   // channel sequence per dwell for checks
+{	uint8_t id0 = ident ? hd::ID_TAB[ident][0] : 0x08, id2 = ident ? hd::ID_TAB[ident][1] : 0x92, s[4];
+	hd::sort4(hd::HOP[hd::row_of(id0, id2)], s);
+	for(int d = 0; d < 4; d++) out[d] = s[hd::ORD[order][(d + rot) & 3]];
+	return hd::row_of(id0, id2); }
+int sim_ovr_total() { return (int)hd::C.ovr_total; }
+}
+extern "C" int sim_finp(int k) { return k ? hd::fin_p2 : hd::fin_p1; }
+extern "C" int sim_dv(int id, int i) { return i < 0 ? hd::C.dn[id] : hd::C.dv[id][i]; }
+
+extern "C" void sim_logfile(const char *path) { if(logfp) fclose(logfp); logfp = path && *path ? fopen(path, "w") : 0; }
+extern "C" void sim_logclose() { if(logfp) fclose(logfp); logfp = 0; }
+extern "C" int sim_loglines() { return (int)log_lines; }
+// direct configuration, bypassing the radio (power runs)
+extern "C" void sim_direct(int mode, int ident, int rounds, int order, int gap, int comp, int passes)
+{	hd::Cfg &c = hd::C.cfg; c.mode = mode; c.ident = ident; c.rounds = rounds; c.order = order; c.gap = gap; c.comp = comp; c.passes = passes; c.timing = 0;
+	hd::session_start(); }
+extern "C" int sim_vpart(int part, int f)
+{	using namespace hd;
+	int v[3];
+	switch(part) { case 1: v[0] = C.verdictA; v[1] = C.vflagsA; v[2] = C.vmeanA; break; case 2: v[0] = C.verdictB; v[1] = C.vflagsB; v[2] = C.vmeanB; break;
+		case 8: v[0] = C.verdictX; v[1] = C.vflagsX; v[2] = C.vmean; break; case 9: v[0] = C.verdictS; v[1] = C.vflagsS; v[2] = C.vmeanS; break;
+		case 10: v[0] = C.verdictM; v[1] = C.vflagsM; v[2] = C.vmeanM; break; default: v[0] = C.verdict; v[1] = C.vflags; v[2] = C.vmean; }
+	return v[f % 3]; }
+extern "C" int sim_xcell(int ps, int c, int f) { return f == 0 ? hd::C.xc_n[ps][c] : f == 1 ? hd::C.xc_hit[ps][c] : hd::C.xc_bad[ps][c]; }
+extern "C" int sim_mcell(int ps, int c, int f) { return f == 0 ? hd::C.mc_n[ps][c] : f == 1 ? hd::C.mc_hit[ps][c] : f == 2 ? hd::C.mc_mig[ps][c] : (int)hd::C.mc_drop[ps][c]; }
+extern "C" int sim_ref_anchor() { return hd::C.ref_anchor; }
+extern "C" int sim_done() { return hd::C.trials_done; }
+extern "C" int sim_total() { return hd::C.trials_total; }

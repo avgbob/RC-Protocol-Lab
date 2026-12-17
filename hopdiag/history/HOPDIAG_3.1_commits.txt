@@ -1,0 +1,4 @@
+b721f12 2026-12-17 F35 hop-order diagnostic (bench only, hopdiag 3): autonomous program, passive USB log, receiver interrogation
+ab81304 2026-12-17 HOPDIAG3 docs/tools only: bench smoke test and Mode A factory-order gate; analyzer reports LIVE/TAG sessions without reconstruction
+8d25fe9 2026-12-17 F35 hop-order diagnostic HOPDIAG3.1 (bench only): frequency-matched X controls, isolated Mode M variant
+a60abaa 2026-12-17 f35hd.lua: remove table library use (absent in EdgeTX Lua on the Q X7: table.remove/table.sort -> local helpers); simulator now runs the script without table/os and draws every page (121/121). Firmware unchanged.

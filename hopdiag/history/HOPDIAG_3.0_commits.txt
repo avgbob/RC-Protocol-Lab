@@ -1,0 +1,2 @@
+b721f12 2026-12-17 F35 hop-order diagnostic (bench only, hopdiag 3): autonomous program, passive USB log, receiver interrogation
+ab81304 2026-12-17 HOPDIAG3 docs/tools only: bench smoke test and Mode A factory-order gate; analyzer reports LIVE/TAG sessions without reconstruction

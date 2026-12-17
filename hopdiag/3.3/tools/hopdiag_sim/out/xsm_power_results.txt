@@ -1,0 +1,22 @@
+# receiver-interrogation modes, final core (hopdiag 3); seeds 2000+, base reply rate 0.81, drift SD 0.016, both stock identities unless noted
+mode X model 0 effect 0.0 rounds 6 ident 12 drift 0.016: {'X_NONE': 20}  (simulated session 9.1 min)
+mode X model 8 effect 0.05 rounds 6 ident 12 drift 0.016: {'X_INCONCLUSIVE': 20}  (simulated session 9.1 min)
+mode X model 6 effect 0.3 rounds 6 ident 12 drift 0.016: {'X_NONE': 8, 'X_RESPONSIVE': 2}  (simulated session 9.1 min)
+mode M model 0 effect 0.0 rounds 4 ident 12 drift 0.016: {'M_NO_SIGNAL': 20}  (simulated session 7.1 min)
+mode M model 6 effect 0.1 rounds 4 ident 12 drift 0.016: {'M_FACTORY_CONSISTENT': 9, 'M_INCONCLUSIVE': 11}  (simulated session 7.1 min)
+mode M model 6 effect 0.3 rounds 4 ident 12 drift 0.016: {'M_FACTORY_CONSISTENT': 20}  (simulated session 7.1 min)
+mode M model 9 effect 0.3 rounds 4 ident 12 drift 0.016: {'M_GENERIC': 20}  (simulated session 7.1 min)
+mode M model 6 effect 0.3 rounds 4 ident 1 drift 0.016: {'M_DIR_ASC': 7, 'M_INCONCLUSIVE': 3}  (simulated session 3.5 min)
+mode M model 6 effect 0.3 rounds 4 ident 2 drift 0.016: {'M_INCONCLUSIVE': 4, 'M_DIR_DESC': 6}  (simulated session 3.5 min)
+mode S model 0 effect 0.0 rounds 8 ident 12 drift 0.016: {'S_EQUIVALENT': 21, 'S_GENERIC': 2, 'S_INCONCLUSIVE': 4, 'S_IDENTITY_DEPENDENT': 3}  (simulated session 6.1 min)
+mode S model 3 effect 0.08 rounds 8 ident 12 drift 0.016: {'S_EQUIVALENT': 15, 'S_GENERIC': 2, 'S_INCONCLUSIVE': 3}  (simulated session 6.1 min)
+mode S model 7 effect 0.04 rounds 8 ident 12 drift 0.016: {'S_IDENTITY_DEPENDENT': 20}  (simulated session 6.1 min)
+mode S model 7 effect 0.08 rounds 8 ident 12 drift 0.016: {'S_IDENTITY_DEPENDENT': 20}  (simulated session 6.1 min)
+
+# larger null runs
+mode S model 0 effect 0.0 rounds 8 ident 12 drift 0.016: {'S_INCONCLUSIVE': 21, 'S_EQUIVALENT': 65, 'S_GENERIC': 7, 'S_IDENTITY_DEPENDENT': 7}  (simulated session 6.1 min)
+# null p-value calibration, mode S, 200 seeds (5000+), with drift SD 0.016 then without
+p1 flipped P(p<.05)=0.060 P(p<.10)=0.105 P(p<.5)=0.490 n=200
+p2 generic P(p<.05)=0.050 P(p<.10)=0.095 P(p<.5)=0.510 n=200
+p1 flipped P(p<.05)=0.045 P(p<.10)=0.080 P(p<.5)=0.480 n=200
+p2 generic P(p<.05)=0.055 P(p<.10)=0.095 P(p<.5)=0.455 n=200

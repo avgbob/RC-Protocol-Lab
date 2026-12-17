@@ -30,7 +30,7 @@ uint8_t selector = sum & 3;                     // channel order within the row
 
 ## Safety
 
-The HOPDIAG binaries (`research/F35_SGF22_FINAL_20261217/firmware/bin/`) and the diagnostic builds inside the raw bench archive are **bench diagnostics**, to be used only with motors physically disconnected. After an explicit operator confirmation they can command a small throttle step. **They are not flight firmware. Do not fly them.**
+The HOPDIAG binaries (`research/F35_SGF22_FINAL_20261217/firmware/bin/`) and the diagnostic builds inside the raw bench archive are **bench diagnostics**, to be used only with motors physically disconnected. After an explicit operator confirmation they can command a small throttle step. **They are not flight firmware. Do not fly them.** Their readable source, for every version from 3.0 to 3.4.1, is in [`hopdiag/`](hopdiag/).
 
 The raw bench archive also contains earlier A/B builds, kept as evidence only.
 
