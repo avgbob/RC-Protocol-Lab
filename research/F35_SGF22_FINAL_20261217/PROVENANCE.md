@@ -45,7 +45,7 @@ Earlier 3.1 logs (`hopdiag31/logs/`), the Dec 14–15 `results/` runs and the A/
 | `diag/f35-hopdiag34-20261217` | `d1f4663c4b03851dcba8bdd7d89d48e75d55fe00` | 15:29 |
 | `diag/f35-hopdiag341-20261217` | `0acc1a852289db5c47c63952cc3df4c0713c5de3` | 16:48 |
 
-- All six heads are in `firmware/hopdiag_diag_branches_incremental_from_7c1116f9.bundle` (base: V11 `7c1116f9` in the public fork).
+- All six heads are in `firmware/hopdiag_diag_branches_incremental_from_V11.bundle` (base: V11 in the public fork). The commits were re-issued with the no-reply author address on 2026-12-17; IDs in this file are the original ones, see `firmware/COMMIT_ID_MAP.tsv`.
 - The history is linear (each head is an ancestor of the next).
 - `Multiprotocol/` is unchanged within each version after its firmware commit. For example, 3.4.1 firmware commit `13a04269` is identical to head `0acc1a85` in `Multiprotocol/`. So each head builds the tested binary.
 

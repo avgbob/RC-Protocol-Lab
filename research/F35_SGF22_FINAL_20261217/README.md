@@ -24,7 +24,8 @@ Nothing here depends on temporary paths or on the bench PC.
 | `raw/f35bridge_tree_20261217.tar.xz` | The whole bench folder (`Downloads\f35bridge`): every raw serial/USB log, request, result, declaration, earlier result folder and bench-side copy of tools and binaries. 833 files: 816 originals plus 17 earlier transient snapshots |
 | `raw/ORIGINAL_FILES_MANIFEST.tsv` | Per original file: path, size, SHA-256, PC modification time at inventory, and class (ORIGINAL / EARLIER_TRANSIENT_SNAPSHOT / DERIVED excluded) |
 | `records/` | Uncompressed copies of the key text records from that tree: `hdbridge/declarations`, `hdbridge/results`, `hdbridge/done` (requests), `results_341`, `results_exp4`, `results_campaign`, `results_B1`, `results_92`, `results_97`, `results_97_confirm` |
-| `firmware/hopdiag_diag_branches_incremental_from_7c1116f9.bundle` | Git bundle of the six diag branches. Its base, V11 `7c1116f9`, is fetched from the public fork [avgbob/DIY-Multiprotocol-TX-Module](https://github.com/avgbob/DIY-Multiprotocol-TX-Module) (branch `sayzon-f35-v11-upstream-candidate`) |
+| `firmware/hopdiag_diag_branches_incremental_from_V11.bundle` | Git bundle of the six diag branches. Its base, V11, is fetched from the public fork [avgbob/DIY-Multiprotocol-TX-Module](https://github.com/avgbob/DIY-Multiprotocol-TX-Module) (branch `sayzon-f35-v11-upstream-candidate`, commit `53c42b2f`) |
+| `firmware/COMMIT_ID_MAP.tsv` | The fork's F35 commits were re-issued on 2026-12-17 with the GitHub no-reply author address. Trees are identical, so every build is unchanged. This table maps the commit IDs cited in the reports (for example V11 `7c1116f9`, HOPDIAG 3.4.1 `0acc1a85`) to the current ones (`53c42b2f`, `b051bf22`) |
 | `firmware/hopdiag*_changed_files_*.tar.xz` | Files changed from V11 at each diag head (HOPDIAG3, 3.1, 3.2, 3.3, 3.4, 3.4.1) |
 | `firmware/patches/series_7c1116f9_to_0acc1a85/` | All 29 diag commits as `git format-patch` (linear: 3 → 3.1 → 3.2 → 3.3 → 3.4 → 3.4.1) |
 | `firmware/bin/` | Exact tested binaries (`.bin`) plus xz'd ELF and map for HOPDIAG3/3.1/3.2/3.3/3.4/3.4.1 (serial and USB) and V11REF |
@@ -62,12 +63,12 @@ Expected: every check prints ok/identical, and the C2 and E2 statistics match th
 ```bash
 git init hopdiag && cd hopdiag
 git fetch https://github.com/avgbob/DIY-Multiprotocol-TX-Module sayzon-f35-v11-upstream-candidate   # V11 7c1116f9
-git bundle verify ../firmware/hopdiag_diag_branches_incremental_from_7c1116f9.bundle
-git fetch ../firmware/hopdiag_diag_branches_incremental_from_7c1116f9.bundle 'refs/heads/*:refs/heads/*'
-git checkout diag/f35-hopdiag341-20261217     # 0acc1a852289db5c47c63952cc3df4c0713c5de3
+git bundle verify ../firmware/hopdiag_diag_branches_incremental_from_V11.bundle
+git fetch ../firmware/hopdiag_diag_branches_incremental_from_V11.bundle 'refs/heads/*:refs/heads/*'
+git checkout diag/f35-hopdiag341-20261217     # b051bf22 (cited in the reports as 0acc1a85; see firmware/COMMIT_ID_MAP.tsv)
 ```
 
-The patch series in `firmware/patches/` applies to V11 `7c1116f9` with `git am` as an alternative.
+The patch series in `firmware/patches/` applies to V11 with `git am` as an alternative.
 
 ## Rebuild a binary (checked: `HOPDIAG341_USB.bin` reproduces `b543dba4…` exactly)
 
@@ -95,6 +96,6 @@ sha256sum fwbuild/out/HOPDIAG341_USB.bin
 ## Public-release changes to this package
 
 Compared with the bench-day package (commit `6e624664` in the original working repository), this public copy:
-- removes the full-history firmware bundle and the V11 source tarball (V11 is in the public fork; the diag-branch bundle and patch series are kept);
+- removes the full-history firmware bundle and the V11 source tarball (V11 is in the public fork; the diag-branch bundle and patch series are kept). The bundle carries the re-issued commits listed in `firmware/COMMIT_ID_MAP.tsv`;
 - replaces the Windows user folder name with `<user>` in two files of the raw bench archive (`bridge.log`, `AB_pack/README_AB_BRIDGE.md`). The manifest marks both as `ORIGINAL_REDACTED`, with the hashes of the redacted files;
 - removes earlier unposted drafts and the remote-refs listing of the working repository.
