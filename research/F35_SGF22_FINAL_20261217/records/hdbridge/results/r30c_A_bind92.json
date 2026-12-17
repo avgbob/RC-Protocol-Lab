@@ -1,0 +1,72 @@
+{
+ "id": "r30c_A_bind92",
+ "started": "2026-12-17T16:06:48.736684",
+ "commands": [
+  {
+   "cmd": "say SMOKE FALLBACK: rebind 08 00 92. The window will ask for the aircraft power cycle and YES. Motors disconnected; throttle stick at minimum.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: SMOKE FALLBACK: rebind 08 00 92. The window will ask for the aircraft power cycle and YES. Motors disconnected; throttle stick at minimum.\n"
+  },
+  {
+   "cmd": "bindid 92",
+   "seconds": 36.8,
+   "output": "[notify] module is binding identity 92 (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY 92: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity 92 VERIFIED: 691 replies on [39, 71]; activation reset\nBINDID {\"ident\": \"92\", \"expected_row\": [24, 39, 55, 71], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 71, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {\"39\": 1, \"71\": 690}, \"windows\": 3400, \"acquisition\": [\"9417\", \"4659\", \"1\", \"6\", \"71\", \"1000\", \"88\", \"127\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        2\n  rounds       10\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   71\n  ovr_total    1\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 7741, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident 92",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.0,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        2\n  rounds       10\n  comp         0\n  done         4\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   71\n  ovr_total    1\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 9051, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Rebind and live check done. Do not touch anything.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Rebind and live check done. Do not touch anything.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:07:46.064683",
+ "link": {
+  "lines": 9051,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "id": "r31_E1_wake_r2",
+ "commands": [
+  "tmap 8 8 8 8",
+  "sr 0 0 0 40",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "tmap 9 9 9 9",
+  "sr 504 0 0 0",
+  "status",
+  "say E1 done. Do not touch anything."
+ ]
+}

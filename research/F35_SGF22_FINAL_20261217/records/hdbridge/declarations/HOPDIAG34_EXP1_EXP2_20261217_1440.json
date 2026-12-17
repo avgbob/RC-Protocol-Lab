@@ -1,0 +1,24 @@
+{
+ "declared_local_time": "2026-12-17 14:40, before any HOPDIAG3.4 measurement",
+ "correction_to_earlier_claim": "OWN paired round-level comparison (f35sr_compare.py): sum beats id2 in 10/0 rounds (sign-flip p 0.002) but sum vs xor is 6/2 rounds (sign-flip p 0.18): xor was NOT contradicted head to head; the earlier 'xor contradicted' rested on best-of-six selection only",
+ "smoke_test": {
+   "checks": "PING/STATUS ack; IDENT3 09 00 91 ack; SR/TMAP acks; per-slot W records; D line per retain trial; T lines reconstruct from W records; firmware reports hopdiag 3.4-usb",
+   "timing_requirement": "zero SEND deviations > 50 us inside any measured window (cut and resume); the per-trial lead-in glitch of 3.2/3.3 is expected to disappear (reported, not a pass/fail criterion beyond the measured-window requirement)"
+ },
+ "EXP1_09_00_91": {
+   "identity": "IDENT3 09 00 91 -> ident CUST, row (9+0x91)%5 = 4: 24 39 55 71",
+   "predictions": {"sum (id0+id2)&3 = 2": "24 -> 39 -> 55 -> 71", "xor (id0^id2)&3 = 0": "24 -> 55 -> 39 -> 71", "id2 & 3 = 1": "24 -> 71 -> 55 -> 39"},
+   "design": "bindid CUST (power cycle + YES + INIT AUTO + >= 30 replies on row 4), retain-one Compl 1, orders TABLE, DESC, ASC x 4 rounds = 12 rounds, uniform timing, fixed length",
+   "primary": "paired round-level comparison of the three predicted cycles (within-round Kendall score per round, sign-flip permutation over rounds, two-sided), Holm over the 3 pairwise comparisons; a selector is PREFERRED if its cycle beats both others with Holm-adjusted p < 0.05; otherwise the comparison is INCONCLUSIVE for the pairs not separated",
+   "secondary": "best of six cycles with selection-corrected p (f35sr_strat.py); per-order best cycle; transition coverage"
+ },
+ "EXP2_08_05_92": {
+   "identity": "IDENT3 08 05 92 -> ident CUST; row 4 under both additive hypotheses",
+   "predictions": {"id1 excluded: (id0+id2)&3 = 2": "24 -> 39 -> 55 -> 71", "id1 included: (id0+id1+id2)&3 = 3": "24 -> 71 -> 39 -> 55"},
+   "note": "xor and id2 selectors also give 2 (ascending) here; this identity tests id1 participation only under the sum family",
+   "binding": "one bindid attempt (two internal attempts as implemented). A failure is recorded and cannot distinguish the hypotheses; no further retries without a specific technical reason",
+   "design": "if verified: retain-one Compl 1, TABLE, DESC, ASC x 3 rounds = 9 rounds, fixed length",
+   "primary": "paired round-level comparison of the two predicted cycles, sign-flip over rounds, two-sided p < 0.05"
+ },
+ "unchanged": "receiver recovery order only; not factory transmitter traversal; motors disconnected; HOPDIAG3.3, production, V11, V12, PR #1231 untouched"
+}

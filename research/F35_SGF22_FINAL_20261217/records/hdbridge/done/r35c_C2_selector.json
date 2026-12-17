@@ -1,0 +1,13 @@
+{
+ "id": "r35c_C2_selector",
+ "commands": [
+  "say C2 selector check on 08 01 91 row 4 (about 4-5 min). Do not touch radio or aircraft.",
+  "row 4",
+  "tmap 9 9 9 9",
+  "sr 504 0 0 0",
+  "runcfg 3 mode=S ident=CUST comp=1 order=2 rounds=3",
+  "row A",
+  "status",
+  "say C2 selector check done."
+ ]
+}

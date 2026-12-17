@@ -1,0 +1,2911 @@
+{
+ "frozen_mapping": {
+  "0": "1324",
+  "1": "1432",
+  "2": "1234",
+  "3": "1423"
+ },
+ "cycles_evaluated": [
+  "1234",
+  "1243",
+  "1324",
+  "1342",
+  "1423",
+  "1432"
+ ],
+ "targets": {
+  "J20": {
+   "product": "KF700 J20 (SGF22 J20 subtype)",
+   "id": "00 0B",
+   "byte_sum": 11,
+   "selector": 3,
+   "predicted_cycle": "1423",
+   "file": "in_family_stock/1097_19524056_J20TX+Plane+6v.txt",
+   "sha256": "de45829324735b6eda448a88180abe955fcf16055d133e8715714cbf70253036",
+   "session_line": 21,
+   "identified_line": {
+    "n": 4,
+    "raw": "15[21] 30[21] 45[21] 61[10]",
+    "line": 101
+   },
+   "kept_line": {
+    "min": 14,
+    "raw": "15* 30 45",
+    "line": 102
+   },
+   "printed_summary": [
+    [
+     15,
+     0
+    ],
+    [
+     15,
+     1538
+    ],
+    [
+     30,
+     23748
+    ],
+    [
+     45,
+     36139
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 15,
+     "tgt": 15,
+     "line": 105,
+     "samples": [
+      1541,
+      45099,
+      1551,
+      1543,
+      45099,
+      1554,
+      1550,
+      45099,
+      1552,
+      1544,
+      45101,
+      1538
+     ]
+    },
+    {
+     "ref": 15,
+     "tgt": 30,
+     "line": 118,
+     "samples": [
+      23748,
+      25287,
+      25292,
+      25295,
+      25294,
+      25303,
+      25295,
+      25298,
+      25292,
+      25289
+     ]
+    },
+    {
+     "ref": 15,
+     "tgt": 45,
+     "line": 129,
+     "samples": [
+      36139,
+      36139
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "15": 21,
+    "30": 21,
+    "45": 21,
+    "61": 10
+   },
+   "channels": [
+    15,
+    30,
+    45,
+    61
+   ],
+   "ranks": {
+    "15": 1,
+    "30": 2,
+    "45": 3,
+    "61": 4
+   },
+   "ref": 15,
+   "period_us": 48205,
+   "spacing_us": 1547.5,
+   "packets_per_dwell": 3,
+   "dwell_us": 12051.25,
+   "untimed": [
+    61
+   ],
+   "timed": {
+    "30": {
+     "samples": [
+      23748,
+      25287,
+      25292,
+      25295,
+      25294,
+      25303,
+      25295,
+      25298,
+      25292,
+      25289
+     ],
+     "classified": [
+      [
+       23748,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       25287,
+       "steady"
+      ],
+      [
+       25292,
+       "steady"
+      ],
+      [
+       25295,
+       "steady"
+      ],
+      [
+       25294,
+       "steady"
+      ],
+      [
+       25303,
+       "steady"
+      ],
+      [
+       25295,
+       "steady"
+      ],
+      [
+       25298,
+       "steady"
+      ],
+      [
+       25292,
+       "steady"
+      ],
+      [
+       25289,
+       "steady"
+      ]
+     ],
+     "steady_us": 25294,
+     "steady_n": 9,
+     "min_us": 23748,
+     "median_us": 25293.0,
+     "min_uncontaminated_us": 23748,
+     "slot_units": 2.0988694118867337
+    },
+    "45": {
+     "samples": [
+      36139,
+      36139
+     ],
+     "classified": [
+      [
+       36139,
+       "steady"
+      ],
+      [
+       36139,
+       "steady"
+      ]
+     ],
+     "steady_us": 36139.0,
+     "steady_n": 2,
+     "min_us": 36139,
+     "median_us": 36139.0,
+     "min_uncontaminated_us": 36139,
+     "slot_units": 2.998776060574629
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "15\u219230\u219245\u219261",
+     "predicted_slots": {
+      "30": 1,
+      "45": 2,
+      "61": 3
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "30": 1.099,
+      "45": 0.999
+     },
+     "max_abs_slot_residual": 1.099,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "15\u219230\u219261\u219245",
+     "predicted_slots": {
+      "30": 1,
+      "45": 3,
+      "61": 2
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "30": 1.099,
+      "45": -0.001
+     },
+     "max_abs_slot_residual": 1.099,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "15\u219245\u219230\u219261",
+     "predicted_slots": {
+      "30": 2,
+      "45": 1,
+      "61": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "30": 0.099,
+      "45": 1.999
+     },
+     "max_abs_slot_residual": 1.999,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "15\u219245\u219261\u219230",
+     "predicted_slots": {
+      "30": 3,
+      "45": 1,
+      "61": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "30": -0.901,
+      "45": 1.999
+     },
+     "max_abs_slot_residual": 1.999,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "15\u219261\u219230\u219245",
+     "predicted_slots": {
+      "30": 2,
+      "45": 3,
+      "61": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "30": 0.099,
+      "45": -0.001
+     },
+     "max_abs_slot_residual": 0.099,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "15\u219261\u219245\u219230",
+     "predicted_slots": {
+      "30": 3,
+      "45": 2,
+      "61": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "30": -0.901,
+      "45": 0.999
+     },
+     "max_abs_slot_residual": 0.999,
+     "slot_model_consistent": false
+    }
+   ],
+   "ordinal_survivors": [
+    "1234",
+    "1243",
+    "1423"
+   ],
+   "slot_survivors": [
+    "1423"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  },
+  "CX10_4CD7": {
+   "product": "Cheerson CX-10 (new, red TX A)",
+   "id": "4C D7",
+   "byte_sum": 35,
+   "selector": 3,
+   "predicted_cycle": "1423",
+   "file": "in_family_stock/542_hexwell_GiornoMessed_AUTO_dump.txt",
+   "sha256": "fee3e0887c27f0b755743feae5901ee922e30cdbf84b15344357482357b98e8d",
+   "session_line": 14,
+   "identified_line": {
+    "n": 4,
+    "raw": "55[21] 60[21] 66[21] 71[21]",
+    "line": 105
+   },
+   "kept_line": {
+    "min": 14,
+    "raw": "55* 60 66 71",
+    "line": 106
+   },
+   "printed_summary": [
+    [
+     55,
+     0
+    ],
+    [
+     66,
+     2636
+    ],
+    [
+     71,
+     8317
+    ],
+    [
+     60,
+     21423
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 55,
+     "tgt": 55,
+     "line": 109,
+     "samples": [
+      4150,
+      42833,
+      4796,
+      4784,
+      42233,
+      4174,
+      4813,
+      42201,
+      4159,
+      4150,
+      42824,
+      4168
+     ]
+    },
+    {
+     "ref": 55,
+     "tgt": 60,
+     "line": 122,
+     "samples": [
+      21423,
+      25581,
+      25600,
+      25557,
+      25582,
+      25589,
+      25543,
+      25612,
+      25578
+     ]
+    },
+    {
+     "ref": 55,
+     "tgt": 66,
+     "line": 132,
+     "samples": [
+      2636,
+      38065,
+      38044
+     ]
+    },
+    {
+     "ref": 55,
+     "tgt": 71,
+     "line": 136,
+     "samples": [
+      8317,
+      12476,
+      12453,
+      12472,
+      13101,
+      13106,
+      13132,
+      13111,
+      13104
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "55": 21,
+    "60": 21,
+    "66": 21,
+    "71": 21
+   },
+   "channels": [
+    55,
+    60,
+    66,
+    71
+   ],
+   "ranks": {
+    "55": 1,
+    "60": 2,
+    "66": 3,
+    "71": 4
+   },
+   "ref": 55,
+   "period_us": 51150,
+   "spacing_us": 4164.0,
+   "packets_per_dwell": 3,
+   "dwell_us": 12787.5,
+   "untimed": [],
+   "timed": {
+    "60": {
+     "samples": [
+      21423,
+      25581,
+      25600,
+      25557,
+      25582,
+      25589,
+      25543,
+      25612,
+      25578
+     ],
+     "classified": [
+      [
+       21423,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       25581,
+       "steady"
+      ],
+      [
+       25600,
+       "steady"
+      ],
+      [
+       25557,
+       "steady"
+      ],
+      [
+       25582,
+       "steady"
+      ],
+      [
+       25589,
+       "steady"
+      ],
+      [
+       25543,
+       "steady"
+      ],
+      [
+       25612,
+       "steady"
+      ],
+      [
+       25578,
+       "steady"
+      ]
+     ],
+     "steady_us": 25581.5,
+     "steady_n": 8,
+     "min_us": 21423,
+     "median_us": 25581,
+     "min_uncontaminated_us": 21423,
+     "slot_units": 2.0005083088954057
+    },
+    "66": {
+     "samples": [
+      2636,
+      38065,
+      38044
+     ],
+     "classified": [
+      [
+       2636,
+       "UNEXPLAINED (not a ref-to-target interval)"
+      ],
+      [
+       38065,
+       "steady"
+      ],
+      [
+       38044,
+       "steady"
+      ]
+     ],
+     "steady_us": 38054.5,
+     "steady_n": 2,
+     "min_us": 2636,
+     "median_us": 38044,
+     "min_uncontaminated_us": 38044,
+     "slot_units": 2.975913978494624
+    },
+    "71": {
+     "samples": [
+      8317,
+      12476,
+      12453,
+      12472,
+      13101,
+      13106,
+      13132,
+      13111,
+      13104
+     ],
+     "classified": [
+      [
+       8317,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       12476,
+       "steady"
+      ],
+      [
+       12453,
+       "steady"
+      ],
+      [
+       12472,
+       "steady"
+      ],
+      [
+       13101,
+       "steady"
+      ],
+      [
+       13106,
+       "steady"
+      ],
+      [
+       13132,
+       "steady"
+      ],
+      [
+       13111,
+       "steady"
+      ],
+      [
+       13104,
+       "steady"
+      ]
+     ],
+     "steady_us": 13106,
+     "steady_n": 5,
+     "min_us": 8317,
+     "median_us": 13101,
+     "min_uncontaminated_us": 8317,
+     "slot_units": 1.0249071358748778
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "55\u219260\u219266\u219271",
+     "predicted_slots": {
+      "60": 1,
+      "66": 2,
+      "71": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "60": 1.001,
+      "66": 0.976,
+      "71": -1.975
+     },
+     "max_abs_slot_residual": 1.975,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "55\u219260\u219271\u219266",
+     "predicted_slots": {
+      "60": 1,
+      "66": 3,
+      "71": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "60": 1.001,
+      "66": -0.024,
+      "71": -0.975
+     },
+     "max_abs_slot_residual": 1.001,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "55\u219266\u219260\u219271",
+     "predicted_slots": {
+      "60": 2,
+      "66": 1,
+      "71": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "60": 0.001,
+      "66": 1.976,
+      "71": -1.975
+     },
+     "max_abs_slot_residual": 1.976,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "55\u219266\u219271\u219260",
+     "predicted_slots": {
+      "60": 3,
+      "66": 1,
+      "71": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "60": -0.999,
+      "66": 1.976,
+      "71": -0.975
+     },
+     "max_abs_slot_residual": 1.976,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "55\u219271\u219260\u219266",
+     "predicted_slots": {
+      "60": 2,
+      "66": 3,
+      "71": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "60": 0.001,
+      "66": -0.024,
+      "71": 0.025
+     },
+     "max_abs_slot_residual": 0.025,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "55\u219271\u219266\u219260",
+     "predicted_slots": {
+      "60": 3,
+      "66": 2,
+      "71": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "60": -0.999,
+      "66": 0.976,
+      "71": 0.025
+     },
+     "max_abs_slot_residual": 0.999,
+     "slot_model_consistent": false
+    }
+   ],
+   "ordinal_survivors": [
+    "1423"
+   ],
+   "slot_survivors": [
+    "1423"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  },
+  "F35_TX2": {
+   "product": "SAYZON F35 TX2",
+   "id": "08 00 B1",
+   "byte_sum": 185,
+   "selector": 1,
+   "predicted_cycle": "1432",
+   "file": "user_own_f35_public_attachments/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+   "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
+   "session_line": 29948,
+   "identified_line": {
+    "n": 13,
+    "raw": "12[51] 24[5] 27[51] 42[46] 49[3] 54[16] 57[51] 60[6] 65[4] 68[8] 71[9] 79[4] 82[4]",
+    "line": 30222
+   },
+   "kept_line": {
+    "min": 34,
+    "raw": "12* 27 42 57",
+    "line": 30223
+   },
+   "printed_summary": [
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     3971
+    ],
+    [
+     57,
+     3981
+    ],
+    [
+     42,
+     11941
+    ],
+    [
+     27,
+     23862
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 12,
+     "tgt": 12,
+     "line": 30226,
+     "samples": [
+      3971,
+      31830,
+      27858,
+      27855,
+      27858,
+      27859,
+      27857,
+      27862,
+      27859,
+      27860,
+      63656,
+      3974
+     ]
+    },
+    {
+     "ref": 12,
+     "tgt": 27,
+     "line": 30239,
+     "samples": [
+      27847,
+      27835,
+      23879,
+      23875,
+      23878,
+      23870,
+      23862,
+      23872,
+      23873,
+      23868,
+      55712,
+      23870
+     ]
+    },
+    {
+     "ref": 12,
+     "tgt": 42,
+     "line": 30252,
+     "samples": [
+      11947,
+      15914,
+      15914,
+      47746,
+      15916,
+      47746,
+      15911,
+      15917,
+      11941,
+      15914,
+      11947,
+      15912
+     ]
+    },
+    {
+     "ref": 12,
+     "tgt": 57,
+     "line": 30265,
+     "samples": [
+      3981,
+      7950,
+      7958,
+      7958,
+      7960,
+      7962,
+      7956,
+      7956,
+      7956,
+      7957,
+      7953,
+      7962
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "12": 51,
+    "24": 5,
+    "27": 51,
+    "42": 46,
+    "49": 3,
+    "54": 16,
+    "57": 51,
+    "60": 6,
+    "65": 4,
+    "68": 8,
+    "71": 9,
+    "79": 4,
+    "82": 4
+   },
+   "channels": [
+    12,
+    27,
+    42,
+    57
+   ],
+   "ranks": {
+    "12": 1,
+    "27": 2,
+    "42": 3,
+    "57": 4
+   },
+   "ref": 12,
+   "period_us": 31833,
+   "spacing_us": 3969.0,
+   "packets_per_dwell": 2,
+   "dwell_us": 7958.25,
+   "untimed": [],
+   "timed": {
+    "27": {
+     "samples": [
+      27847,
+      27835,
+      23879,
+      23875,
+      23878,
+      23870,
+      23862,
+      23872,
+      23873,
+      23868,
+      55712,
+      23870
+     ],
+     "classified": [
+      [
+       27847,
+       "missed 1 target packet(s) (+1\u00b7spacing)"
+      ],
+      [
+       27835,
+       "missed 1 target packet(s) (+1\u00b7spacing)"
+      ],
+      [
+       23879,
+       "steady"
+      ],
+      [
+       23875,
+       "steady"
+      ],
+      [
+       23878,
+       "steady"
+      ],
+      [
+       23870,
+       "steady"
+      ],
+      [
+       23862,
+       "steady"
+      ],
+      [
+       23872,
+       "steady"
+      ],
+      [
+       23873,
+       "steady"
+      ],
+      [
+       23868,
+       "steady"
+      ],
+      [
+       55712,
+       "missed 1 cycle(s) (+1\u00b7period)"
+      ],
+      [
+       23870,
+       "steady"
+      ]
+     ],
+     "steady_us": 23872,
+     "steady_n": 9,
+     "min_us": 23862,
+     "median_us": 23874.0,
+     "min_uncontaminated_us": 23862,
+     "slot_units": 2.9996544466434205
+    },
+    "42": {
+     "samples": [
+      11947,
+      15914,
+      15914,
+      47746,
+      15916,
+      47746,
+      15911,
+      15917,
+      11941,
+      15914,
+      11947,
+      15912
+     ],
+     "classified": [
+      [
+       11947,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       15914,
+       "steady"
+      ],
+      [
+       15914,
+       "steady"
+      ],
+      [
+       47746,
+       "missed 1 cycle(s) (+1\u00b7period)"
+      ],
+      [
+       15916,
+       "steady"
+      ],
+      [
+       47746,
+       "missed 1 cycle(s) (+1\u00b7period)"
+      ],
+      [
+       15911,
+       "steady"
+      ],
+      [
+       15917,
+       "steady"
+      ],
+      [
+       11941,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       15914,
+       "steady"
+      ],
+      [
+       11947,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       15912,
+       "steady"
+      ]
+     ],
+     "steady_us": 15914,
+     "steady_n": 7,
+     "min_us": 11941,
+     "median_us": 15914.0,
+     "min_uncontaminated_us": 11941,
+     "slot_units": 1.9996858605849277
+    },
+    "57": {
+     "samples": [
+      3981,
+      7950,
+      7958,
+      7958,
+      7960,
+      7962,
+      7956,
+      7956,
+      7956,
+      7957,
+      7953,
+      7962
+     ],
+     "classified": [
+      [
+       3981,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       7950,
+       "steady"
+      ],
+      [
+       7958,
+       "steady"
+      ],
+      [
+       7958,
+       "steady"
+      ],
+      [
+       7960,
+       "steady"
+      ],
+      [
+       7962,
+       "steady"
+      ],
+      [
+       7956,
+       "steady"
+      ],
+      [
+       7956,
+       "steady"
+      ],
+      [
+       7956,
+       "steady"
+      ],
+      [
+       7957,
+       "steady"
+      ],
+      [
+       7953,
+       "steady"
+      ],
+      [
+       7962,
+       "steady"
+      ]
+     ],
+     "steady_us": 7957,
+     "steady_n": 11,
+     "min_us": 3981,
+     "median_us": 7956.5,
+     "min_uncontaminated_us": 3981,
+     "slot_units": 0.9998429302924638
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "12\u219227\u219242\u219257",
+     "predicted_slots": {
+      "27": 1,
+      "42": 2,
+      "57": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": 2.0,
+      "42": -0.0,
+      "57": -2.0
+     },
+     "max_abs_slot_residual": 2.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "12\u219227\u219257\u219242",
+     "predicted_slots": {
+      "27": 1,
+      "42": 3,
+      "57": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": 2.0,
+      "42": -1.0,
+      "57": -1.0
+     },
+     "max_abs_slot_residual": 2.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "12\u219242\u219227\u219257",
+     "predicted_slots": {
+      "27": 2,
+      "42": 1,
+      "57": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": 1.0,
+      "42": 1.0,
+      "57": -2.0
+     },
+     "max_abs_slot_residual": 2.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "12\u219242\u219257\u219227",
+     "predicted_slots": {
+      "27": 3,
+      "42": 1,
+      "57": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": -0.0,
+      "42": 1.0,
+      "57": -1.0
+     },
+     "max_abs_slot_residual": 1.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "12\u219257\u219227\u219242",
+     "predicted_slots": {
+      "27": 2,
+      "42": 3,
+      "57": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": 1.0,
+      "42": -1.0,
+      "57": -0.0
+     },
+     "max_abs_slot_residual": 1.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "12\u219257\u219242\u219227",
+     "predicted_slots": {
+      "27": 3,
+      "42": 2,
+      "57": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": -0.0,
+      "42": -0.0,
+      "57": -0.0
+     },
+     "max_abs_slot_residual": 0.0,
+     "slot_model_consistent": true
+    }
+   ],
+   "ordinal_survivors": [
+    "1432"
+   ],
+   "slot_survivors": [
+    "1432"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  },
+  "F35_TX1": {
+   "product": "SAYZON F35 TX1",
+   "id": "08 00 92",
+   "byte_sum": 154,
+   "selector": 2,
+   "predicted_cycle": "1234",
+   "file": "user_own_f35_public_attachments/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt",
+   "sha256": "ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8",
+   "session_line": 269,
+   "identified_line": {
+    "n": 5,
+    "raw": "21[18] 24[51] 39[51] 55[51] 71[51]",
+    "line": 499
+   },
+   "kept_line": {
+    "min": 34,
+    "raw": "24* 39 55 71",
+    "line": 500
+   },
+   "printed_summary": [
+    [
+     24,
+     0
+    ],
+    [
+     24,
+     3960
+    ],
+    [
+     39,
+     3984
+    ],
+    [
+     55,
+     11938
+    ],
+    [
+     71,
+     19910
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 24,
+     "tgt": 24,
+     "line": 503,
+     "samples": [
+      3969,
+      3968,
+      3961,
+      3969,
+      3960,
+      3963,
+      3962,
+      3975,
+      3973,
+      3964,
+      3961,
+      3967
+     ]
+    },
+    {
+     "ref": 24,
+     "tgt": 39,
+     "line": 516,
+     "samples": [
+      3993,
+      7960,
+      39766,
+      7949,
+      7959,
+      7947,
+      7960,
+      7948,
+      7960,
+      7952,
+      7954,
+      3984
+     ]
+    },
+    {
+     "ref": 24,
+     "tgt": 55,
+     "line": 529,
+     "samples": [
+      11938,
+      15907,
+      15910,
+      15903,
+      16348,
+      15910,
+      15901,
+      47746,
+      15906,
+      12353,
+      15906,
+      15900
+     ]
+    },
+    {
+     "ref": 24,
+     "tgt": 71,
+     "line": 542,
+     "samples": [
+      19910,
+      23877,
+      23884,
+      23866,
+      23874,
+      23865,
+      23868,
+      23863,
+      23873,
+      27827,
+      23878,
+      23860
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "21": 18,
+    "24": 51,
+    "39": 51,
+    "55": 51,
+    "71": 51
+   },
+   "channels": [
+    24,
+    39,
+    55,
+    71
+   ],
+   "ranks": {
+    "24": 1,
+    "39": 2,
+    "55": 3,
+    "71": 4
+   },
+   "ref": 24,
+   "period_us": 31812,
+   "spacing_us": 3966.0,
+   "packets_per_dwell": 2,
+   "dwell_us": 7953.0,
+   "untimed": [],
+   "timed": {
+    "39": {
+     "samples": [
+      3993,
+      7960,
+      39766,
+      7949,
+      7959,
+      7947,
+      7960,
+      7948,
+      7960,
+      7952,
+      7954,
+      3984
+     ],
+     "classified": [
+      [
+       3993,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       7960,
+       "steady"
+      ],
+      [
+       39766,
+       "missed 1 cycle(s) (+1\u00b7period)"
+      ],
+      [
+       7949,
+       "steady"
+      ],
+      [
+       7959,
+       "steady"
+      ],
+      [
+       7947,
+       "steady"
+      ],
+      [
+       7960,
+       "steady"
+      ],
+      [
+       7948,
+       "steady"
+      ],
+      [
+       7960,
+       "steady"
+      ],
+      [
+       7952,
+       "steady"
+      ],
+      [
+       7954,
+       "steady"
+      ],
+      [
+       3984,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ]
+     ],
+     "steady_us": 7954,
+     "steady_n": 9,
+     "min_us": 3984,
+     "median_us": 7953.0,
+     "min_uncontaminated_us": 3984,
+     "slot_units": 1.0001257387149503
+    },
+    "55": {
+     "samples": [
+      11938,
+      15907,
+      15910,
+      15903,
+      16348,
+      15910,
+      15901,
+      47746,
+      15906,
+      12353,
+      15906,
+      15900
+     ],
+     "classified": [
+      [
+       11938,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       15907,
+       "steady"
+      ],
+      [
+       15910,
+       "steady"
+      ],
+      [
+       15903,
+       "steady"
+      ],
+      [
+       16348,
+       "steady"
+      ],
+      [
+       15910,
+       "steady"
+      ],
+      [
+       15901,
+       "steady"
+      ],
+      [
+       47746,
+       "missed 1 cycle(s) (+1\u00b7period)"
+      ],
+      [
+       15906,
+       "steady"
+      ],
+      [
+       12353,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       15906,
+       "steady"
+      ],
+      [
+       15900,
+       "steady"
+      ]
+     ],
+     "steady_us": 15906.0,
+     "steady_n": 8,
+     "min_us": 11938,
+     "median_us": 15906.0,
+     "min_uncontaminated_us": 11938,
+     "slot_units": 2.0
+    },
+    "71": {
+     "samples": [
+      19910,
+      23877,
+      23884,
+      23866,
+      23874,
+      23865,
+      23868,
+      23863,
+      23873,
+      27827,
+      23878,
+      23860
+     ],
+     "classified": [
+      [
+       19910,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       23877,
+       "steady"
+      ],
+      [
+       23884,
+       "steady"
+      ],
+      [
+       23866,
+       "steady"
+      ],
+      [
+       23874,
+       "steady"
+      ],
+      [
+       23865,
+       "steady"
+      ],
+      [
+       23868,
+       "steady"
+      ],
+      [
+       23863,
+       "steady"
+      ],
+      [
+       23873,
+       "steady"
+      ],
+      [
+       27827,
+       "missed 1 target packet(s) (+1\u00b7spacing)"
+      ],
+      [
+       23878,
+       "steady"
+      ],
+      [
+       23860,
+       "steady"
+      ]
+     ],
+     "steady_us": 23870.5,
+     "steady_n": 10,
+     "min_us": 19910,
+     "median_us": 23870.5,
+     "min_uncontaminated_us": 19910,
+     "slot_units": 3.001445995221929
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "24\u219239\u219255\u219271",
+     "predicted_slots": {
+      "39": 1,
+      "55": 2,
+      "71": 3
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "39": 0.0,
+      "55": 0.0,
+      "71": 0.001
+     },
+     "max_abs_slot_residual": 0.001,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "24\u219239\u219271\u219255",
+     "predicted_slots": {
+      "39": 1,
+      "55": 3,
+      "71": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "39": 0.0,
+      "55": -1.0,
+      "71": 1.001
+     },
+     "max_abs_slot_residual": 1.001,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "24\u219255\u219239\u219271",
+     "predicted_slots": {
+      "39": 2,
+      "55": 1,
+      "71": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "39": -1.0,
+      "55": 1.0,
+      "71": 0.001
+     },
+     "max_abs_slot_residual": 1.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "24\u219255\u219271\u219239",
+     "predicted_slots": {
+      "39": 3,
+      "55": 1,
+      "71": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "39": -2.0,
+      "55": 1.0,
+      "71": 1.001
+     },
+     "max_abs_slot_residual": 2.0,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "24\u219271\u219239\u219255",
+     "predicted_slots": {
+      "39": 2,
+      "55": 3,
+      "71": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "39": -1.0,
+      "55": -1.0,
+      "71": 2.001
+     },
+     "max_abs_slot_residual": 2.001,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "24\u219271\u219255\u219239",
+     "predicted_slots": {
+      "39": 3,
+      "55": 2,
+      "71": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "39": -2.0,
+      "55": 0.0,
+      "71": 2.001
+     },
+     "max_abs_slot_residual": 2.001,
+     "slot_model_consistent": false
+    }
+   ],
+   "ordinal_survivors": [
+    "1234"
+   ],
+   "slot_survivors": [
+    "1234"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  },
+  "SGF22_1F61": {
+   "product": "SG F22 TX#1",
+   "id": "1F 61",
+   "byte_sum": 128,
+   "selector": 0,
+   "predicted_cycle": "1324",
+   "file": "in_family_stock/1097_19523986_TX+airplane+VV.txt",
+   "sha256": "ac20fe3b68a8ef50c92af3bf562ae88473e8d3bdc99217d7cb78723089832659",
+   "session_line": 11,
+   "identified_line": {
+    "n": 4,
+    "raw": "21[21] 36[21] 52[21] 68[10]",
+    "line": 91
+   },
+   "kept_line": {
+    "min": 14,
+    "raw": "21* 36 52",
+    "line": 92
+   },
+   "printed_summary": [
+    [
+     21,
+     0
+    ],
+    [
+     21,
+     1541
+    ],
+    [
+     52,
+     10774
+    ],
+    [
+     36,
+     21197
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 21,
+     "tgt": 21,
+     "line": 95,
+     "samples": [
+      1542,
+      44768,
+      1544,
+      1542,
+      44747,
+      1551,
+      1551,
+      44769,
+      1544,
+      1541,
+      44767,
+      1552
+     ]
+    },
+    {
+     "ref": 21,
+     "tgt": 36,
+     "line": 108,
+     "samples": [
+      21197,
+      22745,
+      22740,
+      22750,
+      22746,
+      22732,
+      22744,
+      22750,
+      22746,
+      22734
+     ]
+    },
+    {
+     "ref": 21,
+     "tgt": 52,
+     "line": 119,
+     "samples": [
+      10775,
+      10774
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "21": 21,
+    "36": 21,
+    "52": 21,
+    "68": 10
+   },
+   "channels": [
+    21,
+    36,
+    52,
+    68
+   ],
+   "ranks": {
+    "21": 1,
+    "36": 2,
+    "52": 3,
+    "68": 4
+   },
+   "ref": 21,
+   "period_us": 47861.0,
+   "spacing_us": 1549,
+   "packets_per_dwell": 3,
+   "dwell_us": 11965.25,
+   "untimed": [
+    68
+   ],
+   "timed": {
+    "36": {
+     "samples": [
+      21197,
+      22745,
+      22740,
+      22750,
+      22746,
+      22732,
+      22744,
+      22750,
+      22746,
+      22734
+     ],
+     "classified": [
+      [
+       21197,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       22745,
+       "steady"
+      ],
+      [
+       22740,
+       "steady"
+      ],
+      [
+       22750,
+       "steady"
+      ],
+      [
+       22746,
+       "steady"
+      ],
+      [
+       22732,
+       "steady"
+      ],
+      [
+       22744,
+       "steady"
+      ],
+      [
+       22750,
+       "steady"
+      ],
+      [
+       22746,
+       "steady"
+      ],
+      [
+       22734,
+       "steady"
+      ]
+     ],
+     "steady_us": 22745,
+     "steady_n": 9,
+     "min_us": 21197,
+     "median_us": 22744.5,
+     "min_uncontaminated_us": 21197,
+     "slot_units": 1.900921418273751
+    },
+    "52": {
+     "samples": [
+      10775,
+      10774
+     ],
+     "classified": [
+      [
+       10775,
+       "steady"
+      ],
+      [
+       10774,
+       "steady"
+      ]
+     ],
+     "steady_us": 10774.5,
+     "steady_n": 2,
+     "min_us": 10774,
+     "median_us": 10774.5,
+     "min_uncontaminated_us": 10774,
+     "slot_units": 0.900482647667203
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "21\u219236\u219252\u219268",
+     "predicted_slots": {
+      "36": 1,
+      "52": 2,
+      "68": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "36": 0.901,
+      "52": -1.1
+     },
+     "max_abs_slot_residual": 1.1,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "21\u219236\u219268\u219252",
+     "predicted_slots": {
+      "36": 1,
+      "52": 3,
+      "68": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "36": 0.901,
+      "52": -2.1
+     },
+     "max_abs_slot_residual": 2.1,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "21\u219252\u219236\u219268",
+     "predicted_slots": {
+      "36": 2,
+      "52": 1,
+      "68": 3
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "36": -0.099,
+      "52": -0.1
+     },
+     "max_abs_slot_residual": 0.1,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "21\u219252\u219268\u219236",
+     "predicted_slots": {
+      "36": 3,
+      "52": 1,
+      "68": 2
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "36": -1.099,
+      "52": -0.1
+     },
+     "max_abs_slot_residual": 1.099,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "21\u219268\u219236\u219252",
+     "predicted_slots": {
+      "36": 2,
+      "52": 3,
+      "68": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "36": -0.099,
+      "52": -2.1
+     },
+     "max_abs_slot_residual": 2.1,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "21\u219268\u219252\u219236",
+     "predicted_slots": {
+      "36": 3,
+      "52": 2,
+      "68": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "36": -1.099,
+      "52": -1.1
+     },
+     "max_abs_slot_residual": 1.1,
+     "slot_model_consistent": false
+    }
+   ],
+   "ordinal_survivors": [
+    "1324",
+    "1342",
+    "1432"
+   ],
+   "slot_survivors": [
+    "1324"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  },
+  "T28_Dump5": {
+   "product": "FMS T28 (Dump5)",
+   "id": "0D B6",
+   "byte_sum": 195,
+   "selector": 3,
+   "predicted_cycle": "1423",
+   "file": "in_family_stock/655_31069818_Dump.5.-.only.TX.powered.on.txt",
+   "sha256": "9b81c7bc6f605441263c1afc15fd706203477132048e399ddaf2eea539bc38aa",
+   "session_line": 10,
+   "identified_line": {
+    "n": 4,
+    "raw": "12[42] 27[42] 42[42] 57[41]",
+    "line": 184
+   },
+   "kept_line": {
+    "min": 28,
+    "raw": "12* 27 42 57",
+    "line": 185
+   },
+   "printed_summary": [
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     1546
+    ],
+    [
+     57,
+     12117
+    ],
+    [
+     27,
+     22701
+    ],
+    [
+     42,
+     34833
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 12,
+     "tgt": 12,
+     "line": 188,
+     "samples": [
+      1549,
+      45441,
+      1549,
+      1549,
+      45430,
+      1548,
+      1548,
+      45442,
+      1547,
+      1546,
+      45433,
+      1548
+     ]
+    },
+    {
+     "ref": 12,
+     "tgt": 27,
+     "line": 201,
+     "samples": [
+      22701,
+      24252,
+      24250,
+      24251,
+      24254,
+      24246,
+      24249,
+      24252,
+      24245,
+      24253,
+      24258,
+      24252
+     ]
+    },
+    {
+     "ref": 12,
+     "tgt": 42,
+     "line": 214,
+     "samples": [
+      34836,
+      36382,
+      34833,
+      36381,
+      36391,
+      36387,
+      36389,
+      36369,
+      36381,
+      36389,
+      37928,
+      36366
+     ]
+    },
+    {
+     "ref": 12,
+     "tgt": 57,
+     "line": 227,
+     "samples": [
+      12123,
+      13673,
+      13665,
+      13670,
+      13665,
+      13674,
+      13675,
+      12124,
+      12117,
+      12121,
+      12125,
+      13672
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "12": 42,
+    "27": 42,
+    "42": 42,
+    "57": 41
+   },
+   "channels": [
+    12,
+    27,
+    42,
+    57
+   ],
+   "ranks": {
+    "12": 1,
+    "27": 2,
+    "42": 3,
+    "57": 4
+   },
+   "ref": 12,
+   "period_us": 48519,
+   "spacing_us": 1550,
+   "packets_per_dwell": 2,
+   "dwell_us": 12129.75,
+   "untimed": [],
+   "timed": {
+    "27": {
+     "samples": [
+      22701,
+      24252,
+      24250,
+      24251,
+      24254,
+      24246,
+      24249,
+      24252,
+      24245,
+      24253,
+      24258,
+      24252
+     ],
+     "classified": [
+      [
+       22701,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       24252,
+       "steady"
+      ],
+      [
+       24250,
+       "steady"
+      ],
+      [
+       24251,
+       "steady"
+      ],
+      [
+       24254,
+       "steady"
+      ],
+      [
+       24246,
+       "steady"
+      ],
+      [
+       24249,
+       "steady"
+      ],
+      [
+       24252,
+       "steady"
+      ],
+      [
+       24245,
+       "steady"
+      ],
+      [
+       24253,
+       "steady"
+      ],
+      [
+       24258,
+       "steady"
+      ],
+      [
+       24252,
+       "steady"
+      ]
+     ],
+     "steady_us": 24252,
+     "steady_n": 11,
+     "min_us": 22701,
+     "median_us": 24251.5,
+     "min_uncontaminated_us": 22701,
+     "slot_units": 1.9993816855252582
+    },
+    "42": {
+     "samples": [
+      34836,
+      36382,
+      34833,
+      36381,
+      36391,
+      36387,
+      36389,
+      36369,
+      36381,
+      36389,
+      37928,
+      36366
+     ],
+     "classified": [
+      [
+       34836,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       36382,
+       "steady"
+      ],
+      [
+       34833,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       36381,
+       "steady"
+      ],
+      [
+       36391,
+       "steady"
+      ],
+      [
+       36387,
+       "steady"
+      ],
+      [
+       36389,
+       "steady"
+      ],
+      [
+       36369,
+       "steady"
+      ],
+      [
+       36381,
+       "steady"
+      ],
+      [
+       36389,
+       "steady"
+      ],
+      [
+       37928,
+       "missed 1 target packet(s) (+1\u00b7spacing)"
+      ],
+      [
+       36366,
+       "steady"
+      ]
+     ],
+     "steady_us": 36382,
+     "steady_n": 9,
+     "min_us": 34833,
+     "median_us": 36381.5,
+     "min_uncontaminated_us": 34833,
+     "slot_units": 2.9994022960077493
+    },
+    "57": {
+     "samples": [
+      12123,
+      13673,
+      13665,
+      13670,
+      13665,
+      13674,
+      13675,
+      12124,
+      12117,
+      12121,
+      12125,
+      13672
+     ],
+     "classified": [
+      [
+       12123,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       13673,
+       "steady"
+      ],
+      [
+       13665,
+       "steady"
+      ],
+      [
+       13670,
+       "steady"
+      ],
+      [
+       13665,
+       "steady"
+      ],
+      [
+       13674,
+       "steady"
+      ],
+      [
+       13675,
+       "steady"
+      ],
+      [
+       12124,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       12117,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       12121,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       12125,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       13672,
+       "steady"
+      ]
+     ],
+     "steady_us": 13672,
+     "steady_n": 7,
+     "min_us": 12117,
+     "median_us": 13665.0,
+     "min_uncontaminated_us": 12117,
+     "slot_units": 1.1271460664894166
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "12\u219227\u219242\u219257",
+     "predicted_slots": {
+      "27": 1,
+      "42": 2,
+      "57": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": 0.999,
+      "42": 0.999,
+      "57": -1.873
+     },
+     "max_abs_slot_residual": 1.873,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "12\u219227\u219257\u219242",
+     "predicted_slots": {
+      "27": 1,
+      "42": 3,
+      "57": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": 0.999,
+      "42": -0.001,
+      "57": -0.873
+     },
+     "max_abs_slot_residual": 0.999,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "12\u219242\u219227\u219257",
+     "predicted_slots": {
+      "27": 2,
+      "42": 1,
+      "57": 3
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": -0.001,
+      "42": 1.999,
+      "57": -1.873
+     },
+     "max_abs_slot_residual": 1.999,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "12\u219242\u219257\u219227",
+     "predicted_slots": {
+      "27": 3,
+      "42": 1,
+      "57": 2
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": -1.001,
+      "42": 1.999,
+      "57": -0.873
+     },
+     "max_abs_slot_residual": 1.999,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "12\u219257\u219227\u219242",
+     "predicted_slots": {
+      "27": 2,
+      "42": 3,
+      "57": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": -0.001,
+      "42": -0.001,
+      "57": 0.127
+     },
+     "max_abs_slot_residual": 0.127,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "12\u219257\u219242\u219227",
+     "predicted_slots": {
+      "27": 3,
+      "42": 2,
+      "57": 1
+     },
+     "ordinal_consistent": false,
+     "slot_residuals": {
+      "27": -1.001,
+      "42": 0.999,
+      "57": 0.127
+     },
+     "max_abs_slot_residual": 1.001,
+     "slot_model_consistent": false
+    }
+   ],
+   "ordinal_survivors": [
+    "1423"
+   ],
+   "slot_survivors": [
+    "1423"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  },
+  "T28_Dump3": {
+   "product": "FMS T28 (Dump3)",
+   "id": "0D B6",
+   "byte_sum": 195,
+   "selector": 3,
+   "predicted_cycle": "1423",
+   "file": "in_family_stock/655_31052922_Dump.3.-.all.controls.moved.once.Id.txt",
+   "sha256": "64f7201762e639c0c9dba12f750d6f7ebe40239509019c63278f642311b23249",
+   "session_line": 15,
+   "identified_line": {
+    "n": 4,
+    "raw": "12[19] 27[40] 42[42] 57[18]",
+    "line": 141
+   },
+   "kept_line": {
+    "min": 28,
+    "raw": "27 42*",
+    "line": 142
+   },
+   "printed_summary": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1545
+    ]
+   ],
+   "phase3_blocks": [
+    {
+     "ref": 42,
+     "tgt": 27,
+     "line": 145,
+     "samples": [
+      37590,
+      37587,
+      37583,
+      37589,
+      36037,
+      37584,
+      37571,
+      37583,
+      37583,
+      37583,
+      37586,
+      37584
+     ]
+    },
+    {
+     "ref": 42,
+     "tgt": 42,
+     "line": 158,
+     "samples": [
+      1550,
+      1550,
+      46616,
+      1545,
+      1547,
+      45410,
+      1550,
+      1549,
+      45403,
+      1548,
+      1549,
+      45410
+     ]
+    }
+   ],
+   "phase2_counts": {
+    "12": 19,
+    "27": 40,
+    "42": 42,
+    "57": 18
+   },
+   "channels": [
+    12,
+    27,
+    42,
+    57
+   ],
+   "ranks": {
+    "12": 1,
+    "27": 2,
+    "42": 3,
+    "57": 4
+   },
+   "ref": 42,
+   "period_us": 48537,
+   "spacing_us": 1553,
+   "packets_per_dwell": 2,
+   "dwell_us": 12134.25,
+   "untimed": [
+    12,
+    57
+   ],
+   "timed": {
+    "27": {
+     "samples": [
+      37590,
+      37587,
+      37583,
+      37589,
+      36037,
+      37584,
+      37571,
+      37583,
+      37583,
+      37583,
+      37586,
+      37584
+     ],
+     "classified": [
+      [
+       37590,
+       "steady"
+      ],
+      [
+       37587,
+       "steady"
+      ],
+      [
+       37583,
+       "steady"
+      ],
+      [
+       37589,
+       "steady"
+      ],
+      [
+       36037,
+       "ref=burst packet 2 (\u22121\u00b7spacing)"
+      ],
+      [
+       37584,
+       "steady"
+      ],
+      [
+       37571,
+       "steady"
+      ],
+      [
+       37583,
+       "steady"
+      ],
+      [
+       37583,
+       "steady"
+      ],
+      [
+       37583,
+       "steady"
+      ],
+      [
+       37586,
+       "steady"
+      ],
+      [
+       37584,
+       "steady"
+      ]
+     ],
+     "steady_us": 37584,
+     "steady_n": 11,
+     "min_us": 36037,
+     "median_us": 37583.5,
+     "min_uncontaminated_us": 36037,
+     "slot_units": 3.0973484146115333
+    }
+   },
+   "cycles": [
+    {
+     "cycle": "1234",
+     "sequence_from_ref": "42\u219257\u219212\u219227",
+     "predicted_slots": {
+      "12": 2,
+      "27": 3,
+      "57": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": 0.097
+     },
+     "max_abs_slot_residual": 0.097,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1243",
+     "sequence_from_ref": "42\u219212\u219227\u219257",
+     "predicted_slots": {
+      "12": 1,
+      "27": 2,
+      "57": 3
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": 1.097
+     },
+     "max_abs_slot_residual": 1.097,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1324",
+     "sequence_from_ref": "42\u219227\u219257\u219212",
+     "predicted_slots": {
+      "12": 3,
+      "27": 1,
+      "57": 2
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": 2.097
+     },
+     "max_abs_slot_residual": 2.097,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1342",
+     "sequence_from_ref": "42\u219257\u219227\u219212",
+     "predicted_slots": {
+      "12": 3,
+      "27": 2,
+      "57": 1
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": 1.097
+     },
+     "max_abs_slot_residual": 1.097,
+     "slot_model_consistent": false
+    },
+    {
+     "cycle": "1423",
+     "sequence_from_ref": "42\u219212\u219257\u219227",
+     "predicted_slots": {
+      "12": 1,
+      "27": 3,
+      "57": 2
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": 0.097
+     },
+     "max_abs_slot_residual": 0.097,
+     "slot_model_consistent": true
+    },
+    {
+     "cycle": "1432",
+     "sequence_from_ref": "42\u219227\u219212\u219257",
+     "predicted_slots": {
+      "12": 2,
+      "27": 1,
+      "57": 3
+     },
+     "ordinal_consistent": true,
+     "slot_residuals": {
+      "27": 2.097
+     },
+     "max_abs_slot_residual": 2.097,
+     "slot_model_consistent": false
+    }
+   ],
+   "ordinal_survivors": [
+    "1234",
+    "1243",
+    "1324",
+    "1342",
+    "1423",
+    "1432"
+   ],
+   "slot_survivors": [
+    "1234",
+    "1423"
+   ],
+   "prediction_in_ordinal_survivors": true,
+   "prediction_in_slot_survivors": true
+  }
+ },
+ "f35_tx2_hashes": {
+  "repo_copy": {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+   "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
+   "bytes": 3183393
+  },
+  "att_raw_copy": {
+   "path": "/workspace/mpm-research/att_raw/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+   "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
+   "bytes": 3183393
+  },
+  "fresh_redownload": {
+   "path": "/tmp/fv_dl/TX2_redownload.txt",
+   "url": "https://github.com/user-attachments/files/36495741/TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+   "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
+   "bytes": 3183393
+  },
+  "recorded_in_46e235c_before_recovery": {
+   "commit": "46e235cdac0b0e4f82fbdf3e29ba0d2f05741698",
+   "file_name": "TX2_AUTO_RAW.txt",
+   "bytes": 3183393,
+   "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85"
+  },
+  "original_user_uploaded_capture_in_other_branch": [
+   {
+    "ref": "origin/research/pascal-dec17-auto-dumps",
+    "path": "research/PASCAL_DEC17/original_captures/TX2_AUTO_RAW.txt",
+    "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
+    "bytes": 3183393,
+    "git_blob": "95c1ad3a993c8f7dcf2de326e533ba86d19c6756"
+   }
+  ],
+  "file_copies_compared": 4,
+  "cross_copy_status": "cross-copy match: 4 file copies agree",
+  "recorded_hash_matches_file": true,
+  "user_independent_confirmation": "The user reported (2026-12-17 audit of 21ac05c) independently confirming this TX2 SHA-256 against the original user-uploaded 3,183,393-byte capture."
+ },
+ "arithmetic": {
+  "sgf22_row_equivalence_mismatches_over_65536": 0,
+  "note": "Equivalence of the documented MP code to (uint8_t)(id2+id3)%5 is a mathematical identity of the MP code; it says nothing about the factory MCU.",
+  "mp_runtime_cycle_per_row": [
+   "1324",
+   "1324",
+   "1324",
+   "1324",
+   "1324"
+  ],
+  "mp_runtime_cycle_cx10_4CD7": "1342",
+  "mp_runtime_cycle_cx10_50E1": "1432",
+  "mp_runtime_cycle_force_1F61": "1324"
+ },
+ "cx10_defect": {
+  "true_order_from_steady_samples": [
+   55,
+   71,
+   60,
+   66
+  ],
+  "tx_model": {
+   "period_us": 51150,
+   "spacing_us": 4164.0,
+   "packets_per_dwell": 3,
+   "slot_offsets_us": {
+    "55": 0,
+    "60": 25581.5,
+    "66": 38054.5,
+    "71": 13106
+   }
+  },
+  "aggregate": {
+   "defective": {
+    "runs": 420,
+    "carry_over": 258,
+    "wrong_min_summary": 87,
+    "wrong_median_summary": 48
+   },
+   "fixed_reset": {
+    "runs": 420,
+    "carry_over": 0,
+    "wrong_min_summary": 0,
+    "wrong_median_summary": 0
+   }
+  },
+  "runs_reproducing_logged_counts_12_9_3_9": 120,
+  "example_reproductions": [
+   {
+    "variant": "defective",
+    "T_scan_periods": 9.0,
+    "start_phase": 0.0,
+    "sample_counts": "12/9/3/9",
+    "contaminated_samples": "{\"66\": [4164.0]}",
+    "min_summary": "55-66-71-60",
+    "median_summary": "55-71-60-66"
+   },
+   {
+    "variant": "defective",
+    "T_scan_periods": 9.0,
+    "start_phase": 0.05,
+    "sample_counts": "12/9/3/9",
+    "contaminated_samples": "{\"66\": [4164.0]}",
+    "min_summary": "55-66-71-60",
+    "median_summary": "55-71-60-66"
+   },
+   {
+    "variant": "defective",
+    "T_scan_periods": 9.0,
+    "start_phase": 0.2,
+    "sample_counts": "12/9/3/9",
+    "contaminated_samples": "{\"66\": [4164.0]}",
+    "min_summary": "55-66-71-60",
+    "median_summary": "55-71-60-66"
+   },
+   {
+    "variant": "defective",
+    "T_scan_periods": 9.0,
+    "start_phase": 0.25,
+    "sample_counts": "12/9/3/9",
+    "contaminated_samples": "{\"66\": [4164.0]}",
+    "min_summary": "55-66-71-60",
+    "median_summary": "55-71-60-66"
+   },
+   {
+    "variant": "defective",
+    "T_scan_periods": 9.0,
+    "start_phase": 0.3,
+    "sample_counts": "12/9/3/9",
+    "contaminated_samples": "{\"66\": [4164.0]}",
+    "min_summary": "55-66-71-60",
+    "median_summary": "55-71-60-66"
+   }
+  ],
+  "logged_count_reproductions_breakdown": {
+   "with_carry_over_contamination": 54,
+   "contaminated_section": [
+    "66"
+   ],
+   "min_summary_counts": {
+    "55-66-71-60": 35,
+    "55-71-60-66": 85
+   },
+   "median_summary_counts": {
+    "55-71-60-66": 120
+   }
+  },
+  "reproduction_vs_exact_event": {
+   "runs_matching_counts_and_wrong_summary": 35,
+   "contaminated_66_values_in_those_runs": {
+    "3213.0": 17,
+    "4164.0": 18
+   },
+   "exact_2636_reproductions_in_those_runs": 0,
+   "closest_to_2636_in_those_runs": 3213.0,
+   "defective_runs": 420,
+   "median_summary_wrong_defective": 48,
+   "min_summary_wrong_defective": 87,
+   "median_summary_wrong_with_reset": 0
+  },
+  "logged_summary": [
+   [
+    55,
+    0
+   ],
+   [
+    66,
+    2636
+   ],
+   [
+    71,
+    8317
+   ],
+   [
+    60,
+    21423
+   ]
+  ],
+  "summary_if_contaminated_2636_removed_min": [
+   55,
+   71,
+   60,
+   66
+  ],
+  "summary_median_of_logged_samples": [
+   55,
+   71,
+   60,
+   66
+  ],
+  "summary_min_of_logged_samples": [
+   55,
+   66,
+   71,
+   60
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{"id": "r19_OWN_93", "commands": [
+ "status", "set timing 0", "set gap 0",
+ "say NEXT IDENTITY OWN (2F 00 3D, row 3): the window will ask for the aircraft power cycle and YES.",
+ "bindid OWN", "status",
+ "say If OWN was VERIFIED: declared selector test (TABLE, DESC, ASC x 4 rounds, about 7 min). Do not touch radio or aircraft.",
+ "runcfg 8 mode=S ident=OWN comp=1 order=2 rounds=4",
+ "runcfg 8 mode=S ident=OWN comp=1 order=5 rounds=4",
+ "runcfg 8 mode=S ident=OWN comp=1 order=0 rounds=4",
+ "say NEXT IDENTITY 93 (row 0): the window will ask for the aircraft power cycle and YES.",
+ "bindid 93", "status",
+ "say If 93 was VERIFIED: declared validation (TABLE, DESC, ASC x 3 rounds, about 5 min). Do not touch radio or aircraft.",
+ "runcfg 7 mode=S ident=93 comp=1 order=2 rounds=3",
+ "runcfg 7 mode=S ident=93 comp=1 order=5 rounds=3",
+ "runcfg 7 mode=S ident=93 comp=1 order=0 rounds=3",
+ "status",
+ "say OWN and 93 DONE. Do not touch anything; Claude will report."
+]}

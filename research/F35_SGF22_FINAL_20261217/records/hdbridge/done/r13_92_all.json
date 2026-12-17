@@ -1,0 +1,11 @@
+{"id": "r13_92_all", "commands": [
+ "status",
+ "bindid 92",
+ "status",
+ "say If 92 was VERIFIED on row 4: retain-one test starts now (TABLE, DESC, ASC, 4 rounds each, ~6 min). Do not touch radio or aircraft. If NOT verified, nothing is measured.",
+ "runcfg 8 mode=S ident=92 comp=1 order=2 rounds=4",
+ "runcfg 8 mode=S ident=92 comp=1 order=5 rounds=4",
+ "runcfg 8 mode=S ident=92 comp=1 order=0 rounds=4",
+ "status",
+ "say 92 done. Do not touch anything; Claude will report."
+]}

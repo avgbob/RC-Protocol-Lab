@@ -1,0 +1,47 @@
+{
+ "id": "r31_E1_wake_r2",
+ "started": "2026-12-17T16:08:42.122316",
+ "commands": [
+  {
+   "cmd": "tmap 8 8 8 8",
+   "seconds": 0.1,
+   "output": "OK TMAP 8 8 8 8\n"
+  },
+  {
+   "cmd": "sr 0 0 0 40",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=40\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 001-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n001-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "tmap 9 9 9 9",
+   "seconds": 0.1,
+   "output": "OK TMAP 9 9 9 9\n"
+  },
+  {
+   "cmd": "sr 504 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        2\n  rounds       3\n  comp         2\n  done         6\n  total        6\n  err          NONE\n  verdict      32\n  act          0\n  init_open    0\n  ref_anchor   55\n  ovr_total    3\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 14934, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say E1 done. Do not touch anything.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: E1 done. Do not touch anything.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:09:18.239922",
+ "link": {
+  "lines": 14934,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

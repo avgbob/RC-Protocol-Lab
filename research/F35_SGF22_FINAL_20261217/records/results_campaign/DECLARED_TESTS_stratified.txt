@@ -1,0 +1,45 @@
+B1 declared confirmation (sessions 3-5):
+B1: 42 cut trials in 12 rounds, 55 within-round pairs
+  best of 6: 12->57->42->27  S=27  tau_w=+0.491  selection-corrected p=0.0003332
+     12->57->42->27  tau_w +0.491  (null mean -0.001)
+     12->57->27->42  tau_w +0.327  (null mean -0.001)
+     12->42->57->27  tau_w +0.200  (null mean -0.005)
+     12->27->57->42  tau_w -0.200  (null mean +0.005)
+     12->42->27->57  tau_w -0.327  (null mean +0.001)
+     12->27->42->57  tau_w -0.491  (null mean +0.001)
+  FROZEN 12-57-42-27: tau_w +0.491, one-sided p = 0.0003332
+
+97 declared confirmation (sessions 14-16):
+97: 31 cut trials in 9 rounds, 40 within-round pairs
+  best of 6: 24->71->39->55  S=21  tau_w=+0.525  selection-corrected p=0.0009997
+     24->71->39->55  tau_w +0.525  (null mean -0.001)
+     24->39->71->55  tau_w +0.050  (null mean +0.001)
+     24->71->55->39  tau_w +0.050  (null mean -0.002)
+     24->39->55->71  tau_w -0.050  (null mean +0.002)
+     24->55->71->39  tau_w -0.050  (null mean -0.001)
+     24->55->39->71  tau_w -0.525  (null mean +0.001)
+  FROZEN 24-71-39-55: tau_w +0.525, one-sided p = 0.0006664
+
+OWN declared selector test (sessions 26-28):
+3D: 41 cut trials in 12 rounds, 52 within-round pairs
+  best of 6: 21->52->36->68  S=29  tau_w=+0.558  selection-corrected p=0.0003332
+     21->52->36->68  tau_w +0.558  (null mean -0.001)
+     21->36->52->68  tau_w +0.288  (null mean +0.003)
+     21->52->68->36  tau_w +0.212  (null mean -0.001)
+     21->36->68->52  tau_w -0.212  (null mean +0.001)
+     21->68->52->36  tau_w -0.288  (null mean -0.003)
+     21->68->36->52  tau_w -0.558  (null mean +0.001)
+  FROZEN 21-52-36-68: tau_w +0.558, one-sided p = 0.0003332
+  FROZEN 21-68-52-36: tau_w -0.288, one-sided p = 0.9857
+  FROZEN 21-36-52-68: tau_w +0.288, one-sided p = 0.02066
+
+93 declared validation (sessions 29-31):
+93: 31 cut trials in 9 rounds, 40 within-round pairs
+  best of 6: 12->57->27->42  S=23  tau_w=+0.575  selection-corrected p=0.0003332
+     12->57->27->42  tau_w +0.575  (null mean +0.003)
+     12->42->57->27  tau_w +0.075  (null mean +0.000)
+     12->27->42->57  tau_w +0.050  (null mean +0.002)
+     12->57->42->27  tau_w -0.050  (null mean -0.002)
+     12->27->57->42  tau_w -0.075  (null mean -0.000)
+     12->42->27->57  tau_w -0.575  (null mean -0.003)
+  FROZEN 12-57-27-42: tau_w +0.575, one-sided p = 0.0003332

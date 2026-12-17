@@ -1,0 +1,13 @@
+{"id": "r05_X_own", "commands": [
+ "status",
+ "say STEP AWAY NOW: radio flat in its spot, do not touch radio or aircraft. Measuring starts in 20 s and runs about 5 minutes.",
+ "wait 20",
+ "set mode LIVE", "set ident OWN", "set order 2", "set comp 1",
+ "start", "wait 30", "stop", "wait 2",
+ "runcfg 10 mode=X ident=OWN rounds=3 order=2",
+ "set mode LIVE", "set comp 1",
+ "start", "wait 30", "stop",
+ "set comp 0",
+ "say DONE: you can come back. Claude will report.",
+ "status"
+]}

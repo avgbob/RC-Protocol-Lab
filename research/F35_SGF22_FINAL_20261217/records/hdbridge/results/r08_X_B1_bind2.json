@@ -1,0 +1,77 @@
+{
+ "id": "r08_X_B1_bind2",
+ "started": "2026-12-17T12:17:33.721301",
+ "commands": [
+  {
+   "cmd": "stop",
+   "seconds": 0.0,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 145144, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say BIND B1 (second try), STEP 1: UNPLUG the aircraft battery NOW (motors disconnected, throttle zero).",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: BIND B1 (second try), STEP 1: UNPLUG the aircraft battery NOW (motors disconnected, throttle zero).\n"
+  },
+  {
+   "cmd": "wait 6",
+   "seconds": 6.0,
+   "output": ""
+  },
+  {
+   "cmd": "say STEP 2: PLUG the aircraft battery back in NOW, then step away.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: STEP 2: PLUG the aircraft battery back in NOW, then step away.\n"
+  },
+  {
+   "cmd": "wait 1",
+   "seconds": 1.0,
+   "output": ""
+  },
+  {
+   "cmd": "bind B1",
+   "seconds": 0.1,
+   "output": "OK BIND 2\n"
+  },
+  {
+   "cmd": "wait 6",
+   "seconds": 6.0,
+   "output": ""
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        ACQ\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 145890, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+   "seconds": 10.6,
+   "output": "[notify] 005-adhoc: NONE {} valid=False\n005-adhoc NONE {} NOT VALID ['firmware error NO_REPLY', 'firmware paused (no replies / bind)']\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        PAUSE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NO_REPLY\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 146590, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say DONE with B1 Mode X. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: DONE with B1 Mode X. Do not touch anything; Claude will report.\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        PAUSE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NO_REPLY\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 146596, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T12:17:57.707810",
+ "link": {
+  "lines": 146596,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

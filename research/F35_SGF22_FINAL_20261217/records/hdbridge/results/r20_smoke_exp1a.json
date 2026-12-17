@@ -1,0 +1,82 @@
+{
+ "id": "r20_smoke_exp1a",
+ "started": "2026-12-17T14:43:58.955098",
+ "commands": [
+  {
+   "cmd": "ping",
+   "seconds": 0.1,
+   "output": "OK hopdiag 3.4-usb\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         7\n  ident        1\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          0\n  init_open    0\n  ref_anchor   0\n  ovr_total    1\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 1088, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "ident3 09 00 91",
+   "seconds": 0.1,
+   "output": "OK IDENT3 09 00 91 row 4\n"
+  },
+  {
+   "cmd": "sr 504 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "tmap 9 9 9 9",
+   "seconds": 0.1,
+   "output": "OK TMAP 9 9 9 9\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set gap 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say SMOKE TEST OK if the lines above show OK. NEXT: identity 09 00 91 (custom). The window will ask for the aircraft power cycle and YES.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: SMOKE TEST OK if the lines above show OK. NEXT: identity 09 00 91 (custom). The window will ask for the aircraft power cycle and YES.\n"
+  },
+  {
+   "cmd": "bindid CUST",
+   "seconds": 37.4,
+   "output": "[notify] module is binding identity CUST (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY CUST: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity CUST VERIFIED: 709 replies on [71]; activation reset\nBINDID {\"ident\": \"CUST\", \"expected_row\": [24, 39, 55, 71], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 7, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {\"71\": 709}, \"windows\": 3392, \"acquisition\": [\"7539\", \"3739\", \"13\", \"6\", \"71\", \"1000\", \"108\", \"127\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        2\n  rounds       10\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   71\n  ovr_total    1\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 2323, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If 09 00 91 was VERIFIED: experiment 1 part 1 (TABLE x 4 rounds, about 2 min). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If 09 00 91 was VERIFIED: experiment 1 part 1 (TABLE x 4 rounds, about 2 min). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "runcfg 6 mode=S ident=CUST comp=1 order=2 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 001-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n001-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        2\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   39\n  ovr_total    3\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 9195, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Part 1 done. Do not touch anything; Claude will check the smoke test and send part 2.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Part 1 done. Do not touch anything; Claude will check the smoke test and send part 2.\n"
+  }
+ ],
+ "ended": "2026-12-17T14:46:23.306401",
+ "link": {
+  "lines": 9195,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

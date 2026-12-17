@@ -1,0 +1,9 @@
+{
+ "written_local_time": "2026-12-17 15:35, after experiment 4 data were collected, before any receiver-cycle analysis of them",
+ "corrects": "HOPDIAG34_EXP4_AMENDMENT_20261217_1510.json",
+ "error": "the amendment names the identity as 08 05 92. The request it accompanied ran 'bindid 92', which binds preset identity 92 = 08 00 92 (id1 = 00).",
+ "raw_evidence": "B records 20:08:49 and 20:09:25 UTC: 'B,...,1,08,92,ack,...,00' (id0 08, id2 92, id1 00); every experiment-4 session (raw sessions 15-29) starts after that bind and before any other bind",
+ "consistency": "the cycle (24 -> 39 -> 55 -> 71, ascending) and the reply rates (0.83-0.86) quoted in the amendment are those of 08 00 92; 08 05 92's cycle is 24 -> 71 -> 39 -> 55. Only the identity label was wrong.",
+ "consequence": "experiment 4 is analysed on 08 00 92 with cycle 24 -> 39 -> 55 -> 71. No result of experiment 4 is attributed to 08 05 92.",
+ "tooling": "f35sr_analyze.py now labels every trial with the full bound identity taken from the B record (ident_full); the older 'ident' column remains id2 only."
+}

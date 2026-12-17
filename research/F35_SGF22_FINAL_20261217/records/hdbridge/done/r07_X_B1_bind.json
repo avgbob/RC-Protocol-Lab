@@ -1,0 +1,11 @@
+{"id": "r07_X_B1_bind", "commands": [
+ "status",
+ "say BIND B1, STEP 1: UNPLUG the aircraft battery NOW (motors disconnected, throttle zero).",
+ "wait 6",
+ "say BIND B1, STEP 2: PLUG the aircraft battery back in NOW, then step away.",
+ "wait 2",
+ "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+ "status",
+ "say DONE with B1 Mode X. Do not touch anything; Claude will report.",
+ "status"
+]}

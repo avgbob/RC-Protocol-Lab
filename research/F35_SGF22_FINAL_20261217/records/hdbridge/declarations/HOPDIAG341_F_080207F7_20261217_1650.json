@@ -1,0 +1,21 @@
+{
+ "declared_local_time": "2026-12-17 16:50, before any 08 02 F7 data",
+ "experiment": "F: combined arithmetic discriminator (final)",
+ "identity": "08 02 F7 (custom); flight address 55 08 02 F7 + CRC (from the F record); same address and binding for all rows",
+ "arithmetic": {
+  "id0+id2": "0x08+0xF7 = 255 -> row 0 (middle byte excluded)",
+  "id0+id1+id2 full width": "257 -> row 2",
+  "uint8(id0+id1+id2)": "257 mod 256 = 1 -> row 1"
+ },
+ "hypotheses": {
+  "X (middle excluded)": "row 0",
+  "W (three-byte, 8-bit wrap)": "row 1",
+  "F (three-byte, full width)": "row 2"
+ },
+ "prior_support": "B, C1, C2 support three-byte rows; D supports 8-bit wrap for id0+id2 overflow with id1 = 00. This test is the first where the wrap applies only to a three-byte sum.",
+ "design": "bindrows 0,2,1 10 2 6: one bind and one aircraft power cycle, then blocks rows 0, 2, 1, 0, 2, 1 in one bound state; each block 6 s telemetry before and 10 s after a module throttle step (INIT AUTO, operator motors confirmation); same ROW override machinery",
+ "rule": "block valid if every transmitted channel belongs to the requested row after its F record; a row RESPONDS if every valid block on it has >= 30 replies, none off-row; SILENT if every valid block has < 5. Outcomes: ONLY_ROW_r (one responds, the others silent) -> the hypothesis predicting r; MULTIPLE, NEITHER or UNRESOLVED -> no arithmetic conclusion",
+ "repeat": "only if NEITHER or UNRESOLVED: one repeat after a fresh power cycle with reversed order 1,2,0 (bindrows 1,2,0 10 2 6); a changed outcome -> ACQUISITION_DEPENDENT. Both runs kept.",
+ "limits": "no firmware change; no further identities; selector (257&3 = 1, descending under both wrap variants) not tested here",
+ "safety": "motors physically disconnected; throttle interlocks unchanged"
+}

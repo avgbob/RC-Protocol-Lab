@@ -1,0 +1,15 @@
+{"id": "r17_8E_block", "commands": [
+ "status",
+ "bindid 8E",
+ "status",
+ "say If 8E was VERIFIED on row 0: declared recovery test starts now (TABLE, DESC, ASC x 4 rounds, about 7 minutes). Do not touch radio or aircraft.",
+ "set timing 0", "set gap 0",
+ "runcfg 8 mode=S ident=8E comp=1 order=2 rounds=4",
+ "runcfg 8 mode=S ident=8E comp=1 order=5 rounds=4",
+ "runcfg 8 mode=S ident=8E comp=1 order=0 rounds=4",
+ "say SERVO-TAG on 8E next: point the phone at the ELEVATOR with this window in view. START VIDEO NOW. Tagging begins in 20 s, runs about 2 minutes. Do not touch the radio sticks.",
+ "wait 20",
+ "runcfg 4 mode=T ident=8E rounds=3 order=2",
+ "say SERVO-TAG DONE: stop the video and copy it into Downloads\\f35bridge. Do not touch the radio.",
+ "status"
+]}

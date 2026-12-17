@@ -1,0 +1,57 @@
+{
+ "id": "r13_92_all",
+ "started": "2026-12-17T13:00:54.230859",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        0\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   27\n  ovr_total    404\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 94412, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "bindid 92",
+   "seconds": 35.5,
+   "output": "[notify] module is binding identity 92 (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY 92: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity 92 VERIFIED: 714 replies on [55]; activation reset\nBINDID {\"ident\": \"92\", \"expected_row\": [24, 39, 55, 71], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 61, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {\"55\": 714}, \"windows\": 3400, \"acquisition\": [\"38818\", \"51289\", \"1\", \"1\", \"55\", \"1000\", \"110\", \"128\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        0\n  rounds       4\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   55\n  ovr_total    404\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 96553, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If 92 was VERIFIED on row 4: retain-one test starts now (TABLE, DESC, ASC, 4 rounds each, ~6 min). Do not touch radio or aircraft. If NOT verified, nothing is measured.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If 92 was VERIFIED on row 4: retain-one test starts now (TABLE, DESC, ASC, 4 rounds each, ~6 min). Do not touch radio or aircraft. If NOT verified, nothing is measured.\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=92 comp=1 order=2 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 008-adhoc: 32 {'vS': 32} valid=True\n008-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=92 comp=1 order=5 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 009-adhoc: 32 {'vS': 32} valid=True\n009-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=92 comp=1 order=0 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 010-adhoc: 32 {'vS': 32} valid=True\n010-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        0\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   55\n  ovr_total    524\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 117227, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say 92 done. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: 92 done. Do not touch anything; Claude will report.\n"
+  }
+ ],
+ "ended": "2026-12-17T13:06:49.211686",
+ "link": {
+  "lines": 117227,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

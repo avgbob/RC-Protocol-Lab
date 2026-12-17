@@ -1,0 +1,1084 @@
+Bad frame RX
+No input signal
+Protocol selected: 1, sub proto 0, rxnum 0, option 0
+Protocol selected: 86, sub proto 0, rxnum 0, option 0
+Proto=Config, nbr_sub=0, Sub=, Opt=0, FS=0, CHMap=0, rfSw=0
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+Protocol selected: 63, sub proto 0, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=250Kbps, Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 1, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=1M
+Proto=XN297DP, nbr_sub=7, Sub=1Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Protocol selected: 63, sub proto 2, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=2M
+Proto=XN297DP, nbr_sub=7, Sub=2Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+Protocol selected: 63, sub proto 4, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=NRF   , Opt=8, FS=0, CHMap=0, rfSw=2
+NRF dump, len=9, rf=0, address length=5, bitrate=250K
+Protocol selected: 63, sub proto 5, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=CC2500, Opt=8, FS=0, CHMap=0, rfSw=2
+CC2500 dump, len=38, rf=54, address length=5, bitrate=250K
+Protocol selected: 63, sub proto 4, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=NRF   , Opt=8, FS=0, CHMap=0, rfSw=2
+NRF dump, len=9, rf=0, address length=5, bitrate=250K
+Protocol selected: 63, sub proto 5, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=CC2500, Opt=8, FS=0, CHMap=0, rfSw=2
+CC2500 dump, len=38, rf=54, address length=5, bitrate=250K
+Protocol selected: 63, sub proto 6, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=XN297 , Opt=8, FS=0, CHMap=0, rfSw=2
+Using NRF
+XN297 dump, len=9, rf=0, address length=5
+Protocol selected: 63, sub proto 5, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=CC2500, Opt=8, FS=0, CHMap=0, rfSw=2
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+Protocol selected: 63, sub proto 2, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=2M
+Proto=XN297DP, nbr_sub=7, Sub=2Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Protocol selected: 63, sub proto 1, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=1M
+Proto=XN297DP, nbr_sub=7, Sub=1Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=48,0x30
+Channel=0,0x00
+Protocol selected: 63, sub proto 0, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=250Kbps, Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 1, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=1M
+Proto=XN297DP, nbr_sub=7, Sub=1Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 2, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=2M
+Proto=XN297DP, nbr_sub=7, Sub=2Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30Protocol selected: 63, sub proto 3, rxnum 1, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+
+Packet detected: bitrate=Using NRF
+1M C=25 Enhanced pid=3 S=Y A= C7 95 3C BB A5 P(8)= A0 09 0B 81 00 08 00 92
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28
+RX on channel: 28, Time:     0us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15912us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15905us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15912us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15908us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15913us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15901us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 31823us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15905us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15905us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15911us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15910us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15908us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15907us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15910us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15916us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15905us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 31817us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15906us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15916us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15911us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15906us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 31815us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15904us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15910us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15913us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15912us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15907us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15912us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15911us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15903us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15912us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15911us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 31808us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15912us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15908us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15905us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15911us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15905us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15909us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15921us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15904us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15910us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 31812us P: A0 09 0B 81 00 08 00 92
+RX on channel: 28, Time: 15915us P: A0 09 0B 81 00 08 00 92
+Trying RF channel: ,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+1 RF channels identified: 28[51]
+Keeping only RF channels with more than 34 packets: 28*
+--------------------------------
+Identifying RF channels order.
+Time between CH:28 and CH:28
+Time: 15905us
+Time: 15911us
+Time: 15914us
+Time: 15913us
+Time: 15913us
+Time: 15910us
+Time: 15909us
+Time: 15905us
+Time: 15901us
+Time: 15908us
+Time: 15917us
+Time: 31825us
+
+
+Channel order:
+28:     0us
+28: 15901us
+
+--------------------------------
+Identifying Sticks and features.
+P: A0 09 0B 81 00 08 00 92
+Protocol selected: 86, sub proto 0, rxnum 0, option 0
+Proto=Config, nbr_sub=0, Sub=, Opt=0, FS=0, CHMap=0, rfSw=0
+TEL_BUF_FULL 45
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 45
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 45
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 45
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 45
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 45
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+Protocol selected: 63, sub proto 0, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=250Kbps, Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 1, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=1M
+Proto=XN297DP, nbr_sub=7, Sub=1Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 2, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=2M
+Proto=XN297DP, nbr_sub=7, Sub=2Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58Protocol selected: 1, sub proto 0, rxnum 0, option 0
+Protocol selected: 86, sub proto 0, rxnum 0, option 0
+Proto=Config, nbr_sub=0, Sub=, Opt=0, FS=0, CHMap=0, rfSw=0
+TEL_BUF_FULL 45
+TEL_BUF_FULL 46
+TEL_BUF_FULL 46
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+TEL_BUF_FULL 47
+Protocol selected: 63, sub proto 0, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=250Kbps, Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=58,0x3A
+Channel=0,0x00
+Protocol selected: 63, sub proto 1, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=1M
+Proto=XN297DP, nbr_sub=7, Sub=1Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 2, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=2M
+Proto=XN297DP, nbr_sub=7, Sub=2Mbps , Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21
+
+Packet detected: bitrate=Using NRF
+1M C=21 Enhanced pid=1 S=Y A= 55 08 00 92 14 P(9)= 88 01 7F 80 7F 18 00 10 42
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21
+RX on channel: 21, Time:     0us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 63616us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 31817us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time:  3961us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 91470us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 95427us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 67596us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 63626us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 155107us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time:  3966us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 27847us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 63633us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 31811us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time:  3975us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 63632us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 95445us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 31815us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 21, Time: 27847us P: A4 01 7F 80 7F 18 00 10 42
+Trying RF channel: ,22,23,24
+RX on channel: 24, Time:     0us P: A4 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3962us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27855us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3966us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27844us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3966us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27848us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3966us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27844us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3969us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27848us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3965us P: B9 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27843us P: 80 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3971us P: 81 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27840us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3964us P: 85 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 59662us P: 8C 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3969us P: 8D 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27849us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3965us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27842us P: 94 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 31827us P: 98 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3954us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27838us P: 9C 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3970us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27841us P: A0 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3968us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27842us P: A4 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3969us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27842us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3962us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27850us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3966us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27847us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3966us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27836us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3967us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27850us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3965us P: B9 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 31815us P: 81 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27836us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3967us P: 85 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27845us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3970us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 59660us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3963us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27849us P: 94 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3963us P: 95 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27845us P: 98 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time:  3965us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 24, Time: 27849us P: 9C 01 7F 80 7F 18 00 10 42
+Trying RF channel: ,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39
+RX on channel: 39, Time:     0us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3960us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27850us P: 8C 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3968us P: 8D 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27843us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3977us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27837us P: 94 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3970us P: 95 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27841us P: 98 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3967us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27854us P: 9C 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3962us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27844us P: A0 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3972us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27845us P: A4 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3967us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27843us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3968us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 31807us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27848us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3963us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27844us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3974us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27841us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 31815us P: 80 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3963us P: 81 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27856us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3960us P: 85 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27853us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3964us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27850us P: 8C 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3966us P: 8D 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27849us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3969us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27848us P: 94 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3967us P: 95 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27841us P: 98 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3961us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27854us P: 9C 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3960us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27849us P: A0 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3962us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 31811us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27850us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3961us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27847us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3970us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 59654us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3973us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time: 27839us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 39, Time:  3968us P: B9 01 7F 80 7F 18 00 10 42
+Trying RF channel: ,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55
+RX on channel: 55, Time:     0us P: B9 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  7526us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 31809us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3989us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  4411us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 23422us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3979us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  4406us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 23426us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3967us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 27854us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3982us P: B9 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 20310us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  7519us P: 80 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3970us P: 81 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  8389us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 19452us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3986us P: 85 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 27828us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3983us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 24282us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3558us P: 8C 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3962us P: 8D 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  4428us P: 8D 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 23424us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3972us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  8381us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 19888us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3539us P: 95 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 20323us P: 95 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  7525us P: 98 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3985us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  8375us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 11945us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  7514us P: 9C 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3969us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  4428us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 51686us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3552us P: A4 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3966us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  8386us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 19471us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3973us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  8384us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 19461us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3965us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 27852us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3967us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  4431us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time:  3962us P: D0 01 7F 80 7F 18 00 10 42
+RX on channel: 55, Time: 19461us P: B4 01 7F 80 7F 18 00 10 42
+Trying RF channel: ,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71
+RX on channel: 71, Time:     0us P: A0 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3968us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27860us P: A4 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3951us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27844us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3967us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27841us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3971us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27847us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3965us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27851us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3959us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27858us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3955us P: B9 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 31809us P: 81 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27846us P: 84 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3960us P: 85 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27844us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3978us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 59666us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3952us P: 91 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27844us P: 94 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3964us P: 95 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27862us P: 98 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3959us P: 99 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27856us P: 9C 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3953us P: 9D 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27867us P: A0 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3978us P: A1 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27816us P: A4 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3965us P: A5 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27868us P: A8 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3952us P: A9 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27844us P: AC 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3968us P: AD 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27859us P: B0 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3946us P: B1 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27843us P: B4 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3973us P: B5 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27858us P: B8 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3958us P: B9 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27841us P: 80 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3976us P: 81 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 31808us P: 85 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27839us P: 88 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3969us P: 89 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27845us P: 8C 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3970us P: 8D 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 27858us P: 90 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time: 31816us P: 94 01 7F 80 7F 18 00 10 42
+RX on channel: 71, Time:  3956us P: 95 01 7F 80 7F 18 00 10 42
+Trying RF channel: ,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+5 RF channels identified: 21[18] 24[51] 39[51] 55[51] 71[51]
+Keeping only RF channels with more than 34 packets: 24* 39 55 71
+--------------------------------
+Identifying RF channels order.
+Time between CH:24 and CH:24
+Time:  3969us
+Time:  3968us
+Time:  3961us
+Time:  3969us
+Time:  3960us
+Time:  3963us
+Time:  3962us
+Time:  3975us
+Time:  3973us
+Time:  3964us
+Time:  3961us
+Time:  3967us
+Time between CH:24 and CH:39
+Time:  3993us
+Time:  7960us
+Time: 39766us
+Time:  7949us
+Time:  7959us
+Time:  7947us
+Time:  7960us
+Time:  7948us
+Time:  7960us
+Time:  7952us
+Time:  7954us
+Time:  3984us
+Time between CH:24 and CH:55
+Time: 11938us
+Time: 15907us
+Time: 15910us
+Time: 15903us
+Time: 16348us
+Time: 15910us
+Time: 15901us
+Time: 47746us
+Time: 15906us
+Time: 12353us
+Time: 15906us
+Time: 15900us
+Time between CH:24 and CH:71
+Time: 19910us
+Time: 23877us
+Time: 23884us
+Time: 23866us
+Time: 23874us
+Time: 23865us
+Time: 23868us
+Time: 23863us
+Time: 23873us
+Time: 27827us
+Time: 23878us
+Time: 23860us
+
+
+Channel order:
+24:     0us
+24:  3960us
+39:  3984us
+55: 11938us
+71: 19910us
+
+--------------------------------
+Identifying Sticks and features.
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: 9D 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8C 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 94 01 7F 80 7F 18 00 10 42
+P: 95 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 8D 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42
+P: 98 01 7F 80 7F 18 00 10 42
+P: 99 01 7F 80 7F 18 00 10 42
+P: 9C 01 7F 80 7F 18 00 10 42
+P: A0 01 7F 80 7F 18 00 10 42
+P: A1 01 7F 80 7F 18 00 10 42
+P: A4 01 7F 80 7F 18 00 10 42
+P: A5 01 7F 80 7F 18 00 10 42
+P: A8 01 7F 80 7F 18 00 10 42
+P: A9 01 7F 80 7F 18 00 10 42
+P: AC 01 7F 80 7F 18 00 10 42
+P: AD 01 7F 80 7F 18 00 10 42
+P: B0 01 7F 80 7F 18 00 10 42
+P: B1 01 7F 80 7F 18 00 10 42
+P: B4 01 7F 80 7F 18 00 10 42
+P: B5 01 7F 80 7F 18 00 10 42
+P: B8 01 7F 80 7F 18 00 10 42
+P: B9 01 7F 80 7F 18 00 10 42
+P: 80 01 7F 80 7F 18 00 10 42
+P: 81 01 7F 80 7F 18 00 10 42
+P: 84 01 7F 80 7F 18 00 10 42
+P: 85 01 7F 80 7F 18 00 10 42
+P: 88 01 7F 80 7F 18 00 10 42
+P: 89 01 7F 80 7F 18 00 10 42
+P: 90 01 7F 80 7F 18 00 10 42
+P: 91 01 7F 80 7F 18 00 10 42

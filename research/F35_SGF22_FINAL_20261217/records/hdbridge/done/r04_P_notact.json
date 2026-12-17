@@ -1,0 +1,10 @@
+{"id": "r04_P_notact", "commands": [
+ "status",
+ "act no",
+ "say MODE P, NOT ACTIVATED: hands off radio and aircraft for about 5 minutes. Radio flat in its spot, throttle zero.",
+ "runcfg 15 mode=P ident=OWN rounds=10 order=2",
+ "status",
+ "say Run finished. Module passes sticks through again: move aileron/elevator/rudder for a few seconds, THROTTLE STAYS ZERO. Tell Claude whether the surfaces respond.",
+ "wait 15",
+ "status"
+]}

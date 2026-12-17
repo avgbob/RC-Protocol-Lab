@@ -1,0 +1,38 @@
+{
+ "declared_local_time": "2026-12-17 16:00, before any HOPDIAG3.4.1 hardware data",
+ "amends": "HOPDIAG341_A..E declarations of 16:05 (same session; written as a separate amendment, originals unchanged)",
+ "identity_tests": {
+  "telemetry_before_and_after_throttle": "every block records neutral LIVE telemetry for 6 s BEFORE the module throttle step and 10 s AFTER it (bindrows R1 R2 10 2 6). Throttle is not assumed necessary for telemetry. INIT AUTO stays gated by the operator's motors confirmation and the firmware interlocks.",
+  "block_validity": "a block (pre and post phase each) is valid only if every transmitted channel belongs to the requested row after the F record shows that row in force",
+  "row_states": "a row RESPONDS if, in every valid block on it, pre+post replies >= 30 and no reply on another row's channel; it is SILENT if every valid block has < 5 replies; otherwise MIXED",
+  "outcomes": {
+   "ONLY_A": "first-listed row responds, second silent",
+   "ONLY_B": "second-listed row responds, first silent",
+   "BOTH": "both respond",
+   "NEITHER": "both silent",
+   "UNRESOLVED": "any mixed or invalid row"
+  },
+  "confirmation": "blocks run A, B, A, B in the same bound receiver state: a responding row is confirmed only if it responds again after switching away and back",
+  "interpretation": "ONLY_A / ONLY_B are evidence for the hypothesis predicting that row for this identity; BOTH -> H3 or a non-row mechanism; NEITHER, no bind ACK, or absent telemetry alone are never evidence for an arithmetic rule",
+  "separately_recorded": [
+   "transmitted identity (F, B records)",
+   "bind acknowledgement",
+   "telemetry before throttle step",
+   "telemetry after throttle step",
+   "flight address CRC (F)",
+   "selected and responding row",
+   "acquisition failures and unresolved results"
+  ]
+ },
+ "E2_opportunity_accounting": {
+  "per_trial": [
+   "actual post-interruption SEND timestamps (W t0 + per-slot deviation)",
+   "transmitted channel of every post-interruption slot",
+   "traversal phase (slot position) at resume",
+   "index and time of the first opportunity on each channel after resume",
+   "listening windows actually available (TX complete, not suppressed)"
+  ],
+  "design_check": "frozen gaps and advancing blackouts of 8/16/24 slots both resume at slot 0; verified per trial from W records, trials resuming elsewhere analysed separately",
+  "analysis": "E2a/E2b permutations within strata of (pre-interruption anchor, resume slot position); first-reply latency also expressed relative to the first opportunity on the reply channel; no uniform null"
+ }
+}

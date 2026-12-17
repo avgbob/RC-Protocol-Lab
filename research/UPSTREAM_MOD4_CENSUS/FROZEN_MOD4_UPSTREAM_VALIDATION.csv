@@ -1,0 +1,17 @@
+product,identity_raw,id0,id1,id2,byte_sum_8bit,selector,predicted_rank_cycle,observed_or_compatible,applicability_class,evidence_quality,in_hypothesis_derivation_set,verdict,source
+SG F22 TX#1,1F 61,0x1F,0x00,0x61,128,0,1324,1324,A1 core,direct + exclusion (68 untimed),no (known before freeze),match,#1097 TX+airplane+VV
+SG F22 TX#2,2A DE,0x2A,0x00,0xDE,8,0,1324,1324,A1 core,strong inference,no (known before freeze),match,#944 new.3 (prior work)
+KF700 J20,00 0B,0x00,0x00,0x0B,11,3,1423,1423,A1 core,direct + exclusion (61 untimed) [new]; PID method agrees,no (known before freeze),match,#1097 J20TX+Plane+6v phase 3
+FMS T28 Dump5,0D B6,0x0D,0x00,0xB6,195,3,1423,1423,A1 core,"direct, all four timed",no (known before freeze),match,#655 Dump5
+FMS T28 Dump3,0D B6,0x0D,0x00,0xB6,195,3,1423,1234 1423,A1 core,partial (27 precedes 42),no,partial agreement (prediction among compatible classes),#655 Dump3
+Cheerson CX-10 red TX A,4C D7,0x4C,0x00,0xD7,35,3,1423,1423,A1 core,"direct, all four timed (one artifact sample explained)",no (known before freeze),match,#542 GiornoMessed
+Cheerson CX-10 red TX B,50 E1,0x50,0x00,0xE1,49,1,1432,1432 (claimed),A1 core,secondary unverifiable array claim,no,unresolved (claimed order agrees; not counted),PR #1122 5289eff6
+ParkTen F22S,29 B4,0x29,0x00,0xB4,221,1,1432,all,A1 core,membership only,no,unresolved,#1097 ch45_f22s
+SG F22 TX2 comment,27 51,0x27,0x00,0x51,120,0,1324,all,A1 core,ID only,no,unresolved,code comment
+SG F22 TX3 comment,2B 0C,0x2B,0x00,0x0C,55,3,1423,all,A1 core,ID only,no,unresolved,code comment
+SAYZON F35 TX1,08 00 92,0x08,0x00,0x92,154,2,1234,1234,A2 F35 variant,"direct, all four timed",YES (hypothesis derived from F35 work),match,PR #1231 attachment 36495742
+SAYZON F35 TX2,08 00 B1,0x08,0x00,0xB1,185,1,1432,1432,A2 F35 variant,"direct, all four timed",YES (hypothesis derived from F35 work),match,PR #1231 attachment 36495741
+WPL D12/KEI ID A,69 A5 37 4D 8B (addr),,,,,,not computed (identity-byte mapping undefined outside family),1243,B unrelated XN297,"direct x2 (#1120 c3115296657, c3124470371)",n/a,NOT APPLICABLE - but shows a cycle class (1243) the frozen mapping can never output,"direct x2 (#1120 c3115296657, c3124470371)"
+WPL D12/KEI ID B,96 2A A9 32 B4 (addr),,,,,,not computed (identity-byte mapping undefined outside family),1342,B unrelated XN297,"direct x3 (#1120 c3115301119, c3115263599, c3122177968)",n/a,NOT APPLICABLE - 1342 is the reverse of 1243; also outside the mapping range,"direct x3 (#1120 c3115301119, c3115263599, c3122177968)"
+YuXiang E190,B3 13 36 DD D9 (addr),,,,,,not computed (identity-byte mapping undefined outside family),1234,B unrelated XN297,direct (#1057 body),n/a,NOT APPLICABLE,direct (#1057 body)
+FX/SU35 (QF009),91 A7 C0 CC CC (addr),,,,,,not computed (identity-byte mapping undefined outside family),1234,B unrelated XN297,noisy direct (#1103 su35_planeoff),n/a,NOT APPLICABLE,noisy direct (#1103 su35_planeoff)

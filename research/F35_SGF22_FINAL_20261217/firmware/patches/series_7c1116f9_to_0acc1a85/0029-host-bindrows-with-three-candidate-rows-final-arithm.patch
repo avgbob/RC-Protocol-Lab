@@ -1,0 +1,60 @@
+From 0acc1a852289db5c47c63952cc3df4c0713c5de3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 16:48:04 -0500
+Subject: [PATCH 29/29] host: bindrows with three candidate rows (final
+ arithmetic discriminator)
+
+---
+ tools/hopdiag_host/hdconsole.py |  5 +++--
+ tools/hopdiag_host/hdlab.py     | 19 +++++++++++++------
+ 2 files changed, 16 insertions(+), 8 deletions(-)
+
+diff --git a/tools/hopdiag_host/hdconsole.py b/tools/hopdiag_host/hdconsole.py
+index 8582111e..07997da4 100644
+--- a/tools/hopdiag_host/hdconsole.py
++++ b/tools/hopdiag_host/hdconsole.py
+@@ -79,8 +79,9 @@ class Console(cmd.Cmd):
+         in the same bound state, counting replies per row (3.4.1)"""
+         import json
+         p = a.split()
+-        if len(p) < 2: print('usage: bindrows R1 R2 [BLOCK_S] [CYCLES]'); return
+-        rows = [int(p[0]), int(p[1])]
++        if len(p) < 1 or (len(p) < 2 and ',' not in p[0]): print('usage: bindrows R1 R2 [BLOCK_S] [CYCLES] [PRE_S] | bindrows R1,R2,R3 [BLOCK_S] [CYCLES] [PRE_S]'); return
++        if ',' in p[0]: rows = [int(x) for x in p[0].split(',')]; p = [p[0], ''] + p[1:]      # 'bindrows 0,2,1 BLOCK CYC PRE'
++        else: rows = [int(p[0]), int(p[1])]
+         bs = float(p[2]) if len(p) > 2 else 10.0; cy = int(p[3]) if len(p) > 3 else 2; pre = float(p[4]) if len(p) > 4 else 6.0
+         try: print('BINDROWS', json.dumps(self.hd.bind_rows(rows, block_s=bs, cycles=cy, pre_s=pre)))
+         except hdlab.LabError as e: print('ERR', e)
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+index 1e82827c..6e826107 100644
+--- a/tools/hopdiag_host/hdlab.py
++++ b/tools/hopdiag_host/hdlab.py
+@@ -395,12 +395,19 @@ class HopDiag:
+                 if b and all(x['silent'] for x in b): return 'silent'
+                 return 'mixed_or_invalid'
+             v = {r: verdict(r) for r in rows}; out['row_verdicts'] = v
+-            ra, rb = rows[0], rows[1]
+-            if v[ra] == 'responds' and v[rb] == 'silent': out['outcome'] = f'ONLY_A (row {ra})'
+-            elif v[rb] == 'responds' and v[ra] == 'silent': out['outcome'] = f'ONLY_B (row {rb})'
+-            elif v[ra] == 'responds' and v[rb] == 'responds': out['outcome'] = 'BOTH'
+-            elif v[ra] == 'silent' and v[rb] == 'silent': out['outcome'] = 'NEITHER'
+-            else: out['outcome'] = 'UNRESOLVED (mixed or invalid blocks)'
++            if len(rows) == 2:
++                ra, rb = rows[0], rows[1]
++                if v[ra] == 'responds' and v[rb] == 'silent': out['outcome'] = f'ONLY_A (row {ra})'
++                elif v[rb] == 'responds' and v[ra] == 'silent': out['outcome'] = f'ONLY_B (row {rb})'
++                elif v[ra] == 'responds' and v[rb] == 'responds': out['outcome'] = 'BOTH'
++                elif v[ra] == 'silent' and v[rb] == 'silent': out['outcome'] = 'NEITHER'
++                else: out['outcome'] = 'UNRESOLVED (mixed or invalid blocks)'
++            else:                                       # 3+ candidate rows (final discriminator)
++                resp = [r for r in rows if v[r] == 'responds']; sil = [r for r in rows if v[r] == 'silent']
++                if len(resp) == 1 and len(sil) == len(rows) - 1: out['outcome'] = f'ONLY_ROW_{resp[0]}'
++                elif len(resp) > 1: out['outcome'] = 'MULTIPLE (rows ' + ','.join(map(str, resp)) + ')'
++                elif len(sil) == len(rows): out['outcome'] = 'NEITHER'
++                else: out['outcome'] = 'UNRESOLVED (mixed or invalid blocks)'
+             out['responding_rows'] = [r for r in rows if v[r] == 'responds']
+             out['result'] = out['outcome']
+             self._ok('SET comp 0')
+-- 
+2.43.0
+

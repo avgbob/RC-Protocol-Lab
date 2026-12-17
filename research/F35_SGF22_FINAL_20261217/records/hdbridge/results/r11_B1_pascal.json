@@ -1,0 +1,62 @@
+{
+ "id": "r11_B1_pascal",
+ "started": "2026-12-17T12:36:34.910895",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         7\n  ident        1\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          0\n  init_open    0\n  ref_anchor   0\n  ovr_total    1\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 1083, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "bindid B1",
+   "seconds": 40.1,
+   "output": "[notify] module is binding identity B1 (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY B1: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity B1 VERIFIED: 696 replies on [27]; activation reset\nBINDID {\"ident\": \"B1\", \"expected_row\": [12, 27, 42, 57], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 127, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [12, 27, 42, 57], \"replies_by_channel\": {\"27\": 696}, \"windows\": 3400, \"acquisition\": [\"11187\", \"5566\", \"2\", \"0\", \"27\", \"1000\", \"114\", \"128\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       10\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   27\n  ovr_total    1\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 3386, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If B1 was VERIFIED: Pascal single-channel test on B1 starts now (stock order DESC, then ASC, then TABLE), then Mode X row 0. About 15 minutes. Step away and do not touch anything. If B1 was NOT verified, the runs below will pause without measuring.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If B1 was VERIFIED: Pascal single-channel test on B1 starts now (stock order DESC, then ASC, then TABLE), then Mode X row 0. About 15 minutes. Step away and do not touch anything. If B1 was NOT verified, the runs below will pause without measuring.\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=B1 comp=1 order=5 rounds=3",
+   "seconds": 81.2,
+   "output": "[notify] 001-adhoc: 32 {'vS': 32} valid=True\n001-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=B1 comp=1 order=0 rounds=3",
+   "seconds": 81.2,
+   "output": "[notify] 002-adhoc: 32 {'vS': 32} valid=True\n002-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=B1 comp=1 order=2 rounds=3",
+   "seconds": 81.2,
+   "output": "[notify] 003-adhoc: 32 {'vS': 32} valid=True\n003-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 10 mode=X ident=B1 rounds=3 order=2",
+   "seconds": 222.4,
+   "output": "[notify] 004-adhoc: X_NONE {'vX': 'X_NONE'} valid=True\n004-adhoc X_NONE {'vX': 'X_NONE'} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.0,
+   "output": "  state        DONE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         1\n  done         96\n  total        96\n  err          NONE\n  verdict      16\n  act          3\n  init_open    0\n  ref_anchor   27\n  ovr_total    284\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 33804, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say DONE with B1. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: DONE with B1. Do not touch anything; Claude will report.\n"
+  }
+ ],
+ "ended": "2026-12-17T12:45:01.124638",
+ "link": {
+  "lines": 33804,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

@@ -1,0 +1,10 @@
+{"id": "r16_97_confirm", "commands": [
+ "status",
+ "say 97 CYCLE CONFIRMATION (declared): about 4 minutes, nothing to do. Do not touch radio or aircraft.",
+ "set timing 0", "set gap 0",
+ "runcfg 6 mode=S ident=97 comp=1 order=2 rounds=3",
+ "runcfg 6 mode=S ident=97 comp=1 order=5 rounds=3",
+ "runcfg 6 mode=S ident=97 comp=1 order=0 rounds=3",
+ "status",
+ "say 97 confirmation done. Do not touch anything; Claude will report."
+]}

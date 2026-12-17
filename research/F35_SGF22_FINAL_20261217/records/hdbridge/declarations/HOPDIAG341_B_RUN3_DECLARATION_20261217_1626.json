@@ -1,0 +1,18 @@
+{
+ "declared_local_time": "2026-12-17 16:26, after B runs 1-2, before B run 3",
+ "purpose": "separate operator timing (run 1 power cycle before the prompt) from start-row dependence",
+ "run3": {
+  "request": "r33c_B_080292_run3",
+  "identity": "08 02 92",
+  "order": "4,1,4,1 (original)",
+  "block": "6 s pre + 10 s post throttle step, 2 cycles",
+  "instruction": "power cycle only after the YES prompt"
+ },
+ "interpretation": {
+  "run3 ONLY row 1": "start row does not matter; run 1 attributed to operator timing (reported); B supports H1 (id1 in the row rule) for 08 02 92",
+  "run3 NEITHER": "start row 4 prevents acquisition: ACQUISITION_DEPENDENT, no arithmetic conclusion",
+  "run3 ONLY row 4": "contradicts run 2: ACQUISITION_DEPENDENT / inconsistent, no arithmetic conclusion",
+  "run3 BOTH or mixed": "UNRESOLVED"
+ },
+ "limit": "no further B runs; all three runs reported"
+}

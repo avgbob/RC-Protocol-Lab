@@ -1,0 +1,17 @@
+{
+ "firmware": "HOPDIAG3.4.1 USB (HOPDIAG341_USB.bin, sha256 b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19)",
+ "safety": "motors physically disconnected throughout; INIT AUTO only after operator motors confirmation; throttle interlocks unchanged",
+ "status": "PREPARED - not run; bench work only after the operator confirms readiness",
+ "experiment": "E1: frozen-gap wake smoke test",
+ "identity": "08 00 92 (bound)",
+ "design": "mode S comp 2, TMAP 8 8 8 8, SR 0 0 0 40 (40 ms frozen gap), order TABLE, 3 rounds",
+ "pass_criteria": [
+  "every blackout trial has an L record with tx_complete = 1 and wake lead 5000 us",
+  "resume slot code is not 't' in any trial",
+  "no blackout trial invalid for TXTO (reason 2); T reason 0",
+  "L gap_us = 40000 and resume deviation within +-50 us",
+  "sequence step across each gap = 8 (frozen)"
+ ],
+ "failure": "any criterion failed -> stop; no timing experiment (E2); report and analyse",
+ "declared_local_time": "2026-12-17 16:05, before any HOPDIAG3.4.1 hardware data"
+}

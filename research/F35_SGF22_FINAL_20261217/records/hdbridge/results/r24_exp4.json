@@ -1,0 +1,227 @@
+{
+ "id": "r24_exp4",
+ "started": "2026-12-17T15:08:47.683105",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        6\n  cur_ident    6\n  bound_ident  6\n  order        2\n  rounds       10\n  comp         2\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   68\n  ovr_total    21\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 94871, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "tmap 9 9 9 9",
+   "seconds": 0.1,
+   "output": "OK TMAP 9 9 9 9\n"
+  },
+  {
+   "cmd": "sr 504 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set gap 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say EXPERIMENT 4 (timing) on identity 92. The window will ask for the aircraft power cycle and YES.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: EXPERIMENT 4 (timing) on identity 92. The window will ask for the aircraft power cycle and YES.\n"
+  },
+  {
+   "cmd": "bindid 92",
+   "seconds": 50.7,
+   "output": "[notify] module is binding identity 92 (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY 92: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity 92 VERIFIED: 688 replies on [55]; activation reset\nBINDID {\"ident\": \"92\", \"expected_row\": [24, 39, 55, 71], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 107, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {\"55\": 688}, \"windows\": 3400, \"acquisition\": [\"37627\", \"50649\", \"1\", \"0\", \"55\", \"1000\", \"108\", \"128\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        2\n  rounds       10\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   55\n  ovr_total    21\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 97946, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If 92 was VERIFIED: timing blocks start now (about 9 min). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If 92 was VERIFIED: timing blocks start now (about 9 min). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "tmap 8 8 8 8",
+   "seconds": 0.1,
+   "output": "OK TMAP 8 8 8 8\n"
+  },
+  {
+   "cmd": "sr 0 0 0 16",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=16\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.0,
+   "output": "[notify] 011-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n011-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 40",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=40\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.2,
+   "output": "[notify] 012-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n012-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 48",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=48\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.1,
+   "output": "[notify] 013-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n013-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 64",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=64\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.0,
+   "output": "[notify] 014-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n014-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 80",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=80\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.0,
+   "output": "[notify] 015-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n015-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 96",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=96\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.0,
+   "output": "[notify] 016-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n016-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 112",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=112\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.1,
+   "output": "[notify] 017-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n017-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 0 0 0 128",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=128\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 66.0,
+   "output": "[notify] 018-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=False\n018-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} NOT VALID ['9/12 trials invalid']\n"
+  },
+  {
+   "cmd": "sr 12 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=12 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 019-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n019-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 20 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=20 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 020-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n020-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "tmap 2 3 0 1",
+   "seconds": 0.1,
+   "output": "OK TMAP 2 3 0 1\n"
+  },
+  {
+   "cmd": "sr 504 0 1 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=1 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 021-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n021-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 504 0 3 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=3 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 022-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n022-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 504 0 8 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=8 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.7,
+   "output": "[notify] 023-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n023-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 504 0 11 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=11 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.7,
+   "output": "[notify] 024-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n024-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "tmap 9 9 9 9",
+   "seconds": 0.1,
+   "output": "OK TMAP 9 9 9 9\n"
+  },
+  {
+   "cmd": "sr 504 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        2\n  rounds       3\n  comp         2\n  done         6\n  total        6\n  err          NONE\n  verdict      32\n  act          0\n  init_open    0\n  ref_anchor   71\n  ovr_total    49\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 145773, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Experiment 4 done. Do not touch anything; Claude will analyse.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Experiment 4 done. Do not touch anything; Claude will analyse.\n"
+  }
+ ],
+ "ended": "2026-12-17T15:22:02.970379",
+ "link": {
+  "lines": 145773,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

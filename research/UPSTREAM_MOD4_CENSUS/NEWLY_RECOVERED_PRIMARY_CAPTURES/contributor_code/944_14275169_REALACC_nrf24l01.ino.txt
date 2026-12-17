@@ -1,0 +1,163 @@
+/*
+ This project is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+Multiprotocol is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with Multiprotocol.  If not, see <http://www.gnu.org/licenses/>.
+ */
+// Compatible with Realacc R11
+// test for SG F22, replace string "REALACC" with "SGF22"
+
+#if defined(REALACC_NRF24L01_INO)
+
+#include "iface_xn297.h"
+
+#define FORCE_REALACC_ORIGINAL_ID
+
+#define REALACC_INITIAL_WAIT		500
+#define REALACC_PACKET_PERIOD		10240 //2268
+#define REALACC_BIND_RF_CHANNEL		78
+#define REALACC_BIND_PAYLOAD_SIZE	12
+#define REALACC_PAYLOAD_SIZE		12
+#define REALACC_BIND_COUNT			50
+#define REALACC_RF_NUM_CHANNELS		4
+
+static uint8_t pid;
+static uint8_t seq = 0;
+  
+static void __attribute__((unused)) REALACC_send_packet()
+{
+	/* packet[ 0]= 0xDC;
+	packet[ 1]= convert_channel_8b(AILERON);	// 00..80..FF
+	packet[ 2]= convert_channel_8b(ELEVATOR);	// 00..80..FF
+	packet[ 3]= convert_channel_8b(THROTTLE);	// 00..FF
+	packet[ 4]= convert_channel_8b(RUDDER);		// 00..80..FF
+	packet[ 5]= 0x20; 							// Trim
+	packet[ 6]= 0x20; 							// Trim
+	packet[ 7]= 0x20; 							// Trim
+	packet[ 8]= 0x20; 							// Trim
+	packet[ 9]= num_ch;							// Change at each power up
+	packet[10]= 0x04 							// Flag1
+		| 0x02									//   Rate1=0, Rate2=1, Rate3=2
+		| GET_FLAG(CH8_SW, 0x20);				//   Headless
+	packet[11]= 0x00 							// Flag2
+		| GET_FLAG(CH7_SW, 0x01)				//   Calib
+		| GET_FLAG(CH9_SW, 0x20)				//   Return
+		| GET_FLAG(CH10_SW,0x80);				//   Unknown
+	packet[12]= 0x00 							// Flag3
+		| GET_FLAG(CH5_SW, 0x01)				//   Flip
+		| GET_FLAG(CH6_SW, 0x80);				//   Light  */
+
+  uint8_t tmp;
+  seq++;
+  if ( seq > 255 ) seq = 0;
+  
+  packet[0] = 0x1B;
+  packet[1] = seq;  // sequence ?
+  packet[2] = 0x1F;
+  packet[3] = 0x61;
+  packet[4] = convert_channel_8b(THROTTLE);
+  packet[5] = convert_channel_8b(RUDDER);
+  packet[6] = convert_channel_8b(ELEVATOR);
+  packet[7] = convert_channel_8b(AILERON);
+  if(Channel_data[CH5]<CHANNEL_MIN_COMMAND)
+    tmp = 0x04;  // mode 2 - 3d
+  else if(Channel_data[CH5]>CHANNEL_MAX_COMMAND)
+    tmp = 0xC4;  // mode 0 - vertical
+  else
+    tmp = 0x44;  // mode 1 - 6g
+  packet[8] = tmp | GET_FLAG(CH6_SW, 0x08);  // roll;  
+  packet[9] = 0x00 | GET_FLAG(CH7_SW, 0x40);  // light
+  packet[10] = 0x42;  // no fine tune
+  packet[11] = 0x10;  // no fine tune
+
+	XN297_Hopping(hopping_frequency_no);
+	hopping_frequency_no++;
+	hopping_frequency_no %= REALACC_RF_NUM_CHANNELS;
+	XN297_WriteEnhancedPayload(packet, REALACC_PAYLOAD_SIZE,0);
+}
+
+static void __attribute__((unused)) REALACC_send_bind_packet()
+{
+  packet[0] = 0x5B;
+  packet[1] = 0x26;
+  packet[2] = 0x1F;
+  packet[3] = 0x61;
+  packet[4] = 0x04; //0x03;
+  packet[5] = 0x7F;
+  packet[6] = 0x80;
+  packet[7] = 0x7A;
+  packet[8] = 0x00;  
+  packet[9] = 0x00;
+  packet[10] = 0xAA;  
+  packet[11] = 0x55;
+	XN297_WriteEnhancedPayload(packet, REALACC_BIND_PAYLOAD_SIZE,1);
+}
+
+static void __attribute__((unused)) REALACC_initialize_txid()
+{
+	/* calc_fh_channels(REALACC_RF_NUM_CHANNELS);
+	num_ch=random(0xfefefefe);		// 00..FF
+
+	#ifdef FORCE_REALACC_ORIGINAL_ID
+		//Dump
+		rx_tx_addr[0]=0x99;
+		rx_tx_addr[1]=0x06;
+		rx_tx_addr[2]=0x00;
+		rx_tx_addr[3]=0x00;
+		hopping_frequency[0]=0x55;
+		hopping_frequency[1]=0x59;
+		hopping_frequency[2]=0x5A;
+		hopping_frequency[3]=0x5A;
+		hopping_frequency[4]=0x62;
+		num_ch=0xC5;				// Value in dumps: C5 A2 77 F0 84 58
+	#endif */
+  memcpy(rx_tx_addr,(uint8_t*)"\xC7\x95\x3C\xBB\xA5", 5);
+  memcpy(hopping_frequency,"\x15\x34\x24\x44", REALACC_RF_NUM_CHANNELS);    //Original dump=>21=0x15,52=0x34,36=0x24,68=0x44
+}
+
+static void __attribute__((unused)) REALACC_RF_init()
+{
+	XN297_Configure(XN297_CRCEN, XN297_SCRAMBLED, XN297_1M);
+	XN297_SetTXAddr((uint8_t*)"\xC7\x95\x3C\xBB\xA5", 5);
+	XN297_RFChannel(REALACC_BIND_RF_CHANNEL);	// Set bind channel
+}
+
+uint16_t REALACC_callback()
+{
+	#ifdef MULTI_SYNC
+		telemetry_set_input_sync(REALACC_PACKET_PERIOD);
+	#endif
+	XN297_SetPower();
+	XN297_SetTxRxMode(TX_EN);
+	if(IS_BIND_IN_PROGRESS)
+	{
+		REALACC_send_bind_packet();
+		if(--bind_counter==0)
+		{
+			BIND_DONE;
+			XN297_SetTXAddr(rx_tx_addr, 5);
+		}
+	}
+	else
+		REALACC_send_packet();
+	return REALACC_PACKET_PERIOD;
+}
+
+void REALACC_init()
+{
+	BIND_IN_PROGRESS;	// autobind protocol
+	REALACC_initialize_txid();
+	REALACC_RF_init();
+	bind_counter=REALACC_BIND_COUNT;
+	hopping_frequency_no=0;
+}
+
+#endif

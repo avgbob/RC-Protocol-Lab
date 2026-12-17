@@ -1,0 +1,12 @@
+{"id": "r22_exp2", "commands": [
+ "status",
+ "ident3 08 05 92",
+ "say EXPERIMENT 2: identity 08 05 92 (custom). The window will ask for the aircraft power cycle and YES.",
+ "bindid CUST", "status",
+ "say If 08 05 92 was VERIFIED: experiment 2 (TABLE, DESC, ASC x 3 rounds, about 5 min). If NOT verified, the runs below will pause without measuring. Do not touch radio or aircraft.",
+ "runcfg 6 mode=S ident=CUST comp=1 order=2 rounds=3",
+ "runcfg 6 mode=S ident=CUST comp=1 order=5 rounds=3",
+ "runcfg 6 mode=S ident=CUST comp=1 order=0 rounds=3",
+ "status",
+ "say Experiment 2 done. Do not touch anything; Claude will analyse."
+]}

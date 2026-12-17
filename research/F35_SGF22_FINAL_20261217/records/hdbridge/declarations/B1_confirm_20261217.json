@@ -1,0 +1,13 @@
+{
+ "declared_local_time": "2026-12-17 12:55 (before the run is sent)",
+ "role": "confirmatory",
+ "identity": "08 00 B1 (row 0: 12 27 42 57), already bound and verified; no rebind, no handling",
+ "exploratory_basis": "lab bench-1217-v33 runs 001-003 (B1 DESC/ASC/TABLE, 3 rounds each): pattern found after looking at the data",
+ "design": "HOPDIAG3.3 mode S Compl 1 (retain-one), orders TABLE, DESC, ASC in that sequence, 4 rounds each (12 independent rounds), 5 conditions per round shuffled by the firmware",
+ "outcome": "excess latency = first reply after the cut minus first transmission on the kept channel (ms)",
+ "classes": "kept channel relative to the anchor at the cut in the circular frequency-sorted set: lower(1) opposite(2) higher(3); anchor-kept trials excluded",
+ "primary_test": "one-sided: Spearman(class, excess) > 0 (lower neighbour fastest), p from permutation of class labels within each (order, round); success if p < 0.05",
+ "secondary": "round-level sign test on mean(higher) - mean(lower) in rounds with both classes; per-order and per-frequency strata reported; reception-quality check",
+ "analysis_code": "f35sr_analyze.py + f35sr_direction.py at commit after d4f25ba1 (no change after the run)",
+ "stopping": "fixed: 12 rounds; no extension based on the result"
+}

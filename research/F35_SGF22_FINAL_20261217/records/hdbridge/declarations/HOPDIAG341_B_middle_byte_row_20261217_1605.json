@@ -1,0 +1,23 @@
+{
+ "firmware": "HOPDIAG3.4.1 USB (HOPDIAG341_USB.bin, sha256 b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19)",
+ "safety": "motors physically disconnected throughout; INIT AUTO only after operator motors confirmation; throttle interlocks unchanged",
+ "status": "PREPARED - not run; bench work only after the operator confirms readiness",
+ "experiment": "B: middle-byte participation in the row",
+ "identity": "08 02 92 (custom), sum 156",
+ "hypotheses": {
+  "H1": "row = (id0+id1+id2) % 5 and selector = (id0+id1+id2) & 3 (all three bytes)",
+  "H2": "row = uint8(id0+id2) % 5 (module rule) and selector = (id0+id1+id2) & 3",
+  "H3": "the middle byte acts through another mechanism (neither H1 nor H2 fits every identity)"
+ },
+ "predictions": {
+  "H1": "row 1 (15 30 45 61), selector 0",
+  "H2": "row 4 (24 39 55 71), selector 0"
+ },
+ "rows_in_order": [
+  4,
+  1
+ ],
+ "rule": "one bind and one aircraft power cycle, then blocks alternating the candidate rows in the order listed, 2 cycles, 10 s each, INIT AUTO at each block start, same identity bytes, bind payload, flight address and CRC in every block. Block validity: F record shows the requested row, every transmitted channel in the block belongs to that row, INIT AUTO accepted. A row RESPONDS if both its valid blocks have >= 30 replies, all on its channels; it is SILENT if both have < 5 replies. Exactly one responding row and the other silent -> that row; anything else -> UNRESOLVED. No bind ACK -> no conclusion about either row. The first-listed row is the module-derived row in every row test (same convention throughout). No repeat if unresolved without a new declaration.",
+ "next": "analyse before scheduling C",
+ "declared_local_time": "2026-12-17 16:05, before any HOPDIAG3.4.1 hardware data"
+}

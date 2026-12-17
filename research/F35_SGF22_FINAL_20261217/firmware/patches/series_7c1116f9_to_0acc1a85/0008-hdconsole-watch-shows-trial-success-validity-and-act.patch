@@ -1,0 +1,32 @@
+From d39678d2b37844700a509cac7180bf62cc069e87 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 11:20:27 -0500
+Subject: [PATCH 08/29] hdconsole: watch shows trial success, validity and
+ activation (bench feedback)
+
+---
+ tools/hopdiag_host/hdconsole.py | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/tools/hopdiag_host/hdconsole.py b/tools/hopdiag_host/hdconsole.py
+index 86a4523c..a96a4a95 100644
+--- a/tools/hopdiag_host/hdconsole.py
++++ b/tools/hopdiag_host/hdconsole.py
+@@ -94,7 +94,13 @@ class Console(cmd.Cmd):
+             while self.hd.k.p.now() < end:
+                 try: f = q.get(timeout=0.1)
+                 except queue.Empty: continue
+-                if f[0] in ('T', 'V', 'I', 'B', 'A', 'M', 'O', 'Z', 'P'): print(','.join(f[:14]))
++                if f[0] == 'T':
++                    t = hdlab._trial(f)
++                    print(f"trial {t['idx']:>4} ident {t['ident']} cond {t['cond']} anchor {t['anchor']} success {t['succ'] / 10:5.1f} % "
++                          f"outage {t['outage']} gaps {t['gaps4']} pid! {t['pidx']} ovr {t['ovr']} {t['reason']}"
++                          + (f" sticks {t['stick_chg']}" if isinstance(t.get('stick_chg'), int) and t['stick_chg'] > 0 else '')
++                          + (f" act {t['act0']}" if isinstance(t.get('act0'), int) and t['act0'] >= 0 else ''))
++                elif f[0] in ('V', 'I', 'B', 'A', 'M', 'O', 'Z', 'P'): print(','.join(f[:14]))
+         except KeyboardInterrupt: pass
+         finally: self.hd.k.unsubscribe(q)
+     def do_quit(self, a): return True
+-- 
+2.43.0
+

@@ -1,0 +1,82 @@
+{
+ "id": "r30_A_smoke_r2",
+ "started": "2026-12-17T16:04:19.094219",
+ "commands": [
+  {
+   "cmd": "ping",
+   "seconds": 0.0,
+   "output": "OK hopdiag 3.4.1-usb\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         7\n  ident        1\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          0\n  init_open    0\n  ref_anchor   0\n  ovr_total    1\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 1148, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "row 7",
+   "seconds": 0.1,
+   "output": "ERR ROW 7: SYNTAX: ROW <0..4|A>\n"
+  },
+  {
+   "cmd": "row x",
+   "seconds": 0.1,
+   "output": "ERR ROW X: SYNTAX: ROW <0..4|A>\n"
+  },
+  {
+   "cmd": "row A",
+   "seconds": 0.1,
+   "output": "OK ROW A id 000000 derived 0 tx 0 (CUST inactive)\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         7\n  ident        1\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          0\n  init_open    0\n  ref_anchor   0\n  ovr_total    1\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 1170, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident 92",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "ERR START: REFUSED START THROTTLE_NOT_LOW\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.0,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say Smoke test done. Claude will check whether LIVE showed replies.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Smoke test done. Claude will check whether LIVE showed replies.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:04:39.776682",
+ "link": {
+  "lines": 2466,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

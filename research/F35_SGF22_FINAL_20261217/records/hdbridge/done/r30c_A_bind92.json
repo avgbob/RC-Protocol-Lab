@@ -1,0 +1,17 @@
+{
+ "id": "r30c_A_bind92",
+ "commands": [
+  "say SMOKE FALLBACK: rebind 08 00 92. The window will ask for the aircraft power cycle and YES. Motors disconnected; throttle stick at minimum.",
+  "bindid 92",
+  "status",
+  "set mode LIVE",
+  "set ident 92",
+  "set comp 1",
+  "start",
+  "wait 20",
+  "stop",
+  "set comp 0",
+  "status",
+  "say Rebind and live check done. Do not touch anything."
+ ]
+}

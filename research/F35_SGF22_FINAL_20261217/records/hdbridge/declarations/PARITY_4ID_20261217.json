@@ -1,0 +1,19 @@
+{
+ "declared_local_time": "2026-12-17 13:00 (before any 92 / 97 / 8E measurement)",
+ "role": "confirmatory, one session per identity (all orders and repetitions for an identity before the next)",
+ "identities": {"92": "08 00 92 row 4 sum 154 even", "97": "08 00 97 row 4 sum 159 odd", "8E": "08 00 8E row 0 sum 150 even", "B1": "08 00 B1 row 0 sum 185 odd (done: LOWER, confirmed)"},
+ "binding": "bindid <ident>: module binds, operator power-cycles and types YES, module rebinds the fresh aircraft, INIT AUTO throttle step, >= 30 post-bind replies required on the expected row before any measurement",
+ "design": "HOPDIAG3.3 mode S Compl 1, orders TABLE, DESC, ASC (raw per-slot traversal verified), 4 rounds each = 12 rounds, 5 conditions shuffled per round by the firmware; fixed length, no extension on the result",
+ "direction_rule": "computed without assuming any prediction: Spearman(class lower=1 opposite=2 higher=3, excess latency) with within-round permutation; LOWER if one-sided p < 0.025 for lower-fastest, HIGHER if one-sided p < 0.025 for higher-fastest (Bonferroni over the two directions), otherwise UNRESOLVED",
+ "order_dependence": "H4 check: direction computed separately per transmitted order; H4 supported only if ASC and DESC give opposite resolved directions",
+ "hypotheses": {
+   "H1 parity": "B1 LOWER, 8E HIGHER, 92 HIGHER, 97 LOWER (odd sum -> lower/descending recovery)",
+   "H2 row-fixed": "B1 = 8E and 92 = 97, rows may differ",
+   "H3 global": "all four the same",
+   "H4 transmitted traversal": "direction follows the transmitted order within an identity",
+   "H5 other / none": "any UNRESOLVED identity, or a pattern matching none of the above"
+ },
+ "decision": "a hypothesis is supported only if every resolved identity matches it and no identity is UNRESOLVED; contradictions are kept and reported, the hypothesis list is not changed after the data",
+ "parity_follow_up": "if H1 is supported, the same-row pairs (B1/8E, 92/97) are repeated independently before rows 1-3",
+ "interpretation_limit": "recovery direction of the receiver is not a direct measurement of the factory transmitter's traversal"
+}

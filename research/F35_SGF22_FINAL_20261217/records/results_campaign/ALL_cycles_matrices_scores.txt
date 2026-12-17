@@ -1,0 +1,192 @@
+################ B1 (stratified, all sessions)
+B1: 77 cut trials in 21 rounds, 106 within-round pairs
+  best of 6: 12->57->42->27  S=53  tau_w=+0.500  selection-corrected p=0.0004998
+     12->57->42->27  tau_w +0.500  (null mean -0.003)
+     12->57->27->42  tau_w +0.236  (null mean -0.000)
+     12->42->57->27  tau_w +0.038  (null mean -0.002)
+     12->27->57->42  tau_w -0.038  (null mean +0.002)
+     12->42->27->57  tau_w -0.236  (null mean +0.000)
+     12->27->42->57  tau_w -0.500  (null mean +0.003)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 12         27         42         57
+                 12         27         42         57
+    12            -    3.0 (3)    2.1 (2)    0.0 (4)
+    12            -    3.0 (3)    2.1 (2)    0.0 (4)
+    27      0.0 (6)          -    4.0 (6)   3.0 (10)
+################ 92 (stratified, all sessions)
+92: 47 cut trials in 12 rounds, 69 within-round pairs
+  best of 6: 24->39->55->71  S=41  tau_w=+0.594  selection-corrected p=0.0004998
+     24->39->55->71  tau_w +0.594  (null mean +0.004)
+     24->39->71->55  tau_w +0.101  (null mean -0.002)
+     24->71->39->55  tau_w +0.087  (null mean +0.006)
+     24->55->39->71  tau_w -0.087  (null mean -0.006)
+     24->55->71->39  tau_w -0.101  (null mean +0.002)
+     24->71->55->39  tau_w -0.594  (null mean -0.004)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 24         39         55         71
+                 24         39         55         71
+    24            -    0.0 (4)    2.5 (4)    3.5 (4)
+    24            -    0.0 (4)    2.5 (4)    3.5 (4)
+    39      3.0 (7)          -    1.0 (3)    2.5 (2)
+################ 97 (stratified, all sessions)
+97: 97 cut trials in 27 rounds, 130 within-round pairs
+  best of 6: 24->71->39->55  S=62  tau_w=+0.477  selection-corrected p=0.0004998
+     24->71->39->55  tau_w +0.477  (null mean +0.002)
+     24->71->55->39  tau_w +0.062  (null mean -0.001)
+     24->39->71->55  tau_w +0.054  (null mean -0.001)
+     24->55->71->39  tau_w -0.054  (null mean +0.001)
+     24->39->55->71  tau_w -0.062  (null mean +0.001)
+     24->55->39->71  tau_w -0.477  (null mean -0.002)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 24         39         55         71
+                 24         39         55         71
+    24            -    2.0 (7)    3.0 (9)   0.0 (10)
+    24            -    2.0 (7)    3.0 (9)   0.0 (10)
+    39      2.0 (5)          -   1.0 (11)    3.0 (9)
+################ 8E (stratified, all sessions)
+8E: 41 cut trials in 12 rounds, 51 within-round pairs
+  best of 6: 12->27->42->57  S=28  tau_w=+0.549  selection-corrected p=0.0004998
+     12->27->42->57  tau_w +0.549  (null mean -0.003)
+     12->57->27->42  tau_w +0.137  (null mean -0.001)
+     12->42->57->27  tau_w +0.020  (null mean -0.000)
+     12->27->57->42  tau_w -0.020  (null mean +0.000)
+     12->42->27->57  tau_w -0.137  (null mean +0.001)
+     12->57->42->27  tau_w -0.549  (null mean +0.003)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 12         27         42         57
+                 12         27         42         57
+    12            -          -          -          -
+    12            -          -          -          -
+    27      3.0 (4)          -    1.0 (6)   2.1 (10)
+################ 94 (stratified, all sessions)
+94: 19 cut trials in 5 rounds, 27 within-round pairs
+  best of 6: 15->45->30->61  S=14  tau_w=+0.519  selection-corrected p=0.004998
+     15->45->30->61  tau_w +0.519  (null mean -0.004)
+     15->45->61->30  tau_w +0.222  (null mean +0.008)
+     15->30->45->61  tau_w +0.000  (null mean +0.002)
+     15->61->45->30  tau_w +0.000  (null mean -0.002)
+     15->30->61->45  tau_w -0.222  (null mean -0.008)
+     15->61->30->45  tau_w -0.519  (null mean +0.004)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 15         30         45         61
+                 15         30         45         61
+    15            -          -          -          -
+    15            -          -          -          -
+    30      2.5 (2)          -          -    1.0 (3)
+################ 8F (stratified, all sessions)
+8F: 17 cut trials in 5 rounds, 22 within-round pairs
+  best of 6: 15->30->45->61  S=6  tau_w=+0.273  selection-corrected p=0.5597
+     15->30->45->61  tau_w +0.273  (null mean -0.002)
+     15->61->30->45  tau_w +0.273  (null mean +0.004)
+     15->30->61->45  tau_w +0.136  (null mean +0.010)
+     15->45->61->30  tau_w -0.136  (null mean -0.010)
+     15->45->30->61  tau_w -0.273  (null mean -0.004)
+     15->61->45->30  tau_w -0.273  (null mean +0.002)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 15         30         45         61
+                 15         30         45         61
+    15            -          -          -          -
+    15            -          -          -          -
+    30      2.0 (3)          -    1.0 (2)    3.0 (1)
+################ 95 (stratified, all sessions)
+95: 18 cut trials in 5 rounds, 24 within-round pairs
+  best of 6: 18->65->49->33  S=14  tau_w=+0.583  selection-corrected p=0.01049
+     18->65->49->33  tau_w +0.583  (null mean +0.004)
+     18->33->65->49  tau_w +0.167  (null mean +0.007)
+     18->49->33->65  tau_w +0.000  (null mean -0.002)
+     18->65->33->49  tau_w +0.000  (null mean +0.002)
+     18->49->65->33  tau_w -0.167  (null mean -0.007)
+     18->33->49->65  tau_w -0.583  (null mean -0.004)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 18         33         49         65
+                 18         33         49         65
+    18            -          -          -          -
+    18            -          -          -          -
+    33      0.0 (1)          -    4.0 (3)    2.0 (1)
+################ 90 (stratified, all sessions)
+90: 17 cut trials in 5 rounds, 21 within-round pairs
+  best of 6: 18->49->33->65  S=11  tau_w=+0.524  selection-corrected p=0.02049
+     18->49->33->65  tau_w +0.524  (null mean +0.001)
+     18->49->65->33  tau_w +0.238  (null mean +0.002)
+     18->33->49->65  tau_w +0.190  (null mean +0.002)
+     18->65->49->33  tau_w -0.190  (null mean -0.002)
+     18->33->65->49  tau_w -0.238  (null mean -0.002)
+     18->65->33->49  tau_w -0.524  (null mean -0.001)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 18         33         49         65
+                 18         33         49         65
+    18            -          -          -          -
+    18            -          -          -          -
+    33      2.0 (2)          -    4.0 (1)    1.0 (1)
+################ 96 (stratified, all sessions)
+96: 15 cut trials in 5 rounds, 17 within-round pairs
+  best of 6: 21->36->52->68  S=10  tau_w=+0.588  selection-corrected p=0.02299
+     21->36->52->68  tau_w +0.588  (null mean +0.001)
+     21->52->68->36  tau_w +0.235  (null mean +0.003)
+     21->68->36->52  tau_w +0.176  (null mean -0.006)
+     21->52->36->68  tau_w -0.176  (null mean +0.006)
+     21->36->68->52  tau_w -0.235  (null mean -0.003)
+     21->68->52->36  tau_w -0.588  (null mean -0.001)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 21         36         52         68
+                 21         36         52         68
+    21            -          -          -          -
+    21            -          -          -          -
+    36      5.1 (2)          -    1.0 (2)    2.0 (1)
+################ 91 (stratified, all sessions)
+91: 18 cut trials in 5 rounds, 24 within-round pairs
+  best of 6: 21->68->52->36  S=7  tau_w=+0.292  selection-corrected p=0.3603
+     21->68->52->36  tau_w +0.292  (null mean +0.008)
+     21->36->68->52  tau_w +0.125  (null mean -0.003)
+     21->68->36->52  tau_w +0.083  (null mean -0.001)
+     21->52->36->68  tau_w -0.083  (null mean +0.001)
+     21->52->68->36  tau_w -0.125  (null mean +0.003)
+     21->36->52->68  tau_w -0.292  (null mean -0.008)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 21         36         52         68
+                 21         36         52         68
+    21            -          -          -          -
+    21            -          -          -          -
+    36      1.6 (2)          -    5.5 (2)    2.0 (2)
+################ 3D (stratified, all sessions)
+3D: 41 cut trials in 12 rounds, 52 within-round pairs
+  best of 6: 21->52->36->68  S=29  tau_w=+0.558  selection-corrected p=0.0004998
+     21->52->36->68  tau_w +0.558  (null mean -0.000)
+     21->36->52->68  tau_w +0.288  (null mean +0.004)
+     21->52->68->36  tau_w +0.212  (null mean -0.001)
+     21->36->68->52  tau_w -0.212  (null mean +0.001)
+     21->68->52->36  tau_w -0.288  (null mean -0.004)
+     21->68->36->52  tau_w -0.558  (null mean +0.000)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 21         36         52         68
+                 21         36         52         68
+    21            -          -          -          -
+    21            -          -          -          -
+    36      2.1 (4)          -    3.5 (2)    1.0 (3)
+################ 93 (stratified, all sessions)
+93: 31 cut trials in 9 rounds, 40 within-round pairs
+  best of 6: 12->57->27->42  S=23  tau_w=+0.575  selection-corrected p=0.0004998
+     12->57->27->42  tau_w +0.575  (null mean +0.005)
+     12->42->57->27  tau_w +0.075  (null mean -0.000)
+     12->27->42->57  tau_w +0.050  (null mean -0.001)
+     12->57->42->27  tau_w -0.050  (null mean +0.001)
+     12->27->57->42  tau_w -0.075  (null mean +0.000)
+     12->42->27->57  tau_w -0.575  (null mean -0.005)
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 12         27         42         57
+                 12         27         42         57
+    12            -          -          -    1.0 (1)
+    12            -          -          -    1.0 (1)
+    27      2.0 (2)          -    1.0 (4)    3.0 (4)

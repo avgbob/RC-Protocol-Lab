@@ -1,0 +1,177 @@
+{
+ "id": "r15_97_block",
+ "started": "2026-12-17T13:20:00.706178",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        7\n  cur_ident    7\n  bound_ident  7\n  order        0\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   55\n  ovr_total    646\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 167449, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say CAMPAIGN block 1 on identity 97 (already bound): about 9 minutes, nothing to do. Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: CAMPAIGN block 1 on identity 97 (already bound): about 9 minutes, nothing to do. Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "runcfg 5 mode=S ident=97 comp=1 order=2 rounds=2",
+   "seconds": 0.4,
+   "output": "ERROR START: REFUSED START BAD_CFG\n"
+  },
+  {
+   "cmd": "runcfg 5 mode=S ident=97 comp=1 order=5 rounds=2",
+   "seconds": 0.4,
+   "output": "ERROR START: REFUSED START BAD_CFG\n"
+  },
+  {
+   "cmd": "runcfg 5 mode=S ident=97 comp=1 order=0 rounds=2",
+   "seconds": 0.4,
+   "output": "ERROR START: REFUSED START BAD_CFG\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident 97",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set order 2",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set timing 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.0,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set timing 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "runcfg 5 mode=S ident=97 comp=1 order=2 rounds=3 timing=1",
+   "seconds": 81.3,
+   "output": "[notify] 017-adhoc: 32 {'vS': 32} valid=True\n017-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 5 mode=S ident=97 comp=1 order=2 rounds=3 gap=2",
+   "seconds": 81.3,
+   "output": "[notify] 018-adhoc: 32 {'vS': 32} valid=True\n018-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set gap 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        7\n  cur_ident    7\n  bound_ident  7\n  order        2\n  rounds       3\n  comp         0\n  done         15\n  total        15\n  err          NONE\n  verdict      32\n  act          0\n  init_open    0\n  ref_anchor   39\n  ovr_total    676\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 185755, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Block 1 done. Do not touch anything; Claude will report and send the 8E block.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 1 done. Do not touch anything; Claude will report and send the 8E block.\n"
+  }
+ ],
+ "ended": "2026-12-17T13:24:45.999733",
+ "link": {
+  "lines": 185755,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

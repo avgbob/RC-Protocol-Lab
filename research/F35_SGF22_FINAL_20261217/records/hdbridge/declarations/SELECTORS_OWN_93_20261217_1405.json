@@ -1,0 +1,20 @@
+{
+ "declared_local_time": "2026-12-17 14:05, before any OWN (2F 00 3D) or 93 retain-one data",
+ "retired": "quotient-plus-parity hypothesis (declared outside this session): retired per operator scoring, its predictions for 95, 90 and 96 were incorrect",
+ "unresolved_kept": "8F (best 15-61-30-45, selection-corrected p 0.046, runner-up rho 0.60) and 91 (best 21-68-52-36, p 0.15) remain UNRESOLVED; their best fits are not counted as support for any rule",
+ "mapping_under_test": "selector value v (0..3) -> recovery order on the row, frequency-sorted ranks from the lowest channel: 0 table (1-3-2-4), 1 descending (1-4-3-2), 2 ascending (1-2-3-4), 3 table reversed (1-4-2-3); found post hoc on 10 identities",
+ "OWN_2F_00_3D_row3_21_36_52_68": {
+   "selector_sum":  "(id0 + id2) & 3 = 0x6C & 3 = 0 -> 21 -> 52 -> 36 -> 68",
+   "selector_id2":  "id2 & 3 = 0x3D & 3 = 1 -> 21 -> 68 -> 52 -> 36",
+   "selector_xor":  "(id0 ^ id2) & 3 = 0x12 & 3 = 2 -> 21 -> 36 -> 52 -> 68",
+   "design": "bindid OWN, then retain-one TABLE, DESC, ASC x 4 rounds = 12 rounds, uniform timing, fixed length",
+   "scoring": "all six directed cycles scored; best cycle with selection-corrected p (max statistic, within-round permutation); each selector's cycle also scored frozen (one-sided within-round permutation). A selector is SUPPORTED if its cycle is the best of six with selection-corrected p < 0.05; the others are CONTRADICTED if the best cycle is a different one with p < 0.05; otherwise all UNRESOLVED. Best cycle reported per transmitted order (order-independence check). Runner-up separation and transition coverage reported.",
+   "prior_hint_not_scored": "this morning's spontaneous OWN anchor moves 52->36, 36->68 (3 events) are not part of this test"
+ },
+ "93_08_00_93_row0_12_27_42_57": {
+   "prediction_all_three_selectors": "(id0+id2)&3 = id2&3 = (id0^id2)&3 = 3 -> 12 -> 57 -> 27 -> 42 (prospective validation of the modulo-4 mapping; does not separate the selectors)",
+   "design": "bindid 93, then retain-one TABLE, DESC, ASC x 3 rounds = 9 rounds, uniform timing, fixed length",
+   "criterion": "frozen-cycle Spearman one-sided within-round permutation p < 0.05 AND the declared cycle is the best of six; otherwise reported as not confirmed (ambiguous best fits are not confirmations)"
+ },
+ "limits": "receiver recovery order only; not a measurement of factory transmitter traversal; production firmware and PR #1231 unchanged"
+}

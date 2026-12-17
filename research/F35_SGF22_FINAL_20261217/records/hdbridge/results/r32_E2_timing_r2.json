@@ -1,0 +1,127 @@
+{
+ "id": "r32_E2_timing_r2",
+ "started": "2026-12-17T16:10:19.346876",
+ "commands": [
+  {
+   "cmd": "tmap 8 8 8 8",
+   "seconds": 0.1,
+   "output": "OK TMAP 8 8 8 8\n"
+  },
+  {
+   "cmd": "sr 24 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=24 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 002-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n002-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 0 0 0 80",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=80\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 003-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n003-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 16 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=16 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 004-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n004-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 8 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=8 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 005-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n005-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 0 0 0 48",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=48\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 006-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n006-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 0 0 0 24",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=24\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.7,
+   "output": "[notify] 007-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n007-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 0 0 0 64",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=64\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.7,
+   "output": "[notify] 008-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n008-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 0 0 0 95",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=95\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 009-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n009-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "sr 0 0 0 32",
+   "seconds": 0.1,
+   "output": "OK SR cut=0 phase=0 probe=0 gapms=32\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+   "seconds": 35.8,
+   "output": "[notify] 010-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n010-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "tmap 9 9 9 9",
+   "seconds": 0.1,
+   "output": "OK TMAP 9 9 9 9\n"
+  },
+  {
+   "cmd": "sr 504 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        1\n  cur_ident    1\n  bound_ident  1\n  order        2\n  rounds       3\n  comp         2\n  done         6\n  total        6\n  err          NONE\n  verdict      32\n  act          0\n  init_open    0\n  ref_anchor   39\n  ovr_total    21\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 39728, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say E2 done.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: E2 done.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:15:42.011844",
+ "link": {
+  "lines": 39728,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

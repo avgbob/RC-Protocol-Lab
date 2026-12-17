@@ -1,0 +1,37 @@
+{
+ "id": "r33_B_080292_r2rev",
+ "started": "2026-12-17T16:20:47.711566",
+ "commands": [
+  {
+   "cmd": "ident3 08 02 92",
+   "seconds": 0.0,
+   "output": "OK IDENT3 08 02 92 row 4\n"
+  },
+  {
+   "cmd": "bindrows 1 4 10 2 6",
+   "seconds": 168.2,
+   "output": "\n======================================================================\nOPERATOR: IDENTITY 08 02 92 (row test [1, 4]): UNPLUG the aircraft battery, wait 5 s, PLUG it back in. MOTORS must be PHYSICALLY DISCONNECTED: the module will send up to 4 small throttle steps (one per block). Do not touch the radio. Type YES and press Enter:\n> [notify] row 1: 325 replies before / 507 after the throttle step\n[notify] row 4: 0 replies before / 0 after the throttle step\n[notify] row 1: 315 replies before / 535 after the throttle step\n[notify] row 4: 0 replies before / 0 after the throttle step\nBINDROWS {\"identity\": \"08 02 92\", \"rows\": [1, 4], \"block_s\": 10.0, \"cycles\": 2, \"blocks\": [{\"cycle\": 0, \"row\": 1, \"row_ack\": \"ROW 1 id 080292 derived 4 tx 1\", \"pre\": {\"tx_channels\": [15, 30, 45, 61], \"replies_by_channel\": {\"45\": 325}, \"replies\": 325, \"windows\": 1528, \"F\": [\"1421\", \"32881\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"1\", \"1\", \"15/45/30/61\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"post\": {\"tx_channels\": [15, 30, 45, 61], \"replies_by_channel\": {\"45\": 507}, \"replies\": 507, \"windows\": 2520, \"F\": [\"1987\", \"33150\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"1\", \"1\", \"15/45/30/61\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"valid\": true, \"responding\": true, \"silent\": false}, {\"cycle\": 0, \"row\": 4, \"row_ack\": \"ROW 4 id 080292 derived 4 tx 4\", \"pre\": {\"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {}, \"replies\": 0, \"windows\": 1520, \"F\": [\"2668\", \"33479\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"4\", \"4\", \"24/55/39/71\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"post\": {\"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {}, \"replies\": 0, \"windows\": 2520, \"F\": [\"3231\", \"33748\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"4\", \"4\", \"24/55/39/71\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"valid\": true, \"responding\": false, \"silent\": true}, {\"cycle\": 1, \"row\": 1, \"row_ack\": \"ROW 1 id 080292 derived 4 tx 1\", \"pre\": {\"tx_channels\": [15, 30, 45, 61], \"replies_by_channel\": {\"61\": 315}, \"replies\": 315, \"windows\": 1512, \"F\": [\"3911\", \"34077\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"1\", \"1\", \"15/45/30/61\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"post\": {\"tx_channels\": [15, 30, 45, 61], \"replies_by_channel\": {\"61\": 535}, \"replies\": 535, \"windows\": 2520, \"F\": [\"4473\", \"34344\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"1\", \"1\", \"15/45/30/61\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"valid\": true, \"responding\": true, \"silent\": false}, {\"cycle\": 1, \"row\": 4, \"row_ack\": \"ROW 4 id 080292 derived 4 tx 4\", \"pre\": {\"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {}, \"replies\": 0, \"windows\": 1520, \"F\": [\"5154\", \"34673\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"4\", \"4\", \"24/55/39/71\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"post\": {\"tx_channels\": [24, 39, 55, 71], \"replies_by_channel\": {}, \"replies\": 0, \"windows\": 2528, \"F\": [\"5715\", \"34942\", \"13\", \"08\", \"02\", \"92\", \"3E\", \"4\", \"4\", \"4\", \"24/55/39/71\"], \"transmitted_row_ok\": true, \"replies_off_row\": 0}, \"valid\": true, \"responding\": false, \"silent\": true}], \"stale_ack\": true, \"bind_ack\": true, \"bind_record\": {\"id0\": \"08\", \"id1\": \"02\", \"id2\": \"92\", \"ack_cycles\": 49}, \"row_verdicts\": {\"1\": \"responds\", \"4\": \"silent\"}, \"outcome\": \"ONLY_A (row 1)\", \"responding_rows\": [1], \"result\": \"ONLY_A (row 1)\"}\n"
+  },
+  {
+   "cmd": "row A",
+   "seconds": 0.1,
+   "output": "OK ROW A id 080292 derived 4 tx 4\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   61\n  ovr_total    21\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 69710, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say B done. Claude analyses before anything else.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: B done. Claude analyses before anything else.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:23:36.028593",
+ "link": {
+  "lines": 69710,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

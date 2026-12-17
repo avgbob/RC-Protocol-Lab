@@ -1,0 +1,313 @@
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9
+
+Packet detected: bitrate=Using NRF
+1M C=9 Enhanced pid=0 S=Y A= C7 95 3C BB A5 P(12)= 21 EA 0D B6 00 81 80 82 04 00 42 10
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12
+RX on channel: 12, Time:     0us P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1547us P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46969us P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1547us P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46972us P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1550us P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46958us P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1555us P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46959us P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1556us P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46964us P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1548us P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46971us P: 21 82 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1553us P: 21 82 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46960us P: 21 86 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1546us P: 21 86 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46970us P: 21 8A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1554us P: 21 8A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46967us P: 21 8E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1549us P: 21 8E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46972us P: 21 92 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1550us P: 21 92 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46963us P: 21 96 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1552us P: 21 96 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46969us P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1548us P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46982us P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1548us P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46968us P: 21 A2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1550us P: 21 A2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46968us P: 21 A6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1555us P: 21 A6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46971us P: 21 AA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1547us P: 21 AA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46975us P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1545us P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46974us P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1549us P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46977us P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1551us P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time: 46980us P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 12, Time:  1551us P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+Trying RF channel: ,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+RX on channel: 27, Time:     0us P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1556us P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46977us P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1548us P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46978us P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1547us P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46980us P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1553us P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46974us P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1558us P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46965us P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1558us P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46979us P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1549us P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46979us P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1553us P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46971us P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1555us P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46979us P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1552us P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46975us P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1551us P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46976us P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1554us P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46985us P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1548us P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46983us P: 21 82 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1550us P: 21 82 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46965us P: 21 86 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1549us P: 21 86 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46983us P: 21 8A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1553us P: 21 8A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46979us P: 21 8E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1553us P: 21 8E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46971us P: 21 92 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1552us P: 21 92 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46963us P: 21 96 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1552us P: 21 96 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46970us P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1549us P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time: 46967us P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 27, Time:  1556us P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+Trying RF channel: ,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42
+RX on channel: 42, Time:     0us P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1555us P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 48525us P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1558us P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 45437us P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1549us P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46984us P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1547us P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46982us P: 21 BE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1550us P: 21 BE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46969us P: 21 C2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1554us P: 21 C2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46983us P: 21 C6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1553us P: 21 C6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 48520us P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1554us P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 45431us P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1552us P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46975us P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1555us P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46979us P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1556us P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46981us P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1558us P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 48525us P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1544us P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 45424us P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1556us P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46973us P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1557us P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46974us P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1552us P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46983us P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1556us P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46983us P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1558us P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46979us P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1554us P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46987us P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1545us P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time: 46993us P: 21 82 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 42, Time:  1556us P: 21 82 0D B6 00 81 80 82 04 00 42 10
+Trying RF channel: ,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57
+RX on channel: 57, Time:     0us P: 21 92 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46977us P: 21 96 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1550us P: 21 96 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46981us P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1556us P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46987us P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1548us P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46986us P: 21 A2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1552us P: 21 A2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46981us P: 21 A6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1551us P: 21 A6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46985us P: 21 AA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1547us P: 21 AA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46979us P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1556us P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46978us P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1553us P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46988us P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1552us P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46984us P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1548us P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46981us P: 21 BE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1555us P: 21 BE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46985us P: 21 C2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1545us P: 21 C2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46999us P: 21 C6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1551us P: 21 C6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 47007us P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1551us P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 47008us P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1553us P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46993us P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1559us P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46992us P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1554us P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 47000us P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1550us P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46996us P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1552us P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time: 46994us P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+RX on channel: 57, Time:  1550us P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+Trying RF channel: ,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+4 RF channels identified: 12[42] 27[42] 42[42] 57[41]
+Keeping only RF channels with more than 28 packets: 12* 27 42 57
+--------------------------------
+Identifying RF channels order.
+Time between CH:12 and CH:12
+Time:  1549us
+Time: 45441us
+Time:  1549us
+Time:  1549us
+Time: 45430us
+Time:  1548us
+Time:  1548us
+Time: 45442us
+Time:  1547us
+Time:  1546us
+Time: 45433us
+Time:  1548us
+Time between CH:12 and CH:27
+Time: 22701us
+Time: 24252us
+Time: 24250us
+Time: 24251us
+Time: 24254us
+Time: 24246us
+Time: 24249us
+Time: 24252us
+Time: 24245us
+Time: 24253us
+Time: 24258us
+Time: 24252us
+Time between CH:12 and CH:42
+Time: 34836us
+Time: 36382us
+Time: 34833us
+Time: 36381us
+Time: 36391us
+Time: 36387us
+Time: 36389us
+Time: 36369us
+Time: 36381us
+Time: 36389us
+Time: 37928us
+Time: 36366us
+Time between CH:12 and CH:57
+Time: 12123us
+Time: 13673us
+Time: 13665us
+Time: 13670us
+Time: 13665us
+Time: 13674us
+Time: 13675us
+Time: 12124us
+Time: 12117us
+Time: 12121us
+Time: 12125us
+Time: 13672us
+
+
+Channel order:
+12:     0us
+12:  1546us
+57: 12117us
+27: 22701us
+42: 34833us
+
+--------------------------------
+Identifying Sticks and features.
+P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+P: 21 82 0D B6 00 81 80 82 04 00 42 10
+P: 21 86 0D B6 00 81 80 82 04 00 42 10
+P: 21 8A 0D B6 00 81 80 82 04 00 42 10
+P: 21 8E 0D B6 00 81 80 82 04 00 42 10
+P: 21 92 0D B6 00 81 80 82 04 00 42 10
+P: 21 96 0D B6 00 81 80 82 04 00 42 10
+P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+P: 21 A2 0D B6 00 81 80 82 04 00 42 10
+P: 21 A6 0D B6 00 81 80 82 04 00 42 10
+P: 21 AA 0D B6 00 81 80 82 04 00 42 10
+P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+P: 21 BE 0D B6 00 81 80 82 04 00 42 10
+P: 21 C2 0D B6 00 81 80 82 04 00 42 10
+P: 21 C6 0D B6 00 81 80 82 04 00 42 10
+P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+P: 21 F2 0D B6 00 81 80 82 04 00 42 10
+P: 21 F6 0D B6 00 81 80 82 04 00 42 10
+P: 21 FA 0D B6 00 81 80 82 04 00 42 10
+P: 21 82 0D B6 00 81 80 82 04 00 42 10
+P: 21 86 0D B6 00 81 80 82 04 00 42 10
+P: 21 8A 0D B6 00 81 80 82 04 00 42 10
+P: 21 8E 0D B6 00 81 80 82 04 00 42 10
+P: 21 92 0D B6 00 81 80 82 04 00 42 10
+P: 21 96 0D B6 00 81 80 82 04 00 42 10
+P: 21 9A 0D B6 00 81 80 82 04 00 42 10
+P: 21 9E 0D B6 00 81 80 82 04 00 42 10
+P: 21 A2 0D B6 00 81 80 82 04 00 42 10
+P: 21 A6 0D B6 00 81 80 82 04 00 42 10
+P: 21 AA 0D B6 00 81 80 82 04 00 42 10
+P: 21 AE 0D B6 00 81 80 82 04 00 42 10
+P: 21 B2 0D B6 00 81 80 82 04 00 42 10
+P: 21 B6 0D B6 00 81 80 82 04 00 42 10
+P: 21 BA 0D B6 00 81 80 82 04 00 42 10
+P: 21 BE 0D B6 00 81 80 82 04 00 42 10
+P: 21 C2 0D B6 00 81 80 82 04 00 42 10
+P: 21 C6 0D B6 00 81 80 82 04 00 42 10
+P: 21 CA 0D B6 00 81 80 82 04 00 42 10
+P: 21 CE 0D B6 00 81 80 82 04 00 42 10
+P: 21 D2 0D B6 00 81 80 82 04 00 42 10
+P: 21 D6 0D B6 00 81 80 82 04 00 42 10
+P: 21 DA 0D B6 00 81 80 82 04 00 42 10
+P: 21 DE 0D B6 00 81 80 82 04 00 42 10
+P: 21 E2 0D B6 00 81 80 82 04 00 42 10
+P: 21 E6 0D B6 00 81 80 82 04 00 42 10
+P: 21 EA 0D B6 00 81 80 82 04 00 42 10
+P: 21 EE 0D B6 00 81 80 82 04 00 42 10
+P: 21 F2 0D B6 00 81 80 82 04 00 42 10

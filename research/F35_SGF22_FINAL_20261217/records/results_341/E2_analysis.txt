@@ -1,0 +1,18 @@
+valid trials 27 excluded {}
+resume slot positions: Counter({('frozen', 0): 18, ('advancing', 0): 9})
+
+per condition: steps / first-reply channel / latency after resume (ms) / latency after the first opportunity on that channel (ms) / silence (ms)
+  frozen     24 ms: steps [1, 1, 1] ch [71, 24, 39] anchor [55, 71, 24] lat [23.8, 63.5, 15.9] after-opp [0.0, 63.5, 0.0] silence [68, 91, 72]
+  advancing  32 ms: steps [1, 1, 1] ch [55, 71, 24] anchor [39, 55, 71] lat [7.9, 23.8, 31.8] after-opp [0.0, 0.0, 31.8] silence [52, 107, 67]
+  frozen     32 ms: steps [1, 1, 1] ch [55, 71, 24] anchor [39, 55, 71] lat [7.9, 23.8, 31.8] after-opp [0.0, 0.0, 31.8] silence [52, 107, 68]
+  frozen     48 ms: steps [1, 2, 1] ch [55, 24, 55] anchor [39, 55, 39] lat [43.7, 31.8, 7.9] after-opp [35.7, 31.8, 0.0] silence [104, 100, 68]
+  advancing  64 ms: steps [2, 2, 2] ch [71, 71, 39] anchor [39, 39, 71] lat [55.6, 27.8, 51.6] after-opp [31.8, 4.0, 35.7] silence [131, 103, 119]
+  frozen     64 ms: steps [2, 1, 2] ch [71, 24, 55] anchor [39, 71, 24] lat [91.3, 35.7, 7.9] after-opp [67.5, 35.7, 0.0] silence [167, 104, 100]
+  frozen     80 ms: steps [2, 2, 2] ch [71, 39, 71] anchor [39, 71, 39] lat [23.8, 15.9, 23.8] after-opp [0.0, 0.0, 0.0] silence [147, 100, 116]
+  advancing  95 ms: steps [2, 3, 3] ch [24, 24, 71] anchor [55, 39, 24] lat [4.0, 31.8, 23.8] after-opp [4.0, 31.8, 0.0] silence [119, 139, 147]
+  frozen     95 ms: steps [2, 3, 3] ch [24, 71, 71] anchor [55, 24, 24] lat [0.0, 23.8, 23.8] after-opp [0.0, 0.0, 0.0] silence [115, 151, 147]
+
+E2a frozen duration vs steps: n 18, Kendall tau 0.569, one-sided permutation p 0.00025 (within anchor x resume-slot strata)
+E2b frozen vs advancing at matched durations: n 18, T 0.333 steps, two-sided permutation p 1 (within pair x anchor x resume-slot strata)
+   strata with both states: 7 of 9
+Holm-adjusted: {'E2a': 0.0005, 'E2b': 1}

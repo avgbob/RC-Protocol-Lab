@@ -1,0 +1,62 @@
+{
+ "id": "r30b_A_live92",
+ "started": "2026-12-17T16:05:43.860942",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        1\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          0\n  init_open    0\n  ref_anchor   0\n  ovr_total    1\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 6510, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident 92",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.2,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.2,
+   "output": "  state        IDLE\n  mode         0\n  ident        1\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          0\n  init_open    0\n  ref_anchor   0\n  ovr_total    1\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 6546, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Live check done.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Live check done.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:06:04.669041",
+ "link": {
+  "lines": 6546,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

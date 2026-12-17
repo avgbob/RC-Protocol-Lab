@@ -1,0 +1,42 @@
+{
+ "id": "r21_exp1b",
+ "started": "2026-12-17T14:46:58.379603",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.0,
+   "output": "  state        DONE\n  mode         9\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        2\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   39\n  ovr_total    3\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 11408, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Experiment 1 part 2 on 09 00 91 (DESC, ASC x 4 rounds, about 4 min). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Experiment 1 part 2 on 09 00 91 (DESC, ASC x 4 rounds, about 4 min). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "runcfg 6 mode=S ident=CUST comp=1 order=5 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 002-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n002-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "runcfg 6 mode=S ident=CUST comp=1 order=0 rounds=4",
+   "seconds": 106.3,
+   "output": "[notify] 003-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n003-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        0\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   71\n  ovr_total    7\n  fw           hopdiag 3.4-usb\n  build        hopdiag34-usb\n  link         {'lines': 25145, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Experiment 1 done. Do not touch anything; Claude will analyse.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Experiment 1 done. Do not touch anything; Claude will analyse.\n"
+  }
+ ],
+ "ended": "2026-12-17T14:50:31.119485",
+ "link": {
+  "lines": 25145,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

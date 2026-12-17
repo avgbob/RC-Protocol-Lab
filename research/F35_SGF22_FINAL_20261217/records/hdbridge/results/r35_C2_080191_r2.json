@@ -1,0 +1,37 @@
+{
+ "id": "r35_C2_080191_r2",
+ "started": "2026-12-17T16:33:53.988504",
+ "commands": [
+  {
+   "cmd": "ident3 08 01 91",
+   "seconds": 0.1,
+   "output": "OK IDENT3 08 01 91 row 3\n"
+  },
+  {
+   "cmd": "bindrows 3 4 10 2 6",
+   "seconds": 0.4,
+   "output": "\n======================================================================\nOPERATOR: IDENTITY 08 01 91 (row test [3, 4]): UNPLUG the aircraft battery, wait 5 s, PLUG it back in. MOTORS must be PHYSICALLY DISCONNECTED: the module will send up to 4 small throttle steps (one per block). Do not touch the radio. Type YES and press Enter:\n> BINDROWS {\"identity\": \"08 01 91\", \"rows\": [3, 4], \"block_s\": 10.0, \"cycles\": 2, \"blocks\": [], \"result\": \"operator did not confirm\"}\n"
+  },
+  {
+   "cmd": "row A",
+   "seconds": 0.1,
+   "output": "ERR ROW A: REFUSED ROW BUSY\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.2,
+   "output": "  state        BIND\n  mode         0\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        2\n  rounds       3\n  comp         1\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   57\n  ovr_total    21\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 108960, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say C2 row test done.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: C2 row test done.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:33:54.676735",
+ "link": {
+  "lines": 108960,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

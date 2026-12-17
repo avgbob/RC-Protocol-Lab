@@ -1,0 +1,259 @@
+From d4f25ba1c5563aec288ab223c04d91ac134185c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 12:30:17 -0500
+Subject: [PATCH 14/29] HOPDIAG3.3: bindid (stop/rebind after power cycle, INIT
+ AUTO binding confirmation, telemetry verification), retain-one analyzer
+
+---
+ tools/hopdiag_host/f35sr_analyze.py | 159 ++++++++++++++++++++++++++++
+ tools/hopdiag_host/hdlab.py         |  35 ++++--
+ 2 files changed, 187 insertions(+), 7 deletions(-)
+ create mode 100644 tools/hopdiag_host/f35sr_analyze.py
+
+diff --git a/tools/hopdiag_host/f35sr_analyze.py b/tools/hopdiag_host/f35sr_analyze.py
+new file mode 100644
+index 00000000..86955ce5
+--- /dev/null
++++ b/tools/hopdiag_host/f35sr_analyze.py
+@@ -0,0 +1,159 @@
++#!/usr/bin/env python3
++"""HOPDIAG3.3 Mode S retain-one (Compl 1): Pascal's single-channel test, scored from the per-slot W records.
++
++  f35sr_analyze.py LOG [--csv out.csv]
++
++For every trial the exact cut instant is the first slot marked suppressed ('S'); nothing is discarded. Condition 0 (no
++suppression) gives a pseudo-cut at the first measured slot: the same quantities with nothing cut (the baseline).
++Per trial: identity, transmitted order, initial anchor (most replies in the 16 tours before the cut), slots since the
++last reply before the cut, retained channel (absolute) and its position after the anchor in the TRANSMITTED order,
++opportunities on the retained channel, opportunities missed before the first reply, time to first reply, replies during
++the cut and on which channel, longest outage, resulting anchor after resume, time to first reply after resume and to
++stable telemetry (4 consecutive tours with a reply), migration direction in the transmitted, ascending and descending
++orders. Time = slots x 3.97 ms. Exploratory description; trial = unit of analysis.
++"""
++import argparse, collections, csv, statistics, sys
++
++SLOT_MS = 3.97
++
++
++def lines(path):
++    for ln in open(path, errors='replace'):
++        if ln.startswith('#'): continue
++        ln = ln.rstrip('\n')
++        if ' ' in ln[:30] and ln[:4].isdigit(): ln = ln.split(' ', 1)[1]       # raw log: timestamp prefix
++        ln = ln.rsplit('*', 1)[0]
++        if ln: yield ln.split(',')
++
++
++def load(path):
++    sessions = []; cur = None
++    for f in lines(path):
++        t = f[0]
++        if t == 'C' and len(f) > 12:
++            cur = dict(mode=int(f[3]), ident=int(f[4]), order=int(f[5]), comp=int(f[8]), id2=f[12], W=[], T={}, M=[])
++            sessions.append(cur)
++        elif cur is None: continue
++        elif t == 'W' and len(f) > 18: cur['W'].append(f)
++        elif t == 'T' and len(f) > 6: cur['T'][int(f[2])] = f
++        elif t == 'M': cur['M'].append(f)
++    return [s for s in sessions if s['mode'] == 9 and s['comp'] == 1]
++
++
++def slots_of(ws):
++    out = []
++    for f in ws:
++        tx = f[11].split('/'); iv = f[13]; code = f[14]; st = int(f[4])
++        for i in range(8): out.append(dict(tx=int(tx[i]), iv=iv[i], rep=code[i] in 'es', state=st, trial=int(f[3])))
++    return out
++
++
++def tx_order(ws):
++    """channels in transmitted order (one tour, dwell = 2 slots), from a tour without suppression"""
++    for f in ws:
++        if 'S' in f[13] or f[4] not in ('3', '4'): continue          # trial tours only (acquisition runs in table order)
++        tx = [int(c) for c in f[11].split('/')]
++        seq = [tx[i] for i in range(0, 8, 2)]
++        if len(set(seq)) == 4: return seq
++    return None
++
++
++def anchor_of(sl):
++    c = collections.Counter(s['tx'] for s in sl if s['rep'] and s['tx'])
++    return c.most_common(1)[0][0] if c else None
++
++
++def pos_after(order, a, b):
++    if order is None or a not in order or b not in order: return None
++    return (order.index(b) - order.index(a)) % 4
++
++
++def analyze_session(s):
++    sl = slots_of(s['W']); rows = []
++    order = tx_order(s['W']); asc = sorted(order) if order else None; desc = list(reversed(asc)) if asc else None
++    by_trial = collections.defaultdict(list)
++    for i, x in enumerate(sl): by_trial[x['trial']].append(i)
++    for tidx, T in sorted(s['T'].items()):
++        idxs = by_trial.get(tidx)
++        if not idxs: continue
++        cond = int(T[5]); first = idxs[0]; last = idxs[-1]
++        cut = next((i for i in idxs if sl[i]['iv'] == 'S'), None)
++        if cond == 0: cut = next((i for i in idxs if sl[i]['state'] == 4), None)   # pseudo-cut at the first measured slot
++        if cut is None: continue
++        cut_end = max((i for i in idxs if sl[i]['iv'] == 'S'), default=None)
++        if cond == 0: cut_end = cut + 504 - 1
++        cut_end = min(cut_end, last)
++        pre = sl[max(0, cut - 128):cut]
++        a0 = anchor_of(pre)
++        last_rep = next((cut - i for i in range(cut - 1, max(-1, cut - 1024), -1) if sl[i]['rep']), None)
++        during = sl[cut:cut_end + 1]
++        kept = a0 if cond == 0 else (asc[cond - 1] if asc else None)   # control: the anchor itself, nothing cut
++        opp = [k for k, x in enumerate(during) if x['iv'] != 'S' and x['tx'] and (kept is None or x['tx'] == kept)]
++        firstrep = next((k for k, x in enumerate(during) if x['rep'] and (cond or x['tx'] == kept)), None)
++        missed = sum(1 for k in opp if firstrep is None or k < firstrep)
++        rep_ch = collections.Counter(x['tx'] for x in during if x['rep'])
++        # longest outage within the cut, counted from the cut instant
++        lo = 0; run = 0
++        for x in during:
++            run = 0 if x['rep'] else run + 1; lo = max(lo, run)
++        after = sl[cut_end + 1:last + 1]
++        res_first = next((k for k, x in enumerate(after) if x['rep']), None)
++        stable = None
++        for k in range(0, max(0, len(after) - 32), 8):
++            if all(any(y['rep'] for y in after[k + 8 * j:k + 8 * j + 8]) for j in range(4)): stable = k; break
++        a1 = anchor_of(after[-256:]) if after else None
++        rows.append(dict(
++            ident=s['id2'], order={0: 'ASC', 2: 'TABLE', 5: 'DESC'}.get(s['order'], s['order']), tx_order='-'.join(map(str, order or [])),
++            trial=tidx, cond=cond, kept=kept, init_anchor=a0,
++            kept_pos_after_anchor_tx=pos_after(order, a0, kept) if kept and cond else None,
++            slots_since_last_reply=last_rep, opportunities=len(opp), missed_before_first_reply=missed,
++            first_reply_slots=firstrep, first_reply_ms=round(firstrep * SLOT_MS, 1) if firstrep is not None else None,
++            first_reply_channel=during[firstrep]['tx'] if firstrep is not None else None,
++            replies_in_cut=sum(rep_ch.values()), reply_channels_in_cut='/'.join(f'{c}:{n}' for c, n in sorted(rep_ch.items())),
++            longest_outage_slots=lo, resume_first_reply_slots=res_first, resume_stable_slots=stable, result_anchor=a1,
++            moved=(a1 is not None and a0 is not None and a1 != a0),
++            move_pos_tx=pos_after(order, a0, a1), move_pos_asc=pos_after(asc, a0, a1), move_pos_desc=pos_after(desc, a0, a1),
++            firmware_migration=int(T[29]) if len(T) > 29 and T[29].isdigit() else None))
++    return rows
++
++
++def summarize(rows, out=print):
++    if not rows: out('no retain-one sessions'); return
++    out('NOTE: exploratory; trial is the unit. Control = condition 0 (nothing cut), pseudo-cut at the same instant.')
++    groups = collections.defaultdict(list)
++    for r in rows: groups[(r['ident'], r['order'])].append(r)
++    for (ident, order), rs in sorted(groups.items()):
++        ctl = [r for r in rs if r['cond'] == 0]
++        cl = [r['missed_before_first_reply'] for r in ctl if r['first_reply_slots'] is not None]
++        thr = max([3] + cl)          # at least 4 unanswered chances (2 tours) and above every control trial
++        out(f'\n== identity {ident}, transmitted order {order} ({rs[0]["tx_order"]}); control: unanswered anchor chances before '
++            f'the first reply {sorted(cl)} -> interruption = more than {thr} unanswered chances on the kept channel, or no reply')
++        out('  kept  pos-after-anchor(tx)  n  interrupted  first-reply ms (median, range)  missed opp (median)  anchor moved  move pos tx/asc/desc')
++        sub = collections.defaultdict(list)
++        for r in rs:
++            if r['cond']: sub[(r['kept'], r['kept_pos_after_anchor_tx'])].append(r)
++        for (kept, pos), g in sorted(sub.items(), key=lambda k: (k[0][1] if k[0][1] is not None else 9, k[0][0])):
++            fr = [r['first_reply_ms'] for r in g if r['first_reply_ms'] is not None]
++            intr = sum(1 for r in g if r['first_reply_slots'] is None or r['missed_before_first_reply'] > thr)
++            mv = [r for r in g if r['moved']]
++            out(f'  {kept:>4}  {str(pos):>20}  {len(g):>2}  {intr:>4}/{len(g):<6} '
++                f'{(statistics.median(fr) if fr else float("nan")):>8.1f} ({min(fr) if fr else "-"}..{max(fr) if fr else "-"})  '
++                f'{statistics.median([r["missed_before_first_reply"] for r in g]):>10}  {len(mv):>4}/{len(g):<4} '
++                f'{[(r["move_pos_tx"], r["move_pos_asc"], r["move_pos_desc"]) for r in mv]}')
++    out('\nReading (Pascal): with the receiver\'s own order there should be no interruption whichever channel is kept;'
++        '\nwith a wrong order, interruptions for some kept channels. A short delay for every non-anchor channel regardless'
++        '\nof order points to "locks onto the first available transmission"; no interruption in any order points to a'
++        '\nreceiver that follows the transmitted order. Control interruption (surfaces) is not observable from telemetry.')
++
++
++def main():
++    ap = argparse.ArgumentParser(); ap.add_argument('log'); ap.add_argument('--csv')
++    a = ap.parse_args()
++    rows = [r for s in load(a.log) for r in analyze_session(s)]
++    summarize(rows)
++    if a.csv and rows:
++        w = csv.DictWriter(open(a.csv, 'w', newline=''), fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+index 1d935be8..0121ccaf 100644
+--- a/tools/hopdiag_host/hdlab.py
++++ b/tools/hopdiag_host/hdlab.py
+@@ -196,7 +196,7 @@ class HopDiag:
+     def dump(self): return self._ok('DUMP')
+     def act(self, yes): return self._ok('ACT YES' if yes else 'ACT NO')
+ 
+-    def bind_identity(self, ident, tries=2, ack_wait=12.0, verify_s=10.0):
++    def bind_identity(self, ident, tries=2, ack_wait=12.0, verify_s=10.0, confirm_throttle=True):
+         """select a NEW identity, then have a person power-cycle the aircraft while the module is binding. An A0
+         acknowledgement alone is not success: the result needs post-bind replies on the identity's expected hop row
+         (replies are only received on that identity's flight address). Activation is reset by the power cycle (the
+@@ -207,13 +207,18 @@ class HopDiag:
+         out = dict(ident=name, expected_row=sorted(exp) if exp else 'own (from module)', attempts=[])
+         try: self.stop()
+         except LabError: pass
++        # after a bind the firmware acquires and continues with the configured mode: make that a harmless LIVE on the target
++        self.set(mode='LIVE', ident=code, comp=1)
+         for att in range(1, tries + 1):
+             q = self.k.subscribe(); rec = dict(attempt=att)
+             try:
+                 self._ok(f'BIND {code}')
+                 self.notify(f'module is binding identity {name} (A0 bind packets until the aircraft answers)')
+-                self.ask(f'IDENTITY {name}: UNPLUG the aircraft battery, wait 5 s, PLUG it back in, then press Enter here '
+-                         f'(motors stay disconnected; do not touch the radio):')
++                ans = self.ask(f'IDENTITY {name}: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be '
++                               f'PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the '
++                               f'binding). Do not touch the radio. Type YES and press Enter:')
++                if ans.strip().upper() != 'YES':
++                    rec['result'] = 'operator did not confirm (no YES)'; out['attempts'].append(rec); break
+                 t_enter = time.monotonic(); acks = []
+                 # bind ACKs that arrived before Enter came from the aircraft still running the old identity: rebind once
+                 while True:
+@@ -222,16 +227,30 @@ class HopDiag:
+                     if f[0] == 'B' and len(f) >= 7 and f[6] == 'ack': acks.append('before power cycle')
+                 if acks:
+                     rec['stale_ack'] = True
++                    while True:                       # drop anything still queued from the first bind
++                        try: q.get_nowait()
++                        except queue.Empty: break
++                    try: self.stop()
++                    except LabError: pass
+                     self._ok(f'BIND {code}')
+-                fresh = False; end = time.monotonic() + ack_wait
++                fresh = False; seen_req = not acks; end = time.monotonic() + ack_wait
+                 while time.monotonic() < end:
+                     try: f = q.get(timeout=0.2)
+                     except queue.Empty: continue
+-                    if f[0] == 'B' and len(f) >= 8 and f[6] == 'ack': fresh = True; rec['ack_cycles'] = _num(f[7]); break
++                    if f[0] == 'B' and len(f) >= 7 and f[6] == 'req': seen_req = True
++                    if f[0] == 'B' and len(f) >= 8 and f[6] == 'ack' and seen_req: fresh = True; rec['ack_cycles'] = _num(f[7]); break
+                 rec['ack_after_power_cycle'] = fresh
+                 if not fresh: rec['result'] = 'no bind ACK after the power cycle'; out['attempts'].append(rec); continue
+-                # verification: neutral LIVE on that identity, replies counted per transmitted channel
+                 time.sleep(1.0)
++                try: self.stop()
++                except LabError: pass
++                # binding confirmation: module-generated throttle step (3.3 INIT AUTO), motors confirmed disconnected above
++                if confirm_throttle and '3.3' in self.ping():
++                    self._ok('MOTORS_DISCONNECTED CONFIRMED')
++                    ok_i, det_i = self.k.command('INIT AUTO')
++                    rec['init_auto'] = det_i if ok_i else f'refused: {det_i}'
++                    time.sleep(2.0)
++                # verification: neutral LIVE on that identity, replies counted per transmitted channel
+                 self.set(mode='LIVE', ident=code, comp=1); self.start()
+                 tx_set = set(); rep = {}; nwin = 0; acq = None; end = time.monotonic() + verify_s
+                 while time.monotonic() < end:
+@@ -256,7 +275,9 @@ class HopDiag:
+                 rec['result'] = 'VERIFIED' if not bad else '; '.join(bad)
+                 out['attempts'].append(rec)
+                 if not bad:
+-                    out['ok'] = True; out['activation'] = 'reset by the power cycle (not activated)'
++                    out['ok'] = True
++                    out['activation'] = ('power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, '
++                                         'surfaces not checked') if 'init_auto' in rec else 'reset by the power cycle (not activated)'
+                     self.notify(f'identity {name} VERIFIED: {nrep} replies on {sorted(rep)}; activation reset')
+                     return out
+             finally: self.k.unsubscribe(q)
+-- 
+2.43.0
+

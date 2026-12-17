@@ -1,0 +1,16 @@
+{"id": "r01_sticks", "commands": [
+ "status",
+ "set mode LIVE", "set ident OWN", "set order 2", "set comp 0",
+ "say PART A (stick payload reaches aircraft). HANDS OFF the sticks now, throttle at zero.",
+ "start", "wait 20",
+ "say PART A: MOVE aileron/elevator/rudder continuously now (throttle stays zero). Watch the surfaces.",
+ "wait 20",
+ "say PART A done: HANDS OFF.", "stop", "wait 5",
+ "set comp 1",
+ "say PART B (module sends NEUTRAL). HANDS OFF the sticks now, throttle at zero.",
+ "start", "wait 20",
+ "say PART B: MOVE aileron/elevator/rudder continuously now (throttle stays zero). Watch the surfaces.",
+ "wait 20",
+ "say PART B done: HANDS OFF. Tell Claude whether the surfaces followed in Part A and in Part B.", "stop",
+ "set comp 0", "status"
+]}

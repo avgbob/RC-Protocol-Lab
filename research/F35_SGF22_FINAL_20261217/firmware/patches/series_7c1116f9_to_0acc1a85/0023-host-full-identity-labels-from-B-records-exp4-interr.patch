@@ -1,0 +1,290 @@
+From d1f4663c4b03851dcba8bdd7d89d48e75d55fe00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 15:29:06 -0500
+Subject: [PATCH 23/29] host: full-identity labels from B records; exp4
+ interruption and kept-channel decompositions
+
+---
+ tools/hopdiag_host/f35sr_analyze.py |  9 ++-
+ tools/hopdiag_host/f35sr_chanq.py   | 40 +++++++++++++
+ tools/hopdiag_host/f35sr_gapscan.py | 90 ++++++++++++++++++++++++++++
+ tools/hopdiag_host/f35sr_timing.py  | 93 +++++++++++++++++++++++++++++
+ 4 files changed, 229 insertions(+), 3 deletions(-)
+ create mode 100644 tools/hopdiag_host/f35sr_chanq.py
+ create mode 100644 tools/hopdiag_host/f35sr_gapscan.py
+ create mode 100644 tools/hopdiag_host/f35sr_timing.py
+
+diff --git a/tools/hopdiag_host/f35sr_analyze.py b/tools/hopdiag_host/f35sr_analyze.py
+index dbe71f00..e2eb7c15 100644
+--- a/tools/hopdiag_host/f35sr_analyze.py
++++ b/tools/hopdiag_host/f35sr_analyze.py
+@@ -27,11 +27,14 @@ def lines(path):
+ 
+ 
+ def load(path):
+-    sessions = []; cur = None
++    sessions = []; cur = None; bound = None
+     for f in lines(path):
+         t = f[0]
++        if t == 'B' and len(f) > 7 and f[6] == 'ack':
++            # full identity from the bind record: id0, id1 (3.4: last field; absent before 3.4 -> '??'), id2
++            bound = f'{f[4]} {f[8] if len(f) > 8 else "??"} {f[5]}'
+         if t == 'C' and len(f) > 12:
+-            cur = dict(mode=int(f[3]), ident=int(f[4]), order=int(f[5]), comp=int(f[8]), id2=f[12], W=[], T={}, M=[], Q={})
++            cur = dict(mode=int(f[3]), ident=int(f[4]), order=int(f[5]), comp=int(f[8]), id2=f[12], W=[], T={}, M=[], Q={}, full=bound)
+             sessions.append(cur)
+         elif cur is None: continue
+         elif t == 'W' and len(f) > 18: cur['W'].append(f)
+@@ -140,7 +143,7 @@ def analyze_session(s, sidx=0):
+             timing_anomalies_meas=len(anom_meas), timing_anomaly_pre_slots_before_cut=(cut - last_anom) if last_anom is not None else None,
+             max_anomaly_us=max([abs(v) for v in anom_pre + anom_meas], default=0), anchor_replies_after_anomaly=reps_after_anom,
+             pre_cut_anchor_rate=round(pre_rate, 3) if pre_rate is not None else None,
+-            ident=s['id2'], order={0: 'ASC', 2: 'TABLE', 5: 'DESC'}.get(s['order'], s['order']), tx_order='-'.join(map(str, order or [])),
++            ident=s['id2'], ident_full=s['full'], order={0: 'ASC', 2: 'TABLE', 5: 'DESC'}.get(s['order'], s['order']), tx_order='-'.join(map(str, order or [])),
+             trial=tidx, cond=cond, kept=kept, init_anchor=a0,
+             kept_pos_after_anchor_tx=pos_after(order, a0, kept) if kept and cond else None,
+             slots_since_last_reply=last_rep, opportunities=len(opp), missed_before_first_reply=missed,
+diff --git a/tools/hopdiag_host/f35sr_chanq.py b/tools/hopdiag_host/f35sr_chanq.py
+new file mode 100644
+index 00000000..02b3ad56
+--- /dev/null
++++ b/tools/hopdiag_host/f35sr_chanq.py
+@@ -0,0 +1,40 @@
++#!/usr/bin/env python3
++"""Kept-channel reply rate decomposed by channel, frequency rank, transmitted slot position, first/second packet of the
++dwell pair, and payload sequence state, from raw W records of retain-one cut windows (all retain modes, any log).
++
++  f35sr_chanq.py RAWLOG [RAWLOG ...] --csv OUT
++
++Unit: one kept-channel transmission window inside a cut after the receiver's first reply on the kept channel in that
++trial ('locked' windows). Rows: ident_full, session, trial, channel, rank, slot pos, pair half, seq mod 8, cpid, replied."""
++import argparse, collections, csv, os
++
++
++def main():
++    ap = argparse.ArgumentParser(); ap.add_argument('raw', nargs='+'); ap.add_argument('--csv', required=True)
++    a = ap.parse_args(); out = []
++    for path in a.raw:
++        bound = None; sess = None; full = None; tag = os.path.basename(path)
++        cur = {}                               # (sess, trial) -> locked?
++        for ln in open(path, errors='replace'):
++            p = ln.rstrip('\n').split(' ', 1)
++            if len(p) < 2: continue
++            f = p[1].rsplit('*', 1)[0].split(',')
++            if f[0] == 'B' and len(f) > 7 and f[6] == 'ack': bound = f'{f[4]} {f[8] if len(f) > 8 else "00"} {f[5]}'
++            elif f[0] == 'C': sess = int(f[2]); full = bound
++            elif f[0] == 'W' and len(f) > 20 and f[4] == '4' and 'S' in f[13]:
++                tx = [int(x) for x in f[11].split('/')]; row = sorted(set(int(x) for x in f[12].split('/')))
++                key = (tag, sess, int(f[3]))
++                for pos in range(8):
++                    if f[13][pos] != 'n' or tx[pos] == 0: continue
++                    rep = f[14][pos] in 'es'
++                    if rep and key not in cur: cur[key] = True
++                    if key in cur:
++                        out.append(dict(log=tag, ident_full=full, session=sess, trial=int(f[3]), ch=tx[pos],
++                                        rank=row.index(tx[pos]) if tx[pos] in row else -1, pos=pos, half=pos & 1,
++                                        seq8=(int(f[9]) + pos) % 8, cpid=f[18][pos], replied=int(rep)))
++    w = csv.DictWriter(open(a.csv, 'w', newline=''), fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
++    print(len(out), 'locked kept-channel windows')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/hopdiag_host/f35sr_gapscan.py b/tools/hopdiag_host/f35sr_gapscan.py
+new file mode 100644
+index 00000000..e099aed0
+--- /dev/null
++++ b/tools/hopdiag_host/f35sr_gapscan.py
+@@ -0,0 +1,90 @@
++#!/usr/bin/env python3
++"""Per-trial reconstruction of HOPDIAG3.4 experiment-4 interruptions straight from W/T/D/B records (no reliance on the
++trial's validity flag; the firmware reason code is reported alongside).
++
++  f35sr_gapscan.py RAWLOG [--after ISO-TIME] [--csv OUT]
++
++For every retain trial with an interruption (frozen gap, all-channel suppression, or a probe cut) it reports: full bound
++identity (B record), pre-interruption anchor (most replies in the 16 tours before), last reply before, interruption
++start/end (us), the transmitter's sequence counter across it, every transmission opportunity after it (slot, channel,
++code), and the first reply (channel, time from the end of the interruption, its index among opportunities)."""
++import argparse, collections, csv
++
++SLOT = 3970
++
++
++def recs(path, after):
++    for ln in open(path, errors='replace'):
++        p = ln.rstrip('\n').split(' ', 1)
++        if len(p) < 2 or (after and p[0] < after): continue
++        yield p[0], p[1].rsplit('*', 1)[0].split(',')
++
++
++def main():
++    ap = argparse.ArgumentParser(); ap.add_argument('raw'); ap.add_argument('--after'); ap.add_argument('--csv')
++    a = ap.parse_args()
++    bound = None; sess = None; S = collections.defaultdict(lambda: dict(W=[], T={}, D={}, full=None))
++    for ts, f in recs(a.raw, a.after):
++        if f[0] == 'B' and len(f) > 7 and f[6] == 'ack': bound = f'{f[4]} {f[8] if len(f) > 8 else "??"} {f[5]}'
++        elif f[0] == 'C': sess = int(f[2]); S[sess]['full'] = bound
++        elif sess is None: continue
++        elif f[0] == 'W' and len(f) > 20: S[sess]['W'].append(f)
++        elif f[0] == 'T': S[sess]['T'][int(f[2])] = f
++        elif f[0] == 'D': S[sess]['D'][int(f[2])] = f
++    rows = []
++    for s, d in sorted(S.items()):
++        W = d['W']
++        bytrial = collections.defaultdict(list)
++        for f in W: bytrial[int(f[3])].append(f)
++        for idx, Dr in sorted(d['D'].items()):
++            kept = int(Dr[6]); cutlen = int(Dr[7]); probe = int(Dr[9]); gap = int(Dr[10]); cond = int(Dr[4])
++            if kept == 255: continue
++            tours = [f for f in bytrial.get(idx, []) if f[4] in ('3', '4')]      # settle + measure (trial index = trial in progress)
++            meas = [f for f in tours if f[4] == '4']
++            if not meas: continue
++            pre = [f for f in tours if f[4] == '3'][-16:]
++            cnt = collections.Counter()
++            last_rep = None
++            for f in pre:
++                tx = f[11].split('/')
++                for p, c in enumerate(f[14]):
++                    if c in 'es': cnt[int(tx[p])] += 1; last_rep = int(f[10]) + p * SLOT
++            anchor = cnt.most_common(1)[0][0] if cnt else None
++            # interruption: frozen gap = time jump at the first measure tour; otherwise suppressed slots ('S') then resume
++            m0 = meas[0]; prev = pre[-1] if pre else None
++            jump = int(m0[10]) - int(prev[10]) - 8 * SLOT if prev else 0
++            seq_step = (int(m0[9]) - int(prev[9])) % 120 if prev else None
++            slots = []
++            for f in meas:
++                tx = f[11].split('/'); iv = f[13]; code = f[14]; t0 = int(f[10])
++                for p in range(8): slots.append(dict(t=t0 + p * SLOT, tx=int(tx[p]), iv=iv[p], code=code[p], seq=int(f[9]) + p))
++            if gap:
++                t_end = int(m0[10]); t_start = t_end - gap * 1000; start_i = 0
++            else:
++                i = 0
++                while i < len(slots) and slots[i]['iv'] == 'S': i += 1
++                t_start = slots[0]['t']; t_end = slots[i]['t'] if i < len(slots) else None; start_i = i
++                if probe: t_end = t_start; start_i = 0            # probe cut: the interruption is the whole cut window
++            opp = []; first = None
++            for j, sl in enumerate(slots[start_i:]):
++                if sl['iv'] in ('S',) or sl['tx'] == 0: continue
++                opp.append(sl)
++                if sl['code'] in 'es' and first is None: first = (sl, len(opp) - 1)
++            T = d['T'].get(idx)
++            rows.append(dict(session=s, ident_full=d['full'], trial=idx, cond=cond, kept=kept, cutlen=cutlen, probe=probe, gapms=gap,
++                             reason=int(T[26]) if T else None, txto=int(T[24]) if T else None,
++                             anchor=anchor, last_reply_before_end_us=(t_end - last_rep) if (last_rep and t_end) else None,
++                             time_jump_us=jump, seq_step_across=seq_step,
++                             post_codes=''.join(sl['code'] for sl in slots[start_i:start_i + 16]),
++                             post_tx='/'.join(str(sl['tx']) for sl in slots[start_i:start_i + 8]),
++                             first_reply_ch=first[0]['tx'] if first else None,
++                             first_reply_after_end_us=(first[0]['t'] - t_end) if (first and t_end) else None,
++                             first_reply_opp_index=first[1] if first else None))
++    keys = list(rows[0]) if rows else []
++    if a.csv:
++        w = csv.DictWriter(open(a.csv, 'w', newline=''), fieldnames=keys); w.writeheader(); w.writerows(rows)
++    for r in rows: print(r)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/hopdiag_host/f35sr_timing.py b/tools/hopdiag_host/f35sr_timing.py
+new file mode 100644
+index 00000000..ed8082d7
+--- /dev/null
++++ b/tools/hopdiag_host/f35sr_timing.py
+@@ -0,0 +1,93 @@
++#!/usr/bin/env python3
++"""Experiment 4 timing analysis (HOPDIAG3.4 targeted retain blocks).
++
++  f35sr_timing.py RAWLOG ALL.csv IDENT --cycle a-b-c-d
++
++Block A (frozen gap, D line kept=8, cutlen 0, gapms D), block B (all channels suppressed, kept=8, cutlen L, gap 0),
++block C (probe interval N on a kept channel). For A and B: the channel of the first reply after the interruption, its
++step count along the cycle from the pre-cut anchor, and the predicted step count of a free-running receiver advancing
++one step per tour (31.76 ms): round(duration / 31.76 ms). C1 (declared): hit rate of that prediction over block A vs
++chance 0.25 (one-sided binomial). Also verifies from the per-slot records that the transmitter's sequence counter and
++control PID did not advance during frozen gaps and did advance during suppressed blackouts.
++For C: latency (us) from the cut to the first reply on the kept channel, per probe interval.
++"""
++import argparse, collections, csv, math, re, statistics
++
++TOUR_US = 31760
++
++
++def steps(c, a, k): return (c.index(k) - c.index(a)) % 4
++
++
++def binom_tail(k, n, p):
++    return sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k, n + 1))
++
++
++def seq_check(raw):
++    """per (session, trial): W records of the measured window -> (seq0 list, t0 list, cpid strings, int strings)"""
++    s = 0; out = collections.defaultdict(list)
++    for ln in open(raw, errors='replace'):
++        if ln.startswith('#'): continue
++        p = ln.rstrip('\n').split(' ', 1)
++        if len(p) < 2: continue
++        f = p[1].rsplit('*', 1)[0].split(',')
++        if f[0] == 'C': s += 1
++        if f[0] == 'W' and len(f) > 18 and f[4] == '4':
++            out[(s, int(f[3]))].append((int(f[9]), int(f[10]), f[18], f[13]))
++    return out
++
++
++def main():
++    ap = argparse.ArgumentParser(); ap.add_argument('raw'); ap.add_argument('csv'); ap.add_argument('ident'); ap.add_argument('--cycle', required=True)
++    a = ap.parse_args()
++    cyc = [int(x) for x in a.cycle.split('-')]
++    rows = [r for r in csv.DictReader(open(a.csv)) if r['ident'] == a.ident and r['comp'] == '2' and r['cond'] == '1']
++    A = [r for r in rows if r['q_kept'] == '8' and r['q_cutlen'] == '0' and r['q_gapms'] not in ('0', '')]
++    B = [r for r in rows if r['q_kept'] == '8' and r['q_cutlen'] not in ('0', '') and r['q_gapms'] == '0']
++    C = [r for r in rows if r['q_kept'] not in ('8', '255', '') and r['q_probe'] not in ('', '0') or (r['q_kept'] not in ('8', '255', '') and r['q_probe'] == '0' and False)]
++    hits = 0; n = 0
++    print('BLOCK A (frozen gap): duration -> first-reply channel steps along the cycle from the pre-gap anchor (predicted round(D/31.76))')
++    byD = collections.defaultdict(list)
++    for r in A:
++        an = int(r['init_anchor']) if r['init_anchor'] else None; ch = int(r['first_reply_any_channel']) if r['first_reply_any_channel'] else None
++        if an not in cyc or ch not in cyc: continue
++        D = int(r['q_gapms']); st = steps(cyc, an, ch); pred = round(D * 1000 / TOUR_US) % 4
++        byD[D].append((st, pred, int(r['first_reply_any_us'])))
++        n += 1; hits += st == pred
++    for D in sorted(byD):
++        v = byD[D]
++        print(f'   D {D:4} ms ({D * 1000 / TOUR_US:4.2f} tours): observed steps {[x[0] for x in v]} predicted {v[0][1]} | first reply after gap start (ms) {[round(x[2] / 1000, 1) for x in v]}')
++    if n:
++        print(f'   C1: hits {hits}/{n} ({hits / n:.2f}) vs chance 0.25; one-sided binomial p = {binom_tail(hits, n, 0.25):.4g}')
++    print('\nBLOCK B (all channels suppressed, transmitter timeline advancing): length -> first-reply steps (predicted round(L*3.97/31.76))')
++    byL = collections.defaultdict(list)
++    for r in B:
++        an = int(r['init_anchor']) if r['init_anchor'] else None; ch = int(r['first_reply_any_channel']) if r['first_reply_any_channel'] else None
++        if an not in cyc or ch not in cyc: continue
++        L = int(r['q_cutlen']); byL[L].append((steps(cyc, an, ch), round(L * 3970 / TOUR_US) % 4, int(r['first_reply_any_us'])))
++    for L in sorted(byL):
++        v = byL[L]
++        print(f'   L {L:3} slots ({L * 3.97:5.1f} ms): observed steps {[x[0] for x in v]} predicted {v[0][1]} | first reply after cut start (ms) {[round(x[2] / 1000, 1) for x in v]}')
++    print('\nBLOCK C (probe interval N on the kept channel): latency to the first reply ON the kept channel')
++    byN = collections.defaultdict(list)
++    for r in rows:
++        if r['q_kept'] in ('8', '255', '') or r['q_probe'] in ('', '0'): continue
++        an = int(r['init_anchor']) if r['init_anchor'] else None; k = int(r['kept']) if r['kept'] else None
++        if r['first_reply_ms'] in ('', None) or an not in cyc or k not in cyc: continue
++        byN[int(r['q_probe'])].append((steps(cyc, an, k), float(r['first_reply_ms'])))
++    for N in sorted(byN):
++        v = byN[N]
++        print(f'   N {N:2} slots: steps {sorted(set(x[0] for x in v))} | first reply on kept channel after the cut (ms) median {statistics.median([x[1] for x in v]):6.1f}  all {[round(x[1], 1) for x in v]}')
++    # transmitter state: frozen gaps -> sequence counter +8 per tour across the gap with a time jump; suppressed
++    # blackouts -> sequence advancing +8 per tour with no time jump (packets built, counted, PID advanced, not keyed)
++    W = seq_check(a.raw); jumps = []; supp = []
++    for key, tours in W.items():
++        for (s0, t0, cp, iv), (s1, t1, cp1, iv1) in zip(tours, tours[1:]):
++            ds = (s1 - s0) % 120; dt = t1 - t0
++            if dt > TOUR_US + 5000: jumps.append((ds, round((dt - TOUR_US) / 1000, 1)))
++            if iv == 'SSSSSSSS': supp.append((ds, round(dt / 1000, 1)))
++    if jumps: print(f'\nfrozen gaps seen: {len(jumps)}; sequence step across each gap {sorted(set(j[0] for j in jumps))} (8 = no advance during the gap); gap lengths ms {sorted(set(j[1] for j in jumps))}')
++    if supp: print(f'fully suppressed tours: {len(supp)}; sequence step {sorted(set(x[0] for x in supp))} per tour (8 = advancing), tour length ms {sorted(set(x[1] for x in supp))}')
++
++if __name__ == '__main__':
++    main()
+-- 
+2.43.0
+

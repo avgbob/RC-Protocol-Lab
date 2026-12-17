@@ -1,0 +1,13 @@
+{
+ "declared_local_time": "2026-12-17 16:00 (written after amendment 1, before any HOPDIAG3.4.1 hardware data)",
+ "amends": "HOPDIAG341 B, C1, C2, D row tests and AMENDMENT_1",
+ "trigger": "outcome NEITHER, UNRESOLVED (mixed: intermittent or partial responses), or invalid blocks in the first run",
+ "repeat": "one repeat after a fresh aircraft power cycle and bind, same identity, same block lengths and pre/post telemetry, starting row reversed (B-A-B-A); triggered at most once per identity",
+ "not_triggered": "ONLY_A, ONLY_B or BOTH in the first run: no repeat",
+ "combination": {
+  "same outcome in both runs": "that outcome stands (ONLY_A / ONLY_B -> evidence for the predicting hypothesis; BOTH -> H3/non-row mechanism; NEITHER -> unresolved)",
+  "outcome changes with the starting row": "ACQUISITION_DEPENDENT: not evidence for either arithmetic hypothesis",
+  "first unresolved, repeat ONLY_A or ONLY_B": "ACQUISITION_DEPENDENT (the first run did not show it); reported with both datasets, no arithmetic conclusion"
+ },
+ "preservation": "both runs kept and reported; nothing discarded"
+}

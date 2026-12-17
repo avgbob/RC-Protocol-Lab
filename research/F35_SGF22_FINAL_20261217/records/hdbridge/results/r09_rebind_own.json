@@ -1,0 +1,87 @@
+{
+ "id": "r09_rebind_own",
+ "started": "2026-12-17T12:18:44.766263",
+ "commands": [
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "say Checking: binding back to the aircraft's own identity (no action needed, stay clear).",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Checking: binding back to the aircraft's own identity (no action needed, stay clear).\n"
+  },
+  {
+   "cmd": "bind OWN",
+   "seconds": 0.4,
+   "output": "OK BIND 0\n"
+  },
+  {
+   "cmd": "wait 5",
+   "seconds": 5.0,
+   "output": ""
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.0,
+   "output": "  state        MEAS\n  mode         8\n  ident        2\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       3\n  comp         0\n  done         1\n  total        96\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   52\n  ovr_total    409\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 149903, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "ERR SET mode 0: REFUSED mode=0 (range or busy)\n"
+  },
+  {
+   "cmd": "set ident OWN",
+   "seconds": 0.1,
+   "output": "ERR SET ident 0: REFUSED ident=0 (range or busy)\n"
+  },
+  {
+   "cmd": "set order 2",
+   "seconds": 0.1,
+   "output": "ERR SET order 2: REFUSED order=2 (range or busy)\n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "ERR SET comp 1: REFUSED comp=1 (range or busy)\n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "ERR START: REFUSED START BUSY_OR_STATE\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.0,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         8\n  ident        2\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       3\n  comp         0\n  done         8\n  total        96\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   52\n  ovr_total    423\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 150929, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Check done. Stay clear; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Check done. Stay clear; Claude will report.\n"
+  }
+ ],
+ "ended": "2026-12-17T12:19:05.702668",
+ "link": {
+  "lines": 150929,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

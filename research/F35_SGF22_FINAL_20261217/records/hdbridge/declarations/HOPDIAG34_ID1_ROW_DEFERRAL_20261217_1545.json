@@ -1,0 +1,9 @@
+{
+ "written_local_time": "2026-12-17 15:45, before any id1 row data",
+ "question": "does the middle identity byte enter the hop-row rule? 08 02 92: row (id0+id2)%5 = 4 versus (id0+id1+id2)%5 = 1 (channels 15 30 45 61); selector (08+02+92)&3 = 0 (table order) under the supported rule",
+ "preregistered_comparison": "row 4 (24 39 55 71) versus row 1 (15 30 45 61), each tested with the same identity and the same flight address (55 08 02 92 crc), outcome = post-bind telemetry (>= 30 replies) on the transmitted row",
+ "firmware_check": "HOPDIAG3.4 sets the flight address from id0, id1, id2 (rx_tx_addr = 55 id0 id1 id2 crc8) but computes the hop row with SGF22_set_hops(id0, id2), i.e. (id0+id2)%5, with no override (F35_hd_set_identity, SGF22_nrf24l01.ino; row_of in F35_hopdiag_core.h). The host tools use the same rule. 3.4 can therefore transmit 08 02 92 only on row 4.",
+ "acknowledgement": "with 3.4, a failed row-4 bind or missing row-4 telemetry for 08 02 92 could not establish row 1: it would be equally consistent with a bind/identity rejection for id1 != 0 (cf. 08 01 92 failing to bind in the earlier identity-validation firmware).",
+ "decision": "DEFERRED. Not run. Requires an explicit hop-row override (host-settable row 0-4 for the custom identity, address unchanged) so both candidate rows can be transmitted with the same identity and flight address in one bound session.",
+ "no_data": "no 08 02 92 bind or transmission has been made"
+}

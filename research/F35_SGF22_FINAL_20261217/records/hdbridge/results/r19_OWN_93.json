@@ -1,0 +1,107 @@
+{
+ "id": "r19_OWN_93",
+ "started": "2026-12-17T14:02:58.563620",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        6\n  cur_ident    6\n  bound_ident  6\n  order        2\n  rounds       5\n  comp         1\n  done         25\n  total        25\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   36\n  ovr_total    1192\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 331788, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set gap 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say NEXT IDENTITY OWN (2F 00 3D, row 3): the window will ask for the aircraft power cycle and YES.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: NEXT IDENTITY OWN (2F 00 3D, row 3): the window will ask for the aircraft power cycle and YES.\n"
+  },
+  {
+   "cmd": "bindid OWN",
+   "seconds": 41.4,
+   "output": "[notify] module is binding identity OWN (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY OWN: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity OWN VERIFIED: 633 replies on [21, 52]; activation reset\nBINDID {\"ident\": \"OWN\", \"expected_row\": \"own (from module)\", \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 13, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [21, 36, 52, 68], \"replies_by_channel\": {\"21\": 9, \"52\": 624}, \"windows\": 3408, \"acquisition\": [\"14476\", \"167881\", \"0\", \"1\", \"52\", \"1000\", \"67\", \"128\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       5\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   52\n  ovr_total    1192\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 334355, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If OWN was VERIFIED: declared selector test (TABLE, DESC, ASC x 4 rounds, about 7 min). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If OWN was VERIFIED: declared selector test (TABLE, DESC, ASC x 4 rounds, about 7 min). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=OWN comp=1 order=2 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 032-adhoc: 32 {'vS': 32} valid=True\n032-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=OWN comp=1 order=5 rounds=4",
+   "seconds": 106.5,
+   "output": "[notify] 033-adhoc: 32 {'vS': 32} valid=True\n033-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=OWN comp=1 order=0 rounds=4",
+   "seconds": 106.5,
+   "output": "[notify] 034-adhoc: 32 {'vS': 32} valid=True\n034-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "say NEXT IDENTITY 93 (row 0): the window will ask for the aircraft power cycle and YES.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: NEXT IDENTITY 93 (row 0): the window will ask for the aircraft power cycle and YES.\n"
+  },
+  {
+   "cmd": "bindid 93",
+   "seconds": 37.5,
+   "output": "[notify] module is binding identity 93 (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY 93: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity 93 VERIFIED: 724 replies on [27, 57]; activation reset\nBINDID {\"ident\": \"93\", \"expected_row\": [12, 27, 42, 57], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 23, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [12, 27, 42, 57], \"replies_by_channel\": {\"57\": 2, \"27\": 722}, \"windows\": 3400, \"acquisition\": [\"37430\", \"179052\", \"8\", \"3\", \"27\", \"1000\", \"117\", \"128\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        8\n  cur_ident    8\n  bound_ident  8\n  order        0\n  rounds       4\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   27\n  ovr_total    1314\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 357311, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If 93 was VERIFIED: declared validation (TABLE, DESC, ASC x 3 rounds, about 5 min). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If 93 was VERIFIED: declared validation (TABLE, DESC, ASC x 3 rounds, about 5 min). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "runcfg 7 mode=S ident=93 comp=1 order=2 rounds=3",
+   "seconds": 81.2,
+   "output": "[notify] 035-adhoc: 32 {'vS': 32} valid=True\n035-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 7 mode=S ident=93 comp=1 order=5 rounds=3",
+   "seconds": 81.3,
+   "output": "[notify] 036-adhoc: 32 {'vS': 32} valid=True\n036-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 7 mode=S ident=93 comp=1 order=0 rounds=3",
+   "seconds": 81.2,
+   "output": "[notify] 037-adhoc: 32 {'vS': 32} valid=True\n037-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        8\n  cur_ident    8\n  bound_ident  8\n  order        0\n  rounds       3\n  comp         1\n  done         15\n  total        15\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   57\n  ovr_total    1404\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 373105, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say OWN and 93 DONE. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: OWN and 93 DONE. Do not touch anything; Claude will report.\n"
+  }
+ ],
+ "ended": "2026-12-17T14:13:40.983716",
+ "link": {
+  "lines": 373105,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

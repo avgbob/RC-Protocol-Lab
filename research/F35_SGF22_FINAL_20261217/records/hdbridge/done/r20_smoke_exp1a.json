@@ -1,0 +1,11 @@
+{"id": "r20_smoke_exp1a", "commands": [
+ "ping", "status",
+ "ident3 09 00 91", "sr 504 0 0 0", "tmap 9 9 9 9",
+ "set timing 0", "set gap 0",
+ "say SMOKE TEST OK if the lines above show OK. NEXT: identity 09 00 91 (custom). The window will ask for the aircraft power cycle and YES.",
+ "bindid CUST", "status",
+ "say If 09 00 91 was VERIFIED: experiment 1 part 1 (TABLE x 4 rounds, about 2 min). Do not touch radio or aircraft.",
+ "runcfg 6 mode=S ident=CUST comp=1 order=2 rounds=4",
+ "status",
+ "say Part 1 done. Do not touch anything; Claude will check the smoke test and send part 2."
+]}

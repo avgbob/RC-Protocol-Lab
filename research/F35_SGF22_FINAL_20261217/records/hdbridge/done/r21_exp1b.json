@@ -1,0 +1,8 @@
+{"id": "r21_exp1b", "commands": [
+ "status",
+ "say Experiment 1 part 2 on 09 00 91 (DESC, ASC x 4 rounds, about 4 min). Do not touch radio or aircraft.",
+ "runcfg 6 mode=S ident=CUST comp=1 order=5 rounds=4",
+ "runcfg 6 mode=S ident=CUST comp=1 order=0 rounds=4",
+ "status",
+ "say Experiment 1 done. Do not touch anything; Claude will analyse."
+]}

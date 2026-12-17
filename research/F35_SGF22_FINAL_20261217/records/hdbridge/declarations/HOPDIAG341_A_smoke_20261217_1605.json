@@ -1,0 +1,18 @@
+{
+ "firmware": "HOPDIAG3.4.1 USB (HOPDIAG341_USB.bin, sha256 b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19)",
+ "safety": "motors physically disconnected throughout; INIT AUTO only after operator motors confirmation; throttle interlocks unchanged",
+ "status": "PREPARED - not run; bench work only after the operator confirms readiness",
+ "experiment": "A: hardware smoke test",
+ "identity": "preset 92 = 08 00 92 (already bound to the aircraft; no power cycle unless telemetry is absent)",
+ "checks": [
+  "PING reports hopdiag 3.4.1-usb",
+  "ROW 7 and ROW x rejected (ERR,SYNTAX); ROW A accepted",
+  "STATUS has id=, row_derived=, row_ovr=, row=",
+  "F record at session start shows 08 00 92, CRC 14, derived 4, override 255, row 4",
+  "LIVE 20 s on 92: transmitted channels exactly 24/39/55/71, replies present",
+  "0 scheduler anomalies above 50 us in measured windows",
+  "throttle interlocks: code unchanged; verified in the simulator (no throttle outside INIT windows); exercised on the bench by INIT AUTO acceptance only after the operator's motors confirmation in B-D"
+ ],
+ "fallback": "if LIVE on 92 shows no replies: bindid 92 (one power cycle), then repeat the LIVE check",
+ "declared_local_time": "2026-12-17 16:05, before any HOPDIAG3.4.1 hardware data"
+}

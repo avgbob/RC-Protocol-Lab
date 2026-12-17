@@ -1,0 +1,62 @@
+From da1840d2c525111d03dd4e1e60a36c70f2a84503 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 12:58:05 -0500
+Subject: [PATCH 17/29] retain-one analyzer: per-trial timing-anomaly position,
+ post-anomaly replies, pre-cut anchor rate, session index
+
+---
+ tools/hopdiag_host/f35sr_analyze.py | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/tools/hopdiag_host/f35sr_analyze.py b/tools/hopdiag_host/f35sr_analyze.py
+index 1dee699c..2fa14563 100644
+--- a/tools/hopdiag_host/f35sr_analyze.py
++++ b/tools/hopdiag_host/f35sr_analyze.py
+@@ -44,7 +44,8 @@ def slots_of(ws):
+     out = []
+     for f in ws:
+         tx = f[11].split('/'); iv = f[13]; code = f[14]; st = int(f[4])
+-        for i in range(8): out.append(dict(tx=int(tx[i]), iv=iv[i], rep=code[i] in 'es', state=st, trial=int(f[3])))
++        dev = [int(v) for v in f[19].split('/')] if len(f) > 19 else [0] * 8
++        for i in range(8): out.append(dict(tx=int(tx[i]), iv=iv[i], rep=code[i] in 'es', state=st, trial=int(f[3]), dev=dev[i], ts=f[-1] if False else None))
+     return out
+ 
+ 
+@@ -69,7 +70,7 @@ def pos_after(order, a, b):
+     return (order.index(b) - order.index(a)) % 4
+ 
+ 
+-def analyze_session(s):
++def analyze_session(s, sidx=0):
+     sl = slots_of(s['W']); rows = []
+     order = tx_order(s['W']); asc = sorted(order) if order else None; desc = list(reversed(asc)) if asc else None
+     by_trial = collections.defaultdict(list)
+@@ -108,7 +109,15 @@ def analyze_session(s):
+         # reception quality of the kept channel once it is answered: replies / transmissions after the first reply
+         after_first = [x for k, x in enumerate(during) if firstrep is not None and k > firstrep and x['iv'] != 'S' and x['tx'] == kept]
+         q = (sum(x['rep'] for x in after_first) / len(after_first)) if after_first else None
+-        rows.append(dict(round=int(T[6]),
++        anom_pre = [sl[i]['dev'] for i in range(max(first, cut - 256), cut) if abs(sl[i]['dev']) > 50]
++        anom_meas = [sl[i]['dev'] for i in range(cut, last + 1) if abs(sl[i]['dev']) > 50]
++        last_anom = max((i for i in range(first, cut) if abs(sl[i]['dev']) > 50), default=None)
++        reps_after_anom = sum(1 for i in range(last_anom + 1, cut) if sl[i]['rep']) if last_anom is not None else None
++        pre_rate = sum(x['rep'] for x in pre if x['tx'] == a0) / max(1, sum(1 for x in pre if x['tx'] == a0)) if a0 else None
++        rows.append(dict(session=sidx, round=int(T[6]),
++            timing_anomalies_meas=len(anom_meas), timing_anomaly_pre_slots_before_cut=(cut - last_anom) if last_anom is not None else None,
++            max_anomaly_us=max([abs(v) for v in anom_pre + anom_meas], default=0), anchor_replies_after_anomaly=reps_after_anom,
++            pre_cut_anchor_rate=round(pre_rate, 3) if pre_rate is not None else None,
+             ident=s['id2'], order={0: 'ASC', 2: 'TABLE', 5: 'DESC'}.get(s['order'], s['order']), tx_order='-'.join(map(str, order or [])),
+             trial=tidx, cond=cond, kept=kept, init_anchor=a0,
+             kept_pos_after_anchor_tx=pos_after(order, a0, kept) if kept and cond else None,
+@@ -159,7 +168,7 @@ def summarize(rows, out=print):
+ def main():
+     ap = argparse.ArgumentParser(); ap.add_argument('log'); ap.add_argument('--csv')
+     a = ap.parse_args()
+-    rows = [r for s in load(a.log) for r in analyze_session(s)]
++    rows = [r for i, s in enumerate(load(a.log)) for r in analyze_session(s, i)]
+     summarize(rows)
+     if a.csv and rows:
+         w = csv.DictWriter(open(a.csv, 'w', newline=''), fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+-- 
+2.43.0
+

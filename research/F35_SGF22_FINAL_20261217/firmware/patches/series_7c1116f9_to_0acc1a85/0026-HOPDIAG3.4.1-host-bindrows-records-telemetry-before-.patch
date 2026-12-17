@@ -1,0 +1,100 @@
+From 6a335baa6194c4573a70a9fbf1668a6959d92635 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 15:57:18 -0500
+Subject: [PATCH 26/29] HOPDIAG3.4.1 host: bindrows records telemetry before
+ and after each throttle step; four-outcome row verdicts
+
+---
+ tools/hopdiag_host/hdconsole.py |  6 ++---
+ tools/hopdiag_host/hdlab.py     | 41 +++++++++++++++++++++++++--------
+ 2 files changed, 34 insertions(+), 13 deletions(-)
+
+diff --git a/tools/hopdiag_host/hdconsole.py b/tools/hopdiag_host/hdconsole.py
+index 1d3f34ca..8582111e 100644
+--- a/tools/hopdiag_host/hdconsole.py
++++ b/tools/hopdiag_host/hdconsole.py
+@@ -75,14 +75,14 @@ class Console(cmd.Cmd):
+         if len(p) != 1: print('usage: row 0..4|A'); return
+         self._do(self.hd.row, p[0])
+     def do_bindrows(self, a):
+-        """bindrows R1 R2 [BLOCK_S] [CYCLES]: one bind + power cycle of the custom identity, then alternate rows R1, R2 ...
++        """bindrows R1 R2 [BLOCK_S] [CYCLES] [PRE_S]: telemetry before and after a throttle step per block; one bind + power cycle of the custom identity, then alternate rows R1, R2 ...
+         in the same bound state, counting replies per row (3.4.1)"""
+         import json
+         p = a.split()
+         if len(p) < 2: print('usage: bindrows R1 R2 [BLOCK_S] [CYCLES]'); return
+         rows = [int(p[0]), int(p[1])]
+-        bs = float(p[2]) if len(p) > 2 else 10.0; cy = int(p[3]) if len(p) > 3 else 2
+-        try: print('BINDROWS', json.dumps(self.hd.bind_rows(rows, block_s=bs, cycles=cy)))
++        bs = float(p[2]) if len(p) > 2 else 10.0; cy = int(p[3]) if len(p) > 3 else 2; pre = float(p[4]) if len(p) > 4 else 6.0
++        try: print('BINDROWS', json.dumps(self.hd.bind_rows(rows, block_s=bs, cycles=cy, pre_s=pre)))
+         except hdlab.LabError as e: print('ERR', e)
+     def do_bindid(self, a):
+         """bindid IDENT: select a new identity, prompt the aircraft power cycle, verify post-bind telemetry on its row"""
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+index 7753ec13..1e82827c 100644
+--- a/tools/hopdiag_host/hdlab.py
++++ b/tools/hopdiag_host/hdlab.py
+@@ -326,7 +326,7 @@ class HopDiag:
+         except LabError: pass
+         return dict(tx_channels=sorted(tx_set), replies_by_channel=rep, replies=sum(rep.values()), windows=nwin, F=frec[-1] if frec else None)
+ 
+-    def bind_rows(self, rows, block_s=10.0, cycles=2, ack_wait=12.0):
++    def bind_rows(self, rows, block_s=10.0, cycles=2, ack_wait=12.0, pre_s=6.0):
+         """3.4.1 row discrimination for the custom identity (IDENT3 first): ONE bind with ONE aircraft power cycle, then
+         blocks alternating the candidate rows (rows[0], rows[1], ... repeated `cycles` times) in the same bound receiver
+         state. Each block: ROW r, module throttle step (INIT AUTO; motors confirmed disconnected by the operator at the
+@@ -368,20 +368,41 @@ class HopDiag:
+                 for r in rows:
+                     try: self.stop()
+                     except LabError: pass
+-                    blk = dict(cycle=c, row=r, row_ack=self.row(r))
++                    blk = dict(cycle=c, row=r, row_ack=self.row(r)); exp = set(ROW_CH[r])
++                    # telemetry BEFORE the throttle step (throttle is not assumed necessary), then after it
++                    self.set(mode='LIVE', ident=code, comp=1)
++                    blk['pre'] = self._live_count(q, pre_s, row=r)
++                    try: self.stop()
++                    except LabError: pass
+                     self._ok('MOTORS_DISCONNECTED CONFIRMED')
+                     ok_i, det_i = self.k.command('INIT AUTO'); blk['init_auto'] = det_i if ok_i else f'refused: {det_i}'
+                     time.sleep(2.0)
+                     self.set(mode='LIVE', ident=code, comp=1)
+-                    blk.update(self._live_count(q, block_s, row=r))
+-                    exp = set(ROW_CH[r])
+-                    blk['transmitted_row_ok'] = set(blk['tx_channels']) == exp
+-                    blk['responding'] = blk['replies'] >= 30 and all(ch in exp for ch in blk['replies_by_channel'])
++                    blk['post'] = self._live_count(q, block_s, row=r)
++                    for ph in ('pre', 'post'):
++                        d = blk[ph]; d['transmitted_row_ok'] = set(d['tx_channels']) == exp
++                        d['replies_off_row'] = sum(v for ch, v in d['replies_by_channel'].items() if ch not in exp)
++                    blk['valid'] = blk['pre']['transmitted_row_ok'] and blk['post']['transmitted_row_ok']
++                    n = blk['pre']['replies'] + blk['post']['replies']
++                    blk['responding'] = blk['valid'] and n >= 30 and blk['pre']['replies_off_row'] == 0 and blk['post']['replies_off_row'] == 0
++                    blk['silent'] = blk['valid'] and n < 5
+                     out['blocks'].append(blk)
+-                    self.notify(f'row {r}: {blk["replies"]} replies on {sorted(blk["replies_by_channel"])}')
+-            resp = sorted({b['row'] for b in out['blocks'] if b['responding']})
+-            out['responding_rows'] = resp
+-            out['result'] = ('one row responds: ' + str(resp[0])) if len(resp) == 1 else ('UNRESOLVED: rows ' + str(resp) + ' respond') if resp else 'UNRESOLVED: no row responds'
++                    self.notify(f'row {r}: {blk["pre"]["replies"]} replies before / {blk["post"]["replies"]} after the throttle step')
++            # four outcomes; a row counts as responding / silent only if every one of its valid blocks agrees
++            def verdict(r):
++                b = [x for x in out['blocks'] if x['row'] == r and x['valid']]
++                if b and all(x['responding'] for x in b): return 'responds'
++                if b and all(x['silent'] for x in b): return 'silent'
++                return 'mixed_or_invalid'
++            v = {r: verdict(r) for r in rows}; out['row_verdicts'] = v
++            ra, rb = rows[0], rows[1]
++            if v[ra] == 'responds' and v[rb] == 'silent': out['outcome'] = f'ONLY_A (row {ra})'
++            elif v[rb] == 'responds' and v[ra] == 'silent': out['outcome'] = f'ONLY_B (row {rb})'
++            elif v[ra] == 'responds' and v[rb] == 'responds': out['outcome'] = 'BOTH'
++            elif v[ra] == 'silent' and v[rb] == 'silent': out['outcome'] = 'NEITHER'
++            else: out['outcome'] = 'UNRESOLVED (mixed or invalid blocks)'
++            out['responding_rows'] = [r for r in rows if v[r] == 'responds']
++            out['result'] = out['outcome']
+             self._ok('SET comp 0')
+             return out
+         finally: self.k.unsubscribe(q)
+-- 
+2.43.0
+

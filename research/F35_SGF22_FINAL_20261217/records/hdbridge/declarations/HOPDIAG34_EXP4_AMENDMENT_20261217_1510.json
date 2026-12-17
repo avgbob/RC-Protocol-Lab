@@ -1,0 +1,8 @@
+{
+ "declared_local_time": "2026-12-17 15:10, before any experiment 4 data",
+ "amends": "HOPDIAG34_EXP4_20261217_1500.json",
+ "reason": "experiment 3 left 08 00 91 INCONCLUSIVE and its channel 21 has a locked reply rate of ~0.5; the declaration would reduce experiment 4 on 91 to description only",
+ "change": "experiment 4 runs on 08 00 92 (row 4: 24 39 55 71; cycle 24 -> 39 -> 55 -> 71, selection-corrected p 0.0005; locked reply rates 0.83-0.86 on all four channels). One additional aircraft power cycle (bindid 92).",
+ "block_C_tmap": "TMAP 2 3 0 1 (kept channel two cycle steps after the anchor)",
+ "unchanged": "blocks A, B, C durations / lengths / probe intervals, 3 rounds each, confirmatory C1 criterion and analysis"
+}

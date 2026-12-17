@@ -1,0 +1,11 @@
+{"id": "r06_X_B1", "commands": [
+ "status",
+ "say ROW 0 MODE X ON B1: the module will now BIND identity 08 00 B1. Stay clear. If within ~20 s the window shows the bind is not acknowledged (state PAUSE / BIND), unplug and replug the aircraft battery once (motors disconnected, throttle zero), then step away.",
+ "wait 5",
+ "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+ "status",
+ "set mode LIVE", "set ident B1", "set comp 1",
+ "start", "wait 30", "stop", "set comp 0",
+ "say DONE with B1 Mode X. Do not touch anything; Claude will report.",
+ "status"
+]}

@@ -1,0 +1,12 @@
+DECLARED RULE (lower/higher, both one-sided at 0.025):
+declared direction: LOWER neighbour recovers fastest | cut trials 45 in 12 rounds
+Spearman(class, excess latency) signed for the prediction = -0.035; within-round permutation p (one-sided) = 0.5183
+round-level: rounds with both lower and higher cuts 7; prediction holds in 1; sign-test p (one-sided) = 0.9922
+declared direction: HIGHER neighbour recovers fastest | cut trials 45 in 12 rounds
+Spearman(class, excess latency) signed for the prediction = +0.035; within-round permutation p (one-sided) = 0.4818
+round-level: rounds with both lower and higher cuts 7; prediction holds in 2; sign-test p (one-sided) = 0.9375
+
+EXPLORATORY (post hoc): best directed recovery cycle, max over 6 cycles, within-round permutation:
+B1: best cycle 12-57-42-27 rho +0.843; p (max over all 6 cycles, within-round permutation) = 0.0002; n=77 in 12 rounds
+92: best cycle 24-39-55-71 rho +0.855; p (max over all 6 cycles, within-round permutation) = 0.0002; n=47 in 12 rounds
+97: best cycle 24-71-39-55 rho +0.876; p (max over all 6 cycles, within-round permutation) = 0.0002; n=45 in 12 rounds

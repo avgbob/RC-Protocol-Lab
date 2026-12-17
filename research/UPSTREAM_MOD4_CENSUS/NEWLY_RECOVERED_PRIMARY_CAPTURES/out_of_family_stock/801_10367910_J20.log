@@ -1,0 +1,368 @@
+Protocol selected: 1, sub proto 0, rxnum 0, option 0
+Protocol selected: 63, sub proto 0, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=6, Sub=250Kbps, Opt=8, FS=0, CHMap=0, rfSw=2
+Channel=0,0x00
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=6, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+
+Packet detected: bitrate=Using NRF
+1M C=19 S=Y A= 00 CE 31 9B 73 P(7)= 80 81 80 20 00 00 5E
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+RX on channel: 19, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24464us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24463us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24461us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24466us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24445us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24452us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24442us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24443us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24449us P: 81 81 80 20 00 00 5D
+RX on channel: 19, Time: 24452us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24442us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24441us P: 81 81 80 20 00 00 5D
+RX on channel: 19, Time: 24450us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24446us P: 81 81 80 20 00 00 5D
+RX on channel: 19, Time: 24448us P: 80 81 80 20 00 00 5E
+RX on channel: 19, Time: 24446us P: 81 81 80 20 00 00 5D
+RX on channel: 19, Time: 24439us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,20,21,22,23
+RX on channel: 23, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24450us P: 81 81 80 20 00 00 5D
+RX on channel: 23, Time: 48921us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24453us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24462us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24455us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24470us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24460us P: 81 81 80 20 00 00 5D
+RX on channel: 23, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24449us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24448us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 48881us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 24448us P: 80 81 80 20 00 00 5E
+RX on channel: 23, Time: 48889us P: 81 81 80 20 00 00 5D
+RX on channel: 23, Time: 24444us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,24
+RX on channel: 24, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 24, Time: 48917us P: 80 81 80 20 00 00 5E
+RX on channel: 24, Time: 122306us P: 80 81 80 20 00 00 5E
+RX on channel: 24, Time: 97832us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,25,26
+RX on channel: 26, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24459us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24457us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24458us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24457us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24466us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24458us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24454us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24464us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24465us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24457us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24462us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24459us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24455us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24455us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24464us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24455us P: 80 81 80 20 00 00 5E
+RX on channel: 26, Time: 24465us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,27,28,29,30
+RX on channel: 30, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24442us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24444us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 48920us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24469us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24457us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24461us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24459us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24460us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24462us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 48921us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24454us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24466us P: 80 81 80 20 00 00 5E
+RX on channel: 30, Time: 24458us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,31,32,33,34,35
+RX on channel: 35, Time:     0us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,36,37,38,39,40,41,42
+RX on channel: 42, Time:     0us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,43,44,45,46,47,48,49,50,51
+RX on channel: 51, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 51, Time: 73320us P: 80 81 80 20 00 00 5E
+RX on channel: 51, Time: 73331us P: 80 81 80 20 00 00 5E
+RX on channel: 51, Time: 122236us P: 81 81 80 20 00 00 5D
+RX on channel: 51, Time: 48920us P: 80 81 80 20 00 00 5E
+RX on channel: 51, Time: 73385us P: 81 81 80 20 00 00 5D
+Trying RF channel: ,52,53,54,55,56
+RX on channel: 56, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24462us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24463us P: 81 81 80 20 00 00 5D
+RX on channel: 56, Time: 24454us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24462us P: 81 81 80 20 00 00 5D
+RX on channel: 56, Time: 24462us P: 81 81 80 20 00 00 5D
+RX on channel: 56, Time: 24457us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24461us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24451us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24463us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24454us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24453us P: 81 81 80 20 00 00 5D
+RX on channel: 56, Time: 24454us P: 81 81 80 20 00 00 5D
+RX on channel: 56, Time: 24462us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24451us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24439us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24440us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24449us P: 80 81 80 20 00 00 5E
+RX on channel: 56, Time: 24445us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,57,58
+RX on channel: 58, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 58, Time: 122289us P: 80 81 80 20 00 00 5E
+RX on channel: 58, Time: 73364us P: 80 81 80 20 00 00 5E
+RX on channel: 58, Time: 48922us P: 81 81 80 20 00 00 5D
+RX on channel: 58, Time: 122289us P: 80 81 80 20 00 00 5E
+RX on channel: 58, Time: 73372us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,59,60
+RX on channel: 60, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24457us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24455us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24456us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24460us P: 81 81 80 20 00 00 5D
+RX on channel: 60, Time: 48909us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24464us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24458us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24454us P: 81 81 80 20 00 00 5D
+RX on channel: 60, Time: 24460us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24456us P: 81 81 80 20 00 00 5D
+RX on channel: 60, Time: 24461us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24459us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24451us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24458us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24459us P: 81 81 80 20 00 00 5D
+RX on channel: 60, Time: 24460us P: 80 81 80 20 00 00 5E
+RX on channel: 60, Time: 24455us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,61,62,63,64,65,66,67,68,69,70,71,72
+RX on channel: 72, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 72, Time: 220123us P: 80 81 80 20 00 00 5E
+RX on channel: 72, Time: 146740us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88
+RX on channel: 88, Time:     0us P: 80 81 80 20 00 00 5E
+RX on channel: 88, Time: 73368us P: 80 81 80 20 00 00 5E
+RX on channel: 88, Time: 97825us P: 81 81 80 20 00 00 5D
+RX on channel: 88, Time: 24459us P: 80 81 80 20 00 00 5E
+RX on channel: 88, Time: 48916us P: 80 81 80 20 00 00 5E
+RX on channel: 88, Time: 73372us P: 80 81 80 20 00 00 5E
+RX on channel: 88, Time: 48918us P: 80 81 80 20 00 00 5E
+RX on channel: 88, Time: 24454us P: 80 81 80 20 00 00 5E
+Trying RF channel: ,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127
+
+13 RF channels identified: 19 23 24 26 30 35 42 51 56 58 60 72 88
+--------------------------------
+Identifying RF channels order.
+Time between CH:19 and CH:23
+Time: 24451us
+Time: 24456us
+Time: 48919us
+Time: 48911us
+Time: 24459us
+Time: 24448us
+Time: 24448us
+Time: 24452us
+Time between CH:19 and CH:24
+Time:  7070us
+Time: 65212us
+Time: 40759us
+Time: 16298us
+Time between CH:19 and CH:26
+Time:  8154us
+Time:  8154us
+Time:  8160us
+Time:  8153us
+Time:  8146us
+Time:  8149us
+Time:  8156us
+Time:  8145us
+Time:  8153us
+Time:  8148us
+Time:  8155us
+Time:  8151us
+Time between CH:19 and CH:30
+Time:  8152us
+Time:  8150us
+Time:  8152us
+Time:  8152us
+Time:  8149us
+Time:  8148us
+Time:  8147us
+Time:  8145us
+Time:  8151us
+Time:  8154us
+Time:  8145us
+Time:  8148us
+Time between CH:19 and CH:35
+Time between CH:19 and CH:42
+Time: 20019us
+Time: 374934us
+Time between CH:19 and CH:51
+Time: 15156us
+Time: 24457us
+Time: 24460us
+Time: 24454us
+Time: 48911us
+Time: 24458us
+Time: 48898us
+Time: 24446us
+Time: 24453us
+Time between CH:19 and CH:56
+Time: 16300us
+Time between CH:19 and CH:58
+Time:  8145us
+Time: 105947us
+Time: 32606us
+Time: 57039us
+Time: 32602us
+Time:  8150us
+Time: 32600us
+Time between CH:19 and CH:60
+Time: 17379us
+Time: 16303us
+Time: 16302us
+Time: 16306us
+Time: 16297us
+Time between CH:19 and CH:72
+Time: 334135us
+Time between CH:19 and CH:88
+Time: 19812us
+Time: 16306us
+Time: 40750us
+Time: 40753us
+Time: 65209us
+Time: 40755us
+Time: 162934us
+
+
+Channel order:
+19:     0us
+24:  7070us
+26:  8145us
+30:  8145us
+58:  8145us
+51: 15156us
+60: 16297us
+56: 16300us
+88: 16306us
+42: 20019us
+23: 24448us
+72: 334135us
+
+--------------------------------
+Identifying Sticks and features.
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 80 00 80 20 00 00 DF
+P: 81 00 80 20 00 00 DE
+P: 80 00 80 20 00 00 DF
+P: 81 00 80 20 00 00 DE
+P: 80 00 80 20 00 00 DF
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E
+P: 81 81 80 20 00 00 5D
+P: 80 81 80 20 00 00 5E

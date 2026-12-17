@@ -1,0 +1,36 @@
+{
+  "PktAfter (Servo)": {
+    "TX1_asc": {
+      "accepted_pps": 252.9,
+      "max_gap_ms": 4.0,
+      "median_gap_ms": 4.0,
+      "n_accepted": 252,
+      "phase_stable": true,
+      "single_telem_possible": false
+    },
+    "TX2_desc": {
+      "accepted_pps": 84.0,
+      "max_gap_ms": 11.9,
+      "median_gap_ms": 11.9,
+      "n_accepted": 83,
+      "phase_stable": true,
+      "single_telem_possible": false
+    },
+    "V11_inter": {
+      "accepted_pps": 127.0,
+      "max_gap_ms": 11.9,
+      "median_gap_ms": 7.9,
+      "n_accepted": 126,
+      "phase_stable": false,
+      "single_telem_possible": false
+    },
+    "V12_asc": {
+      "accepted_pps": 252.9,
+      "max_gap_ms": 4.0,
+      "median_gap_ms": 4.0,
+      "n_accepted": 252,
+      "phase_stable": true,
+      "single_telem_possible": false
+    }
+  }
+}

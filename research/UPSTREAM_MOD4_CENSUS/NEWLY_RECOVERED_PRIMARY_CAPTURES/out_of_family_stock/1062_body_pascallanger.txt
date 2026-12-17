@@ -1,0 +1,158 @@
+New radio X5S on the latest XK A280.
+
+--------
+Packet detected: bitrate=Using NRF
+250K C=62 S=Y A= 36 49 6B CC CC P(9)= 32 32 00 32 20 00 00 81 B0
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65
+RX on channel: 65, Time:     0us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 65, Time: 16350us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 65, Time: 26062us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 65, Time: 16052us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 65, Time: 71278us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 65, Time: 16367us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 65, Time: 27118us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 65, Time: 16035us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 65, Time: 26870us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 65, Time: 15080us P: 32 32 00 32 20 00 01 81 B1
+RX on channel: 65, Time: 27186us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 65, Time: 16347us P: 32 32 00 32 60 00 01 81 F1
+RX on channel: 65, Time: 55162us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 65, Time: 16375us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 65, Time: 26773us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 65, Time: 16398us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 65, Time: 26990us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 65, Time: 15404us P: 32 32 00 32 60 00 00 81 F0
+Trying RF channel: ,66
+RX on channel: 66, Time:     0us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 66, Time: 104544us P: 32 32 00 32 20 00 00 81 B0
+Trying RF channel: ,67,68,69
+RX on channel: 69, Time:     0us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 69, Time: 27359us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 69, Time: 15358us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 69, Time: 28364us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 69, Time: 16401us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 69, Time: 25946us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 69, Time: 16036us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 69, Time: 16393us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 69, Time: 15215us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 69, Time: 27255us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 69, Time: 14773us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 69, Time: 28103us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 69, Time: 43298us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 69, Time: 16386us P: 32 32 00 32 20 00 01 81 B1
+RX on channel: 69, Time: 28153us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 69, Time: 15088us P: 32 32 00 32 60 00 01 81 F1
+RX on channel: 69, Time: 26810us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 69, Time: 41958us P: 32 32 00 32 20 00 00 81 B0
+Trying RF channel: ,70,71,72,73
+RX on channel: 73, Time:     0us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 73, Time: 14939us P: 32 32 00 32 20 00 01 81 B1
+RX on channel: 73, Time: 26789us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 73, Time: 71679us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 73, Time: 16385us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 73, Time: 26778us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 73, Time: 59323us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 73, Time: 43690us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 73, Time: 27253us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 73, Time: 16034us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 73, Time: 26885us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 73, Time: 31467us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 73, Time: 15159us P: 32 32 00 32 20 00 01 81 B1
+Trying RF channel: ,74,75,76,77
+RX on channel: 77, Time:     0us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 77, Time: 43371us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 77, Time: 14787us P: 32 32 00 32 A0 00 01 81 31
+RX on channel: 77, Time: 28324us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 77, Time: 15226us P: 32 32 00 32 20 00 01 81 B1
+RX on channel: 77, Time: 26885us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 77, Time: 16428us P: 32 32 00 32 60 00 01 81 F1
+RX on channel: 77, Time: 54974us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 77, Time: 45117us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 77, Time: 14782us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 77, Time: 44405us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 77, Time: 42495us P: 32 32 00 32 A0 00 00 81 30
+RX on channel: 77, Time: 15210us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 77, Time: 16374us P: 32 32 00 32 20 00 00 81 B0
+RX on channel: 77, Time: 26938us P: 32 32 00 32 60 00 00 81 F0
+RX on channel: 77, Time: 43142us P: 32 32 00 32 A0 00 00 81 30
+Trying RF channel: ,78,79,80,81,82,83,84
+
+5 RF channels identified: 65[18] 66[2] 69[18] 73[13] 77[16]
+Keeping only RF channels with more than 12 packets: 65* 69 73 77
+--------------------------------
+Identifying RF channels order.
+Time between CH:65 and CH:65
+Time: 16385us
+Time: 16282us
+Time: 15117us
+Time: 60136us
+Time: 16365us
+Time: 16033us
+Time: 15088us
+Time between CH:65 and CH:69
+Time: 16722us
+Time:  4639us
+Time:  3402us
+Time:  4600us
+Time:  3484us
+Time between CH:65 and CH:73
+Time: 20085us
+Time:  6966us
+Time: 20058us
+Time: 36680us
+Time:  7823us
+Time: 19877us
+Time:  6951us
+Time:  6950us
+Time: 35129us
+Time:  6998us
+Time:  8068us
+Time:  8228us
+Time between CH:65 and CH:77
+Time: 24789us
+Time: 11677us
+Time: 23628us
+Time: 37594us
+Time: 28139us
+Time: 23838us
+Time: 99062us
+Time: 11585us
+Time: 38495us
+Time: 65452us
+Time: 12973us
+
+Channel order:
+65:     0us
+69:  3402us
+73:  6950us
+77: 11585us
+
+Address: 36 49 6B CC CC
+
+Normal packet:
+P(9)= 32 32 00 32 60 00 00 81 F0
+P[0] = A 00..32..64
+P[1] = E 00..32..64
+P[2] = T 00..64
+P[3] = R 00..32..64
+P[4] = Trims
+P[5] = flags
+P[6] = flags
+P[7] = 81 ??
+P[8] = sum(P[0..7]) + 0x79 ??
+
+
+Telemetry
+P(9)= 36 49 6B 00 00 00 00 00 B6
+P[8] = sum(P[0..7]) + 0xCC ??
+-----
+
+Bind
+
+Plane sends
+C=71 S=Y A= CC CC CC CC CC P(9)= 9C BB CC DD 80 01 00 00 40
+P[8] = sum(P[0..7]) + 0xBF ??
+
+
+Looks like XK2 or a variant

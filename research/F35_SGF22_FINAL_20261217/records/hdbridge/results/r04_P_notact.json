@@ -1,0 +1,52 @@
+{
+ "id": "r04_P_notact",
+ "started": "2026-12-17T12:00:46.244606",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         45\n  total        0\n  err          NONE\n  verdict      0\n  act          2\n  init_open    0\n  ref_anchor   36\n  ovr_total    112\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 80556, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "act no",
+   "seconds": 0.1,
+   "output": "OK NO\n"
+  },
+  {
+   "cmd": "say MODE P, NOT ACTIVATED: hands off radio and aircraft for about 5 minutes. Radio flat in its spot, throttle zero.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: MODE P, NOT ACTIVATED: hands off radio and aircraft for about 5 minutes. Radio flat in its spot, throttle zero.\n"
+  },
+  {
+   "cmd": "runcfg 15 mode=P ident=OWN rounds=10 order=2",
+   "seconds": 267.6,
+   "output": "[notify] 001-adhoc: INCONCL {} valid=True\n001-adhoc INCONCL {} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         11\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         52\n  total        50\n  err          NONE\n  verdict      13\n  act          1\n  init_open    0\n  ref_anchor   36\n  ovr_total    216\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 97827, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say Run finished. Module passes sticks through again: move aileron/elevator/rudder for a few seconds, THROTTLE STAYS ZERO. Tell Claude whether the surfaces respond.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Run finished. Module passes sticks through again: move aileron/elevator/rudder for a few seconds, THROTTLE STAYS ZERO. Tell Claude whether the surfaces respond.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         11\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         52\n  total        50\n  err          NONE\n  verdict      13\n  act          1\n  init_open    0\n  ref_anchor   36\n  ovr_total    216\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 98777, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T12:05:29.113503",
+ "link": {
+  "lines": 98777,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

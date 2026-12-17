@@ -1,0 +1,127 @@
+{
+ "id": "r01_sticks",
+ "started": "2026-12-17T11:40:47.146854",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         11\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         50\n  total        50\n  err          NONE\n  verdict      13\n  act          2\n  init_open    0\n  ref_anchor   52\n  ovr_total    100\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 4808, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident OWN",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set order 2",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say PART A (stick payload reaches aircraft). HANDS OFF the sticks now, throttle at zero.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: PART A (stick payload reaches aircraft). HANDS OFF the sticks now, throttle at zero.\n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "say PART A: MOVE aileron/elevator/rudder continuously now (throttle stays zero). Watch the surfaces.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: PART A: MOVE aileron/elevator/rudder continuously now (throttle stays zero). Watch the surfaces.\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "say PART A done: HANDS OFF.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: PART A done: HANDS OFF.\n"
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "wait 5",
+   "seconds": 5.0,
+   "output": ""
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.0,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say PART B (module sends NEUTRAL). HANDS OFF the sticks now, throttle at zero.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: PART B (module sends NEUTRAL). HANDS OFF the sticks now, throttle at zero.\n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "say PART B: MOVE aileron/elevator/rudder continuously now (throttle stays zero). Watch the surfaces.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: PART B: MOVE aileron/elevator/rudder continuously now (throttle stays zero). Watch the surfaces.\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "say PART B done: HANDS OFF. Tell Claude whether the surfaces followed in Part A and in Part B.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: PART B done: HANDS OFF. Tell Claude whether the surfaces followed in Part A and in Part B.\n"
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         9\n  total        0\n  err          NONE\n  verdict      0\n  act          2\n  init_open    0\n  ref_anchor   52\n  ovr_total    100\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 10258, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T11:42:12.940866",
+ "link": {
+  "lines": 10258,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

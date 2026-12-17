@@ -1,0 +1,3050 @@
+[
+{
+"url": "https://github.com/user-attachments/files/36495741/TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+"issue": "1231",
+"file": "att_raw/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+"status": "200",
+"size": 3183393,
+"sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85"
+},
+{
+"url": "https://github.com/user-attachments/files/36495742/TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt",
+"issue": "1231",
+"file": "att_raw/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt",
+"status": "200",
+"size": 42730,
+"sha256": "ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8"
+},
+{
+"url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+"issue": "1196",
+"file": "att_raw/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+"status": "200",
+"size": 372093,
+"sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27"
+},
+{
+"url": "https://github.com/user-attachments/files/32708771/Archive.zip",
+"issue": "1194",
+"file": "att_raw/1194_32708771_Archive.zip",
+"status": "200",
+"size": 6465,
+"sha256": "0ee1b7e421f14dfa0c43479195f4a3d0e9429b5d53f1e23b3ee68cd506496676"
+},
+{
+"url": "https://github.com/user-attachments/files/32741758/bind_attempt_from_original_remote_CH45.txt",
+"issue": "1194",
+"file": "att_raw/1194_32741758_bind_attempt_from_original_remote_CH45.txt",
+"status": "200",
+"size": 179952,
+"sha256": "550d38c7bf74e5b9f829d9db767d42423d5879109f99653d01cc903db21044e6"
+},
+{
+"url": "https://github.com/user-attachments/files/32792181/repository_sniffer.txt",
+"issue": "1194",
+"file": "att_raw/1194_32792181_repository_sniffer.txt",
+"status": "200",
+"size": 224681,
+"sha256": "dee8f8f0436fee8dd391f18fb030bf92b9e8aecc167f1a1858e3e89e1a70f4e5"
+},
+{
+"url": "https://github.com/user-attachments/files/32820956/jiabaile.zip",
+"issue": "1194",
+"file": "att_raw/1194_32820956_jiabaile.zip",
+"status": "200",
+"size": 2807,
+"sha256": "a9a89742a43a429f937b33f4a893677666f24aee1b574c6e6b8c1088a12c04d4"
+},
+{
+"url": "https://github.com/user-attachments/files/32821282/remote_only_captures2.zip",
+"issue": "1194",
+"file": "att_raw/1194_32821282_remote_only_captures2.zip",
+"status": "200",
+"size": 16049,
+"sha256": "dc63cf06e8fe89ac6b521c654cb1e89e90986039cf778cb7b6b9105ff31f08a6"
+},
+{
+"url": "https://github.com/user-attachments/files/32821299/remote_only_captures2.zip",
+"issue": "1194",
+"file": "att_raw/1194_32821299_remote_only_captures2.zip",
+"status": "200",
+"size": 16049,
+"sha256": "dc63cf06e8fe89ac6b521c654cb1e89e90986039cf778cb7b6b9105ff31f08a6"
+},
+{
+"url": "https://github.com/user-attachments/files/32956144/Archive.zip",
+"issue": "1194",
+"file": "att_raw/1194_32956144_Archive.zip",
+"status": "200",
+"size": 23825,
+"sha256": "7357056addaeeeba1eddf2971cbced53fe435241d05bcf256ef3700ef7580270"
+},
+{
+"url": "https://github.com/user-attachments/files/31233517/serial_runtime_20260819_145739.txt",
+"issue": "1185",
+"file": "att_raw/1185_31233517_serial_runtime_20260819_145739.txt",
+"status": "200",
+"size": 11804,
+"sha256": "9b723122a1411ed151fa574f1d391504f45cf4d1fa4c445ad10717963a502342"
+},
+{
+"url": "https://github.com/user-attachments/files/31164090/Session_1_Saleae_Logic2.zip",
+"issue": "1183",
+"file": "att_raw/1183_31164090_Session_1_Saleae_Logic2.zip",
+"status": "200",
+"size": 280958,
+"sha256": "9aaf284943dc3ab009608c68bc20b2fbbeb6d39307625cd8758dafe3e4c08bc5"
+},
+{
+"url": "https://github.com/user-attachments/files/29560444/_Config.txt",
+"issue": "1167",
+"file": "att_raw/1167_29560444__Config.txt",
+"status": "200",
+"size": 37142,
+"sha256": "7a9f99e62628827397aa52f467b609a565a4b51e491bb2332f0de6b5f65f1829"
+},
+{
+"url": "https://github.com/user-attachments/files/29645618/Config.txt",
+"issue": "1167",
+"file": "att_raw/1167_29645618_Config.txt",
+"status": "200",
+"size": 37169,
+"sha256": "49a3c48aa9627fd4194879db18014739927b6265d84f101254e923524cd66eae"
+},
+{
+"url": "https://github.com/user-attachments/files/27318094/main.lua.txt",
+"issue": "1158",
+"file": "att_raw/1158_27318094_main.lua.txt",
+"status": "200",
+"size": 9100,
+"sha256": "070d6feed9402f53276e193abac4f6c817937094dcc2bde36ec68c6b5bdb331d"
+},
+{
+"url": "https://github.com/user-attachments/files/25440367/drone_withrc.zip",
+"issue": "1150",
+"file": "att_raw/1150_25440367_drone_withrc.zip",
+"status": "200",
+"size": 5279061,
+"sha256": "f8f41fd57d5d0a442498b96b5977d3940aabafbb199a75fed7b92ac80275b1b5"
+},
+{
+"url": "https://github.com/user-attachments/files/25440368/rc_withdrone.zip",
+"issue": "1150",
+"file": "att_raw/1150_25440368_rc_withdrone.zip",
+"status": "200",
+"size": 881494,
+"sha256": "171a7d08c0646517402cc3546d5b6de8d4091784b384408c1d6d05e03682aa9b"
+},
+{
+"url": "https://github.com/user-attachments/files/25440369/rc_without_drone.zip",
+"issue": "1150",
+"file": "att_raw/1150_25440369_rc_without_drone.zip",
+"status": "200",
+"size": 8448013,
+"sha256": "d74b2d4c50c1c07a05b10a356221561af89ef9c86fe4ee3d370a49f04e1d36a7"
+},
+{
+"url": "https://github.com/user-attachments/files/25318069/BM26-1.txt",
+"issue": "1149",
+"file": "att_raw/1149_25318069_BM26-1.txt",
+"status": "200",
+"size": 13445,
+"sha256": "279d83a6e2300257cfdff67d5dc54fa32633494506872d4540198f84454ff73a"
+},
+{
+"url": "https://github.com/user-attachments/files/25318070/bm26-2.txt",
+"issue": "1149",
+"file": "att_raw/1149_25318070_bm26-2.txt",
+"status": "200",
+"size": 2349,
+"sha256": "56670ee6e65486e45978ce7f0ac043a2c20904470f8752d8b8ae08343ff40942"
+},
+{
+"url": "https://github.com/user-attachments/files/25318071/bm26-3.txt",
+"issue": "1149",
+"file": "att_raw/1149_25318071_bm26-3.txt",
+"status": "200",
+"size": 1565,
+"sha256": "9b3e71c0c2d43db5fc1125895f4bc4acb265f6e65beba1e1657b5734794976e7"
+},
+{
+"url": "https://github.com/user-attachments/files/30418390/multi-stm-sfc-1.3.4.59_test.txt",
+"issue": "1145",
+"file": "att_raw/1145_30418390_multi-stm-sfc-1.3.4.59_test.txt",
+"status": "200",
+"size": 83680,
+"sha256": "4066ee9f3dc5c2a2499a3ddc8efe6403c54a1ae178eee9ea5cb1d1f1016afdb6"
+},
+{
+"url": "https://github.com/user-attachments/files/30488948/multi-stm-sfc-1.3.4.59_test2.txt",
+"issue": "1145",
+"file": "att_raw/1145_30488948_multi-stm-sfc-1.3.4.59_test2.txt",
+"status": "200",
+"size": 83712,
+"sha256": "86f875b5b87759c92f233ba45d561667226c78f2cb4ba28e20832ef08e3f3732"
+},
+{
+"url": "https://github.com/user-attachments/files/30600196/multi-stm-sfc-1.3.4.59_test3.txt",
+"issue": "1145",
+"file": "att_raw/1145_30600196_multi-stm-sfc-1.3.4.59_test3.txt",
+"status": "200",
+"size": 83732,
+"sha256": "6894a453298186cd5c410fec4ffdbf6dabf3e3005ee18b4b12b3d7c7509396af"
+},
+{
+"url": "https://github.com/user-attachments/files/30611249/multi-stm-sfc-1.3.4.59_test4.txt",
+"issue": "1145",
+"file": "att_raw/1145_30611249_multi-stm-sfc-1.3.4.59_test4.txt",
+"status": "200",
+"size": 83680,
+"sha256": "b2e0a13acf6bd90a35174623a858c4878dc7b39b7da430292669d186f1e27ec4"
+},
+{
+"url": "https://github.com/user-attachments/files/30637602/multi-stm-sfc-1.3.4.59_test6.txt",
+"issue": "1145",
+"file": "att_raw/1145_30637602_multi-stm-sfc-1.3.4.59_test6.txt",
+"status": "200",
+"size": 83696,
+"sha256": "a23f22f2f57643cbcdfe0a514e0760e0ec1ca84ba58c0224333d80b98e1eabe6"
+},
+{
+"url": "https://github.com/user-attachments/files/24106172/MPM_ArcherPusGR6.zip",
+"issue": "1142",
+"file": "att_raw/1142_24106172_MPM_ArcherPusGR6.zip",
+"status": "200",
+"size": 75757,
+"sha256": "fec0d030899a93d661719ca3b1e71446662ad5f826695e0e3a8b81958ec04602"
+},
+{
+"url": "https://github.com/user-attachments/files/19643747/su35.txt",
+"issue": "1103",
+"file": "att_raw/1103_19643747_su35.txt",
+"status": "200",
+"size": 9655,
+"sha256": "e852af8ac72260e40ab02a48b7b343ecb7a6bea4127bfcce36b28e5964bd1e90"
+},
+{
+"url": "https://github.com/user-attachments/files/19653584/su35_planeoff.txt",
+"issue": "1103",
+"file": "att_raw/1103_19653584_su35_planeoff.txt",
+"status": "200",
+"size": 15819,
+"sha256": "71967e7f17ac620a77fde31e7043d10b7225bce62401d7ab3d5daf9719a0c1bd"
+},
+{
+"url": "https://github.com/user-attachments/files/19653681/su35_planeoff_1M.txt",
+"issue": "1103",
+"file": "att_raw/1103_19653681_su35_planeoff_1M.txt",
+"status": "200",
+"size": 21499,
+"sha256": "ec52d44d7b9edab83dcb71926b8da694a577135d0029c28adf0b5aac48678bc1"
+},
+{
+"url": "https://github.com/user-attachments/files/19653839/su35_planeon_1M.txt",
+"issue": "1103",
+"file": "att_raw/1103_19653839_su35_planeon_1M.txt",
+"status": "200",
+"size": 10166,
+"sha256": "635bc12fa65795271c34bf9c8b0550ada5afae1500426a4a3b2ad80407e1e746"
+},
+{
+"url": "https://github.com/user-attachments/files/19653855/su35_planeon_1M_onlyCh59.txt",
+"issue": "1103",
+"file": "att_raw/1103_19653855_su35_planeon_1M_onlyCh59.txt",
+"status": "200",
+"size": 454580,
+"sha256": "5fdb606aaada7119fc0b291de4b375e787be450183286df6f70e66872e86109d"
+},
+{
+"url": "https://github.com/user-attachments/files/19654046/su35_planeon_1M_onlyCh39.txt",
+"issue": "1103",
+"file": "att_raw/1103_19654046_su35_planeon_1M_onlyCh39.txt",
+"status": "200",
+"size": 19059,
+"sha256": "9622fd6d0671cd7dd1171ed1c3c23d7beb8f5aeb8a799107b9ad210cab1853f3"
+},
+{
+"url": "https://github.com/user-attachments/files/19654049/su35_planeon_1M_onlyCh39_2.txt",
+"issue": "1103",
+"file": "att_raw/1103_19654049_su35_planeon_1M_onlyCh39_2.txt",
+"status": "200",
+"size": 95737,
+"sha256": "fdf8e463567b07865d3a69d445b52ce12b3dbfcc3bbffdf1925d4200c7c1c02f"
+},
+{
+"url": "https://github.com/user-attachments/files/19523986/TX%2Bairplane%2BVV.txt",
+"issue": "1097",
+"file": "att_raw/1097_19523986_TX+airplane+VV.txt",
+"status": "200",
+"size": 184600,
+"sha256": "ac20fe3b68a8ef50c92af3bf562ae88473e8d3bdc99217d7cb78723089832659"
+},
+{
+"url": "https://github.com/user-attachments/files/19524056/J20TX%2BPlane%2B6v.txt",
+"issue": "1097",
+"file": "att_raw/1097_19524056_J20TX+Plane+6v.txt",
+"status": "200",
+"size": 52410,
+"sha256": "de45829324735b6eda448a88180abe955fcf16055d133e8715714cbf70253036"
+},
+{
+"url": "https://github.com/user-attachments/files/19527160/J20TXNobeep.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527160_J20TXNobeep.txt",
+"status": "200",
+"size": 23809,
+"sha256": "afc00270bf3a49e8ea5b23a992ac0fa74920cf3dbed809028018ef3aeece96de"
+},
+{
+"url": "https://github.com/user-attachments/files/19527169/J20TXbeep.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527169_J20TXbeep.txt",
+"status": "200",
+"size": 36993,
+"sha256": "4d45499b72edfecb7d8a2765f8f685736caebd2c8c464fafbe6285f9c6d29398"
+},
+{
+"url": "https://github.com/user-attachments/files/19527172/nobeep2beep.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527172_nobeep2beep.txt",
+"status": "200",
+"size": 75239,
+"sha256": "6fe2cf48264c47a9c340f72d11e23f7160ce932dcda5fff26027f303797da1d1"
+},
+{
+"url": "https://github.com/user-attachments/files/19527680/ch30.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527680_ch30.txt",
+"status": "200",
+"size": 55958,
+"sha256": "1c425a3098a0506aa171772c667e5e72b8f210db5cc80526c16bb74045aafeb4"
+},
+{
+"url": "https://github.com/user-attachments/files/19527681/ch45.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527681_ch45.txt",
+"status": "200",
+"size": 97106,
+"sha256": "2e9d29be0b27b6a87cef6f7a970244b9eced18b91633b9579844ed637e4ee053"
+},
+{
+"url": "https://github.com/user-attachments/files/19527682/ch15.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527682_ch15.txt",
+"status": "200",
+"size": 23604,
+"sha256": "58cc47c802e7f2acc2d214cbc9604cd8fe934989900ad6e8f5f471f5a4fdb17b"
+},
+{
+"url": "https://github.com/user-attachments/files/19527683/ch61.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527683_ch61.txt",
+"status": "200",
+"size": 143215,
+"sha256": "2ca4240a547abe6d5ca1d4c167b69487601ea80f20e7338e3e6634fc14a790ca"
+},
+{
+"url": "https://github.com/user-attachments/files/19527684/auto.txt",
+"issue": "1097",
+"file": "att_raw/1097_19527684_auto.txt",
+"status": "200",
+"size": 17067,
+"sha256": "a3cf78dfecbba71a38dfc27a4371b15075a686bba2464c18d4c987fbed7a508f"
+},
+{
+"url": "https://github.com/user-attachments/files/19555758/ch15_2.txt",
+"issue": "1097",
+"file": "att_raw/1097_19555758_ch15_2.txt",
+"status": "200",
+"size": 1083775,
+"sha256": "2ab5ba9e90fd81f5c465b174e7300912bac44e312957143cd18a42097426e947"
+},
+{
+"url": "https://github.com/user-attachments/files/19559351/ch45_f22s.txt",
+"issue": "1097",
+"file": "att_raw/1097_19559351_ch45_f22s.txt",
+"status": "200",
+"size": 135862,
+"sha256": "e04880e3fd32a69e7113f7b1b7f25470b4f78895de5c5b3dfa439a29703905ec"
+},
+{
+"url": "https://github.com/user-attachments/files/18672469/multi-stm-ftdi-1.3.4.28.bin.zip",
+"issue": "1069",
+"file": "att_raw/1069_18672469_multi-stm-ftdi-1.3.4.28.bin.zip",
+"status": "200",
+"size": 62501,
+"sha256": "5dac91f55c412d2c120863ed808eb14e8a354ebb7df896ac8b740c1289e93f6c"
+},
+{
+"url": "https://github.com/user-attachments/files/18674677/multi-stm-ftdi-1.3.4.28a.zip",
+"issue": "1069",
+"file": "att_raw/1069_18674677_multi-stm-ftdi-1.3.4.28a.zip",
+"status": "200",
+"size": 63122,
+"sha256": "097b2892f0028c2851210ff9ec40d8dffb6a794582e0c98c81f333ea00ca724b"
+},
+{
+"url": "https://github.com/user-attachments/files/18704940/multi-stm-ftdi-1.3.4.30-ben.zip",
+"issue": "1069",
+"file": "att_raw/1069_18704940_multi-stm-ftdi-1.3.4.30-ben.zip",
+"status": "200",
+"size": 56092,
+"sha256": "52b4f4a3773f99965f439fd48af309130a8ce415fd6d30eb619588824eeae9f9"
+},
+{
+"url": "https://github.com/user-attachments/files/18722928/IDsticks.zip",
+"issue": "1069",
+"file": "att_raw/1069_18722928_IDsticks.zip",
+"status": "200",
+"size": 6147,
+"sha256": "0eb50220bd25b11112b30316bd5b3151f96585276182e536d6686d4cacc44b46"
+},
+{
+"url": "https://github.com/user-attachments/files/18744994/p10packets.zip",
+"issue": "1069",
+"file": "att_raw/1069_18744994_p10packets.zip",
+"status": "200",
+"size": 3036,
+"sha256": "2852135365cbd599587e0f468d2a21fea99b58b6f2653535d57c79ad71a0a99f"
+},
+{
+"url": "https://github.com/user-attachments/files/18754336/dumps021125.zip",
+"issue": "1069",
+"file": "att_raw/1069_18754336_dumps021125.zip",
+"status": "200",
+"size": 22638,
+"sha256": "baeea43adb348743ca8722682d0a5e632d1b319e586e80196621f9dead8a5bf7"
+},
+{
+"url": "https://github.com/user-attachments/files/31235749/Pinecone_SG-1205_TX-Bind_RX_Bound_02.txt",
+"issue": "1054",
+"file": "att_raw/1054_31235749_Pinecone_SG-1205_TX-Bind_RX_Bound_02.txt",
+"status": "200",
+"size": 53488,
+"sha256": "1bae06ba9b05673f9ce9a836c7986db7994370709faaa9bee249f1da2c56db82"
+},
+{
+"url": "https://github.com/user-attachments/files/31235752/Pinecone_SG-1205_TX-Bind_RX_Bound_at-each-CH-Start.txt",
+"issue": "1054",
+"file": "att_raw/1054_31235752_Pinecone_SG-1205_TX-Bind_RX_Bound_at-each-CH-Start.txt",
+"status": "200",
+"size": 19384,
+"sha256": "5206392aa26f2f74542c36a59b89b268b32ac32fbd95dd73c2af18842c459430"
+},
+{
+"url": "https://github.com/user-attachments/files/31275392/UDIRC_ccnrf.zip",
+"issue": "1054",
+"file": "att_raw/1054_31275392_UDIRC_ccnrf.zip",
+"status": "200",
+"size": 8201,
+"sha256": "0c7ffb274316399ab693ce484f8a25b3fc04da4a33a7040bbbc5e9809add7ae8"
+},
+{
+"url": "https://github.com/user-attachments/files/18468178/H36_dump.txt",
+"issue": "1048",
+"file": "att_raw/1048_18468178_H36_dump.txt",
+"status": "200",
+"size": 42991,
+"sha256": "9a3a3fb4fe8541811b3760f614eb53433e7854b009578404a99366252964ac75"
+},
+{
+"url": "https://github.com/user-attachments/files/18470265/H36.Dump.zip",
+"issue": "1048",
+"file": "att_raw/1048_18470265_H36.Dump.zip",
+"status": "200",
+"size": 13167,
+"sha256": "42fb95be2937e990fd1ec79a1126da879a509b22528f93485ecc15356d6b9bc7"
+},
+{
+"url": "https://github.com/user-attachments/files/17733297/updated_3.Wing.zip",
+"issue": "1043",
+"file": "att_raw/1043_17733297_updated_3.Wing.zip",
+"status": "200",
+"size": 4671,
+"sha256": "935f3c387c0d65fb1e0e1aa5cd1390358892ec0f97a5bbda17b9a4ef3400ee48"
+},
+{
+"url": "https://github.com/user-attachments/files/17171126/MT99xx_ccnrf.ino.txt",
+"issue": "1024",
+"file": "att_raw/1024_17171126_MT99xx_ccnrf.ino.txt",
+"status": "200",
+"size": 16728,
+"sha256": "8a5462ebc812988c016b275218dd206fd117ca0556befdb7b6926c1a147d54a5"
+},
+{
+"url": "https://github.com/user-attachments/files/17123670/_Config.h.txt",
+"issue": "1018",
+"file": "att_raw/1018_17123670__Config.h.txt",
+"status": "200",
+"size": 36326,
+"sha256": "ae6458437cb5da214a9138ef308b76141997f3e9a68d558a9c8e4a6b295d8562"
+},
+{
+"url": "https://github.com/user-attachments/files/17123671/Multi.txt",
+"issue": "1018",
+"file": "att_raw/1018_17123671_Multi.txt",
+"status": "200",
+"size": 2302,
+"sha256": "8817dac2d1d5271ed5c0532841242bf8dc3b4f48e4b35975ad59326c288f0474"
+},
+{
+"url": "https://github.com/user-attachments/files/17123672/Multi_Protos.ino.txt",
+"issue": "1018",
+"file": "att_raw/1018_17123672_Multi_Protos.ino.txt",
+"status": "200",
+"size": 30765,
+"sha256": "8c647616d5e4c7b15b19d4e7b15c1c2253c2c23d198c50f8637b710c1499bb50"
+},
+{
+"url": "https://github.com/user-attachments/files/17123673/Multiprotocol.h.txt",
+"issue": "1018",
+"file": "att_raw/1018_17123673_Multiprotocol.h.txt",
+"status": "200",
+"size": 35868,
+"sha256": "d7d25e163d407685afabbe064003c5c6efa53f9dfc706e6c0afe9e0c403e5e1b"
+},
+{
+"url": "https://github.com/user-attachments/files/17123674/SGF22_nrf24l01.ino.txt",
+"issue": "1018",
+"file": "att_raw/1018_17123674_SGF22_nrf24l01.ino.txt",
+"status": "200",
+"size": 6053,
+"sha256": "8c74066028ed53311616033c970514de889a70ebd7e6eeb400769cb029209c37"
+},
+{
+"url": "https://github.com/user-attachments/files/16822765/SGF22_nrf24l01.ino.txt",
+"issue": "1004",
+"file": "att_raw/1004_16822765_SGF22_nrf24l01.ino.txt",
+"status": "200",
+"size": 5297,
+"sha256": "e4a24829e30e7f57ae2fe1c57cba122429f3df8528b7fb398bf8278a8d515e55"
+},
+{
+"url": "https://github.com/user-attachments/files/16826652/Multi_Protos.ino.txt",
+"issue": "1004",
+"file": "att_raw/1004_16826652_Multi_Protos.ino.txt",
+"status": "200",
+"size": 30489,
+"sha256": "b9f5d591676758fb87cb4d3a10129f565a44cfa54fff435086a841ce63f5658d"
+},
+{
+"url": "https://github.com/user-attachments/files/16826654/Multi.txt",
+"issue": "1004",
+"file": "att_raw/1004_16826654_Multi.txt",
+"status": "200",
+"size": 2296,
+"sha256": "07f4ef47f94350b3f40ec88943446f29b1d642642c1af7876e74d4b8ecff98b0"
+},
+{
+"url": "https://github.com/user-attachments/files/16826655/SGF22_nrf24l01.ino.txt",
+"issue": "1004",
+"file": "att_raw/1004_16826655_SGF22_nrf24l01.ino.txt",
+"status": "200",
+"size": 5759,
+"sha256": "daca9a9310d4d4f323eac442eae55570f34187e8bf695fef2175cd70c934d3cb"
+},
+{
+"url": "https://github.com/user-attachments/files/16826656/Multiprotocol.h.txt",
+"issue": "1004",
+"file": "att_raw/1004_16826656_Multiprotocol.h.txt",
+"status": "200",
+"size": 35850,
+"sha256": "1d791664794aeba28cc82a6917e1a947761525a8de77e0a735d8188aa94d60bf"
+},
+{
+"url": "https://github.com/user-attachments/files/16826657/_Config.h.txt",
+"issue": "1004",
+"file": "att_raw/1004_16826657__Config.h.txt",
+"status": "200",
+"size": 36321,
+"sha256": "16b967aa98ebbd378aa89c899596075568513d3837fac3d3efd89350464ff3a3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15324047/Config.zip",
+"issue": "977",
+"file": "att_raw/977_15324047_Config.zip",
+"status": "200",
+"size": 10172,
+"sha256": "f949f7dcb3f62e8ee34db006ca81da2378fa89840e0b7c89c34f20e5f55f4991"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15368765/_Config.zip",
+"issue": "977",
+"file": "att_raw/977_15368765__Config.zip",
+"status": "200",
+"size": 10220,
+"sha256": "29eae07311f4e54884446f127c578a0131e5c5581bf809935831666722749c92"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15369154/debug1_hitec.txt",
+"issue": "977",
+"file": "att_raw/977_15369154_debug1_hitec.txt",
+"status": "200",
+"size": 3148,
+"sha256": "5a53cc207a78cdc7a3de97811b9615d620481c2a83d467fc16080f231afe6731"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15210358/poweron.logicdata.zip",
+"issue": "972",
+"file": "att_raw/972_15210358_poweron.logicdata.zip",
+"status": "200",
+"size": 2118963,
+"sha256": "465848361c86436e9d363266d77e42da96b431ec0368a1997aab47319c1fe006"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15210359/binding.logicdata.zip",
+"issue": "972",
+"file": "att_raw/972_15210359_binding.logicdata.zip",
+"status": "200",
+"size": 1525788,
+"sha256": "cbc2914a2008db122656303b8612e6e8a6b90482b3a16e62d573e2c895400dc3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15210360/steering.maybe.ch1.logicdata.zip",
+"issue": "972",
+"file": "att_raw/972_15210360_steering.maybe.ch1.logicdata.zip",
+"status": "200",
+"size": 3189859,
+"sha256": "e6b44351b564806def49dd75c21068eee582e8d01543062b4374e8e71450c354"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15210361/gas.maybe.ch2.logicdata.zip",
+"issue": "972",
+"file": "att_raw/972_15210361_gas.maybe.ch2.logicdata.zip",
+"status": "200",
+"size": 3067121,
+"sha256": "a049179174e2cb3c7c855969926e32e9728d338187bdb146201e822c88f534cc"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15108526/traxxas2.sal.zip",
+"issue": "967",
+"file": "att_raw/967_15108526_traxxas2.sal.zip",
+"status": "200",
+"size": 1437646,
+"sha256": "af84bc2c71f363e913e681f11b7f9fa6187c2c35bd3b30a68863e5dc538d4a42"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15112248/poweron.logicdata.zip",
+"issue": "967",
+"file": "att_raw/967_15112248_poweron.logicdata.zip",
+"status": "200",
+"size": 2005410,
+"sha256": "ebdf75e1c4460fd946768cdceba25a2bf7b7c25d6eca85de2814215384ed65f6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15112353/binding.logicdata.zip",
+"issue": "967",
+"file": "att_raw/967_15112353_binding.logicdata.zip",
+"status": "200",
+"size": 1634227,
+"sha256": "1a6d97273fef4122dc79a50d085968e1ad7d2b29decff3d9689697c50b6273ff"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15112354/ch1.logicdata.zip",
+"issue": "967",
+"file": "att_raw/967_15112354_ch1.logicdata.zip",
+"status": "200",
+"size": 4792431,
+"sha256": "54e127a64e53f20f7edd38020e58d985da1af3b4c834afb2796b82d2c8667433"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15112355/ch2.logicdata.zip",
+"issue": "967",
+"file": "att_raw/967_15112355_ch2.logicdata.zip",
+"status": "200",
+"size": 4824461,
+"sha256": "172cce2244247993d507422175af868e68cc61116c44098392f94843218587a9"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15172350/ch1.logicdata.zip",
+"issue": "967",
+"file": "att_raw/967_15172350_ch1.logicdata.zip",
+"status": "200",
+"size": 2420688,
+"sha256": "12ac4dd2e8c64460b927b78b4df0367c32480b6d73a104cdae9a967125be2bbc"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15172351/poweron.logicdata.zip",
+"issue": "967",
+"file": "att_raw/967_15172351_poweron.logicdata.zip",
+"status": "200",
+"size": 2170272,
+"sha256": "4869a7c7e3e622603ad4d318fa98cf6086dbfdb5b7fd4b45a54a8c1df1358a7e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14971842/Timing_MPM_41424.txt",
+"issue": "965",
+"file": "att_raw/965_14971842_Timing_MPM_41424.txt",
+"status": "200",
+"size": 69075,
+"sha256": "821ccb168026bf282be79ba95c6ece2d771eb14115eb540fac767a83c1cf4a69"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14623310/ASF_8mhz_dumps.zip",
+"issue": "947",
+"file": "att_raw/947_14623310_ASF_8mhz_dumps.zip",
+"status": "200",
+"size": 17831,
+"sha256": "41dd50464948d4fe6e09c2d81f442f0a71917152c13647a4d7a413f50c769902"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14656546/ASF_12MHz_PulseView_SRs.zip",
+"issue": "947",
+"file": "att_raw/947_14656546_ASF_12MHz_PulseView_SRs.zip",
+"status": "200",
+"size": 2013419,
+"sha256": "adac7e149cfc72e044a56d8a94002f910a23615d94eec7bde1cda848414890f4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14673250/ASF_12MHz_PulseView_Binding.zip",
+"issue": "947",
+"file": "att_raw/947_14673250_ASF_12MHz_PulseView_Binding.zip",
+"status": "200",
+"size": 2819994,
+"sha256": "6a82ac6045914c600b54c0440994b1e2bd06c52a26db9c75bc3a02d5034bce15"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14674400/ASF_12MHZ_PulseView_CH3.zip",
+"issue": "947",
+"file": "att_raw/947_14674400_ASF_12MHZ_PulseView_CH3.zip",
+"status": "200",
+"size": 557009,
+"sha256": "041538dd77939c73fcfadae5315f4495f5902f3a89d2f86c05c9028e50e0a2c2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14729542/ASF_12MHz_IRQ_PulseView_SRs.zip",
+"issue": "947",
+"file": "att_raw/947_14729542_ASF_12MHz_IRQ_PulseView_SRs.zip",
+"status": "200",
+"size": 2702218,
+"sha256": "ef2e8ab6ecc4e2fc29e8a906e9a5ba19df154e7ee20ee9a444c891c0de338eb1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14735006/ASF_Scenario_1.zip",
+"issue": "947",
+"file": "att_raw/947_14735006_ASF_Scenario_1.zip",
+"status": "200",
+"size": 3459062,
+"sha256": "b12066883e07f6049c7e40646fefc7b7ec5cb1653d684d36fd6b089088c85c95"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14746683/ASF_Scenario_2_RX_off.zip",
+"issue": "947",
+"file": "att_raw/947_14746683_ASF_Scenario_2_RX_off.zip",
+"status": "200",
+"size": 6463980,
+"sha256": "233f049f8f2e3f47acc85a69b3ce453f159aaf10280b34b18f1c6bbb0cd91d3d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14746687/ASF_Scenario_2_RX_on.zip",
+"issue": "947",
+"file": "att_raw/947_14746687_ASF_Scenario_2_RX_on.zip",
+"status": "200",
+"size": 6582732,
+"sha256": "f8f14d9b5369a47d61a6fc36342d7e2d3a444dd876e7ce6de33e9f7617fa3432"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14780624/ASF_Scenario_2_RX_On_first.zip",
+"issue": "947",
+"file": "att_raw/947_14780624_ASF_Scenario_2_RX_On_first.zip",
+"status": "200",
+"size": 11569981,
+"sha256": "6ba92242f9bce7b7ee5a121c03627d38b71e83d37d41c6289a49852a23348313"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14780686/ASF_Range_bigger_3m.zip",
+"issue": "947",
+"file": "att_raw/947_14780686_ASF_Range_bigger_3m.zip",
+"status": "200",
+"size": 5913660,
+"sha256": "0fa46b12b058e640f4bcbdc88154993bd749b77742472c978ab962d6471c2a4e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14297709/wltoysRX.zip",
+"issue": "946",
+"file": "att_raw/946_14297709_wltoysRX.zip",
+"status": "200",
+"size": 2571,
+"sha256": "d0a9bb5045b70028ca77fc9fc9ce12819bb24cabab9537ead48cd10f7838f679"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14275169/REALACC_nrf24l01.ino.txt",
+"issue": "944",
+"file": "att_raw/944_14275169_REALACC_nrf24l01.ino.txt",
+"status": "200",
+"size": 4912,
+"sha256": "5942cde59b335d177c1df235bede97530dfb3ae86c3362665f05020c2f206ff2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14299990/REALACC_nrf24l01.ino.txt",
+"issue": "944",
+"file": "att_raw/944_14299990_REALACC_nrf24l01.ino.txt",
+"status": "200",
+"size": 5571,
+"sha256": "2a24e50ee279ac1caf2f0ab7852797a77e233d8f238fa61c37120b0c5ae0a3a7"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14305362/SGF22_nrf24l01.ino.txt",
+"issue": "944",
+"file": "att_raw/944_14305362_SGF22_nrf24l01.ino.txt",
+"status": "200",
+"size": 4319,
+"sha256": "f2fda4785fb37f30b2c509aee8223716ba603e12e6ff44f3168f464b393fc628"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14324125/SGF22_nrf24l01.ino.txt",
+"issue": "944",
+"file": "att_raw/944_14324125_SGF22_nrf24l01.ino.txt",
+"status": "200",
+"size": 5108,
+"sha256": "bb40d031e1654dfd3ed24bee2f552c77461c4287aee07fd9200e2d3325b58375"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15003015/new.3.txt",
+"issue": "944",
+"file": "att_raw/944_15003015_new.3.txt",
+"status": "200",
+"size": 16640,
+"sha256": "11c1928fb44b498751c9b8ee3600b2aaae4ef65653e098f32e1e7243b651ab33"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/15084770/SGF22_nrf24l01.ino.txt",
+"issue": "944",
+"file": "att_raw/944_15084770_SGF22_nrf24l01.ino.txt",
+"status": "200",
+"size": 5487,
+"sha256": "8ec55d42a200833ecee1eb49f24e1b3e55f693dc8c6b748ae359530f0c2575a2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14230780/Power.On.zip",
+"issue": "943",
+"file": "att_raw/943_14230780_Power.On.zip",
+"status": "200",
+"size": 381494,
+"sha256": "937395f874b218da9aa0ab37bba5d3ba6011072b703d3f0c9cb257f135ffa53f"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14230872/TX.and.RX.connect.zip",
+"issue": "943",
+"file": "att_raw/943_14230872_TX.and.RX.connect.zip",
+"status": "200",
+"size": 16099269,
+"sha256": "99aa2f884ae85178f0681a0c3af2252cd4481ee6dca4fffbfbeba28564d5e22d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14230895/Power.on.-.IFHSS%2B.zip",
+"issue": "943",
+"file": "att_raw/943_14230895_Power.on.-.IFHSS+.zip",
+"status": "200",
+"size": 240261,
+"sha256": "4ecfb3b735e717952580665f30f4fbd59c0071c1b869fc16a68a95250a291f96"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14427465/Power.%2Bbind.zip",
+"issue": "943",
+"file": "att_raw/943_14427465_Power.+bind.zip",
+"status": "200",
+"size": 121361,
+"sha256": "36a0fe5b3e4b55852d92b6e39e6eebc2c87e4a554607d655b74545a28bc2da8a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14201923/Eazyrc.zip",
+"issue": "941",
+"file": "att_raw/941_14201923_Eazyrc.zip",
+"status": "200",
+"size": 11361816,
+"sha256": "bcce810b973ebd51de06d6f6096fb0936248710655cfb7d04047c6d69b167001"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14174599/RC4G.zip",
+"issue": "938",
+"file": "att_raw/938_14174599_RC4G.zip",
+"status": "200",
+"size": 4796728,
+"sha256": "a13092bcb53c38750884716b9ae2ee1bcc45f2eefc6598adb5c7d49053b5e954"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14187129/8MS.per.s.zip",
+"issue": "938",
+"file": "att_raw/938_14187129_8MS.per.s.zip",
+"status": "200",
+"size": 7247553,
+"sha256": "410d889618f564192fe26725739c13d850dcfd74580fdb7165ac5d6e74db45bc"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14195637/Power.On.zip",
+"issue": "938",
+"file": "att_raw/938_14195637_Power.On.zip",
+"status": "200",
+"size": 8921784,
+"sha256": "a4c0f8df457e0b8167a23b344f28348995c049282e48fe87f0ef848b6eed6784"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14195827/Scans.%40.16MHz.zip",
+"issue": "938",
+"file": "att_raw/938_14195827_Scans.@.16MHz.zip",
+"status": "200",
+"size": 7863045,
+"sha256": "13f1f4a13ee9727fd31f7516a94b593612314045b7dd68d50312a3b728231c78"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14200693/Gyro.v2.zip",
+"issue": "938",
+"file": "att_raw/938_14200693_Gyro.v2.zip",
+"status": "200",
+"size": 479587,
+"sha256": "67bf13cbc70750d3e03112df96a053099275c909a995ca802d25a15a65177954"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14213009/V3.zip",
+"issue": "938",
+"file": "att_raw/938_14213009_V3.zip",
+"status": "200",
+"size": 2034279,
+"sha256": "96372ae64c059d7b8d6e2e98acd7e859b2cdae94ff9b70f3b4b17753220fd38d"
+},
+{
+"url": "https://github.com/user-attachments/files/20421868/CYP_Logging.txt",
+"issue": "913",
+"file": "att_raw/913_20421868_CYP_Logging.txt",
+"status": "200",
+"size": 7600118,
+"sha256": "cdd7f12ad70d7a7c53ba37530d118da1f12921f162c3e10a32c3350b9d4a67af"
+},
+{
+"url": "https://github.com/user-attachments/files/20445066/Traxxas.TQi.24.MHz.360.M.Samples.12.zip",
+"issue": "913",
+"file": "att_raw/913_20445066_Traxxas.TQi.24.MHz.360.M.Samples.12.zip",
+"status": "200",
+"size": 11905401,
+"sha256": "a7331b1b39bf105d6e6e378bdfe01e7d4ec2c0a20c577b8ec467508d77537a8b"
+},
+{
+"url": "https://github.com/user-attachments/files/20450414/Traxxas.TQi.24.MHz.360.M.Samples.12.zip",
+"issue": "913",
+"file": "att_raw/913_20450414_Traxxas.TQi.24.MHz.360.M.Samples.12.zip",
+"status": "200",
+"size": 11772046,
+"sha256": "11af4d605ef8e034f473ddb386ce0ad36a0d54782355c73f6cff6d0fbf41dc17"
+},
+{
+"url": "https://github.com/user-attachments/files/20606606/2nd.try.Traxxas.TQi.24.MHz.360.M.Samples.zip",
+"issue": "913",
+"file": "att_raw/913_20606606_2nd.try.Traxxas.TQi.24.MHz.360.M.Samples.zip",
+"status": "200",
+"size": 7733308,
+"sha256": "5d4322de0208d5717c0b10d94a05a532b9adc3eda0257eeee0c8eeb116bab8b8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13444383/losi_startup.zip",
+"issue": "909",
+"file": "att_raw/909_13444383_losi_startup.zip",
+"status": "200",
+"size": 385880,
+"sha256": "187ad45991f2161034de1349c313e06545d0f01c18e0a13601a7d98fe66b11c1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13462752/losi_startup_cs.zip",
+"issue": "909",
+"file": "att_raw/909_13462752_losi_startup_cs.zip",
+"status": "200",
+"size": 386483,
+"sha256": "8023aacef3c5bad70fedd53a6cba0a36f0ac8471ced934ced9641cd80401e1dc"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13462754/losi_startup.csv",
+"issue": "909",
+"file": "att_raw/909_13462754_losi_startup.csv",
+"status": "200",
+"size": 67115,
+"sha256": "de79675b059f47953ecbaaf62edef84c629af66e567ce67f2d251e1723178645"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13468659/losi_startup_3s.zip",
+"issue": "909",
+"file": "att_raw/909_13468659_losi_startup_3s.zip",
+"status": "200",
+"size": 698699,
+"sha256": "d546c44d2952428d90f5641535491c708d6090d6e1a5babdae4945c6eadb6146"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13468735/losi_startup_1.csv",
+"issue": "909",
+"file": "att_raw/909_13468735_losi_startup_1.csv",
+"status": "200",
+"size": 72623,
+"sha256": "33954c319e810a4599734a3626e831a6d8cec24cf4a4d1f6fc0512413437b1ac"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13468736/losi_startup_2.csv",
+"issue": "909",
+"file": "att_raw/909_13468736_losi_startup_2.csv",
+"status": "200",
+"size": 39907,
+"sha256": "0573a6aca6608617f5a1f6ae02818a2f8f83976e92c10ddaf0947ade97f21e96"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13468737/losi_startup_3.csv",
+"issue": "909",
+"file": "att_raw/909_13468737_losi_startup_3.csv",
+"status": "200",
+"size": 60638,
+"sha256": "189d9d0970f0f674a694d5f421a92cde221df068ded0bb7c57bf01a50a070107"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13493384/losi_codes.zip",
+"issue": "909",
+"file": "att_raw/909_13493384_losi_codes.zip",
+"status": "200",
+"size": 329553,
+"sha256": "5682570fb737407bc7e3e30f2f007e4f46c15b656a3904b904cc0406b13237ab"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14080865/KT331.Dump.with.4MS_s.zip",
+"issue": "903",
+"file": "att_raw/903_14080865_KT331.Dump.with.4MS_s.zip",
+"status": "200",
+"size": 1104081,
+"sha256": "26a330e7d0e1f2edda10ccdb043f7e2f84af21aad063ad1aa54fe95d27fe19ec"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13257784/GA-4H.zip",
+"issue": "902",
+"file": "att_raw/902_13257784_GA-4H.zip",
+"status": "200",
+"size": 89187,
+"sha256": "f2622eb9151d7286f900f75f39dbcfff5eeb75b65d5cc4ad40cec999da69a1d5"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13259649/rf.signal.dump.txt",
+"issue": "902",
+"file": "att_raw/902_13259649_rf.signal.dump.txt",
+"status": "200",
+"size": 28157,
+"sha256": "a8a7c9a0dae0ab5d981e35bd7c5a4f70c2a78801dd741ed9c7af5456678a38c0"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13327506/logic1.analys.start.and.bind.zip",
+"issue": "902",
+"file": "att_raw/902_13327506_logic1.analys.start.and.bind.zip",
+"status": "200",
+"size": 10667311,
+"sha256": "f11cec149ac466e3118888144a6ae6286151dace3505d3e5225ea63a665e157e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13329018/logic.analys.100s.to.500s.zip",
+"issue": "902",
+"file": "att_raw/902_13329018_logic.analys.100s.to.500s.zip",
+"status": "200",
+"size": 26060948,
+"sha256": "35f2ecd3b2dfd58b78bf53a553e3b9fd098339d20f8ac0f6bd23b09beaa5d0ac"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13355437/2.MHz.3.B.Samples.rx.start.bindmode.zip",
+"issue": "902",
+"file": "att_raw/902_13355437_2.MHz.3.B.Samples.rx.start.bindmode.zip",
+"status": "200",
+"size": 19326164,
+"sha256": "b763cab2ef48b91ebb40ded7a3a767a5b60c7ce2ff1204d78afcab7fa8e55568"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13355449/2.MHz.3.B.Samples.bind.mode.tx.start.bind.zip",
+"issue": "902",
+"file": "att_raw/902_13355449_2.MHz.3.B.Samples.bind.mode.tx.start.bind.zip",
+"status": "200",
+"size": 6849290,
+"sha256": "427a8773a750de45b4695a2155598ea5b1d090509afcb80620f2a078168cefb8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13355454/2.MHz.3.B.Samples.rx.start.searching.for.bound.tx.zip",
+"issue": "902",
+"file": "att_raw/902_13355454_2.MHz.3.B.Samples.rx.start.searching.for.bound.tx.zip",
+"status": "200",
+"size": 21324478,
+"sha256": "80be8a55a784850a246e33fbe9ed9730904e1052719750faad5f19c4ca9732fb"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13355505/2.MHz.3.B.Samples.rx.start.search.bindmode.tx.start.zip",
+"issue": "902",
+"file": "att_raw/902_13355505_2.MHz.3.B.Samples.rx.start.search.bindmode.tx.start.zip",
+"status": "200",
+"size": 21145645,
+"sha256": "891a0c29d0d895a2146f7e8151e7f90153c81aa47d49b545fe0e9aed26c78ce1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13356079/2.MHz.3.B.Samples.rx.start.bindmode.tx.start.bind.to.tx.idle.tx.stop.searching.for.paired.tx.zip",
+"issue": "902",
+"file": "att_raw/902_13356079_2.MHz.3.B.Samples.rx.start.bindmode.tx.start.bind.to.tx.idle.tx.stop.searching.for.paired.tx.zip",
+"status": "200",
+"size": 8974592,
+"sha256": "509f95f0e1acc55084b821543036e3f78a77c9fc17294c108799a6f4fa67d378"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13367876/2.MHz.3.B.Samples.rx.start.bindmode.tx.start.bind.to.tx.idle.tx.stop.searching.for.paired.tx.3.channels.zip",
+"issue": "902",
+"file": "att_raw/902_13367876_2.MHz.3.B.Samples.rx.start.bindmode.tx.start.bind.to.tx.idle.tx.stop.searching.for.paired.tx.3.channels.zip",
+"status": "200",
+"size": 17261153,
+"sha256": "9a2174a79ccee21f8f7cf505a1968c3da045c3eeea5a4d7a4af5a4565789f48a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/11070738/error.zip",
+"issue": "842",
+"file": "att_raw/842_11070738_error.zip",
+"status": "200",
+"size": 16087,
+"sha256": "435001c1039bedecffab78175ba8a4b7cbfbf45e73c501447978c6dfa0592880"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/11070749/RR_DSM_FP_053_Jan15.zip",
+"issue": "842",
+"file": "att_raw/842_11070749_RR_DSM_FP_053_Jan15.zip",
+"status": "200",
+"size": 154370,
+"sha256": "6ad094fb7b22874f6a2044e6f855122f6902d1bd4aa841f9e63e0315e7ccad7b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/13327530/multi-test-build.zip",
+"issue": "819",
+"file": "att_raw/819_13327530_multi-test-build.zip",
+"status": "200",
+"size": 2219007,
+"sha256": "817cadf849722eab16e0cc869baafb92daf2acad734d8d3662940c8c05c67912"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/11769804/multi-stm-1.3.3.27_AETR.bin.csv",
+"issue": "814",
+"file": "att_raw/814_11769804_multi-stm-1.3.3.27_AETR.bin.csv",
+"status": "200",
+"size": 119580,
+"sha256": "609138ad1b846a58a4700acfbd1ad6657647cca826954f9cc76b1423debf424e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/12384968/mm-stm-1.3.3.28_AETR_PlusFix.bin.zip",
+"issue": "814",
+"file": "att_raw/814_12384968_mm-stm-1.3.3.28_AETR_PlusFix.bin.zip",
+"status": "200",
+"size": 88008,
+"sha256": "1126a1d10e376568ca50c3ad98e96ca11ff569ef7609761ef384b4789f89ceb0"
+},
+{
+"url": "https://github.com/user-attachments/files/19264721/GT5.BS4.Manuals.zip",
+"issue": "807",
+"file": "att_raw/807_19264721_GT5.BS4.Manuals.zip",
+"status": "200",
+"size": 10221733,
+"sha256": "30ad58ed23b27a84ee2f47d129cf41a19ddc207ec2d3b87414dd354ce30eedf1"
+},
+{
+"url": "https://github.com/user-attachments/files/19539537/FS.Issue.3.zip",
+"issue": "807",
+"file": "att_raw/807_19539537_FS.Issue.3.zip",
+"status": "200",
+"size": 22012441,
+"sha256": "2605eb4ad0afaf18ac8bd1d95d14bd4de89b6e1812ec52bc33c51f772fcea042"
+},
+{
+"url": "https://github.com/user-attachments/files/23751032/stmserialaetrsfcv1.3.4.49.zip",
+"issue": "807",
+"file": "att_raw/807_23751032_stmserialaetrsfcv1.3.4.49.zip",
+"status": "200",
+"size": 62259,
+"sha256": "d6a4ade8e54505bd863582630d460abcb36422e4244d85b73dbe307bab22c9b3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10370338/Captures.TX-6HPA.ARES.Gamma.370.zip",
+"issue": "802",
+"file": "att_raw/802_10370338_Captures.TX-6HPA.ARES.Gamma.370.zip",
+"status": "200",
+"size": 4249721,
+"sha256": "0fb4edb0fa7bd1f805e6ece31658fc8df8c16880c4973c692cd10df5902a75dd"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10367910/J20.log",
+"issue": "801",
+"file": "att_raw/801_10367910_J20.log",
+"status": "200",
+"size": 13982,
+"sha256": "56293d055a6a4c747886e2f88e304ff8d4fc56556ebd2b865f9c50919324557f"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10409148/J20-2.log",
+"issue": "801",
+"file": "att_raw/801_10409148_J20-2.log",
+"status": "200",
+"size": 9017,
+"sha256": "2f5c07a136d7016730397a9c815903cbc8a0b11a40e6a943915f3770faa90b3d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10410121/J20-5.log",
+"issue": "801",
+"file": "att_raw/801_10410121_J20-5.log",
+"status": "200",
+"size": 46293,
+"sha256": "56b1c0b86279dfe1de4ac44a145b4316c502788f59038e2390669e1c29b0d9d3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10410170/j20-bind.log",
+"issue": "801",
+"file": "att_raw/801_10410170_j20-bind.log",
+"status": "200",
+"size": 3775,
+"sha256": "2f8ed29787835f066e5c8dd2389c8d29ee08e9c97fc4f2dd0e80b8961019473e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10412817/J20-bind2.log",
+"issue": "801",
+"file": "att_raw/801_10412817_J20-bind2.log",
+"status": "200",
+"size": 60331,
+"sha256": "39d2921d29a49d4f4d3e2068df84ea91f3232a1c8cffe8bb4c2bdde4eaba3874"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10416719/J20-bind-scan.log",
+"issue": "801",
+"file": "att_raw/801_10416719_J20-bind-scan.log",
+"status": "200",
+"size": 52309,
+"sha256": "97404821fd52d054a5291f997d9abac6506dcc9a7680cd181418080c30dfac03"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10416720/J20-bind3.log",
+"issue": "801",
+"file": "att_raw/801_10416720_J20-bind3.log",
+"status": "200",
+"size": 43855,
+"sha256": "77f109a0e5b33922f5577d585a008f50ebfb3a995981c46938561d3903b84d8c"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10334346/xn297-dump.zip",
+"issue": "798",
+"file": "att_raw/798_10334346_xn297-dump.zip",
+"status": "200",
+"size": 4230,
+"sha256": "8e62e932a7e99fcf30698d7744803c591293fd1e6a1f3e19f84907d18a25f106"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10317785/Switch-On.zip",
+"issue": "795",
+"file": "att_raw/795_10317785_Switch-On.zip",
+"status": "200",
+"size": 1202162,
+"sha256": "e57f23cfe9ab8da72ad869e95561b0af3cb44841e86628726475988541353b9f"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10318084/Bind.zip",
+"issue": "795",
+"file": "att_raw/795_10318084_Bind.zip",
+"status": "200",
+"size": 452753,
+"sha256": "f2ff437587ee38e084d5c895b4fd6dcbe79f01fbe8e09886fb5a6a79034d6690"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10307960/addr_4b.txt",
+"issue": "793",
+"file": "att_raw/793_10307960_addr_4b.txt",
+"status": "200",
+"size": 6381,
+"sha256": "0f4090b14925d21273244fe0eb994e776eff049f8762e8b0384e13186d81f98a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10366284/dsm_log.txt",
+"issue": "786",
+"file": "att_raw/786_10366284_dsm_log.txt",
+"status": "200",
+"size": 11849,
+"sha256": "0de615ab59daba254f2685eab62fabd9adc99cd999853e0ecbaab06c4275d0a1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/11008933/AR636A_FP.csv",
+"issue": "769",
+"file": "att_raw/769_11008933_AR636A_FP.csv",
+"status": "200",
+"size": 433228,
+"sha256": "3fc43578245a798e256c3eb53b67c717122bb1caf50997034545b1f41a78ccaa"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14746154/ORX.GR300.rx.SPI.capture.using.DX3R.tx.zip",
+"issue": "769",
+"file": "att_raw/769_14746154_ORX.GR300.rx.SPI.capture.using.DX3R.tx.zip",
+"status": "200",
+"size": 2931698,
+"sha256": "2ae3da8687d80b878ad0b2f6d98b670f90d6cff12d81601a6c733db8278209f0"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14752576/16.Mhz.SPI.ORX.GR300.DX3R.and.Multi.1.3.4.4.-.1.zip",
+"issue": "769",
+"file": "att_raw/769_14752576_16.Mhz.SPI.ORX.GR300.DX3R.and.Multi.1.3.4.4.-.1.zip",
+"status": "200",
+"size": 18464713,
+"sha256": "e9d8b81506185803f377190f3fb2d8f5bbd749c081cb460deccd549b74d2e217"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14752578/16.Mhz.SPI.ORX.GR300.DX3R.and.Multi.1.3.4.4.-.2.zip",
+"issue": "769",
+"file": "att_raw/769_14752578_16.Mhz.SPI.ORX.GR300.DX3R.and.Multi.1.3.4.4.-.2.zip",
+"status": "200",
+"size": 16437722,
+"sha256": "11177e02eb939d6d440d4b3cbea76af50c7df25442d90764604ad207364de083"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14759960/16.Mhz.Multi.1.3.4.6.-.ORX.GR300.SPI.zip",
+"issue": "769",
+"file": "att_raw/769_14759960_16.Mhz.Multi.1.3.4.6.-.ORX.GR300.SPI.zip",
+"status": "200",
+"size": 5996482,
+"sha256": "7b8e88accfbe0bceb665c06e7c931f46b57ff55fc24f0ecb30155a9b582f4479"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/14765721/16.Mhz.Multi.1.3.4.7.-.ORX.GR300.SPI.now.working.zip",
+"issue": "769",
+"file": "att_raw/769_14765721_16.Mhz.Multi.1.3.4.7.-.ORX.GR300.SPI.now.working.zip",
+"status": "200",
+"size": 7205668,
+"sha256": "3dde9ccb1792afa7e304179197284aab47498066f1896bb08436c39aad544702"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10110156/TOOLS-Nov-29.zip",
+"issue": "766",
+"file": "att_raw/766_10110156_TOOLS-Nov-29.zip",
+"status": "200",
+"size": 121838,
+"sha256": "2827117b44c5844efc76cc78fabb1aa55e0666bade0c4aa1bbea8c3c4a3edd9c"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10117829/TOOLS-Nov-29-r2.zip",
+"issue": "766",
+"file": "att_raw/766_10117829_TOOLS-Nov-29-r2.zip",
+"status": "200",
+"size": 121976,
+"sha256": "9c362c027f3bcf42057fcaca083318214d5e178e91750f44d3ca3ce318bfc94b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/10050665/multi-stm-1.3.3.20.zip",
+"issue": "761",
+"file": "att_raw/761_10050665_multi-stm-1.3.3.20.zip",
+"status": "200",
+"size": 177066,
+"sha256": "4af421fbddc7ac4d606fcf30f64e5db923acd32751f89a53413f65b03cf4d70b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9846997/_Config.h.txt",
+"issue": "742",
+"file": "att_raw/742_9846997__Config.h.txt",
+"status": "200",
+"size": 34836,
+"sha256": "fcd092cc78d7a911bf005f511596f7ce9b09a0923ded6ec81f8370e08994c100"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9075211/FX620.1.zip",
+"issue": "704",
+"file": "att_raw/704_9075211_FX620.1.zip",
+"status": "200",
+"size": 3604,
+"sha256": "6e77b7df3c42d6c31e3ff0beca0151a424e337d56921fe8ba448b4202dcc5435"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9075212/FX620.2.zip",
+"issue": "704",
+"file": "att_raw/704_9075212_FX620.2.zip",
+"status": "200",
+"size": 2468,
+"sha256": "ec1109f4b509f074536da012f5d0f3c9ffee8b8cfc24d9fb8c1a4b217f209297"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9075213/FX620.3.zip",
+"issue": "704",
+"file": "att_raw/704_9075213_FX620.3.zip",
+"status": "200",
+"size": 7670,
+"sha256": "26c36e2cb8eeaafdd9e11bdf45bc13fc8d42f37901581979075dca2a04d5d293"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9075809/FX620.zip",
+"issue": "704",
+"file": "att_raw/704_9075809_FX620.zip",
+"status": "200",
+"size": 3802,
+"sha256": "16799bfac8538ac3bedf2fb84f8d3f318f87de443fe4e42a271b285ea1397fee"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9075823/FX620_nrf24l01.zip",
+"issue": "704",
+"file": "att_raw/704_9075823_FX620_nrf24l01.zip",
+"status": "200",
+"size": 1526,
+"sha256": "d25e9c6f25d8614df842b85de3e25271d85758da2c5e7f3a04c192a24b232b5a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9078127/Bind2.zip",
+"issue": "704",
+"file": "att_raw/704_9078127_Bind2.zip",
+"status": "200",
+"size": 4571,
+"sha256": "66bad4cb4fbb49a76f08ce106eb710014b07678217041954d4210f2a23a2650b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9089372/FX_nrf24l01.zip",
+"issue": "704",
+"file": "att_raw/704_9089372_FX_nrf24l01.zip",
+"status": "200",
+"size": 2256,
+"sha256": "33d74a85795dd88db32b1f78b2720e197981f0ddeb80cdf10ac7edea72bc8c71"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9106558/20220714.Bind.Ghosting.zip",
+"issue": "704",
+"file": "att_raw/704_9106558_20220714.Bind.Ghosting.zip",
+"status": "200",
+"size": 4544,
+"sha256": "f6544b6317635c91cfe9adaa6aac57ae498728949758f1860147014e1094de63"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9106608/FX_nrf24l01.zip",
+"issue": "704",
+"file": "att_raw/704_9106608_FX_nrf24l01.zip",
+"status": "200",
+"size": 2061,
+"sha256": "32e2dd26f5bfaece9b4d5b47ec02d267037de760505379fdfcb0c128c4f3e299"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9117906/20220715bind.zip",
+"issue": "704",
+"file": "att_raw/704_9117906_20220715bind.zip",
+"status": "200",
+"size": 9214,
+"sha256": "2989c68bdf2482d4b9fa2fd834f78b393083309208d1fcc76d53776c90cd8d98"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9117968/FX_nrf24l01.zip",
+"issue": "704",
+"file": "att_raw/704_9117968_FX_nrf24l01.zip",
+"status": "200",
+"size": 2059,
+"sha256": "4a2cf955feb7f3b0471a272ea534e5bb368ff9697d518dcd1a20ffff5cc0ce39"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9126539/FX_nrf24l01.zip",
+"issue": "704",
+"file": "att_raw/704_9126539_FX_nrf24l01.zip",
+"status": "200",
+"size": 1926,
+"sha256": "0d1f63f7560ff7eab8b8e2b67a9dbe3cbd9bea7333a5867443a8ac3bc015bea4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/8564737/bind_sequence.zip",
+"issue": "683",
+"file": "att_raw/683_8564737_bind_sequence.zip",
+"status": "200",
+"size": 11056,
+"sha256": "0f35415d7ad7288763493a23561d156452a0130314010a5c331974b2a41069d3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/8564745/rx_nrf24_esp32.zip",
+"issue": "683",
+"file": "att_raw/683_8564745_rx_nrf24_esp32.zip",
+"status": "200",
+"size": 5069644,
+"sha256": "f516dc36f48ae40ecda6ed24546ce8ed717b7440b89184a668b301e1ef1d73bc"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7973854/Kyosho.KT-17.zip",
+"issue": "658",
+"file": "att_raw/658_7973854_Kyosho.KT-17.zip",
+"status": "200",
+"size": 2844984,
+"sha256": "a7b7e4d04ca858139b5a08c5a76b354ea47096dcceead24ea985f10299a4b80b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/9077935/Kyosho.KT-17_Bind.zip",
+"issue": "658",
+"file": "att_raw/658_9077935_Kyosho.KT-17_Bind.zip",
+"status": "200",
+"size": 4863541,
+"sha256": "aeac848044f614054d83fd460e7a9db24788644afdd01c31aa899b0017bb853a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7883835/xn297-fms-pa18-540mm.zip",
+"issue": "655",
+"file": "att_raw/655_7883835_xn297-fms-pa18-540mm.zip",
+"status": "200",
+"size": 11264,
+"sha256": "a413a332b292f30a130f47dd924f94e67bc7cc066258d5261d35dbe0ba2cbd20"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7885608/fms-bind.zip",
+"issue": "655",
+"file": "att_raw/655_7885608_fms-bind.zip",
+"status": "200",
+"size": 1307,
+"sha256": "207cd9e3830a4ca7db263927cb2b3e6202a811e81627a065852a06f20a4eda10"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7998924/capture.-.2.controllers.-.FMS.txt",
+"issue": "655",
+"file": "att_raw/655_7998924_capture.-.2.controllers.-.FMS.txt",
+"status": "200",
+"size": 33474,
+"sha256": "c9a3c3e930ae250d71e9c405215740a550cee4df07ece4025b972d2db233390d"
+},
+{
+"url": "https://github.com/user-attachments/files/31052922/Dump.3.-.all.controls.moved.once.Id.txt",
+"issue": "655",
+"file": "att_raw/655_31052922_Dump.3.-.all.controls.moved.once.Id.txt",
+"status": "200",
+"size": 38580,
+"sha256": "64f7201762e639c0c9dba12f750d6f7ebe40239509019c63278f642311b23249"
+},
+{
+"url": "https://github.com/user-attachments/files/31052923/Dump.1.-.Only.TX.powered.on.txt",
+"issue": "655",
+"file": "att_raw/655_31052923_Dump.1.-.Only.TX.powered.on.txt",
+"status": "200",
+"size": 1242,
+"sha256": "995c8f26fa1e05471fdaf17e01da40a1a830061f4321c8703b836e6b6f0040a9"
+},
+{
+"url": "https://github.com/user-attachments/files/31052924/Dump.2.-.no.controls.moved.txt",
+"issue": "655",
+"file": "att_raw/655_31052924_Dump.2.-.no.controls.moved.txt",
+"status": "200",
+"size": 9884,
+"sha256": "108712c9be84551f888b3b8b3fd2bfc2f615cdd68ef1e23f23ea5173b0fb10d8"
+},
+{
+"url": "https://github.com/user-attachments/files/31054219/Dump.4.-.held.bind.button.plane.off.txt",
+"issue": "655",
+"file": "att_raw/655_31054219_Dump.4.-.held.bind.button.plane.off.txt",
+"status": "200",
+"size": 9290,
+"sha256": "e536216f44038b5c176fbf7997155d2468a5cf1440e66f8a1d50b88ba65c58df"
+},
+{
+"url": "https://github.com/user-attachments/files/31069818/Dump.5.-.only.TX.powered.on.txt",
+"issue": "655",
+"file": "att_raw/655_31069818_Dump.5.-.only.TX.powered.on.txt",
+"status": "200",
+"size": 16856,
+"sha256": "9b81c7bc6f605441263c1afc15fd706203477132048e399ddaf2eea539bc38aa"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7777011/_Config.h.txt",
+"issue": "648",
+"file": "att_raw/648_7777011__Config.h.txt",
+"status": "200",
+"size": 34709,
+"sha256": "80bb1880874f13b7a6649903625fe167b2fa7a1fe567f3044cc1f4eca9f80d1a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7777014/Neue.Datei.txt",
+"issue": "648",
+"file": "att_raw/648_7777014_Neue.Datei.txt",
+"status": "200",
+"size": 2830,
+"sha256": "fa2cc89db8a9f6d43ef38755a0012dd9f0e63dde03d1ec8239ea9a9259decd26"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7715167/HackRF-20211214_223638-2_46GHz-2MSps-2MHz-pairing.zip",
+"issue": "643",
+"file": "att_raw/643_7715167_HackRF-20211214_223638-2_46GHz-2MSps-2MHz-pairing.zip",
+"status": "200",
+"size": 9715875,
+"sha256": "47975708819ab0c843bc3a3e9a78e6d8b2c82fc42448baff9ea8ab1d983e8b6d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7467657/HoTT.warnings.txt",
+"issue": "627",
+"file": "att_raw/627_7467657_HoTT.warnings.txt",
+"status": "200",
+"size": 2229,
+"sha256": "c1fe91e25cdcdb798908aa3b71f3dc0a36efa14201c157acb981f2b04e4a8ab3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7475366/Goblin_500-2021-10-31-Session3.csv",
+"issue": "627",
+"file": "att_raw/627_7475366_Goblin_500-2021-10-31-Session3.csv",
+"status": "200",
+"size": 1247101,
+"sha256": "e990c42560b057e7b2af7f4c36012750fe388259aa9191c664f4732f349f5072"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7041362/mm-cc2500-64-v1.3.2.89.zip",
+"issue": "613",
+"file": "att_raw/613_7041362_mm-cc2500-64-v1.3.2.89.zip",
+"status": "200",
+"size": 38894,
+"sha256": "6dfb6bb91d405bc68e6fd426b35eb6398a304d252bf4d14eb892880cfa197130"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7048655/only.radio.on.log",
+"issue": "610",
+"file": "att_raw/610_7048655_only.radio.on.log",
+"status": "200",
+"size": 10236,
+"sha256": "2237000926e6ae935c33a1b3a2b2a63fc1d160565f8fc3ffaabf5f676c2d5c81"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049375/only.radio.on_2.log",
+"issue": "610",
+"file": "att_raw/610_7049375_only.radio.on_2.log",
+"status": "200",
+"size": 13454,
+"sha256": "6cda07f1a5f9da1c9606e0f0f48aa8cc38c586735e2f84d829fc86950d6f1236"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049377/radio.and.plane.on.log",
+"issue": "610",
+"file": "att_raw/610_7049377_radio.and.plane.on.log",
+"status": "200",
+"size": 24718,
+"sha256": "b722d493db35aa98d08e4bee2bddbc1585ddc717708706044bfa9b6e53bd6e6e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049430/While.moving.aileron.log",
+"issue": "610",
+"file": "att_raw/610_7049430_While.moving.aileron.log",
+"status": "200",
+"size": 9333,
+"sha256": "2f03d6e40919348efef2d99c254a507626b401acf58cffdf86db1aa200785821"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049446/Turning.on.and.off.the.airplane.log",
+"issue": "610",
+"file": "att_raw/610_7049446_Turning.on.and.off.the.airplane.log",
+"status": "200",
+"size": 9751,
+"sha256": "a0f9e7bb575182cd95fac0be27a20549b54ad43f0af9078c00ecc887e06296d8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049456/While.moving.throttle.log",
+"issue": "610",
+"file": "att_raw/610_7049456_While.moving.throttle.log",
+"status": "200",
+"size": 9168,
+"sha256": "80ba6654c6656c7351aedb5c557743ddd488395ee438d903d6000e04100fa9d9"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049471/While.moving.pitch.log",
+"issue": "610",
+"file": "att_raw/610_7049471_While.moving.pitch.log",
+"status": "200",
+"size": 9762,
+"sha256": "b92792cfe0bf0ef61cf2ea4c9143df8ba2c4f959f268ab7af9a2f7f3a3374f40"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7049483/While.moving.everything.i.can.log",
+"issue": "610",
+"file": "att_raw/610_7049483_While.moving.everything.i.can.log",
+"status": "200",
+"size": 8748,
+"sha256": "a36b1602bfa6c005a7026d2f18c4eae1c285dd3d19f3687f976d8bb26b38f9d2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7061589/Gyro.on_lights.off.log",
+"issue": "610",
+"file": "att_raw/610_7061589_Gyro.on_lights.off.log",
+"status": "200",
+"size": 1310,
+"sha256": "8021d76123a9b5413fef3358e1e937f612c0a968828cd142521024d74e2def35"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7061590/Gyro.on_lights.on.log",
+"issue": "610",
+"file": "att_raw/610_7061590_Gyro.on_lights.on.log",
+"status": "200",
+"size": 1871,
+"sha256": "a41daf4b0db239edf24bf4a538076defacc20d3bfdee167041383d396bcbeed7"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7061591/Gyro.off_lights.off.log",
+"issue": "610",
+"file": "att_raw/610_7061591_Gyro.off_lights.off.log",
+"status": "200",
+"size": 250,
+"sha256": "0c0fcc441dd57bca44ba96fbb8867df9ec0f41f5def03d40f2d171d22c6ddbb8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7061592/Gyro.off_lights.on.log",
+"issue": "610",
+"file": "att_raw/610_7061592_Gyro.off_lights.on.log",
+"status": "200",
+"size": 900,
+"sha256": "d447938279554be74cb1c13ffae020e769233980c541e2af17e7f55d90d767ce"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7061596/Bind.packets.log",
+"issue": "610",
+"file": "att_raw/610_7061596_Bind.packets.log",
+"status": "200",
+"size": 389,
+"sha256": "72dea18f741a9c691291deea59ac156d81ffb6a912841ba466cdbfb34e1c90e6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7062958/Only.bind_1.log",
+"issue": "610",
+"file": "att_raw/610_7062958_Only.bind_1.log",
+"status": "200",
+"size": 7304,
+"sha256": "d02d91285c98eb604e8a174f61177abcbd6ee58b3ed63ee147eadde8e401a64b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7062975/Only.bind_2.log",
+"issue": "610",
+"file": "att_raw/610_7062975_Only.bind_2.log",
+"status": "200",
+"size": 7474,
+"sha256": "5fad1a35ef49a882c902cfa3e624979649f998e2d0067a39d44923d738cf39d8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6437089/config.zip",
+"issue": "576",
+"file": "att_raw/576_6437089_config.zip",
+"status": "200",
+"size": 80020,
+"sha256": "8b6b73da4cc688b43995bd66b5d9b59d9494bbc76974f09e083a2a628d8e93fa"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6416090/both_original_module.txt",
+"issue": "574",
+"file": "att_raw/574_6416090_both_original_module.txt",
+"status": "200",
+"size": 832634,
+"sha256": "93a13642a4596d62afe1df72d528388248ff85f361a9a7975eb74f0496942b77"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6325691/KT-531P-24MHz.zip",
+"issue": "557",
+"file": "att_raw/557_6325691_KT-531P-24MHz.zip",
+"status": "200",
+"size": 563274,
+"sha256": "2590d747c8a2b90a9ecaae41f7ff66e9a70c089548a9519b7cfc76e7958eb11e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6109409/lansu.sal.zip",
+"issue": "541",
+"file": "att_raw/541_6109409_lansu.sal.zip",
+"status": "200",
+"size": 555528,
+"sha256": "d3c7b190814595a41aa287a122abadc7986e197d3f725ac6869a5fc2baf825c3"
+},
+{
+"url": "https://github.com/user-attachments/files/34940733/sfhss-4pm-SFHSS-2026-11-16.txt",
+"issue": "507",
+"file": "att_raw/507_34940733_sfhss-4pm-SFHSS-2026-11-16.txt",
+"status": "200",
+"size": 35609,
+"sha256": "e51f9d8e8d0899c83114e0a0565a5b95bd65c8c23ae645f1c86f0f6cca4d7f08"
+},
+{
+"url": "https://github.com/user-attachments/files/34940734/tfhss.SR-radio-2026-11-16.txt",
+"issue": "507",
+"file": "att_raw/507_34940734_tfhss.SR-radio-2026-11-16.txt",
+"status": "200",
+"size": 5178993,
+"sha256": "eacd0e06af602faa0ff5d6964fea47ba990b1321a4f5c3836238f33057055005"
+},
+{
+"url": "https://github.com/user-attachments/files/34940735/tfhss.normal-4pm-plus-2026-11-16.txt",
+"issue": "507",
+"file": "att_raw/507_34940735_tfhss.normal-4pm-plus-2026-11-16.txt",
+"status": "200",
+"size": 3368561,
+"sha256": "7ee62fdfc2c47432240b8db64b564e4a71d709aef8cebcfb5fef26d5de4dacc2"
+},
+{
+"url": "https://github.com/user-attachments/files/35006192/tfhss-4pm-tfhss-high-speed-2026-11-18-highspeed.txt",
+"issue": "507",
+"file": "att_raw/507_35006192_tfhss-4pm-tfhss-high-speed-2026-11-18-highspeed.txt",
+"status": "200",
+"size": 5782621,
+"sha256": "c296a33d17bac3557a55a785c7576043f1f33fd5c614e72abbcd4a71da68d1ef"
+},
+{
+"url": "https://github.com/user-attachments/files/35006193/tfhss-radio-2026-11-18-sr.txt",
+"issue": "507",
+"file": "att_raw/507_35006193_tfhss-radio-2026-11-18-sr.txt",
+"status": "200",
+"size": 7166626,
+"sha256": "d8cb5c6bdbe422cc7bffabc2a2697d866e8c736d152d7aeb9ecdbefd7f7b64bf"
+},
+{
+"url": "https://github.com/user-attachments/files/35006194/tfhss-4pm-plus-2026-11-18-normal.txt",
+"issue": "507",
+"file": "att_raw/507_35006194_tfhss-4pm-plus-2026-11-18-normal.txt",
+"status": "200",
+"size": 6242976,
+"sha256": "b4dce580a5dc53d38f921d4ee74dd9b4a29c06f413188aed14338ada2799bb70"
+},
+{
+"url": "https://github.com/user-attachments/files/35012065/sbus2mon.uf2.zip",
+"issue": "507",
+"file": "att_raw/507_35012065_sbus2mon.uf2.zip",
+"status": "200",
+"size": 32292,
+"sha256": "25e92bd8941afa4284f60574960401962f67e9fd78c2186d6ba70bd35b829fb8"
+},
+{
+"url": "https://github.com/user-attachments/files/35023204/tfhssair-T6K-2026-11-18.txt",
+"issue": "507",
+"file": "att_raw/507_35023204_tfhssair-T6K-2026-11-18.txt",
+"status": "200",
+"size": 1136961,
+"sha256": "69d3be2783edb2b758159ce6ce7b140b9f5157db1e912d9227a7e0bf028b1434"
+},
+{
+"url": "https://github.com/user-attachments/files/35062487/tfhss-4pm-2026-11-19highspeed.zip",
+"issue": "507",
+"file": "att_raw/507_35062487_tfhss-4pm-2026-11-19highspeed.zip",
+"status": "200",
+"size": 957378,
+"sha256": "a364c273be411103211f97a17318dd99ba5b21f6b71a11287e1e9a2c8029b12d"
+},
+{
+"url": "https://github.com/user-attachments/files/35062488/servo-normal-normal.txt",
+"issue": "507",
+"file": "att_raw/507_35062488_servo-normal-normal.txt",
+"status": "200",
+"size": 28102,
+"sha256": "986a3caf1bf87cd427ecc3b2bf620da0bf5f2375ba4a4567d6d9b80b0d84e601"
+},
+{
+"url": "https://github.com/user-attachments/files/35062489/servo-normal-high.txt",
+"issue": "507",
+"file": "att_raw/507_35062489_servo-normal-high.txt",
+"status": "200",
+"size": 28126,
+"sha256": "b15e9b9ec949e49d96cf159d88ce5ba0fdc5117d4c7e58e136316d976f2307b8"
+},
+{
+"url": "https://github.com/user-attachments/files/35062490/tfhss-4pm-2026-11-19normalspeed.zip",
+"issue": "507",
+"file": "att_raw/507_35062490_tfhss-4pm-2026-11-19normalspeed.zip",
+"status": "200",
+"size": 914003,
+"sha256": "2ed593a46d5aaca27a8a065e3f5eba537dc741207e2f23d19ea62500cce49f71"
+},
+{
+"url": "https://github.com/user-attachments/files/35082237/servo-normal-highspeed.txt",
+"issue": "507",
+"file": "att_raw/507_35082237_servo-normal-highspeed.txt",
+"status": "200",
+"size": 147458,
+"sha256": "47affde6479cdeaf1624f59879dc01ed3881e2787b95b043e3a730f34849bef6"
+},
+{
+"url": "https://github.com/user-attachments/files/35082240/tfhss-4pm-2026-11-19-5.3v.failsafe.txt",
+"issue": "507",
+"file": "att_raw/507_35082240_tfhss-4pm-2026-11-19-5.3v.failsafe.txt",
+"status": "200",
+"size": 412342,
+"sha256": "d9089a491a209dd3dd44c0844d68d260f72bc11e19e07604d859d63579ecc5e2"
+},
+{
+"url": "https://github.com/user-attachments/files/35082330/tfhss-4pm-2026-11-19-5.3v.failsafe-normal.speed.txt",
+"issue": "507",
+"file": "att_raw/507_35082330_tfhss-4pm-2026-11-19-5.3v.failsafe-normal.speed.txt",
+"status": "200",
+"size": 796784,
+"sha256": "84616b3980d0dc98038b692cbf90a17a13c4e08924a886a4d7aa63fd572d3721"
+},
+{
+"url": "https://github.com/user-attachments/files/35083892/tfhssair-T6K-with-R3006SB-FSset-2026-11-19.txt",
+"issue": "507",
+"file": "att_raw/507_35083892_tfhssair-T6K-with-R3006SB-FSset-2026-11-19.txt",
+"status": "200",
+"size": 80618,
+"sha256": "47ea36ee4655e4c85b5fd3b87c73dd622646eb8b5d3c2590ec3b17f80535fbd7"
+},
+{
+"url": "https://github.com/user-attachments/files/35083900/tfhssair-T6K-with-R3006SB-FSNOR-2026-11-19.txt",
+"issue": "507",
+"file": "att_raw/507_35083900_tfhssair-T6K-with-R3006SB-FSNOR-2026-11-19.txt",
+"status": "200",
+"size": 76807,
+"sha256": "86e9fcdbd38c4d83ea894aa8c0dbb649ecaabecec5846fd7b9cd17e9607900ce"
+},
+{
+"url": "https://github.com/user-attachments/files/35096934/tfhss-4pm-2026-11-19-.link.receiver.SR.speed.txt",
+"issue": "507",
+"file": "att_raw/507_35096934_tfhss-4pm-2026-11-19-.link.receiver.SR.speed.txt",
+"status": "200",
+"size": 477009,
+"sha256": "beb4d2b68f49ad7bd640d1e9ed589be5cd8423a65f4836ab614a08aa0482b7bd"
+},
+{
+"url": "https://github.com/user-attachments/files/35096935/tfhss-4pm-2026-11-19-.link.receiver.normal.speed.txt",
+"issue": "507",
+"file": "att_raw/507_35096935_tfhss-4pm-2026-11-19-.link.receiver.normal.speed.txt",
+"status": "200",
+"size": 497186,
+"sha256": "d88bdb86d22cf0dad96322f9be6a2d997f3c956a9beabec85e8e0d2a296b9988"
+},
+{
+"url": "https://github.com/user-attachments/files/35099053/new.bind.normal.speed.txt",
+"issue": "507",
+"file": "att_raw/507_35099053_new.bind.normal.speed.txt",
+"status": "200",
+"size": 186982,
+"sha256": "675f398765e0c27db24acad43ba84b50829dc034e2df909234e6ae8b6a2c590b"
+},
+{
+"url": "https://github.com/user-attachments/files/35099180/new.bind.sr.mode.txt",
+"issue": "507",
+"file": "att_raw/507_35099180_new.bind.sr.mode.txt",
+"status": "200",
+"size": 264673,
+"sha256": "4c5481f84d051ea3523eb3ceaa553b6c34af6086bb7172d4f48bf7f4bc549889"
+},
+{
+"url": "https://github.com/user-attachments/files/35109408/servo-normal.sr.mode.txt",
+"issue": "507",
+"file": "att_raw/507_35109408_servo-normal.sr.mode.txt",
+"status": "200",
+"size": 701668,
+"sha256": "fd55d90d49db900a470f39b0123707aa274e3af77424fc8feb54712a08861dcf"
+},
+{
+"url": "https://github.com/user-attachments/files/35109409/servo-normal.txt",
+"issue": "507",
+"file": "att_raw/507_35109409_servo-normal.txt",
+"status": "200",
+"size": 293584,
+"sha256": "d19ebabb834bdb16c4ecbbe7b98df82d2afd3e0c01633ec599e24117d79dfc78"
+},
+{
+"url": "https://github.com/user-attachments/files/35109410/servo-normal.high.speed.txt",
+"issue": "507",
+"file": "att_raw/507_35109410_servo-normal.high.speed.txt",
+"status": "200",
+"size": 295432,
+"sha256": "266ee5fc42572b3d03bcae2ce8019d4aa14dbec931038c94982a15b94bf02a64"
+},
+{
+"url": "https://github.com/user-attachments/files/35137519/mm-tfhss-pr1213-sfc.zip",
+"issue": "507",
+"file": "att_raw/507_35137519_mm-tfhss-pr1213-sfc.zip",
+"status": "200",
+"size": 65668,
+"sha256": "b17a9a529b90e01a9584908f7b799f352a7611cc3ebd51c49f844dc32fe01146"
+},
+{
+"url": "https://github.com/user-attachments/files/35237928/tfhss-mt12-2026-11-22.zip",
+"issue": "507",
+"file": "att_raw/507_35237928_tfhss-mt12-2026-11-22.zip",
+"status": "200",
+"size": 54836,
+"sha256": "90626913302a0f3af475d6ab24bf132494434a3ecfaf54a33b61c5fda858960f"
+},
+{
+"url": "https://github.com/user-attachments/files/35238565/mm-tfhss-notelem-test.zip",
+"issue": "507",
+"file": "att_raw/507_35238565_mm-tfhss-notelem-test.zip",
+"status": "200",
+"size": 67527,
+"sha256": "8a6fd1a0499180c37c0c894ecbdf34525505ad4b864bce8b1ca45fe578669c8e"
+},
+{
+"url": "https://github.com/user-attachments/files/35238841/tfhss-mt12-2026-11-22.frequency.tune.zip",
+"issue": "507",
+"file": "att_raw/507_35238841_tfhss-mt12-2026-11-22.frequency.tune.zip",
+"status": "200",
+"size": 109053,
+"sha256": "817ca0cfad5bc9d77036a89a645665140a98a2392f58b2e23adf97eed4c8e23b"
+},
+{
+"url": "https://github.com/user-attachments/files/35239759/mm-tfhss-rxwindow-test.zip",
+"issue": "507",
+"file": "att_raw/507_35239759_mm-tfhss-rxwindow-test.zip",
+"status": "200",
+"size": 67539,
+"sha256": "94ff79273272c0088603882c56db2837a3d36467edc0f484112e870af9868e2d"
+},
+{
+"url": "https://github.com/user-attachments/files/35244606/tfhss-radio-2026-11-22.zip",
+"issue": "507",
+"file": "att_raw/507_35244606_tfhss-radio-2026-11-22.zip",
+"status": "200",
+"size": 85430,
+"sha256": "43afc00b1fd697a949bd544c89f13704ec86838c070bf4b717fe7af3391e7e54"
+},
+{
+"url": "https://github.com/user-attachments/files/35244607/tfhss-radio-2026-11-22.1.zip",
+"issue": "507",
+"file": "att_raw/507_35244607_tfhss-radio-2026-11-22.1.zip",
+"status": "200",
+"size": 126428,
+"sha256": "fab1cd49d55031acd313e9dc558fb89b5e65ad5df4079ecec7b1605951aba3b4"
+},
+{
+"url": "https://github.com/user-attachments/files/35245058/tfhss-radio-2026-11-22.2.zip",
+"issue": "507",
+"file": "att_raw/507_35245058_tfhss-radio-2026-11-22.2.zip",
+"status": "200",
+"size": 139127,
+"sha256": "b7a0eb47a68529879fcaad0a4c0d5ef242b05a243c9a519be0c42a40233a35d5"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5702675/dumbo-x6%2Bx6fg.zip",
+"issue": "480",
+"file": "att_raw/480_5702675_dumbo-x6+x6fg.zip",
+"status": "200",
+"size": 1376216,
+"sha256": "440475fa255d4cf5251a87e6c690aac6a759fa66bcc6634c1ff5c4f7e508518d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5614434/Backup.module.zip",
+"issue": "473",
+"file": "att_raw/473_5614434_Backup.module.zip",
+"status": "200",
+"size": 35816,
+"sha256": "cfbdda1fcc8688b6fdea9457631decd0121c4cd00d9c803d0bab212af05d7901"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5614436/Multi-Flash.-.writing.txt",
+"issue": "473",
+"file": "att_raw/473_5614436_Multi-Flash.-.writing.txt",
+"status": "200",
+"size": 1501,
+"sha256": "fda535e6da3c2b6c4ba2d0a5072a19229c7f10f40c6c160df8310365870c491f"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5614437/Multi-Flash.-.Reading.txt",
+"issue": "473",
+"file": "att_raw/473_5614437_Multi-Flash.-.Reading.txt",
+"status": "200",
+"size": 1477,
+"sha256": "46414302f6869671877cfcd73dfccfa1fe1a276aa8ab4db780c5138d7c0faf12"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5582490/MARK300_cap1_Logic1.2.zip",
+"issue": "470",
+"file": "att_raw/470_5582490_MARK300_cap1_Logic1.2.zip",
+"status": "200",
+"size": 740275,
+"sha256": "1df1c833167e8cafbecb50d8f2ceb524d9cd7422bbdf1a8cc61354b298c6d47b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5585243/MARK300_cap2.zip",
+"issue": "470",
+"file": "att_raw/470_5585243_MARK300_cap2.zip",
+"status": "200",
+"size": 667484,
+"sha256": "5d331a880dfcafcde7376825eaa356997e1302e36b50935ea9825c5ea84b845b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5585456/MARK300_cap3.zip",
+"issue": "470",
+"file": "att_raw/470_5585456_MARK300_cap3.zip",
+"status": "200",
+"size": 1401883,
+"sha256": "4d7cc81de9dce03ecade93bbf0b9cd1a852d3fe5a7fa2eba0ca991d4004f8952"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5597942/nrf24l01.zip",
+"issue": "470",
+"file": "att_raw/470_5597942_nrf24l01.zip",
+"status": "200",
+"size": 2686,
+"sha256": "7ae645b36679f4e7e17daf2f72473046273fd8b5e95d24ae094a3325bff77fb6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5602406/Captures_2.zip",
+"issue": "470",
+"file": "att_raw/470_5602406_Captures_2.zip",
+"status": "200",
+"size": 3624322,
+"sha256": "fe09c81c5aabd9779e0375af7b616c61b73b030be37eae5cc5e9d2295d09a382"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5542159/Dump_.log",
+"issue": "469",
+"file": "att_raw/469_5542159_Dump_.log",
+"status": "200",
+"size": 3381,
+"sha256": "49848cbbcf1b63f12ec0c631f81f2eb6eb3d0b1982d831102456658a31278da8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5542187/Dump_tx.log",
+"issue": "469",
+"file": "att_raw/469_5542187_Dump_tx.log",
+"status": "200",
+"size": 2445,
+"sha256": "51ff0119b9d0cc6fe24d3f8126edee0b6fadbd131bc6403558421bf00a6010ab"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5314593/DSM.FwdPrg.zip",
+"issue": "438",
+"file": "att_raw/438_5314593_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5315,
+"sha256": "d0843c0ebc759b684a4ef7dae18db245acf7e055c57f9a449256ba26a008258d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5316172/document1.zip",
+"issue": "438",
+"file": "att_raw/438_5316172_document1.zip",
+"status": "200",
+"size": 4806,
+"sha256": "fffc4378f7f5cb845d049cdf486be3bb51bcfb93d12f6a90cc922eb2e8b31b9e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5322408/LOLI_code_n_schmatic.zip",
+"issue": "425",
+"file": "att_raw/425_5322408_LOLI_code_n_schmatic.zip",
+"status": "200",
+"size": 311514,
+"sha256": "acc1c7a39cd3a61034c8dd889bc5292413205a91338ab3c6cabb04a440344c2b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5970037/firmware.zip",
+"issue": "420",
+"file": "att_raw/420_5970037_firmware.zip",
+"status": "200",
+"size": 491663,
+"sha256": "e6f9519493bcab405ecd11c35adf29e9cd07469952ff9465f269bd01ea2a8a56"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5080643/X6_radio.zip",
+"issue": "415",
+"file": "att_raw/415_5080643_X6_radio.zip",
+"status": "200",
+"size": 25695370,
+"sha256": "d3a5e19f124489d4aeb734ad91918e690e010893d1cae920d2aae13d577b05a2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5080649/IRX4_module.zip",
+"issue": "415",
+"file": "att_raw/415_5080649_IRX4_module.zip",
+"status": "200",
+"size": 14462802,
+"sha256": "be52d1afc210a6c068579d25cdaf08e056457f33464284affb174d681c0b32e7"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5034403/12.MHz.120.M.Samples.1.zip",
+"issue": "412",
+"file": "att_raw/412_5034403_12.MHz.120.M.Samples.1.zip",
+"status": "200",
+"size": 3194190,
+"sha256": "04c9c27fcd2b0319ca99ee2a60b3f633cc4b120b6337666128f1197dbfdf92c9"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041895/Startup.with.receiver.on.zip",
+"issue": "412",
+"file": "att_raw/412_5041895_Startup.with.receiver.on.zip",
+"status": "200",
+"size": 1900137,
+"sha256": "1efd234d3bbbe92cd7de0c2db0248b285a62c7e999923c549906a69da1d7c08d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041896/Arming-.Thr.Up-down.zip",
+"issue": "412",
+"file": "att_raw/412_5041896_Arming-.Thr.Up-down.zip",
+"status": "200",
+"size": 3788490,
+"sha256": "355ff131c67fb11c62662c85c03c5d458e937b809b3ca56e36f582437826cfc4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041899/Ail.mid-left-mid-right-mid-x2.zip",
+"issue": "412",
+"file": "att_raw/412_5041899_Ail.mid-left-mid-right-mid-x2.zip",
+"status": "200",
+"size": 3125952,
+"sha256": "59d3ecb8340d77bd306d981e482f0c1d8487469de844fe9dc01d939e7ec6381d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041900/Ele-Mid-Dn-Mid-Up-Mid-x2.zip",
+"issue": "412",
+"file": "att_raw/412_5041900_Ele-Mid-Dn-Mid-Up-Mid-x2.zip",
+"status": "200",
+"size": 4149344,
+"sha256": "c4d0678eab2e925970e7b6820b658f9ba93883348d95fc380a2fe5200683f5d6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041904/rud-mid-left-mid-right-mid-x2.zip",
+"issue": "412",
+"file": "att_raw/412_5041904_rud-mid-left-mid-right-mid-x2.zip",
+"status": "200",
+"size": 4139505,
+"sha256": "061fb777041e6025c739fa1ffdf5b73d252ea6fed814bc39f58132d1e5c1075b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041915/THR.0-100.zip",
+"issue": "412",
+"file": "att_raw/412_5041915_THR.0-100.zip",
+"status": "200",
+"size": 4187350,
+"sha256": "82a5fe46f21929587ee1c2a4778334ae80f7ec71ddff5569ab5b41412f510054"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041921/5th-mid-back-mid-fwd-mid-x2.zip",
+"issue": "412",
+"file": "att_raw/412_5041921_5th-mid-back-mid-fwd-mid-x2.zip",
+"status": "200",
+"size": 4150374,
+"sha256": "bc4aaf7d31b6e1709175f6bc327d4c3601b6303c76239e46dbf1fdc631f00e82"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041924/Ail-Mid-Left-Mid-Right-Mid-x2.zip",
+"issue": "412",
+"file": "att_raw/412_5041924_Ail-Mid-Left-Mid-Right-Mid-x2.zip",
+"status": "200",
+"size": 4152161,
+"sha256": "c75b9a5e38ed1b8670e2a6a97c76053d581ba1c2737287d56c5ead816588a413"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041926/Ail-Mid-Left-Mid-Right-Mid-x2.armed.model.off.zip",
+"issue": "412",
+"file": "att_raw/412_5041926_Ail-Mid-Left-Mid-Right-Mid-x2.armed.model.off.zip",
+"status": "200",
+"size": 3760283,
+"sha256": "f8c1bc6a069ab4bccee9994d90ffa4698c0a76ae6dfef2c4af7d09ec7d6c118e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041994/Ail-Mid-Left-Mid-Right-Mid-x2a.zip",
+"issue": "412",
+"file": "att_raw/412_5041994_Ail-Mid-Left-Mid-Right-Mid-x2a.zip",
+"status": "200",
+"size": 490400,
+"sha256": "9971b6eff498bb681f992c3faad52e4b669cabe2dc8d3791faf471f604c04c32"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5041995/rud-mid-left-mid-right-mid-x2a.zip",
+"issue": "412",
+"file": "att_raw/412_5041995_rud-mid-left-mid-right-mid-x2a.zip",
+"status": "200",
+"size": 1045544,
+"sha256": "09a036cb584c7031981c55fcd34ddbd6639396f597e2e90c0e668d0eb3fcea94"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5042011/5th-mid-back-mid-fwd-mid-x2a.zip",
+"issue": "412",
+"file": "att_raw/412_5042011_5th-mid-back-mid-fwd-mid-x2a.zip",
+"status": "200",
+"size": 249556,
+"sha256": "d3e33c835f007e6f25922cb6f0a4db52ad4123a0e084e7b91e541fd7f1f10ac6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184704/ET07-1.zip",
+"issue": "410",
+"file": "att_raw/410_5184704_ET07-1.zip",
+"status": "200",
+"size": 1169176,
+"sha256": "f36e6fda6b253f0661509d0dc2635c9044af1ba04b64dc51e61096b58889a940"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184710/a7105.zip",
+"issue": "410",
+"file": "att_raw/410_5184710_a7105.zip",
+"status": "200",
+"size": 4492,
+"sha256": "32bdbff3e84cb4dae85d23de58210431f17ec08475e3e2d6310e5eb6f6b9cd65"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184752/ET07-bind-txid00002313-rxid00000BD5.zip",
+"issue": "410",
+"file": "att_raw/410_5184752_ET07-bind-txid00002313-rxid00000BD5.zip",
+"status": "200",
+"size": 303348,
+"sha256": "6cc3fc2cc36e1431df460d2e5a10b5940e480de4e6733ee624c8204228a1cfef"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184754/ET07-bind-txid00002313-rxid00002E26.zip",
+"issue": "410",
+"file": "att_raw/410_5184754_ET07-bind-txid00002313-rxid00002E26.zip",
+"status": "200",
+"size": 418229,
+"sha256": "31a60b811e23b77c13905190f965a425a7c04d939784046d666a55b3140b6e69"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184757/ET07-on-autobind-rxid00000BD5.zip",
+"issue": "410",
+"file": "att_raw/410_5184757_ET07-on-autobind-rxid00000BD5.zip",
+"status": "200",
+"size": 192151,
+"sha256": "1b2ae4ef98d4d143f414cc7b44ced6364ee1d8f1a14baa8c5905cc7d2e6637d7"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184758/ET07-thr-rud.zip",
+"issue": "410",
+"file": "att_raw/410_5184758_ET07-thr-rud.zip",
+"status": "200",
+"size": 1025278,
+"sha256": "aeecff8bf9fa8897635752dd6dacec18ad0527957bfc3f161ebe8e59e305c111"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5184761/ET07-ele-ail.zip",
+"issue": "410",
+"file": "att_raw/410_5184761_ET07-ele-ail.zip",
+"status": "200",
+"size": 1126246,
+"sha256": "809f0f4e7666a86736d0c51904c58d11f495c59d5bd01c494c3e123065c0caad"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5689243/StickLimits.zip",
+"issue": "410",
+"file": "att_raw/410_5689243_StickLimits.zip",
+"status": "200",
+"size": 1105539,
+"sha256": "ff30c23de65169edb0bada784f2f1f5b924a9558d5159b06b2c043b94bc449b1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5689258/BindNoRecv.zip",
+"issue": "410",
+"file": "att_raw/410_5689258_BindNoRecv.zip",
+"status": "200",
+"size": 1960029,
+"sha256": "318d00ef43cc8ed16095df68133dd61a88f472f67c028ca2fc943941b74a54fb"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5701635/failsave-enter-quit.zip",
+"issue": "410",
+"file": "att_raw/410_5701635_failsave-enter-quit.zip",
+"status": "200",
+"size": 502618,
+"sha256": "7faa54c6f9651b5454ac1161cfab3f717d8d7d4c951987afaf7127f69bf79b37"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5701665/enter-ppm2wbus.zip",
+"issue": "410",
+"file": "att_raw/410_5701665_enter-ppm2wbus.zip",
+"status": "200",
+"size": 386152,
+"sha256": "71d69491bc2668e77738c6c60a43b7bbc49908c35ab0a45e42fb515056ada96c"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5701666/enter-wbus2ppm.zip",
+"issue": "410",
+"file": "att_raw/410_5701666_enter-wbus2ppm.zip",
+"status": "200",
+"size": 472147,
+"sha256": "2a86b54443f018d82013e6280a75fa92902624a95fd262757b9ad3739571bd15"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5706480/failsafe-fs2off.zip",
+"issue": "410",
+"file": "att_raw/410_5706480_failsafe-fs2off.zip",
+"status": "200",
+"size": 1041657,
+"sha256": "8da9a748d7f8f9befb3eed91169c25f485dc32af42c32c17cf020461a590306e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5706481/failsafe-off2hold.zip",
+"issue": "410",
+"file": "att_raw/410_5706481_failsafe-off2hold.zip",
+"status": "200",
+"size": 1123099,
+"sha256": "8c5116943411da02e674ede7af4bb2dc55f09e33a61c84696fdfc8b5d1a8d3c0"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5853783/FS1.zip",
+"issue": "410",
+"file": "att_raw/410_5853783_FS1.zip",
+"status": "200",
+"size": 494686,
+"sha256": "97b85aa306220094a2b5c69ccea35797784ac92810254d1c30ddaf9c0d8034df"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5853784/FS2.zip",
+"issue": "410",
+"file": "att_raw/410_5853784_FS2.zip",
+"status": "200",
+"size": 453229,
+"sha256": "ea97d038cf0d1f722c40b72197195dc13b68d909827aee668df41fb78719ce4d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5853785/FS3.zip",
+"issue": "410",
+"file": "att_raw/410_5853785_FS3.zip",
+"status": "200",
+"size": 545852,
+"sha256": "cdb9dfaca603b5c4d2e4a8773440f9adb75bbca8ade6f747a09b0eecd4da84a2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6671784/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_6671784_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5615,
+"sha256": "e229231803a018499e2c8fd713697982d53f49b5464e141c4ca3f16740c5323c"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6671801/DSM_Rx_cyrf6936.zip",
+"issue": "408",
+"file": "att_raw/408_6671801_DSM_Rx_cyrf6936.zip",
+"status": "200",
+"size": 5476,
+"sha256": "52e8161a53401aa362eb47e8f41c5c5debb8aa4ead1966fd4e9371ea75451ca4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/6681947/Traces.zip",
+"issue": "408",
+"file": "att_raw/408_6681947_Traces.zip",
+"status": "200",
+"size": 68054,
+"sha256": "9cdbadf7eb528cda8029a9481e413c3de18d9e8e01292f28b8e4cfa516f97bc4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7331921/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7331921_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5659,
+"sha256": "705add2e9facb043acb8a0b9d53a17b0c0b3a38a740164109e73387d2279e9f5"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7332124/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7332124_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5661,
+"sha256": "0bb5916491260cf87185f016a7147b6e1aeee44b2da7dad41801a4b27d3b7af9"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7332237/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7332237_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5659,
+"sha256": "0aa37871000baa9852ec43a953496f28b70dbe970c035bbcb8880d9a7bfc7776"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7333390/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7333390_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5666,
+"sha256": "74fd34660d5aafaf8e419221f5c07a325ab99feeaf74ee87c9e04b58b99f439b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7336614/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7336614_DSM.FwdPrg.zip",
+"status": "200",
+"size": 5733,
+"sha256": "1a2abdbb80e65f694de51a23fc9a55ec27b78e183ee6bec84bcf73c2a8b47263"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7349824/FwdPrgDebug.zip",
+"issue": "408",
+"file": "att_raw/408_7349824_FwdPrgDebug.zip",
+"status": "200",
+"size": 6064,
+"sha256": "45ee23172f022e33995aabd1ad18be0f79e4f5a7643279778d15bcd185b9bb95"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7353004/FwdPrgDebug.zip",
+"issue": "408",
+"file": "att_raw/408_7353004_FwdPrgDebug.zip",
+"status": "200",
+"size": 6083,
+"sha256": "bdf9c1866f37dc2daf4c6bc20f882b3e8edcd0d96b231a7b21e30f2c947b7c9b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7355338/FwdPrgDebugV6.zip",
+"issue": "408",
+"file": "att_raw/408_7355338_FwdPrgDebugV6.zip",
+"status": "200",
+"size": 6276,
+"sha256": "f5a7973c346ccad68ea2e19a018631dc1a4fbf7e6b299226ca1e21e7cf3da9b2"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7355824/FwdPrgDebugV6.zip",
+"issue": "408",
+"file": "att_raw/408_7355824_FwdPrgDebugV6.zip",
+"status": "200",
+"size": 6275,
+"sha256": "19db5968a8b5c4731d90e38b7639c4f1e1e54dc72fb13d2e7de1b63731c328f5"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7356054/FwdPrgDebugV7.zip",
+"issue": "408",
+"file": "att_raw/408_7356054_FwdPrgDebugV7.zip",
+"status": "200",
+"size": 6099,
+"sha256": "2f64a1f8a697f6e0c04de785f5c207d4cdd1787ea078c20b669d4d6de12cc8ea"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7357117/FwdPrgDebugV8.zip",
+"issue": "408",
+"file": "att_raw/408_7357117_FwdPrgDebugV8.zip",
+"status": "200",
+"size": 6129,
+"sha256": "575e59ef73714e3ef8840510592da40f3e3fc0dffea3ae2d539d1d8f9d219280"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7357971/FwdPrgDebugV7_1.zip",
+"issue": "408",
+"file": "att_raw/408_7357971_FwdPrgDebugV7_1.zip",
+"status": "200",
+"size": 6535,
+"sha256": "d3d6c11b9fa057d04bb0527c3746351a06b2238b812970a76cae9a72333281da"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7359480/FwdPrgDebugV7_2.zip",
+"issue": "408",
+"file": "att_raw/408_7359480_FwdPrgDebugV7_2.zip",
+"status": "200",
+"size": 6382,
+"sha256": "bf9c0d16a85e82546727a86f3f969cd524eda272163c855dd754395570ddad60"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7360800/FwdPrgDebugV7_3.zip",
+"issue": "408",
+"file": "att_raw/408_7360800_FwdPrgDebugV7_3.zip",
+"status": "200",
+"size": 6431,
+"sha256": "577c4a304369e7588bca0b8c700fdf551553c1f99b08523dab98c43b8181fa02"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7367346/FwdProgDump.zip",
+"issue": "408",
+"file": "att_raw/408_7367346_FwdProgDump.zip",
+"status": "200",
+"size": 16322,
+"sha256": "5dac111ca7dd497d1081a480ab42aa7c2061b5e35a67437ad5b4b9f96c30f9ba"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7368308/FwdPrgDebugV7_4.zip",
+"issue": "408",
+"file": "att_raw/408_7368308_FwdPrgDebugV7_4.zip",
+"status": "200",
+"size": 6406,
+"sha256": "8f69039ab8f44781dba5ee80f233c0dcc68d04de6a5a98c97278b3b11990c78d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7372587/FwdPrgDebugV7_4.zip",
+"issue": "408",
+"file": "att_raw/408_7372587_FwdPrgDebugV7_4.zip",
+"status": "200",
+"size": 6607,
+"sha256": "524f17699eee1fb19a9ef7f87889a483381b85c5c67e8b2d1b02d1b4dd9ac68d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7372933/FwdPrgDebugV7_5.zip",
+"issue": "408",
+"file": "att_raw/408_7372933_FwdPrgDebugV7_5.zip",
+"status": "200",
+"size": 6427,
+"sha256": "d5cb3b6e1062a472ce9c7f355cf24d820cc663646bebc71ee1a853f14e0aa33a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7373178/FwdPrgDebugV7_6.zip",
+"issue": "408",
+"file": "att_raw/408_7373178_FwdPrgDebugV7_6.zip",
+"status": "200",
+"size": 6429,
+"sha256": "458c707f95786e77a053da90c0253caeb03f96a4b39cb5557898f66938f9cdc3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7373409/FwdPrgDebugV7_7.zip",
+"issue": "408",
+"file": "att_raw/408_7373409_FwdPrgDebugV7_7.zip",
+"status": "200",
+"size": 6428,
+"sha256": "b25286f23f39ecd4571085fb36dee5fdc8c7340d1ef1973aa17061c6f378cd11"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7374072/FwdPrgDebugV7_7.zip",
+"issue": "408",
+"file": "att_raw/408_7374072_FwdPrgDebugV7_7.zip",
+"status": "200",
+"size": 6647,
+"sha256": "28900a02ee03e8cfbac7b382751b863684a2f11d7a22d6d2d68502c33481596e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7376324/FwdPrgDebugV7_8.zip",
+"issue": "408",
+"file": "att_raw/408_7376324_FwdPrgDebugV7_8.zip",
+"status": "200",
+"size": 6685,
+"sha256": "bb698189e93582f9b42c841a528583e225cc4be8172cf98cf1ab3cd39a57d971"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7377149/FwdPrgDebugV7_4_1.zip",
+"issue": "408",
+"file": "att_raw/408_7377149_FwdPrgDebugV7_4_1.zip",
+"status": "200",
+"size": 6667,
+"sha256": "23e4f5eab484c0443186b7124ce5cf2a7c8128f5cc872c6e7202fb784b7fd0b8"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7379438/FwdPrgDebugV7_5_1.zip",
+"issue": "408",
+"file": "att_raw/408_7379438_FwdPrgDebugV7_5_1.zip",
+"status": "200",
+"size": 6658,
+"sha256": "f48afaf51bb9742dd3186b6df3ea5674897deadbd239970d3c077bcfecf83ce1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7381248/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7381248_DSM.FwdPrg.zip",
+"status": "200",
+"size": 6384,
+"sha256": "91d5e92dc30c932e9c32bd27366ebde1104a60f566527fb1a112feeb5ea22506"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7381311/DSM.FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7381311_DSM.FwdPrg.zip",
+"status": "200",
+"size": 6380,
+"sha256": "f4b493f84e08d724f1ce07afa94a1eecccc47d51aa62df70ef18c3a0a3ac8a60"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7435007/DSM_FwdPrg.zip",
+"issue": "408",
+"file": "att_raw/408_7435007_DSM_FwdPrg.zip",
+"status": "200",
+"size": 6363,
+"sha256": "464b8b5022aa37932b2a84550ac92806aa67d9d3cf68f6569341975588af654f"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5053023/DSLogic-la-200811-034819.dsl.zip",
+"issue": "403",
+"file": "att_raw/403_5053023_DSLogic-la-200811-034819.dsl.zip",
+"status": "200",
+"size": 1087584,
+"sha256": "63e8c377897da23fdad62fa5cf626c4f0f3c98f192313e2b623f3c31a8afb0b3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5053354/nrf24l01.zip",
+"issue": "403",
+"file": "att_raw/403_5053354_nrf24l01.zip",
+"status": "200",
+"size": 8501,
+"sha256": "752dac1573eb9cd745763fe6f49da675bd24fb0a50c5882526a3a0d064efa215"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5069523/OMP-M2.zip",
+"issue": "403",
+"file": "att_raw/403_5069523_OMP-M2.zip",
+"status": "200",
+"size": 128021,
+"sha256": "6e85a540fb5513c562da9b0cdab987e7fd30392910cb7e7ba98953380715daf9"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5077927/1-ail-ele.dsl.zip",
+"issue": "403",
+"file": "att_raw/403_5077927_1-ail-ele.dsl.zip",
+"status": "200",
+"size": 772915,
+"sha256": "5fd098a12215d76e25331ed797b45f05607135c243fd85b7f91443f7fa05555a"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5077928/2-rud-thr.dsl.zip",
+"issue": "403",
+"file": "att_raw/403_5077928_2-rud-thr.dsl.zip",
+"status": "200",
+"size": 787671,
+"sha256": "1d6ffb287a67efb98f241cca84d014c5680b404f6b23596d227af8d26f11acb0"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5077938/switches.dsl.zip",
+"issue": "403",
+"file": "att_raw/403_5077938_switches.dsl.zip",
+"status": "200",
+"size": 770969,
+"sha256": "0eafbac48f1ab8b7ddd237d1f1beaf01349e7c077e35cde18f7475ce03c2d189"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5077959/tele.dsl.zip",
+"issue": "403",
+"file": "att_raw/403_5077959_tele.dsl.zip",
+"status": "200",
+"size": 1535380,
+"sha256": "52c6eef9e8730ce1c49fa49ff13b39aefc6c7381d31cbf2a99b98da86c8a844e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5081494/OMP_nrf24l01.ino.txt",
+"issue": "403",
+"file": "att_raw/403_5081494_OMP_nrf24l01.ino.txt",
+"status": "200",
+"size": 3923,
+"sha256": "4ededd47f1d5b538ab3ad5cfce62a97852fecd49ab355e9ec2adfea8d0583bf5"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5081504/OMP_nrf24l01.ino.txt",
+"issue": "403",
+"file": "att_raw/403_5081504_OMP_nrf24l01.ino.txt",
+"status": "200",
+"size": 3937,
+"sha256": "2aacbfd66069b0b0c0b5d928fc27cb2f2c09c5b72c6d372ad159a46841360dec"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4922878/Radiolink.RC6GS.SPI.captures.zip",
+"issue": "386",
+"file": "att_raw/386_4922878_Radiolink.RC6GS.SPI.captures.zip",
+"status": "200",
+"size": 281350,
+"sha256": "18db839d3e7ed77ab364b6ab7e68405c327bc2d42e9b28bf43278a54065fece3"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4930406/startup.zip",
+"issue": "386",
+"file": "att_raw/386_4930406_startup.zip",
+"status": "200",
+"size": 4317,
+"sha256": "3baa3cc5da60abebee1adb772588755deb5327a4e16a6d54972b228f294080e0"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4945669/r6f.startup.zip",
+"issue": "386",
+"file": "att_raw/386_4945669_r6f.startup.zip",
+"status": "200",
+"size": 9548,
+"sha256": "14a3d4d349dcea2e5fd26218ef4708cb438ecbb67d7432e0f1059d12673fe7d4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4945670/tx.rx.powerup.steering.sr.zip",
+"issue": "386",
+"file": "att_raw/386_4945670_tx.rx.powerup.steering.sr.zip",
+"status": "200",
+"size": 256935,
+"sha256": "d97733d7a7bc005c44e49d9edd1388ec0a318cc3bda3b7e1b9ea2ec6ba0e13b5"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4951735/battery.telemetry.zip",
+"issue": "386",
+"file": "att_raw/386_4951735_battery.telemetry.zip",
+"status": "200",
+"size": 642982,
+"sha256": "635f50d61d24b8bfbe0b9435350f8c4c998bb71d4f8e0a28afcce4cc8a4a43ac"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4951736/rssi.telemetry.zip",
+"issue": "386",
+"file": "att_raw/386_4951736_rssi.telemetry.zip",
+"status": "200",
+"size": 461468,
+"sha256": "b352b952f468b4801f0386cb0154f282823234063ef1eaf7ad391ca02b9ecf7d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4951737/rx.bind.zip",
+"issue": "386",
+"file": "att_raw/386_4951737_rx.bind.zip",
+"status": "200",
+"size": 40441,
+"sha256": "b1ffb23e6f8563dc2ee790fa6fdbb480b01b510681961b575b3581533321915d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4951740/tx.table.zip",
+"issue": "386",
+"file": "att_raw/386_4951740_tx.table.zip",
+"status": "200",
+"size": 908630,
+"sha256": "5048d2bed9a7d575de37abb52d7f5cb93f58881422ec68ff8332c089dfeb4fd1"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4951793/rx.battery.telemetry.zip",
+"issue": "386",
+"file": "att_raw/386_4951793_rx.battery.telemetry.zip",
+"status": "200",
+"size": 617383,
+"sha256": "6b7cd52b9dc5abafd4fc451df6c7f84553da4b7da4f6a77d4f9cb5bce1fe0a63"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4958267/RX.IDs.zip",
+"issue": "386",
+"file": "att_raw/386_4958267_RX.IDs.zip",
+"status": "200",
+"size": 113183,
+"sha256": "32d331ad75bfe1507963871a082bfb56418d479029545373028185be2dc7d776"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4958276/failsafe.settings.zip",
+"issue": "386",
+"file": "att_raw/386_4958276_failsafe.settings.zip",
+"status": "200",
+"size": 538404,
+"sha256": "035410f64d278d8bf319abc896bb8bcc9d826a223f698fe97cd575c0f85f5710"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4964083/TX.RX.with.ID.set.zip",
+"issue": "386",
+"file": "att_raw/386_4964083_TX.RX.with.ID.set.zip",
+"status": "200",
+"size": 356937,
+"sha256": "5bf6404fc0c70bdc83e3e060651248872796d2d7293f1e7eac74ac2b2a50aacd"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4964266/v1.3.1.44.captures.zip",
+"issue": "386",
+"file": "att_raw/386_4964266_v1.3.1.44.captures.zip",
+"status": "200",
+"size": 185913,
+"sha256": "1227aed382382f792a69adaec8b2bd147fbfc2c1aebc03e30e0521b632fd2a73"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4970747/TX.Addresses.zip",
+"issue": "386",
+"file": "att_raw/386_4970747_TX.Addresses.zip",
+"status": "200",
+"size": 340739,
+"sha256": "d7c47ca5a6dd16b26bc927f981c4db7308506bcc915eaecc0693cb50128aaffd"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4971552/CC2500_pv_chan.zip",
+"issue": "386",
+"file": "att_raw/386_4971552_CC2500_pv_chan.zip",
+"status": "200",
+"size": 1913,
+"sha256": "0f425b03915e440be708dfc711266da4f45e8b1904c269ce16701e37ecdcec85"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4974187/TX.IDs.similar.to.original.zip",
+"issue": "386",
+"file": "att_raw/386_4974187_TX.IDs.similar.to.original.zip",
+"status": "200",
+"size": 100614,
+"sha256": "571683b95f9f206cd968c3e5feab426b732f1f74514e21b7f2006ef18eee7714"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4977210/TX.ID.00-63.zip",
+"issue": "386",
+"file": "att_raw/386_4977210_TX.ID.00-63.zip",
+"status": "200",
+"size": 2439389,
+"sha256": "e52fddb6789bf2470d57461557b48386b50c7df023f05bc3ce94f776deb70ce6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4977624/rlink_table.zip",
+"issue": "386",
+"file": "att_raw/386_4977624_rlink_table.zip",
+"status": "200",
+"size": 812,
+"sha256": "8355788fc3e1dc522d5a8a26b485e7c3f8d2aa9d93892fe7e6e48418b9d570ec"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4977700/rlink_table.zip",
+"issue": "386",
+"file": "att_raw/386_4977700_rlink_table.zip",
+"status": "200",
+"size": 811,
+"sha256": "a2a0eab7e5200bb235e8da011835a307571bb674fe0deff91dc301bf2cd28952"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4989584/rlink_table.zip",
+"issue": "386",
+"file": "att_raw/386_4989584_rlink_table.zip",
+"status": "200",
+"size": 1020,
+"sha256": "b95d4609643cf887a343ffe8e45293e40ec0e38069ad1ac06d9e01092fc65f97"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4993219/captures.zip",
+"issue": "386",
+"file": "att_raw/386_4993219_captures.zip",
+"status": "200",
+"size": 1314671,
+"sha256": "782a64c6dca473083597fb24eef27f0e08bda2a8a53d294ccfbb485c2ee794a6"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4994025/rlink_table.zip",
+"issue": "386",
+"file": "att_raw/386_4994025_rlink_table.zip",
+"status": "200",
+"size": 1091,
+"sha256": "ab86cdf66c06dd3642ac9b9543674ffec39b9629cb69e4b67a0fefbe336e738d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4894545/spi.captures.kyosho.kt-531p.flysky.mini-z.zip",
+"issue": "379",
+"file": "att_raw/379_4894545_spi.captures.kyosho.kt-531p.flysky.mini-z.zip",
+"status": "200",
+"size": 109546,
+"sha256": "6ddd55d70d22232c630140e73da8c1474f496d164ae284ceca113e1da850244f"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4899646/spi.captures.kyosho.kt-531p.flysky.mini-z.10MHz.zip",
+"issue": "379",
+"file": "att_raw/379_4899646_spi.captures.kyosho.kt-531p.flysky.mini-z.10MHz.zip",
+"status": "200",
+"size": 272802,
+"sha256": "c8736e82c441338c8e1e3210006ffd34834024f5d47218075927913e4055b6ef"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5806718/mini-z-fhs.zip",
+"issue": "379",
+"file": "att_raw/379_5806718_mini-z-fhs.zip",
+"status": "200",
+"size": 10681693,
+"sha256": "c695a784b4b1edb2d5647bee5c0ad7d1d016b55f7db0a40906d4023bf6c1ecc4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/7962719/Kyosho.KT-17_Binding.20kHz.zip",
+"issue": "379",
+"file": "att_raw/379_7962719_Kyosho.KT-17_Binding.20kHz.zip",
+"status": "200",
+"size": 3735,
+"sha256": "edaa8affcc17d84e12ed1a986301170610eadf1fa408f96ee45b2d58e83735db"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4716408/TX_in_Bind.zip",
+"issue": "361",
+"file": "att_raw/361_4716408_TX_in_Bind.zip",
+"status": "200",
+"size": 187088,
+"sha256": "1fce44f3387a296a232e7a9ebd45f07a7c2f05082189a7fc6b3109be186a652e"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4717669/TX_On_RX_Off.zip",
+"issue": "361",
+"file": "att_raw/361_4717669_TX_On_RX_Off.zip",
+"status": "200",
+"size": 2223,
+"sha256": "48a719e86a2fc32afb80b3cca2433462ca5b696a7bb78eaea6e5bab7bdb4e8f4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4717670/TX_Bound_Stick_Neutral.zip",
+"issue": "361",
+"file": "att_raw/361_4717670_TX_Bound_Stick_Neutral.zip",
+"status": "200",
+"size": 2393,
+"sha256": "a5ff655475629f5b85021315312642e8fa13205985bb4b4606fe08695c3b454b"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4717774/TX_Switch_On_In_Bind_Mode.zip",
+"issue": "361",
+"file": "att_raw/361_4717774_TX_Switch_On_In_Bind_Mode.zip",
+"status": "200",
+"size": 170371,
+"sha256": "294d50ea6542add777f23d2f8a834e8fdd650502d4e2b1f07caa7bac52166226"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4717776/TX_Turned_On_No_Bind_Mode.zip",
+"issue": "361",
+"file": "att_raw/361_4717776_TX_Turned_On_No_Bind_Mode.zip",
+"status": "200",
+"size": 160033,
+"sha256": "86601975b77f39e468202596606c1208057a0dee83f95c4ceaa32b0181aa4143"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4791805/build_myconfigs.zip",
+"issue": "331",
+"file": "att_raw/331_4791805_build_myconfigs.zip",
+"status": "200",
+"size": 2337,
+"sha256": "25c74b7b720e582137347ad8e33a88ef5c3f044ebf28cd6d6c223b4532a9ca52"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4232323/Captures.Tactic.TTX610.Transmitter.zip",
+"issue": "328",
+"file": "att_raw/328_4232323_Captures.Tactic.TTX610.Transmitter.zip",
+"status": "200",
+"size": 176,
+"sha256": "1094a1285407e7b266f16ddd77191466272d6a46685cfdfd682470cb73969c9d"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4316737/Devo_cyrf6936.txt",
+"issue": "324",
+"file": "att_raw/324_4316737_Devo_cyrf6936.txt",
+"status": "200",
+"size": 12223,
+"sha256": "a29c56070076f2a20f86376a2e4b1922e6cc223f4bd83cd34898251b9d87c452"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4055203/caps.zip",
+"issue": "303",
+"file": "att_raw/303_4055203_caps.zip",
+"status": "200",
+"size": 114176,
+"sha256": "1b005d55b3df01197f5fb1fefaf8d2f92dd16180c9fe6b102e0bdfbc73cd6ddc"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4171791/output.txt",
+"issue": "303",
+"file": "att_raw/303_4171791_output.txt",
+"status": "200",
+"size": 76697,
+"sha256": "0e4eea4bea9315cda76dd718b0cb9b859493597b4eafddc51418a6902868c346"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4649011/output_8ch_no_telem.txt",
+"issue": "303",
+"file": "att_raw/303_4649011_output_8ch_no_telem.txt",
+"status": "200",
+"size": 37742,
+"sha256": "37a8f82ce56274af09441f12a3e481fa6810cc406ccef579d1b4155fa0fb3195"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4649012/output_16ch_no_telem.txt",
+"issue": "303",
+"file": "att_raw/303_4649012_output_16ch_no_telem.txt",
+"status": "200",
+"size": 75326,
+"sha256": "8955530a3a6b39c9dc42aa29b3a0f3a6b07498fbb2fe6bbb8268d9f4e6fa5666"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4649015/8ch_no_telem.zip",
+"issue": "303",
+"file": "att_raw/303_4649015_8ch_no_telem.zip",
+"status": "200",
+"size": 30329,
+"sha256": "c473c13479867a44b46f5fcbe2b80237377a5d251780be4dc7f12eb981dca8ad"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/4737407/MOSI.zip",
+"issue": "303",
+"file": "att_raw/303_4737407_MOSI.zip",
+"status": "200",
+"size": 322240,
+"sha256": "7564b5a36a05ab88dbd092ee66d3c0252739d8f82c5e58174827976557d72a25"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/5009380/Zagi_Inav-2020-07-31.zip",
+"issue": "303",
+"file": "att_raw/303_5009380_Zagi_Inav-2020-07-31.zip",
+"status": "200",
+"size": 3207189,
+"sha256": "fecf1bf3fe280ddf57ccc0303af6eaeb2ece170d50cbfcf52604d2c975c78751"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/1977499/pwr.on.to.bound.zip",
+"issue": "161",
+"file": "att_raw/161_1977499_pwr.on.to.bound.zip",
+"status": "200",
+"size": 2340,
+"sha256": "7a3888573c30a858cfd99f2d2166b6382e1f7e3d120757ac73d43b3511986aac"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/1565976/do_version.bat.txt",
+"issue": "130",
+"file": "att_raw/130_1565976_do_version.bat.txt",
+"status": "200",
+"size": 3207,
+"sha256": "d2b378fd046a8549ada7d2a2c30633b55335f4580150b4f26a9f825f149e1bbb"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/870453/_Config.h.txt",
+"issue": "61",
+"file": "att_raw/61_870453__Config.h.txt",
+"status": "200",
+"size": 13429,
+"sha256": "af97a0767de98af0cf236836e05da42f39b5d466279081415cd798a64cdd5881"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/756364/_Config.h.txt",
+"issue": "48",
+"file": "att_raw/48_756364__Config.h.txt",
+"status": "200",
+"size": 11386,
+"sha256": "d99182b8c2344d3ba866a566472942d746d8aaa6153f4f3a463bebfd84837ea4"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/852823/_Config.txt",
+"issue": "47",
+"file": "att_raw/47_852823__Config.txt",
+"status": "200",
+"size": 11114,
+"sha256": "32d5f2bae59e75c577c7cb45d9239811f3e50f90419157ce7a2dae7738ba8804"
+},
+{
+"url": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/files/748078/_Config.h.zip",
+"issue": "45",
+"file": "att_raw/45_748078__Config.h.zip",
+"status": "200",
+"size": 4325,
+"sha256": "55b939324d19b9935c401817acd24b5f689515e92953b9797f6c0225c35175b3"
+}
+]

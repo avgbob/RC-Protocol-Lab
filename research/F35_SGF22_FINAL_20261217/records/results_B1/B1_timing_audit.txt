@@ -1,0 +1,12 @@
+B1 retain-one timing audit (raw_20261217_123617.log, lab bench-1217-v33)
+- 403 SEND deviations > 50 us in the per-slot records (= firmware ovr_total 404 incl. one before the first session).
+- Retain-one runs (3 exploratory + 3 confirmation, 105 trials): exactly one late SEND per trial (+104..+375 us, compensated
+  in the next slot) at slot 0 of the trial's 1 s lead-in (trial-summary formatting), plus 2 in scoring after the last trial.
+  The confirmation runs added 120 such events (38 lead-in pairs + 2 scoring per run).
+- 0 deviations inside any measured window (cut or resume) in all 105 trials.
+- Every lead-in glitch lies 263-265 slots (~1.05 s) before its cut; between glitch and cut the aircraft answered on its
+  anchor 31-76 times (median 55): receiver state re-established before every cut. Identical position in every condition
+  (conditions shuffled per round), so it cannot create a class-dependent difference.
+- Mode X row 0 (session between): 190 lead-in events (64-slot settle), 3 at the end in scoring (max 5.3 ms); no X trial invalid.
+- Operator touched the radio (EXIT, inactivity alarm) ~12:50-12:51 local: 18 confirmation trials flagged operator_touch;
+  results reported with and without them.

@@ -1,0 +1,14 @@
+{
+ "declared_local_time": "2026-12-17 15:00, before any experiment 4 data",
+ "identity": "08 00 91 (bound last in experiment 3); its recovery cycle is taken from experiment 3 (expected 21 -> 68 -> 52 -> 36 under the mod-4 sum rule); if experiment 3 does not resolve it, experiment 4 is reported descriptively only",
+ "observation_motivating": "per-channel residuals of about +/-1 tour exist for some identities (e.g. 97 onto 24: -1; 09 00 91 and 08 05 92 onto 24: +1) independent of transmitted order",
+ "blocks": {
+   "A_frozen_blackouts": "comp 2, TMAP 8 8 8 8 (nothing kept), SR 0 0 0 D: frozen gap D at the first tour boundary of the measured window (transmitter timeline paused, sequence and PID not advancing) for D = 16, 40, 48, 64, 80, 96, 112, 128 ms (non-integer multiples of the 31.76 ms tour included), 3 rounds each, D order fixed as listed",
+   "B_advancing_blackouts": "comp 2, TMAP 8 8 8 8, SR L 0 0 0 with L = 12 and 20 slots (47.6 and 79.4 ms): all channels suppressed, transmitter timeline advancing (sequence and PID advance); 3 rounds each; compared with A at 48 and 80 ms",
+   "C_probe_cadence": "comp 2, TMAP chosen so the kept channel is 2 cycle steps from the anchor where possible, SR 504 0 N 0 with probe interval N = 1, 3, 8, 11 slots; 3 rounds each"
+ },
+ "confirmatory_C1": "after a frozen gap D (block A), the first-reply channel lies round(D / 31.76 ms) steps further along the identity's cycle from the pre-gap anchor (free-running receiver, one step per tour). Hit rate over all block-A cut trials compared with chance 0.25 (one-sided binomial, p < 0.05). A shortfall is reported as contradicting the free-running model at that resolution.",
+ "exploratory": "A vs B at equal duration (does the transmitter's advancing sequence/PID or the silence itself drive the receiver?); C: latency from the cut to the first reply on the kept channel as a function of probe interval (opportunity-limited: latency falls with N=1; receiver-arrival-limited: latency ~ constant in absolute time with N=1 resolving the arrival); possibility that probe packets themselves reset/advance the receiver is examined by comparing first-reply channel and latency across N",
+ "verification": "per-slot records checked for the transmitted channel, sequence counter and control PID after each interruption (frozen: no advance; advancing: advance by the suppressed slots), and the tour timestamps for the actual gap length",
+ "limits": "receiver recovery timing only; fixed design; no extension"
+}

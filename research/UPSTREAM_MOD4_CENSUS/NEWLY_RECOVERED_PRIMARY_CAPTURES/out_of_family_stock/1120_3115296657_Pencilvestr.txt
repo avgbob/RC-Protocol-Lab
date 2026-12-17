@@ -1,0 +1,110 @@
+**TX only. No controls touched**
+```XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+
+Packet detected: bitrate=Using NRF
+1M C=23 S=Y A= 69 A5 37 4D 8B P(16)= 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+RX on channel: 23, Time:     0us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39511us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39503us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39515us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39503us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39505us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39500us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39525us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39518us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39510us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39532us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 23, Time: 39502us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+Trying RF channel: ,24,25,26,27,28,29,30,31,32,33,34,35,36,37
+RX on channel: 37, Time:     0us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39515us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39514us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39691us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39355us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39508us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39501us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39500us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39506us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39514us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39510us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 37, Time: 39509us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+Trying RF channel: ,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54
+RX on channel: 54, Time:     0us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 78784us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39487us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39486us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39507us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39469us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39484us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39501us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39479us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39490us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 54, Time: 39478us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+Trying RF channel: ,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70
+RX on channel: 70, Time:     0us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39510us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39519us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39516us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39510us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39521us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39520us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39509us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39538us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39516us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39517us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+RX on channel: 70, Time: 39527us P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33
+Trying RF channel: ,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+4 RF channels identified: 23[12] 37[12] 54[11] 70[12]
+Keeping only RF channels with more than 8 packets: 23* 37 54 70
+--------------------------------
+Identifying RF channels order.
+Time between CH:23 and CH:23
+Time: 39471us
+Time: 39500us
+Time: 39508us
+Time: 39509us
+Time: 39496us
+Time between CH:23 and CH:37
+Time: 18297us
+Time:  9863us
+Time: 10081us
+Time:  9877us
+Time: 128353us
+Time: 10070us
+Time:  9871us
+Time between CH:23 and CH:54
+Time: 29633us
+Time: 29641us
+Time: 29636us
+Time: 29645us
+Time: 29631us
+Time: 29633us
+Time between CH:23 and CH:70
+Time: 11424us
+Time: 19744us
+Time: 19571us
+Time: 19758us
+Time: 19760us
+Time: 19752us
+
+
+Channel order:
+23:     0us
+37:  9863us
+70: 11424us
+54: 29631us
+
+--------------------------------
+Identifying Sticks and features.
+P: 94 16 CC 96 2A A9 32 B4 00 08 00 00 00 00 00 33```

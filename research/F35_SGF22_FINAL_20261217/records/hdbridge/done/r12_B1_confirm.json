@@ -1,0 +1,9 @@
+{"id": "r12_B1_confirm", "commands": [
+ "status",
+ "say B1 CONFIRMATION RUN (declared in hdbridge/declarations): about 6 minutes. Do not touch radio or aircraft.",
+ "runcfg 8 mode=S ident=B1 comp=1 order=2 rounds=4",
+ "runcfg 8 mode=S ident=B1 comp=1 order=5 rounds=4",
+ "runcfg 8 mode=S ident=B1 comp=1 order=0 rounds=4",
+ "status",
+ "say B1 confirmation done. Do not touch anything; Claude will report."
+]}

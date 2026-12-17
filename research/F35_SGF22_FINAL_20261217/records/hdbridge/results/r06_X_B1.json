@@ -1,0 +1,82 @@
+{
+ "id": "r06_X_B1",
+ "started": "2026-12-17T12:15:30.751763",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       3\n  comp         0\n  done         7\n  total        0\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   68\n  ovr_total    405\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 137364, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say ROW 0 MODE X ON B1: the module will now BIND identity 08 00 B1. Stay clear. If within ~20 s the window shows the bind is not acknowledged (state PAUSE / BIND), unplug and replug the aircraft battery once (motors disconnected, throttle zero), then step away.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: ROW 0 MODE X ON B1: the module will now BIND identity 08 00 B1. Stay clear. If within ~20 s the window shows the bind is not acknowledged (state PAUSE / BIND), unplug and replug the aircraft battery once (motors disconnected, throttle zero), then step away.\n"
+  },
+  {
+   "cmd": "wait 5",
+   "seconds": 5.0,
+   "output": ""
+  },
+  {
+   "cmd": "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+   "seconds": 10.6,
+   "output": "[notify] 003-adhoc: X_INVALID {'vX': 'X_INVALID'} valid=True\n003-adhoc X_INVALID {'vX': 'X_INVALID'} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NONE\n  verdict      18\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 138328, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident B1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say DONE with B1 Mode X. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: DONE with B1 Mode X. Do not touch anything; Claude will report.\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 140265, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T12:16:16.898323",
+ "link": {
+  "lines": 140265,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

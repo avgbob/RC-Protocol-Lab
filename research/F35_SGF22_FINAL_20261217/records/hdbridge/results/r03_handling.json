@@ -1,0 +1,192 @@
+{
+ "id": "r03_handling",
+ "started": "2026-12-17T11:54:52.412490",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.0,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         44\n  total        0\n  err          NONE\n  verdict      0\n  act          2\n  init_open    0\n  ref_anchor   52\n  ovr_total    100\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 58179, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident OWN",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set order 2",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say HANDLING TEST: aircraft stays in its fixed spot, do not move it. Throttle zero. 12 blocks of 15 s. Start with radio flat on table.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: HANDLING TEST: aircraft stays in its fixed spot, do not move it. Throttle zero. 12 blocks of 15 s. Start with radio flat on table.\n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 4",
+   "seconds": 4.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 1/12 [TS]: Radio FLAT ON TABLE, hands off.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 1/12 [TS]: Radio FLAT ON TABLE, hands off.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 2/12 [LS]: LIFT radio and AIM it at the aircraft, do NOT move sticks.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 2/12 [LS]: LIFT radio and AIM it at the aircraft, do NOT move sticks.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 3/12 [TM]: Radio FLAT ON TABLE, MOVE sticks (aileron/elevator/rudder, throttle zero) without lifting it.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 3/12 [TM]: Radio FLAT ON TABLE, MOVE sticks (aileron/elevator/rudder, throttle zero) without lifting it.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 4/12 [LM]: LIFT radio and AIM it at the aircraft, MOVE sticks (throttle zero).",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 4/12 [LM]: LIFT radio and AIM it at the aircraft, MOVE sticks (throttle zero).\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 5/12 [LS]: LIFT radio and AIM it at the aircraft, do NOT move sticks.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 5/12 [LS]: LIFT radio and AIM it at the aircraft, do NOT move sticks.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 6/12 [TS]: Radio FLAT ON TABLE, hands off.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 6/12 [TS]: Radio FLAT ON TABLE, hands off.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 7/12 [LM]: LIFT radio and AIM it at the aircraft, MOVE sticks (throttle zero).",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 7/12 [LM]: LIFT radio and AIM it at the aircraft, MOVE sticks (throttle zero).\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 8/12 [TM]: Radio FLAT ON TABLE, MOVE sticks (aileron/elevator/rudder, throttle zero) without lifting it.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 8/12 [TM]: Radio FLAT ON TABLE, MOVE sticks (aileron/elevator/rudder, throttle zero) without lifting it.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 9/12 [TM]: Radio FLAT ON TABLE, MOVE sticks (aileron/elevator/rudder, throttle zero) without lifting it.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 9/12 [TM]: Radio FLAT ON TABLE, MOVE sticks (aileron/elevator/rudder, throttle zero) without lifting it.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 10/12 [LM]: LIFT radio and AIM it at the aircraft, MOVE sticks (throttle zero).",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 10/12 [LM]: LIFT radio and AIM it at the aircraft, MOVE sticks (throttle zero).\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 11/12 [TS]: Radio FLAT ON TABLE, hands off.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 11/12 [TS]: Radio FLAT ON TABLE, hands off.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Block 12/12 [LS]: LIFT radio and AIM it at the aircraft, do NOT move sticks.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Block 12/12 [LS]: LIFT radio and AIM it at the aircraft, do NOT move sticks.\n"
+  },
+  {
+   "cmd": "wait 15",
+   "seconds": 15.0,
+   "output": ""
+  },
+  {
+   "cmd": "say Handling test done. Put the radio flat on the table, hands off. Tell Claude.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: Handling test done. Put the radio flat on the table, hands off. Tell Claude.\n"
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         45\n  total        0\n  err          NONE\n  verdict      0\n  act          2\n  init_open    0\n  ref_anchor   36\n  ovr_total    112\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 69885, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T11:57:56.983480",
+ "link": {
+  "lines": 69885,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

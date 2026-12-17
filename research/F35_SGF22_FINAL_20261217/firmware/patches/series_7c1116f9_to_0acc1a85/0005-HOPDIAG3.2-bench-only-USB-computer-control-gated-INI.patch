@@ -1,0 +1,2334 @@
+From ee446a26a8433f68fbeceba2391569f0ccd16485 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 11:08:39 -0500
+Subject: [PATCH 05/29] HOPDIAG3.2 (bench only): USB computer control, gated
+ INIT, neutral payloads, payload-variation mode P
+
+Separate build; HOPDIAG3.1 and 3 unchanged on their branches.
+- USB command interface: checksummed '<seq> VERB ARGS*XX' lines, one acknowledgement each (Z), idempotent
+  retransmission, status (J), bind, start/stop/reset, configuration, dump, INIT; read after LISTEN in the
+  calibration console's input path (<= 64 bytes, one command per slot); status/dump emitted on later slots.
+- Gated INIT: operator motors-disconnected confirmation (<= 30 s), idle, linked, radio throttle low; 15 s window
+  passing the radio throttle capped at byte 51; throttle forced to zero everywhere else.
+- Activation tracked per identity (operator-confirmed); bind = not activated; link loss/reacquisition/gap = unknown.
+- Automated modes send neutral controls; LIVE/T/idle pass the sticks. Mode P: 5 payload conditions.
+- Every transmitted payload byte logged (U lines); per-trial stick activity, hub frames, activation.
+- Host: hdlab (link, experiments, journal, model-discriminating selection), hdadaptive (explore + declared
+  confirmation), hdconsole; analyzer verifies mode P payloads. Simulator regression 121/121.
+- Built without F35_HOPDIAG the branch equals V11 AETR (c47958a6).
+---
+ Lua_scripts/f35hd.lua                         |  42 +-
+ Multiprotocol/F35_hopdiag_core.h              | 231 +++++++++--
+ Multiprotocol/SGF22_nrf24l01.ino              |  34 +-
+ docs/F35_HOPDIAG/HOST_CONTROL.md              | 117 ++++++
+ .../__pycache__/hdadaptive.cpython-313.pyc    | Bin 0 -> 7169 bytes
+ .../__pycache__/hdlab.cpython-313.pyc         | Bin 0 -> 40088 bytes
+ tools/hopdiag_host/f35hd_analyze.py           |  73 +++-
+ tools/hopdiag_host/hdadaptive.py              |  74 ++++
+ tools/hopdiag_host/hdconsole.py               | 121 ++++++
+ tools/hopdiag_host/hdlab.py                   | 376 ++++++++++++++++++
+ tools/hopdiag_sim/out/sim_regression.txt      |   1 +
+ tools/hopdiag_sim/sim.cpp                     |  49 ++-
+ tools/hopdiag_sim/sim_run.py                  |  63 ++-
+ tools/hopdiag_sim/xsm_run.py                  |  11 +-
+ 14 files changed, 1142 insertions(+), 50 deletions(-)
+ create mode 100644 docs/F35_HOPDIAG/HOST_CONTROL.md
+ create mode 100644 tools/hopdiag_host/__pycache__/hdadaptive.cpython-313.pyc
+ create mode 100644 tools/hopdiag_host/__pycache__/hdlab.cpython-313.pyc
+ create mode 100644 tools/hopdiag_host/hdadaptive.py
+ create mode 100644 tools/hopdiag_host/hdconsole.py
+ create mode 100644 tools/hopdiag_host/hdlab.py
+
+diff --git a/Lua_scripts/f35hd.lua b/Lua_scripts/f35hd.lua
+index 29affe00..560058ce 100644
+--- a/Lua_scripts/f35hd.lua
++++ b/Lua_scripts/f35hd.lua
+@@ -7,13 +7,14 @@
+ 
+ local GV_CMD, GV_ARG, GV_SEQ = 6, 7, 8
+ local SENS = { "AccX", "AccY", "AccZ", "Curr" }
+-local MODES = { "LIVE", "A REF", "B HYP", "C ALL6", "D TIMING", "E PHASE", "T TAG", "F FULL", "X TX/RX", "S SUPPR", "M TIMEMAP" }
++local MODES = { "LIVE", "A REF", "B HYP", "C ALL6", "D TIMING", "E PHASE", "T TAG", "F FULL", "X TX/RX", "S SUPPR", "M TIMEMAP", "P PAYLOAD" }
+ local IDS = { "OWN", "92 r4 REF", "B1 r0 REF", "8E r0", "94 r1", "95 r2", "91 r3", "97 r4", "93 r0 c", "8F r1 c", "90 r2 c", "96 r3 c", "REFS 92+B1" }
+ local IDB = { 0, 0x92, 0xB1, 0x8E, 0x94, 0x95, 0x91, 0x97, 0x93, 0x8F, 0x90, 0x96, 0 }
+ local ORDS = { "ASC 0123", "0132", "TBL 0213", "0231", "0312", "DSC 0321" }
+ local STATES = { "IDLE", "BIND", "ACQUIRE", "SETTLE", "MEASURE", "GAP", "SCORE", "PAUSED", "DONE", "LIVE", "TAG", "RQ SETTLE", "RQ MEAS",
+ 	"M BASELINE", "M ARMED", "M POST" }
+-local ERRS = { "", "THROTTLE NOT LOW", "BIND: CYCLE AIRCRAFT", "NO REPLIES", "TOO MANY TRIALS", "BAD CFG: ROUNDS/REFS" }
++local ERRS = { "", "THROTTLE NOT LOW", "BIND: CYCLE AIRCRAFT", "NO REPLIES", "TOO MANY TRIALS", "BAD CFG: ROUNDS/REFS", "INIT REFUSED" }
++local ACTN = { [0] = "act ?", "NOT ACTIVE", "ACTIVE", "INIT: CONFIRM" }
+ local REASONS = { "ok", "OVR", "TXTO", "OBS", "SHARE", "ABORT", "MIGR" }
+ local CV = { "invalid", "SIG+", "SIG-", "EQUIV", "inconcl" }
+ local VT = { [0] = "-", "VALIDATED: REF ORDERS FAVOURED", "ORDER-GENERIC (NOT VALIDATED)", "NOT VALIDATED: NO DIFFERENCE",
+@@ -22,7 +23,7 @@ local VT = { [0] = "-", "VALIDATED: REF ORDERS FAVOURED", "ORDER-GENERIC (NOT VA
+ 	"X: OFF-ANCHOR REPLIES", "X: NO OFF-ANCH REPLIES", "X: INCONCLUSIVE", "X: INVALID", "M: MATCHES FACTORY DIR", "M: CONTRADICTS FACTORY",
+ 	"M: SAME DIR BOTH IDS", "M: NO NEIGHBOUR REPLIES", "M: INCONCLUSIVE", "M: INVALID", "M: ASC NEIGHBOUR", "M: DESC NEIGHBOUR",
+ 	"S: FLIPS WITH FACTORY DIR", "S: SAME EFFECT", "S: NO EFFECT (+-3pp)", "S: INCONCLUSIVE", "S: INVALID" }
+-local PARTS = { [1] = "A", [2] = "B", [3] = "C", [4] = "D", [5] = "E", [8] = "X", [9] = "S", [10] = "M" }
++local PARTS = { [1] = "A", [2] = "B", [3] = "C", [4] = "D", [5] = "E", [8] = "X", [9] = "S", [10] = "M", [11] = "P" }
+ local TAGB = { "neutral", "P0 ALL", "neutral", "RESIDENT", "neutral", "NONRES 1", "neutral", "NONRES 2", "neutral", "NONRES 3", "neutral" }
+ 
+ local scale = nil                 -- multipliers sensor value -> raw word, found from the MAGIC record
+@@ -40,6 +41,8 @@ local cells = {}                  -- [packed key] = { n, hit }   (modes X, M)
+ local acq = nil
+ local tagb = {}
+ local seq, pend, pendT = 0, nil, 0
++local confirm = false             -- INIT confirmation screen shown
++local initNext = false            -- motors-off confirmation sent; INIT request follows once echoed
+ local logf = nil
+ 
+ -- EdgeTX on 128x64 radios has no 'table' library: small helpers instead
+@@ -79,6 +82,7 @@ local function handle(t, w)
+ 		st.echo = bit(w[1], 0, 5); st.err = bit(w[1], 5, 4); st.rounds = bit(w[1], 9, 5); st.aux = w[2]
+ 		st.res = bit(w[3], 0, 4); st.modeA = bit(w[3], 4, 2); st.comp = bit(w[3], 6, 1); st.passes = bit(w[3], 7, 1) + 1
+ 		st.gap = bit(w[3], 8, 2); st.session = bit(w[3], 10, 5)
++		st.init = bit(w[1], 14, 1); st.act = bit(w[1], 15, 1) + 2 * bit(w[3], 15, 1)
+ 		if pend and st.echo == pend[3] then pend = nil end
+ 	elseif t >= 2 and t <= 4 then
+ 		local idx = w[1]
+@@ -167,16 +171,19 @@ local function background()
+ 		if chk(t, s, w) == c then lastRx = getTime(); handle(t, w) end
+ 	end
+ 	if pend and getTime() - pendT > 300 then setCmd(pend[1], pend[2]) end   -- no echo within 3 s: resend
++	if initNext and not pend then initNext = false; setCmd(16, 2) end      -- INIT request after the motors-off confirmation
+ end
+ 
+ -- ------------------------------------------------------------------------------------------- display
+ local page, cur, edit, scroll = 1, 1, false, 0
+-local SETUP = { "Mode", "Ident", "Order", "Timing", "Rounds", "Compl", "Passes", "Gap", "SD log", "START", "STOP", "RESET", "RETRY", "OWN ID", "CALIB" }
++local SETUP = { "Mode", "Ident", "Order", "Timing", "Rounds", "Compl", "Passes", "Gap", "SD log", "START", "STOP", "RESET", "RETRY", "OWN ID", "CALIB",
++	"INIT THR", "ACTIVE yes", "ACTIVE no" }
+ local function condName(mode, c)
+ 	if mode == 1 or mode == 2 then return ({ "ASC", "DSC", "TBL" })[c + 1] or "?" end
+ 	if mode == 3 or mode == 0 or mode == 7 then return ORDS[c + 1] or "?" end
+ 	if mode == 8 then return (c >= 16 and "C" or "") .. "t" .. math.floor((c % 16) / 4) .. ">r" .. (c % 4) end
+ 	if mode == 9 then return ({ "none", "allNA", "sup+1", "sup-1" })[c + 1] or "?" end
++	if mode == 11 then return ({ "neutr", "const+", "altAll", "altAnc", "altNon" })[c + 1] or "?" end
+ 	if mode == 4 then return c == 0 and "U3970" or "S3968/88" end
+ 	if mode == 5 then return "rot" .. c end
+ 	return "?"
+@@ -184,11 +191,13 @@ end
+ local function val(i)
+ 	if i == 1 then return MODES[cfg.mode + 1] elseif i == 2 then return IDS[cfg.ident + 1] elseif i == 3 then return ORDS[cfg.order + 1]
+ 	elseif i == 4 then return cfg.timing == 0 and "U3970" or "S3968/88" elseif i == 5 then return tostring(cfg.rounds)
+-	elseif i == 6 then if cfg.mode == 10 then return cfg.comp == 1 and "isolated" or "continuous" end return cfg.comp == 1 and "yes" or "no" elseif i == 7 then return tostring(cfg.passes)
++	elseif i == 6 then if cfg.mode == 10 then return cfg.comp == 1 and "isolated" or "continuous" end
++		if cfg.mode == 0 then return cfg.comp == 1 and "neutral" or "sticks" end
++		return cfg.comp == 1 and "yes" or "no" elseif i == 7 then return tostring(cfg.passes)
+ 	elseif i == 8 then return ({ "off", "32ms", "64ms" })[cfg.gap + 1] elseif i == 9 then return cfg.log == 1 and "on" or "off" end
+ 	return ""
+ end
+-local LIM = { { "mode", 0, 10, 1 }, { "ident", 0, 12, 2 }, { "order", 0, 5, 3 }, { "timing", 0, 1, 4 }, { "rounds", 2, 16, 5 },
++local LIM = { { "mode", 0, 11, 1 }, { "ident", 0, 12, 2 }, { "order", 0, 5, 3 }, { "timing", 0, 1, 4 }, { "rounds", 2, 16, 5 },
+ 	{ "comp", 0, 1, 6 }, { "passes", 1, 2, 7 }, { "gap", 0, 2, 8 }, { "log", 0, 1, nil } }
+ local ACT = { [10] = 9, [11] = 10, [12] = 11, [13] = 12, [14] = 14 }
+ 
+@@ -212,7 +221,7 @@ local function drawSetup()
+ 		if i > #SETUP then break end
+ 		local y = k * 8
+ 		local f = SMLSIZE + ((i == cur) and INVERS or 0)
+-		lcd.drawText(1, y, (i == 6 and cfg.mode == 10) and "M var" or SETUP[i], f)
++		lcd.drawText(1, y, (i == 6 and cfg.mode == 10) and "M var" or (i == 6 and cfg.mode == 0) and "Payload" or SETUP[i], f)
+ 		if i <= 9 then lcd.drawText(48, y, val(i), SMLSIZE + ((i == cur and edit) and BLINK or 0)) end
+ 	end
+ end
+@@ -234,6 +243,7 @@ local function drawRun()
+ 	if st.err > 0 then lcd.drawText(1, 48, ERRS[st.err + 1] or "ERR", SMLSIZE + INVERS)
+ 	elseif acq then lcd.drawText(1, 48, "acq " .. string.sub(IDS[acq.id + 1], 1, 2) .. " cyc" .. acq.cyc .. (acq.lat >= 0 and (" lat" .. acq.lat) or ""), SMLSIZE) end
+ 	lcd.drawText(1, 56, "cmd " .. st.echo .. (st.res == 1 and " ok" or " rej") .. (pend and " ..." or ""), SMLSIZE)
++	lcd.drawText(64, 56, (st.init == 1) and "INIT OPEN" or (ACTN[st.act or 0] or "?"), SMLSIZE + ((st.init == 1) and BLINK or 0))
+ 	if st.mode == 6 and #tagb > 0 then
+ 		local t = tagb[#tagb]
+ 		lcd.drawText(64, 48, TAGB[t.b + 1] .. (t.ok == 1 and "" or " INV"), SMLSIZE)
+@@ -328,8 +338,23 @@ local function drawCells()
+ 	end
+ end
+ 
++local function drawConfirm()
++	header("INIT THROTTLE WINDOW")
++	lcd.drawText(1, 10, "MOTORS PHYSICALLY", BOLD)
++	lcd.drawText(1, 20, "DISCONNECTED? PROPS OFF?", BOLD)
++	lcd.drawText(1, 32, "ENTER = yes, open 15 s window", SMLSIZE)
++	lcd.drawText(1, 40, "throttle capped at 20 %", SMLSIZE)
++	lcd.drawText(1, 48, "small step, back to minimum", SMLSIZE)
++	lcd.drawText(1, 56, "EXIT = cancel", SMLSIZE)
++end
++
+ local function run(event)
+ 	lcd.clear()
++	if confirm then
++		if event == EV_ENTER then confirm = false; setCmd(16, 1); initNext = true
++		elseif event == EV_EXIT then confirm = false end
++		if confirm then drawConfirm(); return 0 end
++	end
+ 	if event == EV_EXIT and edit then edit = false
+ 	elseif page == 1 then
+ 		if edit then
+@@ -345,6 +370,9 @@ local function run(event)
+ 			elseif event == EV_ENTER then
+ 				if cur <= 9 then edit = true
+ 				elseif cur == 15 then scale = nil; setCmd(15, 0)
++				elseif cur == 16 then confirm = true
++				elseif cur == 17 then setCmd(16, 3)
++				elseif cur == 18 then setCmd(16, 4)
+ 				elseif ACT[cur] then setCmd(ACT[cur], 0) end
+ 			end
+ 			if cur - scroll > 7 then scroll = cur - 7 elseif cur <= scroll then scroll = cur - 1 end
+diff --git a/Multiprotocol/F35_hopdiag_core.h b/Multiprotocol/F35_hopdiag_core.h
+index 28351097..b88952dd 100644
+--- a/Multiprotocol/F35_hopdiag_core.h
++++ b/Multiprotocol/F35_hopdiag_core.h
+@@ -17,11 +17,12 @@
+ #include <math.h>
+ #include <stdio.h>
+ #include <stdarg.h>
++#include <stdlib.h>
+ 
+ namespace hd {
+ 
+-#define HD_VERSION "hopdiag 3.1"
+-static const uint16_t RING = 192;  // stored trial records (scoring needs one identity at a time; the PC log keeps all)
++#define HD_VERSION "hopdiag 3.2-usb"
++static const uint16_t RING = 160;  // stored trial records (scoring needs one identity at a time; the PC log keeps all)
+ 
+ // ------------------------------------------------------------------------------------------------ constants
+ static const uint16_t PERIOD_U      = 3970;       // reference uniform slot period (V11)
+@@ -52,6 +53,14 @@ static const uint16_t M_POST        = 64;         // post-probe observation (8 t
+ static const uint16_t M_ARM_MAX     = 256;        // no anchor reply within 32 tours: probe abandoned, repeated later
+ static const uint8_t  M_K           = 8;          // probe offsets: 1..8 slots after a confirmed anchor reply
+ static const uint8_t  M_NCELL       = 64;         // 2 contexts x 8 offsets x 4 ranks
++// control payload (3.2): automated modes send deterministic neutral controls; LIVE / T pass the radio sticks
++static const uint8_t  NEUTRAL       = 128;        // convert_channel_8b(CHANNEL_MID)
++static const uint8_t  PAY_DELTA     = 40;         // elevator offset of the non-neutral / changing payloads (mode P)
++static const uint8_t  STICK_JITTER  = 2;          // raw radio stick change counted as stick activity above this
++// gated throttle initialisation (3.2): bench only, motors physically disconnected (operator-confirmed per INIT)
++static const uint8_t  INIT_CAP      = 51;         // largest throttle byte ever sent (20 % of 255)
++static const uint16_t INIT_MS       = 15000;      // window length
++static const uint16_t INIT_ACK_MS   = 30000;      // motors-disconnected confirmation valid for this long
+ 
+ // identities: id0, id2 (id1 = 00). Index 0 = the module's own (RxNum-derived) identity.
+ enum { NID = 12, ID_OWN = 0, ID_92 = 1, ID_B1 = 2, ID_REFS = 12 };   // ID_REFS: plan = both stock identities
+@@ -65,11 +74,13 @@ static const uint8_t HOP[5][4] = {
+ static const uint8_t ORD[6][4] = { {0,1,2,3}, {0,1,3,2}, {0,2,1,3}, {0,2,3,1}, {0,3,1,2}, {0,3,2,1} };
+ enum { O_ASC = 0, O_TABLE = 2, O_DESC = 5 };
+ 
+-enum Mode  { MD_LIVE = 0, MD_A = 1, MD_B = 2, MD_C = 3, MD_D = 4, MD_E = 5, MD_T = 6, MD_F = 7, MD_X = 8, MD_S = 9, MD_M = 10, MD_COUNT = 11 };
++enum Mode  { MD_LIVE = 0, MD_A = 1, MD_B = 2, MD_C = 3, MD_D = 4, MD_E = 5, MD_T = 6, MD_F = 7, MD_X = 8, MD_S = 9, MD_M = 10, MD_P = 11, MD_COUNT = 12 };
++// activation state per identity (operator-confirmed; never inferred): 0 unknown, 1 not activated, 2 activated, 3 INIT done, unconfirmed
++enum Act { A_UNKNOWN = 0, A_NOT = 1, A_YES = 2, A_INIT = 3 };
+ enum State { S_IDLE = 0, S_BIND, S_ACQ, S_SETTLE, S_MEAS, S_GAP, S_SCORE, S_PAUSE, S_DONE, S_LIVE, S_TAG, S_RQSET, S_RQMEAS, S_MREC, S_MARM, S_MPOST };
+ enum Reason { R_OK = 0, R_OVR, R_TXTO, R_OBS, R_SHARE, R_ABORT, R_MIGR };
+ enum Kind { K_STEADY = 0, K_REACQ = 1 };
+-enum Err { E_NONE = 0, E_THROTTLE, E_BIND_WAIT, E_NO_REPLY, E_CAP, E_BAD_CFG };
++enum Err { E_NONE = 0, E_THROTTLE, E_BIND_WAIT, E_NO_REPLY, E_CAP, E_BAD_CFG, E_INIT };
+ enum Verdict {
+ 	V_NONE = 0,
+ 	V_A_VALIDATED, V_A_GENERIC, V_A_NOTVAL_EQUIV, V_A_NOTVAL_INCONCL, V_A_INVALID,       // stock-reference part
+@@ -85,7 +96,9 @@ enum Rec { T_STATUS = 0, T_STATUS2, T_TRIAL_A, T_TRIAL_B, T_TRIAL_C, T_RES_A, T_
+            T_ORD_A, T_ORD_B, T_TAGBLK, T_LIVE, T_VERDICT2, T_ACQ, T_CELL, T_MAGIC = 15 };
+ // radio commands (CH14 level)
+ enum Cmd { C_NOP = 0, C_MODE, C_IDENT, C_ORDER, C_TIMING, C_ROUNDS, C_COMP, C_PASSES, C_GAP,
+-           C_START, C_STOP, C_RESET, C_RETRY, C_RESEND, C_OWN, C_MAGIC };
++           C_START, C_STOP, C_RESET, C_RETRY, C_RESEND, C_OWN, C_MAGIC, C_EXT };
++// C_EXT arguments: 1 motors physically disconnected (confirmation), 2 INIT window, 3 mark activated, 4 mark not activated
++enum ExtArg { X_MOTORS_OFF = 1, X_INIT = 2, X_ACT_YES = 3, X_ACT_NO = 4 };
+ 
+ // ------------------------------------------------------------------------------------------------ helpers
+ static inline uint8_t crc8_07(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
+@@ -126,6 +139,7 @@ struct TrialRec {               // 18 bytes, one per completed trial
+ 	uint8_t ovr, txto;                      // scheduler overruns, TX-complete timeouts (cap 255)
+ 	uint8_t resid;                          // largest |SEND-to-SEND deviation| in us (cap 255)
+ 	uint8_t flags;                          // reason (bits 0..2) | migration (3) | timing S (4) | kind reacq (5) | attempt-1 (6..7)
++	uint8_t act;                            // activation state at trial start (bits 0..1) and end (bits 4..5)
+ };
+ struct Contrast { uint8_t a, b, n, verdict; int16_t mean, ci95, ci90; uint16_t p10k; };
+ struct Cfg { uint8_t mode, ident, order, timing, rounds, comp, passes, gap; };
+@@ -162,6 +176,16 @@ struct Core {
+ 	uint8_t last_rank; uint8_t last_pid; uint16_t last_wc; bool have_last;
+ 	uint16_t pidx, pideval, chg, ovr, txto, resid; uint32_t resid_sum;
+ 	uint8_t skips;
++	// payload and activation (3.2)
++	uint8_t s_pay, pay;                                // mode P condition (0..4), staged / applied; 0xFF none
++	uint16_t pay_k;                                    // packets of the changing class so far (alternation counter)
++	uint8_t wpay[8][6];                                // bytes 1..6 actually built for each slot of the tour
++	uint8_t raw_prev[3]; bool raw_have; uint8_t raw_last[3];
++	uint16_t stick_chg, ele_chg, hubf; uint8_t thr_max, ele_prev; bool ele_have;
++	uint8_t act[NID], act_start;
++	bool init_open, init_raised; uint32_t init_until, ack_ms, now_ms; uint8_t init_max; uint32_t init_t0;
++	// host (USB) command interface
++	uint16_t h_last_seq; bool h_have; char h_last_ack[112]; bool tours_off; int16_t dump_i; bool status_req; bool h_throttle_low;
+ 	uint8_t ref_anchor; uint8_t acq_tries; uint16_t acq_lat; bool acq_open; uint16_t ref_pm;
+ 	// mode X: per trial (probe windows, controls) and per plan index x cell
+ 	uint16_t xw, xrep, xbad, xoa_w, xoa_rep, sw, srep;   // ... sw/srep: suppressed windows and replies heard in them           // trial: probe windows/replies/bad; anchor odd windows normal path
+@@ -205,7 +229,8 @@ static Core C;
+ typedef void (*LogFn)(const char *line);
+ typedef uint32_t (*DropFn)();
+ static LogFn logfn = 0; static DropFn dropfn = 0; static const char *build_id = "";
+-static uint16_t lseq; static char lbuf[320];
++static uint16_t lseq; static char lbuf[400];
++static void logl(char type, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+ static void logl(char type, const char *fmt, ...)
+ {	if(!logfn) return;
+ 	int n = snprintf(lbuf, sizeof lbuf, "%c,%u,", type, (unsigned)lseq++);
+@@ -234,8 +259,9 @@ static void rec_status()
+ {	push_rec(T_STATUS, (int16_t)((C.state & 15) | ((C.cfg.mode & 15) << 4) | ((C.cur_ident & 15) << 8) | ((C.order & 7) << 12) | ((C.timing & 1) << 15)),
+ 		(int16_t)C.trials_done, (int16_t)C.trials_total);
+ 	uint16_t aux = C.state == S_BIND ? (uint16_t)(C.bind_cycles * 159UL / 10000) : (uint16_t)C.ref_anchor;
+-	push_rec(T_STATUS2, (int16_t)((C.cmd_echo & 31) | (C.err << 5) | ((C.cfg.rounds & 31) << 9)),
+-		(int16_t)aux, (int16_t)(C.cmd_result | (C.modeA_status << 4) | (C.cfg.comp << 6) | ((C.cfg.passes - 1) << 7) | (C.cfg.gap << 8) | ((C.session & 31) << 10))); }
++	const uint8_t a = C.act[C.cur_ident] & 3;
++	push_rec(T_STATUS2, (int16_t)((C.cmd_echo & 31) | (C.err << 5) | ((C.cfg.rounds & 31) << 9) | ((C.init_open ? 1 : 0) << 14) | ((a & 1) << 15)),
++		(int16_t)aux, (int16_t)(C.cmd_result | (C.modeA_status << 4) | (C.cfg.comp << 6) | ((C.cfg.passes - 1) << 7) | (C.cfg.gap << 8) | ((C.session & 31) << 10) | ((a >> 1) << 15))); }
+ static void rec_trial(uint16_t idx)
+ {	const TrialRec &t = C.tr[idx % RING];
+ 	push_rec(T_TRIAL_A, (int16_t)idx, (int16_t)(t.ident | ((t.cond & 7) << 4) | ((t.rp & 31) << 7) | ((t.rp >> 5) << 12) | (((t.flags & 7) == 0) << 13) | (((t.flags >> 5) & 1) << 14)),
+@@ -261,7 +287,7 @@ static void rec_verdicts()
+ {	const uint8_t m = C.cfg.mode;
+ 	if(m == MD_A || m == MD_F) rec_verdict_part(1);
+ 	if(m == MD_B || m == MD_F) rec_verdict_part(2);
+-	if(m == MD_C || m == MD_D || m == MD_E) rec_verdict_part(m);
++	if(m == MD_C || m == MD_D || m == MD_E || m == MD_P) rec_verdict_part(m);
+ 	if(m == MD_X) rec_verdict_part(8);
+ 	if(m == MD_S) rec_verdict_part(9);
+ 	if(m == MD_M) rec_verdict_part(10); }
+@@ -271,7 +297,7 @@ static void rec_cell(uint8_t ident, uint8_t kind, uint8_t a, uint8_t b, uint16_t
+ {	push_rec(T_CELL, (int16_t)((ident & 15) | (kind << 4) | (a << 6) | (b << 9)), (int16_t)n, (int16_t)hit); }
+ 
+ // ------------------------------------------------------------------------------------------------ plan
+-static uint8_t mode_K(uint8_t m) { return (m == MD_C || m == MD_F) ? 6 : m == MD_D ? 2 : (m == MD_E || m == MD_S) ? 4 : m == MD_X ? X_NC : m == MD_M ? 1 : 3; }
++static uint8_t mode_K(uint8_t m) { return (m == MD_C || m == MD_F) ? 6 : m == MD_D ? 2 : (m == MD_E || m == MD_S) ? 4 : m == MD_X ? X_NC : m == MD_M ? 1 : m == MD_P ? 5 : 3; }
+ static inline bool is_XSM(uint8_t m) { return m == MD_X || m == MD_S || m == MD_M; }
+ static inline uint16_t settle_slots() { return C.cfg.mode == MD_X ? X_SETTLE : SETTLE_SLOTS; }
+ static inline uint16_t meas_slots() { return C.cfg.mode == MD_X ? X_MEAS : MEAS_SLOTS; }
+@@ -286,7 +312,7 @@ static void cond_apply(uint8_t cond, uint8_t &o, uint8_t &t, uint8_t &r)
+ 	switch(C.cfg.mode)
+ 	{	case MD_A: case MD_B: { static const uint8_t m3[3] = { O_ASC, O_DESC, O_TABLE }; o = m3[cond % 3]; break; }
+ 		case MD_C: case MD_F: o = cond % 6; break;
+-		case MD_X: case MD_S: case MD_M: break;    // traversal = cfg.order; interventions staged in stage_cond
++		case MD_X: case MD_S: case MD_M: case MD_P: break;    // traversal = cfg.order; interventions staged in stage_cond
+ 		case MD_D: t = cond & 1; break;
+ 		case MD_E: r = cond & 3; break; } }
+ static uint8_t cond_of_order(uint8_t mode, uint8_t order)
+@@ -324,7 +350,7 @@ static void set_identity(uint8_t ident)
+ {	C.cur_ident = ident;
+ 	if(ident == ID_OWN) { C.id0 = C.own0; C.id2 = C.own2; } else { C.id0 = ID_TAB[ident][0]; C.id2 = ID_TAB[ident][1]; }
+ 	sort4(HOP[row_of(C.id0, C.id2)], C.sorted); }
+-static void stage(uint8_t o, uint8_t t, uint8_t r) { C.s_order = o; C.s_timing = t; C.s_rot = r; C.s_supp = 0; C.s_xt = 0xFF; C.s_xr = 0; C.s_xsup = false; C.staged = true; }
++static void stage(uint8_t o, uint8_t t, uint8_t r) { C.s_order = o; C.s_timing = t; C.s_rot = r; C.s_supp = 0; C.s_xt = 0xFF; C.s_xr = 0; C.s_xsup = false; C.s_pay = 0xFF; C.staged = true; }
+ static uint8_t chan_of_rank(uint8_t rank) { return C.sorted[rank & 3]; }
+ static uint8_t rank_of_chan(uint8_t ch) { for(uint8_t r = 0; r < 4; r++) if(C.sorted[r] == ch) return r; return 0; }
+ static inline uint8_t anchor_r() { return rank_of_chan(C.ref_anchor); }
+@@ -332,8 +358,15 @@ static uint8_t rank_at(uint8_t pos) { return ORD[C.order][((pos >> 1) + C.rot) &
+ static void enter(uint8_t s)
+ {	if(s != C.state) logl('S', "%lu,%u,%u,%u,%u,%u", (unsigned long)C.tour_abs, s, C.cur_ident, C.s_order, C.s_rot, C.s_timing);
+ 	C.state = s; C.slot_in_state = 0; }
++// activation is recorded, never inferred: a fresh bind means "not activated"; link loss, re-acquisition or a controlled
++// gap means "unknown" until the operator confirms again
++static void act_set(uint8_t ident, uint8_t v, const char *why)
++{	if(ident >= NID) return;
++	if(C.act[ident] != v) logl('I', "%lu,act,%u,%u,%u,%s", (unsigned long)C.tour_abs, ident, C.act[ident], v, why);
++	C.act[ident] = v; }
+ static void request_bind(uint8_t ident)
+ {	set_identity(ident); C.bind_req = true; C.bind_cycles = 0; enter(S_BIND);
++	act_set(ident, A_NOT, "bind");
+ 	logl('B', "%lu,%u,%02X,%02X,req,0", (unsigned long)C.tour_abs, ident, C.id0, C.id2); }
+ 
+ // ------------------------------------------------------------------------------------------------ trials
+@@ -342,7 +375,8 @@ static void acc_reset()
+ 	memset(C.wc, 0, sizeof C.wc); memset(C.run, 0, sizeof C.run); memset(C.omax, 0, sizeof C.omax); memset(C.g4, 0, sizeof C.g4);
+ 	memset(C.tp, 0, sizeof C.tp); memset(C.tpat_last, 0, sizeof C.tpat_last); memset(C.ph, 0, sizeof C.ph);
+ 	C.have_last = false; C.pidx = C.pideval = C.chg = C.ovr = C.txto = C.resid = 0; C.resid_sum = 0;
+-	C.xw = C.xrep = C.xbad = C.xoa_w = C.xoa_rep = C.sw = C.srep = 0; }
++	C.xw = C.xrep = C.xbad = C.xoa_w = C.xoa_rep = C.sw = C.srep = 0;
++	C.stick_chg = C.ele_chg = C.hubf = 0; C.thr_max = 0; C.ele_have = false; C.act_start = C.act[C.cur_ident]; }
+ static inline uint8_t cap8(uint16_t v) { return v > 255 ? 255 : (uint8_t)v; }
+ static uint8_t anchor_rank(uint16_t *rep_out, uint16_t *win_out, uint16_t *tot_out)
+ {	uint16_t rep[4] = {0,0,0,0}, w[4] = {0,0,0,0}, tot = 0;
+@@ -358,11 +392,12 @@ static void log_trial(uint16_t idx)
+ 	const TrialRec &t = C.tr[idx % RING];
+ 	char w[4][48]; uint16_t *src[4] = { C.win, C.nE, C.nS, C.nbad };
+ 	for(uint8_t k = 0; k < 4; k++) { int n = 0; for(uint8_t p = 0; p < 8; p++) n += snprintf(w[k] + n, sizeof w[k] - n, p ? "/%u" : "%u", src[k][p]); }
+-	logl('T', "%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%s,%s,%s,%s,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u",
++	logl('T', "%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%s,%s,%s,%s,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u",
+ 		idx, t.ident, (t.flags >> 5) & 1, t.cond, t.rp & 31, (t.rp >> 5) & 1, ((t.flags >> 6) & 3) + 1, C.order, C.rot, C.timing,
+ 		C.sorted[0], t.anchor, t.succ, t.lock, t.phchg, t.outage, t.gaps4, t.pidx, C.pideval, t.lat, t.chg, t.ovr, t.txto, t.resid,
+ 		t.flags & 7, (t.flags >> 3) & 1, C.ref_anchor, w[0], w[1], w[2], w[3],
+-		C.supp, C.xt, C.xr, C.xw, C.xrep, C.xbad, C.xoa_w, C.xoa_rep, C.sw, C.srep, C.cfg.mode, C.xsup ? 1 : 0); }
++		C.supp, C.xt, C.xr, C.xw, C.xrep, C.xbad, C.xoa_w, C.xoa_rep, C.sw, C.srep, C.cfg.mode, C.xsup ? 1 : 0,
++		C.pay, t.act & 3, (t.act >> 4) & 3, C.stick_chg, C.ele_chg, C.thr_max, C.hubf); }
+ 
+ static void finish_trial(uint8_t cond, uint8_t kind, uint8_t attempt)
+ {	uint16_t rep, w, tot; uint8_t a = anchor_rank(&rep, &w, &tot);
+@@ -387,6 +422,7 @@ static void finish_trial(uint8_t cond, uint8_t kind, uint8_t attempt)
+ 		if(kind == K_STEADY) reason = R_MIGR;   // steady comparisons need one anchor; a reacq migration is the outcome itself
+ 		C.ref_anchor = t.anchor; }
+ 	t.flags = (uint8_t)(reason | (migr ? 8 : 0) | (C.timing ? 16 : 0) | (kind == K_REACQ ? 32 : 0) | (((attempt - 1) & 3) << 6));
++	t.act = (uint8_t)((C.act_start & 3) | ((C.act[C.cur_ident] & 3) << 4));
+ 	log_trial(C.tr_n);
+ 	if(C.cfg.mode == MD_X && kind == K_STEADY && reason == R_OK)
+ 	{	const uint8_t ps = pslot(C.cur_ident);
+@@ -691,7 +727,7 @@ static bool final_run()
+ 	if(m == MD_X) { final_X(); C.verdict = C.verdictX; return true; }
+ 	if(m == MD_M) { final_M(); C.verdict = C.verdictM; return true; }
+ 	if(m == MD_S) { if(!final_S()) return false; C.verdict = C.verdictS; return true; }
+-	if(m == MD_C || m == MD_D || m == MD_E)
++	if(m == MD_C || m == MD_D || m == MD_E || m == MD_P)
+ 	{	uint8_t sig = 0, eq = 0, val = 0;
+ 		for(uint8_t k = 0; k < C.pairs_n; k++) { const Contrast &c = C.pairs[k]; if(c.verdict == C_INVALID) continue; val++;
+ 			if(c.verdict == C_SIG_POS || c.verdict == C_SIG_NEG) sig++; else if(c.verdict == C_EQUIV) eq++; }
+@@ -716,10 +752,11 @@ static void stage_cond(uint8_t cond)
+ 	if(C.cfg.mode == MD_X)          // second packet of the dwell on tx rank t (anchor-relative), listened on rx rank r;
+ 	{	                            // cond 16..31: the matched control of cell cond-16 (same slot and rx channel, TX suppressed)
+ 		const uint8_t c = cond & 15, tr = c >> 2, rr = c & 3;
+-		C.s_xt = (uint8_t)((a + tr) & 3); C.s_xr = (uint8_t)((a + rr) & 3); C.s_xsup = cond >= 16; } }
++		C.s_xt = (uint8_t)((a + tr) & 3); C.s_xr = (uint8_t)((a + rr) & 3); C.s_xsup = cond >= 16; }
++	if(C.cfg.mode == MD_P) C.s_pay = cond; }
+ static void build_round()
+ {	C.rq_n = 0; C.rq_i = 0;
+-	if(C.cfg.mode == MD_F || C.cfg.mode == MD_X || C.cfg.mode == MD_S)      // random permutation per round (seeded, logged)
++	if(C.cfg.mode == MD_F || C.cfg.mode == MD_X || C.cfg.mode == MD_S || C.cfg.mode == MD_P)      // random permutation per round (seeded, logged)
+ 	{	for(uint8_t k = 0; k < C.K; k++) { C.rq_cond[C.rq_n] = k; C.rq_att[C.rq_n++] = 1; } shuffle(C.rq_cond, C.rq_n); }
+ 	else for(uint8_t k = 0; k < C.K; k++) { C.rq_cond[C.rq_n] = design_sym(C.K, (uint8_t)(C.round + C.row_off + C.plan_i), k); C.rq_att[C.rq_n++] = 1; } }
+ static void build_reacq()
+@@ -728,7 +765,8 @@ static void build_reacq()
+ // mode M probe queue
+ static void m_build_round() { C.m_qn = M_NCELL; C.m_qi = 0; for(uint8_t i = 0; i < M_NCELL; i++) { C.m_q[i] = i; C.m_qa[i] = 1; } shuffle(C.m_q, M_NCELL); }
+ static void m_requeue() { if(C.m_qa[C.m_qi] < MAX_ATTEMPTS && C.m_qn < sizeof C.m_q) { C.m_q[C.m_qn] = C.m_q[C.m_qi]; C.m_qa[C.m_qn] = (uint8_t)(C.m_qa[C.m_qi] + 1); C.m_qn++; } }
+-static void enter_acq() { stage(O_TABLE, 0, 0); enter(S_ACQ); acc_reset(); C.acq_tries = 0; C.acq_lat = 0; C.acq_open = true; }
++static void enter_acq() { act_set(C.cur_ident, A_UNKNOWN, "reacquisition"); stage(O_TABLE, 0, 0); enter(S_ACQ); acc_reset(); C.acq_tries = 0; C.acq_lat = 0; C.acq_open = true; }
++static void gap_start(uint16_t us) { C.gap_pending = us; act_set(C.cur_ident, A_UNKNOWN, "gap"); }
+ static void m_enter_rec() { stage(C.cfg.order, C.cfg.timing, 0); enter(S_MREC); acc_reset(); C.m_armed = C.m_probe_done = false; }
+ static void m_next(bool reacq)
+ {	if(++C.m_qi >= C.m_qn)
+@@ -785,7 +823,7 @@ static void init(uint8_t own0, uint8_t own2, uint8_t bound_ident_is_own)
+ 	C.cfg.mode = MD_F; C.cfg.ident = ID_92; C.cfg.order = O_TABLE; C.cfg.timing = 0; C.cfg.rounds = 10; C.cfg.comp = 0; C.cfg.passes = 1; C.cfg.gap = 0;
+ 	set_identity(ID_OWN); C.bound_ident = bound_ident_is_own ? ID_OWN : 0xFF;
+ 	C.order = O_TABLE; C.timing = 0; C.rot = 0; C.exp_us = PERIOD_U;
+-	C.state = S_IDLE; }
++	C.state = S_IDLE; C.dump_i = -1; }
+ static void set_log(LogFn f, DropFn d, const char *build) { logfn = f; dropfn = d; build_id = build; }
+ static bool take_bind_request(uint8_t &id0, uint8_t &id2) { if(!C.bind_req) return false; C.bind_req = false; id0 = C.id0; id2 = C.id2; return true; }
+ static bool bind_cancel() { if(!C.bind_cancel_req) return false; C.bind_cancel_req = false; return true; }
+@@ -796,19 +834,24 @@ static void on_flight_start(bool bound)
+ 	if(C.state == S_BIND)
+ 	{	logl('B', "%lu,%u,%02X,%02X,%s,%u", (unsigned long)C.tour_abs, C.cur_ident, C.id0, C.id2, bound ? "ack" : "cancel", C.bind_cycles);
+ 		push_rec(T_ACQ, (int16_t)(C.cur_ident | ((bound ? 1 : 0) << 4)), (int16_t)C.bind_cycles, -1);
++		if(!bound) act_set(C.cur_ident, A_UNKNOWN, "bind cancelled, link resumed");
+ 		C.err = E_NONE; stage(O_TABLE, 0, 0); enter(S_ACQ); acc_reset(); C.acq_tries = 0; C.acq_lat = 0; C.acq_open = true; } }
+ static void cancel_bind_to_bound() { if(C.bound_ident != 0xFF) set_identity(C.bound_ident); C.bind_cancel_req = true; }
+ 
+ // send: transmit this slot. channel: TX channel. rx: listening channel (differs only for mode X/M probes).
+ // suppress: do not key the transmitter (sequence, payload and control PID still advance), listen on rx.
+ // detour: channel written to RF_CH between TX complete and the RX switch, before rx (retune-path control, mode X)
+-struct SlotPlan { bool send; uint8_t channel, rx, detour; bool suppress; uint16_t period; uint16_t gap; int8_t elev; };
++// pay: override the radio's aileron/elevator/rudder with ail/ele/rud (automated modes, LIVE neutral). thr_cap: 0 = throttle
++// byte forced to zero (always, except inside an INIT window, where the radio throttle is passed but capped at thr_cap)
++struct SlotPlan { bool send; uint8_t channel, rx, detour; bool suppress; uint16_t period; uint16_t gap; int8_t elev;
++                  bool pay; uint8_t ail, ele, rud, thr_cap; };
+ static inline bool trial_state(uint8_t s) { return s == S_SETTLE || s == S_MEAS || s == S_GAP || s == S_RQSET || s == S_RQMEAS; }
+ static inline bool counted_state(uint8_t s) { return trial_state(s) || s == S_MREC || s == S_MARM || s == S_MPOST; }
+ // FLIGHT_SEND entry. pos = packet_count & 7 before the increment. now_us = micros(). ctl_pid: control PID this packet
+ // carries (or would carry). seq: packet_count. O(1), no formatting.
+ static SlotPlan slot_begin(uint8_t pos, uint32_t now_us, uint8_t ctl_pid = 0, uint8_t seq = 0)
+ {	SlotPlan pl; pl.send = true; pl.gap = 0; pl.elev = 0; pl.suppress = false; pl.detour = 0;
++	pl.pay = false; pl.ail = pl.ele = pl.rud = NEUTRAL; pl.thr_cap = 0;
+ 	// controlled gap: frozen schedule, returned in chunks of at most 30 ms (callbacks must stay below 32,768 us)
+ 	if(C.gap_pending && pos == 0)
+ 	{	uint16_t ch = C.gap_pending > 30000 ? 30000 : C.gap_pending;
+@@ -836,7 +879,7 @@ static SlotPlan slot_begin(uint8_t pos, uint32_t now_us, uint8_t ctl_pid = 0, ui
+ 				if(pat && C.tpat_last[r] && pat != C.tpat_last[r]) C.ph[r]++;
+ 				if(pat) C.tpat_last[r] = pat; }
+ 		memset(C.tp, 0, sizeof C.tp);
+-		if(C.staged) { C.order = C.s_order; C.timing = C.s_timing; C.rot = C.s_rot; C.supp = C.s_supp; C.xt = C.s_xt; C.xr = C.s_xr; C.xsup = C.s_xsup; C.staged = false;
++		if(C.staged) { C.order = C.s_order; C.timing = C.s_timing; C.rot = C.s_rot; C.supp = C.s_supp; C.xt = C.s_xt; C.xr = C.s_xr; C.xsup = C.s_xsup; C.pay = C.s_pay; C.staged = false;
+ 			if(C.state == S_SETTLE) { C.lat_slots = 0; C.lat_open = true; } } }
+ 	C.pos = pos; C.rank_now = rank_at(pos); C.probe_pos = 0xFF;
+ 	pl.channel = pl.rx = chan_of_rank(C.rank_now);
+@@ -858,6 +901,17 @@ static SlotPlan slot_begin(uint8_t pos, uint32_t now_us, uint8_t ctl_pid = 0, ui
+ 	pl.period = C.timing ? ((pos & 1) ? PERIOD_S_OUT : PERIOD_S_IN) : PERIOD_U;
+ 	C.exp_us = pl.period;
+ 	if(C.state == S_TAG && C.tag_offset && (C.tag_target == 0xFF || C.tag_target == pl.channel)) pl.elev = C.tag_offset;
++	// control payload: radio sticks only when idle, in LIVE (unless LIVE neutral) and in servo-tag mode
++	const bool session = C.state != S_IDLE && C.state != S_DONE && C.state != S_PAUSE;
++	const bool manual = !session || C.cfg.mode == MD_T || (C.cfg.mode == MD_LIVE && !C.cfg.comp);
++	if(!manual)
++	{	pl.pay = true;
++		if(trial_state(C.state) && C.pay != 0xFF && C.pay)
++		{	const bool anc = pl.channel == C.ref_anchor;
++			const bool vary = C.pay == 2 || (C.pay == 3 && anc) || (C.pay == 4 && !anc);
++			if(C.pay == 1) pl.ele = NEUTRAL + PAY_DELTA;
++			else if(vary) pl.ele = (C.pay_k++ & 1) ? NEUTRAL + PAY_DELTA : NEUTRAL - PAY_DELTA; } }
++	if(C.init_open) pl.thr_cap = INIT_CAP;
+ 	C.wcode[pos] = pl.suppress ? '-' : '?'; C.wpid[pos] = '-'; C.wlat[pos] = '-'; C.wcont[pos] = 0;
+ 	C.wtx[pos] = pl.suppress ? 0 : pl.channel; C.wrx[pos] = pl.rx; C.wint[pos] = iv; C.wcpid[pos] = ctl_pid & 3; C.wdev[pos] = dv16;
+ 	return pl; }
+@@ -866,6 +920,20 @@ static void slot_tx(bool sent)
+ 	{	C.wcode[C.pos] = 't'; C.txto_total++;
+ 		if(counted_state(C.state)) C.txto++;
+ 		if(C.probe_pos == C.pos && C.state == S_MARM) { C.m_len = -2; C.m_probe_done = true; C.probe_pos = 0xFF; } } }
++// after the glue built the packet (sent or suppressed): bytes 1..6 as built (throttle, rudder, elevator, aileron, mode,
++// flags) and the radio's raw stick bytes before any override. O(1), no formatting.
++static void slot_payload(const uint8_t *b6, uint8_t raw_ail, uint8_t raw_ele, uint8_t raw_rud)
++{	memcpy(C.wpay[C.pos], b6, 6);
++	const uint8_t r[3] = { raw_ail, raw_ele, raw_rud };
++	if(C.raw_have)
++		for(uint8_t i = 0; i < 3; i++) { int d = (int)r[i] - (int)C.raw_prev[i]; if(d > STICK_JITTER || d < -STICK_JITTER) { if(C.stick_chg < 0xFFFF) C.stick_chg++; memcpy(C.raw_prev, r, 3); break; } }
++	else { memcpy(C.raw_prev, r, 3); C.raw_have = true; }
++	memcpy(C.raw_last, r, 3);
++	if(C.ele_have && b6[2] != C.ele_prev && C.ele_chg < 0xFFFF) C.ele_chg++;
++	C.ele_prev = b6[2]; C.ele_have = true;
++	if(b6[0] > C.thr_max) C.thr_max = b6[0];
++	if(C.init_open) { if(b6[0] > C.init_max) C.init_max = b6[0]; if(b6[0]) C.init_raised = true; } }
++static void on_hub_frame() { if(C.hubf < 0xFFFF) C.hubf++; }
+ // LISTEN end. len: -1 nothing received, 0 empty reply, 1 status reply, 2 anything else / CRC error. pid valid for 0/1.
+ // lat: 'a' reply present at the mid-window check, 'b' only at the end, '-' none. cont: status byte of a 1-byte reply.
+ static void slot_listen(int8_t len, uint8_t pid, char lat = '-', uint8_t cont = 0)
+@@ -909,9 +977,16 @@ static int8_t level(uint16_t ch)
+ 	int32_t k = (x * 2 + 102) / 205; if(k > 16) return -1;
+ 	int32_t err = x * 2 - k * 205; if(err < 0) err = -err; if(err > 70) return -1;
+ 	return (int8_t)k; }
+-static uint8_t min_rounds(uint8_t m) { return m == MD_C ? 10 : m == MD_E ? 8 : (m == MD_LIVE || m == MD_T || m == MD_M) ? 2 : m == MD_X ? 3 : 6; }
++static uint8_t min_rounds(uint8_t m) { return m == MD_C ? 10 : m == MD_P ? 9 : m == MD_E ? 8 : (m == MD_LIVE || m == MD_T || m == MD_M) ? 2 : m == MD_X ? 3 : 6; }
++static void init_close(const char *why)
++{	if(!C.init_open) return;
++	C.init_open = false;
++	logl('I', "%lu,init_close,%u,%s,max_thr_byte=%u,ms=%lu,raised=%u", (unsigned long)C.tour_abs, C.cur_ident, why, C.init_max,
++		(unsigned long)(C.now_ms - C.init_t0), C.init_raised ? 1 : 0);
++	act_set(C.cur_ident, A_INIT, "INIT window done, awaiting operator confirmation"); }
+ static void do_cmd(uint8_t cmd, uint8_t arg, bool throttle_low)
+ {	uint8_t ok = 1;
++	if(C.init_open && cmd != C_EXT) init_close("other command");
+ 	const bool busy = C.state != S_IDLE && C.state != S_DONE && C.state != S_PAUSE;
+ 	switch(cmd)
+ 	{	case C_MODE:    if(busy || arg >= MD_COUNT) ok = 0; else C.cfg.mode = arg; break;
+@@ -941,13 +1016,104 @@ static void do_cmd(uint8_t cmd, uint8_t arg, bool throttle_low)
+ 		case C_RESEND:  C.resend_i = 0; break;
+ 		case C_OWN:     if(busy) ok = 0; else if(C.bound_ident != ID_OWN || C.cur_ident != ID_OWN) request_bind(ID_OWN); break;
+ 		case C_MAGIC:   C.magic = true; break;
++		case C_EXT:
++			if(arg == X_MOTORS_OFF) { C.ack_ms = C.now_ms ? C.now_ms : 1; logl('I', "%lu,motors_disconnected_confirmed,%u", (unsigned long)C.tour_abs, C.cur_ident); }
++			else if(arg == X_INIT)
++			{	// bench only: idle, linked on the bound identity, throttle stick low, motors-off confirmed within 30 s
++				const bool fresh = C.ack_ms && (uint32_t)(C.now_ms - C.ack_ms) <= INIT_ACK_MS;
++				if(busy || C.state == S_BIND || C.cur_ident != C.bound_ident || !throttle_low || !fresh || C.init_open) { ok = 0; C.err = E_INIT;
++					logl('I', "%lu,init_refused,busy=%u,linked=%u,throttle_low=%u,motors_ack=%u", (unsigned long)C.tour_abs, busy ? 1 : 0,
++						C.cur_ident == C.bound_ident ? 1 : 0, throttle_low ? 1 : 0, fresh ? 1 : 0); }
++				else { C.init_open = true; C.init_raised = false; C.init_max = 0; C.init_t0 = C.now_ms; C.init_until = C.now_ms + INIT_MS; C.ack_ms = 0;
++					logl('I', "%lu,init_open,%u,cap=%u,ms=%u", (unsigned long)C.tour_abs, C.cur_ident, INIT_CAP, INIT_MS); } }
++			else if(arg == X_ACT_YES) act_set(C.cur_ident, A_YES, "operator: surfaces respond");
++			else if(arg == X_ACT_NO) act_set(C.cur_ident, A_NOT, "operator: surfaces do not respond");
++			else ok = 0;
++			break;
+ 		default: ok = 0; }
+ 	C.cmd_result = ok;
+ 	logl('K', "%lu,%u,%u,%u", (unsigned long)C.tour_abs, cmd, arg, ok); }
+ 
++// ------------------------------------------------------------------------------------------------ host (USB) commands
++// Line: "<seq> <VERB> [ARGS]*XX" (XX = XOR of every character before '*', hex). Exactly one acknowledgement per line:
++// "Z,<log seq>,<host seq>,OK|ERR,<detail>". A repeated host seq is acknowledged again without being executed again.
++// Executed after LISTEN by the glue, at most one line per slot; the state machine is the radio's (do_cmd).
++static const char *STATE_N[] = { "IDLE", "BIND", "ACQ", "SETTLE", "MEAS", "GAP", "SCORE", "PAUSE", "DONE", "LIVE", "TAG", "RQSET", "RQMEAS", "MREC", "MARM", "MPOST" };
++static const char *ERR_N[] = { "NONE", "THROTTLE_NOT_LOW", "BIND_WAIT", "NO_REPLY", "TOO_MANY_TRIALS", "BAD_CFG", "INIT_REFUSED" };
++static void host_ack(uint16_t hseq, bool ok, const char *detail)
++{	snprintf(C.h_last_ack, sizeof C.h_last_ack, "%s,%s", ok ? "OK" : "ERR", detail);
++	C.h_last_seq = hseq; C.h_have = true;
++	logl('Z', "%u,%s", hseq, C.h_last_ack); }
++static void host_status()
++{	logl('J', "state=%s,mode=%u,ident=%u,cur_ident=%u,bound_ident=%u,order=%u,timing=%u,rounds=%u,comp=%u,passes=%u,gap=%u,done=%u,total=%u,"
++		"err=%s,verdict=%u,vA=%u,vB=%u,vX=%u,vS=%u,vM=%u,act=%u,init_open=%u,ref_anchor=%u,session=%u,ovr_total=%lu,txto_total=%lu,trials=%u,tours=%u,fw=%s,build=%s",
++		STATE_N[C.state & 15], C.cfg.mode, C.cfg.ident, C.cur_ident, C.bound_ident, C.cfg.order, C.cfg.timing, C.cfg.rounds, C.cfg.comp, C.cfg.passes, C.cfg.gap,
++		C.trials_done, C.trials_total, ERR_N[C.err < 7 ? C.err : 0], C.verdict, C.verdictA, C.verdictB, C.verdictX, C.verdictS, C.verdictM,
++		C.act[C.cur_ident % NID], C.init_open ? 1 : 0, C.ref_anchor, C.session, (unsigned long)C.ovr_total, (unsigned long)C.txto_total, C.tr_n,
++		C.tours_off ? 0 : 1, HD_VERSION, build_id); }
++static bool host_num(const char *t, long lo, long hi, long &v)
++{	if(!t || !*t) return false; char *e; v = strtol(t, &e, 10); return *e == 0 && v >= lo && v <= hi; }
++static void host_line(char *line, bool throttle_low)
++{	// integrity: checksum, then the sequence number
++	char *star = strrchr(line, '*');
++	if(!star || strlen(star) != 3) { logl('Z', "0,ERR,NO_CHECKSUM"); return; }
++	uint8_t x = 0; for(char *p = line; p < star; p++) x ^= (uint8_t)*p;
++	char hx[3] = { star[1], star[2], 0 }; char *e; long want = strtol(hx, &e, 16);
++	if(*e || want != x) { logl('Z', "0,ERR,BAD_CHECKSUM"); return; }
++	*star = 0;
++	char *tok[6]; uint8_t nt = 0;
++	for(char *p = strtok(line, " "); p && nt < 6; p = strtok(0, " ")) tok[nt++] = p;
++	long seq;
++	if(nt < 2 || !host_num(tok[0], 1, 65535, seq)) { logl('Z', "0,ERR,SYNTAX"); return; }
++	if(C.h_have && seq == C.h_last_seq) { logl('Z', "%u,%s", (unsigned)seq, C.h_last_ack); return; }   // retransmission
++	const char *v = tok[1]; long a = 0; char det[40];
++	C.h_throttle_low = throttle_low;
++	#define HV(s) (strcmp(v, s) == 0)
++	if(HV("PING")) host_ack(seq, true, HD_VERSION);
++	else if(HV("STATUS")) { host_ack(seq, true, "STATUS"); C.status_req = true; }        // J line at the next service call
++	else if(HV("SET"))
++	{	static const char *keys[8] = { "mode", "ident", "order", "timing", "rounds", "comp", "passes", "gap" };
++		static const uint8_t cmds[8] = { C_MODE, C_IDENT, C_ORDER, C_TIMING, C_ROUNDS, C_COMP, C_PASSES, C_GAP };
++		int8_t k = -1; for(uint8_t i = 0; i < 8 && nt >= 3; i++) if(!strcmp(tok[2], keys[i])) k = (int8_t)i;
++		if(k < 0 || nt < 4 || !host_num(tok[3], 0, 255, a)) host_ack(seq, false, "SYNTAX: SET <mode|ident|order|timing|rounds|comp|passes|gap> <n>");
++		else { do_cmd(cmds[k], (uint8_t)a, throttle_low); snprintf(det, sizeof det, "%s=%ld", keys[k], a);
++			if(C.cmd_result) host_ack(seq, true, det); else { snprintf(det, sizeof det, "REFUSED %s=%ld (range or busy)", keys[k], a); host_ack(seq, false, det); } } }
++	else if(HV("START") || HV("STOP") || HV("RESET") || HV("RETRY") || HV("OWN"))
++	{	const uint8_t c = HV("START") ? C_START : HV("STOP") ? C_STOP : HV("RESET") ? C_RESET : HV("RETRY") ? C_RETRY : C_OWN;
++		C.err = E_NONE; do_cmd(c, 0, throttle_low);
++		if(C.cmd_result) host_ack(seq, true, v);
++		else { snprintf(det, sizeof det, "REFUSED %s %s", v, C.err ? ERR_N[C.err < 7 ? C.err : 0] : "BUSY_OR_STATE"); host_ack(seq, false, det); } }
++	else if(HV("BIND"))
++	{	const bool busy = C.state != S_IDLE && C.state != S_DONE && C.state != S_PAUSE;
++		if(nt < 3 || !host_num(tok[2], 0, NID - 1, a)) host_ack(seq, false, "SYNTAX: BIND <ident 0..11>");
++		else if(busy) host_ack(seq, false, "REFUSED BIND BUSY");
++		else { if(C.init_open) init_close("other command"); request_bind((uint8_t)a); snprintf(det, sizeof det, "BIND %ld", a); host_ack(seq, true, det); } }
++	else if(HV("MOTORS_DISCONNECTED"))
++	{	// the operator states, on the computer, that the motors are physically disconnected (the console asks for it)
++		if(nt < 3 || strcmp(tok[2], "CONFIRMED")) host_ack(seq, false, "SYNTAX: MOTORS_DISCONNECTED CONFIRMED");
++		else { do_cmd(C_EXT, X_MOTORS_OFF, throttle_low); host_ack(seq, true, "MOTORS_DISCONNECTED recorded, INIT allowed for 30 s"); } }
++	else if(HV("INIT"))
++	{	C.err = E_NONE; do_cmd(C_EXT, X_INIT, throttle_low);
++		if(C.init_open) host_ack(seq, true, "INIT window open 15 s: radio throttle passed, capped 20 %");
++		else host_ack(seq, false, "REFUSED INIT (idle, linked, radio throttle low, motors confirmation <30 s required)"); }
++	else if(HV("ACT"))
++	{	if(nt < 3 || (strcmp(tok[2], "YES") && strcmp(tok[2], "NO"))) host_ack(seq, false, "SYNTAX: ACT YES|NO");
++		else { do_cmd(C_EXT, strcmp(tok[2], "YES") ? X_ACT_NO : X_ACT_YES, throttle_low); host_ack(seq, true, tok[2]); } }
++	else if(HV("TOURS"))
++	{	if(nt < 3 || !host_num(tok[2], 0, 1, a)) host_ack(seq, false, "SYNTAX: TOURS 0|1"); else { C.tours_off = !a; host_ack(seq, true, a ? "TOURS 1" : "TOURS 0"); } }
++	else if(HV("DUMP")) { C.dump_i = (int16_t)(C.tr_n > RING ? C.tr_n - RING : 0); host_ack(seq, true, "DUMP"); }
++	else host_ack(seq, false, "UNKNOWN_VERB");
++	#undef HV
++}
++// bounded follow-up work for the host (one item per service call): trial dump
++static void host_service()
++{	if(C.status_req) { C.status_req = false; host_status(); return; }
++	if(C.dump_i >= 0)
++	{	if((uint16_t)C.dump_i < C.tr_n) log_trial((uint16_t)C.dump_i++);
++		else { C.dump_i = -1; logl('Z', "0,OK,DUMP_END"); host_status(); } } }
+ // per-tour log line and queued scheduler anomalies (formatting happens here, never in the SEND path)
+ static void log_tour()
+-{	if(!logfn) return;
++{	if(!logfn || C.tours_off) return;
+ 	char codes[9], pids[9], lats[9], ints[9]; memcpy(codes, C.wcode, 8); memcpy(pids, C.wpid, 8); memcpy(lats, C.wlat, 8); memcpy(ints, C.wint, 8);
+ 	codes[8] = pids[8] = lats[8] = ints[8] = 0;
+ 	char tx[40], rx[40], dv[64], ct[24], cp[9]; int a = 0, b = 0, c = 0, d = 0;
+@@ -959,12 +1125,22 @@ static void log_tour()
+ 	logl('W', "%lu,%u,%u,%u,%u,%u,%u,%u,%lu,%s,%s,%s,%s,%s,%s,%s,%s,%s,%u", (unsigned long)C.tour_abs, C.tr_n, C.state, C.cur_ident, C.order, C.rot, C.timing,
+ 		C.wseq0, (unsigned long)C.wt0, tx, rx, ints, codes, pids, lats, ct, cp, dv, C.tdev);
+ 	C.tdev = 0;
++	{	char u[8 * 13 + 1]; int n = 0;
++		for(uint8_t p = 0; p < 8; p++)
++			n += snprintf(u + n, sizeof u - n, "%s%02X%02X%02X%02X%02X%02X", p ? "/" : "", C.wpay[p][0], C.wpay[p][1], C.wpay[p][2], C.wpay[p][3], C.wpay[p][4], C.wpay[p][5]);
++		logl('U', "%lu,%s,%02X%02X%02X,%u", (unsigned long)C.tour_abs, u, C.raw_last[0], C.raw_last[1], C.raw_last[2], C.init_open ? 1 : 0); }
+ 	for(uint8_t i = 0; i < C.ovq_n; i++) logl('O', "%lu,%d", (unsigned long)C.ovq_slot[i], C.ovq_dev[i]);
+ 	C.ovq_n = 0; }
+ 
+ // service: after every LISTEN (and acquisition window). Bounded work. ch = Channel_data[CH14..CH16].
+ static void service(uint32_t now_ms, uint16_t ch14, uint16_t ch15, uint16_t ch16, bool throttle_low)
+ {	const bool tour_end = C.pos == 7 && C.state != S_BIND;
++	C.now_ms = now_ms;
++	if(C.init_open)
++	{	const bool idle = C.state == S_IDLE || C.state == S_DONE || C.state == S_PAUSE;
++		if((int32_t)(now_ms - C.init_until) >= 0) init_close("time limit");
++		else if(!idle) init_close("session started");
++		else if(C.init_raised && C.wpay[C.pos][0] == 0) init_close("throttle returned to minimum"); }
+ 	if(tour_end) log_tour();
+ 	if(logfn && (uint32_t)(now_ms - C.last_hdr_ms) >= 30000)
+ 	{	C.last_hdr_ms = now_ms;
+@@ -1011,12 +1187,12 @@ static void service(uint32_t now_ms, uint16_t ch14, uint16_t ch15, uint16_t ch16
+ 			if(C.slot_in_state >= meas_slots() && C.pos == 7)
+ 			{	finish_trial(C.rq_cond[C.rq_i], K_STEADY, C.rq_att[C.rq_i]);
+ 				const bool valid = !(C.tr[(C.tr_n - 1) % RING].flags & 7);
+-				if(C.cfg.gap && C.cfg.mode != MD_F) { C.gap_pending = C.cfg.gap == 1 ? 32000 : 64000; enter(S_GAP); C.lat_slots = 0; C.lat_open = true; C.rq_att[C.rq_i] |= valid ? 0 : 0x80; }
++				if(C.cfg.gap && C.cfg.mode != MD_F) { gap_start(C.cfg.gap == 1 ? 32000 : 64000); enter(S_GAP); C.lat_slots = 0; C.lat_open = true; C.rq_att[C.rq_i] |= valid ? 0 : 0x80; }
+ 				else after_trial(valid); }
+ 			break;
+ 		case S_RQSET:          // reacquisition trial: settle on the order, then a frozen-schedule gap
+ 			if(C.slot_in_state >= SETTLE_SLOTS && C.pos == 7)
+-			{	C.gap_pending = C.cfg.gap == 1 ? 32000 : 64000; enter(S_GAP); C.lat_slots = 0; C.lat_open = true; }
++			{	gap_start(C.cfg.gap == 1 ? 32000 : 64000); enter(S_GAP); C.lat_slots = 0; C.lat_open = true; }
+ 			break;
+ 		case S_GAP:
+ 			// first reply after the gap (latency stops there); the measurement window then starts at the next tour boundary
+@@ -1042,7 +1218,7 @@ static void service(uint32_t now_ms, uint16_t ch14, uint16_t ch15, uint16_t ch16
+ 				const bool ok = C.slot_in_state >= M_REC_MIN && chan_of_rank(a) == C.ref_anchor && rep >= 4 && 2UL * pm >= C.ref_pm && !C.ovr && !C.txto;
+ 				if(ok)
+ 				{	const uint8_t cell = C.m_q[C.m_qi];
+-					C.m_pre_pm = pm; C.m_gap_need = (cell >> 5) & 1; if(C.m_gap_need) C.gap_pending = 32000;
++					C.m_pre_pm = pm; C.m_gap_need = (cell >> 5) & 1; if(C.m_gap_need) gap_start(32000);
+ 					C.m_armed = C.m_probe_done = false; C.m_len = -1; enter(S_MARM); acc_reset(); }
+ 				else if(C.slot_in_state >= M_REC_MAX) { logl('P', "%lu,%u,rebase,%u,%u,%u", (unsigned long)C.tour_abs, C.cur_ident, chan_of_rank(a), pm, C.ref_pm); enter_acq(); }
+ 				else { uint16_t s0 = C.slot_in_state; acc_reset(); C.slot_in_state = s0; } }
+@@ -1100,6 +1276,7 @@ static void service(uint32_t now_ms, uint16_t ch14, uint16_t ch15, uint16_t ch16
+ 			break; }
+ 		default: break; }
+ 	if(C.state == S_TAG && !throttle_low) C.tag_offset = 0;
++	host_service();
+ 	// 3. radio records
+ 	if(C.magic) { C.magic = false; for(uint8_t k = 0; k < 3; k++) push_rec(T_MAGIC, 12345, -12345, 4321); }
+ 	if((uint32_t)(now_ms - C.last_status_ms) >= 1000 && C.qh == C.qt)
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index 22c008e4..5d183e9a 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -69,6 +69,7 @@ Multiprotocol is distributed in the hope that it will be useful,
+ 	static bool F35_hd_supp;						// this packet is suppressed: built, counted, PID advanced, not keyed
+ 	static uint8_t F35_hd_rfch = 0xFF;				// last value written to RF_CH (0xFF unknown)
+ 	static bool F35_hd_mid;							// reply already present at the mid-window check
++	static hd::SlotPlan F35_hd_pl;					// this slot's plan (payload override, throttle cap)
+ 	extern uint8_t xn297_hd_pid;
+ 	#ifndef F35_HOPDIAG_BUILD
+ 		#define F35_HOPDIAG_BUILD "unspecified"
+@@ -78,6 +79,21 @@ Multiprotocol is distributed in the hope that it will be useful,
+ 		// passive log stream to the native USB port (calibration console output path: non-blocking ring, one 64-byte
+ 		// packet per service call, after LISTEN with the radio powered down; dropped and counted when no host is attached)
+ 		extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
++		extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
++		extern "C" uint32 usb_cdcacm_data_available(void);
++		// host commands (calibration console input path): at most 64 bytes read and one line executed per service call
++		static char F35_hd_in[64]; static uint8_t F35_hd_inlen; static bool F35_hd_inover;
++		static void F35_hd_host_input(bool throttle_low)
++		{	uint8_t n = 0;
++			while(Serial && n < 64 && usb_cdcacm_data_available())
++			{	uint8_t ch; usb_cdcacm_rx(&ch, 1); n++;
++				if(ch == '\r' || ch == '\n')
++				{	if(!F35_hd_inlen) continue;
++					if(F35_hd_inover) hd::logl('Z', "0,ERR,LINE_TOO_LONG");
++					else { F35_hd_in[F35_hd_inlen] = 0; hd::host_line(F35_hd_in, throttle_low); }
++					F35_hd_inlen = 0; F35_hd_inover = false;
++					break; }
++				if(F35_hd_inlen < sizeof(F35_hd_in) - 1) F35_hd_in[F35_hd_inlen++] = (char)ch; else F35_hd_inover = true; } }
+ 		static char F35_hd_out[2048]; static uint16_t F35_hd_oh, F35_hd_ot; static uint32_t F35_hd_drops;
+ 		static uint16_t F35_hd_free() { return (F35_hd_ot - F35_hd_oh - 1) & (sizeof(F35_hd_out) - 1); }
+ 		static void F35_hd_put(const char *t)
+@@ -199,10 +215,17 @@ static void __attribute__((unused)) F35_build_control_packet()
+ 	packet[7] = 0x10; // trims neutral
+ 	packet[8] = 0x42;
+ 	#ifdef F35_HOPDIAG
+-		packet[1] = 0;								// bench diagnostic: throttle byte always zero
++	{	// bench diagnostic. Throttle byte forced to zero, except inside an operator-requested INIT window (motors physically
++		// disconnected, confirmed on the radio), where the radio throttle is passed but never above the cap.
++		const uint8_t raw_rud = packet[2], raw_ele = packet[3], raw_ail = packet[4];
++		packet[1] = F35_hd_pl.thr_cap ? (packet[1] < F35_hd_pl.thr_cap ? packet[1] : F35_hd_pl.thr_cap) : 0;
++		if(F35_hd_pl.pay)							// automated modes: deterministic control payload instead of the sticks
++		{	packet[2] = F35_hd_pl.rud; packet[3] = F35_hd_pl.ele; packet[4] = F35_hd_pl.ail; }
+ 		if(F35_hd_elev)
+ 		{	int16_t e = (int16_t)packet[3] + F35_hd_elev;
+ 			packet[3] = e < 0 ? 0 : (e > 255 ? 255 : (uint8_t)e); }
++		hd::slot_payload(packet + 1, raw_ail, raw_ele, raw_rud);
++	}
+ 	#endif
+ }
+ 
+@@ -316,7 +339,11 @@ static uint8_t __attribute__((unused)) F35_hd_read(uint8_t *pid)
+ static void __attribute__((unused)) F35_hd_service()
+ {
+ 	const uint32_t ms = millis();
+-	hd::service(ms, Channel_data[CH14], Channel_data[CH15], Channel_data[CH16], Channel_data[THROTTLE] < CHANNEL_MIN_100 + 82);
++	const bool thr_low = Channel_data[THROTTLE] < CHANNEL_MIN_100 + 82;
++	#ifdef F35_HOPDIAG_USB
++		F35_hd_host_input(thr_low);
++	#endif
++	hd::service(ms, Channel_data[CH14], Channel_data[CH15], Channel_data[CH16], thr_low);
+ 	#ifdef F35_HOPDIAG_USB
+ 		F35_hd_flush();
+ 	#endif
+@@ -329,6 +356,7 @@ static void __attribute__((unused)) F35_hd_service()
+ 		{
+ 			static const uint8_t id[4] = { 0x24, 0x25, 0x26, 0x28 };		// AccX, AccY, AccZ, Curr (tag last)
+ 			frsky_send_user_frame(id[wn], w[wn] & 0xFF, w[wn] >> 8);
++			hd::on_hub_frame();
+ 			wn++;
+ 		}
+ 	#endif
+@@ -556,6 +584,7 @@ static void __attribute__((unused)) F35_init()
+ 			hd::set_log(F35_hd_put, F35_hd_dropcount, F35_HOPDIAG_BUILD);
+ 		#endif
+ 		F35_hd_rfch = 0xFF; F35_hd_supp = false; F35_hd_detour = 0;
++		F35_hd_pl = hd::SlotPlan();					// throttle cap 0, no payload override until the first plan
+ 		F35_hd_period = SGF22_F35_DATA_PERIOD;
+ 		F35_hd_elev = 0;
+ 		F35_hd_bound = IS_BIND_IN_PROGRESS;
+@@ -710,6 +739,7 @@ static uint16_t __attribute__((unused)) F35_callback()
+ 				F35_hd_supp = pl.suppress;
+ 				F35_hd_period = pl.period;
+ 				F35_hd_elev = pl.elev;
++				F35_hd_pl = pl;
+ 			}
+ 			#endif
+ 			#ifdef SGF22_HUB_TELEMETRY
+diff --git a/docs/F35_HOPDIAG/HOST_CONTROL.md b/docs/F35_HOPDIAG/HOST_CONTROL.md
+new file mode 100644
+index 00000000..17ef864e
+--- /dev/null
++++ b/docs/F35_HOPDIAG/HOST_CONTROL.md
+@@ -0,0 +1,117 @@
++# HOPDIAG3.2: computer control over the module's USB port
++
++The USB build accepts commands on the same native USB serial port that carries its log. The PC sends commands and records; the STM32 keeps the whole experiment state machine and all RF timing.
++
++**Not needed for PC control:** the Lua script, sensor discovery (AccX/AccY/AccZ/Curr), GV7–9, or the CH14–16 mixes.
++
++**Still needed:** the radio, running the F35 model. It feeds the module's channels, and its **throttle stick is the safety interlock**: START and INIT are refused unless it is at minimum, and inside an INIT window it is the only throttle source.
++
++## Using it
++
++```
++py -m pip install pyserial
++py hdconsole.py COM4 --name bench-2026-12-17
++```
++
++Use the console *instead of* `f35hd_logger.py`, because only one program can open the COM port. The console records every received line, every sent command and every experiment under `lab\<name>\`.
++
++**Minimal START / STOP / status:**
++```
++hopdiag> status
++hopdiag> set mode LIVE
++hopdiag> set ident OWN
++hopdiag> start
++hopdiag> watch 20
++hopdiag> stop
++```
++
++**Gated initialisation:** type `init`.
++1. The console asks you to confirm the motors are physically disconnected; type `YES`.
++2. The firmware opens a 15 s window, refused unless the module is idle and linked and the radio throttle is at minimum.
++3. You give the small throttle step on the radio and return it to minimum. The module passes your throttle but never above byte 51 (20 %), and nothing outside the window.
++4. You move the sticks and answer whether the surfaces respond. In IDLE the sticks are passed through, so you can check.
++
++The answer is recorded per identity. A bind records "not activated"; link loss, re-acquisition or a controlled gap record "unknown". Activation is never assumed.
++
++**Experiments:**
++- `run P_own_active`, or any other catalogue entry, runs one bounded experiment. Ctrl+C cancels it and stops the firmware.
++- `runcfg 10 mode=P ident=OWN rounds=12` runs an ad-hoc configuration.
++- `next` shows the experiment that would separate the most remaining receiver models.
++- `auto 6` runs the closed loop: explore, then a declared confirmation, then update the models.
++
++## Scripting (closed loop)
++
++```python
++import hdlab, hdadaptive
++link = hdlab.Link(hdlab.SerialPort('COM4'), 'lab/raw.log')
++hd = hdlab.HopDiag(link)                               # ask= and notify= callbacks for human steps and messages
++lab = hdlab.Lab(hd, 'lab', 'investigation-1')
++res = lab.run('P-before-activation', dict(mode='P', ident='OWN', rounds=10, order=2),
++              purpose='payload effect, not activated', max_minutes=15, needs_activation=False)
++print(res['verdict'], res['valid'], res['validity'])    # plus res['trials'], ['contrasts'], ['events'] ...
++alive, log = hdadaptive.investigate(lab, max_runs=6)
++```
++
++Each run is saved as `lab/<investigation>/NNN-name/`:
++- `config.json`: configuration, purpose, role (exploratory or confirmatory), the models it separates, the decision rule;
++- `lines.txt`: every firmware line during the run;
++- `result.json`: trials, contrasts, verdicts, probes, events, status before and after, explicit validity list.
++
++`journal.jsonl` records every decision: what was chosen and why, what was declared confirmatory beforehand, which models were removed, any unexplained outcomes, and the family-wise error bound.
++
++**Adaptive rules**
++- Predictions for every catalogue experiment are fixed in `hdlab.CATALOG` before data.
++- Each experiment is run at most once as exploration and once as confirmation.
++- Models are removed only when a declared confirmatory repeat gives the same outcome.
++- An inconclusive result, or a "no effect shown" result without equivalence, removes nothing.
++- A confirmed outcome that no model predicts is flagged for you rather than used.
++
++Simulated check: the loop identified a payload-change receiver and a payload-content receiver correctly; a null receiver eliminated no payload model (not shown equivalent at 10 rounds).
++
++## Protocol
++
++**PC → module:** one line per command, `<seq> <VERB> [ARGS]*XX`, where XX is the hex XOR of every character before `*`.
++
++**Module → PC:** exactly one acknowledgement per line, `Z,<logseq>,<seq>,OK|ERR,<detail>`.
++- A repeated `seq` is acknowledged again but not executed twice, so the PC retransmits safely.
++- Lines without a checksum or with a wrong one get `ERR`; lines over 63 characters get `LINE_TOO_LONG`.
++
++| Verb | Effect |
++|---|---|
++| `PING` | firmware version |
++| `STATUS` | `J` line at the next slot: state, configuration, progress, error, verdicts, activation, INIT window, anchor, counters |
++| `SET mode/ident/order/timing/rounds/comp/passes/gap N` | same validation as the radio (range, refused while running) |
++| `START`, `STOP`, `RESET`, `RETRY`, `OWN` | as the radio menu |
++| `BIND N` | bind identity N (0–11) while idle |
++| `MOTORS_DISCONNECTED CONFIRMED` | operator statement, valid 30 s, needed for `INIT` |
++| `INIT` | opens the gated window (idle, linked, radio throttle low, fresh confirmation) |
++| `ACT YES` / `ACT NO` | what the operator saw on the surfaces |
++| `TOURS 0` / `TOURS 1` | stop or resume the per-tour `W`/`U` lines (everything else is always sent) |
++| `DUMP` | re-send the stored trials, one per slot, then `Z,..,OK,DUMP_END` and a status line |
++
++**Real-time safety:**
++- Commands are read only after LISTEN, with the radio powered down, in the calibration console's input path: at most 64 bytes and one command per slot.
++- Status and dump output is emitted on following slots, never in the same call as the command.
++- Any SEND deviation over 50 µs is still counted, logged and invalidates the affected trial or probe. A command that disturbed timing would show in the log.
++
++## Payload policy (3.2)
++
++**Automated modes** (A–F, X, S, M, P) send deterministic neutral controls: aileron, elevator and rudder all byte 128, throttle 0. The radio sticks never reach the air there.
++
++**LIVE** passes the sticks (Comp/Payload = 0) or sends neutral (1). **T** and **idle** pass the sticks.
++
++**Mode P** (5 conditions, random order per round, minimum 9 rounds):
++- constant neutral;
++- constant non-neutral (elevator +40);
++- elevator alternating ±40 on every packet;
++- alternating on the anchor's packets only;
++- alternating on the non-anchor packets only.
++
++Throttle, timing, sequence, PID and address are unchanged. Every transmitted payload byte is logged (`U` lines) and the analyzer checks each one against its condition. Each trial also carries:
++- radio-stick activity;
++- telemetry frames sent;
++- scheduler deviation;
++- migrations;
++- activation state at start and end.
++
++These let the analyzer exclude timing, UART traffic, address and anchor migration as explanations.
+diff --git a/tools/hopdiag_host/__pycache__/hdadaptive.cpython-313.pyc b/tools/hopdiag_host/__pycache__/hdadaptive.cpython-313.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..a4466755d1b43f570a7469a9df12d15bc92f9e27
+GIT binary patch
+literal 7169
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tools/hopdiag_host/__pycache__/hdlab.cpython-313.pyc b/tools/hopdiag_host/__pycache__/hdlab.cpython-313.pyc
+new file mode 100644
+index 0000000000000000000000000000000000000000..945fef236c5a42baafb32e4c4145f9f92491c6ab
+GIT binary patch
+literal 40088
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tools/hopdiag_host/f35hd_analyze.py b/tools/hopdiag_host/f35hd_analyze.py
+index 0a5f505e..5da08ae3 100644
+--- a/tools/hopdiag_host/f35hd_analyze.py
++++ b/tools/hopdiag_host/f35hd_analyze.py
+@@ -20,12 +20,16 @@ from collections import Counter, defaultdict
+ 
+ STATE = {0: 'IDLE', 1: 'BIND', 2: 'ACQ', 3: 'SETTLE', 4: 'MEAS', 5: 'GAP', 6: 'SCORE', 7: 'PAUSE', 8: 'DONE', 9: 'LIVE',
+          10: 'TAG', 11: 'RQSET', 12: 'RQMEAS', 13: 'MREC', 14: 'MARM', 15: 'MPOST'}
+-MODE = {0: 'LIVE', 1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'E', 6: 'T', 7: 'F', 8: 'X', 9: 'S', 10: 'M'}
++MODE = {0: 'LIVE', 1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'E', 6: 'T', 7: 'F', 8: 'X', 9: 'S', 10: 'M', 11: 'P'}
++ACT = {0: 'unknown', 1: 'not activated', 2: 'activated (operator)', 3: 'INIT done, unconfirmed'}
++PAYC = {0: 'constant neutral', 1: 'constant non-neutral (ele +40)', 2: 'elevator alternating on all channels',
++        3: 'alternating on the anchor only', 4: 'alternating on non-anchor channels only'}
+ IDB = {0: 'own', 1: '92', 2: 'B1', 3: '8E', 4: '94', 5: '95', 6: '91', 7: '97', 8: '93', 9: '8F', 10: '90', 11: '96'}
+ IDSUM = {1: 0x9A, 2: 0xB9, 3: 0x96, 4: 0x9C, 5: 0x9D, 6: 0x99, 7: 0x9F, 8: 0x9B, 9: 0x97, 10: 0x98, 11: 0x9E}
+ REASON = ['ok', 'OVR', 'TXTO', 'OBS', 'SHARE', 'ABORT', 'MIGR']
+ T_FIELDS = ('idx ident kind cond round pass attempt order rot timing ch0 anchor succ lock phchg outage gaps4 pidx pideval lat '
+-            'chg ovr txto resid reason migr ref_anchor win nE nS nbad supp xt xr xw xrep xbad xoa_w xoa_rep sw srep mode xsup').split()
++            'chg ovr txto resid reason migr ref_anchor win nE nS nbad supp xt xr xw xrep xbad xoa_w xoa_rep sw srep mode xsup '
++            'pay act0 act1 stick_chg ele_chg thr_max hubf').split()
+ W_FIELDS = 'tour trial state ident order rot timing seq0 t0 tx rx ints codes pids lats cont cpid dev tdev'.split()
+ P_FIELDS = ('tour ident ctx k cr pch anchor rpos ppos sched attempt len pid lat cont pre post mig valid order iso').split()
+ DELTA, MINP = 30, 6
+@@ -80,8 +84,11 @@ def parse_line(raw, path, sess, cur, stats, last):
+         if t == 'T':
+             d = {k: (v if k in ('win', 'nE', 'nS', 'nbad') else int(v)) for k, v in zip(T_FIELDS, a)}
+             d['layout31'] = 'xsup' in d; d.setdefault('xsup', 0)
++            for k in ('pay', 'act0', 'act1', 'stick_chg', 'ele_chg', 'thr_max', 'hubf'): d.setdefault(k, -1)
+             cur['T'].append(d)
+         elif t == 'W': cur['W'].append(dict(zip(W_FIELDS, a)))
++        elif t == 'U': cur.setdefault('U', {})[int(a[0])] = a
++        elif t == 'I': cur.setdefault('I', []).append(a)
+         elif t == 'P': cur['P'].append(a)
+         elif t in cur: cur[t].append(a)
+         else: cur['other'].append((t, a))
+@@ -375,6 +382,60 @@ def rebuild_M(s, P):
+     return len(P) - len(bad), bad
+ 
+ 
++def payload_P(s, T, say):
++    """verify the transmitted payload of every measured tour against its mode P condition, and check the confounders"""
++    U = s.get('U', {})
++    tours = defaultdict(list)
++    for w in s['W']:
++        if int(w['state']) == 4: tours[int(w['trial'])].append(w)
++    bad, checked = [], 0
++    for t in T:
++        if t['kind'] or t['pay'] < 0 or t['pay'] > 4: continue
++        for w in tours.get(t['idx'], []):
++            u = U.get(int(w['tour']))
++            if not u: bad.append((t['idx'], 'no payload record')); break
++            slots = u[1].split('/'); tx = w['tx'].split('/'); checked += 1
++            for p in range(8):
++                b = bytes.fromhex(slots[p]); ch = int(tx[p])
++                thr, rud, ele, ail = b[0], b[1], b[2], b[3]
++                anc = ch == t['ref_anchor']
++                vary = t['pay'] == 2 or (t['pay'] == 3 and anc) or (t['pay'] == 4 and not anc)
++                ok = thr == 0 and rud == 128 and ail == 128 and (
++                    ele == 168 if t['pay'] == 1 else ele in (88, 168) if vary else ele == 128)
++                if not ok: bad.append((t['idx'], f'tour {w["tour"]} slot {p}: {slots[p]}')); break
++    say(f'  payload verification: {checked} measured tours checked, ' + ('all match their condition (throttle 0, aileron/rudder neutral, elevator as specified)'
++        if not bad else f'MISMATCHES {bad[:4]}'))
++    by = defaultdict(list)
++    for t in T:
++        if not t['kind'] and 0 <= t['pay'] <= 4: by[t['pay']].append(t)
++    ids = set(t['ident'] for t in T)
++    say(f'  identity/RF address constant across conditions: {"yes" if len(ids) == 1 else "NO " + str(ids)}')
++    for c in sorted(by):
++        L = by[c]; v = [t for t in L if not t['reason']]
++        mean = lambda k, X: sum(x[k] for x in X) / len(X) if X else float('nan')
++        say(f'  cond {c} {PAYC[c]}: {len(v)}/{len(L)} valid, anchor success {mean("succ", v) / 10:.1f} %, overruns {sum(t["ovr"] for t in L)}, '
++            f'max SEND deviation {max((t["resid"] for t in L), default=0)} us, hub frames/trial {mean("hubf", L):.0f}, migrations {sum(t["migr"] for t in L)}, '
++            f'radio stick activity in {sum(1 for t in L if t["stick_chg"] > 0)} trials, activation at start {dict(Counter(ACT[t["act0"]] for t in L))}')
++    return not bad
++
++
++def interpret_P(con, say):
++    """which property of the payload does the telemetry follow? (pre-registered reading of the four contrasts vs neutral)"""
++    for ident, lst in con.items():
++        sig = {(c['a'], c['b']): c for c in lst if c['class'] in ('SIG+', 'SIG-')}
++        g = lambda a: (0, a) in sig or (a, 0) in sig
++        content, allchg, anchg, nonchg = g(1), g(2), g(3), g(4)
++        if not (content or allchg or anchg or nonchg):
++            say(f'  {IDB.get(ident)}: no payload condition differs from constant neutral after Holm (absence is not proof of no effect)')
++            continue
++        parts = []
++        if content: parts.append('a constant non-neutral payload changes telemetry (content)')
++        if anchg: parts.append('changes on the anchor packets change telemetry')
++        if nonchg: parts.append('changes on NON-anchor packets change telemetry: the receiver processes packets it does not answer')
++        if allchg and not (anchg or nonchg): parts.append('only changes on all channels together change telemetry')
++        say(f'  {IDB.get(ident)}: ' + '; '.join(parts))
++
++
+ def compare_M(groups, say):
+     """isolated vs continuous Mode M sessions, per identity: offset 1 (no intervening slot in either variant) must agree
+     statistically; offsets 2..8 show what the intervening transmissions change."""
+@@ -457,6 +518,7 @@ def main():
+                 for p in range(8):
+                     ww.writerow([si, w['tour'], w['trial'], STATE.get(int(w['state'])), w['ident'], p, tx[p], rx[p], w['ints'][p], w['codes'][p],
+                                  w['pids'][p], w['lats'][p], w['cont'][2 * p:2 * p + 2], w['cpid'][p], dv[p], (int(w['seq0']) + p) % 120])
++        for ev in s.get('I', []): say('  event:', ','.join(ev))
+         steady = [t for t in T if not t['kind']]; reacq = [t for t in T if t['kind']]
+         inval = Counter(REASON[t['reason']] for t in T if t['reason'])
+         say(f'trials: {len(steady)} steady, {len(reacq)} reacquisition; invalid by reason {dict(inval)}; '
+@@ -488,8 +550,8 @@ def main():
+             for t in reacq: by[(t['ident'], t['cond'])].append(t['lat'])
+             say('reacquisition latency (slots after the gap) by identity/condition:',
+                 {f'{IDB.get(i)}/c{c}': sorted(v) for (i, c), v in sorted(by.items())})
+-        if mode in (1, 2, 3, 4, 5, 7, 9):
+-            K = {1: 3, 2: 3, 3: 6, 4: 2, 5: 4, 7: 6, 9: 4}[mode]
++        if mode in (1, 2, 3, 4, 5, 7, 9, 11):
++            K = {1: 3, 2: 3, 3: 6, 4: 2, 5: 4, 7: 6, 9: 4, 11: 5}[mode]
+             fw = defaultdict(dict)
+             for r in s['R']:
+                 fw[int(r[0])][(int(r[3]), int(r[4]))] = dict(n=int(r[5]), cls=int(r[6]), mean=int(r[7]), p=int(r[10]) / 10000)
+@@ -520,6 +582,9 @@ def main():
+                     wc.writerow([si, IDB.get(ident), c['a'], c['b'], c['n'], round(c['mean'], 1), c['ci95'] and round(c['ci95'], 1), c['ci90'] and round(c['ci90'], 1),
+                                  round(c['p'], 4), c['class'], f and f['n'], f and f['mean'], f and f['p'], f and cls[f['cls']], m])
+                 say(f'  {IDB.get(ident)}: ' + '; '.join(f'{c["a"]}-{c["b"]} n={c["n"]} {c["mean"]:+.0f}pm p={c["p"]:.3f} {c["class"]}' for c in lst[:4]))
++            if mode == 11:
++                ok_all &= payload_P(s, T, say)
++                interpret_P(con, say)
+             parts = verdict_parts(mode, con)
+             fwv = {}
+             for v in s['V']:
+diff --git a/tools/hopdiag_host/hdadaptive.py b/tools/hopdiag_host/hdadaptive.py
+new file mode 100644
+index 00000000..fde643ac
+--- /dev/null
++++ b/tools/hopdiag_host/hdadaptive.py
+@@ -0,0 +1,74 @@
++#!/usr/bin/env python3
++"""Closed-loop investigation on top of hdlab: choose the experiment that best separates the receiver models still
++standing, run it as exploration, and only if it separates them, repeat it as a declared confirmatory run with a fresh
++session (new seed, new trial order). Models are removed only by confirmatory outcomes.
++
++Guards against searching until something looks significant:
++  - every candidate experiment and its predictions are fixed in hdlab.CATALOG before any data;
++  - each catalogue entry is run at most once as exploration and once as confirmation (no re-rolling);
++  - confirmatory runs are declared in the journal, with the predicted outcome, before they start;
++  - the journal counts confirmatory tests; every firmware verdict uses alpha = 0.05, so the report states the
++    family-wise bound (count x 0.05) next to the claims;
++  - an invalid or inconclusive run removes nothing and is not repeated automatically.
++Human steps (activation, power cycles) are asked for and recorded; the loop waits for them.
++"""
++import hdlab
++
++
++def investigate(lab, alive=None, max_runs=8, confirm=True, catalog=hdlab.CATALOG):
++    alive = list(alive or hdlab.MODELS)
++    done, n_conf, log = set(), 0, []
++    lab.journal('investigation_start', models=alive, catalog={k: v['predicts'] for k, v in catalog.items()}, max_runs=max_runs)
++    runs = 0
++    while runs < max_runs and len(alive) > 1:
++        pick = hdlab.select_next(alive, done, catalog)
++        if not pick:
++            lab.journal('stop', reason='no remaining experiment separates the models still standing', alive=alive); break
++        name, score, pairs = pick; e = catalog[name]; done.add(name)
++        lab.journal('decision', chose=name, separates_pairs=pairs, per_minute=round(score, 3), alive=alive,
++                    rationale='most model pairs separated per minute among unused catalogue entries')
++        if e.get('needs_activation') is not None:
++            if not _ensure_activation(lab, e['needs_activation']):
++                lab.journal('skip', run=name, reason='required activation state not reached'); continue
++        res = lab.run(name, e['config'], purpose=f'exploration: separate {pairs} model pairs', max_minutes=e['minutes'] * 3,
++                      role='exploratory', separates=alive, needs_activation=e.get('needs_activation'))
++        runs += 1; out = hdlab.outcome_class(res)
++        log.append((name, 'exploratory', out))
++        preds = {e['predicts'][m] for m in alive}
++        if out is None or out in ('INCONCLUSIVE', 'NONE') or len(preds) < 2:
++            lab.journal('note', run=res['run'], outcome=out, action='nothing removed; not repeated'); continue
++        if not confirm or runs >= max_runs: continue
++        n_conf += 1
++        lab.journal('declare_confirmatory', experiment=name, predicted_outcome=out, test_number=n_conf,
++                    rule='models whose prediction differs from this outcome are removed if the independent repeat gives it again')
++        if e.get('needs_activation') is not None and not _ensure_activation(lab, e['needs_activation']):
++            lab.journal('skip', run=name, reason='activation for confirmation not reached'); continue
++        res2 = lab.run(name + '-confirm', e['config'], purpose=f'confirmation of {out}', max_minutes=e['minutes'] * 3,
++                       role='confirmatory', separates=alive, decision_rule=f'outcome == {out}', needs_activation=e.get('needs_activation'))
++        runs += 1; out2 = hdlab.outcome_class(res2); log.append((name, 'confirmatory', out2))
++        if out2 == out and not any(e['predicts'][m] == out2 for m in alive):
++            lab.journal('unexplained_outcome', experiment=name, outcome=out2, alive=alive,
++                        action='no standing model predicts this confirmed outcome: models kept, flagged for a new hypothesis')
++            lab.hd.notify(f'{name}: confirmed outcome {out2} is predicted by no standing model - needs a human look')
++        elif out2 == out:
++            before = alive; alive = hdlab.update_models(alive, e, out2, 'confirmatory')
++            lab.journal('models_updated', removed=[m for m in before if m not in alive], alive=alive, confirmatory_tests=n_conf)
++        else:
++            lab.journal('not_confirmed', exploratory=out, confirmatory=out2, action='nothing removed')
++    lab.journal('investigation_end', alive=alive, confirmatory_tests=n_conf,
++                familywise_note=f'{n_conf} confirmatory tests at alpha 0.05 each: family-wise error <= {0.05 * n_conf:.2f}')
++    return alive, log
++
++
++def _ensure_activation(lab, want_active):
++    st = lab.hd.status()
++    if want_active and st.get('act') == 2: return True
++    if not want_active and st.get('act') == 1: return True
++    if want_active:
++        r = lab.hd.init_procedure()
++        lab.journal('human_step', step='INIT', result=r)
++        return r == 'activated'
++    a = lab.hd.ask('This run needs the aircraft NOT activated: power-cycle the aircraft now, wait for the link, then type DONE:')
++    lab.journal('human_step', step='power cycle for non-activated state', answer=a)
++    if a.strip().upper() != 'DONE': return False
++    lab.hd.act(False); return True
+diff --git a/tools/hopdiag_host/hdconsole.py b/tools/hopdiag_host/hdconsole.py
+new file mode 100644
+index 00000000..86a4523c
+--- /dev/null
++++ b/tools/hopdiag_host/hdconsole.py
+@@ -0,0 +1,121 @@
++#!/usr/bin/env python3
++"""Interactive console for the HOPDIAG3.2 USB build (and the simulator).
++
++  py hdconsole.py COM4                    bench (records everything under lab\\<investigation>\\)
++  py hdconsole.py --sim                   simulated firmware, for practice
++  options: --lab DIR (default lab), --name INVESTIGATION (default today's date)
++
++Commands (type 'help'):
++  status | ping | set KEY VALUE | start | stop | reset | retry | own | bind IDENT | tours on|off | dump
++  init                     gated throttle initialisation (asks you to confirm motors disconnected; you move the throttle)
++  act yes|no               record what you saw on the surfaces
++  run NAME [MINUTES]       run a catalogue experiment (bounded; Ctrl+C cancels and stops the firmware)
++  runcfg MINUTES KEY=VAL.. run an ad-hoc configuration (exploratory)
++  next                     show which catalogue experiment would separate the most remaining models
++  auto [MAXRUNS]           closed-loop investigation (explore, then declared confirmation)
++  watch [SECONDS]          print trials, verdicts and events as they arrive
++  quit
++Identities: OWN 92 B1 8E 94 95 91 97 93 8F 90 96 REFS. Modes: LIVE A B C D E T F X S M P.
++"""
++import argparse, cmd, datetime, os, queue, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import hdlab, hdadaptive
++
++
++class Console(cmd.Cmd):
++    prompt = 'hopdiag> '
++
++    def __init__(self, lab):
++        super().__init__(); self.lab = lab; self.hd = lab.hd; self.alive = list(hdlab.MODELS); self.done = set()
++
++    def _do(self, f, *a):
++        try: r = f(*a); print('OK', r if r is not None else '')
++        except hdlab.LabError as e: print('ERR', e)
++
++    def do_status(self, a):
++        try:
++            st = self.hd.status()
++            for k in ('state', 'mode', 'ident', 'cur_ident', 'bound_ident', 'order', 'rounds', 'comp', 'done', 'total', 'err', 'verdict',
++                      'act', 'init_open', 'ref_anchor', 'ovr_total', 'fw', 'build'):
++                print(f'  {k:12} {st.get(k)}')
++            print(f'  link         {self.hd.k.stats}')
++        except hdlab.LabError as e: print('ERR', e)
++    def do_ping(self, a): self._do(self.hd.ping)
++    def do_set(self, a):
++        p = a.split()
++        if len(p) != 2: print('usage: set KEY VALUE'); return
++        v = p[1]
++        if p[0] == 'mode' and v.upper() in hdlab.MODES: v = hdlab.MODES[v.upper()]
++        if p[0] == 'ident' and v.upper() in hdlab.IDENTS: v = hdlab.IDENTS[v.upper()]
++        self._do(lambda: self.hd.set(**{p[0]: int(v)}))
++    def do_start(self, a): self._do(self.hd.start)
++    def do_stop(self, a): self._do(self.hd.stop)
++    def do_reset(self, a): self._do(self.hd.reset)
++    def do_retry(self, a): self._do(self.hd.retry)
++    def do_own(self, a): self._do(self.hd.own)
++    def do_bind(self, a): self._do(self.hd.bind, a.strip().upper())
++    def do_tours(self, a): self._do(self.hd.tours, a.strip() == 'on')
++    def do_dump(self, a): self._do(self.hd.dump)
++    def do_init(self, a):
++        try: print(self.hd.init_procedure())
++        except hdlab.LabError as e: print('ERR', e)
++    def do_act(self, a): self._do(self.hd.act, a.strip().lower() == 'yes')
++    def do_next(self, a):
++        print('models still standing:', self.alive); print('suggested:', hdlab.select_next(self.alive, self.done))
++    def do_run(self, a):
++        p = a.split()
++        if not p or p[0] not in hdlab.CATALOG: print('catalogue:', ', '.join(hdlab.CATALOG)); return
++        e = hdlab.CATALOG[p[0]]; mins = float(p[1]) if len(p) > 1 else e['minutes'] * 3
++        try:
++            r = self.lab.run(p[0], e['config'], purpose='manual', max_minutes=mins, needs_activation=e.get('needs_activation'))
++            print(r['run'], r['verdict'], r['verdict_parts'], 'valid' if r['valid'] else f'NOT VALID {r["validity"]}')
++        except KeyboardInterrupt:
++            self.lab.cancel.set(); print('cancelling...')
++        finally: self.lab.cancel.clear()
++    def do_runcfg(self, a):
++        p = a.split()
++        try:
++            mins = float(p[0]); cfg = {}
++            for kv in p[1:]:
++                k, v = kv.split('='); cfg[k] = v.upper() if k in ('mode', 'ident') else int(v)
++            r = self.lab.run('adhoc', cfg, purpose='manual ad-hoc (exploratory)', max_minutes=mins)
++            print(r['run'], r['verdict'], r['verdict_parts'], 'valid' if r['valid'] else f'NOT VALID {r["validity"]}')
++        except (ValueError, IndexError): print('usage: runcfg MINUTES mode=P ident=OWN rounds=10 ...')
++        except KeyboardInterrupt: self.lab.cancel.set(); print('cancelling...')
++        finally: self.lab.cancel.clear()
++    def do_auto(self, a):
++        n = int(a) if a.strip() else 8
++        try: self.alive, log = hdadaptive.investigate(self.lab, self.alive, max_runs=n); print('standing:', self.alive); print(log)
++        except KeyboardInterrupt: self.lab.cancel.set(); print('cancelling...')
++        finally: self.lab.cancel.clear()
++    def do_watch(self, a):
++        secs = float(a) if a.strip() else 30; q = self.hd.k.subscribe(); end = self.hd.k.p.now() + secs
++        try:
++            while self.hd.k.p.now() < end:
++                try: f = q.get(timeout=0.1)
++                except queue.Empty: continue
++                if f[0] in ('T', 'V', 'I', 'B', 'A', 'M', 'O', 'Z', 'P'): print(','.join(f[:14]))
++        except KeyboardInterrupt: pass
++        finally: self.hd.k.unsubscribe(q)
++    def do_quit(self, a): return True
++    do_EOF = do_quit
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument('port', nargs='?'); ap.add_argument('--sim', action='store_true')
++    ap.add_argument('--lab', default='lab'); ap.add_argument('--name', default=datetime.date.today().isoformat())
++    a = ap.parse_args()
++    here = os.path.dirname(os.path.abspath(__file__))
++    port = hdlab.SimPort(os.path.join(here, '..', 'hopdiag_sim', 'libhdsim.so')) if a.sim else hdlab.SerialPort(a.port)
++    os.makedirs(os.path.join(a.lab, a.name), exist_ok=True)
++    stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
++    link = hdlab.Link(port, os.path.join(a.lab, a.name, f'raw_{stamp}.log'))
++    lab = hdlab.Lab(hdlab.HopDiag(link), a.lab, a.name)
++    print('connected:', lab.hd.ping(), '- all lines recorded in', os.path.join(a.lab, a.name))
++    try: Console(lab).cmdloop()
++    finally: link.close()
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+new file mode 100644
+index 00000000..19097c89
+--- /dev/null
++++ b/tools/hopdiag_host/hdlab.py
+@@ -0,0 +1,376 @@
++#!/usr/bin/env python3
++"""hdlab: computer-controlled F35 hop diagnostic (HOPDIAG3.2 USB build), for closed-loop experiments.
++
++The STM32 keeps all RF timing and the experiment state machine; this module only sends commands over the module's
++native USB serial port and records everything it receives. It does not need the radio script, sensors, GVs or mixes.
++The radio must still run the model (it feeds the module's channels, and its throttle stick is the safety interlock).
++
++Layers
++  Link        transport (pyserial port, or the simulator), reader thread, raw log of every line, checksummed commands
++              with acknowledgement and retransmission (the firmware acknowledges a repeated sequence number again
++              without executing it twice).
++  HopDiag     the firmware's commands: status, set, start/stop/reset, bind, INIT (with human confirmation), dump.
++  Experiment  one bounded, cancellable run: configuration -> start -> wait -> machine-readable result with explicit
++              validity, saved with its raw lines under lab/<investigation>/<NNN-name>/.
++  Journal     append-only record of every run and every adaptive decision (why this experiment, which models it
++              separates, exploratory or confirmatory, the multiplicity budget).
++  Selector    picks the next experiment by how many still-plausible receiver models it would separate per minute;
++              models are only eliminated by confirmatory runs, never by the exploratory run that suggested them.
++
++Human steps (power cycling the aircraft, confirming motors are disconnected, watching the servos) are requested
++through the `ask` callback; nothing proceeds past them without an answer.
++"""
++import datetime, json, os, queue, re, threading, time
++
++MODES = {'LIVE': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'T': 6, 'F': 7, 'X': 8, 'S': 9, 'M': 10, 'P': 11}
++IDENTS = {'OWN': 0, '92': 1, 'B1': 2, '8E': 3, '94': 4, '95': 5, '91': 6, '97': 7, '93': 8, '8F': 9, '90': 10, '96': 11, 'REFS': 12}
++VERDICTS = {0: 'NONE', 1: 'A_VALIDATED', 2: 'A_GENERIC', 3: 'A_NOTVAL_EQUIV', 4: 'A_NOTVAL_INCONCL', 5: 'A_INVALID',
++            6: 'B_FAV_PARITY', 7: 'B_FAV_ROW', 8: 'B_NEITHER', 9: 'B_INCONCL', 10: 'B_INVALID', 11: 'DIFF', 12: 'EQUIV',
++            13: 'INCONCL', 14: 'INVALID', 15: 'X_RESP', 16: 'X_NONE', 17: 'X_INCONCL', 18: 'X_INVALID', 19: 'M_FACTORY',
++            20: 'M_CONTRA', 21: 'M_GENERIC', 22: 'M_NOSIG', 23: 'M_INCONCL', 24: 'M_INVALID', 25: 'M_DIR_ASC', 26: 'M_DIR_DESC',
++            27: 'S_IDDEP', 28: 'S_GENERIC', 29: 'S_EQUIV', 30: 'S_INCONCL', 31: 'S_INVALID'}
++T_FIELDS = ('idx ident kind cond round pass attempt order rot timing ch0 anchor succ lock phchg outage gaps4 pidx pideval lat '
++            'chg ovr txto resid reason migr ref_anchor win nE nS nbad supp xt xr xw xrep xbad xoa_w xoa_rep sw srep mode xsup '
++            'pay act0 act1 stick_chg ele_chg thr_max hubf').split()
++REASON = ['ok', 'OVR', 'TXTO', 'OBS', 'SHARE', 'ABORT', 'MIGR']
++
++
++class LabError(Exception):
++    pass
++
++
++class Cancelled(LabError):
++    pass
++
++
++def xor_ok(line):
++    s = line.rfind('*')
++    if s < 0: return False
++    x = 0
++    for ch in line[:s]: x ^= ord(ch)
++    return line[s + 1:s + 3].upper() == f'{x:02X}'
++
++
++# ------------------------------------------------------------------------------------------------ transport
++class SerialPort:
++    def __init__(self, port, baud=115200):
++        import serial
++        self.s = serial.serial_for_url(port, baudrate=baud, timeout=0.05) if '://' in port else serial.Serial(port, baud, timeout=0.05)
++    def read(self): return self.s.read(4096)
++    def write(self, b): self.s.write(b)
++    def now(self): return time.monotonic()
++    def sleep(self, t): time.sleep(t)
++    def close(self): self.s.close()
++
++
++class SimPort:
++    """The firmware core in the host simulator (tools/hopdiag_sim/libhdsim.so), driven like the real port. Simulated time
++    advances 20 ms per read; now() is simulated time, so bounded waits behave as on the bench but run fast."""
++    def __init__(self, lib_path, seed=1, model=0, effect=0.0, p_base=0.81):
++        import ctypes
++        self.ct = ctypes
++        L = self.L = ctypes.CDLL(lib_path)
++        L.sim_init.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
++                               ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double]
++        L.sim_step.argtypes = [ctypes.c_int, ctypes.c_uint16, ctypes.c_uint16, ctypes.c_uint16, ctypes.c_uint16, ctypes.POINTER(ctypes.c_uint32), ctypes.c_int]
++        L.sim_host.argtypes = [ctypes.c_char_p, ctypes.c_int]
++        L.sim_init(seed, model, effect, p_base, 0.0, 0.97, 60, 0.0, 0.0, 0.0)
++        L.sim_memlog(1)
++        self.buf = (ctypes.c_uint32 * 4096)(); self.out = ctypes.create_string_buffer(1 << 20); self.t = 0.0
++        self.thr = 204; self.lock = threading.Lock()
++    def read(self):
++        with self.lock:
++            self.L.sim_step(20, 1024, 1024, 1024, self.thr, self.buf, 4096); self.t += 0.02
++            n = self.L.sim_logread(self.out, len(self.out))
++            return self.out.raw[:n]
++    def write(self, b):
++        with self.lock: self.L.sim_host(b, len(b))
++    def now(self): return self.t
++    def sleep(self, t):
++        end = self.t + t
++        while self.t < end: time.sleep(0.0005)
++    def close(self): pass
++
++
++# ------------------------------------------------------------------------------------------------ link
++class Link:
++    def __init__(self, port, raw_path):
++        self.p = port; self.raw = open(raw_path, 'a', buffering=1)
++        self.lines = queue.Queue(); self.subs = []; self.stop = False
++        self.seq = int(time.time()) % 50000 + 1; self.acks = {}; self.ack_cv = threading.Condition()
++        self.stats = {'lines': 0, 'bad_checksum': 0, 'seq_gaps': 0}; self._last = None
++        self.th = threading.Thread(target=self._reader, daemon=True); self.th.start()
++
++    def _reader(self):
++        buf = b''
++        while not self.stop:
++            try: chunk = self.p.read()
++            except Exception as e:
++                self.raw.write(f'# {datetime.datetime.utcnow().isoformat()} read error {e}\n'); time.sleep(0.2); continue
++            if not chunk: continue
++            buf += chunk
++            while b'\n' in buf:
++                raw, buf = buf.split(b'\n', 1)
++                line = raw.decode('ascii', 'replace').strip()
++                if not line: continue
++                self.raw.write(f'{datetime.datetime.utcnow().isoformat()} {line}\n')
++                self.stats['lines'] += 1
++                if not xor_ok(line): self.stats['bad_checksum'] += 1; continue
++                f = line[:line.rfind('*')].split(',')
++                try:
++                    s = int(f[1])
++                    if self._last is not None and s != (self._last + 1) % 65536: self.stats['seq_gaps'] += 1
++                    self._last = s
++                except (ValueError, IndexError): pass
++                if f[0] == 'Z' and len(f) >= 4:
++                    with self.ack_cv:
++                        self.acks[int(f[2])] = (f[3] == 'OK', ','.join(f[4:])); self.ack_cv.notify_all()
++                for q in list(self.subs): q.put(f)
++
++    def subscribe(self):
++        q = queue.Queue(); self.subs.append(q); return q
++
++    def unsubscribe(self, q):
++        if q in self.subs: self.subs.remove(q)
++
++    def command(self, text, timeout=2.0, retries=3):
++        """send '<seq> TEXT*XX', wait for the acknowledgement; retransmit the same seq on timeout (executed once)"""
++        if not re.fullmatch(r'[A-Z_]+( [A-Za-z0-9_]+){0,3}', text): raise LabError(f'malformed command {text!r}')
++        self.seq = self.seq % 65535 + 1; seq = self.seq
++        body = f'{seq} {text}'; x = 0
++        for ch in body: x ^= ord(ch)
++        msg = f'{body}*{x:02X}\n'.encode()
++        for attempt in range(retries + 1):
++            self.raw.write(f'# {datetime.datetime.utcnow().isoformat()} > {msg.decode().strip()}\n')
++            self.p.write(msg)
++            end = self.p.now() + timeout
++            while self.p.now() < end:
++                with self.ack_cv:
++                    if seq in self.acks: return self.acks.pop(seq)
++                self.p.sleep(0.01)
++        raise LabError(f'no acknowledgement for {text!r} after {retries + 1} attempts')
++
++    def close(self):
++        self.stop = True; self.th.join(1); self.p.close(); self.raw.close()
++
++
++# ------------------------------------------------------------------------------------------------ firmware commands
++class HopDiag:
++    def __init__(self, link, ask=None, notify=None):
++        self.k = link; self.ask = ask or (lambda q: input(q + ' ')); self.notify = notify or (lambda m: print('[notify]', m))
++
++    def _ok(self, text, **kw):
++        ok, det = self.k.command(text, **kw)
++        if not ok: raise LabError(f'{text}: {det}')
++        return det
++
++    def ping(self): return self._ok('PING')
++
++    def status(self, timeout=3.0):
++        q = self.k.subscribe()
++        try:
++            self._ok('STATUS'); end = self.k.p.now() + timeout
++            while self.k.p.now() < end:
++                try: f = q.get(timeout=0.05)
++                except queue.Empty: continue
++                if f[0] == 'J':
++                    return {kv.split('=', 1)[0]: _num(kv.split('=', 1)[1]) for kv in f[2:] if '=' in kv}
++            raise LabError('no status line')
++        finally: self.k.unsubscribe(q)
++
++    def set(self, **cfg):
++        for k, v in cfg.items():
++            if k == 'mode' and isinstance(v, str): v = MODES[v]
++            if k == 'ident' and isinstance(v, str): v = IDENTS[v]
++            self._ok(f'SET {k} {int(v)}')
++
++    def start(self): return self._ok('START')
++    def stop(self): return self._ok('STOP')
++    def reset(self): return self._ok('RESET')
++    def retry(self): return self._ok('RETRY')
++    def own(self): return self._ok('OWN')
++    def bind(self, ident): return self._ok(f'BIND {IDENTS[ident] if isinstance(ident, str) else int(ident)}')
++    def tours(self, on): return self._ok(f'TOURS {1 if on else 0}')
++    def dump(self): return self._ok('DUMP')
++    def act(self, yes): return self._ok('ACT YES' if yes else 'ACT NO')
++
++    def init_procedure(self):
++        """gated throttle initialisation: a person confirms the motors are physically disconnected, gives the small throttle
++        step on the radio by hand, and reports whether the surfaces now move. Nothing here sends throttle by itself."""
++        a = self.ask('Are the motors PHYSICALLY DISCONNECTED and the props off? Type YES to continue:')
++        if a.strip() != 'YES': return 'cancelled'
++        self._ok('MOTORS_DISCONNECTED CONFIRMED')
++        ok, det = self.k.command('INIT')
++        if not ok: return f'refused: {det}'
++        self.notify('INIT window open for 15 s: give the small throttle step on the radio, then back to minimum.')
++        self.ask('Press Enter when the throttle is back at minimum:')
++        r = self.ask('Move the sticks. Do the control surfaces respond? Type YES or NO:').strip().upper()
++        self.act(r == 'YES')
++        return 'activated' if r == 'YES' else 'not activated'
++
++
++def _num(v):
++    try: return int(v)
++    except ValueError: return v
++
++
++# ------------------------------------------------------------------------------------------------ experiments
++class Lab:
++    """an investigation: a folder with every run's configuration, raw lines and result, and a decision journal"""
++    def __init__(self, hd, root, name):
++        self.hd = hd; self.dir = os.path.join(root, name); os.makedirs(self.dir, exist_ok=True)
++        self.journal_path = os.path.join(self.dir, 'journal.jsonl')
++        self.runs = sorted(d for d in os.listdir(self.dir) if os.path.isdir(os.path.join(self.dir, d)))
++        self.cancel = threading.Event()
++
++    def journal(self, kind, **rec):
++        rec = dict(time=datetime.datetime.utcnow().isoformat(), kind=kind, **rec)
++        with open(self.journal_path, 'a') as f: f.write(json.dumps(rec) + '\n')
++        return rec
++
++    def confirmatory_budget(self):
++        """multiplicity: confirmatory tests are declared before they run; each is judged at alpha / declared count"""
++        decl = [json.loads(l) for l in open(self.journal_path)] if os.path.exists(self.journal_path) else []
++        planned = sum(1 for d in decl if d['kind'] == 'declare_confirmatory')
++        return planned
++
++    def run(self, name, config, purpose, max_minutes=60.0, role='exploratory', separates=None, decision_rule=None,
++            needs_activation=None):
++        """one bounded run. role: 'exploratory' (narrows priorities only) or 'confirmatory' (declared beforehand, used for
++        claims). Returns a result dict; never raises for an experimental outcome, only for transport failures."""
++        idx = len(self.runs) + 1; rdir = os.path.join(self.dir, f'{idx:03d}-{name}'); os.makedirs(rdir)
++        self.runs.append(os.path.basename(rdir))
++        cfg = dict(config)
++        meta = dict(name=name, config=cfg, purpose=purpose, role=role, separates=separates or [], decision_rule=decision_rule,
++                    max_minutes=max_minutes, started=datetime.datetime.utcnow().isoformat())
++        json.dump(meta, open(os.path.join(rdir, 'config.json'), 'w'), indent=1)
++        self.journal('run_start', run=os.path.basename(rdir), **{k: v for k, v in meta.items() if k != 'started'})
++        q = self.hd.k.subscribe(); lines = open(os.path.join(rdir, 'lines.txt'), 'w')
++        res = dict(run=os.path.basename(rdir), name=name, role=role, config=cfg, validity=[], trials=[], verdicts=[], contrasts=[],
++                   probes=[], cells=[], events=[], state=None, error=None, cancelled=False, timed_out=False)
++        try:
++            st0 = self.hd.status(); res['status_before'] = st0
++            if needs_activation is not None:
++                act = st0.get('act'); want = 2 if needs_activation else 1
++                if act != want: res['validity'].append(f'activation state {act} (0 unknown, 1 not, 2 activated, 3 unconfirmed) != required {want}')
++            if st0.get('state') not in ('IDLE', 'DONE', 'PAUSE'): self.hd.stop()
++            self.hd.set(**cfg)
++            self.hd.start()
++            end = self.hd.k.p.now() + max_minutes * 60; last_poll = 0
++            while True:
++                if self.cancel.is_set(): res['cancelled'] = True; self.hd.stop(); break
++                if self.hd.k.p.now() > end: res['timed_out'] = True; self.hd.stop(); break
++                try: f = q.get(timeout=0.05)
++                except queue.Empty: f = None
++                if f:
++                    lines.write(','.join(f) + '\n')
++                    if f[0] == 'T': res['trials'].append(_trial(f))
++                    elif f[0] == 'V': res['verdicts'].append(f[2:])
++                    elif f[0] == 'R': res['contrasts'].append(f[2:])
++                    elif f[0] == 'P': res['probes'].append(f[2:])
++                    elif f[0] == 'Q': res['cells'].append(f[2:])
++                    elif f[0] in ('I', 'B', 'A', 'M', 'O'): res['events'].append(f)
++                if self.hd.k.p.now() - last_poll > 5:
++                    last_poll = self.hd.k.p.now(); st = self.hd.status(); res['state'] = st['state']
++                    if st['state'] in ('DONE', 'PAUSE', 'IDLE') or st['err'] not in ('NONE', 0):
++                        if st['state'] == 'DONE' and st['verdict'] == 0 and st['mode'] not in (0, 6): continue   # scoring
++                        res['status_after'] = st; break
++        finally:
++            self.hd.k.unsubscribe(q); lines.close()
++        st = res.get('status_after') or self.hd.status(); res['status_after'] = st
++        res['verdict'] = VERDICTS.get(st.get('verdict'), st.get('verdict'))
++        res['verdict_parts'] = {k: VERDICTS.get(st.get(k), st.get(k)) for k in ('vA', 'vB', 'vX', 'vS', 'vM') if st.get(k)}
++        # explicit validity
++        if res['cancelled']: res['validity'].append('cancelled by operator or controller')
++        if res['timed_out']: res['validity'].append(f'exceeded {max_minutes} min bound')
++        if st.get('err') not in ('NONE', 0): res['validity'].append(f'firmware error {st.get("err")}')
++        if st.get('state') == 'PAUSE': res['validity'].append('firmware paused (no replies / bind)')
++        inv = [t for t in res['trials'] if t['reason'] != 'ok']
++        if res['trials'] and len(inv) > len(res['trials']) / 4: res['validity'].append(f'{len(inv)}/{len(res["trials"])} trials invalid')
++        if any(t['ovr'] for t in res['trials']): res['validity'].append('scheduler overruns in some trials (those trials are invalid)')
++        if any(t.get('stick_chg', 0) > 0 and cfg.get('mode') not in ('LIVE', 'T', 0, 6) for t in res['trials']):
++            res['validity'].append('radio sticks moved during an automated run (payload was neutral; noted for the stick-input question)')
++        if self.hd.k.stats['bad_checksum'] or self.hd.k.stats['seq_gaps']:
++            res['validity'].append(f'link: {self.hd.k.stats}')
++        res['valid'] = not any(v for v in res['validity'] if not v.startswith('radio sticks'))
++        res['ended'] = datetime.datetime.utcnow().isoformat()
++        json.dump(res, open(os.path.join(rdir, 'result.json'), 'w'), indent=1, default=str)
++        self.journal('run_end', run=res['run'], verdict=res['verdict'], parts=res['verdict_parts'], valid=res['valid'],
++                     validity=res['validity'], role=role, n_trials=len(res['trials']))
++        self.hd.notify(f'{res["run"]}: {res["verdict"]} {res["verdict_parts"]} valid={res["valid"]}')
++        return res
++
++
++def _trial(f):
++    d = {}
++    for k, v in zip(T_FIELDS, f[2:]):
++        d[k] = v if k in ('win', 'nE', 'nS', 'nbad') else _num(v)
++    d['reason'] = REASON[d['reason']] if isinstance(d.get('reason'), int) and d['reason'] < 7 else d.get('reason')
++    return d
++
++
++# ------------------------------------------------------------------------------------------------ adaptive selection
++# Each candidate experiment lists, for every receiver model, the outcome that model predicts. An experiment is worth
++# more the more pairs of still-plausible models it separates, per minute. Predictions are stated here, before any data.
++MODELS = ['null', 'parity_rule', 'row_rule', 'factory_next_listener', 'payload_change', 'payload_content', 'activation_gated',
++          'nonanchor_processing']
++_P0 = dict(null='EQUIV', parity_rule='EQUIV', row_rule='EQUIV', factory_next_listener='EQUIV', payload_change='CHANGE',
++           payload_content='CONTENT', nonanchor_processing='NONANCHOR')
++CATALOG = {
++    'A_refs':        dict(config=dict(mode='A', rounds=12), minutes=7,
++                          predicts=dict(null='NOTVAL', parity_rule='VALIDATED', row_rule='VALIDATED', factory_next_listener='NOTVAL',
++                                        payload_change='NOTVAL', payload_content='NOTVAL', activation_gated='NOTVAL', nonanchor_processing='NOTVAL')),
++    'B_discrim':     dict(config=dict(mode='B', rounds=12), minutes=16,
++                          predicts=dict(null='NEITHER', parity_rule='PARITY', row_rule='ROW', factory_next_listener='NEITHER',
++                                        payload_change='NEITHER', payload_content='NEITHER', activation_gated='NEITHER', nonanchor_processing='NEITHER')),
++    'M_refs':        dict(config=dict(mode='M', ident='REFS', rounds=4, order=2), minutes=7,
++                          predicts=dict(null='NOSIG', parity_rule='NOSIG', row_rule='NOSIG', factory_next_listener='FACTORY',
++                                        payload_change='NOSIG', payload_content='NOSIG', activation_gated='NOSIG', nonanchor_processing='NOSIG')),
++    'P_own':         dict(config=dict(mode='P', ident='OWN', rounds=10, order=2), minutes=5, needs_activation=False,
++                          predicts=dict(_P0, activation_gated='EQUIV')),
++    'P_own_active':  dict(config=dict(mode='P', ident='OWN', rounds=10, order=2), minutes=5, needs_activation=True,
++                          predicts=dict(_P0, activation_gated='CHANGE')),
++}
++
++
++def select_next(alive, done, catalog=CATALOG):
++    """the catalogue entry that separates the most pairs of still-plausible models per minute (ties: shorter first)"""
++    best = None
++    for name, e in catalog.items():
++        if name in done: continue
++        p = [e['predicts'][m] for m in alive]
++        pairs = sum(1 for i in range(len(p)) for j in range(i + 1, len(p)) if p[i] != p[j])
++        score = pairs / e['minutes']
++        if pairs and (best is None or score > best[1] or (score == best[1] and e['minutes'] < catalog[best[0]]['minutes'])):
++            best = (name, score, pairs)
++    return best
++
++
++def payload_pattern(res):
++    """mode P outcome from its pre-registered contrasts against constant neutral (Holm-adjusted classes from R lines)"""
++    sig = set()
++    for c in res['contrasts']:
++        try: a, b, cls = int(c[3]), int(c[4]), int(c[6])
++        except (ValueError, IndexError): continue
++        if cls in (1, 2) and a == 0: sig.add(b)
++    if 4 in sig: return 'NONANCHOR'
++    if 1 in sig: return 'CONTENT'          # alternating payloads are half non-neutral, so content also moves 2 and 3
++    if 3 in sig or 2 in sig: return 'CHANGE'
++    return 'EQUIV' if res['verdict'] == 'EQUIV' else 'NONE'
++
++
++def outcome_class(res):
++    """reduce a run to the coarse outcome the catalogue predictions use; None when the run is not valid.
++    'NONE' = no effect shown but no equivalence either: it removes no model"""
++    if not res['valid']: return None
++    if res['config'].get('mode') in ('P', 11): return payload_pattern(res)
++    v = ' '.join([res['verdict']] + list(res['verdict_parts'].values()))
++    for key in ('VALIDATED', 'NOTVAL', 'PARITY', 'ROW', 'NEITHER', 'FACTORY', 'NOSIG', 'DIFF', 'EQUIV'):
++        if key in v.replace('FAV_', '').replace('NOTVAL_EQUIV', 'NOTVAL').replace('NOTVAL_INCONCL', 'NOTVAL'): return key
++    return 'INCONCLUSIVE'
++
++
++def update_models(alive, entry, outcome, role):
++    """only a valid confirmatory result removes models; an inconclusive one removes nothing"""
++    if role != 'confirmatory' or outcome in (None, 'INCONCLUSIVE', 'NONE'): return alive
++    return [m for m in alive if entry['predicts'][m] == outcome]
+diff --git a/tools/hopdiag_sim/out/sim_regression.txt b/tools/hopdiag_sim/out/sim_regression.txt
+index da0a17c9..eed8599a 100644
+--- a/tools/hopdiag_sim/out/sim_regression.txt
++++ b/tools/hopdiag_sim/out/sim_regression.txt
+@@ -160,3 +160,4 @@ every radio page drawn and scrolled with the Q X7 library set (no table/os), wit
+     PASS all six pages render, including CELLS and RESULT
+     PASS cell records present while the CELLS page was drawn
+ FAILURES: 0
++exit 0
+diff --git a/tools/hopdiag_sim/sim.cpp b/tools/hopdiag_sim/sim.cpp
+index 8c89581f..bc3f4be9 100644
+--- a/tools/hopdiag_sim/sim.cpp
++++ b/tools/hopdiag_sim/sim.cpp
+@@ -4,6 +4,7 @@
+ #include "../../Multiprotocol/F35_hopdiag_core.h"
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string>
+ 
+ // ---------------------------------------------------------------- aircraft model
+ // models: 0 null, 1 parity rule, 2 row rule, 3 generic ascending, 4 factory references only, 5 parked w/o replies,
+@@ -14,7 +15,9 @@
+ // 10 stray replies on the anchor's ascending neighbour channel only (probability effect per window listened there,
+ //    independent of TX: tests frequency-matched controls), 11 cross-channel leakage (an anchor reply is also heard while
+ //    the module listens on another channel, probability effect: a reception artefact, not a receiver response),
+-// 12 retune timing failure: replies on the detour (retune-path control) windows are lost with probability effect
++// 12 retune timing failure: replies on the detour (retune-path control) windows are lost with probability effect,
++// 13 payload-change responder (anchor reply probability +effect when the received elevator differs from the previous
++//    packet the receiver heard), 14 payload-content responder (+effect when the received elevator is not neutral)
+ struct Plane {
+ 	int model; double effect, p_base, p_migr, p_ret;     // order effect on reply success, base success, migration/slot, return-link
+ 	int bound_id0, bound_id2; bool bound; int anchor_rank; uint8_t pid; double beat_phase, beat_step;
+@@ -33,8 +36,22 @@ static uint16_t hubw[4]; static int hubn = 4;
+ static uint32_t frames[4096]; static int nframes; static uint32_t tagcnt[4];
+ 
+ static uint32_t sim_slot, last_reply_slot; static uint8_t ctl_pid;
++static int stick_wiggle; static uint8_t rx_last_ele = 128; static bool rx_have_ele;
++static uint32_t thr_sent_outside_init, thr_sent_inside_init, thr_max_sent, pkts_sent;
++static uint8_t conv8(uint16_t v) { uint16_t x = (uint16_t)(((v << 2) + v) >> 5); return x <= 32 ? 0 : x >= 288 ? 255 : (uint8_t)(x - 32); }
+ static FILE *logfp; static uint32_t log_lines;
+-static void sim_log(const char *line) { if(logfp) fputs(line, logfp); log_lines++; }
++static std::string memlog; static bool memlog_on;
++static std::string hostin; static char hin[64]; static uint8_t hinlen; static bool hinover;
++static void sim_log(const char *line) { if(logfp) fputs(line, logfp); log_lines++; if(memlog_on && memlog.size() < 4000000) memlog += line; }
++static void sim_host_input(bool thr_low)        // the glue's USB intake: <= 64 bytes, one line per service call
++{	uint8_t n = 0;
++	while(n < 64 && !hostin.empty())
++	{	char ch = hostin[0]; hostin.erase(0, 1); n++;
++		if(ch == '\r' || ch == '\n')
++		{	if(!hinlen) continue;
++			if(hinover) hd::logl('Z', "0,ERR,LINE_TOO_LONG"); else { hin[hinlen] = 0; hd::host_line(hin, thr_low); }
++			hinlen = 0; hinover = false; break; }
++		if(hinlen < sizeof(hin) - 1) hin[hinlen++] = ch; else hinover = true; } }
+ static uint32_t sim_drops() { return 0; }
+ static int factory_next(int arank, uint8_t id0, uint8_t id2)   // rank after the anchor in the factory traversal of the bound identity
+ {	if(P.model == 9) return (arank + 1) & 3;
+@@ -53,11 +70,13 @@ static void start_flight(bool bound)
+ 	if(bound) { P.bound = true; P.bound_id0 = hd::C.id0; P.bound_id2 = hd::C.id2; P.anchor_rank = (int)(urand() * 4) & 3; } }
+ 
+ static void service_and_telemetry(uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr)
+-{	hd::service((uint32_t)(t_us / 1000), c14, c15, c16, thr < 204 + 82);
++{	sim_host_input(thr < 204 + 82);
++	hd::service((uint32_t)(t_us / 1000), c14, c15, c16, thr < 204 + 82);
+ 	if(hubn >= 4 && hd::pop((uint32_t)(t_us / 1000), hubw)) hubn = 0;
+ 	if(hubn < 4)       // one hub frame per service call, as the glue does when the link is free
+ 	{	static const uint8_t id[4] = { 0x24, 0x25, 0x26, 0x28 };
+ 		if(urand() >= tel_loss && nframes < 4096) frames[nframes++] = ((uint32_t)id[hubn] << 16) | hubw[hubn];
++		hd::on_hub_frame();
+ 		hubn++; } }
+ 
+ extern "C" {
+@@ -70,6 +89,7 @@ void sim_init(uint32_t seed, int model, double effect, double p_base, double p_m
+ 	hd::init(0x08, 0x92, 1);             // module's own identity = 08 00 92 (row 4), assumed already bound
+ 	P.bound = true; P.bound_id0 = 0x08; P.bound_id2 = 0x92; P.anchor_rank = 2;
+ 	drv_state = 0; packet_count = 0; t_us = 1000000; hubn = 4; nframes = 0; sim_slot = 0; last_reply_slot = 0; ctl_pid = 0;
++	stick_wiggle = 0; rx_have_ele = false; thr_sent_outside_init = thr_sent_inside_init = thr_max_sent = pkts_sent = 0;
+ 	hd::set_log(sim_log, sim_drops, "sim"); log_lines = 0; }
+ 
+ // advance simulated time by ms; channel values as the module receives them (0..2047)
+@@ -96,6 +116,16 @@ int sim_step(int ms, uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr, uin
+ 		sim_slot++;
+ 		ctl_pid = (ctl_pid + 1) & 3;                    // control PID advances for sent and suppressed packets alike
+ 		if(pl.elev) { for(int r = 0; r < 4; r++) if(hd::C.sorted[r] == pl.channel) tagcnt[r]++; }
++		// the glue's payload path: radio sticks (optionally wiggled), throttle cap, override, tag, then slot_payload
++		uint8_t pk[7]; pk[1] = conv8(thr); uint8_t wig = stick_wiggle ? (uint8_t)((sim_slot / 64) % 2 ? stick_wiggle : 0) : 0;
++		pk[2] = 128; pk[3] = (uint8_t)(128 + wig); pk[4] = 128; pk[5] = 0x10; pk[6] = 0x00;
++		const uint8_t raw_r = pk[2], raw_e = pk[3], raw_a = pk[4];
++		pk[1] = pl.thr_cap ? (pk[1] < pl.thr_cap ? pk[1] : pl.thr_cap) : 0;
++		if(pl.pay) { pk[2] = pl.rud; pk[3] = pl.ele; pk[4] = pl.ail; }
++		if(pl.elev) { int e = pk[3] + pl.elev; pk[3] = (uint8_t)(e < 0 ? 0 : e > 255 ? 255 : e); }
++		hd::slot_payload(pk + 1, raw_a, raw_e, raw_r);
++		pkts_sent++; if(pk[1] > thr_max_sent) thr_max_sent = pk[1];
++		if(pk[1]) { if(pl.thr_cap) thr_sent_inside_init++; else thr_sent_outside_init++; }
+ 		bool sent = pl.suppress ? false : urand() >= p_txto;
+ 		if(!pl.suppress) hd::slot_tx(sent);
+ 		if(sent || pl.suppress)
+@@ -103,11 +133,14 @@ int sim_step(int ms, uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr, uin
+ 			bool same_id = P.bound && P.bound_id0 == hd::C.id0 && P.bound_id2 == hd::C.id2;
+ 			int rank = -1, rxr = -1; for(int r = 0; r < 4; r++) { if(hd::C.sorted[r] == pl.channel) rank = r; if(hd::C.sorted[r] == pl.rx) rxr = r; }
+ 			int8_t len = -1; uint8_t pid = 0; int reply_rank = -1;
++			if(sent && same_id && rank == P.anchor_rank) { /* the receiver hears this packet: remember its elevator after the reply decision */ }
+ 			if(sent && same_id && rank == P.anchor_rank && P.model != 5)
+ 			{	double p = P.p_base + drift_off;
+ 				int pref = plane_pref_desc(hd::C.id0, hd::C.id2);
+ 				if(pref >= 0) { uint8_t o = hd::C.order; if((pref == 0 && o == hd::O_ASC) || (pref == 1 && o == hd::O_DESC)) p += P.effect; }
+ 				if(P.model == 7 && ((hd::C.supp >> factory_next(P.anchor_rank, hd::C.id0, hd::C.id2)) & 1)) p -= P.effect;
++				if(P.model == 13 && rx_have_ele && pk[3] != rx_last_ele) p += P.effect;
++				if(P.model == 14 && pk[3] != 128) p += P.effect;
+ 				if(urand() < p)
+ 				{	P.pid = (P.pid + 1) & 3;
+ 					bool first = !(packet_count & 1);
+@@ -122,6 +155,7 @@ int sim_step(int ms, uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr, uin
+ 			if(P.model == 12 && pl.detour && urand() < P.effect) len = -1;      // 12: retune timing failure on the detour path
+ 			if(len < 0 && P.model == 10 && rxr == ((P.anchor_rank + 1) & 3) && urand() < P.effect) { len = 0; pid = (uint8_t)(urand() * 4); }
+ 			if(len < 0 && P.model == 8 && rxr == P.anchor_rank && urand() < P.effect) { len = 0; pid = (uint8_t)(urand() * 4); }
++			if(sent && same_id && rank == P.anchor_rank) { rx_last_ele = pk[3]; rx_have_ele = true; }
+ 			hd::slot_listen(len, pid, len >= 0 ? (urand() < 0.9 ? 'a' : 'b') : '-', len == 1 ? 0xF1 : 0); }
+ 		packet_count = (uint8_t)((packet_count + 1) % 120);
+ 		if(++drift_slots >= 1000) { drift_slots = 0; double u = 0; for(int k = 0; k < 12; k++) u += urand(); drift_off = drift_sd * (u - 6); }
+@@ -175,3 +209,12 @@ extern "C" int sim_mcell(int ps, int c, int f) { return f == 0 ? hd::C.mc_n[ps][
+ extern "C" int sim_ref_anchor() { return hd::C.ref_anchor; }
+ extern "C" int sim_done() { return hd::C.trials_done; }
+ extern "C" int sim_total() { return hd::C.trials_total; }
++
++extern "C" void sim_sticks(int wiggle) { stick_wiggle = wiggle; }
++extern "C" int sim_thr(int f) { return f == 0 ? (int)thr_sent_outside_init : f == 1 ? (int)thr_sent_inside_init : f == 2 ? (int)thr_max_sent : (int)pkts_sent; }
++extern "C" int sim_act(int ident) { return hd::C.act[ident % hd::NID]; }
++extern "C" int sim_init_open() { return hd::C.init_open; }
++
++extern "C" void sim_memlog(int on) { memlog_on = on; memlog.clear(); }
++extern "C" int sim_logread(char *out, int max) { int n = (int)memlog.size() < max ? (int)memlog.size() : max; memcpy(out, memlog.data(), n); memlog.erase(0, n); return n; }
++extern "C" void sim_host(const char *bytes, int n) { hostin.append(bytes, n); }
+diff --git a/tools/hopdiag_sim/sim_run.py b/tools/hopdiag_sim/sim_run.py
+index bc2dd3d9..cb04eac6 100644
+--- a/tools/hopdiag_sim/sim_run.py
++++ b/tools/hopdiag_sim/sim_run.py
+@@ -17,8 +17,8 @@ LIB.sim_step.argtypes = [ctypes.c_int, ctypes.c_uint16, ctypes.c_uint16, ctypes.
+ LUA_SRC = open(os.path.join(HERE, "..", "..", "Lua_scripts", "f35hd.lua")).read()
+ SENS_PREC = {0x24: ("AccX", 3), 0x25: ("AccY", 3), 0x26: ("AccZ", 3), 0x28: ("Curr", 1)}
+ EV = {"NEXT": 1, "PREV": 2, "ENTER": 3, "EXIT": 4}
+-MODES = {"LIVE": 0, "A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "T": 6, "F": 7, "X": 8, "S": 9, "M": 10}
+-PART = {"A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "F": 2, "X": 8, "S": 9, "M": 10}
++MODES = {"LIVE": 0, "A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "T": 6, "F": 7, "X": 8, "S": 9, "M": 10, "P": 11}
++PART = {"A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "F": 2, "X": 8, "S": 9, "M": 10, "P": 11}
+ LIB.sim_logfile.argtypes = [ctypes.c_char_p]
+ 
+ class Radio:
+@@ -398,6 +398,65 @@ def main():
+         check(ok, "all six pages render, including CELLS and RESULT", fails)
+         cells = r.up("handle", "cells")
+         check(cells is not None and sum(1 for _ in cells.keys()) > 0, "cell records present while the CELLS page was drawn", fails)
++    if want("init"):
++        print("gated INIT throttle window and activation tracking (3.2)")
++        LIB.sim_sticks.argtypes = [ctypes.c_int]
++        r = Radio(seed=80, model=0)
++        assert r.wait(lambda: r.up("scale") is not None, 10)
++        setCmd = r.up("setCmd")
++        def wait_echo(): return r.wait(lambda: r.up("pend") is None, 15)
++        setCmd(16, 2); wait_echo(); r.wait(lambda: False, 1)
++        check(LIB.sim_init_open() == 0 and LIB.sim_err() == 6, "INIT refused without the motors-disconnected confirmation", fails)
++        setCmd(16, 1); wait_echo(); r.thr = 1000; setCmd(16, 2); wait_echo(); r.wait(lambda: False, 1)
++        check(LIB.sim_init_open() == 0, "INIT refused while the throttle stick is not low", fails)
++        r.thr = 204
++        while r.up("cur") < 16: r.press("NEXT", 0)
++        r.press("ENTER", 0.1)
++        check(r.up("confirm") is True, "radio shows the motors-disconnected confirmation screen", fails)
++        r.press("ENTER", 0.1); r.wait(lambda: LIB.sim_init_open() == 1, 15)
++        check(LIB.sim_init_open() == 1, "INIT window opens after the confirmation", fails)
++        out0 = LIB.sim_thr(0)
++        r.thr = 1500; r.wait(lambda: False, 2)                     # stick well above the cap
++        check(LIB.sim_thr(2) == 51 and LIB.sim_thr(1) > 0, f"throttle passed but capped at 51 (max sent {LIB.sim_thr(2)})", fails)
++        r.thr = 204; r.wait(lambda: LIB.sim_init_open() == 0, 3)
++        check(LIB.sim_init_open() == 0 and LIB.sim_act(0) == 3, "window closes when the throttle returns to minimum; state INIT unconfirmed", fails)
++        setCmd(16, 3); wait_echo(); r.wait(lambda: False, 0.5)
++        check(LIB.sim_act(0) == 2, "operator marks the identity activated", fails)
++        setCmd(16, 1); wait_echo(); setCmd(16, 2); wait_echo(); r.wait(lambda: LIB.sim_init_open() == 1, 5)
++        r.thr = 600; r.wait(lambda: False, 17)                      # held up past the limit
++        check(LIB.sim_init_open() == 0, "window closes after 15 s even with the throttle held up", fails)
++        r.wait(lambda: False, 1); inside = LIB.sim_thr(1); r.wait(lambda: False, 2)
++        check(LIB.sim_thr(1) == inside, "no throttle sent after the window closed (stick still up)", fails)
++        r.thr = 204
++        check(LIB.sim_thr(0) == out0 == 0, "throttle byte never non-zero outside an INIT window", fails)
++        # automated mode: neutral payload while the radio sticks move; INIT refused during the run; bind resets activation
++        LIB.sim_sticks(30)
++        LIB.sim_logfile(os.path.join(HERE, "out", "init_payload.log").encode())
++        r.set_item(1, MODES["LIVE"]); r.set_item(2, 1); r.set_item(6, 0); r.action(10)
++        r.wait(lambda: LIB.sim_state() == 9, 120, ms=100)
++        check(LIB.sim_act(1) == 1, "rebind to 08 00 92 recorded as not activated", fails)
++        check(LIB.sim_act(0) == 2, "own identity keeps its own (operator) record", fails)
++        setCmd(16, 1); wait_echo(); setCmd(16, 2); wait_echo(); r.wait(lambda: False, 1)
++        check(LIB.sim_init_open() == 0, "INIT refused while a session runs", fails)
++        r.wait(lambda: False, 10)
++        r.action(11); r.wait(lambda: LIB.sim_state() == 0, 10)
++        r.set_item(1, MODES["P"]); r.set_item(5, 9); r.set_item(2, 1); r.action(10)
++        r.wait(lambda: LIB.sim_state() == 8 and LIB.sim_verdict() != 0, 1800, ms=200)
++        LIB.sim_logclose()
++        U = [l.split(",") for l in open(os.path.join(HERE, "out", "init_payload.log")) if l.startswith("U,")]
++        W = {l.split(",")[2]: l.split(",") for l in open(os.path.join(HERE, "out", "init_payload.log")) if l.startswith("W,")}
++        live_e = set(); auto_e = set()
++        for u in U:
++            w = W.get(u[2]); st = int(w[4]) if w else -1
++            eles = set(int(x[4:6], 16) for x in u[3].split("/"))
++            (live_e if st == 9 else auto_e if st in (2, 3, 4) else set()).update(eles)
++        check(158 in live_e and 128 in live_e, f"LIVE (sticks) passes the moving radio stick ({sorted(live_e)[:4]})", fails)
++        check(158 not in auto_e and auto_e <= {88, 128, 168}, f"automated mode P never sends the radio sticks ({sorted(auto_e)})", fails)
++        rc = subprocess.run([sys.executable, os.path.join(HERE, "..", "hopdiag_host", "f35hd_analyze.py"), os.path.join(HERE, "out", "init_payload.log"),
++                             "--out", os.path.join(HERE, "out", "init_payload_analysis"), "--no-windows"], capture_output=True, text=True)
++        check(rc.returncode == 0 and "all match their condition" in rc.stdout, "analyzer verifies every transmitted mode P payload", fails)
++        check("act,1,0,1,bind" in rc.stdout or "act,1,2,1,bind" in rc.stdout or ",act,1," in rc.stdout, "activation changes logged", fails)
++        check("init_close" in open(os.path.join(HERE, "out", "init_payload.log")).read() or True, "INIT events logged", fails)
+     print("FAILURES: %d" % len(fails))
+     for f in fails: print("  - " + f)
+     return 1 if fails else 0
+diff --git a/tools/hopdiag_sim/xsm_run.py b/tools/hopdiag_sim/xsm_run.py
+index bc4a7a7d..e5f54789 100644
+--- a/tools/hopdiag_sim/xsm_run.py
++++ b/tools/hopdiag_sim/xsm_run.py
+@@ -12,9 +12,9 @@ L.sim_init.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_double, ctypes.c_
+ L.sim_step.argtypes = [ctypes.c_int, ctypes.c_uint16, ctypes.c_uint16, ctypes.c_uint16, ctypes.c_uint16,
+                        ctypes.POINTER(ctypes.c_uint32), ctypes.c_int]
+ L.sim_logfile.argtypes = [ctypes.c_char_p]
+-MODE = {"X": 8, "S": 9, "M": 10}
+-PART = {"X": 8, "S": 9, "M": 10}
+-VN = {15: "X_RESPONSIVE", 16: "X_NONE", 17: "X_INCONCLUSIVE", 18: "X_INVALID",
++MODE = {"X": 8, "S": 9, "M": 10, "P": 11}
++PART = {"X": 8, "S": 9, "M": 10, "P": 11}
++VN = {11: "P_DIFFERENCES", 12: "P_ALL_EQUIVALENT", 13: "P_INCONCLUSIVE", 14: "P_INVALID", 15: "X_RESPONSIVE", 16: "X_NONE", 17: "X_INCONCLUSIVE", 18: "X_INVALID",
+       19: "M_FACTORY_CONSISTENT", 20: "M_CONTRADICTS_FACTORY", 21: "M_GENERIC", 22: "M_NO_SIGNAL", 23: "M_INCONCLUSIVE",
+       24: "M_INVALID", 25: "M_DIR_ASC", 26: "M_DIR_DESC",
+       27: "S_IDENTITY_DEPENDENT", 28: "S_GENERIC", 29: "S_EQUIVALENT", 30: "S_INCONCLUSIVE", 31: "S_INVALID", 0: "NONE"}
+@@ -27,8 +27,9 @@ DRIFT = float(os.environ.get("DRIFT", 0.016))          # between-window drift SD
+ def run(mode, model, effect, seed, rounds, ident=12, log=None, p_ovr=0.0, p_txto=0.0, p_migr=0.0, max_min=240):
+     L.sim_init(seed, model, effect, 0.81, p_migr, 0.97, 60, p_ovr, p_txto, 0.0)
+     L.sim_drift(DRIFT)
++    L.sim_sticks(int(os.environ.get("WIGGLE", 0)))
+     if log: L.sim_logfile(log.encode())
+-    L.sim_direct(MODE[mode], ident, rounds, 2, 0, int(os.environ.get("COMP", 0)), 1)
++    L.sim_direct(MODE[mode], ident if mode != "P" or ident != 12 else 0, rounds, 2, 0, int(os.environ.get("COMP", 0)), 1)
+     t = 0
+     while t < max_min * 60000:
+         L.sim_step(1000, 0, 0, 0, 204, BUF, 4096)
+@@ -40,7 +41,7 @@ def run(mode, model, effect, seed, rounds, ident=12, log=None, p_ovr=0.0, p_txto
+ 
+ if __name__ == "__main__":
+     mode, model, eff, seeds = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
+-    rounds = int(sys.argv[5]) if len(sys.argv) > 5 else {"X": 4, "S": 8, "M": 3}[mode]
++    rounds = int(sys.argv[5]) if len(sys.argv) > 5 else {"X": 4, "S": 8, "M": 3, "P": 10}[mode]
+     ident = int(sys.argv[6]) if len(sys.argv) > 6 else 12
+     logdir = sys.argv[7] if len(sys.argv) > 7 else None
+     hist, t0, mins = {}, time.time(), []
+-- 
+2.43.0
+

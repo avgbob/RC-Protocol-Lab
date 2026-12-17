@@ -1,0 +1,82 @@
+{
+ "id": "r17_8E_block",
+ "started": "2026-12-17T13:30:47.210541",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        7\n  cur_ident    7\n  bound_ident  7\n  order        0\n  rounds       3\n  comp         1\n  done         15\n  total        15\n  err          NONE\n  verdict      32\n  act          0\n  init_open    0\n  ref_anchor   39\n  ovr_total    766\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 208960, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "bindid 8E",
+   "seconds": 51.5,
+   "output": "[notify] module is binding identity 8E (A0 bind packets until the aircraft answers)\n\n======================================================================\nOPERATOR: IDENTITY 8E: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTORS must be PHYSICALLY DISCONNECTED (the module will send its own small throttle step to confirm the binding). Do not touch the radio. Type YES and press Enter:\n> [notify] identity 8E VERIFIED: 654 replies on [42, 57]; activation reset\nBINDID {\"ident\": \"8E\", \"expected_row\": [12, 27, 42, 57], \"attempts\": [{\"attempt\": 1, \"stale_ack\": true, \"ack_cycles\": 55, \"ack_after_power_cycle\": true, \"init_auto\": \"INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero\", \"tx_channels\": [12, 27, 42, 57], \"replies_by_channel\": {\"42\": 241, \"57\": 413}, \"windows\": 3392, \"acquisition\": [\"23308\", \"107971\", \"3\", \"5\", \"42\", \"1000\", \"100\", \"128\", \"ok\"], \"result\": \"VERIFIED\"}], \"ok\": true, \"activation\": \"power cycle reset it; module throttle step sent (INIT AUTO): binding confirmation, surfaces not checked\"}\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        3\n  cur_ident    3\n  bound_ident  3\n  order        0\n  rounds       3\n  comp         0\n  done         2\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   57\n  ovr_total    768\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 212119, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say If 8E was VERIFIED on row 0: declared recovery test starts now (TABLE, DESC, ASC x 4 rounds, about 7 minutes). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: If 8E was VERIFIED on row 0: declared recovery test starts now (TABLE, DESC, ASC x 4 rounds, about 7 minutes). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "set timing 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set gap 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=8E comp=1 order=2 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 022-adhoc: 32 {'vS': 32} valid=True\n022-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=8E comp=1 order=5 rounds=4",
+   "seconds": 106.5,
+   "output": "[notify] 023-adhoc: 32 {'vS': 32} valid=True\n023-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=8E comp=1 order=0 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 024-adhoc: 32 {'vS': 32} valid=True\n024-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "say SERVO-TAG on 8E next: point the phone at the ELEVATOR with this window in view. START VIDEO NOW. Tagging begins in 20 s, runs about 2 minutes. Do not touch the radio sticks.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: SERVO-TAG on 8E next: point the phone at the ELEVATOR with this window in view. START VIDEO NOW. Tagging begins in 20 s, runs about 2 minutes. Do not touch the radio sticks.\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "runcfg 4 mode=T ident=8E rounds=3 order=2",
+   "seconds": 0.5,
+   "output": "[notify] 025-adhoc: NONE {} valid=False\n025-adhoc NONE {} NOT VALID ['cancelled by operator or controller']\n"
+  },
+  {
+   "cmd": "say SERVO-TAG DONE: stop the video and copy it into Downloads\\f35bridge. Do not touch the radio.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: SERVO-TAG DONE: stop the video and copy it into Downloads\\f35bridge. Do not touch the radio.\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         6\n  ident        3\n  cur_ident    3\n  bound_ident  3\n  order        2\n  rounds       3\n  comp         1\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          3\n  init_open    0\n  ref_anchor   42\n  ovr_total    888\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 234110, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T13:37:18.987361",
+ "link": {
+  "lines": 234110,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

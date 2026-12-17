@@ -1,0 +1,15 @@
+{
+ "declared_local_time": "2026-12-17 13:20, before any of the measurements below",
+ "status_of_earlier_declaration": "PARITY_4ID_20261217: 97 completed unchanged -> UNRESOLVED (lower/higher); H1 and H2 contradicted by 97; 8E still to run unchanged (3 orders x 4 rounds)",
+ "new_model_exploratory": "identity-specific directed recovery cycle (fitted post hoc on B1, 92, 97; matched both stock captures)",
+ "C1_97_cycle_confirmation": {
+   "declared_cycle": "24 -> 71 -> 39 -> 55 (identity 08 00 97, row 4)",
+   "design": "retain-one, orders TABLE, DESC, ASC x 2 rounds each = 6 rounds, fixed length",
+   "criterion": "Spearman(steps along the DECLARED cycle from anchor to kept channel, excess latency) > 0 with within-round permutation p < 0.05 (one-sided, no search over cycles); secondary: the best-fitting of the 6 cycles is the declared one"
+ },
+ "C2_8E": "as declared in PARITY_4ID (direction rule unchanged); its cycle is also fitted, no prediction",
+ "screening": "rows 1-3: 94/8F, 95/90, 96/91 (+ OWN 2F 00 3D row 3 from existing logs): bindid, then retain-one TABLE x 4 rounds; cycles reported as exploratory; any claim needs a later declared confirmation",
+ "also_on_97": "stock-like vs uniform slot timing (LIVE neutral, alternating 30 s blocks x 4) and retain-one under stock-like timing (TABLE x 3 rounds); 64 ms full-blackout gaps (retain-one with gap=2, TABLE x 3 rounds): first channel answered after a blackout",
+ "unsupported_today": ["first-byte discriminators 09 00 91 / 09 00 96 (not in the firmware identity table)", "interruptions longer than 64 ms and control-output failsafe timing (gap cap 64 ms; failsafe needs servo observation)"],
+ "interpretation_limit": "recovery cycle is a receiver property; agreement with captured factory orders (B1, 92) does not by itself measure the factory transmitter of other identities"
+}

@@ -1,0 +1,57 @@
+{
+ "id": "r07_X_B1_bind",
+ "started": "2026-12-17T12:16:39.934282",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        0\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 141722, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say BIND B1, STEP 1: UNPLUG the aircraft battery NOW (motors disconnected, throttle zero).",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: BIND B1, STEP 1: UNPLUG the aircraft battery NOW (motors disconnected, throttle zero).\n"
+  },
+  {
+   "cmd": "wait 6",
+   "seconds": 6.0,
+   "output": ""
+  },
+  {
+   "cmd": "say BIND B1, STEP 2: PLUG the aircraft battery back in NOW, then step away.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: BIND B1, STEP 2: PLUG the aircraft battery back in NOW, then step away.\n"
+  },
+  {
+   "cmd": "wait 2",
+   "seconds": 2.0,
+   "output": ""
+  },
+  {
+   "cmd": "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+   "seconds": 10.6,
+   "output": "[notify] 004-adhoc: NONE {} valid=False\n004-adhoc NONE {} NOT VALID ['firmware error NO_REPLY', 'firmware paused (no replies / bind)']\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        PAUSE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NO_REPLY\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 142920, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say DONE with B1 Mode X. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: DONE with B1 Mode X. Do not touch anything; Claude will report.\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        PAUSE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         0\n  done         0\n  total        96\n  err          NO_REPLY\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   0\n  ovr_total    407\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 142926, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T12:16:58.666461",
+ "link": {
+  "lines": 142926,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

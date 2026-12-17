@@ -1,0 +1,8 @@
+{"id": "r09_rebind_own", "commands": [
+ "stop",
+ "say Checking: binding back to the aircraft's own identity (no action needed, stay clear).",
+ "bind OWN", "wait 5", "status",
+ "set mode LIVE", "set ident OWN", "set order 2", "set comp 1",
+ "start", "wait 15", "stop", "set comp 0", "status",
+ "say Check done. Stay clear; Claude will report."
+]}

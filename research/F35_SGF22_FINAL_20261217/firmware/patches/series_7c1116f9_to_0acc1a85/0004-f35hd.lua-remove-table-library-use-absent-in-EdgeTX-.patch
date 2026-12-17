@@ -1,0 +1,107 @@
+From d99c892a2154e971a33b2627fd78682b146d12aa Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 10:19:56 -0500
+Subject: [PATCH 04/29] f35hd.lua: remove table library use (absent in EdgeTX
+ Lua on the Q X7: table.remove/table.sort -> local helpers); simulator now
+ runs the script without table/os and draws every page (121/121). Firmware
+ unchanged.
+
+---
+ Lua_scripts/f35hd.lua                    |  9 ++++++---
+ tools/hopdiag_sim/out/sim_regression.txt |  4 +++-
+ tools/hopdiag_sim/sim_run.py             | 18 ++++++++++++++++++
+ 3 files changed, 27 insertions(+), 4 deletions(-)
+
+diff --git a/Lua_scripts/f35hd.lua b/Lua_scripts/f35hd.lua
+index 0df7933d..29affe00 100644
+--- a/Lua_scripts/f35hd.lua
++++ b/Lua_scripts/f35hd.lua
+@@ -42,6 +42,9 @@ local tagb = {}
+ local seq, pend, pendT = 0, nil, 0
+ local logf = nil
+ 
++-- EdgeTX on 128x64 radios has no 'table' library: small helpers instead
++local function shift(t) local v = t[1]; for i = 1, #t - 1 do t[i] = t[i + 1] end; t[#t] = nil; return v end
++local function isort(t) for i = 2, #t do local v, j = t[i], i - 1; while j >= 1 and t[j] > v do t[j + 1] = t[j]; j = j - 1 end; t[j + 1] = v end end
+ local function bit(x, s, n) return math.floor(x / 2 ^ s) % (2 ^ n) end
+ local function s16(x) if x >= 32768 then return x - 65536 end return x end
+ local function s8(x) if x >= 128 then return x - 256 end return x end
+@@ -82,7 +85,7 @@ local function handle(t, w)
+ 		local r = trials[idx]
+ 		if not r then
+ 			r = { 0, 0, 0 }; trials[idx] = r; tlist[#tlist + 1] = idx
+-			if #tlist > 48 then trials[table.remove(tlist, 1)] = nil end
++			if #tlist > 48 then trials[shift(tlist)] = nil end
+ 		end
+ 		r[t - 1] = (t == 2) and (w[2] * 65536 + w[3]) or (t == 3) and (w[2] * 65536 + w[3]) or (w[2] * 65536 + w[3])
+ 	elseif t == 5 or t == 6 then
+@@ -105,7 +108,7 @@ local function handle(t, w)
+ 		ord[id][c] = o
+ 	elseif t == 10 then
+ 		tagb[#tagb + 1] = { b = bit(w[1], 0, 4), cyc = bit(w[1], 4, 5), ok = bit(w[1], 9, 1), succ = w[2], tgt = bit(w[3], 0, 8), anc = bit(w[3], 8, 7) }
+-		if #tagb > 24 then table.remove(tagb, 1) end
++		if #tagb > 24 then shift(tagb) end
+ 	elseif t == 12 then
+ 		local o = lastPart and verdicts[lastPart]
+ 		if o then o.gmean = s16(w[1]); o.ci90 = s16(w[2]); o.gp = w[3] end
+@@ -312,7 +315,7 @@ local function drawCells()
+ 	header("CELLS X/M (rel. anchor)")
+ 	local keys = {}
+ 	for k, _ in pairs(cells) do keys[#keys + 1] = k end
+-	table.sort(keys)
++	isort(keys)
+ 	if #keys == 0 then lcd.drawText(1, 16, "no cells yet", SMLSIZE); return end
+ 	for k = 1, 7 do
+ 		local key = keys[k + scroll * 7]
+diff --git a/tools/hopdiag_sim/out/sim_regression.txt b/tools/hopdiag_sim/out/sim_regression.txt
+index ea608a7a..da0a17c9 100644
+--- a/tools/hopdiag_sim/out/sim_regression.txt
++++ b/tools/hopdiag_sim/out/sim_regression.txt
+@@ -156,5 +156,7 @@ mode M isolated variant (intervening slots suppressed) vs continuous, through th
+     PASS offset-1 agreement tested statistically
+     PASS reconstruction status reported per session
+     PASS REFS identity refused outside X/S/M (BAD CFG)
++every radio page drawn and scrolled with the Q X7 library set (no table/os), with results present
++    PASS all six pages render, including CELLS and RESULT
++    PASS cell records present while the CELLS page was drawn
+ FAILURES: 0
+-exit 0
+diff --git a/tools/hopdiag_sim/sim_run.py b/tools/hopdiag_sim/sim_run.py
+index c524b455..bc2dd3d9 100644
+--- a/tools/hopdiag_sim/sim_run.py
++++ b/tools/hopdiag_sim/sim_run.py
+@@ -48,6 +48,7 @@ class Radio:
+         for f in ("clear", "drawFilledRectangle", "drawRectangle"): g.lcd[f] = lambda *a: None
+         g.lcd.drawText = drawText
+         self.L.execute("io = { open = function() return nil end, write = function() end }")
++        self.L.execute("table = nil; os = nil")       # as on the Q X7: EdgeTX's Lua has no table/os library there
+         self.script = self.L.execute(LUA_SRC)
+         self.bg, self.run_fn = self.script.background, self.script.run
+         self.finder = self.L.eval("""function(f, path)
+@@ -380,6 +381,23 @@ def main():
+         r.set_item(1, MODES["A"]); r.set_item(2, 12); r.action(10)
+         r.wait(lambda: LIB.sim_err() == 5, 10, ms=100)
+         check(LIB.sim_err() == 5 and LIB.sim_state() == 0, "REFS identity refused outside X/S/M (BAD CFG)", fails)
++    if want("pages"):
++        print("every radio page drawn and scrolled with the Q X7 library set (no table/os), with results present")
++        r = Radio(seed=70, model=11, effect=0.1)
++        lv = run_session(r, "X", 3, {2: 0}, max_min=60)
++        try:
++            r.set_item(1, MODES["M"])                   # also exercises the M-variant label on SETUP
++            ok = True
++            for page in range(1, 7):
++                for _ in range(4): r.step(50, EV["ENTER"] if page > 1 else 0, draw=True)
++                r.press("NEXT", 0) if page > 1 else None
++                while r.up("page") == 1: r.press("NEXT", 0)
++            for _ in range(8): r.press("NEXT", 0); r.step(50, EV["ENTER"], draw=True)
++        except Exception as e:
++            ok = False; print("    error:", e)
++        check(ok, "all six pages render, including CELLS and RESULT", fails)
++        cells = r.up("handle", "cells")
++        check(cells is not None and sum(1 for _ in cells.keys()) > 0, "cell records present while the CELLS page was drawn", fails)
+     print("FAILURES: %d" % len(fails))
+     for f in fails: print("  - " + f)
+     return 1 if fails else 0
+-- 
+2.43.0
+

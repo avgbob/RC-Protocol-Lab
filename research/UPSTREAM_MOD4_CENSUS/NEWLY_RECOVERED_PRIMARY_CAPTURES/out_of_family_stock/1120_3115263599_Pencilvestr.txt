@@ -1,0 +1,120 @@
+> Turn on the original TX and RX, make sure you have control. Use your radio in debug mode: Protocol: Multi -> XN297DP Sub protocol: Auto Everything unchanged Let it scan for a while and see if it finds anything.
+
+
+**This was with the TX/RX on and bound**
+
+```Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12
+
+Packet detected: bitrate=Using NRF
+1M C=12 S=Y A= 96 2A A9 32 B4 P(16)= 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12
+RX on channel: 12, Time:     0us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39525us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39554us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39552us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39545us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39549us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 79092us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39531us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39536us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39544us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 12, Time: 39553us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+Trying RF channel: ,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
+RX on channel: 29, Time:     0us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39550us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39546us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39541us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39545us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39527us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39580us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39503us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39533us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39535us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39529us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39537us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 29, Time: 39533us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+Trying RF channel: ,30,31,32,33,34,35,36,37,38,39
+RX on channel: 39, Time:     0us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 39, Time: 237170us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+Trying RF channel: ,40,41,42
+RX on channel: 42, Time:     0us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39521us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39515us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39598us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39465us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39511us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39521us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39519us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39531us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39547us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39526us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 42, Time: 39525us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+Trying RF channel: ,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58
+RX on channel: 58, Time:     0us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 58, Time: 158071us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+Trying RF channel: ,59,60,61
+RX on channel: 61, Time:     0us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39521us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39526us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39539us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39520us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39510us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39530us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39524us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39525us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39527us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39519us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39527us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+RX on channel: 61, Time: 39527us P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E
+Trying RF channel: ,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+6 RF channels identified: 12[11] 29[13] 39[2] 42[12] 58[2] 61[13]
+Keeping only RF channels with more than 8 packets: 12 29* 42 61
+--------------------------------
+Identifying RF channels order.
+Time between CH:29 and CH:12
+Time:  9884us
+Time:  9818us
+Time:  9878us
+Time:  9674us
+Time:  9879us
+Time:  9827us
+Time:  9861us
+Time:  9808us
+Time:  9895us
+Time:  9822us
+Time:  9879us
+Time between CH:29 and CH:29
+Time: 39308us
+Time between CH:29 and CH:42
+Time: 19767us
+Time: 19716us
+Time: 19770us
+Time: 19772us
+Time: 19791us
+Time: 19776us
+Time: 19778us
+Time: 19762us
+Time: 19776us
+Time: 19787us
+Time: 19764us
+Time between CH:29 and CH:61
+Time: 29648us
+
+
+Channel order:
+29:     0us
+12:  9674us
+42: 19716us
+61: 29648us
+29: 39308us
+
+--------------------------------
+Identifying Sticks and features.
+P: 94 16 CC 80 80 38 32 80 00 88 00 00 00 00 00 4E```

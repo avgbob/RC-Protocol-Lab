@@ -1,0 +1,52 @@
+{
+ "id": "r35c_C2_selector",
+ "started": "2026-12-17T16:38:01.519960",
+ "commands": [
+  {
+   "cmd": "say C2 selector check on 08 01 91 row 4 (about 4-5 min). Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: C2 selector check on 08 01 91 row 4 (about 4-5 min). Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "row 4",
+   "seconds": 0.0,
+   "output": "OK ROW 4 id 080191 derived 3 tx 4\n"
+  },
+  {
+   "cmd": "tmap 9 9 9 9",
+   "seconds": 0.1,
+   "output": "OK TMAP 9 9 9 9\n"
+  },
+  {
+   "cmd": "sr 504 0 0 0",
+   "seconds": 0.1,
+   "output": "OK SR cut=504 phase=0 probe=0 gapms=0\n"
+  },
+  {
+   "cmd": "runcfg 3 mode=S ident=CUST comp=1 order=2 rounds=3",
+   "seconds": 81.2,
+   "output": "[notify] 011-adhoc: SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid=True\n011-adhoc SR_SEE_HOST_ANALYSIS {'vS': 'SR_SEE_HOST_ANALYSIS'} valid\n"
+  },
+  {
+   "cmd": "row A",
+   "seconds": 0.1,
+   "output": "OK ROW A id 080191 derived 3 tx 3\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        13\n  cur_ident    13\n  bound_ident  13\n  order        2\n  rounds       3\n  comp         1\n  done         15\n  total        15\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   71\n  ovr_total    23\n  fw           hopdiag 3.4.1-usb\n  build        hopdiag341-usb\n  link         {'lines': 122915, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say C2 selector check done.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: C2 selector check done.\n"
+  }
+ ],
+ "ended": "2026-12-17T16:39:22.973206",
+ "link": {
+  "lines": 122915,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

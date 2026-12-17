@@ -1,0 +1,4 @@
+080191: 10 cut trials in 3 rounds
+  24-39-55-71: within-round tau +0.250 (3/12 pairs), rounds with positive score 1/3
+  24-71-55-39: within-round tau -0.250 (-3/12 pairs), rounds with positive score 0/3
+  24-39-55-71 vs 24-71-55-39: summed difference +6; rounds favouring first 1, second 0, tied 2; sign test p 1; sign-flip p 1

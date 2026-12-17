@@ -1,0 +1,112 @@
+{
+ "id": "r05_X_own",
+ "started": "2026-12-17T12:07:22.252006",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         11\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       10\n  comp         0\n  done         52\n  total        50\n  err          NONE\n  verdict      13\n  act          1\n  init_open    0\n  ref_anchor   36\n  ovr_total    216\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 105913, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say STEP AWAY NOW: radio flat in its spot, do not touch radio or aircraft. Measuring starts in 20 s and runs about 5 minutes.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: STEP AWAY NOW: radio flat in its spot, do not touch radio or aircraft. Measuring starts in 20 s and runs about 5 minutes.\n"
+  },
+  {
+   "cmd": "wait 20",
+   "seconds": 20.0,
+   "output": ""
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.0,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set ident OWN",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set order 2",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "wait 2",
+   "seconds": 2.0,
+   "output": ""
+  },
+  {
+   "cmd": "runcfg 10 mode=X ident=OWN rounds=3 order=2",
+   "seconds": 227.4,
+   "output": "[notify] 002-adhoc: X_NONE {'vX': 'X_NONE'} valid=True\n002-adhoc X_NONE {'vX': 'X_NONE'} valid\n"
+  },
+  {
+   "cmd": "set mode LIVE",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "set comp 1",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "start",
+   "seconds": 0.1,
+   "output": "OK START\n"
+  },
+  {
+   "cmd": "wait 30",
+   "seconds": 30.0,
+   "output": ""
+  },
+  {
+   "cmd": "stop",
+   "seconds": 0.1,
+   "output": "OK STOP\n"
+  },
+  {
+   "cmd": "set comp 0",
+   "seconds": 0.1,
+   "output": "OK \n"
+  },
+  {
+   "cmd": "say DONE: you can come back. Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: DONE: you can come back. Claude will report.\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        IDLE\n  mode         0\n  ident        0\n  cur_ident    0\n  bound_ident  0\n  order        2\n  rounds       3\n  comp         0\n  done         7\n  total        0\n  err          NONE\n  verdict      0\n  act          1\n  init_open    0\n  ref_anchor   68\n  ovr_total    405\n  fw           hopdiag 3.2-usb\n  build        hopdiag32-usb\n  link         {'lines': 126124, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  }
+ ],
+ "ended": "2026-12-17T12:12:32.526713",
+ "link": {
+  "lines": 126127,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

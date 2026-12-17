@@ -1,0 +1,8 @@
+{
+ "declared_local_time": "2026-12-17 13:25, before any C1 confirmation data exists",
+ "amends": "CAMPAIGN_20261217_1320.json, C1_97_cycle_confirmation",
+ "reason": "the firmware refused rounds=2 (retain-one minimum is 3 rounds: START BAD_CFG); no C1 trial was recorded",
+ "change": "design becomes orders TABLE, DESC, ASC x 3 rounds each = 9 rounds, fixed length; run as a separate request after block 1",
+ "unchanged": "declared cycle 24 -> 71 -> 39 -> 55 -> 24; primary criterion (frozen-cycle Spearman, within-round permutation, one-sided p < 0.05, no search); secondary (best of 6 cycles = declared); per-transition check reported",
+ "data_excluded_from_C1": "97 runs in block 1 under stock-like timing and with 64 ms gaps are not part of C1"
+}

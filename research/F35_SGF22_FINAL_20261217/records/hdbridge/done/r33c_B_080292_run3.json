@@ -1,0 +1,10 @@
+{
+ "id": "r33c_B_080292_run3",
+ "commands": [
+  "ident3 08 02 92",
+  "bindrows 4 1 10 2 6",
+  "row A",
+  "status",
+  "say B done. Claude analyses before anything else."
+ ]
+}

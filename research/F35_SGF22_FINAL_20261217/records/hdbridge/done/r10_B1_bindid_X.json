@@ -1,0 +1,9 @@
+{"id": "r10_B1_bindid_X", "commands": [
+ "status",
+ "bindid B1",
+ "status",
+ "say If identity B1 was VERIFIED above, Mode X on row 0 starts now: step away, do not touch anything. If it was NOT verified, nothing is measured.",
+ "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+ "status",
+ "say DONE. Do not touch anything; Claude will report."
+]}

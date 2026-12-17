@@ -1,0 +1,28 @@
+{
+ "id": "r32_E2_timing_r2",
+ "commands": [
+  "tmap 8 8 8 8",
+  "sr 24 0 0 0",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 0 0 0 80",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 16 0 0 0",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 8 0 0 0",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 0 0 0 48",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 0 0 0 24",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 0 0 0 64",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 0 0 0 95",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "sr 0 0 0 32",
+  "runcfg 3 mode=S ident=92 comp=2 order=2 rounds=3",
+  "tmap 9 9 9 9",
+  "sr 504 0 0 0",
+  "status",
+  "say E2 done."
+ ]
+}

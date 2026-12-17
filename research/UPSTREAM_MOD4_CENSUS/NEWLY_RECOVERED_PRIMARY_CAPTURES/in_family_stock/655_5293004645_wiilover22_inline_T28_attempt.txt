@@ -1,0 +1,51 @@
+Edit: I've been trying to get a cleaner dump with ONLY the TX powered on...here's attempt #5, maybe it's more useful?
+
+[Dump 5 - only TX powered on.txt](https://github.com/user-attachments/files/31069818/Dump.5.-.only.TX.powered.on.txt)
+
+(Previous dumps:)
+
+Here's another attempt at that first dump:
+```
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9
+
+Packet detected: bitrate=Using NRF
+1M C=9 Enhanced pid=0 S=Y A= D7 95 3C 3B B5 P(12)= 21 2E 0D B6 00 81 80 82 84 00 42 14
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+0 RF channels identified:
+Keeping only RF channels with more than 0 packets:
+--------------------------------
+Identifying RF channels order.
+Time between CH:21 and CH:21
+
+
+Channel order:
+21:     0us
+
+--------------------------------
+Identifying Sticks and features.
+```
+
+If I understand correctly, it "might" have found the TX on C=9 1Mbps (channel 9?), so I manually set XN2967/1Mbps on my 4in1...and got a few "maybe" useful pieces of information, while being spammed with "Bad CRC" errors.
+
+```
+RX: 321690417us C=9 Enhanced pid=0 S=Y A= C7 95 3C BB A5 P(12)= 21 E2 0D B6 01 81 80 82 04 00 42 10
+RX: 326725805us C=9 S=Y A= C7 95 BC 3B B5 P(4)= 98 0C 98 27
+RX: 17297401us C=9 Enhanced pid=0 S=Y A= C7 95 3C BB A5 P(12)= 21 5E 0D B6 00 81 80 82 04 00 42 10
+RX: 369951015us C=9 S=N A= 42 7F 75 0A 46 P(1)= 25
+RX: 386042456us C=9 Enhanced pid=0 S=Y A= C7 95 3C BB A5 P(12)= 21 BE 0D B6 00 81 80 82 04 00 42 10
+RX: 438075667us C=9 Enhanced pid=0 S=Y A= C7 95 3C BB A5 P(12)= 21 F2 0D B6 00 81 80 82 04 00 42 10
+Detected wrong address length, using 5 intead
+RX: 1649395us C=9 Enhanced pid=1 S=Y A= C7 5D BD DB 35 P(-1)=
+RX: 2225217us C=9 Enhanced pid=0 S=Y A= C7 95 3C BB A5 P(12)= 21 F2 0D B6 00 81 80 82 04 00 42 10
+
+RX: 339422us C=9 Bad CRC
+RX: 385058616us C=9 Bad CRC
+```
+

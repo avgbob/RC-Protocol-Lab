@@ -1,0 +1,4 @@
+session,ident_full,trial,cond,kept,cutlen,probe,gapms,reason,txto,anchor,last_reply_before_end_us,time_jump_us,seq_step_across,post_codes,post_tx,first_reply_ch,first_reply_after_end_us,first_reply_opp_index,resume_code,L_gap_us,L_wake_lead_us,L_resume_dev_us,L_tx_complete,L_tx_us
+4,,1,1,8,0,0,40,0,0,39,51911,40001,8,..es......se....,24/24/55/55/39/39/71/71,55,7940,2,.,40000,5000,2,1,520
+4,,3,1,8,0,0,40,0,0,55,59849,39999,8,........se......,24/24/55/55/39/39/71/71,24,31760,8,.,40000,5000,0,1,520
+4,,5,1,8,0,0,40,0,0,39,51910,40000,8,..es......ee....,24/24/55/55/39/39/71/71,55,7940,2,.,40000,5000,-1,1,520

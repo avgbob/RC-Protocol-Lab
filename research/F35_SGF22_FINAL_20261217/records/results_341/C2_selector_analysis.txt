@@ -1,0 +1,13 @@
+080191: 10 cut trials in 3 rounds, 12 within-round pairs
+  best of 6: 24->39->55->71  S=3  tau_w=+0.250  selection-corrected p=0.8079
+     24->39->55->71  tau_w +0.250  (null mean +0.000)
+     24->55->39->71  tau_w +0.167  (null mean +0.001)
+     24->39->71->55  tau_w +0.083  (null mean +0.000)
+     24->55->71->39  tau_w -0.083  (null mean -0.000)
+     24->71->39->55  tau_w -0.167  (null mean -0.001)
+     24->71->55->39  tau_w -0.250  (null mean -0.000)
+  FROZEN 24-71-55-39: tau_w -0.250, one-sided p = 0.916
+080191: 10 cut trials in 3 rounds
+  24-39-55-71: within-round tau +0.250 (3/12 pairs), rounds with positive score 1/3
+  24-71-55-39: within-round tau -0.250 (-3/12 pairs), rounds with positive score 0/3
+  24-39-55-71 vs 24-71-55-39: summed difference +6; rounds favouring first 1, second 0, tied 2; sign test p 1; sign-flip p 1

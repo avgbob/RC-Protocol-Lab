@@ -1,0 +1,11 @@
+{
+ "id": "r37_F_0802F7",
+ "commands": [
+  "stop",
+  "ident3 08 02 F7",
+  "bindrows 0,2,1 10 2 6",
+  "row A",
+  "status",
+  "say F done. Claude analyses."
+ ]
+}

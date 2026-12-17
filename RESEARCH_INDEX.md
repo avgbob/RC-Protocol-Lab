@@ -1,0 +1,57 @@
+# Research index
+
+## Status key
+
+| Status | Meaning |
+|---|---|
+| **Final** | The authoritative result |
+| **Supporting** | Valid, but consolidated into Final |
+| **Superseded** | Replaced by a later analysis |
+| **Withdrawn** | The interpretation was retracted |
+| **Invalid** | Data affected by a known defect |
+| **Unresolved** | Data inconclusive |
+
+## Final
+
+| Item | Location in this repository | Commit |
+|---|---|---|
+| Final findings, evidence matrix, correctness audit | `research/F35_SGF22_FINAL_20261217/` | working-history commit `6e624664` (public copy: see its README, "Public-release changes") |
+| Raw bench data and preregistrations for HOPDIAG 3.2–3.4.1 | `research/F35_SGF22_FINAL_20261217/raw/`, `records/` | same |
+| Cross-family census and XN297Dump AUTO-mode defects | `research/UPSTREAM_MOD4_CENSUS/` | working-history commit `8489e750`, unchanged |
+| Experimental firmware V13 | link | DIY fork `sayzon-f35-v13-experimental` @ `a49be5fc` (firmware change `6a9cb5a7`) |
+
+## Findings by topic
+
+| Topic | Result | Status |
+|---|---|---|
+| Hop row rule | `uint8(id0+id1+id2) % 5` (C1, C2, D, F direct; B conditional) | **Final** |
+| Recovery-order selector | `sum & 3` → four permutations (declared tests on 2F003D, 080093, 090091, 080592) | **Final** (receiver behaviour) |
+| Factory traversal | Matches on stock TX1 08 00 92 and TX2 08 00 B1 only | **Final**, limited to two identities |
+| Recovery is a fixed internal cycle, not the transmitted order | Same cycle under three transmitted orders | **Final** |
+| Retain-one dropout | Short dropout even with the stock order | **Final** |
+| Blackout timing (3.4.1 E2) | Steps increase with gap length; frozen vs advancing shows no detectable difference (not shown equivalent) | **Final** |
+| Payload content effect | None detectable (about 3–4 pp sensitivity) | **Supporting** |
+| Weak channels 15–21, 49 | Tied to physical frequency | **Supporting**, exploratory |
+| 08 00 8F order | Partially supported (one transition) | **Unresolved** |
+| 08 00 91 order | Not separated | **Unresolved** |
+| 08 01 91 selector check | Inconclusive | **Unresolved** |
+| Sum-parity direction rule | Not supported as declared | **Superseded** |
+| Quotient-plus-parity | Failed on three identities | **Withdrawn** |
+| 64 ms blackouts "one step per tour" (3.3) | Timing-contaminated | **Withdrawn** |
+| EXP4 frozen-gap timing (3.4) | 72/72 trials hit a TX timeout | **Invalid**; replaced by 3.4.1 E2 |
+| Per-channel control acceptance | Not measured | **Unresolved** |
+| Flight benefit of matching traversal | Not measured | **Unresolved** |
+
+## Earlier analyses (kept in the private working archive, not published here)
+
+| Archive branch | What it was | Status |
+|---|---|---|
+| `research/rf-methods-20261215`, `foundation/review-20261214` | Tooling foundation, methods survey | Supporting |
+| `research/f35-hop-direction-20261216` | First stock-direction analysis | Superseded |
+| `research/receiver-model-correction-20261216`, `main` | Source-derived receiver models | Superseded (exploratory) |
+| `research/sgf22-ancestry-20261216` | SGF22 family history, product hardware | Supporting (contains manual and FCC images, not republished) |
+| `research/factory-traversal-direction-20261217`, `research/confirmation-bias-audit-20261217` | Parity-direction candidate and its adversarial audit | Superseded |
+| `research/f35-retainone-adversarial-20261217` | Independent retain-one re-analysis | Supporting |
+| `research/cross-family-mod4-validation-20261217`, `research/upstream-mod4-census-20261217` | Cross-family census | Supporting (third-party captures cited by link) |
+| `research/pascal-dec17-auto-dumps`, `research/scanner-offsets-20261217` | Stock AUTO dumps, scanner offsets | Supporting |
+| `research/receiver-reacquisition-20261217` | HOPDIAG 3/3.1/3.2 records | Consolidated into `data/` |

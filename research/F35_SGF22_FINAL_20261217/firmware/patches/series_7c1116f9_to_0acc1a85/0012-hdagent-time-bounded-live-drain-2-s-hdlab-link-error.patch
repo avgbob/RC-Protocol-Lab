@@ -1,0 +1,53 @@
+From f1d814e0713fa0680a565c93aa4b67617ef81e1e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 11:38:43 -0500
+Subject: [PATCH 12/29] hdagent: time-bounded live drain (2 s); hdlab: link
+ errors judged per run
+
+---
+ tools/hopdiag_host/hdagent.py | 3 ++-
+ tools/hopdiag_host/hdlab.py   | 7 +++++--
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/tools/hopdiag_host/hdagent.py b/tools/hopdiag_host/hdagent.py
+index deee12ac..9911e0e1 100644
+--- a/tools/hopdiag_host/hdagent.py
++++ b/tools/hopdiag_host/hdagent.py
+@@ -64,7 +64,8 @@ def main():
+         last = 0
+         while True:
+             try:
+-                for _ in range(5000):                 # bounded drain: the stream never pauses
++                t_end = time.time() + 2.0             # drain for at most 2 s, then write (the stream never pauses)
++                while time.time() < t_end:
+                     f = feed.get(timeout=0.2); counts[f[0]] = counts.get(f[0], 0) + 1
+                     if f[0] in ('T', 'V', 'I', 'Z', 'J', 'A', 'B', 'M', 'O', 'R', 'S', 'C', 'P', 'H', 'Q'):
+                         keep.append(datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3] + ' ' + ','.join(f)); del keep[:-400]
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+index 19097c89..63229e78 100644
+--- a/tools/hopdiag_host/hdlab.py
++++ b/tools/hopdiag_host/hdlab.py
+@@ -246,6 +246,7 @@ class Lab:
+         json.dump(meta, open(os.path.join(rdir, 'config.json'), 'w'), indent=1)
+         self.journal('run_start', run=os.path.basename(rdir), **{k: v for k, v in meta.items() if k != 'started'})
+         q = self.hd.k.subscribe(); lines = open(os.path.join(rdir, 'lines.txt'), 'w')
++        link0 = dict(self.hd.k.stats)   # link errors are judged per run, not since the port was opened
+         res = dict(run=os.path.basename(rdir), name=name, role=role, config=cfg, validity=[], trials=[], verdicts=[], contrasts=[],
+                    probes=[], cells=[], events=[], state=None, error=None, cancelled=False, timed_out=False)
+         try:
+@@ -290,8 +291,10 @@ class Lab:
+         if any(t['ovr'] for t in res['trials']): res['validity'].append('scheduler overruns in some trials (those trials are invalid)')
+         if any(t.get('stick_chg', 0) > 0 and cfg.get('mode') not in ('LIVE', 'T', 0, 6) for t in res['trials']):
+             res['validity'].append('radio sticks moved during an automated run (payload was neutral; noted for the stick-input question)')
+-        if self.hd.k.stats['bad_checksum'] or self.hd.k.stats['seq_gaps']:
+-            res['validity'].append(f'link: {self.hd.k.stats}')
++        dl = {k: self.hd.k.stats[k] - link0.get(k, 0) for k in ('lines', 'bad_checksum', 'seq_gaps')}
++        res['link'] = dl
++        if dl['bad_checksum'] or dl['seq_gaps']:
++            res['validity'].append(f'link during this run: {dl}')
+         res['valid'] = not any(v for v in res['validity'] if not v.startswith('radio sticks'))
+         res['ended'] = datetime.datetime.utcnow().isoformat()
+         json.dump(res, open(os.path.join(rdir, 'result.json'), 'w'), indent=1, default=str)
+-- 
+2.43.0
+

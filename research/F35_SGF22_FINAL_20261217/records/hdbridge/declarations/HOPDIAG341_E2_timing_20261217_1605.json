@@ -1,0 +1,47 @@
+{
+ "firmware": "HOPDIAG3.4.1 USB (HOPDIAG341_USB.bin, sha256 b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19)",
+ "safety": "motors physically disconnected throughout; INIT AUTO only after operator motors confirmation; throttle interlocks unchanged",
+ "status": "PREPARED - not run; bench work only after the operator confirms readiness",
+ "experiment": "E2: receiver recovery timing with valid frozen gaps",
+ "identity": "08 00 92 (bound; recovery cycle 24 -> 39 -> 55 -> 71, established)",
+ "precondition": "E1 passed",
+ "design": {
+  "frozen_gaps_ms": [
+   24,
+   32,
+   48,
+   64,
+   80,
+   95
+  ],
+  "advancing_blackouts_slots": [
+   8,
+   16,
+   24
+  ],
+  "note": "frozen 24/48/80 ms = 0.76/1.51/2.52 tours (non-integer); 32/64/95 ms matched to advancing 8/16/24 slots (31.8/63.5/95.3 ms). Advancing lengths are whole tours so both states resume at slot 0 with the same transmission opportunities (lowest channel first). TABLE order, 3 rounds each, kept none (TMAP 8 8 8 8).",
+  "block_order_random_seed": 20261217,
+  "block_order": [
+   "advancing 24",
+   "frozen 80",
+   "advancing 16",
+   "advancing 8",
+   "frozen 48",
+   "frozen 24",
+   "frozen 64",
+   "frozen 95",
+   "frozen 32"
+  ]
+ },
+ "anchors": "the pre-interruption anchor is the receiver's choice and cannot be set by the module; it is recorded per trial and every test is stratified by it (permutations within anchor strata). This is the randomisation available without new firmware.",
+ "outcome": "steps along the cycle from the pre-interruption anchor to the first-reply channel; also total silence (last reply before to first reply after)",
+ "confirmatory": {
+  "E2a": "duration dependence (frozen, valid trials): Kendall tau between gap duration and steps, one-sided, permutation of durations within anchor strata (20000), p < 0.05",
+  "E2b": "transmitter-state dependence at matched durations (32/8, 64/16, 95/24): T = sum over pairs |mean steps frozen - mean steps advancing|, permutation of state labels within (duration, anchor) strata, two-sided p < 0.05 -> TX state matters; otherwise 'no detectable difference' (not equivalence)"
+ },
+ "holm": "E2a and E2b Holm-corrected together",
+ "validity": "firmware reason 0 and, for frozen trials, L tx_complete = 1; invalid trials excluded and counted, firmware retry policy only, no added rounds",
+ "descriptive": "comparison with the valid 3.4 advancing-blackout and probe results (08 00 92), and with the invalid 3.4 frozen-gap data (descriptive only, remains invalid for C1)",
+ "null_note": "no 25 % uniform null: tests are permutation tests within anchor strata with the transmission schedule fixed by design",
+ "declared_local_time": "2026-12-17 16:05, before any HOPDIAG3.4.1 hardware data"
+}

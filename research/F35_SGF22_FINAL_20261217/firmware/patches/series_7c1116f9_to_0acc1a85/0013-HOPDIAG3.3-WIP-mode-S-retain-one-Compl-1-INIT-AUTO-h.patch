@@ -1,0 +1,470 @@
+From e8421da1e1910ccdf0b05b96d019c0c004a83de4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 12:25:30 -0500
+Subject: [PATCH 13/29] HOPDIAG3.3 WIP: mode S retain-one (Compl 1), INIT AUTO,
+ hopping-receiver sim models 15-17, bindid workflow
+
+---
+ Multiprotocol/F35_hopdiag_core.h | 59 +++++++++++++++++----------
+ Multiprotocol/SGF22_nrf24l01.ino |  2 +-
+ tools/hopdiag_host/hdagent.py    |  2 +-
+ tools/hopdiag_host/hdconsole.py  |  5 +++
+ tools/hopdiag_host/hdlab.py      | 70 ++++++++++++++++++++++++++++++++
+ tools/hopdiag_sim/sim.cpp        | 39 ++++++++++++++++--
+ tools/hopdiag_sim/sr_run.py      | 20 +++++++++
+ 7 files changed, 171 insertions(+), 26 deletions(-)
+ create mode 100644 tools/hopdiag_sim/sr_run.py
+
+diff --git a/Multiprotocol/F35_hopdiag_core.h b/Multiprotocol/F35_hopdiag_core.h
+index b88952dd..883d0fec 100644
+--- a/Multiprotocol/F35_hopdiag_core.h
++++ b/Multiprotocol/F35_hopdiag_core.h
+@@ -21,7 +21,7 @@
+ 
+ namespace hd {
+ 
+-#define HD_VERSION "hopdiag 3.2-usb"
++#define HD_VERSION "hopdiag 3.3-usb"
+ static const uint16_t RING = 160;  // stored trial records (scoring needs one identity at a time; the PC log keeps all)
+ 
+ // ------------------------------------------------------------------------------------------------ constants
+@@ -32,6 +32,7 @@ static const uint16_t SETTLE_SLOTS  = 256;        // 32 tours after every condit
+ static const uint16_t MEAS_SLOTS    = 1008;       // 126 tours measured per steady-state trial (~4.0 s)
+ static const uint16_t ACQ_SLOTS     = 512;        // anchor check after a bind / before an identity block
+ static const uint16_t RQ_MEAS_SLOTS = 256;        // post-gap window of a reacquisition trial
++static const uint16_t SR_CUT        = 504;        // 3.3 mode S retain-one (Compl 1): suppression length from the first measured slot (~2.0 s); resume = the rest of MEAS
+ static const uint16_t RQ_MAX_SLOTS  = 1024;       // reacquisition latency cap
+ static const uint8_t  RQ_REPS       = 2;          // reacquisition probes per order and identity (mode F)
+ static const uint8_t  MAX_ATTEMPTS  = 3;          // a trial found invalid is repeated up to twice in its round
+@@ -60,6 +61,9 @@ static const uint8_t  STICK_JITTER  = 2;          // raw radio stick change coun
+ // gated throttle initialisation (3.2): bench only, motors physically disconnected (operator-confirmed per INIT)
+ static const uint8_t  INIT_CAP      = 51;         // largest throttle byte ever sent (20 % of 255)
+ static const uint16_t INIT_MS       = 15000;      // window length
++static const uint8_t  INIT_AUTO_THR = 30;         // 3.3 INIT AUTO: throttle byte the module itself sends (~12 %), never above INIT_CAP
++static const uint16_t INIT_AUTO_MS  = 600;        // 3.3 INIT AUTO: pulse length; then zero, and the window closes
++static_assert(INIT_AUTO_THR <= INIT_CAP, "INIT AUTO throttle above the INIT cap");
+ static const uint16_t INIT_ACK_MS   = 30000;      // motors-disconnected confirmation valid for this long
+ 
+ // identities: id0, id2 (id1 = 00). Index 0 = the module's own (RxNum-derived) identity.
+@@ -89,7 +93,7 @@ enum Verdict {
+ 	V_X_RESP, V_X_NONE, V_X_INCONCL, V_X_INVALID,                                         // 15-18 TX/RX matrix
+ 	V_M_FACTORY, V_M_CONTRA, V_M_GENERIC, V_M_NOSIG, V_M_INCONCL, V_M_INVALID,            // 19-24 time map, both refs
+ 	V_M_DIR_ASC, V_M_DIR_DESC,                                                            // 25-26 time map, one identity
+-	V_S_IDDEP, V_S_GENERIC, V_S_EQUIV, V_S_INCONCL, V_S_INVALID };                        // 27-31 suppression
++	V_S_IDDEP, V_S_GENERIC, V_S_EQUIV, V_S_INCONCL, V_S_INVALID, V_SR_HOST };                        // 27-31 suppression
+ enum CVerdict { C_INVALID = 0, C_SIG_POS, C_SIG_NEG, C_EQUIV, C_INCONCL };
+ // radio record types (tag bits 14..11)
+ enum Rec { T_STATUS = 0, T_STATUS2, T_TRIAL_A, T_TRIAL_B, T_TRIAL_C, T_RES_A, T_RES_B, T_VERDICT,
+@@ -98,7 +102,7 @@ enum Rec { T_STATUS = 0, T_STATUS2, T_TRIAL_A, T_TRIAL_B, T_TRIAL_C, T_RES_A, T_
+ enum Cmd { C_NOP = 0, C_MODE, C_IDENT, C_ORDER, C_TIMING, C_ROUNDS, C_COMP, C_PASSES, C_GAP,
+            C_START, C_STOP, C_RESET, C_RETRY, C_RESEND, C_OWN, C_MAGIC, C_EXT };
+ // C_EXT arguments: 1 motors physically disconnected (confirmation), 2 INIT window, 3 mark activated, 4 mark not activated
+-enum ExtArg { X_MOTORS_OFF = 1, X_INIT = 2, X_ACT_YES = 3, X_ACT_NO = 4 };
++enum ExtArg { X_MOTORS_OFF = 1, X_INIT = 2, X_ACT_YES = 3, X_ACT_NO = 4, X_INIT_AUTO = 5 };
+ 
+ // ------------------------------------------------------------------------------------------------ helpers
+ static inline uint8_t crc8_07(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
+@@ -183,7 +187,7 @@ struct Core {
+ 	uint8_t raw_prev[3]; bool raw_have; uint8_t raw_last[3];
+ 	uint16_t stick_chg, ele_chg, hubf; uint8_t thr_max, ele_prev; bool ele_have;
+ 	uint8_t act[NID], act_start;
+-	bool init_open, init_raised; uint32_t init_until, ack_ms, now_ms; uint8_t init_max; uint32_t init_t0;
++	bool init_open, init_raised, init_auto; uint32_t auto_until; uint32_t init_until, ack_ms, now_ms; uint8_t init_max; uint32_t init_t0;
+ 	// host (USB) command interface
+ 	uint16_t h_last_seq; bool h_have; char h_last_ack[112]; bool tours_off; int16_t dump_i; bool status_req; bool h_throttle_low;
+ 	uint8_t ref_anchor; uint8_t acq_tries; uint16_t acq_lat; bool acq_open; uint16_t ref_pm;
+@@ -297,7 +301,8 @@ static void rec_cell(uint8_t ident, uint8_t kind, uint8_t a, uint8_t b, uint16_t
+ {	push_rec(T_CELL, (int16_t)((ident & 15) | (kind << 4) | (a << 6) | (b << 9)), (int16_t)n, (int16_t)hit); }
+ 
+ // ------------------------------------------------------------------------------------------------ plan
+-static uint8_t mode_K(uint8_t m) { return (m == MD_C || m == MD_F) ? 6 : m == MD_D ? 2 : (m == MD_E || m == MD_S) ? 4 : m == MD_X ? X_NC : m == MD_M ? 1 : m == MD_P ? 5 : 3; }
++static inline bool s_retain() { return C.cfg.mode == MD_S && C.cfg.comp; }   // 3.3: Pascal retain-one test (no settle discard, host-scored)
++static uint8_t mode_K(uint8_t m) { return (m == MD_S && C.cfg.comp) ? 5 : (m == MD_C || m == MD_F) ? 6 : m == MD_D ? 2 : (m == MD_E || m == MD_S) ? 4 : m == MD_X ? X_NC : m == MD_M ? 1 : m == MD_P ? 5 : 3; }
+ static inline bool is_XSM(uint8_t m) { return m == MD_X || m == MD_S || m == MD_M; }
+ static inline uint16_t settle_slots() { return C.cfg.mode == MD_X ? X_SETTLE : SETTLE_SLOTS; }
+ static inline uint16_t meas_slots() { return C.cfg.mode == MD_X ? X_MEAS : MEAS_SLOTS; }
+@@ -341,7 +346,7 @@ static void make_plan()
+ 	C.K = mode_K(C.cfg.mode);
+ 	C.trials_total = (C.cfg.mode == MD_LIVE || C.cfg.mode == MD_T) ? 0 :
+ 		C.cfg.mode == MD_M ? (uint16_t)C.plan_n * C.cfg.rounds * M_NCELL :
+-		(uint16_t)C.plan_n * (C.cfg.rounds * C.K + (C.cfg.mode == MD_F ? 6 * RQ_REPS : C.cfg.mode == MD_S ? 4 * RQ_REPS : 0));
++		(uint16_t)C.plan_n * (C.cfg.rounds * C.K + (C.cfg.mode == MD_F ? 6 * RQ_REPS : (C.cfg.mode == MD_S && !C.cfg.comp) ? 4 * RQ_REPS : 0));
+ 	uint8_t s0 = cond_of_order(C.cfg.mode, C.cfg.order); C.row_off = 0;
+ 	if(s0 != 0xFF) for(uint8_t r = 0; r < design_rows(C.K); r++) if(design_sym(C.K, r, 0) == s0) { C.row_off = r; break; } }
+ 
+@@ -414,12 +419,14 @@ static void finish_trial(uint8_t cond, uint8_t kind, uint8_t attempt)
+ 	t.chg = cap8(C.chg); t.ovr = cap8(C.ovr); t.txto = cap8(C.txto); t.resid = cap8(C.resid);
+ 	uint8_t reason = R_OK;
+ 	const uint16_t min_rep = kind == K_REACQ ? 10 : C.cfg.mode == MD_X ? 25 : MIN_ANCHOR_REPLIES;
+-	if(C.ovr) reason = R_OVR; else if(C.txto) reason = R_TXTO; else if(rep < min_rep) reason = R_OBS;
++	if(C.ovr) reason = R_OVR; else if(C.txto) reason = R_TXTO;
++	else if(s_retain()) reason = R_OK;     // 3.3 retain-one: dropouts and anchor changes are the outcome, never a reason to repeat
++	else if(rep < min_rep) reason = R_OBS;
+ 	else if(tot && 1000UL * rep / tot < (is_XSM(C.cfg.mode) ? 600u : SHARE_MIN_PM)) reason = R_SHARE;
+ 	bool migr = C.ref_anchor && t.anchor != C.ref_anchor && reason == R_OK;
+ 	if(migr)
+ 	{	logl('M', "%lu,%u,%u,%u", (unsigned long)C.tour_abs, C.tr_n, C.ref_anchor, t.anchor);
+-		if(kind == K_STEADY) reason = R_MIGR;   // steady comparisons need one anchor; a reacq migration is the outcome itself
++		if(kind == K_STEADY && !s_retain()) reason = R_MIGR;   // steady comparisons need one anchor; a reacq migration is the outcome itself
+ 		C.ref_anchor = t.anchor; }
+ 	t.flags = (uint8_t)(reason | (migr ? 8 : 0) | (C.timing ? 16 : 0) | (kind == K_REACQ ? 32 : 0) | (((attempt - 1) & 3) << 6));
+ 	t.act = (uint8_t)((C.act_start & 3) | ((C.act[C.cur_ident] & 3) << 4));
+@@ -726,6 +733,7 @@ static bool final_run()
+ {	const uint8_t m = C.cfg.mode;
+ 	if(m == MD_X) { final_X(); C.verdict = C.verdictX; return true; }
+ 	if(m == MD_M) { final_M(); C.verdict = C.verdictM; return true; }
++	if(m == MD_S && C.cfg.comp) { C.verdictS = V_SR_HOST; logl('V', "SR,%u", (unsigned)V_SR_HOST); rec_verdict_part(9); C.verdict = C.verdictS; return true; }
+ 	if(m == MD_S) { if(!final_S()) return false; C.verdict = C.verdictS; return true; }
+ 	if(m == MD_C || m == MD_D || m == MD_E || m == MD_P)
+ 	{	uint8_t sig = 0, eq = 0, val = 0;
+@@ -747,7 +755,9 @@ static bool final_run()
+ static void stage_cond(uint8_t cond)
+ {	uint8_t o, t, r; cond_apply(cond, o, t, r); stage(o, t, r);
+ 	const uint8_t a = anchor_r();
+-	if(C.cfg.mode == MD_S)          // 0 none, 1 every non-anchor rank, 2 ascending neighbour of the anchor, 3 descending neighbour
++	if(s_retain())                  // 3.3 retain-one: 0 none (control); 1..4 keep only frequency rank cond-1 (absolute, ascending
++		C.s_supp = cond ? (uint8_t)(0xF & ~(1 << (cond - 1))) : 0;   //   frequency), the other three suppressed in their own slots
++	else if(C.cfg.mode == MD_S)     // 0 none, 1 every non-anchor rank, 2 ascending neighbour of the anchor, 3 descending neighbour
+ 		C.s_supp = cond == 1 ? (uint8_t)(0xF & ~(1 << a)) : cond == 2 ? (uint8_t)(1 << ((a + 1) & 3)) : cond == 3 ? (uint8_t)(1 << ((a + 3) & 3)) : 0;
+ 	if(C.cfg.mode == MD_X)          // second packet of the dwell on tx rank t (anchor-relative), listened on rx rank r;
+ 	{	                            // cond 16..31: the matched control of cell cond-16 (same slot and rx channel, TX suppressed)
+@@ -789,7 +799,7 @@ static void after_trial(bool valid)
+ 	if(++C.rq_i < C.rq_n) { start_trial(); return; }
+ 	if(C.in_reacq) { C.in_reacq = false; enter(S_SCORE); score_identity_start(C.plan_ids[C.plan_i]); return; }
+ 	if(++C.round < C.cfg.rounds) { build_round(); start_trial(); return; }
+-	if(C.cfg.mode == MD_F || C.cfg.mode == MD_S) { build_reacq(); start_trial(); return; }
++	if(C.cfg.mode == MD_F || (C.cfg.mode == MD_S && !C.cfg.comp)) { build_reacq(); start_trial(); return; }
+ 	enter(S_SCORE); score_identity_start(C.plan_ids[C.plan_i]); }
+ static void session_start()
+ {	C.session++;
+@@ -844,14 +854,14 @@ static void cancel_bind_to_bound() { if(C.bound_ident != 0xFF) set_identity(C.bo
+ // pay: override the radio's aileron/elevator/rudder with ail/ele/rud (automated modes, LIVE neutral). thr_cap: 0 = throttle
+ // byte forced to zero (always, except inside an INIT window, where the radio throttle is passed but capped at thr_cap)
+ struct SlotPlan { bool send; uint8_t channel, rx, detour; bool suppress; uint16_t period; uint16_t gap; int8_t elev;
+-                  bool pay; uint8_t ail, ele, rud, thr_cap; };
++                  bool pay; uint8_t ail, ele, rud, thr_cap, thr_force; };   // thr_force (3.3 INIT AUTO): module-generated throttle byte
+ static inline bool trial_state(uint8_t s) { return s == S_SETTLE || s == S_MEAS || s == S_GAP || s == S_RQSET || s == S_RQMEAS; }
+ static inline bool counted_state(uint8_t s) { return trial_state(s) || s == S_MREC || s == S_MARM || s == S_MPOST; }
+ // FLIGHT_SEND entry. pos = packet_count & 7 before the increment. now_us = micros(). ctl_pid: control PID this packet
+ // carries (or would carry). seq: packet_count. O(1), no formatting.
+ static SlotPlan slot_begin(uint8_t pos, uint32_t now_us, uint8_t ctl_pid = 0, uint8_t seq = 0)
+ {	SlotPlan pl; pl.send = true; pl.gap = 0; pl.elev = 0; pl.suppress = false; pl.detour = 0;
+-	pl.pay = false; pl.ail = pl.ele = pl.rud = NEUTRAL; pl.thr_cap = 0;
++	pl.pay = false; pl.ail = pl.ele = pl.rud = NEUTRAL; pl.thr_cap = 0; pl.thr_force = 0;
+ 	// controlled gap: frozen schedule, returned in chunks of at most 30 ms (callbacks must stay below 32,768 us)
+ 	if(C.gap_pending && pos == 0)
+ 	{	uint16_t ch = C.gap_pending > 30000 ? 30000 : C.gap_pending;
+@@ -884,7 +894,9 @@ static SlotPlan slot_begin(uint8_t pos, uint32_t now_us, uint8_t ctl_pid = 0, ui
+ 	C.pos = pos; C.rank_now = rank_at(pos); C.probe_pos = 0xFF;
+ 	pl.channel = pl.rx = chan_of_rank(C.rank_now);
+ 	char iv = 'n';
+-	if(trial_state(C.state) && ((C.supp >> C.rank_now) & 1)) { pl.suppress = true; iv = 'S'; }
++	// 3.3 retain-one: suppression only during the first SR_CUT measured slots (settle = normal 4-channel lead-in, then resume)
++	if(s_retain() ? (C.state == S_MEAS && C.slot_in_state < SR_CUT && ((C.supp >> C.rank_now) & 1))
++	              : (trial_state(C.state) && ((C.supp >> C.rank_now) & 1))) { pl.suppress = true; iv = 'S'; }
+ 	// mode X: second packet of the dwell on tx rank xt, listened on rank xr (4: tx suppressed, listened on the anchor)
+ 	if(C.state == S_MEAS && C.xt != 0xFF && (pos & 1) && C.rank_now == C.xt)
+ 	{	C.probe_pos = pos;
+@@ -911,7 +923,8 @@ static SlotPlan slot_begin(uint8_t pos, uint32_t now_us, uint8_t ctl_pid = 0, ui
+ 			const bool vary = C.pay == 2 || (C.pay == 3 && anc) || (C.pay == 4 && !anc);
+ 			if(C.pay == 1) pl.ele = NEUTRAL + PAY_DELTA;
+ 			else if(vary) pl.ele = (C.pay_k++ & 1) ? NEUTRAL + PAY_DELTA : NEUTRAL - PAY_DELTA; } }
+-	if(C.init_open) pl.thr_cap = INIT_CAP;
++	if(C.init_open && !C.init_auto) pl.thr_cap = INIT_CAP;
++	if(C.init_open && C.init_auto && (int32_t)(C.now_ms - C.auto_until) < 0) pl.thr_force = INIT_AUTO_THR;
+ 	C.wcode[pos] = pl.suppress ? '-' : '?'; C.wpid[pos] = '-'; C.wlat[pos] = '-'; C.wcont[pos] = 0;
+ 	C.wtx[pos] = pl.suppress ? 0 : pl.channel; C.wrx[pos] = pl.rx; C.wint[pos] = iv; C.wcpid[pos] = ctl_pid & 3; C.wdev[pos] = dv16;
+ 	return pl; }
+@@ -977,7 +990,7 @@ static int8_t level(uint16_t ch)
+ 	int32_t k = (x * 2 + 102) / 205; if(k > 16) return -1;
+ 	int32_t err = x * 2 - k * 205; if(err < 0) err = -err; if(err > 70) return -1;
+ 	return (int8_t)k; }
+-static uint8_t min_rounds(uint8_t m) { return m == MD_C ? 10 : m == MD_P ? 9 : m == MD_E ? 8 : (m == MD_LIVE || m == MD_T || m == MD_M) ? 2 : m == MD_X ? 3 : 6; }
++static uint8_t min_rounds(uint8_t m) { return (m == MD_S && C.cfg.comp) ? 3 : m == MD_C ? 10 : m == MD_P ? 9 : m == MD_E ? 8 : (m == MD_LIVE || m == MD_T || m == MD_M) ? 2 : m == MD_X ? 3 : 6; }
+ static void init_close(const char *why)
+ {	if(!C.init_open) return;
+ 	C.init_open = false;
+@@ -1004,7 +1017,7 @@ static void do_cmd(uint8_t cmd, uint8_t arg, bool throttle_low)
+ 			else
+ 			{	// trials of one identity (both passes) must fit the ring with room for repeats (25 %)
+ 				const uint8_t m = C.cfg.mode;
+-				const uint16_t per = (uint16_t)C.cfg.rounds * mode_K(m) + (m == MD_F ? 6 * RQ_REPS : m == MD_S ? 4 * RQ_REPS : 0);
++				const uint16_t per = (uint16_t)C.cfg.rounds * mode_K(m) + (m == MD_F ? 6 * RQ_REPS : (m == MD_S && !C.cfg.comp) ? 4 * RQ_REPS : 0);
+ 				if(m != MD_M && m != MD_LIVE && m != MD_T && (uint32_t)per * C.cfg.passes * 5 / 4 > RING) { ok = 0; C.err = E_CAP; }
+ 				else session_start(); }
+ 			break;
+@@ -1018,14 +1031,16 @@ static void do_cmd(uint8_t cmd, uint8_t arg, bool throttle_low)
+ 		case C_MAGIC:   C.magic = true; break;
+ 		case C_EXT:
+ 			if(arg == X_MOTORS_OFF) { C.ack_ms = C.now_ms ? C.now_ms : 1; logl('I', "%lu,motors_disconnected_confirmed,%u", (unsigned long)C.tour_abs, C.cur_ident); }
+-			else if(arg == X_INIT)
++			else if(arg == X_INIT || arg == X_INIT_AUTO)
+ 			{	// bench only: idle, linked on the bound identity, throttle stick low, motors-off confirmed within 30 s
+ 				const bool fresh = C.ack_ms && (uint32_t)(C.now_ms - C.ack_ms) <= INIT_ACK_MS;
+ 				if(busy || C.state == S_BIND || C.cur_ident != C.bound_ident || !throttle_low || !fresh || C.init_open) { ok = 0; C.err = E_INIT;
+ 					logl('I', "%lu,init_refused,busy=%u,linked=%u,throttle_low=%u,motors_ack=%u", (unsigned long)C.tour_abs, busy ? 1 : 0,
+ 						C.cur_ident == C.bound_ident ? 1 : 0, throttle_low ? 1 : 0, fresh ? 1 : 0); }
+ 				else { C.init_open = true; C.init_raised = false; C.init_max = 0; C.init_t0 = C.now_ms; C.init_until = C.now_ms + INIT_MS; C.ack_ms = 0;
+-					logl('I', "%lu,init_open,%u,cap=%u,ms=%u", (unsigned long)C.tour_abs, C.cur_ident, INIT_CAP, INIT_MS); } }
++					C.init_auto = arg == X_INIT_AUTO; C.auto_until = C.now_ms + INIT_AUTO_MS;
++					logl('I', "%lu,init_open,%u,cap=%u,ms=%u,auto=%u,auto_thr=%u,auto_ms=%u", (unsigned long)C.tour_abs, C.cur_ident, INIT_CAP, INIT_MS,
++						C.init_auto ? 1 : 0, C.init_auto ? INIT_AUTO_THR : 0, C.init_auto ? INIT_AUTO_MS : 0); } }
+ 			else if(arg == X_ACT_YES) act_set(C.cur_ident, A_YES, "operator: surfaces respond");
+ 			else if(arg == X_ACT_NO) act_set(C.cur_ident, A_NOT, "operator: surfaces do not respond");
+ 			else ok = 0;
+@@ -1093,8 +1108,9 @@ static void host_line(char *line, bool throttle_low)
+ 		if(nt < 3 || strcmp(tok[2], "CONFIRMED")) host_ack(seq, false, "SYNTAX: MOTORS_DISCONNECTED CONFIRMED");
+ 		else { do_cmd(C_EXT, X_MOTORS_OFF, throttle_low); host_ack(seq, true, "MOTORS_DISCONNECTED recorded, INIT allowed for 30 s"); } }
+ 	else if(HV("INIT"))
+-	{	C.err = E_NONE; do_cmd(C_EXT, X_INIT, throttle_low);
+-		if(C.init_open) host_ack(seq, true, "INIT window open 15 s: radio throttle passed, capped 20 %");
++	{	const bool aut = nt >= 3 && !strcmp(tok[2], "AUTO");
++		C.err = E_NONE; do_cmd(C_EXT, aut ? X_INIT_AUTO : X_INIT, throttle_low);
++		if(C.init_open) host_ack(seq, true, aut ? "INIT AUTO: module sends throttle 30 (12 %) for 600 ms, then zero" : "INIT window open 15 s: radio throttle passed, capped 20 %");
+ 		else host_ack(seq, false, "REFUSED INIT (idle, linked, radio throttle low, motors confirmation <30 s required)"); }
+ 	else if(HV("ACT"))
+ 	{	if(nt < 3 || (strcmp(tok[2], "YES") && strcmp(tok[2], "NO"))) host_ack(seq, false, "SYNTAX: ACT YES|NO");
+@@ -1162,7 +1178,8 @@ static void service(uint32_t now_ms, uint16_t ch14, uint16_t ch15, uint16_t ch16
+ 			if(C.slot_in_state >= ACQ_SLOTS)
+ 			{	uint16_t rep, w, tot; uint8_t a = anchor_rank(&rep, &w, &tot);
+ 				// interrogation modes look for replies off the anchor, so they need only a dominant anchor (60 %)
+-				const bool ok = rep >= 30 && tot && 1000UL * rep / tot >= (is_XSM(C.cfg.mode) ? 600u : SHARE_MIN_PM);
++				// 3.3 retain-one: a receiver may answer on several channels under some orders; any anchor with >= 30 replies will do
++				const bool ok = rep >= 30 && tot && 1000UL * rep / tot >= (s_retain() ? 200u : is_XSM(C.cfg.mode) ? 600u : SHARE_MIN_PM);
+ 				if(ok) C.ref_pm = w ? (uint16_t)(1000UL * rep / w) : 0;
+ 				logl('A', "%lu,%u,%u,%u,%u,%u,%u,%s", (unsigned long)C.tour_abs, C.cur_ident, C.acq_open ? 0xFFFF : C.acq_lat, chan_of_rank(a),
+ 					tot ? (unsigned)(1000UL * rep / tot) : 0, rep, w, ok ? "ok" : (C.acq_tries + 1 >= 3 ? "pause" : "retry"));
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index 5d183e9a..2425f651 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -218,7 +218,7 @@ static void __attribute__((unused)) F35_build_control_packet()
+ 	{	// bench diagnostic. Throttle byte forced to zero, except inside an operator-requested INIT window (motors physically
+ 		// disconnected, confirmed on the radio), where the radio throttle is passed but never above the cap.
+ 		const uint8_t raw_rud = packet[2], raw_ele = packet[3], raw_ail = packet[4];
+-		packet[1] = F35_hd_pl.thr_cap ? (packet[1] < F35_hd_pl.thr_cap ? packet[1] : F35_hd_pl.thr_cap) : 0;
++		packet[1] = F35_hd_pl.thr_force ? F35_hd_pl.thr_force : F35_hd_pl.thr_cap ? (packet[1] < F35_hd_pl.thr_cap ? packet[1] : F35_hd_pl.thr_cap) : 0;
+ 		if(F35_hd_pl.pay)							// automated modes: deterministic control payload instead of the sticks
+ 		{	packet[2] = F35_hd_pl.rud; packet[3] = F35_hd_pl.ele; packet[4] = F35_hd_pl.ail; }
+ 		if(F35_hd_elev)
+diff --git a/tools/hopdiag_host/hdagent.py b/tools/hopdiag_host/hdagent.py
+index 9911e0e1..e60f3bbd 100644
+--- a/tools/hopdiag_host/hdagent.py
++++ b/tools/hopdiag_host/hdagent.py
+@@ -20,7 +20,7 @@ import argparse, contextlib, datetime, io, json, os, sys, time
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import hdlab, hdconsole
+ 
+-ALLOWED = {'status', 'ping', 'set', 'start', 'stop', 'reset', 'retry', 'own', 'bind', 'tours', 'dump', 'init', 'act', 'run',
++ALLOWED = {'status', 'ping', 'set', 'start', 'stop', 'reset', 'retry', 'own', 'bind', 'bindid', 'tours', 'dump', 'init', 'act', 'run',
+            'runcfg', 'next', 'auto', 'watch', 'say', 'wait'}
+ 
+ 
+diff --git a/tools/hopdiag_host/hdconsole.py b/tools/hopdiag_host/hdconsole.py
+index a96a4a95..89abcec0 100644
+--- a/tools/hopdiag_host/hdconsole.py
++++ b/tools/hopdiag_host/hdconsole.py
+@@ -54,6 +54,11 @@ class Console(cmd.Cmd):
+     def do_retry(self, a): self._do(self.hd.retry)
+     def do_own(self, a): self._do(self.hd.own)
+     def do_bind(self, a): self._do(self.hd.bind, a.strip().upper())
++    def do_bindid(self, a):
++        """bindid IDENT: select a new identity, prompt the aircraft power cycle, verify post-bind telemetry on its row"""
++        import json
++        try: print('BINDID', json.dumps(self.hd.bind_identity(a.strip().upper())))
++        except hdlab.LabError as e: print('ERR', e)
+     def do_tours(self, a): self._do(self.hd.tours, a.strip() == 'on')
+     def do_dump(self, a): self._do(self.hd.dump)
+     def do_init(self, a):
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+index 63229e78..1d935be8 100644
+--- a/tools/hopdiag_host/hdlab.py
++++ b/tools/hopdiag_host/hdlab.py
+@@ -23,6 +23,8 @@ through the `ask` callback; nothing proceeds past them without an answer.
+ import datetime, json, os, queue, re, threading, time
+ 
+ MODES = {'LIVE': 0, 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'T': 6, 'F': 7, 'X': 8, 'S': 9, 'M': 10, 'P': 11}
++ROW_CH = {0: (12, 27, 42, 57), 1: (15, 30, 45, 61), 2: (18, 33, 49, 65), 3: (21, 36, 52, 68), 4: (24, 39, 55, 71)}
++ROW_OF = {'92': 4, 'B1': 0, '8E': 0, '94': 1, '95': 2, '91': 3, '97': 4, '93': 0, '8F': 1, '90': 2, '96': 3}   # IDENTITY_MATRIX.md
+ IDENTS = {'OWN': 0, '92': 1, 'B1': 2, '8E': 3, '94': 4, '95': 5, '91': 6, '97': 7, '93': 8, '8F': 9, '90': 10, '96': 11, 'REFS': 12}
+ VERDICTS = {0: 'NONE', 1: 'A_VALIDATED', 2: 'A_GENERIC', 3: 'A_NOTVAL_EQUIV', 4: 'A_NOTVAL_INCONCL', 5: 'A_INVALID',
+             6: 'B_FAV_PARITY', 7: 'B_FAV_ROW', 8: 'B_NEITHER', 9: 'B_INCONCL', 10: 'B_INVALID', 11: 'DIFF', 12: 'EQUIV',
+@@ -194,6 +196,74 @@ class HopDiag:
+     def dump(self): return self._ok('DUMP')
+     def act(self, yes): return self._ok('ACT YES' if yes else 'ACT NO')
+ 
++    def bind_identity(self, ident, tries=2, ack_wait=12.0, verify_s=10.0):
++        """select a NEW identity, then have a person power-cycle the aircraft while the module is binding. An A0
++        acknowledgement alone is not success: the result needs post-bind replies on the identity's expected hop row
++        (replies are only received on that identity's flight address). Activation is reset by the power cycle (the
++        firmware logs act=not activated 'bind'). Returns a dict with ok, reasons and the evidence."""
++        code = IDENTS[ident] if isinstance(ident, str) else int(ident)
++        name = next((k for k, v in IDENTS.items() if v == code), str(code))
++        exp = set(ROW_CH[ROW_OF[name]]) if name in ROW_OF else None
++        out = dict(ident=name, expected_row=sorted(exp) if exp else 'own (from module)', attempts=[])
++        try: self.stop()
++        except LabError: pass
++        for att in range(1, tries + 1):
++            q = self.k.subscribe(); rec = dict(attempt=att)
++            try:
++                self._ok(f'BIND {code}')
++                self.notify(f'module is binding identity {name} (A0 bind packets until the aircraft answers)')
++                self.ask(f'IDENTITY {name}: UNPLUG the aircraft battery, wait 5 s, PLUG it back in, then press Enter here '
++                         f'(motors stay disconnected; do not touch the radio):')
++                t_enter = time.monotonic(); acks = []
++                # bind ACKs that arrived before Enter came from the aircraft still running the old identity: rebind once
++                while True:
++                    try: f = q.get_nowait()
++                    except queue.Empty: break
++                    if f[0] == 'B' and len(f) >= 7 and f[6] == 'ack': acks.append('before power cycle')
++                if acks:
++                    rec['stale_ack'] = True
++                    self._ok(f'BIND {code}')
++                fresh = False; end = time.monotonic() + ack_wait
++                while time.monotonic() < end:
++                    try: f = q.get(timeout=0.2)
++                    except queue.Empty: continue
++                    if f[0] == 'B' and len(f) >= 8 and f[6] == 'ack': fresh = True; rec['ack_cycles'] = _num(f[7]); break
++                rec['ack_after_power_cycle'] = fresh
++                if not fresh: rec['result'] = 'no bind ACK after the power cycle'; out['attempts'].append(rec); continue
++                # verification: neutral LIVE on that identity, replies counted per transmitted channel
++                time.sleep(1.0)
++                self.set(mode='LIVE', ident=code, comp=1); self.start()
++                tx_set = set(); rep = {}; nwin = 0; acq = None; end = time.monotonic() + verify_s
++                while time.monotonic() < end:
++                    try: f = q.get(timeout=0.2)
++                    except queue.Empty: continue
++                    if f[0] == 'A' and len(f) >= 10: acq = f[1:]
++                    if f[0] == 'W' and len(f) > 18:
++                        tx = f[11].split('/'); code_s = f[14]
++                        for i in range(min(8, len(tx), len(code_s))):
++                            if tx[i] == '0': continue
++                            tx_set.add(int(tx[i])); nwin += 1
++                            if code_s[i] in 'es': rep[int(tx[i])] = rep.get(int(tx[i]), 0) + 1
++                try: self.stop()
++                except LabError: pass
++                self._ok('SET comp 0')
++                nrep = sum(rep.values())
++                rec.update(tx_channels=sorted(tx_set), replies_by_channel=rep, windows=nwin, acquisition=acq)
++                bad = []
++                if exp is not None and tx_set != exp: bad.append(f'transmitted row {sorted(tx_set)} is not the expected {sorted(exp)}')
++                if nrep < 30: bad.append(f'only {nrep} post-bind replies in {verify_s:.0f} s (need >= 30)')
++                if exp is not None and any(c not in exp for c in rep): bad.append('replies outside the expected row')
++                rec['result'] = 'VERIFIED' if not bad else '; '.join(bad)
++                out['attempts'].append(rec)
++                if not bad:
++                    out['ok'] = True; out['activation'] = 'reset by the power cycle (not activated)'
++                    self.notify(f'identity {name} VERIFIED: {nrep} replies on {sorted(rep)}; activation reset')
++                    return out
++            finally: self.k.unsubscribe(q)
++        out['ok'] = False
++        self.notify(f'identity {name} NOT verified: ' + '; '.join(a.get('result', '?') for a in out['attempts']))
++        return out
++
+     def init_procedure(self):
+         """gated throttle initialisation: a person confirms the motors are physically disconnected, gives the small throttle
+         step on the radio by hand, and reports whether the surfaces now move. Nothing here sends throttle by itself."""
+diff --git a/tools/hopdiag_sim/sim.cpp b/tools/hopdiag_sim/sim.cpp
+index bc3f4be9..7039b329 100644
+--- a/tools/hopdiag_sim/sim.cpp
++++ b/tools/hopdiag_sim/sim.cpp
+@@ -18,6 +18,17 @@
+ // 12 retune timing failure: replies on the detour (retune-path control) windows are lost with probability effect,
+ // 13 payload-change responder (anchor reply probability +effect when the received elevator differs from the previous
+ //    packet the receiver heard), 14 payload-content responder (+effect when the received elevator is not neutral)
++// 3.3 hopping-receiver models (Pascal's retain-one test). The receiver listens on ONE rank per slot and replies only to
++// what it hears, on that channel:
++// 15 fixed internal order: hops in its own factory order (B1 descending, anything else ascending), dwell 2 slots, phase
++//    re-aligned on every packet heard; after RX_MISS consecutive unheard slots it scans its own order (RX_SCAN slots per
++//    channel) and resyncs on the first packet heard. 16 first-available locker: listens on its locked rank only; after
++//    RX_MISS unheard slots it scans ranks in ascending frequency (RX_SCAN slots each) and locks on the first packet heard,
++//    whatever the traversal. 17 transmitted-order follower: hears every transmitted packet (any order), replies to each.
++static const int RX_MISS = 12, RX_SCAN = 48;
++struct Rx { int idx, sub, miss, scan_left; bool scanning; int ord[4]; int locked; } RX;
++static void rx_reset() { RX.idx = 0; RX.sub = 0; RX.miss = 0; RX.scanning = false; RX.scan_left = RX_SCAN; RX.locked = 0;
++	bool desc = hd::C.id0 == 0x08 && hd::C.id2 == 0xB1; for(int i = 0; i < 4; i++) RX.ord[i] = desc ? (i == 0 ? 0 : 4 - i) : i; }
+ struct Plane {
+ 	int model; double effect, p_base, p_migr, p_ret;     // order effect on reply success, base success, migration/slot, return-link
+ 	int bound_id0, bound_id2; bool bound; int anchor_rank; uint8_t pid; double beat_phase, beat_step;
+@@ -67,7 +78,8 @@ static int plane_pref_desc(uint8_t id0, uint8_t id2)    // -1 no preference, 0 p
+ 
+ static void start_flight(bool bound)
+ {	drv_state = 0; packet_count = 0; hd::on_flight_start(bound);
+-	if(bound) { P.bound = true; P.bound_id0 = hd::C.id0; P.bound_id2 = hd::C.id2; P.anchor_rank = (int)(urand() * 4) & 3; } }
++	if(bound) { P.bound = true; P.bound_id0 = hd::C.id0; P.bound_id2 = hd::C.id2; P.anchor_rank = (int)(urand() * 4) & 3; }
++	rx_reset(); RX.locked = P.anchor_rank; }
+ 
+ static void service_and_telemetry(uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr)
+ {	sim_host_input(thr < 204 + 82);
+@@ -120,12 +132,12 @@ int sim_step(int ms, uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr, uin
+ 		uint8_t pk[7]; pk[1] = conv8(thr); uint8_t wig = stick_wiggle ? (uint8_t)((sim_slot / 64) % 2 ? stick_wiggle : 0) : 0;
+ 		pk[2] = 128; pk[3] = (uint8_t)(128 + wig); pk[4] = 128; pk[5] = 0x10; pk[6] = 0x00;
+ 		const uint8_t raw_r = pk[2], raw_e = pk[3], raw_a = pk[4];
+-		pk[1] = pl.thr_cap ? (pk[1] < pl.thr_cap ? pk[1] : pl.thr_cap) : 0;
++		pk[1] = pl.thr_force ? pl.thr_force : pl.thr_cap ? (pk[1] < pl.thr_cap ? pk[1] : pl.thr_cap) : 0;
+ 		if(pl.pay) { pk[2] = pl.rud; pk[3] = pl.ele; pk[4] = pl.ail; }
+ 		if(pl.elev) { int e = pk[3] + pl.elev; pk[3] = (uint8_t)(e < 0 ? 0 : e > 255 ? 255 : e); }
+ 		hd::slot_payload(pk + 1, raw_a, raw_e, raw_r);
+ 		pkts_sent++; if(pk[1] > thr_max_sent) thr_max_sent = pk[1];
+-		if(pk[1]) { if(pl.thr_cap) thr_sent_inside_init++; else thr_sent_outside_init++; }
++		if(pk[1]) { if(pl.thr_cap || pl.thr_force) thr_sent_inside_init++; else thr_sent_outside_init++; }
+ 		bool sent = pl.suppress ? false : urand() >= p_txto;
+ 		if(!pl.suppress) hd::slot_tx(sent);
+ 		if(sent || pl.suppress)
+@@ -133,6 +145,27 @@ int sim_step(int ms, uint16_t c14, uint16_t c15, uint16_t c16, uint16_t thr, uin
+ 			bool same_id = P.bound && P.bound_id0 == hd::C.id0 && P.bound_id2 == hd::C.id2;
+ 			int rank = -1, rxr = -1; for(int r = 0; r < 4; r++) { if(hd::C.sorted[r] == pl.channel) rank = r; if(hd::C.sorted[r] == pl.rx) rxr = r; }
+ 			int8_t len = -1; uint8_t pid = 0; int reply_rank = -1;
++			if(P.model >= 15 && P.model <= 17 && same_id)
++			{	int listen;                                  // rank the receiver listens on in this slot
++				if(P.model == 17) listen = rank;
++				else if(P.model == 16) listen = RX.scanning ? RX.idx : RX.locked;
++				else listen = RX.ord[RX.idx];
++				bool heard = sent && rank == listen;
++				if(heard && urand() < P.p_base)
++				{	P.pid = (P.pid + 1) & 3; if(urand() < P.p_ret) { len = (urand() < 0.5) ? 1 : 0; pid = P.pid; reply_rank = rank; } }
++				if(heard) { RX.miss = 0;
++					if(P.model == 15) { RX.scanning = false; for(int i = 0; i < 4; i++) if(RX.ord[i] == rank) RX.idx = i; RX.sub = packet_count & 1; }
++					if(P.model == 16) { RX.scanning = false; RX.locked = rank; } }
++				else if(++RX.miss >= RX_MISS && !RX.scanning && P.model != 17) { RX.scanning = true; RX.scan_left = RX_SCAN; if(P.model == 16) RX.idx = RX.locked; }
++				// advance the receiver's own schedule
++				if(P.model == 15 && !RX.scanning) { if(++RX.sub >= 2) { RX.sub = 0; RX.idx = (RX.idx + 1) & 3; } }
++				else if(RX.scanning && --RX.scan_left <= 0) { RX.scan_left = RX_SCAN; RX.idx = (RX.idx + 1) & 3; }
++				if(reply_rank >= 0 && rxr != reply_rank) len = -1;
++				if(P.model == 16) P.anchor_rank = RX.locked;
++				hd::slot_listen(len, pid, len >= 0 ? 'a' : '-', len == 1 ? 0xF1 : 0);
++				packet_count = (uint8_t)((packet_count + 1) % 120);
++				service_and_telemetry(c14, c15, c16, thr);
++				t_us += pl.period; continue; }
+ 			if(sent && same_id && rank == P.anchor_rank) { /* the receiver hears this packet: remember its elevator after the reply decision */ }
+ 			if(sent && same_id && rank == P.anchor_rank && P.model != 5)
+ 			{	double p = P.p_base + drift_off;
+diff --git a/tools/hopdiag_sim/sr_run.py b/tools/hopdiag_sim/sr_run.py
+new file mode 100644
+index 00000000..47faa601
+--- /dev/null
++++ b/tools/hopdiag_sim/sr_run.py
+@@ -0,0 +1,20 @@
++#!/usr/bin/env python3
++"""3.3 retain-one (Mode S, Compl 1) direct-drive simulation.
++usage: sr_run.py MODEL IDENT ORDER ROUNDS SEED LOGFILE   (IDENT 0 own 08 00 92, 1 = 92, 2 = B1; ORDER 0 asc, 2 table, 5 desc)"""
++import ctypes, os, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import xsm_run as X
++L = X.L
++def run(model, ident, order, rounds, seed, log, p_migr=0.0):
++    L.sim_init(seed, model, 0.0, 0.95, p_migr, 0.97, 3, 0.0, 0.0, 0.0)
++    L.sim_drift(0.0); L.sim_sticks(0); L.sim_logfile(log.encode())
++    L.sim_direct(9, ident, rounds, order, 0, 1, 1)
++    t = 0
++    while t < 60 * 60000:
++        L.sim_step(1000, 0, 0, 0, 204, X.BUF, 4096); t += 1000
++        if L.sim_state() == 8: break
++    L.sim_logclose()
++    return L.sim_vpart(9, 0), t / 60000
++if __name__ == '__main__':
++    a = sys.argv[1:]
++    print(run(int(a[0]), int(a[1]), int(a[2]), int(a[3]), int(a[4]), a[5]))
+-- 
+2.43.0
+

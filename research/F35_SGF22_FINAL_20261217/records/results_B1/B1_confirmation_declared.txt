@@ -1,0 +1,44 @@
+declared direction: LOWER neighbour recovers fastest | cut trials 42 in 12 rounds
+Spearman(class, excess latency) signed for the prediction = +0.827; within-round permutation p (one-sided) = 5e-05
+round-level: rounds with both lower and higher cuts 5; prediction holds in 5; sign-test p (one-sided) = 0.03125
+   ('B1', 'ASC', '3'): higher - lower = +111.2 ms
+   ('B1', 'DESC', '0'): higher - lower = +917.0 ms
+   ('B1', 'DESC', '2'): higher - lower = +67.4 ms
+   ('B1', 'DESC', '3'): higher - lower = +63.5 ms
+   ('B1', 'TABLE', '3'): higher - lower = +67.4 ms
+
+excess latency (ms) by class:
+  lower    n=19 median   31.8  range 0.0..222.3
+  opposite n=11 median   63.5  range 35.7..222.3
+  higher   n=12 median   97.2  range 95.3..921.0
+
+by transmitted order: class -> median excess ms (n)
+           ASC: lower   15.9 (8) | opposite   63.5 (2) | higher   95.3 (5)
+          DESC: lower   31.8 (4) | opposite   79.4 (6) | higher  113.1 (4)
+         TABLE: lower   31.8 (7) | opposite   63.5 (3) | higher   99.2 (3)
+
+by kept frequency: class -> median excess ms (n)
+            12: lower    0.0 (4) | opposite   63.5 (3) | higher   97.2 (4)
+            27: lower   31.8 (7) | opposite   63.5 (2) | higher   95.3 (3)
+            42: lower   31.8 (6) | opposite    -   (0) | higher  127.0 (3)
+            57: lower    0.0 (2) | opposite   95.3 (6) | higher  508.1 (2)
+
+by initial anchor: class -> median excess ms (n)
+            12: lower    0.0 (2) | opposite    -   (0) | higher   95.3 (3)
+            27: lower    0.0 (4) | opposite   95.3 (6) | higher  127.0 (3)
+            42: lower   31.8 (7) | opposite   63.5 (3) | higher  508.1 (2)
+            57: lower   31.8 (6) | opposite   63.5 (2) | higher   97.2 (4)
+
+by cut phase (slot in tour): class -> median excess ms (n)
+             0: lower   31.8 (15) | opposite   79.4 (8) | higher  111.2 (8)
+             2: lower    0.0 (4) | opposite   63.5 (3) | higher   97.2 (4)
+
+by step wraps around the row edge: class -> median excess ms (n)
+         False: lower   31.8 (17) | opposite   63.5 (11) | higher  111.2 (8)
+          True: lower    0.0 (2) | opposite    -   (0) | higher   97.2 (4)
+
+reception quality of each kept channel once answered (reply rate) and the misses it alone predicts:
+   12: quality 0.789 -> expected misses 0.27; observed median misses 4
+   27: quality 0.827 -> expected misses 0.21; observed median misses 3.0
+   42: quality 0.846 -> expected misses 0.18; observed median misses 2
+   57: quality 0.718 -> expected misses 0.39; observed median misses 6.0

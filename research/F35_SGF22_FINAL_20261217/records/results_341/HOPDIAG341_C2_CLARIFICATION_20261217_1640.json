@@ -1,0 +1,10 @@
+{
+ "written_local_time": "2026-12-17 16:40, before any C2 data",
+ "clarifies": "HOPDIAG341_C2_08_01_91_20261217_1605.json",
+ "selector_predictions": {
+  "three_byte (id0+id1+id2)&3 = 2": "ascending 1-2-3-4",
+  "two_byte (id0+id2)&3 = 1": "descending 1-4-3-2"
+ },
+ "selector_check": "on the responding row: mode S comp 1, TABLE order, 3 rounds; best of six cycles with selection-corrected p (f35sr_strat.py); declared comparison ascending vs descending by paired round-level sign-flip (f35sr_compare.py)",
+ "unchanged": "row test design and outcome classification"
+}

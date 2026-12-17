@@ -1,0 +1,25 @@
+From 1c36ce5f581323f588e1eca2e8b43283f4ae3863 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 12:30:39 -0500
+Subject: [PATCH 15/29] hdlab: verdict name for retain-one (host-scored)
+
+---
+ tools/hopdiag_host/hdlab.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/hopdiag_host/hdlab.py b/tools/hopdiag_host/hdlab.py
+index 0121ccaf..da070c67 100644
+--- a/tools/hopdiag_host/hdlab.py
++++ b/tools/hopdiag_host/hdlab.py
+@@ -30,7 +30,7 @@ VERDICTS = {0: 'NONE', 1: 'A_VALIDATED', 2: 'A_GENERIC', 3: 'A_NOTVAL_EQUIV', 4:
+             6: 'B_FAV_PARITY', 7: 'B_FAV_ROW', 8: 'B_NEITHER', 9: 'B_INCONCL', 10: 'B_INVALID', 11: 'DIFF', 12: 'EQUIV',
+             13: 'INCONCL', 14: 'INVALID', 15: 'X_RESP', 16: 'X_NONE', 17: 'X_INCONCL', 18: 'X_INVALID', 19: 'M_FACTORY',
+             20: 'M_CONTRA', 21: 'M_GENERIC', 22: 'M_NOSIG', 23: 'M_INCONCL', 24: 'M_INVALID', 25: 'M_DIR_ASC', 26: 'M_DIR_DESC',
+-            27: 'S_IDDEP', 28: 'S_GENERIC', 29: 'S_EQUIV', 30: 'S_INCONCL', 31: 'S_INVALID'}
++            27: 'S_IDDEP', 28: 'S_GENERIC', 29: 'S_EQUIV', 30: 'S_INCONCL', 31: 'S_INVALID', 32: 'SR_SEE_HOST_ANALYSIS'}
+ T_FIELDS = ('idx ident kind cond round pass attempt order rot timing ch0 anchor succ lock phchg outage gaps4 pidx pideval lat '
+             'chg ovr txto resid reason migr ref_anchor win nE nS nbad supp xt xr xw xrep xbad xoa_w xoa_rep sw srep mode xsup '
+             'pay act0 act1 stick_chg ele_chg thr_max hubf').split()
+-- 
+2.43.0
+

@@ -1,0 +1,15 @@
+{"id": "r08_X_B1_bind2", "commands": [
+ "stop",
+ "status",
+ "say BIND B1 (second try), STEP 1: UNPLUG the aircraft battery NOW (motors disconnected, throttle zero).",
+ "wait 6",
+ "say STEP 2: PLUG the aircraft battery back in NOW, then step away.",
+ "wait 1",
+ "bind B1",
+ "wait 6",
+ "status",
+ "runcfg 15 mode=X ident=B1 rounds=3 order=2",
+ "status",
+ "say DONE with B1 Mode X. Do not touch anything; Claude will report.",
+ "status"
+]}

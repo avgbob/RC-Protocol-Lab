@@ -1,0 +1,54 @@
+97 CYCLE CONFIRMATION (declared CAMPAIGN_20261217_1320 + AMENDMENT_1): sessions idx 14-16 = TABLE/DESC/ASC x 3 rounds, uniform timing
+identity 97: 31 cut trials (anchor != kept) in 9 rounds; channels [24, 39, 55, 71]
+
+1. median excess latency in tours (n), rows = initial anchor, columns = kept channel
+                 24         39         55         71
+    24            -    1.6 (2)    3.5 (2)    0.5 (4)
+    39      1.0 (1)          -    1.0 (3)    3.0 (3)
+    55      0.0 (3)    4.0 (2)          -    2.0 (2)
+    71      3.6 (2)    0.5 (4)    2.0 (3)          -
+
+2. FROZEN cycle 24->71->39->55: Spearman(steps, excess) = +0.919; within-round permutation p (one-sided) = 0.0002
+
+3. per transition (anchor -> kept): declared steps | median excess tours (n) | steps implied by rounding
+    24 -> 39  declared 2 |  1.6 (2) | 2 ok
+    24 -> 55  declared 3 |  3.5 (2) | 3 ok
+    24 -> 71  declared 1 |  0.5 (4) | 1 ok
+    39 -> 24  declared 2 |  1.0 (1) | 1 MISMATCH
+    39 -> 55  declared 1 |  1.0 (3) | 1 ok
+    39 -> 71  declared 3 |  3.0 (3) | 3 ok
+    55 -> 24  declared 1 |  0.0 (3) | 1 ok
+    55 -> 39  declared 3 |  4.0 (2) | 3 ok
+    55 -> 71  declared 2 |  2.0 (2) | 2 ok
+    71 -> 24  declared 3 |  3.6 (2) | 3 ok
+    71 -> 39  declared 1 |  0.5 (4) | 1 ok
+    71 -> 55  declared 2 |  2.0 (3) | 2 ok
+   transitions disagreeing with the declared step count: 1
+
+4. search over all 6 directed cycles: best 24->71->39->55 rho +0.919; selection-corrected p (max statistic, within-round permutation) = 0.0003999
+     24->71->39->55  +0.919
+     24->71->55->39  +0.087
+     24->55->71->39  +0.073
+     24->39->71->55  -0.073
+     24->39->55->71  -0.087
+     24->55->39->71  -0.919
+
+5. leave-one-round-out prediction, mean absolute error (tours); cycle chosen on the training rounds only
+   cycle      MAE 0.51
+   transition MAE 0.51
+   kept       MAE 1.36
+   anchor     MAE 1.34
+   schedule   MAE 1.25
+   null       MAE 1.28
+   cycle chosen in the 9 training folds: {'24->71->39->55': 9}
+
+SENSITIVITY excluding 11 trials around the 13:26 radio EXIT press
+2. FROZEN cycle 24->71->39->55: Spearman(steps, excess) = +0.896; within-round permutation p (one-sided) = 0.004199
+4. search over all 6 directed cycles: best 24->71->39->55 rho +0.896; selection-corrected p (max statistic, within-round permutation) = 0.003199
+
+EXPLORATORY: 97 under stock-like timing (idx 12)
+2. FROZEN cycle 24->71->39->55: Spearman(steps, excess) = +0.883; within-round permutation p (one-sided) = 0.02549
+4. search over all 6 directed cycles: best 24->71->39->55 rho +0.883; selection-corrected p (max statistic, within-round permutation) = 0.02049
+
+EXPLORATORY: 64 ms blackouts (raw session 23, stock-like timing carried over from the previous run): first reply 2 steps along 24->71->39->55 from the pre-gap anchor in 15/15; latency 4-12 slots
+TIMING: LIVE neutral, 97, uniform 81.1/79.7 %, stock-like 81.9/81.8 % (2 blocks each): no detectable difference

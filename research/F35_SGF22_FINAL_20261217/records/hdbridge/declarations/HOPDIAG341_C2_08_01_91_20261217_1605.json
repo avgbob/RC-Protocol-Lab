@@ -1,0 +1,19 @@
+{
+ "firmware": "HOPDIAG3.4.1 USB (HOPDIAG341_USB.bin, sha256 b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19)",
+ "safety": "motors physically disconnected throughout; INIT AUTO only after operator motors confirmation; throttle interlocks unchanged",
+ "status": "PREPARED - not run; bench work only after the operator confirms readiness",
+ "experiment": "C2 (conditional): equal-sum identity 08 01 91 (sum 154, like 08 00 92 and 09 00 91)",
+ "identity": "08 01 91 (custom)",
+ "condition": "run only if B and C1 are both resolved (one responding row each)",
+ "predictions": {
+  "H1": "row 4 (24 39 55 71), selector 2 (ascending) - identical to 08 00 92 and 09 00 91",
+  "H2": "row 3 (21 36 52 68), selector 2"
+ },
+ "rows_in_order": [
+  3,
+  4
+ ],
+ "rule": "one bind and one aircraft power cycle, then blocks alternating the candidate rows in the order listed, 2 cycles, 10 s each, INIT AUTO at each block start, same identity bytes, bind payload, flight address and CRC in every block. Block validity: F record shows the requested row, every transmitted channel in the block belongs to that row, INIT AUTO accepted. A row RESPONDS if both its valid blocks have >= 30 replies, all on its channels; it is SILENT if both have < 5 replies. Exactly one responding row and the other silent -> that row; anything else -> UNRESOLVED. No bind ACK -> no conclusion about either row. The first-listed row is the module-derived row in every row test (same convention throughout). No repeat if unresolved without a new declaration.",
+ "selector_check": "on the responding row only: mode S comp 1, TABLE order, 3 rounds; best of six cycles with selection-corrected p (f35sr_strat.py); ascending predicted under both H1 and H2",
+ "declared_local_time": "2026-12-17 16:05, before any HOPDIAG3.4.1 hardware data"
+}

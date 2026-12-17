@@ -1,0 +1,6 @@
+{
+ "declared_local_time": "2026-12-17 13:40, before any row 1-3 data",
+ "servo_tag": "cancelled at the operator's request (STOP before the tag run; tag run recorded as cancelled); control acceptance remains unresolved for future direct servo-output measurement",
+ "rows_1_3_screening": "identities 94, 8F (row 1), 95, 90 (row 2), 96, 91 (row 3), each: bindid (power cycle + YES + INIT AUTO + >= 30 replies on the expected row), then retain-one TABLE x 5 rounds, uniform timing; exploratory: best of 6 cycles with selection-corrected p, matrix coverage, best vs runner-up; any cycle claim needs a later declared confirmation",
+ "classification": "significant preferred cycle = selection-corrected p < 0.05; uniquely established = additionally every one of the 12 transitions observed and consistent with the cycle's step count"
+}

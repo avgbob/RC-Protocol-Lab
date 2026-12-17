@@ -1,0 +1,52 @@
+declared direction: HIGHER neighbour recovers fastest | cut trials 47 in 12 rounds
+Spearman(class, excess latency) signed for the prediction = +0.855; within-round permutation p (one-sided) = 5e-05
+round-level: rounds with both lower and higher cuts 9; prediction holds in 9; sign-test p (one-sided) = 0.001953
+   ('92', 'ASC', '0'): higher - lower = -63.5 ms
+   ('92', 'ASC', '1'): higher - lower = -97.2 ms
+   ('92', 'ASC', '2'): higher - lower = -74.1 ms
+   ('92', 'DESC', '1'): higher - lower = -63.5 ms
+   ('92', 'DESC', '2'): higher - lower = -111.2 ms
+   ('92', 'DESC', '3'): higher - lower = -63.5 ms
+   ('92', 'TABLE', '0'): higher - lower = -79.4 ms
+   ('92', 'TABLE', '1'): higher - lower = -127.0 ms
+   ('92', 'TABLE', '2'): higher - lower = -74.1 ms
+
+excess latency (ms) by class:
+  lower    n=20 median   95.3  range 95.3..131.0
+  opposite n=13 median   63.5  range 31.8..254.1
+  higher   n=14 median   31.8  range 0.0..63.5
+
+by transmitted order: class -> median excess ms (n)
+           ASC: lower  111.2 (6) | opposite   79.4 (6) | higher   31.8 (4)
+          DESC: lower   95.3 (8) | opposite   65.5 (4) | higher   31.8 (4)
+         TABLE: lower  111.2 (6) | opposite   63.5 (3) | higher    0.0 (6)
+
+by kept frequency: class -> median excess ms (n)
+            24: lower   95.3 (7) | opposite   63.5 (3) | higher   31.8 (2)
+            39: lower  111.2 (4) | opposite   81.4 (4) | higher    0.0 (4)
+            55: lower  127.0 (5) | opposite   79.4 (4) | higher   31.8 (3)
+            71: lower  111.2 (4) | opposite   79.4 (2) | higher   31.8 (5)
+
+by initial anchor: class -> median excess ms (n)
+            24: lower  111.2 (4) | opposite   79.4 (4) | higher    0.0 (4)
+            39: lower   95.3 (7) | opposite   79.4 (2) | higher   31.8 (3)
+            55: lower  111.2 (4) | opposite   63.5 (3) | higher   31.8 (5)
+            71: lower  127.0 (5) | opposite   81.4 (4) | higher   31.8 (2)
+
+by cut phase (slot in tour): class -> median excess ms (n)
+             0: lower  127.0 (13) | opposite   81.4 (10) | higher   31.8 (12)
+             2: lower   95.3 (7) | opposite   63.5 (3) | higher   31.8 (2)
+
+by step wraps around the row edge: class -> median excess ms (n)
+         False: lower   95.3 (16) | opposite   63.5 (13) | higher   31.8 (12)
+          True: lower  111.2 (4) | opposite    -   (0) | higher   31.8 (2)
+
+reception quality of each kept channel once answered (reply rate) and the misses it alone predicts:
+   24: quality 0.835 -> expected misses 0.20; observed median misses 6.0
+   39: quality 0.861 -> expected misses 0.16; observed median misses 5.5
+   55: quality 0.829 -> expected misses 0.21; observed median misses 6.0
+   71: quality 0.838 -> expected misses 0.19; observed median misses 4
+
+declared direction: LOWER neighbour recovers fastest | cut trials 47 in 12 rounds
+Spearman(class, excess latency) signed for the prediction = -0.855; within-round permutation p (one-sided) = 1
+round-level: rounds with both lower and higher cuts 9; prediction holds in 0; sign-test p (one-sided) = 1

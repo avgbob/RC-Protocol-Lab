@@ -1,0 +1,17 @@
+{
+ "declared_local_time": "2026-12-17 14:50, before any experiment 3 data (8F, 91 targeted)",
+ "8F_08_00_8F_row1": {
+   "competing_cycles": {"mod-4 sum rule (S=151, 3, table reversed)": "15 -> 61 -> 30 -> 45", "runner-up from screening": "15 -> 30 -> 45 -> 61"},
+   "targeted_transitions": "TMAP 3 3 3 0: anchor 15 -> keep 61 (predicted 1 vs 3 steps), anchor 61 -> keep 15 (3 vs 1); 30 or 45 as anchor -> keep 61 (3 vs 2, 2 vs 1); the anchor moves to the kept channel, so the run alternates 15 <-> 61",
+   "quality": "before the targeted block: retain-one Compl 1 with SR 1000 0 0 0 (long cuts), TABLE x 3 rounds: per-channel reply rate once locked (kept channel, after its first reply), reported per channel; not used to exclude trials from the primary analysis",
+   "design": "bindid 8F, quality block, then comp 2, SR 504 0 0 0, TMAP 3 3 3 0, 10 rounds (10 control + 10 targeted cuts), uniform timing, fixed length"
+ },
+ "91_08_00_91_row3": {
+   "competing_cycles": {"mod-4 sum rule (S=153, 1, descending)": "21 -> 68 -> 52 -> 36", "runner-up from screening": "21 -> 36 -> 68 -> 52"},
+   "targeted_transitions": "TMAP 1 0 1 1: anchor 21 -> keep 36 (3 vs 1), anchor 36 -> keep 21 (1 vs 3), anchor 52 -> keep 36 (1 vs 2), anchor 68 -> keep 36 (2 vs 3)",
+   "design": "bindid 91, quality block as for 8F, then comp 2, SR 504 0 0 0, TMAP 1 0 1 1, 10 rounds, fixed length"
+ },
+ "primary_analysis": "unit = targeted cut trial (rounds have one cut each). For each targeted cut: observed excess latency in tours (first reply after the cut minus the kept channel's first transmission) and the absolute error against each cycle's predicted step count. Paired per-trial error difference (runner-up minus rule), two-sided sign-flip permutation; PREFERRED if p < 0.05, otherwise INCONCLUSIVE. All trials kept in the primary analysis.",
+   "sensitivity": "separately: excluding trials whose kept channel's locked reply rate is below 0.5, and excluding trials with any timing anomaly in the measured window (none expected)",
+ "limits": "receiver recovery order only; trial-to-trial dependence through the anchor sequence is acknowledged (alternating design); fixed length, no extension"
+}

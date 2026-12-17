@@ -1,0 +1,12 @@
+{"id": "r11_B1_pascal", "commands": [
+ "status",
+ "bindid B1",
+ "status",
+ "say If B1 was VERIFIED: Pascal single-channel test on B1 starts now (stock order DESC, then ASC, then TABLE), then Mode X row 0. About 15 minutes. Step away and do not touch anything. If B1 was NOT verified, the runs below will pause without measuring.",
+ "runcfg 8 mode=S ident=B1 comp=1 order=5 rounds=3",
+ "runcfg 8 mode=S ident=B1 comp=1 order=0 rounds=3",
+ "runcfg 8 mode=S ident=B1 comp=1 order=2 rounds=3",
+ "runcfg 10 mode=X ident=B1 rounds=3 order=2",
+ "status",
+ "say DONE with B1. Do not touch anything; Claude will report."
+]}

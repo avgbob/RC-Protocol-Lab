@@ -1,0 +1,1 @@
+ core/065_EEPROM.cpp.o core/066_flash_stm32.c.o core/067_SPI.cpp.o core/068_board.cpp.o core/069_boards.cpp.o core/070_boards_setup.cpp.o core/071_start.S.o core/072_start_c.c.o core/073_syscalls.c.o

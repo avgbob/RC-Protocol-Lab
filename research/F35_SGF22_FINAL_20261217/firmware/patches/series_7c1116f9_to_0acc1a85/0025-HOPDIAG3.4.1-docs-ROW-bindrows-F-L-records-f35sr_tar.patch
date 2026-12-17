@@ -1,0 +1,114 @@
+From a91f73b47d423c021bb0cd1b2d039afe7b1d5fd1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 15:53:03 -0500
+Subject: [PATCH 25/29] HOPDIAG3.4.1 docs: ROW, bindrows, F/L records;
+ f35sr_targeted
+
+---
+ docs/F35_HOPDIAG/HOST_CONTROL.md     | 22 +++++++++++++
+ docs/F35_HOPDIAG/LOG_FORMAT.md       |  6 ++++
+ tools/hopdiag_host/f35sr_targeted.py | 48 ++++++++++++++++++++++++++++
+ 3 files changed, 76 insertions(+)
+ create mode 100644 tools/hopdiag_host/f35sr_targeted.py
+
+diff --git a/docs/F35_HOPDIAG/HOST_CONTROL.md b/docs/F35_HOPDIAG/HOST_CONTROL.md
+index 87a1dac3..bf2043ce 100644
+--- a/docs/F35_HOPDIAG/HOST_CONTROL.md
++++ b/docs/F35_HOPDIAG/HOST_CONTROL.md
+@@ -148,3 +148,25 @@ Version `hopdiag 3.4-usb`. Modes X, S (default), P and M produce byte-identical
+ New log line `D` (retain-one cut definition, one per trial, after its T line):
+ `idx, comp, cond, anchor rank at staging, kept (0..3, 8 none, 255 no cut), cutlen, phase, probe, gapms`.
+ `B` lines carry the middle identity byte as a last field.
++
++## HOPDIAG3.4.1 additions (separate build; 3.4 and earlier preserved)
++
++| Command | Console / agent | Python | Effect |
++|---|---|---|---|
++| `ROW <0..4\|A>` | `row R` | `hd.row(r)` | Hop row for the **custom identity** (ident 13). `A` = derived row `(id0+id2)%5` (8-bit sum), the default. Identity bytes, bind payload, flight address `55 id0 id1 id2 crc` and its checksum are unchanged. Applied at the next tour boundary, no rebind. Accepted when idle, done, paused or in LIVE; refused during a measurement session (`REFUSED ROW BUSY`) and for out-of-range values (`ERR,SYNTAX`). Ignored for preset identities (ack says `CUST inactive`). |
++| - | `bindrows R1 R2 [BLOCK_S] [CYCLES]` | `hd.bind_rows([r1, r2], block_s, cycles)` | One bind and **one** aircraft power cycle of the custom identity, then alternating blocks R1, R2, ... (default 10 s, 2 cycles). Each block: ROW, module throttle step (INIT AUTO, motors confirmed by the operator at the start), neutral LIVE, replies counted per transmitted channel after the F record shows the row in force. Result: responding rows; both or neither = UNRESOLVED. |
++| - | `bindid CUST` | `hd.bind_identity('CUST')` | Verification now expects the configured row: the override if set, else the 8-bit derived row. |
++
++New log records (appended types; existing records unchanged):
++
++- `F,tour,ident,id0,id1,id2,crc,row_derived,row_override,row_tx,c0/c1/c2/c3`: identity and row in force. Written at every identity change, row change and session start. `row_override` 255 = none. Channels in table order.
++- `L,tour,gap_us,wake_lead_us,resume_dev_us,channel,tx_complete,tx_us`: first transmission after every frozen gap. `tx_complete` 1 = TX_DS seen, 0 = TX-complete timeout. `tx_us` is poll-resolution TX-complete time (65535 = timeout).
++- `J` status gains `id=`, `row_derived=`, `row_ovr=`, `row=`.
++
++Frozen-gap radio wake:
++- The last 5 ms of every frozen gap is returned as a separate wake chunk. The glue clears the radio status flags, flushes the TX FIFO and sets `CONFIG = PWR_UP` (PTX). No payload is written.
++- On this module CE is not under firmware control: `NRF_CE_on/off` are empty macros for the STM32 board, so CE is held active by the hardware. With CE active, PTX and an empty TX FIFO, the nRF24L01 sits in standby-II and emits nothing until `F35_send_control` writes the next payload at the scheduled instant.
++- Total gap, resume instant, frozen sequence and PID are unchanged. Gaps of 5 ms or less are one wake chunk.
++- The TXTO validity check is unchanged.
++
++Analyzer: `f35sr_analyze.py --full-ident` writes the full identity (e.g. `080292`) as `ident`. The default keeps id2 for older scripts; `ident_full`, `tx_row`, `row_derived` and `row_override` are always written. Grouping never merges identities that share id2. `f35sr_gapscan.py` adds `resume_code` and the L-record fields.
+diff --git a/docs/F35_HOPDIAG/LOG_FORMAT.md b/docs/F35_HOPDIAG/LOG_FORMAT.md
+index 5d8c100d..d5154646 100644
+--- a/docs/F35_HOPDIAG/LOG_FORMAT.md
++++ b/docs/F35_HOPDIAG/LOG_FORMAT.md
+@@ -78,3 +78,9 @@ In 3.1, X conditions 0–15 are cell (t = cond >> 2, r = cond & 3); 16–31 are
+ 
+ `B` (3.4): a last field holds id1 (middle identity byte). `W` int code `K` (3.4): a probe packet on the kept channel in a
+ slot position it does not normally occupy.
++
++### 3.4.1 additions
++| `F` | identity / row in force (3.4.1) | tour, identity index, id0, id1, id2, flight-address CRC, derived row ((id0+id2)%5, 8-bit), row override (255 none), row transmitted, its channels (table order, `/`-separated) |
++| `L` | first transmission after a frozen gap (3.4.1) | tour of that W line, gap us, wake lead us, resumed SEND deviation us, channel, TX complete (1/0), TX-complete time us (65535 timeout) |
++
++`J` (3.4.1): adds `id`, `row_derived`, `row_ovr`, `row`.
+diff --git a/tools/hopdiag_host/f35sr_targeted.py b/tools/hopdiag_host/f35sr_targeted.py
+new file mode 100644
+index 00000000..75aa475c
+--- /dev/null
++++ b/tools/hopdiag_host/f35sr_targeted.py
+@@ -0,0 +1,48 @@
++#!/usr/bin/env python3
++"""Targeted-transition scoring (retain-one Compl 2). Unit = targeted cut trial.
++  f35sr_targeted.py ALL.csv IDENT --rule a-b-c-d --alt e-f-g-h [--sessions i,j] [--quality Q.csv] [--minq 0.5]
++For each targeted cut: observed excess latency (tours) vs each cycle's predicted step count; absolute errors; paired
++error difference (alt minus rule) with a two-sided sign-flip permutation over trials. Sensitivity: trials whose kept
++channel's locked reply rate (from a separate quality block) is below --minq removed."""
++import argparse, csv, random, statistics, sys, os
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import f35sr_cycle_eval as E
++
++
++def main():
++    ap = argparse.ArgumentParser(); ap.add_argument('csv'); ap.add_argument('ident'); ap.add_argument('--rule', required=True); ap.add_argument('--alt', required=True)
++    ap.add_argument('--sessions'); ap.add_argument('--quality'); ap.add_argument('--minq', type=float, default=0.5); ap.add_argument('--perm', type=int, default=50000)
++    a = ap.parse_args()
++    ses = {int(s) for s in a.sessions.split(',')} if a.sessions else None
++    rows = [r for r in csv.DictReader(open(a.csv)) if r['ident'] == a.ident and r['comp'] == '2' and r['cond'] == '1' and r['excess_ms'] and r['kept'] != r['init_anchor']
++            and (not ses or int(r['session']) in ses)]
++    rule = [int(x) for x in a.rule.split('-')]; alt = [int(x) for x in a.alt.split('-')]
++    q = {}
++    if a.quality:
++        for r in csv.DictReader(open(a.quality)):
++            if r['ident'] == a.ident and r['kept_quality']: q.setdefault(int(r['kept']), []).append(float(r['kept_quality']))
++        q = {k: statistics.median(v) for k, v in q.items()}
++        print('kept-channel locked reply rate (quality block, median):', {k: round(v, 3) for k, v in sorted(q.items())})
++
++    def score(sel, label):
++        d = []
++        print(f'\n{label}: {len(sel)} targeted cuts')
++        for r in sel:
++            an, k = int(r['init_anchor']), int(r['kept']); y = float(r['excess_ms']) / E.TOUR_MS
++            er, ea = abs(y - E.steps(rule, an, k)), abs(y - E.steps(alt, an, k)); d.append(ea - er)
++            print(f'   {an:>3} -> {k:<3} observed {y:4.1f} tours | rule {E.steps(rule, an, k)} (err {er:.1f}) | alt {E.steps(alt, an, k)} (err {ea:.1f})')
++        if not d: return
++        rng = random.Random(5); obs = abs(sum(d))
++        ge = sum(1 for _ in range(a.perm) if abs(sum(x if rng.random() < .5 else -x for x in d)) >= obs)
++        nr = sum(1 for x in d if x > 0); na = sum(1 for x in d if x < 0)
++        print(f'   mean error rule {statistics.mean(abs(float(r["excess_ms"]) / E.TOUR_MS - E.steps(rule, int(r["init_anchor"]), int(r["kept"]))) for r in sel):.2f}, '
++              f'alt {statistics.mean(abs(float(r["excess_ms"]) / E.TOUR_MS - E.steps(alt, int(r["init_anchor"]), int(r["kept"]))) for r in sel):.2f} tours; '
++              f'trials closer to rule {nr}, to alt {na}, tied {len(d) - nr - na}; sign-flip p (two-sided) {(ge + 1) / (a.perm + 1):.4g}')
++    score(rows, 'PRIMARY (all targeted cuts)')
++    if q:
++        score([r for r in rows if q.get(int(r['kept']), 1.0) >= a.minq], f'SENSITIVITY (kept-channel quality >= {a.minq})')
++    score([r for r in rows if r['timing_anomalies_meas'] == '0'], 'SENSITIVITY (no timing anomaly in the measured window)')
++
++
++if __name__ == '__main__':
++    main()
+-- 
+2.43.0
+

@@ -1,0 +1,13 @@
+result,identity,cycle,row,phase,F_tour,host_replies,host_windows,host_valid,raw_session,raw_id,raw_row_tx,raw_crc_ok,raw_replies,raw_off_row,raw_windows,raw_by_ch,id_row_agree,host_le_raw,class_agree
+r37_F_0802F7.json,08 02 F7,0,0,pre,83269,0,1520,True,0,08 02 F7,0,True,0,0,1528,,True,True,True
+r37_F_0802F7.json,08 02 F7,0,0,post,83537,0,2528,True,1,08 02 F7,0,True,0,0,2536,,True,True,True
+r37_F_0802F7.json,08 02 F7,0,2,pre,83866,0,1520,True,2,08 02 F7,2,True,0,0,1536,,True,True,True
+r37_F_0802F7.json,08 02 F7,0,2,post,84135,0,2520,True,3,08 02 F7,2,True,0,0,2536,,True,True,True
+r37_F_0802F7.json,08 02 F7,0,1,pre,84463,312,1520,True,4,08 02 F7,1,True,315,0,1536,30:315,True,True,True
+r37_F_0802F7.json,08 02 F7,0,1,post,84732,525,2528,True,5,08 02 F7,1,True,527,0,2536,30:527,True,True,True
+r37_F_0802F7.json,08 02 F7,1,0,pre,85061,0,1528,True,6,08 02 F7,0,True,0,0,1544,,True,True,True
+r37_F_0802F7.json,08 02 F7,1,0,post,85330,0,2528,True,7,08 02 F7,0,True,0,0,2544,,True,True,True
+r37_F_0802F7.json,08 02 F7,1,2,pre,85659,0,1520,True,8,08 02 F7,2,True,0,0,1544,,True,True,True
+r37_F_0802F7.json,08 02 F7,1,2,post,85928,0,2528,True,9,08 02 F7,2,True,0,0,2536,,True,True,True
+r37_F_0802F7.json,08 02 F7,1,1,pre,86257,309,1512,True,10,08 02 F7,1,True,311,0,1528,30:311,True,True,True
+r37_F_0802F7.json,08 02 F7,1,1,post,86524,532,2528,True,11,08 02 F7,1,True,535,0,2544,30:535,True,True,True

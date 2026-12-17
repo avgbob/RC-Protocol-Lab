@@ -1,0 +1,10 @@
+{
+ "id": "r36_D_880092_r2",
+ "commands": [
+  "ident3 88 00 92",
+  "bindrows 1 2 10 2 6",
+  "row A",
+  "status",
+  "say D done."
+ ]
+}

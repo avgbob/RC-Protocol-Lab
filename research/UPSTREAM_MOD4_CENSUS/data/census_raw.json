@@ -1,0 +1,3281 @@
+{
+ "ref": "origin/master",
+ "rows": [
+  {
+   "file": "A7105_SPI.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "AFHDS2A_Rx_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "AFHDS2A_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "ASSAN_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Arduino.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Ares_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "BUGSMINI_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "15"
+   ],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "BUMBLEB_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "2"
+   ],
+   "addr_literals": [
+    "5555555555"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Bayang_Rx_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Bayang_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "0000000000"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[2]&0x07",
+    "rx_tx_addr[3]&0x1F"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Binary_Signature.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Bluefly_ccnrf.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "15"
+   ],
+   "addr_literals": [
+    "32AA454578"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3] % 47"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Bugs_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "CABELL_nrf224l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "16"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "CC2500_SPI.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "CFlie_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "CG023_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "26A86735CC"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0] % 0"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "CX10_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "cccccccccc"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0] & 0x0F",
+    "rx_tx_addr[1] & 0x0F"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "CYRF6936_SPI.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Convert.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Corona_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]&0x01",
+    "rx_tx_addr[3]&0x03"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "DM002_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "26A86735CC"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%3"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "DSM.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "DSM_Rx_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "DSM_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]%3"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "Devo_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "E010R5_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "0E5496EE"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%5"
+   ],
+   "hop_index_exprs": [
+    "0"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "E016HV2_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "E016H_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "5a53463031"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no++ & 0x03"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "E01X_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "55429C8FC9",
+    "6254793853"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "E129_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "E232E0C8"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "ESky150_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%37"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "ESky150v2_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "73737463"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "ESky_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0] % 74"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "EazyRC_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "AABBCCDDEE"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%20"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FQ777_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 1,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FX_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "3",
+    "4"
+   ],
+   "addr_literals": [
+    "12341010",
+    "56789012",
+    "56789213",
+    "6AA3457192",
+    "aabbcc",
+    "cccccccccc"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3] & 0x0F",
+    "rx_tx_addr[3]&0x07"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FY326_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "5"
+   ],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]&0x0f",
+    "rx_tx_addr[1]&0x0f"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Fake_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FlySky_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3] & 0x0F",
+    "rx_tx_addr[3]&0xF0"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSkyDVX_common.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]&0x07"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "FrSkyD_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSkyL_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSkyR9_sx1276.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSkyV_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSkyX_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[1] & 0x3F"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSky_ACCESS_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "FrSky_Rx_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Futaba_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "GD00X_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "2",
+    "4"
+   ],
+   "addr_literals": [
+    "cccccccccc"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]&0x03",
+    "rx_tx_addr[3]&0x10",
+    "rx_tx_addr[3]&0x8F"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "GW008_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "cccccccccc"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "(hopping_frequency_no++)/2"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "H36_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "CC6C479053"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "H8_3D_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "C457096521",
+    "EEDDCCBB11"
+   ],
+   "hop_from_id": true,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "HOTT_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "75"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "HS6200_EMU.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Height_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Hisky_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]%50"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Hitec_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Hontai_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]       & 0x0f",
+    "rx_tx_addr[4]       & 0x0f"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Hubsan_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "IKEA_Ansluta_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "J6Pro_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "phase - J6PRO_CHAN_1"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "JIABAILE_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [
+    "14411113"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0] & 0x0F"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "JJRC345_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "cccccccccc"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Joysway_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "KF606_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "2"
+   ],
+   "addr_literals": [
+    "e7e7e7e7e7"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]&0x3F"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "KN_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Kamtom_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "CCDDEEDD"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Kyosho2_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "15"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Kyosho3_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "0"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Kyosho_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[1]&0x0F"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "LOLI_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "5"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Losi_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": true,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[2]&0x0F"
+   ],
+   "hop_index_exprs": [
+    "0"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "MJXQ_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M",
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%3",
+    "rx_tx_addr[3]&0x01",
+    "rx_tx_addr[3]&0x0E",
+    "rx_tx_addr[3]&0x0F"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no / 2"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "MLINK_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "MT99xx_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": true,
+   "bitrates": [
+    "1M",
+    "250K"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "CCCCCCCCCC"
+   ],
+   "hop_from_id": false,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "MouldKg_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Multi_Config.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Multi_Protos.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Multiprotocol.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[2]&0xF0",
+    "rx_tx_addr[3]&0x0F"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "NCC1701_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%9"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "NRF24l01_SPI.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "NRF250K_EMU.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "NanoRF_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "OMP_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "8"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "POTENSIC_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "0101010106"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no&0x03"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "Pelikan_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[1] & 0x0F",
+    "rx_tx_addr[3] & 0x03"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Propel_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Q303_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": true,
+   "bitrates": [
+    "1M",
+    "250K"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "Q90C_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [
+    "4F43548181"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "REALACC_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "5"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "RF2500_EMU.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "RadioLink_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "Redpine_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "SGF22_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "C7953CBBA5"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "packet_sent & 0x03"
+   ],
+   "resend": true,
+   "telemetry_rx": true,
+   "hop_tables": 2,
+   "four_ch_hint": true
+  },
+  {
+   "file": "SHENQI2_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "16"
+   ],
+   "addr_literals": [
+    "74D13AF56C"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "SHENQI_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[2]&0x0F"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "SLT_ccnrf.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [
+    "7EB863A9"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "SPI.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "SX1276_SPI.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Scanner_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Scorpio_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "0",
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Skyartec_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Symax_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "17"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 3,
+   "four_ch_hint": false
+  },
+  {
+   "file": "TEST_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "TFHSS_cc2500.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "TRAXXAS_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "0"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "Telemetry.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "UDIRC_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "0103050709"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": true,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "V2X2_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "V761_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]&0x0F"
+   ],
+   "hop_index_exprs": [
+    "0",
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "V911S_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "8"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%5"
+   ],
+   "hop_index_exprs": [
+    "channel"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "WFLY2_a7105.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]&0x0F",
+    "rx_tx_addr[2] & 0x03",
+    "rx_tx_addr[3] & 0x1F"
+   ],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "WFLY_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[1]&0x03"
+   ],
+   "hop_index_exprs": [
+    "(packet_count)%4"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "WK2x01_cyrf6936.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[0]  & 0x0e"
+   ],
+   "hop_index_exprs": [
+    "0",
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "WL91X_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": true,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "3"
+   ],
+   "addr_literals": [
+    "46147B08"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "WPL_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "69A5374D8B"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no + (IS_BIND_IN_PROGRESS?0:4) "
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "XERALL_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "0101010109"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "XK2_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "cccccccccc"
+   ],
+   "hop_from_id": false,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "XK_ccnrf.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M",
+    "250K"
+   ],
+   "num_rf_channels_defines": [
+    "4",
+    "8"
+   ],
+   "addr_literals": [
+    "6894A6D5C3"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "XN297Dump_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": true,
+   "bitrates": [
+    "1M",
+    "250K"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "compare_channel",
+    "hopping_frequency_no",
+    "option"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "XN297_EMU.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": true,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [
+    "1M",
+    "250K"
+   ],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "index"
+   ],
+   "resend": true,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "YD717_nrf24l01.ino",
+   "status": "current",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Yuxiang_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "0000000000"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "3",
+    "hopping_frequency_no & 0x03"
+   ],
+   "resend": false,
+   "telemetry_rx": true,
+   "hop_tables": 0,
+   "four_ch_hint": true
+  },
+  {
+   "file": "ZSX_nrf24l01.ino",
+   "status": "current",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "1"
+   ],
+   "addr_literals": [
+    "c1c2c3"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Tiger_nrf24l01.ino",
+   "status": "deleted 8d960662 2024-02-21",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4",
+    "8"
+   ],
+   "addr_literals": [
+    "49A683EB4B",
+    "6894A6D5C3"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "hopping_frequency_no>>1"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FX816_nrf24l01.ino",
+   "status": "deleted 98d8d7fb 2022-07-11",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": true,
+   "unscrambled": false,
+   "bitrates": [
+    "1M"
+   ],
+   "num_rf_channels_defines": [
+    "4"
+   ],
+   "addr_literals": [
+    "cccccccccc"
+   ],
+   "hop_from_id": true,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]&0x07"
+   ],
+   "hop_index_exprs": [
+    "hopping_frequency_no++"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Multi_Names.ino",
+   "status": "deleted 3b8b2ef3 2021-02-09",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "OMP_nrf24l01.ino",
+   "status": "deleted 5b8a08ab 2020-09-18",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "8"
+   ],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "V911S_nrf24l01.ino",
+   "status": "deleted 6a9b6ed4 2020-01-12",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [
+    "8"
+   ],
+   "addr_literals": [
+    "4B4E424E44"
+   ],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [
+    "rx_tx_addr[3]%5"
+   ],
+   "hop_index_exprs": [
+    "channel"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSkyX_Rx_cc2500.ino",
+   "status": "deleted a234ccbd 2019-10-12",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Scanner_cyrf6936.ino",
+   "status": "deleted c688d63b 2019-09-04",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Flysky_afhds2a_a7105.ino",
+   "status": "deleted f12ff1c5 2016-11-11",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "CYRF6936_j6pro.ino",
+   "status": "deleted 068b21cb 2016-09-30",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "DSM2_cyrf6936.ino",
+   "status": "deleted 068b21cb 2016-09-30",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [
+    "chidx"
+   ],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "FrSky_cc2500.ino",
+   "status": "deleted 068b21cb 2016-09-30",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "Nrf24l01_hontai.ino",
+   "status": "deleted 068b21cb 2016-09-30",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  },
+  {
+   "file": "nrf24l01_H7.ino",
+   "status": "deleted eb2e9477 2016-02-05",
+   "xn297": true,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": true,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 1,
+   "four_ch_hint": false
+  },
+  {
+   "file": "nrf24l01_hm830.ino",
+   "status": "deleted eb2e9477 2016-02-05",
+   "xn297": false,
+   "enhanced": false,
+   "scrambled": false,
+   "unscrambled": false,
+   "bitrates": [],
+   "num_rf_channels_defines": [],
+   "addr_literals": [],
+   "hop_from_id": false,
+   "id_sum": false,
+   "mod_or_mask_on_id": [],
+   "hop_index_exprs": [],
+   "resend": false,
+   "telemetry_rx": false,
+   "hop_tables": 0,
+   "four_ch_hint": false
+  }
+ ],
+ "renames": [
+  {
+   "commit": "ad8b4577 2025-02-18",
+   "old": "Multiprotocol/Pinecone_ccnrf.ino",
+   "new": "Multiprotocol/UDIRC_ccnrf.ino"
+  },
+  {
+   "commit": "db017c73 2021-11-13",
+   "old": "Multiprotocol/E01X_nrf24l01.ino",
+   "new": "Multiprotocol/E01X_cyrf6936.ino"
+  },
+  {
+   "commit": "4a626eaf 2021-03-17",
+   "old": "Multiprotocol/MJXQ_nrf24l01.ino",
+   "new": "Multiprotocol/MJXQ_ccnrf.ino"
+  },
+  {
+   "commit": "4a626eaf 2021-03-17",
+   "old": "Multiprotocol/MT99xx_nrf24l01.ino",
+   "new": "Multiprotocol/MT99xx_ccnrf.ino"
+  },
+  {
+   "commit": "4a626eaf 2021-03-17",
+   "old": "Multiprotocol/OMP_cc2500.ino",
+   "new": "Multiprotocol/OMP_ccnrf.ino"
+  },
+  {
+   "commit": "4a626eaf 2021-03-17",
+   "old": "Multiprotocol/Q303_nrf24l01.ino",
+   "new": "Multiprotocol/Q303_ccnrf.ino"
+  },
+  {
+   "commit": "4a626eaf 2021-03-17",
+   "old": "Multiprotocol/XK_nrf24l01.ino",
+   "new": "Multiprotocol/XK_ccnrf.ino"
+  },
+  {
+   "commit": "0844ec2e 2021-02-16",
+   "old": "Multiprotocol/GD00X_nrf24l01.ino",
+   "new": "Multiprotocol/GD00X_ccnrf.ino"
+  },
+  {
+   "commit": "0844ec2e 2021-02-16",
+   "old": "Multiprotocol/KF606_nrf24l01.ino",
+   "new": "Multiprotocol/KF606_ccnrf.ino"
+  },
+  {
+   "commit": "0844ec2e 2021-02-16",
+   "old": "Multiprotocol/Q90C_nrf24l01.ino",
+   "new": "Multiprotocol/Q90C_ccnrf.ino"
+  },
+  {
+   "commit": "0844ec2e 2021-02-16",
+   "old": "Multiprotocol/SLT_nrf24l01.ino",
+   "new": "Multiprotocol/SLT_ccnrf.ino"
+  },
+  {
+   "commit": "0844ec2e 2021-02-16",
+   "old": "Multiprotocol/V911S_xn297l.ino",
+   "new": "Multiprotocol/V911S_ccnrf.ino"
+  },
+  {
+   "commit": "4ce3a5d2 2020-12-18",
+   "old": "Multiprotocol/E016H_cc2500.ino",
+   "new": "Multiprotocol/E016HV2_cc2500.ino"
+  },
+  {
+   "commit": "1bb059c2 2020-12-13",
+   "old": "Multiprotocol/WFLYRF_a7105.ino",
+   "new": "Multiprotocol/WFLY2_a7105.ino"
+  },
+  {
+   "commit": "347eb113 2020-10-30",
+   "old": "Multiprotocol/SFHSS_cc2500.ino",
+   "new": "Multiprotocol/Futaba_cc2500.ino"
+  },
+  {
+   "commit": "3d98abb6 2020-08-01",
+   "old": "Multiprotocol/Flyzone_a7105.ino",
+   "new": "Multiprotocol/Height_a7105.ino"
+  },
+  {
+   "commit": "73d7728e 2020-02-17",
+   "old": "Multiprotocol/XN297L_EMU.ino",
+   "new": "Multiprotocol/NRF250K_EMU.ino"
+  },
+  {
+   "commit": "2f64f1f8 2019-10-12",
+   "old": "Multiprotocol/FrSkyX_Rx_cc2500.ino",
+   "new": "Multiprotocol/FrSky_Rx_cc2500.ino"
+  },
+  {
+   "commit": "821732bb 2019-09-30",
+   "old": "Multiprotocol/Common.ino",
+   "new": "Multiprotocol/FrSkyDVX_common.ino"
+  },
+  {
+   "commit": "5572c47c 2016-12-31",
+   "old": "Multiprotocol/Convert.ino",
+   "new": "Multiprotocol/Common.ino"
+  },
+  {
+   "commit": "7bb26a7f 2016-12-21",
+   "old": "Multiprotocol/Convert.ino",
+   "new": "Multiprotocol/Common.ino"
+  },
+  {
+   "commit": "48046158 2016-09-03",
+   "old": "Multiprotocol/FrSky_cc2500.ino",
+   "new": "Multiprotocol/FrSkyD_cc2500.ino"
+  },
+  {
+   "commit": "464ef3da 2016-09-03",
+   "old": "Multiprotocol/FrSky1_cc2500.ino",
+   "new": "Multiprotocol/FrSkyV_cc2500.ino"
+  },
+  {
+   "commit": "4daec379 2016-09-03",
+   "old": "Multiprotocol/FrSky_cc2500.ino",
+   "new": "Multiprotocol/FrSkyD_cc2500.ino"
+  },
+  {
+   "commit": "4daec379 2016-09-03",
+   "old": "Multiprotocol/FrSky1_cc2500.ino",
+   "new": "Multiprotocol/FrSkyV_cc2500.ino"
+  },
+  {
+   "commit": "e51615f5 2016-09-01",
+   "old": "Multiprotocol/DSM2_cyrf6936.ino",
+   "new": "Multiprotocol/DSM_cyrf6936.ino"
+  },
+  {
+   "commit": "8da823e9 2016-03-19",
+   "old": "Multiprotocol/Nrf24l01_fy326.ino",
+   "new": "Multiprotocol/FY326_nrf24l01.ino"
+  },
+  {
+   "commit": "8faf5abe 2016-01-28",
+   "old": "Multiprotocol/telemetry.h",
+   "new": "Multiprotocol/Telemetry.ino"
+  },
+  {
+   "commit": "304fc253 2016-01-28",
+   "old": "Multiprotocol/telemetry.h",
+   "new": "Multiprotocol/Telemetry.ino"
+  }
+ ]
+}

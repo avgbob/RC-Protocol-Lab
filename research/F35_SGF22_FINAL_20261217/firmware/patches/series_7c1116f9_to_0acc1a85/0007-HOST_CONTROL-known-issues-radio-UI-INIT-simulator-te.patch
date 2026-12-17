@@ -1,0 +1,30 @@
+From 25ffbe36dd9d6ceda12de4fc37d08ab8c86ea585 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 11:09:31 -0500
+Subject: [PATCH 07/29] HOST_CONTROL: known issues - radio-UI INIT simulator
+ test hangs and is excluded from 121/121; radio path unverified
+
+---
+ docs/F35_HOPDIAG/HOST_CONTROL.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/docs/F35_HOPDIAG/HOST_CONTROL.md b/docs/F35_HOPDIAG/HOST_CONTROL.md
+index 17ef864e..6b57a66f 100644
+--- a/docs/F35_HOPDIAG/HOST_CONTROL.md
++++ b/docs/F35_HOPDIAG/HOST_CONTROL.md
+@@ -115,3 +115,12 @@ Throttle, timing, sequence, PID and address are unchanged. Every transmitted pay
+ - activation state at start and end.
+ 
+ These let the analyzer exclude timing, UART traffic, address and anchor migration as explanations.
++
++## Known issues and test coverage (3.2)
++
++- **Regression 121/121 excludes the radio-UI INIT scenario.** The scripted test (`sim_run.py init`) drives INIT through the Q X7 script's confirmation screen. It **hangs** in its later, long scripted session phase, and was **excluded** from the 121/121 result.
++  - Its first part ran. It found and fixed one bug (the script's INIT follow-up variable was declared after use). After the fix, the refusal checks still passed: no motors confirmation, throttle not low, window timing.
++  - The radio path to INIT is therefore **not verified**.
++  - INIT over USB **is** verified in simulation: refusals, the 20 % cap, close on return to minimum, the 15 s limit, zero throttle outside the window.
++- **The radio interface on the bench** stayed at `CALIB..` / `cmd 0 rej` under 3.1. It is optional and not needed for USB control. It has not been debugged.
++- **Not bench-tested:** USB command handling on the STM32. The first bench step is the minimal STATUS / SET / START / STOP check below. The `H` line's overrun counter must stay at 0.
+-- 
+2.43.0
+

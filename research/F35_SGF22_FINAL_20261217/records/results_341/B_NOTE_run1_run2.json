@@ -1,0 +1,16 @@
+{
+ "written_local_time": "2026-12-17 16:21, after B run 1, before B run 2",
+ "run1": {
+  "request": "r33_B_080292_r2",
+  "order": "4,1,4,1",
+  "outcome": "NEITHER (all 4 blocks valid; 0 replies before and after the throttle step on both rows)",
+  "operator_note": "operator reported possibly mistimed power cycle; log: bind ACK 16:18:19 (3.4 s after BIND, before the YES prompt was answered) was treated as stale by the procedure and a rebind at 16:18:48 was ACKed after 7 cycles",
+  "status": "preserved; counts as the first run under AMENDMENT_2"
+ },
+ "run2": {
+  "request": "r33_B_080292_r2rev",
+  "order": "1,4,1,4 (reversed, AMENDMENT_2 trigger: NEITHER)",
+  "instruction": "power cycle only after the YES prompt appears"
+ },
+ "rule": "combination per AMENDMENT_2; a change of outcome between runs -> ACQUISITION_DEPENDENT; run 1 operator timing reported in any case"
+}

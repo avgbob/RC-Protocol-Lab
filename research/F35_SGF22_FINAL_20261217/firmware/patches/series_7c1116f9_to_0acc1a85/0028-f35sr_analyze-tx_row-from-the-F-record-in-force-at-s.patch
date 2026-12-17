@@ -1,0 +1,26 @@
+From a7370aaa8ab9b7d3efbc916fa49254d3ef973d11 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 16:40:06 -0500
+Subject: [PATCH 28/29] f35sr_analyze: tx_row from the F record in force at
+ session start
+
+---
+ tools/hopdiag_host/f35sr_analyze.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/hopdiag_host/f35sr_analyze.py b/tools/hopdiag_host/f35sr_analyze.py
+index c07bd8ea..3b0ffea8 100644
+--- a/tools/hopdiag_host/f35sr_analyze.py
++++ b/tools/hopdiag_host/f35sr_analyze.py
+@@ -32,7 +32,7 @@ def load(path):
+         t = f[0]
+         if t == 'F' and len(f) > 10:        # 3.4.1: identity, derived row, override, transmitted row
+             row = dict(derived=f[8], override=f[9], tx=f[10])
+-            if cur is not None: cur['row'] = row
++            if cur is not None and not cur['W']: cur['row'] = row    # row in force at session start (later F records belong to what follows)
+         if t == 'B' and len(f) > 7 and f[6] == 'ack':
+             # full identity from the bind record: id0, id1 (3.4: last field; absent before 3.4 -> '??'), id2
+             bound = f'{f[4]} {f[8] if len(f) > 8 else "??"} {f[5]}'
+-- 
+2.43.0
+

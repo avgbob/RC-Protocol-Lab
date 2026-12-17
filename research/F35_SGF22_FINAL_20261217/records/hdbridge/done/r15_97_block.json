@@ -1,0 +1,16 @@
+{"id": "r15_97_block", "commands": [
+ "status",
+ "say CAMPAIGN block 1 on identity 97 (already bound): about 9 minutes, nothing to do. Do not touch radio or aircraft.",
+ "runcfg 5 mode=S ident=97 comp=1 order=2 rounds=2",
+ "runcfg 5 mode=S ident=97 comp=1 order=5 rounds=2",
+ "runcfg 5 mode=S ident=97 comp=1 order=0 rounds=2",
+ "set mode LIVE", "set ident 97", "set order 2", "set comp 1", "set timing 0",
+ "start", "wait 30", "stop", "set timing 1", "start", "wait 30", "stop",
+ "set timing 0", "start", "wait 30", "stop", "set timing 1", "start", "wait 30", "stop",
+ "set timing 0",
+ "runcfg 5 mode=S ident=97 comp=1 order=2 rounds=3 timing=1",
+ "runcfg 5 mode=S ident=97 comp=1 order=2 rounds=3 gap=2",
+ "set timing 0", "set gap 0", "set comp 0",
+ "status",
+ "say Block 1 done. Do not touch anything; Claude will report and send the 8E block."
+]}

@@ -1,0 +1,43 @@
+From e9dd3249f97de0e78f5c63b372406fccc006d93a Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 11:32:08 -0500
+Subject: [PATCH 10/29] hdagent: rolling live feed (live.txt) for remote
+ monitoring
+
+---
+ tools/hopdiag_host/hdagent.py | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/tools/hopdiag_host/hdagent.py b/tools/hopdiag_host/hdagent.py
+index 14fc9d87..590f85ad 100644
+--- a/tools/hopdiag_host/hdagent.py
++++ b/tools/hopdiag_host/hdagent.py
+@@ -58,6 +58,25 @@ def main():
+             if os.path.exists(os.path.join(req, 'STOP')): lab.cancel.set()
+             time.sleep(0.5)
+     threading.Thread(target=stopwatch, daemon=True).start()
++    # live feed for the remote assistant: the last important lines plus counters, rewritten every 2 s
++    feed = link.subscribe(); keep = []; counts = {}
++    def live():
++        last = 0
++        while True:
++            try:
++                while True:
++                    f = feed.get(timeout=0.2); counts[f[0]] = counts.get(f[0], 0) + 1
++                    if f[0] in ('T', 'V', 'I', 'Z', 'J', 'A', 'B', 'M', 'O', 'R', 'S', 'C', 'P', 'H', 'Q'):
++                        keep.append(datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3] + ' ' + ','.join(f)); del keep[:-400]
++            except Exception: pass
++            if time.time() - last >= 2:
++                last = time.time()
++                tmp = os.path.join(a.bridge, 'live.tmp')
++                with open(tmp, 'w') as fh:
++                    fh.write(f'# {datetime.datetime.now().isoformat()} link {link.stats} line counts {counts}\n')
++                    fh.write('\n'.join(keep) + '\n')
++                os.replace(tmp, os.path.join(a.bridge, 'live.txt'))
++    threading.Thread(target=live, daemon=True).start()
+     def beat(cur=None):
+         json.dump(dict(time=datetime.datetime.now().isoformat(), running=cur, lab=os.path.join(a.lab, a.name)),
+                   open(os.path.join(a.bridge, 'status.json'), 'w'))
+-- 
+2.43.0
+

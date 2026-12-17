@@ -1,0 +1,47 @@
+{
+ "id": "r12_B1_confirm",
+ "started": "2026-12-17T12:49:38.510625",
+ "commands": [
+  {
+   "cmd": "status",
+   "seconds": 0.0,
+   "output": "  state        DONE\n  mode         8\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        2\n  rounds       3\n  comp         1\n  done         96\n  total        96\n  err          NONE\n  verdict      16\n  act          3\n  init_open    0\n  ref_anchor   27\n  ovr_total    284\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 51285, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say B1 CONFIRMATION RUN (declared in hdbridge/declarations): about 6 minutes. Do not touch radio or aircraft.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: B1 CONFIRMATION RUN (declared in hdbridge/declarations): about 6 minutes. Do not touch radio or aircraft.\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=B1 comp=1 order=2 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 005-adhoc: 32 {'vS': 32} valid=True\n005-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=B1 comp=1 order=5 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 006-adhoc: 32 {'vS': 32} valid=True\n006-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "runcfg 8 mode=S ident=B1 comp=1 order=0 rounds=4",
+   "seconds": 106.4,
+   "output": "[notify] 007-adhoc: 32 {'vS': 32} valid=True\n007-adhoc 32 {'vS': 32} valid\n"
+  },
+  {
+   "cmd": "status",
+   "seconds": 0.1,
+   "output": "  state        DONE\n  mode         9\n  ident        2\n  cur_ident    2\n  bound_ident  2\n  order        0\n  rounds       4\n  comp         1\n  done         20\n  total        20\n  err          NONE\n  verdict      32\n  act          3\n  init_open    0\n  ref_anchor   27\n  ovr_total    404\n  fw           hopdiag 3.3-usb\n  build        hopdiag33-usb\n  link         {'lines': 71950, 'bad_checksum': 0, 'seq_gaps': 0}\n"
+  },
+  {
+   "cmd": "say B1 confirmation done. Do not touch anything; Claude will report.",
+   "seconds": 0.0,
+   "output": "MESSAGE FOR OPERATOR: B1 confirmation done. Do not touch anything; Claude will report.\n"
+  }
+ ],
+ "ended": "2026-12-17T12:54:57.778971",
+ "link": {
+  "lines": 71950,
+  "bad_checksum": 0,
+  "seq_gaps": 0
+ }
+}

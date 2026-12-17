@@ -1,0 +1,19 @@
+{
+ "id": "r30_A_smoke_r2",
+ "commands": [
+  "ping",
+  "status",
+  "row 7",
+  "row x",
+  "row A",
+  "status",
+  "set mode LIVE",
+  "set ident 92",
+  "set comp 1",
+  "start",
+  "wait 20",
+  "stop",
+  "set comp 0",
+  "say Smoke test done. Claude will check whether LIVE showed replies."
+ ]
+}

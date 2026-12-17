@@ -1,0 +1,25 @@
+From 7517c247919eb40792811aa2398bbf27022dd6e2 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 11:32:52 -0500
+Subject: [PATCH 11/29] hdagent: bounded live-feed drain
+
+---
+ tools/hopdiag_host/hdagent.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/hopdiag_host/hdagent.py b/tools/hopdiag_host/hdagent.py
+index 590f85ad..deee12ac 100644
+--- a/tools/hopdiag_host/hdagent.py
++++ b/tools/hopdiag_host/hdagent.py
+@@ -64,7 +64,7 @@ def main():
+         last = 0
+         while True:
+             try:
+-                while True:
++                for _ in range(5000):                 # bounded drain: the stream never pauses
+                     f = feed.get(timeout=0.2); counts[f[0]] = counts.get(f[0], 0) + 1
+                     if f[0] in ('T', 'V', 'I', 'Z', 'J', 'A', 'B', 'M', 'O', 'R', 'S', 'C', 'P', 'H', 'Q'):
+                         keep.append(datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3] + ' ' + ','.join(f)); del keep[:-400]
+-- 
+2.43.0
+

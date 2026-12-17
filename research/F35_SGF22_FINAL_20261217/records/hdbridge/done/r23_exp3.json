@@ -1,0 +1,20 @@
+{"id": "r23_exp3", "commands": [
+ "status", "sr 504 0 0 0", "tmap 9 9 9 9", "set timing 0", "set gap 0",
+ "say EXPERIMENT 3a: identity 8F. The window will ask for the aircraft power cycle and YES.",
+ "bindid 8F", "status",
+ "say If 8F was VERIFIED: channel-quality block then targeted transitions (about 4 min). Do not touch radio or aircraft.",
+ "sr 1000 0 0 0",
+ "runcfg 6 mode=S ident=8F comp=1 order=2 rounds=3",
+ "sr 504 0 0 0", "tmap 3 3 3 0",
+ "runcfg 6 mode=S ident=8F comp=2 order=2 rounds=10",
+ "tmap 9 9 9 9",
+ "say EXPERIMENT 3b: identity 91. The window will ask for the aircraft power cycle and YES.",
+ "bindid 91", "status",
+ "say If 91 was VERIFIED: channel-quality block then targeted transitions (about 4 min). Do not touch radio or aircraft.",
+ "sr 1000 0 0 0",
+ "runcfg 6 mode=S ident=91 comp=1 order=2 rounds=3",
+ "sr 504 0 0 0", "tmap 1 0 1 1",
+ "runcfg 6 mode=S ident=91 comp=2 order=2 rounds=10",
+ "tmap 9 9 9 9", "status",
+ "say Experiment 3 done. Do not touch anything; Claude will analyse."
+]}

@@ -1,0 +1,11 @@
+{
+ "id": "r35b_C2_080191_retry",
+ "commands": [
+  "stop",
+  "ident3 08 01 91",
+  "bindrows 3 4 10 2 6",
+  "row A",
+  "status",
+  "say C2 row test done."
+ ]
+}
