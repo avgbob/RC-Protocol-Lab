@@ -114,3 +114,46 @@ Defects found and fixed by these tests:
 - **Rate tolerance:** the bench PHY's tolerance to a rate or deviation mismatch on real hardware is unmeasured.
 - **Survey resolution:** 1 MHz, with a 150 ms dwell (longer after S1b). Bandwidth is coarse.
 - **Real hardware:** nothing here has run on real hardware yet.
+
+## Staged validation (`--staged`)
+
+A staged run is one session with an operator step between states. Only this engine's own earlier results feed
+later states; no manual finding is used. The transcript, acquisition numbering and clock are shared across states.
+
+| State | Operator | Engine |
+|---|---|---|
+| B0 baseline | Transmitter OFF, receiver OFF | Band survey: the noise reference for every later state |
+| B1 transmitter only | Transmitter ON, receiver OFF, controls untouched | Full blind discovery (S1–S9). Times are logged relative to the power-on |
+| B2 receiver power-up / binding | Enter, then receiver ON within 3 s | Watches B1's working channel and configuration for 25 s. Each capture is classified as "as before" (B1's full constant prefix), "same start, new content" (same sync, different frame), or "other". Changes are reported as time segments; new structure goes through the CRC search. A survey follows |
+| B3 established link | Link light on, controls at rest | Full blind discovery. B1's rate posterior is mixed 50/50 into the prior |
+| B4 guided controls | One control at a time, as the prompts say; `s` skips a step; typed text labels it | Only if B3 decoded. Each step gets a 5 s capture on B3's busiest channel. Bytes are compared with rest AND with the previous step, so a switch left in its new position is marked as carried over, not as a new change |
+
+Each acquisition records:
+
+- the device's reply to every command;
+- an `info` readback of the applied configuration, taken after setup and before capture;
+- a classification of the result.
+
+Classifications:
+
+| Class | Meaning |
+|---|---|
+| `INSTRUMENT LIMITATION` | The device refused a setting |
+| `INSTRUMENT LINK` | No answer from the device, or a port error |
+| `NO SYNC` | Nothing matched the sync word |
+| `CAPTURES WITHOUT STRUCTURE` | Captures came in, but share no bit pattern |
+| `STRUCTURE` | Bit-synchronous frames were demodulated |
+| `identical frames` | Every frame is identical, so no frame check can be validated. This is reported as such, not as a decoding failure |
+
+Simulation (`tests/test_blind_staged_sim.py`, a synthetic 250 kbit/s transmitter with power states):
+
+- **B1:** beacon channel found. Frames identical, so not validated, and said so.
+- **B2:** receiver replies seen as "same start, new content"; the beacons stop when the link starts.
+- **B3:** 12 link channels, CRC, period and order.
+- **B4:** every control mapped to its byte. The carry-over of a switch is separated out.
+
+Defects found by this test and fixed:
+
+- B2 classified only by the first 24 bits, so replies that share the sync word were invisible.
+- B4 attributed a switch left in its new position to the next step.
+- Identical beacons were reported as a decoding failure.

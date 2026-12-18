@@ -269,9 +269,34 @@ def combine_periods(ests):
     return {"period_us": m, "se_us": (1 / sum(iw)) ** 0.5, "channels": len(w)}
 
 
+def prune_leakage(confirmed, per_channel, min_db=5.0):
+    """A strong signal leaks into the adjacent 1 MHz channels; when a survey dwell missed the real channel, the
+    neighbour can look like a member. A confirmed channel is set aside as leakage when an adjacent confirmed channel
+    is >= min_db stronger with the same repeat period (energy evidence only; listed, not deleted)."""
+    leak = {}
+    for c in confirmed:
+        pc = per_channel.get(c, {})
+        for d in (-1, 1):
+            n = c + d
+            if n not in confirmed:
+                continue
+            pn = per_channel.get(n, {})
+            lc, ln = pc.get("level_dbm_median"), pn.get("level_dbm_median")
+            tc, tn = (pc.get("repeat") or {}).get("period_us"), (pn.get("repeat") or {}).get("period_us")
+            if lc is not None and ln is not None and ln - lc >= min_db and tc and tn and abs(tc - tn) < 0.01 * tn:
+                leak[c] = {"neighbour": n, "level_db_below": ln - lc}
+    return [c for c in confirmed if c not in leak], leak
+
+
 # ----------------------------------------------------------------------------- session
 class BlindSession:
-    def __init__(self, instruments, operator, progress=print, budget_s=600.0, prior_state=None):
+    def __init__(self, instruments, operator, progress=print, budget_s=600.0, prior_state=None, shared=None,
+                 state="single", off_baseline=None, prior_hint=None):
+        self.state = state
+        self.off_baseline = off_baseline          # transmitter-off survey taken earlier in the same session
+        self.prior_hint = prior_hint              # this engine's own posterior from an earlier state (never manual data)
+        self.power_on_t = None
+        self.shared = shared
         self.inst = instruments
         self.op = operator
         self.progress_cb = progress
@@ -281,13 +306,19 @@ class BlindSession:
                   "length or channels)", "acquisitions": [], "stages": {}, "progress": []}
         self.lines = {}             # acquisition id -> verbatim lines
         self.unwrap = {i.id: Unwrap() for i in instruments}
+        if shared is not None:      # one acquisition numbering, transcript and clock across the states of a run
+            self.r["acquisitions"] = shared["acq"]
+            self.r["progress"] = shared["progress"]
+            self.lines = shared["lines"]
+            self.unwrap = shared["unwrap"]
+            self.t0 = shared["t0"]
         self.valid_frames = 0
         self.planner = None
 
     # -- infrastructure
     def progress(self, stage, msg, **kw):
         el = round(time.monotonic() - self.t0, 1)
-        rec = {"t_s": el, "stage": stage, "msg": msg, "valid_frames": self.valid_frames,
+        rec = {"t_s": el, "state": self.state, "stage": stage, "msg": msg, "valid_frames": self.valid_frames,
                "acquisitions": len(self.r["acquisitions"])}
         if self.planner:
             rec["uncertainty"] = self.planner.uncertainty()
@@ -296,10 +327,12 @@ class BlindSession:
         self.progress_cb(rec)
 
     def acquire(self, inst, stage, setup, seconds, until=None, purpose=""):
-        """runs one passive acquisition; every outcome (including device refusals) is recorded"""
+        """Runs one passive acquisition. Every outcome, including device refusals, is recorded with the device's own
+        replies to each command and an `info` readback of the configuration actually applied (taken after the setup,
+        before the capture starts)."""
         aid = "A%03d" % (len(self.r["acquisitions"]) + 1)
-        rec = {"id": aid, "stage": stage, "instrument": inst.id, "setup": list(setup), "purpose": purpose,
-               "start_s": round(time.monotonic() - self.t0, 2)}
+        rec = {"id": aid, "state": self.state, "stage": stage, "instrument": inst.id, "setup": list(setup),
+               "purpose": purpose, "start_s": round(time.monotonic() - self.t0, 2), "replies": []}
         lines, resp = [], None
         try:
             try:
@@ -312,10 +345,16 @@ class BlindSession:
                     inst.b.events.get_nowait()
                 except Exception:
                     break
-            inst.mark("blind %s %s %s" % (aid, stage, purpose))
+            inst.mark("blind %s %s %s %s" % (aid, self.state, stage, purpose))
             for l in setup[:-1]:
-                inst.cmd(l)
+                rec["failed_command"] = l
+                rec["replies"].append([l, inst.cmd(l)])
+            rec["failed_command"] = "info"
+            rec["readback"] = inst.cmd("info")
+            rec["failed_command"] = setup[-1]
             resp = inst.cmd(setup[-1])
+            rec["replies"].append([setup[-1], resp])
+            rec.pop("failed_command")
             inst.setup = list(setup)                   # re-applied by the adapter after a device reset
             for ev in inst.events(seconds):
                 lines.append(ev.line)
@@ -323,8 +362,12 @@ class BlindSession:
                     break
             rec["outcome"] = "completed"
         except Exception as e:                        # the device refused a command, or the link failed
+            msg = str(e)
             rec["outcome"] = "device_error"
-            rec["error"] = str(e)
+            rec["error"] = msg
+            rec["error_class"] = ("INSTRUMENT LINK (no answer / port)" if ("no answer" in msg or "Serial" in msg or
+                                                                            "could not" in msg.lower()) else
+                                  "INSTRUMENT LIMITATION (the device refused this setting)")
         finally:
             try:
                 inst.cmd("stop")
@@ -332,6 +375,8 @@ class BlindSession:
                 pass
         rec.update(response=resp, lines=len(lines), duration_s=round(time.monotonic() - self.t0 - rec["start_s"], 2),
                    resets=sum(1 for l in lines if l.startswith("!reset") or "bench ready" in l))
+        if self.power_on_t is not None:
+            rec["s_since_operator_power_event"] = round(time.monotonic() - self.power_on_t, 2)
         self.lines[aid] = lines
         self.r["acquisitions"].append(rec)
         return aid, lines, resp, rec
@@ -343,11 +388,15 @@ class BlindSession:
     def s1_survey(self):
         i = self.inst[0]
         scan = ["preset nrf1m", PLAN_1M, "rssiscan 0 83 150 85"]
-        self.op("Switch the transmitter OFF (leave everything else as it is). The band is surveyed without it.")
-        _, l_off, _, _ = self.acquire(i, "S1", scan, 60, "@end rssiscan", "survey, transmitter off")
-        self.op("Switch the transmitter ON and leave it in the state you want to study. Do not touch the controls.")
-        _, l_on, _, _ = self.acquire(i, "S1", scan, 60, "@end rssiscan", "survey, transmitter on")
-        off, on = parse_rssiscan(l_off), parse_rssiscan(l_on)
+        if self.off_baseline is None:
+            self.op("Switch the transmitter OFF (leave everything else as it is). The band is surveyed without it.")
+            _, l_off, _, _ = self.acquire(i, "S1", scan, 60, "@end rssiscan", "survey, transmitter off")
+            off = parse_rssiscan(l_off)
+            self.op("Switch the transmitter ON and leave it in the state you want to study. Do not touch the controls.")
+        else:
+            off = self.off_baseline
+        _, l_on, _, _ = self.acquire(i, "S1", scan, 60, "@end rssiscan", "survey, %s" % self.state)
+        on = parse_rssiscan(l_on)
         cands = ranked_channels(off, on)
         self.r["stages"]["S1_survey"] = {"label": "FREQUENCY DETECTION (energy only; not packets)", "off": off, "on": on,
                                          "candidates": cands, "channels_scanned": len(on), "grid": "1 MHz, 2400-2483 MHz"}
@@ -395,12 +444,13 @@ class BlindSession:
             self.progress("S2 traces", "ch %d: %d bursts (%d primary)" % (ch, len(b), len(prim)),
                           traced=k + 1, of=min(32, len(cands)))
         confirmed = [c["channel"] for c in cands[:32] if out.get(c["channel"], {}).get("primary", 0) >= 3]
+        confirmed, leak = prune_leakage(confirmed, out)
         energy_only = [c["channel"] for c in cands if c["channel"] not in confirmed]
         allb = [x for ch in confirmed for x in [out[ch].get("length_us_median")] if x]
         per = combine_periods([out[ch].get("repeat") for ch in confirmed])
         st = {"label": "MEASURED (energy bursts, not packets)", "per_channel": out, "confirmed": confirmed,
               "energy_only_not_confirmed": energy_only, "burst_us_median_all": statistics.median(allb) if allb else None,
-              "repeat_period_energy": per}
+              "repeat_period_energy": per, "adjacent_leakage_set_aside": leak}
         if per and len(confirmed) >= 2:
             st["order_energy"] = order_from_phases({c: abs_times.get(c, []) for c in confirmed}, per["period_us"],
                                                    per["se_us"], "energy bursts")
@@ -435,7 +485,8 @@ class BlindSession:
             st2_dict = self.r["stages"]["S2_traces"]
             st2_dict["per_channel"] = {**old_per, **st2_dict["per_channel"]}
             self._energy_times = {**old_times, **self._energy_times}
-            confirmed = confirmed + st2
+            confirmed, leak = prune_leakage(confirmed + st2, st2_dict["per_channel"])
+            st2_dict["adjacent_leakage_set_aside"] = leak
             # recompute the combined energy statistics over all confirmed channels
             st2_dict["confirmed"] = confirmed
             st2_dict["energy_only_not_confirmed"] = [c["channel"] for c in s1["candidates"] if c["channel"] not in confirmed]
@@ -500,8 +551,10 @@ class BlindSession:
         caps = an.parse_raw(lines)
         res = {"acquisition": aid, "test": list(test), "channel": ch, "capture_bytes": nbytes, "captures": len(caps),
                "device": rec["outcome"]}
+        res["readback"] = rec.get("readback")
         if rec["outcome"] != "completed":
             res["error"] = rec.get("error")
+            res["classification"] = rec.get("error_class")
             return res, None, caps
         if kind == "xn297":
             recs = [(c["line"], c["t"], c["ch"], c["data"]) for c in caps if "data" in c]
@@ -510,10 +563,17 @@ class BlindSession:
             disc = [a for a in d["addresses"] if a["status"] == "discovered"]
             res.update(xn297={"captures": d["captures"], "with_crc_valid_frame": d["captures_with_valid_frame"],
                               "addresses": d["addresses"][:6]}, positive=bool(disc))
+            res["classification"] = ("DECODED (XN297 frames, CRC valid)" if disc else
+                                     "NO SYNC (no capture after the XN297 preamble)" if not caps else
+                                     "CAPTURES, NO XN297 FRAME ABOVE CHANCE (decoding unsuccessful, not a device limit)")
             return res, (disc or None), caps
         st = an.structure(caps)
         res.update(structure={k: v for k, v in st.items() if k not in ("members", "constant_prefix")},
                    positive=bool(st["structured"]))
+        res["classification"] = ("STRUCTURE (bit-synchronous frames demodulated)" if st["structured"] else
+                                 "NO SYNC (nothing matched the sync word: wrong rate / deviation / sync type, or "
+                                 "nothing on air on this channel during the capture)" if not caps else
+                                 "CAPTURES WITHOUT STRUCTURE (syncs on noise or at the wrong rate; not a device limit)")
         return res, (st if st["structured"] else None), caps
 
     def s4_phy(self, confirmed):
@@ -521,6 +581,11 @@ class BlindSession:
         burst = tr["burst_us_median_all"]
         bw = self.r["stages"].get("S3_bandwidth", {}).get("width_10db_mhz")
         prior = airtime_prior(burst, bw)
+        if self.prior_hint:
+            # this engine's own result from an earlier state of the same transmitter: a prior, not a conclusion
+            # (mixed 50/50 with the airtime prior so a different PHY in this state can still win)
+            z = sum(prior.values()) or 1.0
+            prior = {k: 0.5 * prior[k] / z + 0.5 * self.prior_hint.get(k, 0.0) for k in prior}
         self.planner = RatePlanner(prior, max_tries=1 if not self.prior_state else 2)
         if self.prior_state:
             for h in self.prior_state.get("planner_history", []):
@@ -613,6 +678,16 @@ class BlindSession:
             res["family_interpretation"] = self._xn297_interpretation(t, found)
         else:
             res["label"] = "STRUCTURE, NOT DECODED (no standard CRC closes the frames beyond chance)"
+            # identical frames cannot validate any frame check: say so instead of implying a decoding failure
+            burst = self.r["stages"]["S2_traces"].get("burst_us_median_all")
+            if burst:
+                est_bits = burst * self._rate(t[1])["rate"] / 1e6 - 32
+                res["estimated_frame_bits_from_airtime"] = round(est_bits)
+                if st["constant_prefix_bits"] >= 0.8 * est_bits:
+                    res["label"] = ("STRUCTURE, NOT DECODED: every captured frame is identical (%d constant bits of "
+                                    "about %d on air), so no frame check can be validated: a different-content frame "
+                                    "is needed" % (st["constant_prefix_bits"], est_bits))
+                    res["identical_frames"] = True
             # scrambled framings (XN297) hide from the generic search: test that family at the same rate, if it has
             # not been tested yet (one more hypothesis, decided by its own CRC, not assumed)
             xt = ("xn297", t[1])
@@ -782,7 +857,10 @@ class BlindSession:
             recs.append({"acquisition": "despreading", "capability_needed": "DSSS chip-code recovery and despreading "
                          "on the host for captures at this chip rate (mpm-v2 fhrx covers only 64-chip WirelessUSB codes "
                          "it is given or can search)"})
-        if "NOT DECODED" in dec and "chip code" not in dec:
+        if "identical" in dec:
+            recs.append({"acquisition": "a state in which the content changes (another power state, a link, control "
+                                        "movement)", "how": "the staged run's next state, or --extend after changing it"})
+        elif "NOT DECODED" in dec and "chip code" not in dec:
             recs.append({"acquisition": "longer captures of more distinct frames (move the controls slowly)",
                          "how": "--extend <this run folder>"})
             recs.append({"acquisition": "frame check beyond standard CRCs", "capability_needed":
@@ -803,7 +881,7 @@ class BlindSession:
 
     # -- run
     def run(self):
-        self.t0 = time.monotonic()
+        self.t0 = self.shared["t0"] if self.shared else time.monotonic()
         self.r["started_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         self.r["instruments"] = [{"id": i.id, "info": i.info} for i in self.inst]
         try:
@@ -823,7 +901,8 @@ class BlindSession:
                 confirmed = self.r["stages"]["S2_traces"]["confirmed"]
             else:
                 cands = self.s1_survey()
-                errs = [a for a in self.r["acquisitions"] if a["stage"] == "S1" and a["outcome"] != "completed"]
+                errs = [a for a in self.r["acquisitions"] if a["stage"] == "S1" and a.get("state") == self.state
+                        and a["outcome"] != "completed"]
                 if errs:
                     self.r["outcome"] = "INSTRUMENT ERROR during the survey: %s" % errs[0].get("error")
                     return self.r
@@ -844,7 +923,9 @@ class BlindSession:
                                      if self._s4_stop == "time budget exhausted" else
                                      "RF OBSERVED, NOT DEMODULATED with the tested bench PHYs")
                 return self.r
+            self._found = found
             framing = self.s5_framing(found)
+            self._framing = framing
             if "repeating chip code" in framing["label"]:
                 self.r["outcome"] = "SPREAD SPECTRUM SUSPECTED: structure found, data not recovered"
                 return self.r

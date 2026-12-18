@@ -26,6 +26,9 @@ def to_text(r):
     s2 = st.get("S2_traces")
     if s2:
         L.append("S2 bursts: confirmed %s; energy only (no repeated bursts): %s" % (s2["confirmed"], s2["energy_only_not_confirmed"]))
+        if s2.get("adjacent_leakage_set_aside"):
+            L.append("   set aside as adjacent-channel leakage: %s" % {c: "of ch %s, %s dB weaker" % (v["neighbour"], v["level_db_below"])
+                                                                    for c, v in s2["adjacent_leakage_set_aside"].items()})
         L.append("   burst length median %s us; repeat period from energy %s" % (
             _f(s2["burst_us_median_all"]),
             "%s us (se %s)" % (_f(s2["repeat_period_energy"]["period_us"]), _f(s2["repeat_period_energy"]["se_us"], 2))
@@ -110,6 +113,63 @@ def to_text(r):
         L.append("   - %s%s" % (n["acquisition"], " [needs: %s]" % n["capability_needed"] if n.get("capability_needed")
                                  else " (%s)" % n["how"] if n.get("how") else ""))
     L.append("-" * 72)
+    return "\n".join(L)
+
+
+def staged_text(r):
+    st = r["states"]
+    L = ["=" * 72, "HOPDIAG-NG STAGED BLIND VALIDATION (receive-only; nothing about the transmitter supplied)",
+         "Outcome: %s" % r.get("outcome"), "Elapsed %s s; operator interventions %d" % (
+             r.get("elapsed_s"), len(r.get("operator_interventions", []))), ""]
+    b0 = st.get("B0_baseline")
+    if b0:
+        L.append("B0 BASELINE (TX off, RX off): %s channels; busiest %s" % (
+            b0["channels"], ", ".join("%d(%.1f%%)" % (x["ch"], 100 * x["busy"]) for x in b0["busiest"][:5])))
+        L.append("   readback: %s" % b0.get("readback"))
+    for key, title in (("B1_tx_only", "B1 TRANSMITTER ON, RECEIVER OFF"), ("B3_link", "B3 ESTABLISHED LINK, CONTROLS AT REST")):
+        v = st.get(key)
+        if v and "stages" in v:
+            v = dict(v, instruments=v.get("instruments", []))
+            L.append(title)
+            L += ["   " + x for x in to_text(v).splitlines()[2:]]
+    b2 = st.get("B2_binding")
+    if b2:
+        L.append("B2 RECEIVER POWER-UP / BINDING")
+        if b2.get("watched"):
+            L.append("   watched ch %s with %s" % (b2["watched"]["channel"], b2["watched"]["configuration"]))
+            for sg in b2.get("timeline_segments", []):
+                L.append("   s %4d..%-4d %s" % (sg["from_s"], sg["to_s"], sg["per_s"]))
+            ns = b2.get("new_structure_on_watched_channel")
+            if ns:
+                L.append("   other captures: %d, structured %s, prefix %s, CRC %s" % (
+                    ns["captures"], ns["structured"], ns.get("constant_prefix_hex"),
+                    [(c["crc"], c["init"], c["transform"]) for c in ns.get("crc_accepted", [])]))
+        L.append("   survey after power-up: %s" % [c["channel"] for c in b2["survey_after"]["candidates"]])
+    b4 = st.get("B4_guided")
+    if b4:
+        L.append("B4 GUIDED CONTROLS")
+        if b4.get("done") is False:
+            L.append("   not run: %s" % b4["reason"])
+        else:
+            L.append("   channel %s; bytes changing at rest: %s" % (b4["channel"], b4.get("bytes_changing_at_rest")))
+            for x in b4["steps"]:
+                if x.get("skipped"):
+                    L.append("   %-13s skipped" % x["step"])
+                elif "observed_changed_bytes" in x:
+                    L.append("   %-13s %3d frames -> %s%s" % (x["step"], x["frames"], ", ".join(
+                        "byte %d %s..%s (rest %s)%s" % (c["byte"], c["min"], c["max"], "/".join(c["rest"]),
+                                                       " carried over" if c.get("carried_over_from_previous_step") else "")
+                        for c in x["observed_changed_bytes"]) or "no byte changed",
+                        "  [%s]" % x["operator_label"] if x.get("operator_label") else ""))
+    m = r.get("metrics", {})
+    L.append("")
+    L.append("Metrics: %s" % m)
+    errs = [a for a in r["acquisitions"] if a["outcome"] != "completed"]
+    if errs:
+        L.append("Instrument refusals / errors (hardware or link, NOT decoding failures):")
+        for a in errs:
+            L.append("   %s %s %s: %s -> %s" % (a["id"], a.get("state"), a.get("failed_command"), a.get("error_class"), a.get("error")))
+    L.append("=" * 72)
     return "\n".join(L)
 
 

@@ -145,3 +145,67 @@ def dsss1m(seed=3):
 
 
 WORLDS = {"gfsk250k": gfsk250k, "esb2m": esb2m, "dsss1m": dsss1m}
+
+
+class StagedWorld(SynthWorld):
+    """A transmitter with power states, generated on the fly (SIMULATED):
+      transmitter only  : bind beacons on one channel (own sync word), 250 kbit/s, CC2500-style framing
+      receiver powered  : for bind_s, beacons + weaker receiver replies 600 us after each beacon
+      linked            : 12-channel hopping with another sync word, controls in the payload
+    The operator-side test code sets tx_on, rx_on_us (emulator time of the receiver power-on) and controls."""
+
+    HOPS = [6, 31, 44, 15, 70, 52, 25, 61, 38, 9, 77, 48]
+    BIND_CH, BIND_SYNC, LINK_SYNC = 50, bytes.fromhex("c3a5964b"), bytes.fromhex("9b3c5e21")
+    IDENT = bytes.fromhex("7d41a6")
+
+    def __init__(self, bind_s=1.5):
+        super().__init__("staged250k", [], {}, 250000, 1, {}, wifi=(1, 22))
+        self.rx_on_us = None
+        self.bind_us = int(bind_s * 1e6)
+        self.controls = {"ail": 0x80, "ele": 0x80, "thr": 0x00, "rud": 0x80, "sw": 0x00, "trim": 0x40}
+        self.truth = {"rate": 250000, "bind_channel": self.BIND_CH, "link_channels": sorted(self.HOPS),
+                      "hop_order": self.HOPS, "tour_us": 9000 * 12, "link_sync": self.LINK_SYNC.hex(),
+                      "bind_sync": self.BIND_SYNC.hex(), "crc": "crc16 0x8005 init 0xFFFF, PN9",
+                      "payload": "counter, id[3], ail, ele, thr, rud, sw, trim"}
+
+    def _frame(self, sync, payload):
+        body = bytes([len(payload)]) + payload
+        crc = _bits_to_bytes(crc_bits(_bytes_to_bits(body), 16, 0x8005, 0xFFFF))
+        return b"\xaa" * 4 + sync + bytes(a ^ b for a, b in zip(body + crc, pn9(len(body) + 2)))
+
+    def mode_at(self, t):
+        if self.rx_on_us is None or t < self.rx_on_us:
+            return "beacon"
+        return "bind" if t < self.rx_on_us + self.bind_us else "link"
+
+    def frames_between(self, t0, t1):
+        if not self.tx_on:
+            return []
+        out = []
+        # beacons every 5 ms while not linked
+        for k in range(t0 // 5000, t1 // 5000 + 1):
+            t = k * 5000
+            if not (t0 <= t < t1) or self.mode_at(t) == "link":
+                continue
+            pay = bytes([0xB1]) + self.IDENT + bytes([0x00, 0x05])
+            key = ("b", pay)
+            self.air.setdefault(key, self._frame(self.BIND_SYNC, pay))
+            out.append((t, self.BIND_CH, None, key, None, -40, "tx"))
+            if self.mode_at(t) == "bind":
+                rp = bytes([0xB2]) + bytes.fromhex("5ae0") + self.IDENT[:1]
+                rk = ("r", rp)
+                self.air.setdefault(rk, self._frame(self.BIND_SYNC, rp))
+                out.append((t + 600, self.BIND_CH, None, rk, None, -60, "reply"))
+        for k in range(t0 // 9000, t1 // 9000 + 1):
+            t = k * 9000
+            if not (t0 <= t < t1) or self.mode_at(t) != "link":
+                continue
+            c = self.controls
+            pay = bytes([k & 0xFF]) + self.IDENT + bytes([c["ail"], c["ele"], c["thr"], c["rud"], c["sw"], c["trim"]])
+            key = ("l", pay)
+            self.air.setdefault(key, self._frame(self.LINK_SYNC, pay))
+            out.append((t, self.HOPS[k % 12], None, key, None, -40, "tx"))
+        return out
+
+
+WORLDS["staged250k"] = StagedWorld

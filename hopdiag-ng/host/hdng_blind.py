@@ -44,6 +44,9 @@ def main():
     ap.add_argument("--out", required=True, help="output folder (a new run folder is created inside)")
     ap.add_argument("--budget", type=float, default=600.0, help="seconds for the whole run (default 600)")
     ap.add_argument("--extend", help="continue from an earlier run folder (its files are not modified)")
+    ap.add_argument("--staged", action="store_true",
+                    help="staged validation: baseline, transmitter only, receiver binding, established link, guided "
+                         "controls (one run, operator prompts between states)")
     ap.add_argument("--note", default="", help="operator note stored with the run; NOT given to the discovery engine")
     a = ap.parse_args()
     os.environ["MPMV2_DIR"] = a.mpmv2
@@ -76,9 +79,18 @@ def main():
     def operator(text):
         for i in insts:
             i.mark("operator: " + text)
-        input("\n>>> %s\n    Press Enter when done... " % text)
+        ans = input("\n>>> %s\n    Enter when done (or type text / s): " % text)
+        if ans:
+            for i in insts:
+                i.mark("operator answer: " + ans)
+        return ans
 
-    s = bs.BlindSession(insts, operator, progress, budget_s=a.budget, prior_state=prior)
+    if a.staged:
+        import staged as sg
+        s = sg.StagedValidation(insts, operator, progress, budget_tx=a.budget, budget_link=a.budget)
+        s.lines = s.shared["lines"]
+    else:
+        s = bs.BlindSession(insts, operator, progress, budget_s=a.budget, prior_state=prior)
     try:
         r = s.run()
     except KeyboardInterrupt:
@@ -98,12 +110,13 @@ def main():
         with open(os.path.join(out, "acquisitions", aid + ".txt"), "x", encoding="utf-8") as f:
             f.write("\n".join(lines) + ("\n" if lines else ""))
     rp.dump(os.path.join(out, "blind_result.json"), r)
-    txt = rp.to_text(r)
+    txt = rp.staged_text(r) if a.staged else rp.to_text(r)
     with open(os.path.join(out, "blind_summary.txt"), "x", encoding="utf-8") as f:
         f.write(txt + "\n")
-    rp.dump(os.path.join(out, "state.json"), {"run_id": r["run_id"], "stages": {k: v for k, v in r["stages"].items()
+    if not a.staged:
+        rp.dump(os.path.join(out, "state.json"), {"run_id": r["run_id"], "stages": {k: v for k, v in r["stages"].items()
                                                                                if k in ("S1_survey", "S2_traces", "S3_bandwidth")},
-                                               "planner_history": r["stages"].get("S4_phy_search", {}).get("planner_history", [])})
+                                                   "planner_history": r["stages"].get("S4_phy_search", {}).get("planner_history", [])})
     prog.close()
     for i in insts:
         try:
