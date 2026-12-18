@@ -1,0 +1,44 @@
+{
+ "schema": "f35bridge/2",
+ "id": "E03-polling-vs-rx",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 505,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 125,
+    "P": 0,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 125,
+    "P": 20,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 4000,
+  "repeat": 3,
+  "reference": true,
+  "hist": false,
+  "shuffle_seed": 33
+ },
+ "max_duration_s": 486,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "does polling intensity (1 check, 4 polls, ~19 polls, ~38 spin checks) affect reception? blocked, interleaved references"
+}

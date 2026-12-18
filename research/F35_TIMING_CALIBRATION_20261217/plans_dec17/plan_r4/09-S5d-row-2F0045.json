@@ -1,0 +1,20 @@
+{
+ "id": "09-S5d-row-2F0045",
+ "role": "screen",
+ "bind": "2F 00 45",
+ "rounds": 3,
+ "slots": 1500,
+ "seed": 49,
+ "plan": "queue",
+ "estimated_minutes": 1.4,
+ "purpose": "Row screen 2F 00 45 (row 1, sel 0): USB bind with power cycle, module throttle step and reply check (HOPDIAG procedure); then the 488..520 sweep + RX probe, V13 order.",
+ "conditions": {
+  "SCREEN": {
+   "W": 488,
+   "V": 2,
+   "U": 17,
+   "L": 1,
+   "G": 1
+  }
+ }
+}

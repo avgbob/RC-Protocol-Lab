@@ -1,0 +1,31 @@
+{
+ "schema": "f35bridge/2",
+ "id": "E11-passive-channel-control",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 1500,
+  "repeat": 60,
+  "reference": false,
+  "hist": false
+ },
+ "max_duration_s": 719,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "passive control: no intervention; validated defaults; 60 consecutive 6-s windows (~8 min) recording the reply channel/positions over time"
+}

@@ -1,0 +1,54 @@
+== A-B-A (2026-12-17, identity 2F 00 6A, table order O=1, 2 x 1000 slots per W per block)
+  A1 r6            490:0.000  495:0.038  500:0.497  502:0.503  505:0.845  510:1.000  520:1.000 | env vdd 3284-3286 mV, MCU 44.5-44.7 C
+  B Dec 14 binary  490:0.332  495:0.502  500:0.997  502:1.000  505:1.000  510:1.000  520:1.000 | env: not available on this console
+  A2 r6            490:0.000  495:0.036  500:0.497  502:0.502  505:0.849  510:1.000  520:1.000 | env vdd 3282-3286 mV, MCU 43.8-44.5 C
+  per-class reconstruction (pooled = (first + second)/2):
+    A1 r6            490: first 0.00 / second 0.00  495: first 0.00 / second 0.08  500: first 0.00 / second 0.99  502: first 0.01 / second 1.00  505: first 0.69 / second 1.00  510: first 1.00 / second 1.00  520: first 1.00 / second 1.00
+    B Dec 14 binary  490: first 0.00 / second 0.66  495: first 0.00 / second 1.00  500: first 0.99 / second 1.00  502: first 1.00 / second 1.00  505: first 1.00 / second 1.00  510: first 1.00 / second 1.00  520: first 1.00 / second 1.00
+    A2 r6            490: first 0.00 / second 0.00  495: first 0.00 / second 0.07  500: first 0.00 / second 0.99  502: first 0.00 / second 1.00  505: first 0.70 / second 1.00  510: first 1.00 / second 1.00  520: first 1.00 / second 1.00
+== Dec 14 f35cal 3 (current driver), first-check success per W, included runs
+  W470: 0/2000 = 0.0  timeouts 0
+  W480: 0/2000 = 0.0  timeouts 0
+  W485: 0/2000 = 0.0  timeouts 0
+  W490: 735/2000 = 0.3675  timeouts 0
+  W495: 1039/2000 = 0.5195  timeouts 0
+  W500: 5971/6000 = 0.99517  timeouts 0
+  W502: 20000/20000 = 1.0  timeouts 0
+  W505: 106000/106000 = 1.0  timeouts 0
+  W510: 4000/4000 = 1.0  timeouts 0
+  W515: 4000/4000 = 1.0  timeouts 0
+  W520: 68000/68000 = 1.0  timeouts 0
+  W530: 4000/4000 = 1.0  timeouts 0
+== D3 (r6, D3-c-no-standby): trigger = end of the payload write, us after SEND entry; edges per packet class
+  SW_C0 first (RF_CH written)  n 4000  trigger p5/50/95 185/187/189 us  edge 50% W505 100% W509  (edge - trigger: 318 / 322)
+  SW_C0 second                 n 4000  trigger p5/50/95 177/179/181 us  edge 50% W497 100% W501  (edge - trigger: 318 / 322)
+  SW_C1 first (RF_CH written)  n 4000  trigger p5/50/95 185/187/189 us  edge 50% W505 100% W509  (edge - trigger: 318 / 322)
+  SW_C1 second                 n 4000  trigger p5/50/95 185/187/189 us  edge 50% W505 100% W509  (edge - trigger: 318 / 322)
+== D1 (r3, order and jump): per-class edges
+  SW_V13 first   edge 50% W505 100% W508
+  SW_V13 second  edge 50% W496 100% W500
+  SW_V11 first   edge 50% W504 100% W508
+  SW_V11 second  edge 50% W496 100% W500
+== W520 first check, included runs with a fixed W=520 (no sweep), cold slots
+  F35_CAL4_AETR_r3                         60000/60000 first check, timeouts 0; 95 % upper bound per class 1.0e-04
+  F35_CAL4_AETR_r6                         4000/4000 first check, timeouts 0; 95 % upper bound per class 1.5e-03
+  f35cal 3 (Dec 14 binary), 2026-12-17     2000/2000 first check, timeouts 0; 95 % upper bound per class 3.0e-03
+  f35cal 3, 2026-12-14                     68000/68000 first check, timeouts 0; 95 % upper bound per class 8.8e-05
+  all firmware together: 134000/134000; 95 % upper bound per class 4.5e-05 (pools builds whose edges differ by ~6-9 us)
+== D2 (r3): first check and RX enable at W = D; reply rates (busiest pair and all positions)
+  W520: pair rate 0.8473, all-position replies/slot 0.2117, channel 52, paired vs W520  (t )
+  W600: pair rate 0.8498, all-position replies/slot 0.2122, channel 52, paired vs W520 0.0025 (t 0.44)
+  W650: pair rate 0.8619, all-position replies/slot 0.2153, channel 52, paired vs W520 0.0146 (t 0.8)
+  W700: pair rate 0.0673, all-position replies/slot 0.0168, channel 52, paired vs W520 -0.7799 (t -57.44)
+  W750: pair rate 0.0, all-position replies/slot 0.0, channel 21, paired vs W520 -0.8473 (t -92.36)
+== S3 (r3): RX_DR probe inside the window (us after SEND entry), and R450
+  first RX_DR seen in the 930-940 us bin
+  probe hit fraction reaches its maximum (1.000) from the 950 us bin
+  BASE: pair rate 0.8606 (6 runs, channel [36]), timeouts 0
+  R450: pair rate 0.8340 (6 runs, channel [36]), timeouts 0, paired vs BASE -0.0266 (t -2.24, 6 pairs)
+  PR520: pair rate 0.8448 (6 runs, channel [36]), timeouts 0, paired vs BASE -0.0158 (t -1.66, 6 pairs)
+  PR505: pair rate 0.8208 (6 runs, channel [36]), timeouts 0, paired vs BASE -0.0398 (t -1.63, 6 pairs)
+== SEND lateness (entry - deadline), us
+  A1 r6: mean 2.04 (1 us bins, floor), max 6, n 14000
+  B Dec 14 binary: mean (firmware integer mean) 1.00, max 5
+  A2 r6: mean 2.03 (1 us bins, floor), max 6, n 14000

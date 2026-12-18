@@ -1,0 +1,433 @@
+From 6e4abf36f3f77171840ae99d675ef0f0da799b2b Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 20:02:24 -0500
+Subject: [PATCH 08/11] f35cal 4 r4: HOPDIAG bind procedure ported (gated
+ module throttle step X/T, 60 s bind window); bridge bind_identity with
+ stale-ACK rebind and row-checked replies; row identities cover all rows and
+ selectors
+
+---
+ Multiprotocol/F35_cal4.h                      | 43 ++++++++--
+ Multiprotocol/SGF22_nrf24l01.ino              |  4 +
+ tools/f35_cal4_host/cal4_host.cpp             | 18 +++-
+ tools/f35_cal4_host/f35cal4_bridge.py         | 85 ++++++++++++++++---
+ .../plan_r4/06-S5a-row-0800B1.json            | 20 +++++
+ .../plan_r4/07-S5b-row-080092.json            | 20 +++++
+ .../plan_r4/08-S5c-row-2F003C.json            | 20 +++++
+ .../plan_r4/09-S5d-row-2F0045.json            | 20 +++++
+ .../plan_r4/10-rebind-own-2F006A.json         | 14 +++
+ tools/f35_cal4_host/selftest_output.txt       |  6 ++
+ 10 files changed, 229 insertions(+), 21 deletions(-)
+ create mode 100644 tools/f35_cal4_host/plan_r4/06-S5a-row-0800B1.json
+ create mode 100644 tools/f35_cal4_host/plan_r4/07-S5b-row-080092.json
+ create mode 100644 tools/f35_cal4_host/plan_r4/08-S5c-row-2F003C.json
+ create mode 100644 tools/f35_cal4_host/plan_r4/09-S5d-row-2F0045.json
+ create mode 100644 tools/f35_cal4_host/plan_r4/10-rebind-own-2F006A.json
+
+diff --git a/Multiprotocol/F35_cal4.h b/Multiprotocol/F35_cal4.h
+index eee8f3b..e8b7c98 100644
+--- a/Multiprotocol/F35_cal4.h
++++ b/Multiprotocol/F35_cal4.h
+@@ -54,7 +54,15 @@ extern "C" uint32 usb_cdcacm_data_available(void);
+ #define F35C_PR_N           144
+ #define F35C_PR_MIN         80          // probe offset after the RX_EN command, us (keeps the callback deadline >= 40 us ahead)
+ #define F35C_ACQ_PERIOD     SGF22_F35_BIND_PERIOD
+-#define F35C_BIND_TRIES     1300        // ~20 s of A0 attempts for an identity bind, then the previous identity is restored
++#define F35C_BIND_TRIES     3800        // ~60 s of A0 attempts for an identity bind, then the previous identity is restored
++// gated throttle step that completes the aircraft's binding (as HOPDIAG 3.3 INIT AUTO): bench only, motors physically
++// disconnected (host confirmation 'X', valid 30 s), radio throttle at minimum, nothing else running. The module sends
++// throttle byte 30 (~12 %) for 600 ms, then the radio throttle again. Never above byte 51 (20 %).
++#define F35C_INIT_CAP       51
++#define F35C_INIT_THR       30
++#define F35C_INIT_MS        600
++#define F35C_MOTORS_MS      30000
++static_assert(F35C_INIT_THR <= F35C_INIT_CAP, "init throttle above its cap");
+ 
+ // ---- parameters ------------------------------------------------------------------------------------------------------
+ struct F35C_par_t { uint16_t W, P, D, R, F, J; uint8_t T, O, K, E, G, L, V, U, I; };
+@@ -108,7 +116,8 @@ static uint16_t F35C_acq_dl;           // this A0's deadline (OCR1A)
+ // identity bind requested over USB
+ static bool F35C_id_req, F35C_id_binding; static uint8_t F35C_id_new[3], F35C_id_old[3]; static uint16_t F35C_id_tries;
+ static uint8_t F35C_order_applied = 0xFF;
+-static uint8_t F35C_msg;              // 1 bind ok, 2 bind timeout, 3 bind ack during A test
++static uint8_t F35C_msg;              // 1 bind ok, 2 bind timeout, 3 bind ack during A test, 4 init step done
++static uint32_t F35C_motors_ms; static bool F35C_motors_ok, F35C_init_active; static uint32_t F35C_init_until; static uint8_t F35C_init_max;
+ static uint32_t F35C_msg_ms;
+ // console i/o
+ static char F35C_out[512]; static uint16_t F35C_oh, F35C_ot;
+@@ -179,7 +188,7 @@ static bool F35C_experimental()
+ 	return (F35C_run_left && !F35C_detached) || F35C_acq_left || !F35C_is_default(F35C_p) || F35C_stage;
+ }
+ static void F35C_cancel()
+-{	F35C_run_left = 0; F35C_acq_left = 0; F35C_meas = false; F35C_detached = false; F35C_rep = -1; F35C_hl = -1; F35C_inlen = 0; F35C_stream_due = false; }
++{	F35C_init_active = false; F35C_motors_ok = false; F35C_run_left = 0; F35C_acq_left = 0; F35C_meas = false; F35C_detached = false; F35C_rep = -1; F35C_hl = -1; F35C_inlen = 0; F35C_stream_due = false; }
+ static void F35C_apply_defaults()
+ {	// immediately: cancel, defaults in force for the next SEND (an A test returns to flight at its next A0 slot)
+ 	F35C_cancel(); F35C_p = F35C_DEF; F35C_stage = false;
+@@ -257,7 +266,19 @@ static void F35C_command(char *c)
+ 	{
+ 		case 'B': case 'b': if(c[1]) F35C_put("@ERR syntax B\r\n"); break;
+ 		case 'H': case 'h': case '?':
+-			F35C_put("@HELP V C G N S(W P D R F J T O K E G L V U I) D K Z M(n[ d]) A(n) Q Y I(id) B\r\n"); break;
++			F35C_put("@HELP V C G N S(W P D R F J T O K E G L V U I) D K Z M(n[ d]) A(n) Q Y I(id) X T B\r\n"); break;
++		case 'X': case 'x':
++			F35C_motors_ok = true; F35C_motors_ms = millis();
++			F35C_put("@OK motors disconnected confirmed (30 s)\r\n"); break;
++		case 'T': case 't':
++		{	const bool fresh = F35C_motors_ok && (uint32_t)(millis() - F35C_motors_ms) < F35C_MOTORS_MS;
++			const bool thr_low = Channel_data[THROTTLE] < CHANNEL_MIN_100 + 82;
++			const bool busy = F35C_run_left || F35C_acq_left || F35C_id_req || F35C_id_binding || F35C_init_active || F35_state < F35_FLIGHT_SEND;
++			if(busy || !fresh || !thr_low)
++			{	F35C_putf("@ERR init refused busy=%u motors_confirmed=%u throttle_low=%u\r\n", busy ? 1 : 0, fresh ? 1 : 0, thr_low ? 1 : 0); break; }
++			F35C_motors_ok = false;                          // one step per confirmation
++			F35C_init_max = 0; F35C_init_until = millis() + F35C_INIT_MS; F35C_init_active = true;
++			F35C_putf("@OK init step thr=%u ms=%u cap=%u\r\n", F35C_INIT_THR, F35C_INIT_MS, F35C_INIT_CAP); break; }
+ 		case 'V': case 'v':
+ 			F35C_put("@VER " F35C_VERSION " base=V13 src=" F35C_SRC " build=" F35C_BUILD "\r\n");
+ 			F35C_put("@BUILD " __DATE__ " " __TIME__ "\r\n"); break;
+@@ -446,8 +467,9 @@ static void F35C_service(int16_t remaining)
+ 		else if(F35C_msg)
+ 		{	if(F35C_msg == 1) F35C_putf("@BIND ok ms=%lu\r\n", UL(F35C_msg_ms));
+ 			else if(F35C_msg == 2) F35C_put("@BIND timeout: previous identity restored\r\n");
+-			else F35C_put("@WARN bind ACK during A test: aircraft rebound to this identity\r\n");
+-			if(F35C_msg != 3) F35C_id_line();
++			else if(F35C_msg == 3) F35C_put("@WARN bind ACK during A test: aircraft rebound to this identity\r\n");
++			else F35C_putf("@INIT done max=%u\r\n", F35C_init_max);
++			if(F35C_msg <= 2) F35C_id_line();
+ 			F35C_msg = 0; }
+ 		else if(F35C_rep < 0 && F35C_hl < 0 && F35C_report_due) { F35C_report_due = false; F35C_rep = 0; F35C_hi = 0; F35C_hphase = 0; F35C_hl = -2; }
+ 		else if(F35C_rep >= 0) { if(!F35C_report_line()) { F35C_rep = -1; if(F35C_hl == -2) F35C_hl = 0; } else F35C_rep++; }
+@@ -530,6 +552,15 @@ static bool F35C_on_send(uint16_t t_entry)
+ 	if(F35C_meas) { F35C_inc(F35C.slots); F35C_inc(F35C.sched[F35C_pos]); }
+ 	return true;
+ }
++// gated init step: applied to the built control packet (byte 1 = throttle)
++static void F35C_throttle_hook()
++{
++	if(!F35C_init_active) return;
++	if((int32_t)(millis() - F35C_init_until) < 0) packet[1] = F35C_INIT_THR;
++	else { F35C_init_active = false; F35C_msg = 4; }
++	if(packet[1] > F35C_INIT_CAP) packet[1] = F35C_INIT_CAP;
++	if(packet[1] > F35C_init_max) F35C_init_max = packet[1];
++}
+ // RF_CH write at the first packet of a dwell (timed), and the traversal change at a tour boundary
+ static void F35C_rfchannel(uint8_t ch)
+ {
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index 6f26734..f2a0687 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -98,6 +98,7 @@ static F35_State F35_state;
+ 	static void F35C_tel_frame();
+ 	static bool F35C_tel_enabled();
+ 	static void F35C_apply_hops();
++	static void F35C_throttle_hook();
+ #endif
+ static bool F35_seq_high;		// packet[0] bit 7, cleared for the session once CH6 is used
+ static uint16_t F35_elapsed;	// time since the start of the current packet slot
+@@ -167,6 +168,9 @@ static void __attribute__((unused)) F35_send_control()
+ 		XN297_RFChannel(hopping_frequency[(packet_count >> 1) & 3]);
+ #endif
+ 	F35_build_control_packet();
++#ifdef F35_CAL4
++	F35C_throttle_hook();
++#endif
+ 	XN297_SetPower();
+ 	XN297_SetTxRxMode(TX_EN);
+ 	XN297_WriteEnhancedPayload(packet, SGF22_F35_PAYLOAD_SIZE, 0);
+diff --git a/tools/f35_cal4_host/cal4_host.cpp b/tools/f35_cal4_host/cal4_host.cpp
+index b10135c..557a555 100644
+--- a/tools/f35_cal4_host/cal4_host.cpp
++++ b/tools/f35_cal4_host/cal4_host.cpp
+@@ -34,6 +34,7 @@ typedef uint32_t uint32; typedef uint8_t uint8; typedef uint16_t uint16;
+ #define CHANNEL_MIN_COMMAND 409
+ #define CHANNEL_SWITCH 1106
+ #define CHANNEL_MAX_COMMAND 1639
++#define CHANNEL_MIN_100 204
+ #define _BV(b) (1 << (b))
+ #define BIND_IN_PROGRESS	protocol_flags &= ~_BV(7)
+ #define BIND_DONE			protocol_flags |= _BV(7)
+@@ -281,7 +282,7 @@ static int selftest()
+ 		CHECK(hopping_frequency[1] == 39, "O=0: back to V13 order"); }
+ 	printf("T10 identity bind timeout restores the previous identity\n");
+ 	{	host_send("D"); run_us(20000); lines(); R.aircraft_bind = false;
+-		Rep b = cmd("I 2F 00 40", "@ID", 30000000);
++		Rep b = cmd("I 2F 00 40", "@ID", 70000000);
+ 		CHECK(any_line(b, "@BIND timeout"), "timeout reported");
+ 		CHECK(rx_tx_addr[1] == 0x08 && rx_tx_addr[3] == 0x92 && hopping_frequency[1] == 39, "previous identity 08 00 92 and its hops restored"); }
+ 	printf("T11 acquisition test (aircraft off): bind poll constants\n");
+@@ -323,6 +324,21 @@ static int selftest()
+ 	printf("T14 live query during a run, K stop\n");
+ 	{	host_send("M 5000"); run_us(500000); Rep q = cmd("Q", "@END"); CHECK(q.ok && q.r["@R0"]["complete"] == 0, "Q gives a live, incomplete report");
+ 		host_send("K"); run_us(100000); Rep g = cmd("G", "@PAR"); CHECK(g.r["@PAR"]["run"] == 0, "K stops the run"); }
++	printf("T15 gated init step (binding confirmation)\n");
++	{	host_send("T"); run_us(30000); bool ref1 = false; for(auto &l : lines()) if(l.rfind("@ERR init refused", 0) == 0 && l.find("motors_confirmed=0") != std::string::npos) ref1 = true;
++		CHECK(ref1, "refused without the motors-disconnected confirmation");
++		Channel_data[THROTTLE] = 1000; host_send("X"); run_us(30000); host_send("T"); run_us(30000);
++		bool ref2 = false; for(auto &l : lines()) if(l.rfind("@ERR init refused", 0) == 0 && l.find("throttle_low=0") != std::string::npos) ref2 = true;
++		CHECK(ref2, "refused with the radio throttle up");
++		Channel_data[THROTTLE] = 204; host_send("X"); run_us(30000); lines(); host_send("T");
++		int hi = 0, n30 = 0, after = 0; uint8_t mx = 0; const uint32_t t0 = now_us; uint32_t last = R.tx_count;
++		while(now_us - t0 < 1500000) { step(); if(R.tx_count != last) { last = R.tx_count; if(packet[1] > mx) mx = packet[1]; if(packet[1] == 30) n30++; else if(n30) after++; if(packet[1] > 51) hi++; } }
++		bool done = false; for(auto &l : lines()) if(l.rfind("@INIT done max=30", 0) == 0) done = true;
++		CHECK(n30 >= 140 && n30 <= 160 && hi == 0 && mx == 30, "throttle byte 30 for ~600 ms (%d packets), never above 51", n30);
++		CHECK(after > 100 && done, "then back to the radio throttle (0), @INIT done reported");
++		host_send("X"); run_us(30000); host_send("M 2000"); run_us(20000); host_send("T"); run_us(30000);
++		bool ref3 = false; for(auto &l : lines()) if(l.rfind("@ERR init refused busy=1", 0) == 0) ref3 = true;
++		CHECK(ref3, "refused while a run is active"); host_send("K"); run_us(50000); lines(); }
+ 	printf("\n%d failure(s)\n", fails);
+ 	return fails;
+ }
+diff --git a/tools/f35_cal4_host/f35cal4_bridge.py b/tools/f35_cal4_host/f35cal4_bridge.py
+index 00d3168..917057d 100644
+--- a/tools/f35_cal4_host/f35cal4_bridge.py
++++ b/tools/f35_cal4_host/f35cal4_bridge.py
+@@ -92,22 +92,10 @@ class Bridge:
+             if req.get('operator_before'):
+                 self.ask(req['operator_before'] + '  (press Enter when done)')
+             if req.get('bind'):
+-                self.ask(f'BIND {req["bind"]}: UNPLUG the aircraft battery now and keep it unplugged, then press Enter.')
+-                print('>>> module is sending bind packets: PLUG the aircraft battery in NOW (within 20 s) <<<'); sys.stdout.flush()
+-                b = self.con.bind(req['bind'])
++                b = self.bind_identity(req['bind'])
+                 summary['bind'] = b; summary['events'].append(dict(t=now(), bind=b))
+-                print('bind:', b['result'], '|', b['id'])
+                 if not b['ok']:
+-                    raise F35Error(f'bind failed: {b["result"]}')
+-                print('leave the aircraft powered from now on; checking that it replies...')
+-                self.con.wait(1.0)
+-                chk = self.con.measure({}, 500)
+-                rx = sum(chk['report'][f'@P{i}']['E'] + chk['report'][f'@P{i}']['S'] for i in range(8))
+-                summary['bind_check_replies'] = rx
+-                self.restore()
+-                print(f'replies in 500 slots after the bind: {rx}')
+-                if rx == 0:
+-                    raise F35Error('bound, but the aircraft sends no replies: stopping (check the aircraft LED, then rerun this request)')
++                    raise F35Error(f'bind failed: {b["reasons"]}')
+             kind = req.get('kind', 'flight')
+             conds = req['conditions']
+             rng = random.Random(req.get('seed', 1))
+@@ -172,6 +160,75 @@ class Bridge:
+                                                                    invalid=summary['invalid']))
+             print(f'--- {rid}: {summary["result"]} ({summary["runs"]} runs, {summary["invalid"]} invalid)')
+ 
++    ROWS = [(12, 27, 42, 57), (15, 30, 45, 61), (18, 33, 49, 65), (21, 36, 52, 68), (24, 39, 55, 71)]
++
++    def _drain(self, seconds=0.3):
++        got = []
++        try:
++            for line in self.con.lines(lambda l: False, seconds):
++                got.append(line)
++        except F35Error as e:
++            if 'timeout' not in str(e):
++                raise
++        return got
++
++    def bind_identity(self, id3, tries=2, ack_wait=45.0, verify_slots=2500):
++        """HOPDIAG 3.3 bind_identity, ported: USB bind, operator power cycle, stale-ACK rebind, the module's own gated
++        throttle step (binding confirmation), then replies verified on the identity's row. An ACK alone is not success."""
++        b = [int(x, 16) for x in id3.split()]
++        row = (b[0] + b[1] + b[2]) % 256 % 5; exp = set(self.ROWS[row])
++        out = dict(identity=id3, row=row, expected_channels=sorted(exp), attempts=[], ok=False, reasons=[])
++        for att in range(1, tries + 1):
++            rec = dict(attempt=att)
++            self.con.expect(f'I {id3}', '@OK bind', 3.0)
++            print(f'module is binding {id3} (A0 bind packets until the aircraft answers)')
++            ans = self.ask(f'IDENTITY {id3}: UNPLUG the aircraft battery, wait 5 s, PLUG it back in. The MOTOR must be '
++                           f'PHYSICALLY DISCONNECTED (the module sends its own small throttle step, ~12 %, to confirm the '
++                           f'binding). Do not touch the radio. Type YES and press Enter:')
++            if ans.strip().upper() != 'YES':
++                rec['result'] = 'operator did not confirm'; out['attempts'].append(rec); break
++            early = [l for l in self._drain(0.3) if l.startswith('@BIND')]
++            if any(l.startswith('@BIND ok') for l in early):
++                # an ACK before the power cycle came from the aircraft still in its previous state: bind again
++                rec['stale_ack'] = True; print('ACK arrived before the power cycle: binding again')
++                self.con.expect(f'I {id3}', '@OK bind', 3.0)
++            res = None; end = time.monotonic() + ack_wait
++            while res is None and time.monotonic() < end:
++                for l in self._drain(0.5):
++                    if l.startswith('@BIND'):
++                        res = l
++            rec['bind'] = res
++            if not res or not res.startswith('@BIND ok'):
++                rec['result'] = f'no bind ACK after the power cycle ({res})'; out['attempts'].append(rec); continue
++            print(res); self.con.wait(1.0)
++            # binding confirmation: module-generated throttle step, motors confirmed disconnected above
++            self.con.expect('X', '@OK motors', 3.0)
++            rec['init'] = self.con.expect('T', '@OK init step', 3.0)
++            done = [l for l in self._drain(2.5) if l.startswith('@INIT')]
++            rec['init_done'] = done[0] if done else None
++            # verification: replies on the identity's own row
++            chk = self.con.measure({}, verify_slots)
++            self.restore()
++            rep = chk['report']; tx = {rep[f'@P{i}']['ch'] for i in range(8)}
++            byc = {}
++            for i in range(8):
++                n = rep[f'@P{i}']['E'] + rep[f'@P{i}']['S']
++                if n:
++                    byc[rep[f'@P{i}']['ch']] = byc.get(rep[f'@P{i}']['ch'], 0) + n
++            nrep = sum(byc.values())
++            rec.update(tx_channels=sorted(tx), replies_by_channel=byc, replies=nrep)
++            bad = []
++            if tx != exp: bad.append(f'transmitted {sorted(tx)} != expected row {sorted(exp)}')
++            if nrep < 30: bad.append(f'only {nrep} replies in {verify_slots} slots (need >= 30)')
++            if any(c not in exp for c in byc): bad.append('replies outside the expected row')
++            rec['result'] = 'ok' if not bad else '; '.join(bad)
++            out['attempts'].append(rec)
++            print(f'bind check: {nrep} replies, by channel {byc} -> {rec["result"]}')
++            if not bad:
++                out['ok'] = True; return out
++        out['reasons'] = [a.get('result') for a in out['attempts']]
++        return out
++
+     def detached_run(self, p, n):
+         """USB unplugged during the run (defaults only): the firmware keeps the run and reports after reconnection."""
+         if p:
+diff --git a/tools/f35_cal4_host/plan_r4/06-S5a-row-0800B1.json b/tools/f35_cal4_host/plan_r4/06-S5a-row-0800B1.json
+new file mode 100644
+index 0000000..c8b182c
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r4/06-S5a-row-0800B1.json
+@@ -0,0 +1,20 @@
++{
++ "id": "06-S5a-row-0800B1",
++ "role": "screen",
++ "bind": "08 00 B1",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 46,
++ "plan": "queue",
++ "estimated_minutes": 1.4,
++ "purpose": "Row screen 08 00 B1 (row 0, sel 1): USB bind with power cycle, module throttle step and reply check (HOPDIAG procedure); then the 488..520 sweep + RX probe, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r4/07-S5b-row-080092.json b/tools/f35_cal4_host/plan_r4/07-S5b-row-080092.json
+new file mode 100644
+index 0000000..093d42f
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r4/07-S5b-row-080092.json
+@@ -0,0 +1,20 @@
++{
++ "id": "07-S5b-row-080092",
++ "role": "screen",
++ "bind": "08 00 92",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 47,
++ "plan": "queue",
++ "estimated_minutes": 1.4,
++ "purpose": "Row screen 08 00 92 (row 4, sel 2): USB bind with power cycle, module throttle step and reply check (HOPDIAG procedure); then the 488..520 sweep + RX probe, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r4/08-S5c-row-2F003C.json b/tools/f35_cal4_host/plan_r4/08-S5c-row-2F003C.json
+new file mode 100644
+index 0000000..b5273b3
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r4/08-S5c-row-2F003C.json
+@@ -0,0 +1,20 @@
++{
++ "id": "08-S5c-row-2F003C",
++ "role": "screen",
++ "bind": "2F 00 3C",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 48,
++ "plan": "queue",
++ "estimated_minutes": 1.4,
++ "purpose": "Row screen 2F 00 3C (row 2, sel 3): USB bind with power cycle, module throttle step and reply check (HOPDIAG procedure); then the 488..520 sweep + RX probe, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r4/09-S5d-row-2F0045.json b/tools/f35_cal4_host/plan_r4/09-S5d-row-2F0045.json
+new file mode 100644
+index 0000000..7dafe95
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r4/09-S5d-row-2F0045.json
+@@ -0,0 +1,20 @@
++{
++ "id": "09-S5d-row-2F0045",
++ "role": "screen",
++ "bind": "2F 00 45",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 49,
++ "plan": "queue",
++ "estimated_minutes": 1.4,
++ "purpose": "Row screen 2F 00 45 (row 1, sel 0): USB bind with power cycle, module throttle step and reply check (HOPDIAG procedure); then the 488..520 sweep + RX probe, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r4/10-rebind-own-2F006A.json b/tools/f35_cal4_host/plan_r4/10-rebind-own-2F006A.json
+new file mode 100644
+index 0000000..b19b275
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r4/10-rebind-own-2F006A.json
+@@ -0,0 +1,14 @@
++{
++ "id": "10-rebind-own-2F006A",
++ "role": "setup",
++ "bind": "2F 00 6A",
++ "rounds": 1,
++ "slots": 1000,
++ "seed": 50,
++ "plan": "queue",
++ "estimated_minutes": 1.0,
++ "purpose": "Back to the radio-derived own identity 2F 00 6A (row 3, sel 1) so normal firmware on this RX number needs no rebind.",
++ "conditions": {
++  "BASE": {}
++ }
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/selftest_output.txt b/tools/f35_cal4_host/selftest_output.txt
+index 081ebd8..00c21e3 100644
+--- a/tools/f35_cal4_host/selftest_output.txt
++++ b/tools/f35_cal4_host/selftest_output.txt
+@@ -73,5 +73,11 @@ T13 safety: heartbeat loss, host loss, detached run at defaults
+ T14 live query during a run, K stop
+   [PASS] Q gives a live, incomplete report
+   [PASS] K stops the run
++T15 gated init step (binding confirmation)
++  [PASS] refused without the motors-disconnected confirmation
++  [PASS] refused with the radio throttle up
++  [PASS] throttle byte 30 for ~600 ms (151 packets), never above 51
++  [PASS] then back to the radio throttle (0), @INIT done reported
++  [PASS] refused while a run is active
+ 
+ 0 failure(s)
+-- 
+2.43.0
+

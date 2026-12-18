@@ -1,0 +1,24 @@
+{
+ "id": "02-E2-tx-completion",
+ "role": "exploratory",
+ "purpose": "TX command -> TX_DS: per-slot W sweep (one SPI read per slot), cold start (production power-down) and standby start (K=1), first and second packet of each dwell, with the raw stream for per-channel distributions.",
+ "rounds": 8,
+ "slots": 2500,
+ "seed": 12,
+ "conditions": {
+  "SW_COLD": {
+   "W": 470,
+   "V": 3,
+   "U": 21,
+   "G": 1
+  },
+  "SW_STBY": {
+   "W": 330,
+   "V": 10,
+   "U": 22,
+   "K": 1,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 2.9
+}

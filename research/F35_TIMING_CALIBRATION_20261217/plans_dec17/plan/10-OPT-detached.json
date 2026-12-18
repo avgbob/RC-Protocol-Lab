@@ -1,0 +1,13 @@
+{
+ "id": "10-OPT-detached",
+ "role": "exploratory",
+ "kind": "detached",
+ "purpose": "Optional: USB cable unplugged during the run (defaults only) vs the connected baseline in 01.",
+ "rounds": 2,
+ "slots": 3000,
+ "seed": 30,
+ "conditions": {
+  "DETACHED": {}
+ },
+ "estimated_minutes": 0.4
+}

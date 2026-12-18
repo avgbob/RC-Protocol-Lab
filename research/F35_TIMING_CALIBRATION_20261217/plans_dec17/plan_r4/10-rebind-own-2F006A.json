@@ -1,0 +1,14 @@
+{
+ "id": "10-rebind-own-2F006A",
+ "role": "setup",
+ "bind": "2F 00 6A",
+ "rounds": 1,
+ "slots": 1000,
+ "seed": 50,
+ "plan": "queue",
+ "estimated_minutes": 1.0,
+ "purpose": "Back to the radio-derived own identity 2F 00 6A (row 3, sel 1) so normal firmware on this RX number needs no rebind.",
+ "conditions": {
+  "BASE": {}
+ }
+}

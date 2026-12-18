@@ -1,0 +1,23 @@
+{
+ "id": "D3-c-no-standby",
+ "role": "exploratory (diagnostic)",
+ "rounds": 4,
+ "slots": 2000,
+ "seed": 82,
+ "purpose": "D3 without the standby (K=1) condition, after a HOPDIAG bind + init. Firmware r6, same identity, no rebind. Separates a later launch from a longer transmission: TX trigger time (payload upload end) per packet; C=1 rewrites RF_CH on second packets too (same channel, SPI cost without a frequency change); K=1 standby start (no crystal start-up) to size the power-down start-up contribution. W sweep 492..512 (cold) and 300..510 (standby), raw stream.",
+ "conditions": {
+  "SW_C0": {
+   "W": 492,
+   "V": 1,
+   "U": 21,
+   "G": 1
+  },
+  "SW_C1": {
+   "W": 492,
+   "V": 1,
+   "U": 21,
+   "G": 1,
+   "C": 1
+  }
+ }
+}

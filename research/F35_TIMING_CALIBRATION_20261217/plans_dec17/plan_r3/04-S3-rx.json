@@ -1,0 +1,27 @@
+{
+ "id": "04-S3-rx",
+ "role": "exploratory",
+ "rounds": 6,
+ "slots": 1500,
+ "seed": 44,
+ "purpose": "RX turnaround and receive window: RX_DR probe at W520 and W505 (earlier RX enable), window 450 vs 700 us; stock capture predicts replies about 790-850 us after SEND.",
+ "conditions": {
+  "BASE": {},
+  "PR520": {
+   "L": 1,
+   "G": 1
+  },
+  "PR505": {
+   "W": 505,
+   "L": 1,
+   "G": 1
+  },
+  "R450": {
+   "R": 450,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 3.0,
+ "plan": "queue",
+ "information": "Reply-arrival CDF (10 us bins) vs RX-ready; whether earlier RX enable or a shorter window changes reception; RX_EN command time; probe effect (PR520 vs BASE)"
+}

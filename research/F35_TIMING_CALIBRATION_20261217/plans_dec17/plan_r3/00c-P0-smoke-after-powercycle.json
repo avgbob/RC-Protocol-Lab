@@ -1,0 +1,19 @@
+{
+ "id": "00c-P0-smoke-after-powercycle",
+ "role": "setup",
+ "rounds": 2,
+ "slots": 1000,
+ "seed": 40,
+ "purpose": "Smoke check after one aircraft power cycle following the bind (HOPDIAG bindrows procedure); no rebind.",
+ "conditions": {
+  "BASE": {},
+  "STREAM": {
+   "G": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 0.9,
+ "plan": "queue",
+ "information": "Bind; console, bridge and stream work on hardware",
+ "operator_before": "Unplug the aircraft battery, wait 5 s, plug it back in. If it beeps, move the radio THROTTLE fully UP and back DOWN (motor disconnected). Wait 5 s, then press Enter."
+}

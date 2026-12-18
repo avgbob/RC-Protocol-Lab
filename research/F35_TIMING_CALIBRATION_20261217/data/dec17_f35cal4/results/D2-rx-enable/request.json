@@ -1,0 +1,30 @@
+{
+ "id": "D2-rx-enable",
+ "role": "exploratory (diagnostic)",
+ "rounds": 4,
+ "slots": 1500,
+ "seed": 81,
+ "purpose": "Reception vs RX-enable time: the first TX_DS check (and so RX_EN) moved from 520 to 600 (the production fallback), 650, 700 and 750 us. Whether the 600 us fallback loses replies, and an interval bound on the over-the-air reply start from where reception falls off. Probe at 520 and 600.",
+ "conditions": {
+  "W520": {
+   "L": 1
+  },
+  "W600": {
+   "W": 600,
+   "D": 600,
+   "L": 1
+  },
+  "W650": {
+   "W": 650,
+   "D": 650
+  },
+  "W700": {
+   "W": 700,
+   "D": 700
+  },
+  "W750": {
+   "W": 750,
+   "D": 750
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "id": "10-rebind-own",
+ "role": "setup",
+ "bind": "2F 00 3D",
+ "purpose": "Leave the aircraft bound to the own identity; short baseline check.",
+ "rounds": 1,
+ "slots": 1000,
+ "seed": 30,
+ "conditions": {
+  "BASE": {}
+ },
+ "estimated_minutes": 0.6
+}

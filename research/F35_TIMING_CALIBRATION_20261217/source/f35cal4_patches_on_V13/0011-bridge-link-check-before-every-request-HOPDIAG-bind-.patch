@@ -1,0 +1,95 @@
+From adc842497b97d375ba7f2d0729a5d4507614c04f Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 20:42:39 -0500
+Subject: [PATCH 11/11] bridge: link check before every request (HOPDIAG bind +
+ init if the aircraft does not answer); a run with no TX_DS is invalid and
+ stops the request
+
+---
+ tools/f35_cal4_host/f35cal4_bridge.py | 42 ++++++++++++++++++++++++++-
+ 1 file changed, 41 insertions(+), 1 deletion(-)
+
+diff --git a/tools/f35_cal4_host/f35cal4_bridge.py b/tools/f35_cal4_host/f35cal4_bridge.py
+index 719fa5f..10d9031 100644
+--- a/tools/f35_cal4_host/f35cal4_bridge.py
++++ b/tools/f35_cal4_host/f35cal4_bridge.py
+@@ -18,7 +18,7 @@ Request schema (see plan\\*.json):
+    "stop_on_invalid": false}
+ Condition keys are console parameters (W P D R F J T O K E G L V U I); "_chatter" adds host traffic (seconds).
+ """
+-import argparse, datetime, json, os, random, shutil, sys, time, traceback
++import argparse, datetime, json, os, random, shutil, sys, time, traceback, re
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import f35cal4
+ from f35cal4 import Console, F35Error, Cancelled, now
+@@ -97,6 +97,11 @@ class Bridge:
+                 if not b['ok']:
+                     raise F35Error(f'bind failed: {b["reasons"]}')
+             kind = req.get('kind', 'flight')
++            if not req.get('no_link_check'):
++                lk = self.link_check()
++                summary['events'].append(dict(t=now(), link=lk))
++                if not lk['ok']:
++                    raise F35Error(lk['reason'])
+             conds = req['conditions']
+             rng = random.Random(req.get('seed', 1))
+             for rnd in range(req.get('rounds', 1)):
+@@ -125,6 +130,12 @@ class Bridge:
+                         self.con.chatter = 0.0
+                     res.update(cond=name, round=rnd, request=rid, wall_s=round(time.monotonic() - t0, 2), env_before=env0,
+                                firmware=self.con.ident.get('ver'))
++                    if (res.get('report', {}).get('@R1' if res.get('legacy') else '@R3') or {}).get('ok', 1) == 0 and kind != 'acq':
++                        res['valid'] = False
++                        res.setdefault('validity', []).append('no TX_DS in the whole run: the aircraft is not answering (unbound, off or out of range)')
++                        lost = True
++                    else:
++                        lost = False
+                     stream = res.pop('stream', [])
+                     if stream:
+                         with open(os.path.join(out, f'stream_r{rnd:02d}_{name}.txt'), 'w') as f:
+@@ -143,6 +154,8 @@ class Bridge:
+                         summary['invalid'] += 1
+                         if req.get('stop_on_invalid'):
+                             raise F35Error('stopping on invalid run')
++                    if lost:
++                        raise F35Error('link lost (a run with no TX_DS): request stopped; it can be re-queued under a new id once the aircraft answers')
+             if req.get('operator_after'):
+                 self.ask(req['operator_after'] + '  (press Enter when done)')
+             summary['result'] = 'done'
+@@ -179,6 +192,33 @@ class Bridge:
+                 raise
+         return got
+ 
++    def link_check(self, n=250):
++        """Before every request: a short run at defaults must get TX_DS (the aircraft's ACK) on most slots. If it does
++        not, the HOPDIAG bind routine (bind_identity) is run for the module's own identity and the check repeated."""
++        legacy = self.con.ident.get('legacy')
++        def chk():
++            r = self.con.measure({'W': 520} if legacy else {}, n)
++            self.restore()
++            rep = r.get('report', {}); ok = (rep.get('@R1' if legacy else '@R3') or {}).get('ok', 0)
++            return ok
++        ok = chk(); out = dict(slots=n, ok_before=ok)
++        if ok >= n // 2:
++            out['ok'] = True; return out
++        print(f'link check: TX_DS on {ok}/{n} slots: the aircraft is not answering')
++        if legacy:
++            out.update(ok=False, reason=f'link check failed on the 14 Dec console ({ok}/{n}); bind the aircraft from the radio, then re-queue')
++            return out
++        m = re.search(r'id=([0-9A-Fa-f]{6})', self.con.ident.get('id', ''))
++        if not m:
++            out.update(ok=False, reason='link check failed and the module identity is unknown'); return out
++        h = m.group(1); id3 = f'{h[0:2]} {h[2:4]} {h[4:6]}'
++        b = self.bind_identity(id3); out['bind'] = b
++        ok2 = chk() if b['ok'] else 0; out['ok_after'] = ok2
++        out['ok'] = ok2 >= n // 2
++        if not out['ok']:
++            out['reason'] = f'link check failed ({ok}/{n}); rebind {"ok" if b["ok"] else "failed"}; after: {ok2}/{n}'
++        return out
++
+     def bind_identity(self, id3, tries=2, ack_wait=45.0, verify_slots=2500):
+         """HOPDIAG 3.3 bind_identity, ported: USB bind, operator power cycle, stale-ACK rebind, the module's own gated
+         throttle step (binding confirmation), then replies verified on the identity's row. An ACK alone is not success."""
+-- 
+2.43.0
+

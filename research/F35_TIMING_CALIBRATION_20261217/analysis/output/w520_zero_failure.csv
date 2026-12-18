@@ -1,0 +1,5 @@
+firmware,slots,first_check,misses,timeouts,per_class_slots,ub95_pooled,ub95_per_class
+F35_CAL4_AETR_r3,60000,60000,0,0,30000,4.99e-05,9.99e-05
+F35_CAL4_AETR_r6,4000,4000,0,0,2000,7.49e-04,1.50e-03
+"f35cal 3 (Dec 14 binary), 2026-12-17",2000,2000,0,0,1000,1.50e-03,2.99e-03
+"f35cal 3, 2026-12-14",68000,68000,0,0,34000,4.41e-05,8.81e-05

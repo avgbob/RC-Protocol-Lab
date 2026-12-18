@@ -1,0 +1,25 @@
+From b6a7d83df46f4804c6775b50c0339fa5d1014c3a Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 19:14:35 -0500
+Subject: [PATCH 03/11] mkcal4.sh: clean source id
+
+---
+ tools/f35_cal4_build/mkcal4.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/f35_cal4_build/mkcal4.sh b/tools/f35_cal4_build/mkcal4.sh
+index 81d0532..100b033 100755
+--- a/tools/f35_cal4_build/mkcal4.sh
++++ b/tools/f35_cal4_build/mkcal4.sh
+@@ -7,7 +7,7 @@
+ set -e
+ HERE=$(cd $(dirname $0) && pwd); KIT=${KIT:-/home/claude/tagdiag/kit}
+ SRC=$(cd $1 && pwd); OUTDIR=$(realpath -m $2); NAME=$3; ORD=${4:-AETR}
+-SRCID=$(git -C $SRC rev-parse --short=8 HEAD)$( [ -n "$(git -C $SRC status --porcelain -- Multiprotocol)" ] && echo -dirty)
++SRCID=$(git -C $SRC rev-parse --short=8 HEAD); [ -z "$(git -C $SRC status --porcelain -- Multiprotocol)" ] || SRCID=$SRCID-dirty
+ D=$OUTDIR/sk/$NAME; rm -rf "${D:?}"; mkdir -p $D; cp -r $SRC/Multiprotocol $D/
+ { printf '#define MULTI_AIR\n#undef ENABLE_PPM\n#define F35_CAL4\n#define F35C_SRC "%s"\n#define F35C_BUILD "%s"\n' "$SRCID" "$NAME"
+   printf '#undef debug\n#undef debugln\n#undef debug_time\n#undef debugln_time\n#define debug(...) { }\n#define debugln(...) { }\n#define debug_time(...) { }\n#define debugln_time(...) { }\n'
+-- 
+2.43.0
+

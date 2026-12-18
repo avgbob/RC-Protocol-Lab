@@ -1,0 +1,68 @@
+{
+ "id": "00-P0-bind-own",
+ "purpose": "Bind to the own identity 2F 00 3D (row 3, sel 0); pipeline and stream check.",
+ "role": "setup",
+ "start": "2026-12-18T00:40:20.523+00:00",
+ "runs": 4,
+ "invalid": 0,
+ "events": [
+  {
+   "t": "2026-12-18T00:40:22.364+00:00",
+   "bind": {
+    "result": "@BIND ok ms=1593",
+    "ok": true,
+    "id": "@ID id=2F003D row=3 sel=0 ord=V13 ch=21/52/36/68 bind=0"
+   }
+  }
+ ],
+ "firmware": {
+  "ver": "@VER f35cal 4 base=V13 src=026e006b build=F35_CAL4_AETR_r2",
+  "cap": "@CAP cal4 stop=K hb=B hb_slots=756 bounds=W100-900,P0|50-200,D-1200,R200-1500,F20-2000,J20-500,U1-32,V0-20",
+  "par": {
+   "W": 520,
+   "P": 95,
+   "D": 600,
+   "R": 700,
+   "F": 125,
+   "J": 25,
+   "T": 0,
+   "O": 0,
+   "K": 0,
+   "E": 1,
+   "G": 0,
+   "L": 0,
+   "V": 0,
+   "U": 1,
+   "I": 1,
+   "stg": 0,
+   "run": 0
+  },
+  "id": "@ID id=2F006A row=3 sel=1 ord=V13 ch=21/68/52/36 bind=0"
+ },
+ "bind": {
+  "result": "@BIND ok ms=1593",
+  "ok": true,
+  "id": "@ID id=2F003D row=3 sel=0 ord=V13 ch=21/52/36/68 bind=0"
+ },
+ "result": "done",
+ "restored": {
+  "W": 520,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "F": 125,
+  "J": 25,
+  "T": 0,
+  "O": 0,
+  "K": 0,
+  "E": 1,
+  "G": 0,
+  "L": 0,
+  "V": 0,
+  "U": 1,
+  "I": 1,
+  "stg": 0,
+  "run": 0
+ },
+ "end": "2026-12-18T00:40:45.773+00:00"
+}

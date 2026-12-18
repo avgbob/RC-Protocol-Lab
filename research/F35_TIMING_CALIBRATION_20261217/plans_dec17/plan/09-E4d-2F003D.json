@@ -1,0 +1,30 @@
+{
+ "id": "09-E4d-2F003D",
+ "role": "exploratory",
+ "bind": "2F 00 3D",
+ "purpose": "Identity 2F 00 3D, selector 0, row 3 (own identity; V11 order = V13 order: control); leaves the aircraft bound to the own identity: V13 vs V11 traversal, uniform vs stock-like period, with the RX probe and raw stream.",
+ "rounds": 6,
+ "slots": 1500,
+ "seed": 23,
+ "conditions": {
+  "V13": {
+   "L": 1,
+   "G": 1
+  },
+  "V11": {
+   "O": 1,
+   "L": 1,
+   "G": 1
+  },
+  "V13_ALT": {
+   "T": 1,
+   "L": 1
+  },
+  "V11_ALT": {
+   "O": 1,
+   "T": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 3.2
+}

@@ -1,0 +1,62 @@
+{
+ "schema": "f35bridge/2",
+ "id": "L02-legacy-wsweep",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "legacy",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 485,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 490,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 495,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 500,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 505,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 2000,
+  "repeat": 1,
+  "reference": true,
+  "hist": true,
+  "shuffle_seed": 202
+ },
+ "max_duration_s": 201,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "legacy driver: first-check CDF near the completion edge (spin shows ~3 us earlier completion than current), interleaved references"
+}

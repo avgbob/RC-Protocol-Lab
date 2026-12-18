@@ -1,0 +1,19 @@
+{
+ "id": "00-P0-bind-own",
+ "role": "setup",
+ "bind": "2F 00 3D",
+ "rounds": 2,
+ "slots": 1000,
+ "seed": 40,
+ "purpose": "Bind to the own identity 2F 00 3D (row 3, sel 0); pipeline and stream check.",
+ "conditions": {
+  "BASE": {},
+  "STREAM": {
+   "G": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 0.9,
+ "plan": "queue",
+ "information": "Bind; console, bridge and stream work on hardware"
+}

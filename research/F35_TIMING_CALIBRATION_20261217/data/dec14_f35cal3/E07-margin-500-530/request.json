@@ -1,0 +1,62 @@
+{
+ "schema": "f35bridge/2",
+ "id": "E07-margin-500-530",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 500,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 502,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 510,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 515,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 530,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 4000,
+  "repeat": 1,
+  "reference": true,
+  "hist": true,
+  "shuffle_seed": 77
+ },
+ "max_duration_s": 334,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "first-check reliability and reception above the completion edge (margin for drift), interleaved references"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "01-E1-instrumentation",
+ "role": "exploratory",
+ "purpose": "Instrumentation contamination: minimal hooks, raw stream, RX probe, telemetry off, host chatter vs baseline.",
+ "rounds": 6,
+ "slots": 1500,
+ "seed": 11,
+ "conditions": {
+  "BASE": {},
+  "MIN": {
+   "I": 0
+  },
+  "STREAM": {
+   "G": 1
+  },
+  "PROBE": {
+   "L": 1
+  },
+  "TELOFF": {
+   "E": 0
+  },
+  "CHAT": {
+   "_chatter": 0.05
+  }
+ },
+ "estimated_minutes": 4.5
+}

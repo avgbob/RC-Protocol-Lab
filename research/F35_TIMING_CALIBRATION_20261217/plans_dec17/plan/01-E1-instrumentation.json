@@ -1,0 +1,27 @@
+{
+ "id": "01-E1-instrumentation",
+ "role": "exploratory",
+ "purpose": "Instrumentation contamination: minimal hooks (I=0), raw per-slot stream (G=1), RX probe (L=1), telemetry off (E=0), host chatter (20 Hz queries) vs baseline. Outcome metrics, period and scheduler counters are compared.",
+ "rounds": 8,
+ "slots": 2000,
+ "seed": 11,
+ "conditions": {
+  "BASE": {},
+  "MIN": {
+   "I": 0
+  },
+  "STREAM": {
+   "G": 1
+  },
+  "PROBE": {
+   "L": 1
+  },
+  "TELOFF": {
+   "E": 0
+  },
+  "CHAT": {
+   "_chatter": 0.05
+  }
+ },
+ "estimated_minutes": 7.1
+}

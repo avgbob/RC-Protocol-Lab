@@ -1,0 +1,1726 @@
+{
+ "id": "E13-abab-w520-vs-base-ch61",
+ "error": "STOP file present",
+ "kind": "Cancelled",
+ "utc": "2026-12-14T21:13:36.784618+00:00",
+ "partial": {
+  "id": "E13-abab-w520-vs-base-ch61",
+  "firmware": {
+   "version": "f35cal 3",
+   "driver": "current",
+   "src": "36d77b8",
+   "emu": "3538f18",
+   "build": "Dec 14 2026 14:45:56",
+   "caps": [
+    "cal3"
+   ],
+   "params": {
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "T": 3970,
+    "stg": 0,
+    "run": 0
+   },
+   "port": "COM4",
+   "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+  },
+  "operation": "sweep",
+  "started": "2026-12-14T21:12:09.437389+00:00",
+  "runs": [
+   {
+    "report": {
+     "R0": {
+      "id": 452,
+      "slots": 4000,
+      "run": 0,
+      "W": 520,
+      "P": 95,
+      "D": 600,
+      "R": 700
+     },
+     "R1": {
+      "ok": 4000,
+      "first": 4000,
+      "to": 0,
+      "late": 0,
+      "xchk": 0,
+      "xmax": 0
+     },
+     "R2": {
+      "xwait_sum": 0,
+      "xwait_max": 0
+     },
+     "R3": {
+      "_": [
+       "cold"
+      ],
+      "n": 4000,
+      "ok1": 4000,
+      "to": 0,
+      "min": 521,
+      "max": 533,
+      "mean": 528
+     },
+     "R4": {
+      "_": [
+       "warm"
+      ],
+      "n": 0,
+      "ok1": 0,
+      "to": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "R5": {
+      "sched": 4000,
+      "win": 4000,
+      "E": 397,
+      "S": 462,
+      "tq100": 21,
+      "lqi": 22
+     },
+     "P0": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P1": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P2": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P3": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P4": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P5": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P6": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 193,
+      "S": 243,
+      "bad": 12
+     },
+     "P7": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 204,
+      "S": 219,
+      "bad": 11
+     },
+     "R14": {
+      "per_min": 3963,
+      "per_max": 3977,
+      "per_off50": 0
+     },
+     "R15": {
+      "con_max": 286,
+      "con_sum": 12721,
+      "drops": 0
+     },
+     "R16": {
+      "_": [
+       "acq"
+      ],
+      "n": 0,
+      "ok": 0,
+      "to": 0,
+      "ack": 0,
+      "min": 0,
+      "max": 0,
+      "cmax": 0
+     },
+     "R17": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 8,
+      "n20": 0,
+      "mean": 1
+     },
+     "R18": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 4000,
+      "max": 7,
+      "n20": 0,
+      "mean": 1
+     },
+     "R19": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R20": {
+      "slack_min": 2438,
+      "slack_n": 4001,
+      "slack_bad": 0,
+      "disc": 0,
+      "hbto": 0,
+      "sat": 0
+     },
+     "END": {
+      "id": 452
+     }
+    },
+    "run_id": 452,
+    "params": {
+     "W": 520,
+     "P": 95,
+     "D": 600,
+     "R": 700
+    },
+    "slots": 4000,
+    "seconds": 15.97,
+    "utc": "2026-12-14T21:12:26.228273+00:00",
+    "firmware": {
+     "version": "f35cal 3",
+     "driver": "current",
+     "src": "36d77b8",
+     "emu": "3538f18",
+     "build": "Dec 14 2026 14:45:56",
+     "caps": [
+      "cal3"
+     ],
+     "params": {
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700,
+      "T": 3970,
+      "stg": 0,
+      "run": 0
+     },
+     "port": "COM4",
+     "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+    },
+    "role": "test"
+   },
+   {
+    "report": {
+     "R0": {
+      "id": 453,
+      "slots": 4000,
+      "run": 0,
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700
+     },
+     "R1": {
+      "ok": 4000,
+      "first": 0,
+      "to": 0,
+      "late": 0,
+      "xchk": 16000,
+      "xmax": 4
+     },
+     "R2": {
+      "xwait_sum": 1520000,
+      "xwait_max": 380
+     },
+     "R3": {
+      "_": [
+       "cold"
+      ],
+      "n": 4000,
+      "ok1": 0,
+      "to": 0,
+      "min": 509,
+      "max": 517,
+      "mean": 513
+     },
+     "R4": {
+      "_": [
+       "warm"
+      ],
+      "n": 0,
+      "ok1": 0,
+      "to": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "R5": {
+      "sched": 4000,
+      "win": 4000,
+      "E": 403,
+      "S": 471,
+      "tq100": 21,
+      "lqi": 20
+     },
+     "P0": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P1": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P2": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P3": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P4": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P5": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P6": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 206,
+      "S": 231,
+      "bad": 5
+     },
+     "P7": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 197,
+      "S": 240,
+      "bad": 7
+     },
+     "R14": {
+      "per_min": 3966,
+      "per_max": 3974,
+      "per_off50": 0
+     },
+     "R15": {
+      "con_max": 286,
+      "con_sum": 12718,
+      "drops": 0
+     },
+     "R16": {
+      "_": [
+       "acq"
+      ],
+      "n": 0,
+      "ok": 0,
+      "to": 0,
+      "ack": 0,
+      "min": 0,
+      "max": 0,
+      "cmax": 0
+     },
+     "R17": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R18": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 20000,
+      "max": 63,
+      "n20": 4000,
+      "mean": 11
+     },
+     "R19": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R20": {
+      "slack_min": 2454,
+      "slack_n": 4001,
+      "slack_bad": 0,
+      "disc": 0,
+      "hbto": 0,
+      "sat": 0
+     },
+     "END": {
+      "id": 453
+     }
+    },
+    "run_id": 453,
+    "params": {
+     "W": 125,
+     "P": 95,
+     "D": 600,
+     "R": 700
+    },
+    "slots": 4000,
+    "seconds": 15.95,
+    "utc": "2026-12-14T21:12:42.993883+00:00",
+    "firmware": {
+     "version": "f35cal 3",
+     "driver": "current",
+     "src": "36d77b8",
+     "emu": "3538f18",
+     "build": "Dec 14 2026 14:45:56",
+     "caps": [
+      "cal3"
+     ],
+     "params": {
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700,
+      "T": 3970,
+      "stg": 0,
+      "run": 0
+     },
+     "port": "COM4",
+     "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+    },
+    "role": "test"
+   },
+   {
+    "report": {
+     "R0": {
+      "id": 454,
+      "slots": 4000,
+      "run": 0,
+      "W": 520,
+      "P": 95,
+      "D": 600,
+      "R": 700
+     },
+     "R1": {
+      "ok": 4000,
+      "first": 4000,
+      "to": 0,
+      "late": 0,
+      "xchk": 0,
+      "xmax": 0
+     },
+     "R2": {
+      "xwait_sum": 0,
+      "xwait_max": 0
+     },
+     "R3": {
+      "_": [
+       "cold"
+      ],
+      "n": 4000,
+      "ok1": 4000,
+      "to": 0,
+      "min": 524,
+      "max": 532,
+      "mean": 528
+     },
+     "R4": {
+      "_": [
+       "warm"
+      ],
+      "n": 0,
+      "ok1": 0,
+      "to": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "R5": {
+      "sched": 4000,
+      "win": 4000,
+      "E": 393,
+      "S": 466,
+      "tq100": 21,
+      "lqi": 22
+     },
+     "P0": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P1": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P2": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P3": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P4": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P5": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P6": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 182,
+      "S": 251,
+      "bad": 7
+     },
+     "P7": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 211,
+      "S": 215,
+      "bad": 9
+     },
+     "R14": {
+      "per_min": 3966,
+      "per_max": 3974,
+      "per_off50": 0
+     },
+     "R15": {
+      "con_max": 292,
+      "con_sum": 12729,
+      "drops": 0
+     },
+     "R16": {
+      "_": [
+       "acq"
+      ],
+      "n": 0,
+      "ok": 0,
+      "to": 0,
+      "ack": 0,
+      "min": 0,
+      "max": 0,
+      "cmax": 0
+     },
+     "R17": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R18": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R19": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R20": {
+      "slack_min": 2384,
+      "slack_n": 4001,
+      "slack_bad": 0,
+      "disc": 0,
+      "hbto": 0,
+      "sat": 0
+     },
+     "END": {
+      "id": 454
+     }
+    },
+    "run_id": 454,
+    "params": {
+     "W": 520,
+     "P": 95,
+     "D": 600,
+     "R": 700
+    },
+    "slots": 4000,
+    "seconds": 15.97,
+    "utc": "2026-12-14T21:12:59.787525+00:00",
+    "firmware": {
+     "version": "f35cal 3",
+     "driver": "current",
+     "src": "36d77b8",
+     "emu": "3538f18",
+     "build": "Dec 14 2026 14:45:56",
+     "caps": [
+      "cal3"
+     ],
+     "params": {
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700,
+      "T": 3970,
+      "stg": 0,
+      "run": 0
+     },
+     "port": "COM4",
+     "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+    },
+    "role": "test"
+   },
+   {
+    "report": {
+     "R0": {
+      "id": 455,
+      "slots": 4000,
+      "run": 0,
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700
+     },
+     "R1": {
+      "ok": 4000,
+      "first": 0,
+      "to": 0,
+      "late": 0,
+      "xchk": 16000,
+      "xmax": 4
+     },
+     "R2": {
+      "xwait_sum": 1520000,
+      "xwait_max": 380
+     },
+     "R3": {
+      "_": [
+       "cold"
+      ],
+      "n": 4000,
+      "ok1": 0,
+      "to": 0,
+      "min": 509,
+      "max": 517,
+      "mean": 513
+     },
+     "R4": {
+      "_": [
+       "warm"
+      ],
+      "n": 0,
+      "ok1": 0,
+      "to": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "R5": {
+      "sched": 4000,
+      "win": 4000,
+      "E": 410,
+      "S": 474,
+      "tq100": 22,
+      "lqi": 21
+     },
+     "P0": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P1": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P2": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P3": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P4": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P5": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P6": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 275,
+      "S": 162,
+      "bad": 7
+     },
+     "P7": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 135,
+      "S": 312,
+      "bad": 8
+     },
+     "R14": {
+      "per_min": 3966,
+      "per_max": 3974,
+      "per_off50": 0
+     },
+     "R15": {
+      "con_max": 288,
+      "con_sum": 12748,
+      "drops": 0
+     },
+     "R16": {
+      "_": [
+       "acq"
+      ],
+      "n": 0,
+      "ok": 0,
+      "to": 0,
+      "ack": 0,
+      "min": 0,
+      "max": 0,
+      "cmax": 0
+     },
+     "R17": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 4,
+      "n20": 0,
+      "mean": 1
+     },
+     "R18": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 20000,
+      "max": 64,
+      "n20": 4000,
+      "mean": 11
+     },
+     "R19": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R20": {
+      "slack_min": 2452,
+      "slack_n": 4001,
+      "slack_bad": 0,
+      "disc": 0,
+      "hbto": 0,
+      "sat": 0
+     },
+     "END": {
+      "id": 455
+     }
+    },
+    "run_id": 455,
+    "params": {
+     "W": 125,
+     "P": 95,
+     "D": 600,
+     "R": 700
+    },
+    "slots": 4000,
+    "seconds": 15.95,
+    "utc": "2026-12-14T21:13:16.563371+00:00",
+    "firmware": {
+     "version": "f35cal 3",
+     "driver": "current",
+     "src": "36d77b8",
+     "emu": "3538f18",
+     "build": "Dec 14 2026 14:45:56",
+     "caps": [
+      "cal3"
+     ],
+     "params": {
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700,
+      "T": 3970,
+      "stg": 0,
+      "run": 0
+     },
+     "port": "COM4",
+     "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+    },
+    "role": "test"
+   },
+   {
+    "report": {
+     "R0": {
+      "id": 456,
+      "slots": 4000,
+      "run": 0,
+      "W": 520,
+      "P": 95,
+      "D": 600,
+      "R": 700
+     },
+     "R1": {
+      "ok": 4000,
+      "first": 4000,
+      "to": 0,
+      "late": 0,
+      "xchk": 0,
+      "xmax": 0
+     },
+     "R2": {
+      "xwait_sum": 0,
+      "xwait_max": 0
+     },
+     "R3": {
+      "_": [
+       "cold"
+      ],
+      "n": 4000,
+      "ok1": 4000,
+      "to": 0,
+      "min": 524,
+      "max": 532,
+      "mean": 528
+     },
+     "R4": {
+      "_": [
+       "warm"
+      ],
+      "n": 0,
+      "ok1": 0,
+      "to": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "R5": {
+      "sched": 4000,
+      "win": 4000,
+      "E": 391,
+      "S": 446,
+      "tq100": 20,
+      "lqi": 20
+     },
+     "P0": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P1": {
+      "ch": 15,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P2": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P3": {
+      "ch": 45,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P4": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P5": {
+      "ch": 30,
+      "sch": 500,
+      "win": 500,
+      "E": 0,
+      "S": 0,
+      "bad": 0
+     },
+     "P6": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 260,
+      "S": 167,
+      "bad": 3
+     },
+     "P7": {
+      "ch": 61,
+      "sch": 500,
+      "win": 500,
+      "E": 131,
+      "S": 279,
+      "bad": 13
+     },
+     "R14": {
+      "per_min": 3966,
+      "per_max": 3974,
+      "per_off50": 0
+     },
+     "R15": {
+      "con_max": 289,
+      "con_sum": 12738,
+      "drops": 0
+     },
+     "R16": {
+      "_": [
+       "acq"
+      ],
+      "n": 0,
+      "ok": 0,
+      "to": 0,
+      "ack": 0,
+      "min": 0,
+      "max": 0,
+      "cmax": 0
+     },
+     "R17": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R18": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R19": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "R20": {
+      "slack_min": 2434,
+      "slack_n": 4001,
+      "slack_bad": 0,
+      "disc": 0,
+      "hbto": 0,
+      "sat": 0
+     },
+     "END": {
+      "id": 456
+     }
+    },
+    "run_id": 456,
+    "params": {
+     "W": 520,
+     "P": 95,
+     "D": 600,
+     "R": 700
+    },
+    "slots": 4000,
+    "seconds": 15.97,
+    "utc": "2026-12-14T21:13:33.335592+00:00",
+    "firmware": {
+     "version": "f35cal 3",
+     "driver": "current",
+     "src": "36d77b8",
+     "emu": "3538f18",
+     "build": "Dec 14 2026 14:45:56",
+     "caps": [
+      "cal3"
+     ],
+     "params": {
+      "W": 125,
+      "P": 95,
+      "D": 600,
+      "R": 700,
+      "T": 3970,
+      "stg": 0,
+      "run": 0
+     },
+     "port": "COM4",
+     "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+    },
+    "role": "test"
+   }
+  ],
+  "summaries": [
+   {
+    "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56",
+    "driver": "current",
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "slots": 4000,
+    "first_rate": 1.0,
+    "first_ok": 4000,
+    "timeouts": 0,
+    "late_tx": 0,
+    "extra_checks": 0,
+    "max_extra": 0,
+    "cold": {
+     "n": 4000,
+     "first_ok": 4000,
+     "timeouts": 0,
+     "first_rate": 1.0,
+     "det_min": 521,
+     "det_max": 533,
+     "det_mean": 528
+    },
+    "warm": {
+     "n": 0,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": null,
+     "det_min": null,
+     "det_max": null,
+     "det_mean": null
+    },
+    "tq100": 21,
+    "sched": 4000,
+    "windows": 4000,
+    "valid_total": 859,
+    "valid_per_sched": 0.2147,
+    "valid_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     436,
+     423
+    ],
+    "bad_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     12,
+     11
+    ],
+    "channel_by_position": [
+     15,
+     15,
+     45,
+     45,
+     30,
+     30,
+     61,
+     61
+    ],
+    "tel_positions": [
+     6,
+     7
+    ],
+    "tel_sched": 1000,
+    "tel_windows": 1000,
+    "tel_valid": 859,
+    "tel_success": 0.859,
+    "tel_success_per_window": 0.859,
+    "valid_outside_pair": 0,
+    "period": [
+     3963,
+     3977
+    ],
+    "period_off50": 0,
+    "console_max_us": 286,
+    "drops": 0,
+    "slack_min": 2438,
+    "slack_n": 4001,
+    "slack_bad": 0,
+    "disc": 0,
+    "hbto": 0,
+    "lateness": {
+     "send": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 8,
+      "n20": 0,
+      "mean": 1
+     },
+     "poll": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 4000,
+      "max": 7,
+      "n20": 0,
+      "mean": 1
+     },
+     "listen": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     }
+    }
+   },
+   {
+    "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56",
+    "driver": "current",
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "slots": 4000,
+    "first_rate": 0.0,
+    "first_ok": 0,
+    "timeouts": 0,
+    "late_tx": 0,
+    "extra_checks": 16000,
+    "max_extra": 4,
+    "cold": {
+     "n": 4000,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": 0.0,
+     "det_min": 509,
+     "det_max": 517,
+     "det_mean": 513
+    },
+    "warm": {
+     "n": 0,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": null,
+     "det_min": null,
+     "det_max": null,
+     "det_mean": null
+    },
+    "tq100": 21,
+    "sched": 4000,
+    "windows": 4000,
+    "valid_total": 874,
+    "valid_per_sched": 0.2185,
+    "valid_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     437,
+     437
+    ],
+    "bad_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5,
+     7
+    ],
+    "channel_by_position": [
+     15,
+     15,
+     45,
+     45,
+     30,
+     30,
+     61,
+     61
+    ],
+    "tel_positions": [
+     6,
+     7
+    ],
+    "tel_sched": 1000,
+    "tel_windows": 1000,
+    "tel_valid": 874,
+    "tel_success": 0.874,
+    "tel_success_per_window": 0.874,
+    "valid_outside_pair": 0,
+    "period": [
+     3966,
+     3974
+    ],
+    "period_off50": 0,
+    "console_max_us": 286,
+    "drops": 0,
+    "slack_min": 2454,
+    "slack_n": 4001,
+    "slack_bad": 0,
+    "disc": 0,
+    "hbto": 0,
+    "lateness": {
+     "send": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "poll": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 20000,
+      "max": 63,
+      "n20": 4000,
+      "mean": 11
+     },
+     "listen": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     }
+    }
+   },
+   {
+    "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56",
+    "driver": "current",
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "slots": 4000,
+    "first_rate": 1.0,
+    "first_ok": 4000,
+    "timeouts": 0,
+    "late_tx": 0,
+    "extra_checks": 0,
+    "max_extra": 0,
+    "cold": {
+     "n": 4000,
+     "first_ok": 4000,
+     "timeouts": 0,
+     "first_rate": 1.0,
+     "det_min": 524,
+     "det_max": 532,
+     "det_mean": 528
+    },
+    "warm": {
+     "n": 0,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": null,
+     "det_min": null,
+     "det_max": null,
+     "det_mean": null
+    },
+    "tq100": 21,
+    "sched": 4000,
+    "windows": 4000,
+    "valid_total": 859,
+    "valid_per_sched": 0.2147,
+    "valid_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     433,
+     426
+    ],
+    "bad_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     7,
+     9
+    ],
+    "channel_by_position": [
+     15,
+     15,
+     45,
+     45,
+     30,
+     30,
+     61,
+     61
+    ],
+    "tel_positions": [
+     6,
+     7
+    ],
+    "tel_sched": 1000,
+    "tel_windows": 1000,
+    "tel_valid": 859,
+    "tel_success": 0.859,
+    "tel_success_per_window": 0.859,
+    "valid_outside_pair": 0,
+    "period": [
+     3966,
+     3974
+    ],
+    "period_off50": 0,
+    "console_max_us": 292,
+    "drops": 0,
+    "slack_min": 2384,
+    "slack_n": 4001,
+    "slack_bad": 0,
+    "disc": 0,
+    "hbto": 0,
+    "lateness": {
+     "send": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "poll": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "listen": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     }
+    }
+   },
+   {
+    "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56",
+    "driver": "current",
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "slots": 4000,
+    "first_rate": 0.0,
+    "first_ok": 0,
+    "timeouts": 0,
+    "late_tx": 0,
+    "extra_checks": 16000,
+    "max_extra": 4,
+    "cold": {
+     "n": 4000,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": 0.0,
+     "det_min": 509,
+     "det_max": 517,
+     "det_mean": 513
+    },
+    "warm": {
+     "n": 0,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": null,
+     "det_min": null,
+     "det_max": null,
+     "det_mean": null
+    },
+    "tq100": 22,
+    "sched": 4000,
+    "windows": 4000,
+    "valid_total": 884,
+    "valid_per_sched": 0.221,
+    "valid_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     437,
+     447
+    ],
+    "bad_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     7,
+     8
+    ],
+    "channel_by_position": [
+     15,
+     15,
+     45,
+     45,
+     30,
+     30,
+     61,
+     61
+    ],
+    "tel_positions": [
+     6,
+     7
+    ],
+    "tel_sched": 1000,
+    "tel_windows": 1000,
+    "tel_valid": 884,
+    "tel_success": 0.884,
+    "tel_success_per_window": 0.884,
+    "valid_outside_pair": 0,
+    "period": [
+     3966,
+     3974
+    ],
+    "period_off50": 0,
+    "console_max_us": 288,
+    "drops": 0,
+    "slack_min": 2452,
+    "slack_n": 4001,
+    "slack_bad": 0,
+    "disc": 0,
+    "hbto": 0,
+    "lateness": {
+     "send": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 4,
+      "n20": 0,
+      "mean": 1
+     },
+     "poll": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 20000,
+      "max": 64,
+      "n20": 4000,
+      "mean": 11
+     },
+     "listen": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     }
+    }
+   },
+   {
+    "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56",
+    "driver": "current",
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "slots": 4000,
+    "first_rate": 1.0,
+    "first_ok": 4000,
+    "timeouts": 0,
+    "late_tx": 0,
+    "extra_checks": 0,
+    "max_extra": 0,
+    "cold": {
+     "n": 4000,
+     "first_ok": 4000,
+     "timeouts": 0,
+     "first_rate": 1.0,
+     "det_min": 524,
+     "det_max": 532,
+     "det_mean": 528
+    },
+    "warm": {
+     "n": 0,
+     "first_ok": 0,
+     "timeouts": 0,
+     "first_rate": null,
+     "det_min": null,
+     "det_max": null,
+     "det_mean": null
+    },
+    "tq100": 20,
+    "sched": 4000,
+    "windows": 4000,
+    "valid_total": 837,
+    "valid_per_sched": 0.2092,
+    "valid_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     427,
+     410
+    ],
+    "bad_by_position": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     13
+    ],
+    "channel_by_position": [
+     15,
+     15,
+     45,
+     45,
+     30,
+     30,
+     61,
+     61
+    ],
+    "tel_positions": [
+     6,
+     7
+    ],
+    "tel_sched": 1000,
+    "tel_windows": 1000,
+    "tel_valid": 837,
+    "tel_success": 0.837,
+    "tel_success_per_window": 0.837,
+    "valid_outside_pair": 0,
+    "period": [
+     3966,
+     3974
+    ],
+    "period_off50": 0,
+    "console_max_us": 289,
+    "drops": 0,
+    "slack_min": 2434,
+    "slack_n": 4001,
+    "slack_bad": 0,
+    "disc": 0,
+    "hbto": 0,
+    "lateness": {
+     "send": {
+      "_": [
+       "late",
+       "send"
+      ],
+      "n": 4001,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "poll": {
+      "_": [
+       "late",
+       "poll"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     },
+     "listen": {
+      "_": [
+       "late",
+       "listen"
+      ],
+      "n": 4000,
+      "max": 5,
+      "n20": 0,
+      "mean": 1
+     }
+    }
+   }
+  ],
+  "terminated": null
+ },
+ "defaults_restored": {
+  "W": 125,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "T": 3970,
+  "stg": 0,
+  "run": 0
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "schema": "f35bridge/2",
+ "id": "E12-abab-w520-vs-baseline",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 4000,
+  "repeat": 6,
+  "reference": false,
+  "hist": true
+ },
+ "max_duration_s": 334,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "conservative candidate W520 vs validated baseline, strict alternation, 24k slots each"
+}

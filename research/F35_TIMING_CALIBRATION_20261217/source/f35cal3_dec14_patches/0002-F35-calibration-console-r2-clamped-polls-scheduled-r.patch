@@ -1,0 +1,244 @@
+From 80d810931ae52ef71420c26df00b55820e6d7768 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 14:04:44 -0500
+Subject: [PATCH 2/3] F35 calibration console r2: clamped polls, scheduled
+ reply opportunities, driver/build identity, frozen histogram, strict parsing,
+ K stop, host-loss safety, capabilities, scheduler lateness and slack
+
+---
+ Multiprotocol/SGF22_nrf24l01.ino | 123 ++++++++++++++++++++++++-------
+ 1 file changed, 98 insertions(+), 25 deletions(-)
+
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index 5e6c7bf..e82f769 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -478,7 +478,18 @@ extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
+ extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
+ extern "C" uint32 usb_cdcacm_data_available(void);
+ 
+-#define F35_CAL_VERSION        "f35cal 1"
++#define F35_CAL_VERSION        "f35cal 2"
++#ifndef F35_CAL_DRIVER
++	#define F35_CAL_DRIVER     "unknown"   // set by the build script: current | legacy
++#endif
++#ifndef F35_CAL_SRC
++	#define F35_CAL_SRC        "unknown"   // set by the build script: source commit
++#endif
++#ifndef F35_CAL_EMU
++	#define F35_CAL_EMU        "unknown"   // set by the build script: XN297_EMU.ino commit
++#endif
++#define F35_CAL_CAPS           "cal2"      // capability set advertised to the host bridge
++#define F35_CAL_DISC_SLOTS     250         // ~1 s without a host (DTR low): stop the run and restore defaults
+ #define F35_CAL_DEF_W          125     // = validated baseline: first check 125 us after SEND
+ #define F35_CAL_DEF_P          95      //   then every 95 us
+ #define F35_CAL_DEF_D          600     //   up to 600 us
+@@ -499,6 +510,12 @@ struct F35_cal_stats_t {
+ 	uint16_t per_min, per_max, per_late;                     // SEND-to-SEND intervals (us), count off by > 50 us
+ 	uint16_t con_max_us; uint32_t con_sum_us; uint16_t drops; // console overhead and dropped output bytes
+ 	uint16_t acq_n, acq_ok, acq_to, acq_ack, acq_min, acq_max, acq_checks_max;
++	uint16_t sched[8];                                       // scheduled slots per cycle position (reply opportunities)
++	uint16_t run_id;                                         // run these counters belong to (frozen with the snapshot)
++	uint16_t late_max[3], late20[3];                         // callback lateness vs its scheduled deadline: SEND, POLL, LISTEN
++	uint32_t late_sum[3]; uint16_t late_n[3];
++	uint16_t slack_min;                                      // min time left before the next SEND deadline after console work
++	uint16_t disc;                                           // host-loss safety events
+ };
+ static F35_cal_stats_t F35_cal, F35_cal_snap;       // live counters / frozen copy being reported
+ static uint16_t F35_cal_W = F35_CAL_DEF_W, F35_cal_P = F35_CAL_DEF_P, F35_cal_D = F35_CAL_DEF_D, F35_cal_R = F35_CAL_DEF_R;
+@@ -512,11 +529,22 @@ static char F35_cal_out[512]; static uint16_t F35_cal_oh, F35_cal_ot;   // outpu
+ static char F35_cal_in[48]; static uint8_t F35_cal_inlen;
+ static int8_t F35_cal_rep = -1;                          // report line index being emitted (-1 none)
+ static int8_t F35_cal_hist_line = -1;
++static uint16_t F35_cal_disc_slots;
++static void F35_cal_lateness(uint8_t kind)
++{	// how late this callback runs relative to the deadline the scheduler programmed (OCR1A, 0.5 us ticks)
++	const uint16_t late = (uint16_t)(TCNT1 - OCR1A) >> 1;
++	if(late & 0x4000) return;                            // "negative" (early): not a lateness sample
++	F35_cal.late_n[kind]++; F35_cal.late_sum[kind] += late;
++	if(late > F35_cal.late_max[kind]) F35_cal.late_max[kind] = late;
++	if(late > 20) F35_cal.late20[kind]++;
++}
+ 
+ static void F35_cal_reset()
+ {
+ 	memset(&F35_cal, 0, sizeof(F35_cal));
+-	F35_cal.cls[0].min = F35_cal.cls[1].min = 0xFFFF; F35_cal.acq_min = 0xFFFF; F35_cal.per_min = 0xFFFF;
++	F35_cal.cls[0].min = F35_cal.cls[1].min = 0xFFFF; F35_cal.acq_min = 0xFFFF; F35_cal.per_min = 0xFFFF; F35_cal.slack_min = 0xFFFF;
++	F35_cal.run_id = F35_cal_run_id;
++	F35_cal_prev_timeout = 0;                            // a timeout before the run is not this run's late completion
+ 	F35_cal_t_prev_send = 0;
+ }
+ static void F35_cal_put(const char *t)
+@@ -535,6 +563,13 @@ static void F35_cal_flush()
+ 	uint32_t sent = Serial ? usb_cdcacm_tx(tmp, n) : 0;
+ 	F35_cal_ot = (F35_cal_ot + sent) & (sizeof(F35_cal_out) - 1);
+ }
++static void F35_cal_stop(const char *msg)
++{	// bounded stop: cancel the run and any pending report, restore the validated defaults at the next SEND
++	F35_cal_run_left = 0; F35_cal_rep = -1; F35_cal_hist_line = -1; F35_cal_inlen = 0;
++	F35_cal_nW = F35_CAL_DEF_W; F35_cal_nP = F35_CAL_DEF_P; F35_cal_nD = F35_CAL_DEF_D; F35_cal_nR = F35_CAL_DEF_R;
++	F35_cal_stage = true;
++	if(msg) F35_cal_put(msg);
++}
+ static void F35_cal_params_line(const char *tag)
+ {
+ 	char b[64];
+@@ -556,19 +591,31 @@ static void F35_cal_command(char *c)
+ 	switch(c[0])
+ 	{
+ 		case 'H': case 'h': case '?':
+-			F35_cal_put("@HELP G|S W= P= D= R=|D(ef)|Z(ero)|M n|Q|X|V\r\n"); break;
++			F35_cal_put("@HELP V C G S(W= P= D= R=) D Z M(n) Q X K\r\n"); break;
+ 		case 'V': case 'v':
+-			F35_cal_put("@VER " F35_CAL_VERSION " " __DATE__ " " __TIME__ "\r\n"); break;
++			F35_cal_put("@VER " F35_CAL_VERSION " drv=" F35_CAL_DRIVER " src=" F35_CAL_SRC " emu=" F35_CAL_EMU "\r\n");
++			F35_cal_put("@BUILD " __DATE__ " " __TIME__ "\r\n"); break;
++		case 'C': case 'c':
++			F35_cal_put("@CAP " F35_CAL_CAPS " stop=K bounds=W100-900,P0|20-200,D-1200,R200-1500\r\n"); break;
++		case 'K': case 'k':
++			F35_cal_stop("@OK stopped\r\n"); break;
+ 		case 'G': case 'g':
+ 			F35_cal_params_line("PAR"); break;
+ 		case 'S': case 's':
+ 		{	uint16_t W = F35_cal_W, P = F35_cal_P, D = F35_cal_D, R = F35_cal_R;
+-			for(char *q = c + 1; *q; q++)
+-				if(q[1] == '=')
+-				{	uint16_t v = (uint16_t)atoi(q + 2);
+-					switch(q[0]) { case 'W': case 'w': W = v; break; case 'P': case 'p': P = v; break;
+-					               case 'D': case 'd': D = v; break; case 'R': case 'r': R = v; break; }
+-				}
++			// strict syntax: S {KEY=DIGITS}..., KEY in W P D R, 1..5 digits, separated by spaces; anything else is rejected
++			char *q = c + 1; uint8_t nkeys = 0; bool ok = true;
++			while(*q && ok)
++			{	if(*q == ' ') { q++; continue; }
++				const char k = *q & ~0x20;
++				if((k != 'W' && k != 'P' && k != 'D' && k != 'R') || q[1] != '=') { ok = false; break; }
++				q += 2; uint32_t v = 0; uint8_t nd = 0;
++				while(*q >= '0' && *q <= '9' && nd < 6) { v = v * 10 + (*q - '0'); q++; nd++; }
++				if(nd == 0 || nd > 5 || (*q && *q != ' ')) { ok = false; break; }
++				if(k == 'W') W = v; else if(k == 'P') P = v; else if(k == 'D') D = v; else R = v;
++				nkeys++;
++			}
++			if(!ok || !nkeys) { F35_cal_put("@ERR syntax S W=n P=n D=n R=n\r\n"); break; }
+ 			if(!F35_cal_valid(W, P, D, R)) { snprintf(b, sizeof(b), "@ERR bounds W=%u P=%u D=%u R=%u\r\n", W, P, D, R); F35_cal_put(b); break; }
+ 			F35_cal_nW = W; F35_cal_nP = P; F35_cal_nD = D; F35_cal_nR = R; F35_cal_stage = true;
+ 			snprintf(b, sizeof(b), "@OK staged W=%u P=%u D=%u R=%u\r\n", W, P, D, R); F35_cal_put(b); break; }
+@@ -578,12 +625,14 @@ static void F35_cal_command(char *c)
+ 		case 'Z': case 'z':
+ 			F35_cal_reset(); F35_cal_put("@OK zeroed\r\n"); break;
+ 		case 'M': case 'm':
+-		{	long n = atol(c + 1); if(n < 1 || n > 60000) { F35_cal_put("@ERR M 1..60000\r\n"); break; }
+-			F35_cal_reset(); F35_cal_run_left = (uint16_t)n; F35_cal_run_id++;
++		{	char *q = c + 1; while(*q == ' ') q++;
++			long n = 0; uint8_t nd = 0; while(*q >= '0' && *q <= '9' && nd < 6) { n = n * 10 + (*q - '0'); q++; nd++; }
++			if(nd == 0 || *q || n < 1 || n > 60000) { F35_cal_put("@ERR M 1..60000\r\n"); break; }
++			F35_cal_run_id++; F35_cal_reset(); F35_cal_run_left = (uint16_t)n;
+ 			snprintf(b, sizeof(b), "@RUN id=%u slots=%u\r\n", F35_cal_run_id, (uint16_t)n); F35_cal_put(b);
+ 			F35_cal_params_line("PAR"); break; }
+ 		case 'Q': case 'q': memcpy(&F35_cal_snap, &F35_cal, sizeof(F35_cal)); F35_cal_rep = 0; break;
+-		case 'X': case 'x': memcpy(&F35_cal_snap, &F35_cal, sizeof(F35_cal)); F35_cal_hist_line = 0; break;
++		case 'X': case 'x': F35_cal_hist_line = -2; break;     // histogram of the frozen snapshot (last run end or Q)
+ 		default: F35_cal_put("@ERR unknown (H for help)\r\n");
+ 	}
+ }
+@@ -591,25 +640,31 @@ static uint16_t F35_cal_mean(const F35_cal_class_t &k) { return k.n - k.to ? (ui
+ static bool F35_cal_report_line()
+ {	// format one report line per idle period; returns false when the report is complete
+ 	char b[64]; const F35_cal_stats_t &t = F35_cal_snap; const uint8_t L = F35_cal_rep;
+-	if(L == 0) snprintf(b, sizeof(b), "@R0 id=%u slots=%u run=%u W=%u P=%u D=%u R=%u\r\n", F35_cal_run_id, t.slots, F35_cal_run_left, F35_cal_W, F35_cal_P, F35_cal_D, F35_cal_R);
++	if(L == 0) snprintf(b, sizeof(b), "@R0 id=%u slots=%u run=%u W=%u P=%u D=%u R=%u\r\n", t.run_id, t.slots, F35_cal_run_left, F35_cal_W, F35_cal_P, F35_cal_D, F35_cal_R);
+ 	else if(L == 1) snprintf(b, sizeof(b), "@R1 ok=%u first=%u to=%u late=%u xchk=%lu xmax=%u\r\n", t.sent_ok, t.first_ok, t.to, t.late, (unsigned long)t.extra_checks, t.max_extra_checks);
+ 	else if(L == 2) snprintf(b, sizeof(b), "@R2 xwait_sum=%lu xwait_max=%u\r\n", (unsigned long)t.extra_wait_sum, t.max_extra_wait);
+ 	else if(L <= 4) { const F35_cal_class_t &k = t.cls[L - 3];
+ 		snprintf(b, sizeof(b), "@R%u %s n=%u ok1=%u to=%u min=%u max=%u mean=%u\r\n", L, L == 3 ? "cold" : "warm", k.n, k.ok1, k.to, k.min == 0xFFFF ? 0 : k.min, k.max, F35_cal_mean(k)); }
+-	else if(L == 5) { uint16_t w = 0, e = 0, o = 0; for(uint8_t i = 0; i < 8; i++) { w += t.win[i]; e += t.rx_e[i]; o += t.rx_s[i]; }
+-		snprintf(b, sizeof(b), "@R5 win=%u E=%u S=%u tq100=%u lqi=%u\r\n", w, e, o, t.slots ? (uint16_t)((uint32_t)(e + o) * 100 / t.slots) : 0, TX_LQI); }
++	else if(L == 5) { uint16_t w = 0, e = 0, o = 0, sc = 0; for(uint8_t i = 0; i < 8; i++) { w += t.win[i]; e += t.rx_e[i]; o += t.rx_s[i]; sc += t.sched[i]; }
++		snprintf(b, sizeof(b), "@R5 sched=%u win=%u E=%u S=%u tq100=%u lqi=%u\r\n", sc, w, e, o, sc ? (uint16_t)((uint32_t)(e + o) * 100 / sc) : 0, TX_LQI); }
+ 	else if(L <= 13) { uint8_t i = L - 6;
+-		snprintf(b, sizeof(b), "@P%u ch=%u win=%u E=%u S=%u bad=%u\r\n", i, hopping_frequency[i >> 1], t.win[i], t.rx_e[i], t.rx_s[i], t.rx_bad[i]); }
++		snprintf(b, sizeof(b), "@P%u ch=%u sch=%u win=%u E=%u S=%u bad=%u\r\n", i, hopping_frequency[i >> 1], t.sched[i], t.win[i], t.rx_e[i], t.rx_s[i], t.rx_bad[i]); }
+ 	else if(L == 14) snprintf(b, sizeof(b), "@R14 per_min=%u per_max=%u per_off50=%u\r\n", t.per_min == 0xFFFF ? 0 : t.per_min, t.per_max, t.per_late);
+ 	else if(L == 15) snprintf(b, sizeof(b), "@R15 con_max=%u con_sum=%lu drops=%u\r\n", t.con_max_us, (unsigned long)t.con_sum_us, t.drops);
+ 	else if(L == 16) snprintf(b, sizeof(b), "@R16 acq n=%u ok=%u to=%u ack=%u min=%u max=%u cmax=%u\r\n", t.acq_n, t.acq_ok, t.acq_to, t.acq_ack, t.acq_min == 0xFFFF ? 0 : t.acq_min, t.acq_max, t.acq_checks_max);
+-	else { F35_cal_put("@END\r\n"); return false; }
++	else if(L <= 19) { const uint8_t k = L - 17; static const char *nm[3] = { "send", "poll", "listen" };
++		snprintf(b, sizeof(b), "@R%u late %s n=%u max=%u n20=%u mean=%u\r\n", L, nm[k], t.late_n[k], t.late_max[k], t.late20[k], t.late_n[k] ? (uint16_t)(t.late_sum[k] / t.late_n[k]) : 0); }
++	else if(L == 20) snprintf(b, sizeof(b), "@R20 slack_min=%u disc=%u\r\n", t.slack_min == 0xFFFF ? 0 : t.slack_min, t.disc);
++	else { snprintf(b, sizeof(b), "@END id=%u\r\n", t.run_id); F35_cal_put(b); return false; }
+ 	F35_cal_put(b); return true;
+ }
+ static bool F35_cal_hist_out()
+-{	// 2 classes x 16 lines x 8 bins; bin b covers [b*8, b*8+8) us after SEND
+-	if(F35_cal_hist_line >= 32) { F35_cal_put("@HEND\r\n"); return false; }
+-	char b[64]; uint8_t c = F35_cal_hist_line >> 4, l = F35_cal_hist_line & 15; const uint16_t *h = &F35_cal_snap.hist[c][l * 8];
++{	// 2 classes x 16 lines x 8 bins; bin b covers [b*8, b*8+8) us after SEND; from the frozen snapshot only
++	char b[64];
++	if(F35_cal_hist_line == -2)
++	{	snprintf(b, sizeof(b), "@HB id=%u slots=%u\r\n", F35_cal_snap.run_id, F35_cal_snap.slots); F35_cal_put(b);
++		F35_cal_hist_line = -1; return true; }
++	if(F35_cal_hist_line >= 32) { F35_cal_put("@HEND\r\n"); return false; } uint8_t c = F35_cal_hist_line >> 4, l = F35_cal_hist_line & 15; const uint16_t *h = &F35_cal_snap.hist[c][l * 8];
+ 	snprintf(b, sizeof(b), "@H%c%u %u %u %u %u %u %u %u %u\r\n", c ? 'w' : 'c', l * 8, h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7]);
+ 	F35_cal_put(b); return true;
+ }
+@@ -624,9 +679,14 @@ static void F35_cal_service()
+ 		if(F35_cal_inlen < sizeof(F35_cal_in) - 1) F35_cal_in[F35_cal_inlen++] = ch;
+ 	}
+ 	if(F35_cal_rep >= 0) { if(!F35_cal_report_line()) F35_cal_rep = -1; else F35_cal_rep++; }
+-	else if(F35_cal_hist_line >= 0) { if(!F35_cal_hist_out()) F35_cal_hist_line = -1; else F35_cal_hist_line++; }
++	else if(F35_cal_hist_line != -1) { if(!F35_cal_hist_out()) F35_cal_hist_line = -1; else F35_cal_hist_line++; }
+ 	F35_cal_flush();
+ 	const uint16_t dt = (uint16_t)(micros() - t0);
++	{	// time left before the next SEND deadline: this callback's deadline (OCR1A) + its return value, minus now
++		const uint32_t used = (uint32_t)(micros() - F35_cal_t_send);
++		const uint16_t slack = used < SGF22_F35_DATA_PERIOD ? (uint16_t)(SGF22_F35_DATA_PERIOD - used) : 0;
++		if(slack < F35_cal.slack_min) F35_cal.slack_min = slack;
++	}
+ 	if(dt > F35_cal.con_max_us) F35_cal.con_max_us = dt;
+ 	F35_cal.con_sum_us += dt;
+ }
+@@ -647,7 +707,14 @@ static void F35_cal_on_send()
+ 		memcpy(&F35_cal_snap, &F35_cal, sizeof(F35_cal)); F35_cal_rep = 0; F35_cal_run_left = 0;
+ 	}
+ 	if(F35_cal_stage) { F35_cal_W = F35_cal_nW; F35_cal_P = F35_cal_nP; F35_cal_D = F35_cal_nD; F35_cal_R = F35_cal_nR; F35_cal_stage = false; }
++	if(Serial) F35_cal_disc_slots = 0;
++	else if(++F35_cal_disc_slots == F35_CAL_DISC_SLOTS)
++	{	// host gone for ~1 s: never leave experimental parameters running unattended
++		if(F35_cal_run_left || F35_cal_W != F35_CAL_DEF_W || F35_cal_P != F35_CAL_DEF_P || F35_cal_D != F35_CAL_DEF_D || F35_cal_R != F35_CAL_DEF_R || F35_cal_stage)
++		{	F35_cal_stop(NULL); F35_cal.disc++; F35_cal_W = F35_CAL_DEF_W; F35_cal_P = F35_CAL_DEF_P; F35_cal_D = F35_CAL_DEF_D; F35_cal_R = F35_CAL_DEF_R; F35_cal_stage = false; }
++	}
+ 	F35_cal_pos = packet_count & 7;                      // this slot's packet index before F35_send_control increments it
++	F35_cal.sched[F35_cal_pos]++;
+ 	F35_cal_checks = 0;
+ 	F35_cal.slots++;
+ }
+@@ -697,6 +764,11 @@ static uint16_t __attribute__((unused)) F35_callback()
+         return SGF22_F35_BIND_PERIOD;
+     }
+ 
++    #ifdef F35_CAL_CONSOLE
++        if(F35_state == F35_FLIGHT_SEND) F35_cal_lateness(0);
++        else if(F35_state == F35_FLIGHT_WAIT_TX) F35_cal_lateness(1);
++        else if(F35_state == F35_FLIGHT_LISTEN) F35_cal_lateness(2);
++    #endif
+     switch(F35_state)
+     {
+         case F35_ACQUIRE_SEND_A0:
+@@ -725,9 +797,10 @@ static uint16_t __attribute__((unused)) F35_callback()
+                     if(!sent)
+                     {
+                         if(F35_cal_P && F35_elapsed < F35_cal_D)
+-                        {
+-                            F35_elapsed += F35_cal_P;
+-                            return F35_cal_P;
++                        {   // next check at min(now + P, D): never check after the deadline
++                            const uint16_t step = F35_cal_D - F35_elapsed < F35_cal_P ? F35_cal_D - F35_elapsed : F35_cal_P;
++                            F35_elapsed += step;
++                            return step;
+                         }
+                         F35_cal_on_timeout();
+                         F35_state = F35_FLIGHT_SEND;
+-- 
+2.43.0
+

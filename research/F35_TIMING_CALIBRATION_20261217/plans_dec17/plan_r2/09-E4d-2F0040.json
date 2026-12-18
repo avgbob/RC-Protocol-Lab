@@ -1,0 +1,30 @@
+{
+ "id": "09-E4d-2F0040",
+ "role": "exploratory",
+ "bind": "2F 00 40",
+ "purpose": "Identity 2F 00 40, row 1, selector 3: V13 vs V11 traversal, uniform vs stock-like period, RX probe and raw stream (per-channel timing on this row).",
+ "rounds": 4,
+ "slots": 1500,
+ "seed": 23,
+ "conditions": {
+  "V13": {
+   "L": 1,
+   "G": 1
+  },
+  "V11": {
+   "O": 1,
+   "L": 1,
+   "G": 1
+  },
+  "V13_ALT": {
+   "T": 1,
+   "L": 1
+  },
+  "V11_ALT": {
+   "O": 1,
+   "T": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 2.5
+}

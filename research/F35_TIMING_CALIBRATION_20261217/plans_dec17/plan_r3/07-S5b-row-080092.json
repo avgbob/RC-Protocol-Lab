@@ -1,0 +1,21 @@
+{
+ "id": "07-S5b-row-080092",
+ "role": "screen",
+ "bind": "08 00 92",
+ "rounds": 3,
+ "slots": 1500,
+ "seed": 47,
+ "purpose": "Row screen 08 00 92 (row 4, sel 2): same 488..520 sweep + RX probe as the own row, V13 order.",
+ "conditions": {
+  "SCREEN": {
+   "W": 488,
+   "V": 2,
+   "U": 17,
+   "L": 1,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 0.9,
+ "plan": "queue",
+ "information": "Edge 50/99/100 % and reply arrival per row (about 260 samples per W); expand only on > 3 us difference"
+}

@@ -1,0 +1,24 @@
+{
+ "id": "02-E2-tx-completion",
+ "role": "exploratory",
+ "purpose": "TX command -> TX_DS by Pascal's #1145 method made per-slot: first check at W = 470..530 (cold) and 330..540 (standby), one SPI read per slot; first/second packet; raw stream.",
+ "rounds": 8,
+ "slots": 2500,
+ "seed": 12,
+ "conditions": {
+  "SW_COLD": {
+   "W": 470,
+   "V": 3,
+   "U": 21,
+   "G": 1
+  },
+  "SW_STBY": {
+   "W": 330,
+   "V": 10,
+   "U": 22,
+   "K": 1,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 3.1
+}

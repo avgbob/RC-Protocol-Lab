@@ -1,0 +1,38 @@
+{
+ "schema": "f35bridge/2",
+ "id": "E01-spin-w505",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 125,
+    "P": 0,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 505,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 4000,
+  "repeat": 2,
+  "reference": true,
+  "hist": true,
+  "shuffle_seed": 11
+ },
+ "max_duration_s": 233,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "completion-time distribution (counted spin) and W505 reproducibility, interleaved baseline references"
+}

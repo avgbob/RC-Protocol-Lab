@@ -1,0 +1,98 @@
+{
+ "id": "A1-current-c",
+ "purpose": "Re-run with the bridge link check (HOPDIAG bind + init). Fixed first-check delay W, SGF22 table (V11) order, identity 2F 00 6A, same setup. Pooled TX_DS-at-first-check rate per W gives the completion edge; compare with the other two blocks to see whether the ~6 us later edge follows the firmware or the conditions.",
+ "role": "A-B-A comparison: A (current cal firmware r6), before",
+ "start": "2026-12-18T01:48:48.580+00:00",
+ "runs": 14,
+ "invalid": 0,
+ "events": [
+  {
+   "t": "2026-12-18T01:50:14.718+00:00",
+   "link": {
+    "slots": 250,
+    "ok_before": 0,
+    "bind": {
+     "identity": "2F 00 6A",
+     "row": 3,
+     "expected_channels": [
+      21,
+      36,
+      52,
+      68
+     ],
+     "attempts": [
+      {
+       "attempt": 1,
+       "stale_ack": true,
+       "bind": "@BIND ok ms=1340",
+       "init": "@OK init step thr=30 ms=600 cap=51",
+       "init_done": "@INIT done max=30",
+       "tx_channels": [
+        21,
+        36,
+        52,
+        68
+       ],
+       "replies_by_channel": {
+        "36": 527
+       },
+       "replies": 527,
+       "result": "ok"
+      }
+     ],
+     "ok": true,
+     "reasons": []
+    },
+    "ok_after": 250,
+    "ok": true
+   }
+  }
+ ],
+ "firmware": {
+  "ver": "@VER f35cal 4 base=V13 src=e94493f6 build=F35_CAL4_AETR_r6",
+  "cap": "@CAP cal4 stop=K hb=B hb_slots=756 bounds=W100-900,P0|50-200,D-1200,R200-1500,F20-2000,J20-500,U1-32,V0-20 trig=1",
+  "par": {
+   "W": 520,
+   "P": 95,
+   "D": 600,
+   "R": 700,
+   "F": 125,
+   "J": 25,
+   "T": 0,
+   "O": 0,
+   "K": 0,
+   "E": 1,
+   "G": 0,
+   "L": 0,
+   "V": 0,
+   "U": 1,
+   "I": 1,
+   "C": 0,
+   "stg": 0,
+   "run": 0
+  },
+  "id": "@ID id=2F006A row=3 sel=1 ord=V13 ch=21/68/52/36 bind=0"
+ },
+ "result": "done",
+ "restored": {
+  "W": 520,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "F": 125,
+  "J": 25,
+  "T": 0,
+  "O": 0,
+  "K": 0,
+  "E": 1,
+  "G": 0,
+  "L": 0,
+  "V": 0,
+  "U": 1,
+  "I": 1,
+  "C": 0,
+  "stg": 0,
+  "run": 0
+ },
+ "end": "2026-12-18T01:51:39.660+00:00"
+}

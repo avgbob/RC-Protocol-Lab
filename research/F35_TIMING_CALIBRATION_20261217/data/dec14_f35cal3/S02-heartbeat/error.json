@@ -1,0 +1,56 @@
+{
+ "id": "S02-heartbeat",
+ "error": "firmware safety event during run 5: @WARN heartbeat timeout: defaults restored",
+ "kind": "F35Error",
+ "utc": "2026-12-14T20:04:48.869309+00:00",
+ "partial": {
+  "id": "S02-heartbeat",
+  "firmware": {
+   "version": "f35cal 3",
+   "driver": "current",
+   "src": "36d77b8",
+   "emu": "3538f18",
+   "build": "Dec 14 2026 14:45:56",
+   "caps": [
+    "cal3"
+   ],
+   "params": {
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700,
+    "T": 3970,
+    "stg": 0,
+    "run": 0
+   },
+   "port": "COM4",
+   "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+  },
+  "operation": "measure",
+  "started": "2026-12-14T20:03:03.354636+00:00",
+  "runs": [],
+  "summaries": [],
+  "terminated": null,
+  "run_errors": [
+   {
+    "role": "test",
+    "params": [
+     505,
+     95,
+     600,
+     700
+    ],
+    "error": "firmware safety event during run 5: @WARN heartbeat timeout: defaults restored"
+   }
+  ]
+ },
+ "defaults_restored": {
+  "W": 125,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "T": 3970,
+  "stg": 0,
+  "run": 0
+ }
+}

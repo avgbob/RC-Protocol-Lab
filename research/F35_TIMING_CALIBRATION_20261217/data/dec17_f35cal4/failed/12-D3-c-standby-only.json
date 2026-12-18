@@ -1,0 +1,17 @@
+{
+ "id": "D3-c-standby-only",
+ "role": "diagnostic",
+ "rounds": 1,
+ "slots": 2000,
+ "seed": 98,
+ "purpose": "K=1 standby start alone, preceded and followed by the bridge link check: does a standby run cut the link (D3 and D3-b both started with it and the aircraft stopped answering)?",
+ "conditions": {
+  "SW_STBY": {
+   "W": 300,
+   "V": 10,
+   "U": 22,
+   "K": 1,
+   "G": 1
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "id": "B1-dec14",
+ "purpose": "Fixed first-check delay W, SGF22 table (V11) order, identity 2F 00 6A, same setup. Pooled TX_DS-at-first-check rate per W gives the completion edge; compare with the other two blocks to see whether the ~6 us later edge follows the firmware or the conditions.",
+ "role": "A-B-A comparison: B (exact 14 Dec f35cal 3 binary, sha 733174ff...)",
+ "start": "2026-12-18T01:55:50.110+00:00",
+ "runs": 14,
+ "invalid": 0,
+ "events": [
+  {
+   "t": "2026-12-18T01:55:52.883+00:00",
+   "link": {
+    "slots": 250,
+    "ok_before": 250,
+    "ok": true
+   }
+  }
+ ],
+ "firmware": {
+  "ver": "@VER f35cal 3 drv=current src=36d77b8 emu=3538f18",
+  "cap": "@CAP cal3 stop=K hb=B hb_slots=756 bounds=W100-900,P0|20-200,D-1200,R200-1500",
+  "par": {
+   "W": 125,
+   "P": 95,
+   "D": 600,
+   "R": 700,
+   "T": 3970,
+   "stg": 0,
+   "run": 0
+  },
+  "id": "(f35cal 3: identity from the radio RX number)",
+  "legacy": true
+ },
+ "result": "done",
+ "restored": {
+  "W": 125,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "T": 3970,
+  "stg": 0,
+  "run": 0
+ },
+ "end": "2026-12-18T01:57:13.767+00:00"
+}

@@ -1,0 +1,378 @@
+From b81bc000fd196096227c1d4592b0ac20fda974cf Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 13:57:02 -0500
+Subject: [PATCH 1/3] F35 calibration console (F35_CAL_CONSOLE): bench-only
+ native-USB timing calibration, interactive; off by default
+
+---
+ Multiprotocol/SGF22_nrf24l01.ino | 292 ++++++++++++++++++++++++++++++-
+ 1 file changed, 291 insertions(+), 1 deletion(-)
+
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index 3ecf300..5e6c7bf 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -256,11 +256,17 @@ static void __attribute__((unused)) F35_start_flight()
+     #endif
+ }
+ 
++#ifdef F35_CAL_CONSOLE
++static void F35_cal_on_reply(uint8_t len);
++#endif
+ static void __attribute__((unused)) F35_process_status()
+ {
+     if(!XN297_IsRX())
+         return;
+     uint8_t len = XN297_ReadEnhancedPayload(packet_in, 1);
++    #ifdef F35_CAL_CONSOLE
++        F35_cal_on_reply(len);
++    #endif
+     #ifdef SGF22_HUB_TELEMETRY
+         if(len <= 1)                 // CRC-valid empty or 1-byte response (255 = CRC error)
+         {
+@@ -455,6 +461,225 @@ static void __attribute__((unused)) F35_init()
+     XN297_SetRXAddr((uint8_t*)"\xC7\x95\x3C\xBB\xA5", 0);
+ }
+ 
++
++#ifdef F35_CAL_CONSOLE
++// =====================================================================================================================
++// F35 RF timing calibration console: BENCH-ONLY DIAGNOSTIC FIRMWARE (not flight firmware; keep the EDF disconnected).
++// Native USB debugging build only (SERIAL_USB + ARDUINO_MULTI_DEBUG). Pascal's #1145 method made interactive: the first
++// TX-completion check happens after a scheduled wait W; extra checks are counted and the extra wait is timed (micros).
++// Measurements are only accumulated during the RF exchange. All USB input/output happens in the idle part of a slot
++// (after LISTEN power-down or after a TX timeout), through the non-blocking libmaple CDC calls, with a time budget.
++// The flight period stays 3,970 us (absolute deadlines); parameters are validated and applied at the next SEND.
++// =====================================================================================================================
++#ifndef SERIAL_USB
++	#error "F35_CAL_CONSOLE needs the Native USB Debugging build (SERIAL_USB)"
++#endif
++extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
++extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
++extern "C" uint32 usb_cdcacm_data_available(void);
++
++#define F35_CAL_VERSION        "f35cal 1"
++#define F35_CAL_DEF_W          125     // = validated baseline: first check 125 us after SEND
++#define F35_CAL_DEF_P          95      //   then every 95 us
++#define F35_CAL_DEF_D          600     //   up to 600 us
++#define F35_CAL_DEF_R          700     //   RX window 700 us after detection
++#define F35_CAL_GUARD_US       700     // D + R + guard <= 3970: LISTEN, power-down and console time before the next SEND
++#define F35_CAL_IDLE_MIN_US    1200    // console only runs if at least this much time remains before the next SEND
++#define F35_CAL_HBIN_US        8       // completion histogram: 128 bins of 8 us = 0..1023 us after SEND
++#define F35_CAL_HBINS          128
++
++struct F35_cal_class_t { uint16_t n, ok1, to; uint16_t min, max; uint32_t sum; };
++struct F35_cal_stats_t {
++	uint16_t slots, sent_ok, first_ok, to, late;            // late = TX_DS found set at the next SEND after a timeout
++	uint32_t extra_checks; uint16_t max_extra_checks;
++	uint32_t extra_wait_sum; uint16_t max_extra_wait;        // us waited after the first check (spin) or detection lag bound (poll)
++	F35_cal_class_t cls[2];                                  // 0 = cold (after LISTEN power-down), 1 = warm (after TX timeout)
++	uint16_t hist[2][F35_CAL_HBINS];
++	uint16_t win[8], rx_e[8], rx_s[8], rx_bad[8];            // per cycle position: hop index * 2 + slot (0 = hop packet)
++	uint16_t per_min, per_max, per_late;                     // SEND-to-SEND intervals (us), count off by > 50 us
++	uint16_t con_max_us; uint32_t con_sum_us; uint16_t drops; // console overhead and dropped output bytes
++	uint16_t acq_n, acq_ok, acq_to, acq_ack, acq_min, acq_max, acq_checks_max;
++};
++static F35_cal_stats_t F35_cal, F35_cal_snap;       // live counters / frozen copy being reported
++static uint16_t F35_cal_W = F35_CAL_DEF_W, F35_cal_P = F35_CAL_DEF_P, F35_cal_D = F35_CAL_DEF_D, F35_cal_R = F35_CAL_DEF_R;
++static uint16_t F35_cal_nW, F35_cal_nP, F35_cal_nD, F35_cal_nR;   // staged, applied at the next SEND
++static bool F35_cal_stage;
++static uint16_t F35_cal_run_left;                        // > 0: measurement run in progress (slots left)
++static uint16_t F35_cal_run_id;
++static uint32_t F35_cal_t_send, F35_cal_t_prev_send, F35_cal_t_acq;
++static uint8_t F35_cal_pos, F35_cal_checks, F35_cal_prev_warm, F35_cal_prev_timeout, F35_cal_acq_checks;
++static char F35_cal_out[512]; static uint16_t F35_cal_oh, F35_cal_ot;   // output ring
++static char F35_cal_in[48]; static uint8_t F35_cal_inlen;
++static int8_t F35_cal_rep = -1;                          // report line index being emitted (-1 none)
++static int8_t F35_cal_hist_line = -1;
++
++static void F35_cal_reset()
++{
++	memset(&F35_cal, 0, sizeof(F35_cal));
++	F35_cal.cls[0].min = F35_cal.cls[1].min = 0xFFFF; F35_cal.acq_min = 0xFFFF; F35_cal.per_min = 0xFFFF;
++	F35_cal_t_prev_send = 0;
++}
++static void F35_cal_put(const char *t)
++{	// queue a line into the output ring (dropped, and counted, when the host is absent or the ring is full)
++	uint16_t n = strlen(t);
++	uint16_t freeb = (F35_cal_ot - F35_cal_oh - 1) & (sizeof(F35_cal_out) - 1);
++	if(!Serial || n > freeb) { F35_cal.drops += n; return; }
++	for(uint16_t i = 0; i < n; i++) { F35_cal_out[F35_cal_oh] = t[i]; F35_cal_oh = (F35_cal_oh + 1) & (sizeof(F35_cal_out) - 1); }
++}
++static void F35_cal_flush()
++{	// hand at most one USB packet (64 bytes) to the non-blocking CDC buffer
++	uint8_t tmp[64]; uint8_t n = 0;
++	uint16_t t = F35_cal_ot;
++	while(t != F35_cal_oh && n < sizeof(tmp)) { tmp[n++] = F35_cal_out[t]; t = (t + 1) & (sizeof(F35_cal_out) - 1); }
++	if(!n) return;
++	uint32_t sent = Serial ? usb_cdcacm_tx(tmp, n) : 0;
++	F35_cal_ot = (F35_cal_ot + sent) & (sizeof(F35_cal_out) - 1);
++}
++static void F35_cal_params_line(const char *tag)
++{
++	char b[64];
++	snprintf(b, sizeof(b), "@%s W=%u P=%u D=%u R=%u T=3970\r\n", tag, F35_cal_W, F35_cal_P, F35_cal_D, F35_cal_R);
++	F35_cal_put(b);
++}
++static bool F35_cal_valid(uint16_t W, uint16_t P, uint16_t D, uint16_t R)
++{	// validated bounds; the 3,970 us period is never changed
++	if(W < 100 || W > 900) return false;
++	if(P != 0 && (P < 20 || P > 200)) return false;          // P = 0: Pascal spin (continuous counted wait)
++	if(D < W || D > 1200) return false;
++	if(R < 200 || R > 1500) return false;
++	if((uint32_t)D + R + F35_CAL_GUARD_US > SGF22_F35_DATA_PERIOD) return false;
++	return true;
++}
++static void F35_cal_command(char *c)
++{
++	char b[64];
++	switch(c[0])
++	{
++		case 'H': case 'h': case '?':
++			F35_cal_put("@HELP G|S W= P= D= R=|D(ef)|Z(ero)|M n|Q|X|V\r\n"); break;
++		case 'V': case 'v':
++			F35_cal_put("@VER " F35_CAL_VERSION " " __DATE__ " " __TIME__ "\r\n"); break;
++		case 'G': case 'g':
++			F35_cal_params_line("PAR"); break;
++		case 'S': case 's':
++		{	uint16_t W = F35_cal_W, P = F35_cal_P, D = F35_cal_D, R = F35_cal_R;
++			for(char *q = c + 1; *q; q++)
++				if(q[1] == '=')
++				{	uint16_t v = (uint16_t)atoi(q + 2);
++					switch(q[0]) { case 'W': case 'w': W = v; break; case 'P': case 'p': P = v; break;
++					               case 'D': case 'd': D = v; break; case 'R': case 'r': R = v; break; }
++				}
++			if(!F35_cal_valid(W, P, D, R)) { snprintf(b, sizeof(b), "@ERR bounds W=%u P=%u D=%u R=%u\r\n", W, P, D, R); F35_cal_put(b); break; }
++			F35_cal_nW = W; F35_cal_nP = P; F35_cal_nD = D; F35_cal_nR = R; F35_cal_stage = true;
++			snprintf(b, sizeof(b), "@OK staged W=%u P=%u D=%u R=%u\r\n", W, P, D, R); F35_cal_put(b); break; }
++		case 'D': case 'd':
++			F35_cal_nW = F35_CAL_DEF_W; F35_cal_nP = F35_CAL_DEF_P; F35_cal_nD = F35_CAL_DEF_D; F35_cal_nR = F35_CAL_DEF_R;
++			F35_cal_stage = true; F35_cal_put("@OK defaults staged\r\n"); break;
++		case 'Z': case 'z':
++			F35_cal_reset(); F35_cal_put("@OK zeroed\r\n"); break;
++		case 'M': case 'm':
++		{	long n = atol(c + 1); if(n < 1 || n > 60000) { F35_cal_put("@ERR M 1..60000\r\n"); break; }
++			F35_cal_reset(); F35_cal_run_left = (uint16_t)n; F35_cal_run_id++;
++			snprintf(b, sizeof(b), "@RUN id=%u slots=%u\r\n", F35_cal_run_id, (uint16_t)n); F35_cal_put(b);
++			F35_cal_params_line("PAR"); break; }
++		case 'Q': case 'q': memcpy(&F35_cal_snap, &F35_cal, sizeof(F35_cal)); F35_cal_rep = 0; break;
++		case 'X': case 'x': memcpy(&F35_cal_snap, &F35_cal, sizeof(F35_cal)); F35_cal_hist_line = 0; break;
++		default: F35_cal_put("@ERR unknown (H for help)\r\n");
++	}
++}
++static uint16_t F35_cal_mean(const F35_cal_class_t &k) { return k.n - k.to ? (uint16_t)(k.sum / (k.n - k.to)) : 0; }
++static bool F35_cal_report_line()
++{	// format one report line per idle period; returns false when the report is complete
++	char b[64]; const F35_cal_stats_t &t = F35_cal_snap; const uint8_t L = F35_cal_rep;
++	if(L == 0) snprintf(b, sizeof(b), "@R0 id=%u slots=%u run=%u W=%u P=%u D=%u R=%u\r\n", F35_cal_run_id, t.slots, F35_cal_run_left, F35_cal_W, F35_cal_P, F35_cal_D, F35_cal_R);
++	else if(L == 1) snprintf(b, sizeof(b), "@R1 ok=%u first=%u to=%u late=%u xchk=%lu xmax=%u\r\n", t.sent_ok, t.first_ok, t.to, t.late, (unsigned long)t.extra_checks, t.max_extra_checks);
++	else if(L == 2) snprintf(b, sizeof(b), "@R2 xwait_sum=%lu xwait_max=%u\r\n", (unsigned long)t.extra_wait_sum, t.max_extra_wait);
++	else if(L <= 4) { const F35_cal_class_t &k = t.cls[L - 3];
++		snprintf(b, sizeof(b), "@R%u %s n=%u ok1=%u to=%u min=%u max=%u mean=%u\r\n", L, L == 3 ? "cold" : "warm", k.n, k.ok1, k.to, k.min == 0xFFFF ? 0 : k.min, k.max, F35_cal_mean(k)); }
++	else if(L == 5) { uint16_t w = 0, e = 0, o = 0; for(uint8_t i = 0; i < 8; i++) { w += t.win[i]; e += t.rx_e[i]; o += t.rx_s[i]; }
++		snprintf(b, sizeof(b), "@R5 win=%u E=%u S=%u tq100=%u lqi=%u\r\n", w, e, o, t.slots ? (uint16_t)((uint32_t)(e + o) * 100 / t.slots) : 0, TX_LQI); }
++	else if(L <= 13) { uint8_t i = L - 6;
++		snprintf(b, sizeof(b), "@P%u ch=%u win=%u E=%u S=%u bad=%u\r\n", i, hopping_frequency[i >> 1], t.win[i], t.rx_e[i], t.rx_s[i], t.rx_bad[i]); }
++	else if(L == 14) snprintf(b, sizeof(b), "@R14 per_min=%u per_max=%u per_off50=%u\r\n", t.per_min == 0xFFFF ? 0 : t.per_min, t.per_max, t.per_late);
++	else if(L == 15) snprintf(b, sizeof(b), "@R15 con_max=%u con_sum=%lu drops=%u\r\n", t.con_max_us, (unsigned long)t.con_sum_us, t.drops);
++	else if(L == 16) snprintf(b, sizeof(b), "@R16 acq n=%u ok=%u to=%u ack=%u min=%u max=%u cmax=%u\r\n", t.acq_n, t.acq_ok, t.acq_to, t.acq_ack, t.acq_min == 0xFFFF ? 0 : t.acq_min, t.acq_max, t.acq_checks_max);
++	else { F35_cal_put("@END\r\n"); return false; }
++	F35_cal_put(b); return true;
++}
++static bool F35_cal_hist_out()
++{	// 2 classes x 16 lines x 8 bins; bin b covers [b*8, b*8+8) us after SEND
++	if(F35_cal_hist_line >= 32) { F35_cal_put("@HEND\r\n"); return false; }
++	char b[64]; uint8_t c = F35_cal_hist_line >> 4, l = F35_cal_hist_line & 15; const uint16_t *h = &F35_cal_snap.hist[c][l * 8];
++	snprintf(b, sizeof(b), "@H%c%u %u %u %u %u %u %u %u %u\r\n", c ? 'w' : 'c', l * 8, h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7]);
++	F35_cal_put(b); return true;
++}
++static void F35_cal_service()
++{	// idle-time console: input, at most one formatted line, at most one USB packet; timed (diagnostic overhead).
++	// Runs only if, measured from the actual SEND entry, at least F35_CAL_IDLE_MIN_US remain before the next SEND.
++	const uint32_t t0 = micros();
++	if((uint32_t)(t0 - F35_cal_t_send) + F35_CAL_IDLE_MIN_US > SGF22_F35_DATA_PERIOD) return;
++	while(Serial && usb_cdcacm_data_available())
++	{	uint8_t ch; usb_cdcacm_rx(&ch, 1);
++		if(ch == '\r' || ch == '\n') { if(F35_cal_inlen) { F35_cal_in[F35_cal_inlen] = 0; F35_cal_command(F35_cal_in); F35_cal_inlen = 0; } break; }
++		if(F35_cal_inlen < sizeof(F35_cal_in) - 1) F35_cal_in[F35_cal_inlen++] = ch;
++	}
++	if(F35_cal_rep >= 0) { if(!F35_cal_report_line()) F35_cal_rep = -1; else F35_cal_rep++; }
++	else if(F35_cal_hist_line >= 0) { if(!F35_cal_hist_out()) F35_cal_hist_line = -1; else F35_cal_hist_line++; }
++	F35_cal_flush();
++	const uint16_t dt = (uint16_t)(micros() - t0);
++	if(dt > F35_cal.con_max_us) F35_cal.con_max_us = dt;
++	F35_cal.con_sum_us += dt;
++}
++static void F35_cal_on_send()
++{	// at SEND entry: period check, late completion of a timed-out packet, staged parameters, slot bookkeeping
++	F35_cal_t_send = micros();
++	if(F35_cal_t_prev_send)
++	{	const uint16_t per = (uint16_t)(F35_cal_t_send - F35_cal_t_prev_send);
++		if(per < F35_cal.per_min) F35_cal.per_min = per;
++		if(per > F35_cal.per_max) F35_cal.per_max = per;
++		if(per > SGF22_F35_DATA_PERIOD + 50 || per + 50 < SGF22_F35_DATA_PERIOD) F35_cal.per_late++;
++	}
++	F35_cal_t_prev_send = F35_cal_t_send;
++	if(F35_cal_prev_timeout && XN297_IsPacketSent())
++		F35_cal.late++;                                  // the timed-out packet did go out after the deadline
++	if(F35_cal_run_left && F35_cal.slots >= F35_cal_run_left)
++	{	// end of a run: n slots have completed (including their LISTEN); freeze before this new slot and report
++		memcpy(&F35_cal_snap, &F35_cal, sizeof(F35_cal)); F35_cal_rep = 0; F35_cal_run_left = 0;
++	}
++	if(F35_cal_stage) { F35_cal_W = F35_cal_nW; F35_cal_P = F35_cal_nP; F35_cal_D = F35_cal_nD; F35_cal_R = F35_cal_nR; F35_cal_stage = false; }
++	F35_cal_pos = packet_count & 7;                      // this slot's packet index before F35_send_control increments it
++	F35_cal_checks = 0;
++	F35_cal.slots++;
++}
++static void F35_cal_on_detect(uint16_t det_us)
++{
++	F35_cal_class_t &k = F35_cal.cls[F35_cal_prev_warm];
++	k.n++; if(F35_cal_checks == 1) { k.ok1++; F35_cal.first_ok++; }
++	if(det_us < k.min) k.min = det_us;
++	if(det_us > k.max) k.max = det_us;
++	k.sum += det_us;
++	uint16_t bin = det_us / F35_CAL_HBIN_US; if(bin >= F35_CAL_HBINS) bin = F35_CAL_HBINS - 1;
++	F35_cal.hist[F35_cal_prev_warm][bin]++;
++	F35_cal.sent_ok++;
++	if(F35_cal_checks > 1) { F35_cal.extra_checks += F35_cal_checks - 1; if(F35_cal_checks - 1 > F35_cal.max_extra_checks) F35_cal.max_extra_checks = F35_cal_checks - 1; }
++	F35_cal.win[F35_cal_pos]++;
++	F35_cal_prev_warm = 0; F35_cal_prev_timeout = 0;     // LISTEN powers the radio down: next slot is cold
++}
++static void F35_cal_on_timeout()
++{
++	F35_cal_class_t &k = F35_cal.cls[F35_cal_prev_warm];
++	k.n++; k.to++; F35_cal.to++;
++	F35_cal.extra_checks += F35_cal_checks ? F35_cal_checks - 1 : 0;
++	F35_cal_prev_warm = 1; F35_cal_prev_timeout = 1;     // timeout path does not power down: next slot is warm
++}
++static void F35_cal_on_reply(uint8_t len)
++{
++	if(len == 0) F35_cal.rx_e[F35_cal_pos]++;
++	else if(len == 1) F35_cal.rx_s[F35_cal_pos]++;
++	else F35_cal.rx_bad[F35_cal_pos]++;                  // RX_DR with CRC error (255) or unexpected length
++}
++#endif // F35_CAL_CONSOLE
++
+ static uint16_t __attribute__((unused)) F35_callback()
+ {
+     // End_Bind shortens bind_counter to two. Before acquisition, finish
+@@ -475,6 +700,9 @@ static uint16_t __attribute__((unused)) F35_callback()
+     switch(F35_state)
+     {
+         case F35_ACQUIRE_SEND_A0:
++            #ifdef F35_CAL_CONSOLE
++                F35_cal_t_acq = micros(); F35_cal_acq_checks = 0;
++            #endif
+             F35_send_bind(0xA0);
+             F35_elapsed = F35_FIRST_POLL_US;
+             F35_state = F35_ACQUIRE_WAIT_TX;
+@@ -484,6 +712,43 @@ static uint16_t __attribute__((unused)) F35_callback()
+         case F35_FLIGHT_WAIT_TX:
+         {
+             const bool acquiring = F35_state == F35_ACQUIRE_WAIT_TX;
++            #ifdef F35_CAL_CONSOLE
++                if(!acquiring)
++                {   // calibration flight path: first check after W, then callback polls every P, or a counted spin (P = 0)
++                    const uint32_t t_cb = micros();
++                    F35_cal_checks++;
++                    bool sent = XN297_IsPacketSent();
++                    uint32_t now = t_cb;
++                    if(!sent && F35_cal_P == 0)
++                        do { F35_cal_checks++; sent = XN297_IsPacketSent(); now = micros(); }
++                        while(!sent && (uint32_t)(now - F35_cal_t_send) < F35_cal_D);
++                    if(!sent)
++                    {
++                        if(F35_cal_P && F35_elapsed < F35_cal_D)
++                        {
++                            F35_elapsed += F35_cal_P;
++                            return F35_cal_P;
++                        }
++                        F35_cal_on_timeout();
++                        F35_state = F35_FLIGHT_SEND;
++                        F35_cal_service();                  // radio idle (still powered) until the next SEND
++                        return SGF22_F35_DATA_PERIOD - F35_elapsed;
++                    }
++                    const uint32_t t_det = micros();
++                    XN297_SetTxRxMode(RX_EN);                // receiver first, bookkeeping while it settles
++                    const uint16_t spent = F35_cal_P == 0 ? (uint16_t)(now - t_cb) : 0;
++                    F35_cal_on_detect((uint16_t)(t_det - F35_cal_t_send));
++                    if(F35_cal_checks > 1)
++                    {   // extra wait after the first check: measured for the spin, scheduled for callback polls
++                        const uint16_t xw = F35_cal_P == 0 ? spent : F35_elapsed - F35_cal_W;
++                        F35_cal.extra_wait_sum += xw; if(xw > F35_cal.max_extra_wait) F35_cal.max_extra_wait = xw;
++                    }
++                    F35_elapsed += spent + F35_cal_R;
++                    F35_state = F35_FLIGHT_LISTEN;
++                    return spent + F35_cal_R;
++                }
++                F35_cal_acq_checks++;
++            #endif
+             if(!XN297_IsPacketSent())
+             {
+                 if(F35_elapsed < F35_TX_TIMEOUT_US)
+@@ -492,10 +757,20 @@ static uint16_t __attribute__((unused)) F35_callback()
+                     F35_elapsed += poll_us;
+                     return poll_us;
+                 }
++                #ifdef F35_CAL_CONSOLE
++                    F35_cal.acq_n++; F35_cal.acq_to++;
++                #endif
+                 F35_state = acquiring ? F35_ACQUIRE_SEND_A0 : F35_FLIGHT_SEND;
+                 return (acquiring ? SGF22_F35_BIND_PERIOD : SGF22_F35_DATA_PERIOD) - F35_elapsed;
+             }
+             XN297_SetTxRxMode(RX_EN);
++            #ifdef F35_CAL_CONSOLE
++            {   const uint16_t det = (uint16_t)(micros() - F35_cal_t_acq);
++                F35_cal.acq_n++; F35_cal.acq_ok++;
++                if(det < F35_cal.acq_min) F35_cal.acq_min = det;
++                if(det > F35_cal.acq_max) F35_cal.acq_max = det;
++                if(F35_cal_acq_checks > F35_cal.acq_checks_max) F35_cal.acq_checks_max = F35_cal_acq_checks; }
++            #endif
+             F35_elapsed += F35_RX_WINDOW_US;
+             F35_state = acquiring ? F35_ACQUIRE_LISTEN : F35_FLIGHT_LISTEN;
+             return F35_RX_WINDOW_US;
+@@ -509,7 +784,11 @@ static uint16_t __attribute__((unused)) F35_callback()
+             XN297_SetTxRxMode(TXRX_OFF);
+             if(ack)
+             {
+-                debugln("F35 bind ACK detected");
++                #ifdef F35_CAL_CONSOLE
++                    F35_cal.acq_ack++;                   // no USB output inside the acquisition exchange
++                #else
++                    debugln("F35 bind ACK detected");
++                #endif
+                 F35_state = F35_CONFIRM_A1;
+                 bind_counter = SGF22_F35_A1_COUNT;
+                 return 100; // exact v7 immediate confirmation scheduling
+@@ -528,10 +807,18 @@ static uint16_t __attribute__((unused)) F35_callback()
+             return SGF22_F35_BIND_PERIOD;
+ 
+         case F35_FLIGHT_SEND:
++            #ifdef F35_CAL_CONSOLE
++                F35_cal_on_send();
++            #endif
+             #ifdef SGF22_HUB_TELEMETRY
+                 F35_telem_tick();
+             #endif
+             F35_send_control();
++            #ifdef F35_CAL_CONSOLE
++                F35_elapsed = F35_cal_W;
++                F35_state = F35_FLIGHT_WAIT_TX;
++                return F35_cal_W;
++            #endif
+             F35_elapsed = F35_FIRST_POLL_US;
+             F35_state = F35_FLIGHT_WAIT_TX;
+             return F35_FIRST_POLL_US;
+@@ -539,6 +826,9 @@ static uint16_t __attribute__((unused)) F35_callback()
+         case F35_FLIGHT_LISTEN:
+             F35_process_status();
+             XN297_SetTxRxMode(TXRX_OFF);
++            #ifdef F35_CAL_CONSOLE
++                F35_cal_service();                      // radio powered down until the next SEND
++            #endif
+             F35_state = F35_FLIGHT_SEND;
+             if(F35_elapsed >= SGF22_F35_DATA_PERIOD)
+                 return F35_POLL_US;
+-- 
+2.43.0
+

@@ -1,0 +1,23 @@
+{
+ "id": "D1-order-jump",
+ "role": "exploratory (diagnostic)",
+ "rounds": 4,
+ "slots": 2000,
+ "seed": 80,
+ "purpose": "First-vs-second-packet split: V13 order (21-68-52-36: jumps +47,-16,-16,-15) vs V11 order (21-52-36-68: +31,-16,+32,-47) on the bound identity 2F 00 6A. Per-slot W sweep 492..512 us at 1 us with raw stream: completion edge per slot position, destination channel, source channel and jump distance. If the shift is the RF_CH write (SPI) it is the same for every jump; if it is synthesizer settling it scales with the jump.",
+ "conditions": {
+  "SW_V13": {
+   "W": 492,
+   "V": 1,
+   "U": 21,
+   "G": 1
+  },
+  "SW_V11": {
+   "W": 492,
+   "V": 1,
+   "U": 21,
+   "G": 1,
+   "O": 1
+  }
+ }
+}

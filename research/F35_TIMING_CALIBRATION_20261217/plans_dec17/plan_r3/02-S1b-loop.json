@@ -1,0 +1,18 @@
+{
+ "id": "02-S1b-loop",
+ "role": "confirmatory (prior: 14 Dec)",
+ "rounds": 2,
+ "slots": 1500,
+ "seed": 42,
+ "purpose": "Gate G1: Pascal's counted loop run continuously (P=0): direct detection range vs 14 Dec (497-520 us). Reception cost known: timing only.",
+ "conditions": {
+  "SPIN": {
+   "W": 420,
+   "P": 0,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 0.2,
+ "plan": "queue",
+ "information": "Detection range at ~10 us resolution, cold start, per channel"
+}

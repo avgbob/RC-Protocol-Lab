@@ -46,6 +46,7 @@ The working history of this project, including preservation archives and earlier
 
 - Final findings: [`research/F35_SGF22_FINAL_20261217/`](research/F35_SGF22_FINAL_20261217/)
 - Cross-family census and XN297Dump defects: [`research/UPSTREAM_MOD4_CENSUS/`](research/UPSTREAM_MOD4_CENSUS/)
+- Timing calibration (TX completion, receive window, constants): [`research/F35_TIMING_CALIBRATION_20261217/`](research/F35_TIMING_CALIBRATION_20261217/)
 
 ## Licence
 

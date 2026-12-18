@@ -1,0 +1,19 @@
+{
+ "id": "00b-P0-smoke-after-throttle",
+ "role": "setup",
+ "rounds": 2,
+ "slots": 1000,
+ "seed": 40,
+ "purpose": "Same smoke check, no rebind: after the operator throttle step (bind confirmation).",
+ "conditions": {
+  "BASE": {},
+  "STREAM": {
+   "G": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 0.9,
+ "plan": "queue",
+ "information": "Bind; console, bridge and stream work on hardware",
+ "operator_before": "Motor physically disconnected: move the radio THROTTLE stick fully UP, then back DOWN to minimum. Press Enter."
+}

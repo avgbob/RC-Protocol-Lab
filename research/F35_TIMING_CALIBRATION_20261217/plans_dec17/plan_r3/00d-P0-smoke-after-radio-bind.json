@@ -1,0 +1,18 @@
+{
+ "id": "00d-P0-smoke-after-radio-bind",
+ "role": "setup",
+ "rounds": 2,
+ "slots": 1000,
+ "seed": 40,
+ "purpose": "Smoke check after the manual radio bind (module identity from the radio RX number); no USB bind.",
+ "conditions": {
+  "BASE": {},
+  "STREAM": {
+   "G": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 0.9,
+ "plan": "queue",
+ "information": "Bind; console, bridge and stream work on hardware"
+}

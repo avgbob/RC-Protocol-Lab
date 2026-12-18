@@ -1,0 +1,15 @@
+{
+ "id": "C1-confirm-TEMPLATE",
+ "role": "confirmatory",
+ "rounds": 10,
+ "slots": 4000,
+ "seed": 70,
+ "purpose": "Only if a declared rule produces a candidate: candidate vs production, new seed, own identity + one identity with a different order (declared before running).",
+ "conditions": {
+  "PROD": {},
+  "CAND": {}
+ },
+ "estimated_minutes": 11.9,
+ "plan": "gated",
+ "information": "Independent confirmation, 2 identities x 80,000 slots"
+}

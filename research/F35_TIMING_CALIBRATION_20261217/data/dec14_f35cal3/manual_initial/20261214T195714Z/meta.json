@@ -1,0 +1,35 @@
+{
+ "kind": "run",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8",
+  "emu": "3538f18",
+  "build": "Dec 14 2026 14:45:56",
+  "caps": [
+   "cal3"
+  ],
+  "params": {
+   "W": 125,
+   "P": 95,
+   "D": 600,
+   "R": 700,
+   "T": 3970,
+   "stg": 0,
+   "run": 0
+  },
+  "port": "COM4",
+  "identity": "f35cal 3|current|36d77b8|3538f18|Dec 14 2026 14:45:56"
+ },
+ "argv": [
+  "f35cal.py",
+  "run",
+  "--port",
+  "COM4",
+  "--slots",
+  "2000",
+  "--hist"
+ ],
+ "utc": "2026-12-14T19:57:15.420622+00:00",
+ "note": "bench-only calibration console; EDF disconnected"
+}

@@ -1,0 +1,159 @@
+From 1b87c3632d221786c3b6bdfa6ae2a3043036e14d Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 19:44:35 -0500
+Subject: [PATCH 07/11] f35cal 4 r3: SEND 4 us bins to 252 us, WAIT_TX to 63
+ us, stream formatted in the console (excluded from LISTEN); bridge:
+ battery-in-after-A0 bind, reply check after bind
+
+---
+ Multiprotocol/F35_cal4.h                | 37 +++++++++++++++----------
+ Multiprotocol/SGF22_nrf24l01.ino        |  4 +--
+ tools/f35_cal4_host/f35cal4_bridge.py   | 12 +++++++-
+ tools/f35_cal4_host/selftest_output.txt |  2 +-
+ 4 files changed, 37 insertions(+), 18 deletions(-)
+
+diff --git a/Multiprotocol/F35_cal4.h b/Multiprotocol/F35_cal4.h
+index 1335788..eee8f3b 100644
+--- a/Multiprotocol/F35_cal4.h
++++ b/Multiprotocol/F35_cal4.h
+@@ -69,9 +69,9 @@ struct F35C_stats_t {
+ 	uint32_t cls_n[6], cls_to[6]; uint16_t cls_min[6], cls_max[6];          // class = start (0 cold, 1 warm after timeout,
+ 	uint16_t det[6][F35C_DET_N]; uint32_t det_lo, det_hi;                   //   2 standby) * 2 + second packet of the dwell
+ 	uint16_t ws_n[32][2], ws_ok[32][2]; uint32_t ws_warm;
+-	uint16_t send_d[2][64];                                                 // 2 us bins (last = overflow)
++	uint16_t send_d[2][64];                                                 // 4 us bins, 0..251 (last = overflow)
+ 	uint16_t rfch_d[32];                                                    // 1 us bins
+-	uint32_t poll_d[32];                                                    // 1 us bins
++	uint32_t poll_d[64];                                                    // 1 us bins, 0..62 (last = overflow)
+ 	uint16_t lis_d[64];                                                     // 2 us bins
+ 	uint16_t con_d[64];                                                     // 16 us bins
+ 	uint16_t turn[32];                                                      // 1 us bins
+@@ -115,7 +115,9 @@ static char F35C_out[512]; static uint16_t F35C_oh, F35C_ot;
+ static char F35C_in[100]; static uint8_t F35C_inlen; static bool F35C_in_over;
+ static int8_t F35C_rep = -1; static int16_t F35C_hl = -1;
+ static uint16_t F35C_disc_slots, F35C_hb_slots;
+-static char F35C_stream[96]; static uint32_t F35C_s_slot[3]; static bool F35C_stream_due; static uint16_t F35C_seq;
++static char F35C_stream[96]; static uint32_t F35C_s_slot[3];
++struct F35C_srec_t { uint16_t seq, det, turn, late, checks, pr, dl; int16_t dev; uint8_t pos, rx, hit, w, st; uint32_t upd, force, near; };
++static F35C_srec_t F35C_srec; static bool F35C_stream_due; static uint16_t F35C_seq;
+ 
+ static void F35C_add(uint32_t &a, uint32_t v) { if(a > 0xFFFFFFFFUL - v) { a = 0xFFFFFFFFUL; F35C.sat |= 1; } else a += v; }
+ static void F35C_inc16(uint16_t &a) { if(a == 0xFFFF) F35C.sat |= 1; else a++; }
+@@ -369,10 +371,10 @@ static uint8_t F35C_hist_desc(uint8_t i, F35C_hist_t &h)
+ 		case 7:  h = { "ws_ok1", 0, 32, 0, 0, 1 }; return 1;
+ 		case 8:  h = { "ws_n2", 0, 32, 0, 0, 1 }; return 1;
+ 		case 9:  h = { "ws_ok2", 0, 32, 0, 0, 1 }; return 1;
+-		case 10: h = { "send1", t.send_d[0], 64, 2, 0, 2 }; return 1;
+-		case 11: h = { "send2", t.send_d[1], 64, 2, 0, 2 }; return 1;
++		case 10: h = { "send1", t.send_d[0], 64, 2, 0, 4 }; return 1;
++		case 11: h = { "send2", t.send_d[1], 64, 2, 0, 4 }; return 1;
+ 		case 12: h = { "rfch", t.rfch_d, 32, 2, 0, 1 }; return 1;
+-		case 13: h = { "poll", t.poll_d, 32, 4, 0, 1 }; return 1;
++		case 13: h = { "poll", t.poll_d, 64, 4, 0, 1 }; return 1;
+ 		case 14: h = { "listen", t.lis_d, 64, 2, 0, 2 }; return 1;
+ 		case 15: h = { "console", t.con_d, 64, 2, 0, 16 }; return 1;
+ 		case 16: h = { "turn", t.turn, 32, 2, 0, 1 }; return 1;
+@@ -409,6 +411,14 @@ static bool F35C_hist_out()
+ 	}
+ }
+ 
++static void F35C_stream_format()
++{	// ~seq pos det_us turn_us late_send_us checks period_dev_us rx(0 none,1 E,2 S,3 bad) probe_us probe_hit w_index start
++	//  send_deadline(TIMER2 ticks: phase in the 32.768 ms wrap) updates forced_updates short_or_near_deadlines (this exchange)
++	const F35C_srec_t &r = F35C_srec;
++	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u %u %lu %lu %lu\r\n", r.seq, r.pos, r.det, r.turn, r.late,
++	         r.checks, r.dev, r.rx, r.pr, r.hit, r.w, r.st, r.dl, UL(r.upd), UL(r.force), UL(r.near));
++	F35C_put(F35C_stream);
++}
+ // ---- idle-time console ------------------------------------------------------------------------------------------------------
+ static int16_t F35C_remaining_us()
+ {	// time left before the absolute deadline of the next SEND; negative = past it
+@@ -432,7 +442,7 @@ static void F35C_service(int16_t remaining)
+ 		if(F35C_inlen < sizeof(F35C_in) - 1) F35C_in[F35C_inlen++] = ch; else F35C_in_over = true;
+ 	}
+ 	if(Serial && F35C_free() >= F35C_LINE)
+-	{	if(F35C_stream_due) { F35C_put(F35C_stream); F35C_stream_due = false; }
++	{	if(F35C_stream_due) { F35C_stream_format(); F35C_stream_due = false; }
+ 		else if(F35C_msg)
+ 		{	if(F35C_msg == 1) F35C_putf("@BIND ok ms=%lu\r\n", UL(F35C_msg_ms));
+ 			else if(F35C_msg == 2) F35C_put("@BIND timeout: previous identity restored\r\n");
+@@ -577,14 +587,13 @@ static void F35C_probe_record()
+ 	F35C_inc16(F35C.pr_n[b]); if(F35C_pr_hit) F35C_inc16(F35C.pr_hit[b]);
+ }
+ static void F35C_stream_line()
+-{
++{	// snapshot only (cheap); the line is formatted by the console service, whose time is measured and excluded from LISTEN
+ 	if(!F35C_meas || !F35C_p.G) return;
+-	// ~seq pos det_us turn_us late_send_us checks period_dev_us rx(0 none,1 E,2 S,3 bad) probe_us probe_hit w_index start
+-	//  send_deadline(TIMER2 ticks: phase in the 32.768 ms wrap) updates forced_updates short_or_near_deadlines (this exchange)
+-	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u %u %lu %lu %lu\r\n", F35C_seq++, F35C_pos, F35C_det_us,
+-	         F35C_turn_us, F35C_late_send, F35C_checks, F35C_perdev, F35C_rx, F35C_pr_off, F35C_pr_hit ? 1 : 0, F35C_wslot, F35C_slot_start,
+-	         F35C_send_dl, UL(f35s_upd - F35C_s_slot[0]), UL(f35s_force - F35C_s_slot[1]), UL(f35s_small + f35s_short - F35C_s_slot[2]));
+-	F35C_stream_due = true;                              // emitted by the next console service, before anything else
++	F35C_srec_t &r = F35C_srec;
++	r.seq = F35C_seq++; r.pos = F35C_pos; r.det = F35C_det_us; r.turn = F35C_turn_us; r.late = F35C_late_send; r.checks = F35C_checks;
++	r.dev = F35C_perdev; r.rx = F35C_rx; r.pr = F35C_pr_off; r.hit = F35C_pr_hit ? 1 : 0; r.w = F35C_wslot; r.st = F35C_slot_start;
++	r.dl = F35C_send_dl; r.upd = f35s_upd - F35C_s_slot[0]; r.force = f35s_force - F35C_s_slot[1]; r.near = f35s_small + f35s_short - F35C_s_slot[2];
++	F35C_stream_due = true;
+ }
+ 
+ // ---- acquisition hooks (A test and USB identity binds) ----------------------------------------------------------------------------
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index 2699ac4..6f26734 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -622,8 +622,8 @@ static uint16_t __attribute__((unused)) F35_callback()
+ 	{
+ 		uint16_t d = F35C_us_since(t0);
+ 		d = d > F35C_con_us ? d - F35C_con_us : 0;
+-		if(st == F35_FLIGHT_SEND && F35_state == F35_FLIGHT_WAIT_TX) { const uint16_t b = d >> 1; F35C_inc16(F35C.send_d[pos & 1][b > 63 ? 63 : b]); }
+-		else if(st == F35_FLIGHT_WAIT_TX) F35C_inc(F35C.poll_d[d > 31 ? 31 : d]);
++		if(st == F35_FLIGHT_SEND && F35_state == F35_FLIGHT_WAIT_TX) { const uint16_t b = d >> 2; F35C_inc16(F35C.send_d[pos & 1][b > 63 ? 63 : b]); }
++		else if(st == F35_FLIGHT_WAIT_TX) F35C_inc(F35C.poll_d[d > 63 ? 63 : d]);
+ 		else if(st == F35_FLIGHT_LISTEN && !probe) { const uint16_t b = d >> 1; F35C_inc16(F35C.lis_d[b > 63 ? 63 : b]); }
+ 	}
+ 	return r;
+diff --git a/tools/f35_cal4_host/f35cal4_bridge.py b/tools/f35_cal4_host/f35cal4_bridge.py
+index 62b4ade..00d3168 100644
+--- a/tools/f35_cal4_host/f35cal4_bridge.py
++++ b/tools/f35_cal4_host/f35cal4_bridge.py
+@@ -92,12 +92,22 @@ class Bridge:
+             if req.get('operator_before'):
+                 self.ask(req['operator_before'] + '  (press Enter when done)')
+             if req.get('bind'):
+-                print(f'binding identity {req["bind"]}: switch the aircraft OFF and ON again now (within 20 s)')
++                self.ask(f'BIND {req["bind"]}: UNPLUG the aircraft battery now and keep it unplugged, then press Enter.')
++                print('>>> module is sending bind packets: PLUG the aircraft battery in NOW (within 20 s) <<<'); sys.stdout.flush()
+                 b = self.con.bind(req['bind'])
+                 summary['bind'] = b; summary['events'].append(dict(t=now(), bind=b))
+                 print('bind:', b['result'], '|', b['id'])
+                 if not b['ok']:
+                     raise F35Error(f'bind failed: {b["result"]}')
++                print('leave the aircraft powered from now on; checking that it replies...')
++                self.con.wait(1.0)
++                chk = self.con.measure({}, 500)
++                rx = sum(chk['report'][f'@P{i}']['E'] + chk['report'][f'@P{i}']['S'] for i in range(8))
++                summary['bind_check_replies'] = rx
++                self.restore()
++                print(f'replies in 500 slots after the bind: {rx}')
++                if rx == 0:
++                    raise F35Error('bound, but the aircraft sends no replies: stopping (check the aircraft LED, then rerun this request)')
+             kind = req.get('kind', 'flight')
+             conds = req['conditions']
+             rng = random.Random(req.get('seed', 1))
+diff --git a/tools/f35_cal4_host/selftest_output.txt b/tools/f35_cal4_host/selftest_output.txt
+index 0472b5e..081ebd8 100644
+--- a/tools/f35_cal4_host/selftest_output.txt
++++ b/tools/f35_cal4_host/selftest_output.txt
+@@ -61,7 +61,7 @@ T11 acquisition test (aircraft off): bind poll constants
+   [PASS] back to flight, identity and hops unchanged
+   [PASS] A test with J=50 recorded with its parameters
+ T12 telemetry off (E=0) and raw stream (G=1)
+-  [PASS] telemetry frames 31 with E=1, 0 with E=0
++  [PASS] telemetry frames 30 with E=1, 0 with E=0
+   [PASS] one parseable raw line per slot (1000)
+   [PASS] stream fits the console budget (slack min 2712 us)
+ T13 safety: heartbeat loss, host loss, detached run at defaults
+-- 
+2.43.0
+

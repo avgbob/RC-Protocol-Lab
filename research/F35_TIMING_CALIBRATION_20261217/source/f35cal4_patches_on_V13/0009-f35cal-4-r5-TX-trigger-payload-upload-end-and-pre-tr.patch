@@ -1,0 +1,333 @@
+From a6a61c19fd9827cb1c247f1fe39dfd2693674dc3 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 20:13:43 -0500
+Subject: [PATCH 09/11] f35cal 4 r5: TX trigger (payload upload end) and
+ pre-trigger timestamps per packet class, C=1 rewrites RF_CH on every packet;
+ includes r4 HOPDIAG bind
+
+---
+ Multiprotocol/F35_cal4.h                | 46 ++++++++++++++++---------
+ Multiprotocol/SGF22_nrf24l01.ino        | 11 +++++-
+ tools/f35_cal4_host/cal4_host.cpp       |  9 ++++-
+ tools/f35_cal4_host/f35cal4.py          |  6 ++--
+ tools/f35_cal4_host/f35cal4_analyze.py  |  9 ++---
+ tools/f35_cal4_host/selftest_output.txt |  8 +++--
+ 6 files changed, 62 insertions(+), 27 deletions(-)
+
+diff --git a/Multiprotocol/F35_cal4.h b/Multiprotocol/F35_cal4.h
+index e8b7c98..6a9cc80 100644
+--- a/Multiprotocol/F35_cal4.h
++++ b/Multiprotocol/F35_cal4.h
+@@ -65,9 +65,9 @@ extern "C" uint32 usb_cdcacm_data_available(void);
+ static_assert(F35C_INIT_THR <= F35C_INIT_CAP, "init throttle above its cap");
+ 
+ // ---- parameters ------------------------------------------------------------------------------------------------------
+-struct F35C_par_t { uint16_t W, P, D, R, F, J; uint8_t T, O, K, E, G, L, V, U, I; };
++struct F35C_par_t { uint16_t W, P, D, R, F, J; uint8_t T, O, K, E, G, L, V, U, I, C; };
+ static const F35C_par_t F35C_DEF = { F35_FLIGHT_FIRST_POLL_US, F35_FLIGHT_POLL_US, F35_TX_TIMEOUT_US, F35_RX_WINDOW_US,
+-                                     F35_FIRST_POLL_US, F35_POLL_US, 0, 0, 0, 1, 0, 0, 0, 1, 1 };
++                                     F35_FIRST_POLL_US, F35_POLL_US, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0 };
+ static F35C_par_t F35C_p = F35C_DEF, F35C_np;   // active / staged (applied at the next SEND)
+ static bool F35C_stage;
+ 
+@@ -83,6 +83,8 @@ struct F35C_stats_t {
+ 	uint16_t lis_d[64];                                                     // 2 us bins
+ 	uint16_t con_d[64];                                                     // 16 us bins
+ 	uint16_t turn[32];                                                      // 1 us bins
++	uint16_t trig[2][256];                                                  // SEND entry -> payload upload end (TX trigger), 1 us bins 0..255
++	uint16_t pre[64];                                                       // SEND entry -> F35_send_control start (console bookkeeping), 1 us bins
+ 	uint32_t lat[3][32]; uint16_t late_max[3];                             // 1 us bins: SEND, POLL, LISTEN
+ 	uint16_t per[64]; uint32_t per_lo, per_hi, per_gt30; int16_t per_dmin, per_dmax;   // deviation -32..+31 us
+ 	uint16_t pr_n[F35C_PR_N], pr_hit[F35C_PR_N]; uint32_t pr_lo, pr_hi, pr_badend;
+@@ -107,7 +109,7 @@ static uint32_t F35C_us_send, F35C_us_prev_send;
+ static uint16_t F35C_send_dl;         // this SEND's deadline (OCR1A)
+ static uint16_t F35C_period = SGF22_F35_DATA_PERIOD, F35C_prev_period = SGF22_F35_DATA_PERIOD;
+ static uint8_t F35C_pos, F35C_slot_start, F35C_start = 0, F35C_prev_timeout, F35C_ws_idx, F35C_wslot;
+-static uint16_t F35C_Wslot, F35C_checks, F35C_det_us, F35C_turn_us, F35C_con_us;
++static uint16_t F35C_Wslot, F35C_checks, F35C_det_us, F35C_turn_us, F35C_con_us, F35C_t_trig, F35C_trig_us, F35C_pre_us;
+ static uint8_t F35C_pr_idx; static uint16_t F35C_pr_k; static bool F35C_pr_pending, F35C_pr_hit; static uint16_t F35C_pr_off;
+ static uint16_t F35C_win_left;
+ static int16_t F35C_late_send; static int16_t F35C_perdev; static uint8_t F35C_rx;
+@@ -125,7 +127,7 @@ static char F35C_in[100]; static uint8_t F35C_inlen; static bool F35C_in_over;
+ static int8_t F35C_rep = -1; static int16_t F35C_hl = -1;
+ static uint16_t F35C_disc_slots, F35C_hb_slots;
+ static char F35C_stream[96]; static uint32_t F35C_s_slot[3];
+-struct F35C_srec_t { uint16_t seq, det, turn, late, checks, pr, dl; int16_t dev; uint8_t pos, rx, hit, w, st; uint32_t upd, force, near; };
++struct F35C_srec_t { uint16_t seq, det, turn, late, checks, pr, dl, trig, pre; int16_t dev; uint8_t pos, rx, hit, w, st; uint32_t upd, force, near; };
+ static F35C_srec_t F35C_srec; static bool F35C_stream_due; static uint16_t F35C_seq;
+ 
+ static void F35C_add(uint32_t &a, uint32_t v) { if(a > 0xFFFFFFFFUL - v) { a = 0xFFFFFFFFUL; F35C.sat |= 1; } else a += v; }
+@@ -195,10 +197,10 @@ static void F35C_apply_defaults()
+ }
+ static void F35C_stop(const char *msg)
+ {	F35C_cancel(); F35C_np = F35C_DEF; F35C_stage = true; if(msg) F35C_put(msg); }
+-static bool F35C_valid(const uint32_t *v)   // W P D R F J T O K E G L V U I
++static bool F35C_valid(const uint32_t *v)   // W P D R F J T O K E G L V U I C
+ {
+ 	const uint32_t W = v[0], P = v[1], D = v[2], R = v[3], F = v[4], J = v[5], T = v[6], O = v[7], K = v[8], E = v[9], G = v[10],
+-	               L = v[11], V = v[12], U = v[13], I = v[14];
++	               L = v[11], V = v[12], U = v[13], I = v[14], Cw = v[15];
+ 	if(W < 100 || W > 900) return false;
+ 	if(P != 0 && (P < 50 || P > 200)) return false;              // P < 50 reached the timer-wrap race on 14 Dec
+ 	if(U < 1 || U > 32 || V > 20 || (U > 1 && V == 0)) return false;
+@@ -206,7 +208,7 @@ static bool F35C_valid(const uint32_t *v)   // W P D R F J T O K E G L V U I
+ 	if(R < 200 || R > 1500) return false;
+ 	if(D + R + F35C_GUARD_US > 3968) return false;               // shortest period (stock-like 3,968 us)
+ 	if(F < 20 || F > 2000 || J < 20 || J > 500) return false;    // bind constants: only the A test and USB binds use them
+-	if(T > 1 || O > 1 || K > 1 || E > 1 || G > 1 || L > 1 || I > 1) return false;
++	if(T > 1 || O > 1 || K > 1 || E > 1 || G > 1 || L > 1 || I > 1 || Cw > 1) return false;
+ 	if(L && R < F35C_PR_MIN + 40) return false;
+ 	if(G && !I) return false;
+ 	return true;
+@@ -228,8 +230,8 @@ static bool F35C_hex2(char *&q, uint8_t &b)
+ }
+ static void F35C_par_line(const char *tag, const F35C_par_t &p)
+ {
+-	F35C_putf("%s W=%u P=%u D=%u R=%u F=%u J=%u T=%u O=%u K=%u E=%u G=%u L=%u V=%u U=%u I=%u stg=%u run=%u\r\n", tag,
+-	          p.W, p.P, p.D, p.R, p.F, p.J, p.T, p.O, p.K, p.E, p.G, p.L, p.V, p.U, p.I, F35C_stage ? 1 : 0,
++	F35C_putf("%s W=%u P=%u D=%u R=%u F=%u J=%u T=%u O=%u K=%u E=%u G=%u L=%u V=%u U=%u I=%u C=%u stg=%u run=%u\r\n", tag,
++	          p.W, p.P, p.D, p.R, p.F, p.J, p.T, p.O, p.K, p.E, p.G, p.L, p.V, p.U, p.I, p.C, F35C_stage ? 1 : 0,
+ 	          (F35C_run_left || F35C_acq_left) ? 1 : 0);
+ }
+ static void F35C_id_line()
+@@ -266,7 +268,7 @@ static void F35C_command(char *c)
+ 	{
+ 		case 'B': case 'b': if(c[1]) F35C_put("@ERR syntax B\r\n"); break;
+ 		case 'H': case 'h': case '?':
+-			F35C_put("@HELP V C G N S(W P D R F J T O K E G L V U I) D K Z M(n[ d]) A(n) Q Y I(id) X T B\r\n"); break;
++			F35C_put("@HELP V C G N S(W P D R F J T O K E G L V U I C) D K Z M(n[ d]) A(n) Q Y I(id) X T B\r\n"); break;
+ 		case 'X': case 'x':
+ 			F35C_motors_ok = true; F35C_motors_ms = millis();
+ 			F35C_put("@OK motors disconnected confirmed (30 s)\r\n"); break;
+@@ -283,14 +285,14 @@ static void F35C_command(char *c)
+ 			F35C_put("@VER " F35C_VERSION " base=V13 src=" F35C_SRC " build=" F35C_BUILD "\r\n");
+ 			F35C_put("@BUILD " __DATE__ " " __TIME__ "\r\n"); break;
+ 		case 'C': case 'c':
+-			F35C_put("@CAP " F35C_CAPS " stop=K hb=B hb_slots=756 bounds=W100-900,P0|50-200,D-1200,R200-1500,F20-2000,J20-500,U1-32,V0-20\r\n"); break;
++			F35C_put("@CAP " F35C_CAPS " stop=K hb=B hb_slots=756 bounds=W100-900,P0|50-200,D-1200,R200-1500,F20-2000,J20-500,U1-32,V0-20 trig=1\r\n"); break;
+ 		case 'K': case 'k': F35C_stop("@OK stopped\r\n"); break;
+ 		case 'G': case 'g': F35C_par_line("@PAR", F35C_p); break;
+ 		case 'N': case 'n': F35C_id_line(); break;
+ 		case 'S': case 's':
+-		{	static const char keys[] = "WPDRFJTOKEGLVUI";
++		{	static const char keys[] = "WPDRFJTOKEGLVUIC";
+ 			const F35C_par_t &s = F35C_stage ? F35C_np : F35C_p;
+-			uint32_t v[15] = { s.W, s.P, s.D, s.R, s.F, s.J, s.T, s.O, s.K, s.E, s.G, s.L, s.V, s.U, s.I };
++			uint32_t v[16] = { s.W, s.P, s.D, s.R, s.F, s.J, s.T, s.O, s.K, s.E, s.G, s.L, s.V, s.U, s.I, s.C };
+ 			char *q = c + 1; uint8_t nkeys = 0; bool ok = *q == ' ';
+ 			while(*q && ok)
+ 			{	if(*q == ' ') { q++; continue; }
+@@ -305,7 +307,7 @@ static void F35C_command(char *c)
+ 			if(!F35C_valid(v)) { F35C_put("@ERR bounds\r\n"); break; }
+ 			F35C_np.W = v[0]; F35C_np.P = v[1]; F35C_np.D = v[2]; F35C_np.R = v[3]; F35C_np.F = v[4]; F35C_np.J = v[5];
+ 			F35C_np.T = v[6]; F35C_np.O = v[7]; F35C_np.K = v[8]; F35C_np.E = v[9]; F35C_np.G = v[10]; F35C_np.L = v[11];
+-			F35C_np.V = v[12]; F35C_np.U = v[13]; F35C_np.I = v[14]; F35C_stage = true;
++			F35C_np.V = v[12]; F35C_np.U = v[13]; F35C_np.I = v[14]; F35C_np.C = v[15]; F35C_stage = true;
+ 			F35C_par_line("@OK staged", F35C_np); break; }
+ 		case 'D': case 'd':
+ 			if(c[1]) { F35C_put("@ERR syntax D\r\n"); break; }
+@@ -407,6 +409,9 @@ static uint8_t F35C_hist_desc(uint8_t i, F35C_hist_t &h)
+ 		case 22: h = { "pr_hit", t.pr_hit, F35C_PR_N, 2, F35C_PR_O, 10 }; return 1;
+ 		case 23: h = { "acq_det", t.a_det, 64, 2, 0, 8 }; return 1;
+ 		case 24: h = { "acq_late", t.a_late, 32, 4, 0, 1 }; return 1;
++		case 25: h = { "trig1", t.trig[0], 256, 2, 0, 1 }; return 1;
++		case 26: h = { "trig2", t.trig[1], 256, 2, 0, 1 }; return 1;
++		case 27: h = { "pre", t.pre, 64, 2, 0, 1 }; return 1;
+ 	}
+ 	return 0;
+ }
+@@ -436,8 +441,8 @@ static void F35C_stream_format()
+ {	// ~seq pos det_us turn_us late_send_us checks period_dev_us rx(0 none,1 E,2 S,3 bad) probe_us probe_hit w_index start
+ 	//  send_deadline(TIMER2 ticks: phase in the 32.768 ms wrap) updates forced_updates short_or_near_deadlines (this exchange)
+ 	const F35C_srec_t &r = F35C_srec;
+-	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u %u %lu %lu %lu\r\n", r.seq, r.pos, r.det, r.turn, r.late,
+-	         r.checks, r.dev, r.rx, r.pr, r.hit, r.w, r.st, r.dl, UL(r.upd), UL(r.force), UL(r.near));
++	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u %u %lu %lu %lu %u %u\r\n", r.seq, r.pos, r.det, r.turn, r.late,
++	         r.checks, r.dev, r.rx, r.pr, r.hit, r.w, r.st, r.dl, UL(r.upd), UL(r.force), UL(r.near), r.trig, r.pre);
+ 	F35C_put(F35C_stream);
+ }
+ // ---- idle-time console ------------------------------------------------------------------------------------------------------
+@@ -552,6 +557,14 @@ static bool F35C_on_send(uint16_t t_entry)
+ 	if(F35C_meas) { F35C_inc(F35C.slots); F35C_inc(F35C.sched[F35C_pos]); }
+ 	return true;
+ }
++// TX trigger: payload upload finished (CE is held active on this board, so the radio starts its TX sequence from here)
++static void F35C_on_trigger()
++{
++	F35C_trig_us = (uint16_t)(F35C_t_trig - F35C_t_send) >> 1;
++	if(!F35C_full()) return;
++	F35C_inc16(F35C.trig[F35C_pos & 1][F35C_trig_us > 255 ? 255 : F35C_trig_us]);
++	F35C_inc16(F35C.pre[F35C_pre_us > 63 ? 63 : F35C_pre_us]);
++}
+ // gated init step: applied to the built control packet (byte 1 = throttle)
+ static void F35C_throttle_hook()
+ {
+@@ -623,6 +636,7 @@ static void F35C_stream_line()
+ 	F35C_srec_t &r = F35C_srec;
+ 	r.seq = F35C_seq++; r.pos = F35C_pos; r.det = F35C_det_us; r.turn = F35C_turn_us; r.late = F35C_late_send; r.checks = F35C_checks;
+ 	r.dev = F35C_perdev; r.rx = F35C_rx; r.pr = F35C_pr_off; r.hit = F35C_pr_hit ? 1 : 0; r.w = F35C_wslot; r.st = F35C_slot_start;
++	r.trig = F35C_trig_us; r.pre = F35C_pre_us;
+ 	r.dl = F35C_send_dl; r.upd = f35s_upd - F35C_s_slot[0]; r.force = f35s_force - F35C_s_slot[1]; r.near = f35s_small + f35s_short - F35C_s_slot[2];
+ 	F35C_stream_due = true;
+ }
+diff --git a/Multiprotocol/SGF22_nrf24l01.ino b/Multiprotocol/SGF22_nrf24l01.ino
+index f2a0687..532aa97 100644
+--- a/Multiprotocol/SGF22_nrf24l01.ino
++++ b/Multiprotocol/SGF22_nrf24l01.ino
+@@ -99,6 +99,8 @@ static F35_State F35_state;
+ 	static bool F35C_tel_enabled();
+ 	static void F35C_apply_hops();
+ 	static void F35C_throttle_hook();
++	static bool F35C_rfch_every();
++	static void F35C_mark_trigger();
+ #endif
+ static bool F35_seq_high;		// packet[0] bit 7, cleared for the session once CH6 is used
+ static uint16_t F35_elapsed;	// time since the start of the current packet slot
+@@ -161,7 +163,7 @@ static void __attribute__((unused)) F35_send_control()
+ {
+ #ifdef F35_CAL4
+ 	F35C_tour_boundary();
+-	if(!(packet_count & 1))
++	if(!(packet_count & 1) || F35C_rfch_every())
+ 		F35C_rfchannel(hopping_frequency[(packet_count >> 1) & 3]);
+ #else
+ 	if(!(packet_count & 1))
+@@ -174,6 +176,9 @@ static void __attribute__((unused)) F35_send_control()
+ 	XN297_SetPower();
+ 	XN297_SetTxRxMode(TX_EN);
+ 	XN297_WriteEnhancedPayload(packet, SGF22_F35_PAYLOAD_SIZE, 0);
++#ifdef F35_CAL4
++	F35C_mark_trigger();
++#endif
+ 	if(++packet_count == 120)
+ 		packet_count = 0;
+ }
+@@ -454,6 +459,8 @@ static void __attribute__((unused)) F35_init()
+ static uint16_t F35C_entry;                         // TCNT1 at callback entry
+ static void F35C_tel_frame() { if(F35C_meas) F35C_inc(F35C.tel); }
+ static bool F35C_tel_enabled() { return F35C_p.E != 0; }
++static bool F35C_rfch_every() { return F35C_p.C != 0; }
++static void F35C_mark_trigger() { F35C_t_trig = TCNT1; }
+ static int16_t F35C_acq_remaining_us() { return (int16_t)(uint16_t)(F35C_acq_dl + 2 * SGF22_F35_BIND_PERIOD - TCNT1) / 2; }
+ 
+ // Calibration-build F35 state machine: the V13 schedule with the console's parameters (defaults = V13 production)
+@@ -536,11 +543,13 @@ static uint16_t __attribute__((unused)) F35_callback_cal()
+ 		case F35_FLIGHT_SEND:
+ 			if(!F35C_on_send(F35C_entry))
+ 				return SGF22_F35_BIND_PERIOD;           // identity bind or A test takes over from the next callback
++			F35C_pre_us = F35C_us_since(F35C_t_send);
+ 			#ifdef SGF22_HUB_TELEMETRY
+ 				if(F35C_p.E)
+ 					F35_telem_tick();
+ 			#endif
+ 			F35_send_control();
++			F35C_on_trigger();
+ 			F35_elapsed = F35C_Wslot;
+ 			F35_state = F35_FLIGHT_WAIT_TX;
+ 			return F35C_Wslot;
+diff --git a/tools/f35_cal4_host/cal4_host.cpp b/tools/f35_cal4_host/cal4_host.cpp
+index 557a555..9445c81 100644
+--- a/tools/f35_cal4_host/cal4_host.cpp
++++ b/tools/f35_cal4_host/cal4_host.cpp
+@@ -303,7 +303,7 @@ static int selftest()
+ 	printf("T12 telemetry off (E=0) and raw stream (G=1)\n");
+ 	{	Rep a = measure("S E=1", 1000); Rep b = measure("S E=0 G=1", 1000);
+ 		CHECK(a.r["@R20"]["tel"] > 0 && b.r["@R20"]["tel"] == 0, "telemetry frames %ld with E=1, 0 with E=0", a.r["@R20"]["tel"]);
+-		int nstream = 0; bool parse = true; for(auto &l : b.seen) if(l[0] == '~') { nstream++; long f[16]; if(sscanf(l.c_str() + 1, "%ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld", f, f+1, f+2, f+3, f+4, f+5, f+6, f+7, f+8, f+9, f+10, f+11, f+12, f+13, f+14, f+15) != 16) parse = false; }
++		int nstream = 0; bool parse = true; for(auto &l : b.seen) if(l[0] == '~') { nstream++; long f[18]; if(sscanf(l.c_str() + 1, "%ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld", f, f+1, f+2, f+3, f+4, f+5, f+6, f+7, f+8, f+9, f+10, f+11, f+12, f+13, f+14, f+15, f+16, f+17) != 18) parse = false; }
+ 		CHECK(nstream == 1000 && parse, "one parseable raw line per slot (%d)", nstream);
+ 		CHECK(b.r["@R21"]["drops"] == 0 && b.r["@R21"]["slack_bad"] == 0, "stream fits the console budget (slack min %ld us)", b.r["@R21"]["slack_min"]); }
+ 	printf("T13 safety: heartbeat loss, host loss, detached run at defaults\n");
+@@ -324,6 +324,13 @@ static int selftest()
+ 	printf("T14 live query during a run, K stop\n");
+ 	{	host_send("M 5000"); run_us(500000); Rep q = cmd("Q", "@END"); CHECK(q.ok && q.r["@R0"]["complete"] == 0, "Q gives a live, incomplete report");
+ 		host_send("K"); run_us(100000); Rep g = cmd("G", "@PAR"); CHECK(g.r["@PAR"]["run"] == 0, "K stops the run"); }
++	printf("T16 TX trigger timestamps and RF_CH on every packet (C=1)\n");
++	{	Rep a = measure("S C=0", 1000); Rep b = measure("S C=1", 1000);
++		CHECK(hsum(a, "trig1") == 500 && hsum(a, "trig2") == 500 && hsum(a, "pre") == 1000, "trigger and pre-trigger samples per packet class");
++		CHECK(hsum(a, "rfch") == 500 && hsum(b, "rfch") == 1000, "C=1 writes RF_CH on every packet (%ld)", hsum(b, "rfch"));
++		auto med = [](Rep &r, const char *n) { long t = 0, h = 0; for(long v : r.h[n]) t += v; for(size_t i = 0; i < r.h[n].size(); i++) { h += r.h[n][i]; if(2 * h >= t) return (long)i; } return -1L; };
++		CHECK(med(a, "trig1") > med(a, "trig2") && med(b, "trig1") == med(b, "trig2"), "first packets trigger later (%ld vs %ld us); with C=1 both classes equal", med(a, "trig1"), med(a, "trig2"));
++		host_send("D"); run_us(20000); lines(); }
+ 	printf("T15 gated init step (binding confirmation)\n");
+ 	{	host_send("T"); run_us(30000); bool ref1 = false; for(auto &l : lines()) if(l.rfind("@ERR init refused", 0) == 0 && l.find("motors_confirmed=0") != std::string::npos) ref1 = true;
+ 		CHECK(ref1, "refused without the motors-disconnected confirmation");
+diff --git a/tools/f35_cal4_host/f35cal4.py b/tools/f35_cal4_host/f35cal4.py
+index 653ffc1..4e44327 100644
+--- a/tools/f35_cal4_host/f35cal4.py
++++ b/tools/f35_cal4_host/f35cal4.py
+@@ -17,8 +17,8 @@ except ImportError:
+     serial = None
+ 
+ VERSION = 'f35cal 4'
+-DEFAULTS = dict(W=520, P=95, D=600, R=700, F=125, J=25, T=0, O=0, K=0, E=1, G=0, L=0, V=0, U=1, I=1)
+-KEYS = 'WPDRFJTOKEGLVUI'
++DEFAULTS = dict(W=520, P=95, D=600, R=700, F=125, J=25, T=0, O=0, K=0, E=1, G=0, L=0, V=0, U=1, I=1, C=0)
++KEYS = 'WPDRFJTOKEGLVUIC'
+ HEARTBEAT_S = 1.0
+ LINE_MAX = 112
+ SLOT_S = 0.00397
+@@ -49,7 +49,7 @@ def check_params(p):
+     if not 200 <= R <= 1500: errs.append('R 200..1500')
+     if D + R + 700 > 3968: errs.append('D + R + 700 <= 3968')
+     if not (20 <= F <= 2000 and 20 <= J <= 500): errs.append('F 20..2000, J 20..500')
+-    for k in 'TOKEGLI':
++    for k in 'TOKEGLIC':
+         if q[k] not in (0, 1): errs.append(f'{k} 0|1')
+     if q['L'] and R < 120: errs.append('L=1 needs R >= 120')
+     if q['G'] and not q['I']: errs.append('G=1 needs I=1')
+diff --git a/tools/f35_cal4_host/f35cal4_analyze.py b/tools/f35_cal4_host/f35cal4_analyze.py
+index bd364ed..7b9e7e6 100644
+--- a/tools/f35_cal4_host/f35cal4_analyze.py
++++ b/tools/f35_cal4_host/f35cal4_analyze.py
+@@ -158,12 +158,13 @@ def stream_rows(r):
+     rows = []
+     for line in open(r['_stream']):
+         f = line[1:].split()
+-        if len(f) not in (12, 16):
++        if len(f) not in (12, 16, 18):
+             continue
+-        v = [int(x) for x in f] + [None] * (16 - len(f))
+-        seq, pos, det, turn, late, chk, dev, rx, pr, ph, wi, st, dl, upd, force, near = v
++        v = [int(x) for x in f] + [None] * (18 - len(f))
++        seq, pos, det, turn, late, chk, dev, rx, pr, ph, wi, st, dl, upd, force, near, trig, pre = v
+         rows.append(dict(seq=seq, pos=pos, det=det, turn=turn, late=late, checks=chk, perdev=dev, rx=rx, probe=pr,
+-                         probe_hit=ph, w=r['params']['W'] + wi * r['params']['V'], start=st, dl=dl, upd=upd, force=force, near=near))
++                         probe_hit=ph, w=r['params']['W'] + wi * r['params']['V'], start=st, dl=dl, upd=upd, force=force, near=near,
++                         trig=trig, pre=pre))
+     return rows
+ 
+ 
+diff --git a/tools/f35_cal4_host/selftest_output.txt b/tools/f35_cal4_host/selftest_output.txt
+index 00c21e3..58aaa02 100644
+--- a/tools/f35_cal4_host/selftest_output.txt
++++ b/tools/f35_cal4_host/selftest_output.txt
+@@ -28,12 +28,12 @@ T3 baseline run at defaults: bookkeeping
+ T4 W sweep (one first check per slot at W + k*V)
+   [PASS] all 16 W values sampled
+   [PASS] first-check success rises with W
+-  [PASS] misses fall back to P95 polls (803 extra checks)
++  [PASS] misses fall back to P95 polls (775 extra checks)
+ T5 spin (P=0): counted checks
+   [PASS] spin detects every packet with extra checks
+   [PASS] spin returns no near-zero deadlines
+ T6 RX_DR probe (L=1)
+-  [PASS] probe counted in every slot with a valid end-of-window reply (1195 = 1195)
++  [PASS] probe counted in every slot with a valid end-of-window reply (1197 = 1197)
+   [PASS] probe CDF has misses before and hits after arrival
+   [PASS] CDF reaches 100% at 820 us after SEND
+   [PASS] probe deadlines stay clear of now
+@@ -73,6 +73,10 @@ T13 safety: heartbeat loss, host loss, detached run at defaults
+ T14 live query during a run, K stop
+   [PASS] Q gives a live, incomplete report
+   [PASS] K stops the run
++T16 TX trigger timestamps and RF_CH on every packet (C=1)
++  [PASS] trigger and pre-trigger samples per packet class
++  [PASS] C=1 writes RF_CH on every packet (1000)
++  [PASS] first packets trigger later (59 vs 56 us); with C=1 both classes equal
+ T15 gated init step (binding confirmation)
+   [PASS] refused without the motors-disconnected confirmation
+   [PASS] refused with the radio throttle up
+-- 
+2.43.0
+

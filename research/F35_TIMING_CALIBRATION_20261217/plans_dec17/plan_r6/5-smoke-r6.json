@@ -1,0 +1,1 @@
+{"id": "5-smoke-r6", "role": "smoke", "rounds": 1, "slots": 500, "seed": 94, "purpose": "Is the radio transmitting on r6 (TX_DS and replies) after the zero-TX_DS D3/A1 runs.", "conditions": {"W520": {"W": 520}}}

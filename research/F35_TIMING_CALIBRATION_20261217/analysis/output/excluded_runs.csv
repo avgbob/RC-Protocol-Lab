@@ -1,0 +1,118 @@
+date,request,run,cond,reason
+2026-12-17,00-P0-bind-own,0,BASE,X4 not-calibration (link check)
+2026-12-17,00-P0-bind-own,1,STREAM,X4 not-calibration (link check)
+2026-12-17,00-P0-bind-own,2,STREAM,X4 not-calibration (link check)
+2026-12-17,00-P0-bind-own,3,BASE,X4 not-calibration (link check)
+2026-12-17,00-P0-bind-own_194914,-,-,"no runs (request failed before measuring: failed: bound, but the aircraft sends no replies: stopping (check the aircraft LED, then rerun this request))"
+2026-12-17,00b-P0-smoke-after-throttle,0,BASE,X4 not-calibration (link check)
+2026-12-17,00b-P0-smoke-after-throttle,1,STREAM,X4 not-calibration (link check)
+2026-12-17,00b-P0-smoke-after-throttle,2,STREAM,X4 not-calibration (link check)
+2026-12-17,00b-P0-smoke-after-throttle,3,BASE,X4 not-calibration (link check)
+2026-12-17,00c-P0-smoke-after-powercycle,0,BASE,X4 not-calibration (link check)
+2026-12-17,00c-P0-smoke-after-powercycle,1,STREAM,X4 not-calibration (link check)
+2026-12-17,00c-P0-smoke-after-powercycle,2,STREAM,X4 not-calibration (link check)
+2026-12-17,00c-P0-smoke-after-powercycle,3,BASE,X4 not-calibration (link check)
+2026-12-17,00d-P0-smoke-after-radio-bind,0,BASE,X4 not-calibration (link check)
+2026-12-17,00d-P0-smoke-after-radio-bind,1,STREAM,X4 not-calibration (link check)
+2026-12-17,00d-P0-smoke-after-radio-bind,2,STREAM,X4 not-calibration (link check)
+2026-12-17,00d-P0-smoke-after-radio-bind,3,BASE,X4 not-calibration (link check)
+2026-12-17,5-smoke-r6,0,W520,X2 no-TX_DS: aircraft not acknowledging | X4 not-calibration (link check)
+2026-12-17,6-smoke-r6b,0,W520,X2 no-TX_DS: aircraft not acknowledging | X4 not-calibration (link check)
+2026-12-17,7-smoke-r6c,0,W520,X4 not-calibration (link check)
+2026-12-17,A1-current,0,W520,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,1,W500,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,2,W502,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,3,W510,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,4,W495,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,5,W505,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,6,W490,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,7,W490,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,8,W500,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,9,W495,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,10,W505,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,11,W502,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,12,W510,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current,13,W520,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,0,W520,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,1,W500,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,2,W502,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,3,W510,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,4,W495,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,5,W505,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,6,W490,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,7,W490,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,8,W500,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,9,W495,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,A1-current-b,10,W505,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-c-standby-only,0,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,0,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,1,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,2,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,3,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,4,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,5,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,6,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,7,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,8,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,9,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,10,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger,11,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,0,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,1,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,2,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,3,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,4,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,5,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,6,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,7,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,8,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,9,SW_C0,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,10,SW_C1,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,D3-launch-trigger-b,11,SW_STBY,X2 no-TX_DS: aircraft not acknowledging
+2026-12-17,smoke-after-standby,0,W520,X2 no-TX_DS: aircraft not acknowledging | X4 not-calibration (link check)
+2026-12-14,E03-polling-vs-rx,5,test,"X1 scheduler: period max 36742 us (timer-wrap stall run) | X3 terminated request: scheduler problem: ['243 SEND periods off by >50 us', 'period [3966, 36742]']"
+2026-12-14,E04-position-completion,1,test,X3 terminated request: timeout rate 1.000 above 0.8
+2026-12-14,E11-passive-channel-control,-,,X3 request F35Error: repeat=60 must be an integer 1..10 (no completed runs)
+2026-12-14,E13-abab-w520-vs-base-ch61,0,test,"X3 request Cancelled: STOP file present (completed run of a cancelled request: kept, not used)"
+2026-12-14,E13-abab-w520-vs-base-ch61,1,test,"X3 request Cancelled: STOP file present (completed run of a cancelled request: kept, not used)"
+2026-12-14,E13-abab-w520-vs-base-ch61,2,test,"X3 request Cancelled: STOP file present (completed run of a cancelled request: kept, not used)"
+2026-12-14,E13-abab-w520-vs-base-ch61,3,test,"X3 request Cancelled: STOP file present (completed run of a cancelled request: kept, not used)"
+2026-12-14,E13-abab-w520-vs-base-ch61,4,test,"X3 request Cancelled: STOP file present (completed run of a cancelled request: kept, not used)"
+2026-12-14,E14-abab-w520-vs-base-filler,0,test,"X3 request Cancelled: STOP file present (completed run of a cancelled request: kept, not used)"
+2026-12-14,L01-legacy-spin-w505,0,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,1,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,2,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,3,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,4,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,5,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,6,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L01-legacy-spin-w505,7,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,0,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,1,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,2,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,3,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,4,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,5,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,6,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,7,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,8,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,9,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,10,reference,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L02-legacy-wsweep,11,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,0,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,1,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,2,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,3,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,4,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,5,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,6,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,7,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,8,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,9,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,10,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,L03-legacy-abab-w520-vs-base,11,test,"X5 legacy XN297 driver (cac6286): kept for the record, not used for the current-driver edge"
+2026-12-14,S01-stop,-,,X3 request Cancelled: STOP file present (no completed runs)
+2026-12-14,S02-heartbeat,-,,X3 request F35Error: firmware safety event during run 5: @WARN heartbeat timeout: defaults restored (no completed runs)
+2026-12-14,manual_initial/20261214T195714Z,0,,X6 manual interactive run before the bridge (not bridge-validated)
+2026-12-14,manual_initial/20261214T195854Z,0,,X6 manual interactive run before the bridge (not bridge-validated)
+2026-12-14,manual_initial/20261214T195921Z,0,,X6 manual interactive run before the bridge (not bridge-validated)

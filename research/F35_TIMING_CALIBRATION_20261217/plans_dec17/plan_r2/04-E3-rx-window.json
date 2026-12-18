@@ -1,0 +1,34 @@
+{
+ "id": "04-E3-rx-window",
+ "role": "exploratory",
+ "purpose": "Reply arrival on the module (RX_DR probe) vs the stock capture (reply start median 482 us after control start, p99 498); RX enable at W 505/520/560; window 450 vs 700; standby.",
+ "rounds": 6,
+ "slots": 1500,
+ "seed": 14,
+ "conditions": {
+  "BASE": {},
+  "PR520": {
+   "L": 1,
+   "G": 1
+  },
+  "PR505": {
+   "W": 505,
+   "L": 1,
+   "G": 1
+  },
+  "PR560": {
+   "W": 560,
+   "L": 1,
+   "G": 1
+  },
+  "R450": {
+   "R": 450,
+   "L": 1
+  },
+  "STBY": {
+   "K": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 4.5
+}

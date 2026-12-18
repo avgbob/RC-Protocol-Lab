@@ -1,0 +1,72 @@
+diff --git a/Multiprotocol/Multiprotocol.ino b/Multiprotocol/Multiprotocol.ino
+index e1bcf2a..1b65a08 100644
+--- a/Multiprotocol/Multiprotocol.ino
++++ b/Multiprotocol/Multiprotocol.ino
+@@ -738,6 +738,12 @@ void SportQueue(const uint8_t *b)
+ }
+ #endif
+ 
++#ifdef F35_CAL4
++// f35cal 4 bench calibration build only: main-loop scheduler counters (read as deltas by the F35 console)
++uint32_t f35s_cb, f35s_short, f35s_small, f35s_force, f35s_upd, f35s_long, f35s_stall;
++uint16_t f35s_updmax;
++#endif
++
+ void loop()
+ { 
+ 	uint16_t next_callback, diff;
+@@ -766,6 +772,14 @@ void loop()
+ 		#endif		
+ 		diff=OCR1A-TCNT1;							// Calc the time difference
+ 		sei();										// Enable global int
++		#ifdef F35_CAL4
++			f35s_cb++;
++			if((diff&0x8000) && !(next_callback&0x8000))
++				f35s_short++;						// deadline already passed: immediate call
++			else if(diff < 8)
++				f35s_small++;						// deadline within 4 us of now: exposure to the diff == 0 wrap race
++			const uint32_t f35s_t_wait = micros();
++		#endif
+ 		if((diff&0x8000) && !(next_callback&0x8000))
+ 		{ // Negative result=callback should already have been called... 
+ 			debugln("Short CB:%d",next_callback);
+@@ -777,6 +791,9 @@ void loop()
+ 				if(++count>10)
+ 				{ //The protocol does not leave enough time for an update so forcing it
+ 					count=0;
++					#ifdef F35_CAL4
++						f35s_force++;
++					#endif
+ 					debugln("Force update");
+ 					Update_All();
+ 				}
+@@ -795,7 +812,16 @@ void loop()
+ 						break;
+ 					}
+ 					count=0;
++					#ifdef F35_CAL4
++						const uint16_t f35s_tu = TCNT1;
++					#endif
+ 					Update_All();
++					#ifdef F35_CAL4
++						f35s_upd++;
++						{	const uint16_t du = (uint16_t)(TCNT1 - f35s_tu) >> 1;
++							if(du > f35s_updmax) f35s_updmax = du;
++							if(TIMER2_BASE->SR & TIMER_SR_CC1IF) f35s_long++; }	// update ran past the callback deadline
++					#endif
+ 					#ifdef DEBUG_SERIAL
+ 						if(TIMER2_BASE->SR & TIMER_SR_CC1IF )
+ 							debugln("Long update");
+@@ -807,7 +833,11 @@ void loop()
+ 					sei();							// Enable global int
+ 				}
+ 			}
+-		}			
++		}
++		#ifdef F35_CAL4
++			if(micros() - f35s_t_wait > 30000)
++				f35s_stall++;						// wait > 30 ms: timer-wrap stall (32.77 ms) or a blocked update
++		#endif
+ 	}
+ }
+ 

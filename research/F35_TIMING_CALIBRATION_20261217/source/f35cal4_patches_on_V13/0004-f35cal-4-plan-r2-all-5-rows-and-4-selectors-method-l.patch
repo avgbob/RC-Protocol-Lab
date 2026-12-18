@@ -1,0 +1,700 @@
+From 4654f07c662cefdf70d976f054569b3153f12a32 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 19:20:10 -0500
+Subject: [PATCH 04/11] f35cal 4 plan r2: all 5 rows and 4 selectors, method
+ lineage (Pascal #1145 -> f35cal 3 -> 4), reuse of capture/HOPDIAG data,
+ settle before runs, live progress
+
+---
+ docs/F35_CAL4/OPERATOR_STEPS_r2.md            |  32 +++
+ .../V13_TIMING_CALIBRATION_PLAN_r2.md         | 202 ++++++++++++++++++
+ tools/f35_cal4_host/f35cal4.py                |   5 +-
+ tools/f35_cal4_host/f35cal4_bridge.py         |   2 +
+ .../plan_r2/00-P0-bind-own-smoke.json         |  17 ++
+ .../plan_r2/01-E1-instrumentation.json        |  27 +++
+ .../plan_r2/02-E2-tx-completion.json          |  24 +++
+ tools/f35_cal4_host/plan_r2/03-E2b-spin.json  |  22 ++
+ .../plan_r2/04-E3-rx-window.json              |  34 +++
+ .../plan_r2/05-E5-bind-polling.json           |  25 +++
+ .../f35_cal4_host/plan_r2/06-E4a-0800B1.json  |  30 +++
+ .../f35_cal4_host/plan_r2/07-E4b-080092.json  |  30 +++
+ .../f35_cal4_host/plan_r2/08-E4c-2F003C.json  |  30 +++
+ .../f35_cal4_host/plan_r2/09-E4d-2F0040.json  |  30 +++
+ .../f35_cal4_host/plan_r2/10-rebind-own.json  |  13 ++
+ .../plan_r2/11-OPT-detached.json              |  13 ++
+ 16 files changed, 535 insertions(+), 1 deletion(-)
+ create mode 100644 docs/F35_CAL4/OPERATOR_STEPS_r2.md
+ create mode 100644 docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r2.md
+ create mode 100644 tools/f35_cal4_host/plan_r2/00-P0-bind-own-smoke.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/01-E1-instrumentation.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/02-E2-tx-completion.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/03-E2b-spin.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/04-E3-rx-window.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/05-E5-bind-polling.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/06-E4a-0800B1.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/07-E4b-080092.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/08-E4c-2F003C.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/09-E4d-2F0040.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/10-rebind-own.json
+ create mode 100644 tools/f35_cal4_host/plan_r2/11-OPT-detached.json
+
+diff --git a/docs/F35_CAL4/OPERATOR_STEPS_r2.md b/docs/F35_CAL4/OPERATOR_STEPS_r2.md
+new file mode 100644
+index 0000000..4e33383
+--- /dev/null
++++ b/docs/F35_CAL4/OPERATOR_STEPS_r2.md
+@@ -0,0 +1,32 @@
++# V13 timing calibration: operator steps (bench only)
++
++> **f35cal 4 is calibration firmware, not flight firmware.** The EDF/motor must be **physically disconnected** for the whole session. The throttle stays at minimum. Nothing here moves the throttle.
++
++## Before "go"
++1. **Disconnect the EDF/motor.** Aircraft and radio stay where they were for the HOPDIAG sessions, stationary.
++2. **Copy the firmware** `F35_CAL4\firmware\F35_CAL4_AETR.bin` to the radio SD card under `FIRMWARE`.
++3. **Flash it** the usual way: SD → FIRMWARE → long-press the file → **Flash external Multi**.
++4. **Connect the module's USB cable to the PC.** It should appear as COM4, as before. Leave the radio on, on the F35 model.
++5. **Start the bridge** in a terminal and leave it open:
++   ```
++   cd %USERPROFILE%\Downloads\f35bridge\F35_CAL4\host_r2
++   py f35cal4_bridge.py COM4
++   ```
++   - It identifies the console (`f35cal 4 base=V13`), restores the defaults, then asks you to type **YES** to confirm the motor is disconnected.
++   - pyserial is already installed from the earlier sessions.
++6. **Tell me "go".** I put the request files from `plan_r2` into `F35_CAL4\cal4bridge\requests\` one phase at a time and read the results as they finish.
++
++## What you will be asked during the session (in the bridge window)
++| When | You do |
++|---|---|
++| Requests 00, 06, 07, 08, 09, 10 (USB bind) | When the window says **"switch the aircraft OFF and ON again now"**, unplug the aircraft battery, plug it back in within about 20 s, then wait. The window prints `@BIND ok` |
++| Request 05 (bind polling) | **Aircraft OFF**, then press Enter. At the end: plug the aircraft back in, wait 5 s, press Enter |
++| Request 11 (optional) | Unplug the module's USB cable when asked, wait the stated time, plug it back in |
++| Everything else | Nothing. Don't touch the radio, the aircraft or the antenna |
++
++- **To stop at any time:** create a file named `STOP` in `F35_CAL4\cal4bridge\`, or press Ctrl+C in the bridge window. Either way the defaults are restored.
++- **If anything looks wrong:** switch the radio off. The module stops transmitting.
++
++## After the session
++- **Reflash your normal firmware.** For V11, use `F35_V11_AETR` from the V11 release, or your current production file.
++- **The aircraft ends bound to identity 2F 00 3D,** the module's own. Normal firmware on the usual RX number uses that identity, so no rebind should be needed. If the aircraft doesn't respond, rebind from the radio.
+diff --git a/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r2.md b/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r2.md
+new file mode 100644
+index 0000000..5275890
+--- /dev/null
++++ b/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r2.md
+@@ -0,0 +1,202 @@
++# V13 physical RF timing calibration: firmware and experiment plan
++
++**Status:** firmware built and verified on the host only. Nothing has been flashed or run on hardware. Hardware tests start only after your readiness confirmation.
++
++**Scope:** separate calibration package. V11, V12, V13 and PR #1231 are untouched. The calibration firmware (`f35cal 4`) is the V13 F35 driver plus a bench console behind the build flag `F35_CAL4`, on the local branch `sayzon-f35-v13-cal4`.
++
++## 0. Method lineage: Pascal's #1145 method and what we added
++
++**Pascal's method** (#1145, 31 July 2026):
++1. Before switching to RX, wait in a loop on "packet sent" and count the loop iterations.
++2. Raise the fixed delay until the count reaches 0.
++3. Comment the loop out.
++
++The result is one fixed delay, chosen from a count, with no record of the margin, the distribution or the effect on reception.
++
++**f35cal 3 (14 Dec) made that interactive and measurable:**
++- The fixed delay became a parameter (W), with the counted loop kept as a fallback (P) or a continuous count (P = 0), all set over USB without reflashing.
++- Every completion was timed and histogrammed, split by cold and warm start.
++- Reception was measured in strictly alternating paired blocks, because the bench drifted 0.74–0.84 between runs.
++- The firmware restores the validated defaults by itself on host loss or heartbeat loss.
++
++**What it found:**
++- The edge is at about 497–502 µs. W520 gives about 20 µs margin; first check succeeded in 92,000 of 92,000 slots.
++- Continuous polling costs about 2–2.5 points of reception. That is a cost Pascal's commented-out loop never showed.
++- P = 20 µs exposed the upstream `diff == 0` timer-wrap stall: 32.77 ms gaps.
++
++**f35cal 4 extends this to everything on your list:**
++- **The count becomes a CDF:** a per-slot W sweep, one SPI read per slot, at 3 µs steps, interleaved inside every block.
++- **The same treatment for receive:** an RX_DR probe measures when the reply is in the FIFO.
++- **Everything is split** by first/second packet, start state, channel and identity.
++- **The scheduler race is counted directly** in the main loop, instead of being inferred from periods.
++- **Exploratory and confirmation runs are kept separate,** with the decision rules declared in advance.
++
++**Already measured, so not re-measured from scratch:**
++- **Stock transmitter, captured (10 and 13 Dec, n = 3,816):** reply start is 482 µs after the control frame starts (median; p01 456, p99 498, max 510). That is about 320 µs after the control frame ends.
++- **The module side was never measured.** E3 checks it with the probe, in shorter blocks than first planned. The capture predicts replies about 790–850 µs after SEND, inside the 700 µs window that opens at about 525 µs.
++- **HOPDIAG 3.x** already compared reply rates under every order across many identities, with a 2-bin reply-latency mark (350 / 700 µs). E4 therefore measures fine timing per row and order in fewer rounds.
++
++## 1. V11 baseline: what carries over to V13
++
++**Source:** the 14 December physical session (`f35cal 3`, current XN297 driver, IRX4 Plus on COM4), `PHYSICAL_TIMING_FINDINGS.md` and `SCHEDULER_TIMER_WRAP_INVESTIGATION.md`.
++
++| Topic | 14 Dec result | Applies to V13? |
++|---|---|---|
++| TX command → TX_DS, cold slots | Edge at about 497–502 µs. W505 100 % first check (106k slots); W520 100 % (92k), about 18–20 µs margin. Two completion populations suspected (CDF step 490–500 µs), cause not resolved | **Mostly yes.** The TX path (SetPower, TX_EN, payload upload) is the same code in V13. The **order of RF_CH writes changes with the selector**, and the first/second-packet split was never measured: revalidate both, per identity |
++| Warm slots (after a timeout) | Complete later; never occur at W≥505, D600 | Yes; counted again |
++| SPI polling during TX | Continuous polling costs about 2–2.5 points of reception; 5 polls no measurable cost; W505/W520 single check ≈ baseline | Yes (same radio and driver); rechecked in E1/E2b |
++| Opening RX later | W470–485 (detection 570–590 µs) still received 0.81–0.83 | Partly: **reply arrival time was never measured**, only the outcome. V13 changes which channel follows which, so arrival vs RX-ready needs measuring per identity (E3, E4) |
++| RX window 700 µs | Not a measured stock value | **Needs measurement** (E3) |
++| Scheduler | SEND/poll lateness ≤ 7 µs at W505–W530. The 125 µs first poll always runs ~64 µs late via the "Short CB" path | Flight: yes, recheck. **Bind path in V13 still uses 125/25 µs** |
++| Timer-wrap race | P=20 µs gave 0.31 % 32.77 ms stalls (`diff == 0` in the upstream main loop). P ≥ 50 clean | **The bind poll is 25 µs in V11 and V13 and was never tested** (E5) |
++| Legacy vs current XN297 driver | Legacy completes 2–5 µs earlier | V13 uses the current driver (unchanged `XN297_EMU.ino`); legacy not retested |
++| Native nRF24 vs XN297 emulation | This module emulates the XN297 on its nRF24L01; there is no native XN297 here, so only the emulation path can be measured | Same |
++| UART and telemetry contention | Not resolved on 14 Dec (analysis only) | Measured as forced updates, updates inside the wait, updates overrunning a deadline, and telemetry on/off (E1) |
++| Reply channel | Aircraft answers on one hop channel at a time; it moves after disruption | Same; reported per identity and order |
++
++## 2. What the calibration firmware measures
++
++All times are **MCU-side observations**: TIMER2 at 0.5 µs, or `micros()` for periods. Each is the moment a register state was **seen**, or an SPI command **finished**. The nRF24 exposes no over-the-air timestamp. Bounds that can only be inferred are marked as inferred.
++
++| Measurement (your table) | How | Observed or inferred |
++|---|---|---|
++| TX command → TX-complete | (a) per-slot W sweep: one STATUS read per slot at W + kV, success rate per W, giving the completion CDF at 3 µs steps with one SPI read; (b) continuous polling (P=0), detection histogram at about 10 µs resolution; (c) at production W520, the detection time is the check time | Observed: TX_DS seen by time t. The over-the-air end of the packet is earlier by an unknown amount |
++| TX-complete → RX-ready | Duration of the RX_EN command after TX_DS was seen (STATUS clear, RX flush, CONFIG write) | Command end observed. The nRF24 RX settling (130 µs, datasheet) is **inferred**; bounded from below by the earliest reply seen |
++| RX-ready → reply detection | RX_DR probe: one extra STATUS read per slot at a cycling offset (80 µs after RX_EN up to R−40, 10 µs steps). CDF of "reply already in the FIFO", conditioned on a valid reply at the end of the window | Observed: RX_DR seen by time t |
++| Reply arrival vs slot start | Same probe, binned against the SEND callback start | Observed (SEND lateness is measured separately) |
++| Callback execution time | SEND (first and second packet), WAIT_TX, LISTEN (console excluded), console | Observed |
++| Scheduled vs actual start | Lateness of SEND, WAIT_TX and LISTEN against the programmed compare value; SEND-to-SEND interval minus the scheduled period; gaps over 30 ms | Observed |
++| RF channel switch | RF_CH write duration (first packet of a dwell); TX completion and SEND time split by first and second packet | Observed (SPI write). PLL settling inside the radio is not visible |
++| First vs second packet | Every TX histogram, the W sweep and the per-slot stream are split by packet in the dwell | Observed |
++| Radio wake-up | Production powers the radio down after LISTEN (cold start). K=1 leaves it in standby-II instead (powered, TX FIFO flushed, nothing keyed: CE is held active on this board). Completion distributions compared | Observed difference. The crystal start-up itself is inferred from it |
++| Scheduler integrity | Main-loop counters: short-callback path, deadlines within 4 µs of "now" (the `diff == 0` race exposure), forced updates, updates inside the wait, updates that overran the deadline (max duration), waits over 30 ms | Observed |
++| Bind timing | A0 loop with the aircraft off: A0 period, polls per A0, poll lateness, TX_DS time, with the bind poll constants (F first check, J interval) as parameters. Real binds over USB report the time to ACK | Observed |
++
++**Parameters** (USB, validated in firmware and host; staged and applied at the next SEND):
++
++| Key | Meaning | Default (= V13) | Range |
++|---|---|---|---|
++| W | first flight TX_DS check, µs after SEND | 520 | 100–900 |
++| P | fallback poll interval (0 = continuous polling) | 95 | 0 or 50–200 (below 50 reached the wrap race) |
++| D | TX deadline | 600 | ≥ W + (U−1)V, ≤ 1200 |
++| R | RX window | 700 | 200–1500, D + R + 700 ≤ 3968 |
++| V, U | per-slot W sweep: W + kV, k = 0..U−1 | 0, 1 | V ≤ 20, U ≤ 32 |
++| T | period: 0 uniform 3,970 µs, 1 stock-like 3,968 / 3,988 µs | 0 | 0/1 |
++| O | traversal: 0 V13 (identity), 1 V11 table order; switched at a tour boundary | 0 | 0/1 |
++| K | between slots: 0 power-down (production), 1 standby | 0 | 0/1 |
++| E | telemetry decode and frames to the radio | 1 | 0/1 |
++| L | RX_DR probe | 0 | 0/1 |
++| G | per-slot raw stream over USB (immediate formatting) | 0 | 0/1 |
++| I | timing hooks: 1 full, 0 minimal (outcome counters only) | 1 | 0/1 |
++| F, J | bind: first TX_DS check, poll interval (A test and USB binds) | 125, 25 | 20–2000, 20–500 |
++
++**Safety, unchanged from f35cal 3:**
++- K stops and restores the defaults.
++- Host loss (DTR, about 1 s) or heartbeat loss (about 3 s) restores the defaults by itself while anything is experimental.
++- The host restores and verifies the defaults after **every run** and after every failure.
++- A detached run (USB unplugged) is accepted only at the production defaults.
++- No throttle path is touched. Throttle comes from the radio exactly as in V13.
++
++## 3. Verification done (host, no hardware)
++
++- **Equivalence:** at default parameters with no host traffic, the calibration build and production V13 were each compiled from the same source and driven by the same simulated radio and scheduler. Their event traces are identical: 20,000 callbacks, every radio command, channel and return value. The schedule is the production schedule; only instrumentation is added.
++- **Self-test:** 61/61 scripted checks (`tools/f35_cal4_host/selftest_output.txt`):
++  - bounds and syntax rejection;
++  - counter and histogram consistency;
++  - W sweep, continuous polling and probe;
++  - standby, stock-like periods and the V11/V13 order switch;
++  - USB identity bind and its timeout restore;
++  - A test returning to flight on the same identity;
++  - telemetry off and the raw stream;
++  - heartbeat and host-loss restore, and a detached run with report after reconnection;
++  - the live query and K.
++- **Pipeline:** the PC bridge and analysis were run against the real firmware code on a simulated serial port. The bridge waits 0.3 s after each parameter change before measuring (as f35cal 3's 64-slot settle), because an order change waits for a tour boundary. Two defects were found and fixed this way: command lines over 48 characters were refused, and A-test console slack was measured against the flight deadline.
++- **Build:** 70.5 KB flash, about 10.4 KB RAM (of 20 KB); same toolchain and core as HOPDIAG 3.4.1 USB.
++- **Not verified:** anything about real radio timing. The simulator's radio model only exercises the logic.
++
++## 4. Experiment plan (exploratory, then declared confirmation)
++
++**Setup:**
++- Radio and aircraft stationary, as on 14 December.
++- EDF/motor physically disconnected, throttle at minimum.
++- Short interleaved blocks in a seeded random order per round, with the defaults restored and verified after every block.
++- Identities cover all four selectors and all five rows, so every one of the 20 hop channels is timed:
++  - 2F 00 3D: row 3, selector 0 (own);
++  - 08 00 B1: row 0, selector 1;
++  - 08 00 92: row 4, selector 2;
++  - 2F 00 3C: row 2, selector 3;
++  - 2F 00 40: row 1, selector 3.
++- Six USB binds in total, the last one back to the own identity.
++
++| # | Request | What | Slots | Approx. time |
++|---|---|---|---|---|
++| 00 | P0 | USB bind to 2F 00 3D, pipeline check | 4,000 | 1 min |
++| 01 | E1 instrumentation | BASE vs minimal hooks, raw stream, probe, telemetry off, host chatter: 6 conditions × 6 rounds × 1,500 | 54,000 | 4.5 min |
++| 02 | E2 TX completion | W sweep 470–530 (cold) and 330–540 (standby) with raw stream: 8 rounds × 2,500 | 40,000 | 3 min |
++| 03 | E2b counted loop | Pascal's loop run continuously (P=0): direct detection, cold and standby | 12,000 | 1 min |
++| 04 | E3 RX window | probe at W 505/520/560, R 450 vs 700, standby: 6 × 6 × 1,500 | 54,000 | 4.5 min |
++| 05 | E5 bind polling | **aircraft OFF:** J 25/50/95 µs, F 505: 4 × 8 × 250 A0 attempts | 8,000 A0 | 3 min |
++| 06–09 | E4 rows and orders | per identity: bind, V13 vs V11 order × uniform vs stock-like period: 4 × 4 × 1,500 | 4 × 24,000 | 4 × 2.5 min |
++| 10 | rebind | back to 2F 00 3D, short baseline | 1,000 | 0.5 min |
++| 11 | optional | detached run (USB unplugged), defaults only | 6,000 | 0.5 min |
++
++**Total:** about 28 minutes, including the settle and restore after every block. The binds and the aircraft off/on add a few minutes of operator time.
++
++**Why it takes that long:**
++- Most of the time is slots: 1,000 slots take 4 s, and the rule for a constant change needs at least 3,000 clean first checks per packet class per identity.
++- Zero failures in n trials bounds the failure rate below 3/n. So 0 timeouts in 3,000 says "below 0.1 %", and 54,000 slots per request reaches below 0.006 %.
++- Reception varies 0.74–0.84 between blocks (14 Dec), so every comparison needs about 6 interleaved rounds to be paired. One long A-then-B run would measure the drift, not the change.
++- The fixed overhead is about 1 s per block: settle 0.3 s, restore and verify 0.3 s, report 0.4 s. That is about 3 minutes over 160 blocks.
++
++**Cut from the first version (35 → 28 min):**
++- Fewer rounds wherever the stock capture or HOPDIAG already constrains the answer.
++- R1000 dropped: the replies end well before 1,000 µs.
++- E4 down to 4 rounds per identity.
++
++**Not cut:** E2 is the core measurement for W, and E5's 8,000 A0 attempts are what make a 0.3 % stall rate visible (the rate seen at P = 20).
++
++**Counts are chosen for rare events.**
++- Each exploratory baseline condition gets 16,000 to 20,000 slots. Each W of the sweep gets about 950 cold first checks per packet class per request; the 14 December data adds more.
++- With zero failures in n trials, the 95 % upper bound on the failure rate is 3/n. For example, 0 in 20,000 means below 0.015 %.
++
++**Decision rules, declared now, before any data.** A production change is proposed only when a rule is met and an independent confirmation passes:
++
++1. **Earlier TX check (W).**
++   - Candidate W*: the smallest W with 100 % first-check success, cold start, **both packet classes and all four identities**, with at least 3,000 checks each and a Wilson 95 % lower bound of at least 99.9 %.
++   - W* must also be at least 15 µs above the latest TX_DS ever seen in continuous polling.
++   - It must show a benefit. Either replies arrive early enough that the 520 µs RX enable can miss them (E3: probe CDF at 1 % within 20 µs of RX-ready at W520), or the RX window can start meaningfully earlier with a measured reception gain.
++   - Otherwise W stays 520.
++2. **RX window (R).**
++   - A shorter R is proposed only if the reply-arrival 99.9th percentile (all identities) plus 50 µs is at least 100 µs shorter than 700. Even then it is reported as optional: a shorter window frees idle time but does not improve reception.
++   - A longer R is proposed if replies are seen arriving after the end of the current window (the probe then shows replies still arriving near the window end).
++3. **Bind polling (J, F).**
++   - J changes from 25 µs if the A test at J=25 shows any wait over 30 ms, or deadlines within 4 µs of "now" at a rate above zero with J≥50 at zero.
++   - The candidate is the smallest clean J among 50 and 95.
++   - Its confirmation must also show no change in A0 period and TX_DS times, plus three real USB binds.
++4. **Stock-like period (T).** Changed only if V13_ALT minus V13 pair-rate is positive with paired t ≥ 2 on at least 3 of 4 identities, and the confirmation repeats it.
++5. **Traversal.** Not a timing constant. V11 vs V13 differences in timing distributions or reply channel are reported per identity; they change no constant.
++6. **Instrumentation.**
++   - If MIN, STREAM, PROBE or CHAT differ from BASE in timeouts, first-check rate, period extremes or scheduler counters, the affected conditions are reported as contaminated, and only minimal-hook data is used for that quantity.
++   - A reception difference above 1 point (paired t ≥ 2) counts as contamination.
++
++**Confirmation:** new interleaved runs of candidate vs production, 10 rounds × 4,000 slots, on two identities (own plus one with a different order), with a new seed. They are declared in a file written before they run. No exploratory data is reused.
++
++**Pass criteria:**
++- zero TX timeouts;
++- first-check lower bound at least 99.95 %;
++- paired pair-rate difference not significantly negative (t > −2);
++- clean scheduler: zero waits over 30 ms, slack min at least 300 µs, no drops.
++
++If no rule is met, the report says V13's timing is appropriate and no firmware change is made.
++
++## 5. Deliverables after the bench session
++
++- V11 vs V13 physical timing comparison.
++- Per-channel and per-slot distributions.
++- Percentile tables: median, p95, p99, p99.9 and max, each with n.
++- Recommended constants, each with its justification, worst-case margin and regression risk, or "no change".
++- Scheduler integrity report.
++- Raw logs and the reproducible analysis (`f35cal4_analyze.py`).
++- A minimal firmware diff, only if justified.
++- Bench-validation procedure for any change.
++- Summary for Pascal.
+diff --git a/tools/f35_cal4_host/f35cal4.py b/tools/f35_cal4_host/f35cal4.py
+index 37d66b9..653ffc1 100644
+--- a/tools/f35_cal4_host/f35cal4.py
++++ b/tools/f35_cal4_host/f35cal4.py
+@@ -231,10 +231,13 @@ class Console:
+         return dict(result=res, ok=bool(res and res.startswith('@BIND ok')), id=self.expect('N', '@ID'))
+ 
+     # ---- runs
+-    def measure(self, p, n, acq=False, detached=False, timeout=None):
++    def measure(self, p, n, acq=False, detached=False, timeout=None, settle_s=0.3):
+         """One run (flight M or acquisition A) with parameters p; returns the parsed, validated result.
+         The caller restores defaults afterwards (the bridge does so after every request)."""
+         q = self.apply(p)
++        # settle before measuring (as f35cal 3's settle_slots=64): a traversal change waits for a tour boundary, a power-state
++        # change (K) for the next LISTEN, and the first slot after any change is not representative
++        self.wait(settle_s)
+         cmd = ('A ' if acq else 'M ') + str(n) + (' d' if detached else '')
+         self.send(cmd)
+         res = dict(params=q, n=n, kind='acq' if acq else 'flight', start=now(), stream=[], lines=[])
+diff --git a/tools/f35_cal4_host/f35cal4_bridge.py b/tools/f35_cal4_host/f35cal4_bridge.py
+index fc1ef9f..62b4ade 100644
+--- a/tools/f35_cal4_host/f35cal4_bridge.py
++++ b/tools/f35_cal4_host/f35cal4_bridge.py
+@@ -126,6 +126,8 @@ class Bridge:
+                         with open(os.path.join(out, f'stream_r{rnd:02d}_{name}.txt'), 'w') as f:
+                             f.write('\n'.join(stream) + '\n')
+                     log.write(json.dumps(res) + '\n'); log.flush()
++                    self.write_status(progress=dict(request=rid, round=rnd, cond=name, valid=res.get('valid'),
++                                                    done=summary['runs'] + 1, total=req.get('rounds', 1) * len(conds)))
+                     summary['runs'] += 1
+                     flag = 'ok' if res.get('valid') else 'INVALID ' + '; '.join(res.get('validity', []))[:160]
+                     rep = res.get('report', {})
+diff --git a/tools/f35_cal4_host/plan_r2/00-P0-bind-own-smoke.json b/tools/f35_cal4_host/plan_r2/00-P0-bind-own-smoke.json
+new file mode 100644
+index 0000000..0760e31
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/00-P0-bind-own-smoke.json
+@@ -0,0 +1,17 @@
++{
++ "id": "00-P0-bind-own-smoke",
++ "role": "setup",
++ "purpose": "Bind to the module's own identity 2F 00 3D (row 3, selector 0) over USB; pipeline check at defaults.",
++ "bind": "2F 00 3D",
++ "rounds": 2,
++ "slots": 1000,
++ "seed": 10,
++ "conditions": {
++  "BASE": {},
++  "STREAM": {
++   "G": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 0.9
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/01-E1-instrumentation.json b/tools/f35_cal4_host/plan_r2/01-E1-instrumentation.json
+new file mode 100644
+index 0000000..79d24c8
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/01-E1-instrumentation.json
+@@ -0,0 +1,27 @@
++{
++ "id": "01-E1-instrumentation",
++ "role": "exploratory",
++ "purpose": "Instrumentation contamination: minimal hooks, raw stream, RX probe, telemetry off, host chatter vs baseline.",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 11,
++ "conditions": {
++  "BASE": {},
++  "MIN": {
++   "I": 0
++  },
++  "STREAM": {
++   "G": 1
++  },
++  "PROBE": {
++   "L": 1
++  },
++  "TELOFF": {
++   "E": 0
++  },
++  "CHAT": {
++   "_chatter": 0.05
++  }
++ },
++ "estimated_minutes": 4.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/02-E2-tx-completion.json b/tools/f35_cal4_host/plan_r2/02-E2-tx-completion.json
+new file mode 100644
+index 0000000..61b55c3
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/02-E2-tx-completion.json
+@@ -0,0 +1,24 @@
++{
++ "id": "02-E2-tx-completion",
++ "role": "exploratory",
++ "purpose": "TX command -> TX_DS by Pascal's #1145 method made per-slot: first check at W = 470..530 (cold) and 330..540 (standby), one SPI read per slot; first/second packet; raw stream.",
++ "rounds": 8,
++ "slots": 2500,
++ "seed": 12,
++ "conditions": {
++  "SW_COLD": {
++   "W": 470,
++   "V": 3,
++   "U": 21,
++   "G": 1
++  },
++  "SW_STBY": {
++   "W": 330,
++   "V": 10,
++   "U": 22,
++   "K": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 3.1
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/03-E2b-spin.json b/tools/f35_cal4_host/plan_r2/03-E2b-spin.json
+new file mode 100644
+index 0000000..b11a6f6
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/03-E2b-spin.json
+@@ -0,0 +1,22 @@
++{
++ "id": "03-E2b-spin",
++ "role": "exploratory",
++ "purpose": "Counted wait loop (Pascal's loop, P=0): direct TX_DS detection, cold and standby. Reception cost known (14 Dec): timing only.",
++ "rounds": 3,
++ "slots": 2000,
++ "seed": 13,
++ "conditions": {
++  "SPIN_C": {
++   "W": 420,
++   "P": 0,
++   "G": 1
++  },
++  "SPIN_S": {
++   "W": 300,
++   "P": 0,
++   "K": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 1.0
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/04-E3-rx-window.json b/tools/f35_cal4_host/plan_r2/04-E3-rx-window.json
+new file mode 100644
+index 0000000..5c3f1d5
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/04-E3-rx-window.json
+@@ -0,0 +1,34 @@
++{
++ "id": "04-E3-rx-window",
++ "role": "exploratory",
++ "purpose": "Reply arrival on the module (RX_DR probe) vs the stock capture (reply start median 482 us after control start, p99 498); RX enable at W 505/520/560; window 450 vs 700; standby.",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 14,
++ "conditions": {
++  "BASE": {},
++  "PR520": {
++   "L": 1,
++   "G": 1
++  },
++  "PR505": {
++   "W": 505,
++   "L": 1,
++   "G": 1
++  },
++  "PR560": {
++   "W": 560,
++   "L": 1,
++   "G": 1
++  },
++  "R450": {
++   "R": 450,
++   "L": 1
++  },
++  "STBY": {
++   "K": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 4.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/05-E5-bind-polling.json b/tools/f35_cal4_host/plan_r2/05-E5-bind-polling.json
+new file mode 100644
+index 0000000..3685fe5
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/05-E5-bind-polling.json
+@@ -0,0 +1,25 @@
++{
++ "id": "05-E5-bind-polling",
++ "role": "exploratory",
++ "kind": "acq",
++ "purpose": "A0 loop with the aircraft OFF: production bind polls (125 us, then 25 us) vs 50 / 95 us and a first check at 505 us; scheduler stalls and near-zero deadlines.",
++ "operator_before": "Switch the AIRCRAFT OFF (battery unplugged) and leave it off. Radio stays on.",
++ "operator_after": "Plug the aircraft battery back in (it reconnects to the current identity without a rebind). Wait 5 s.",
++ "rounds": 8,
++ "slots": 250,
++ "seed": 15,
++ "conditions": {
++  "J25": {},
++  "J50": {
++   "J": 50
++  },
++  "J95": {
++   "J": 95
++  },
++  "F505": {
++   "F": 505,
++   "J": 25
++  }
++ },
++ "estimated_minutes": 2.9
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/06-E4a-0800B1.json b/tools/f35_cal4_host/plan_r2/06-E4a-0800B1.json
+new file mode 100644
+index 0000000..e829cc8
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/06-E4a-0800B1.json
+@@ -0,0 +1,30 @@
++{
++ "id": "06-E4a-0800B1",
++ "role": "exploratory",
++ "bind": "08 00 B1",
++ "purpose": "Identity 08 00 B1, row 0, selector 1 (stock TX2 identity): V13 vs V11 traversal, uniform vs stock-like period, RX probe and raw stream (per-channel timing on this row).",
++ "rounds": 4,
++ "slots": 1500,
++ "seed": 20,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 2.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/07-E4b-080092.json b/tools/f35_cal4_host/plan_r2/07-E4b-080092.json
+new file mode 100644
+index 0000000..40edcdc
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/07-E4b-080092.json
+@@ -0,0 +1,30 @@
++{
++ "id": "07-E4b-080092",
++ "role": "exploratory",
++ "bind": "08 00 92",
++ "purpose": "Identity 08 00 92, row 4, selector 2 (stock TX1 identity): V13 vs V11 traversal, uniform vs stock-like period, RX probe and raw stream (per-channel timing on this row).",
++ "rounds": 4,
++ "slots": 1500,
++ "seed": 21,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 2.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/08-E4c-2F003C.json b/tools/f35_cal4_host/plan_r2/08-E4c-2F003C.json
+new file mode 100644
+index 0000000..482e329
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/08-E4c-2F003C.json
+@@ -0,0 +1,30 @@
++{
++ "id": "08-E4c-2F003C",
++ "role": "exploratory",
++ "bind": "2F 00 3C",
++ "purpose": "Identity 2F 00 3C, row 2, selector 3: V13 vs V11 traversal, uniform vs stock-like period, RX probe and raw stream (per-channel timing on this row).",
++ "rounds": 4,
++ "slots": 1500,
++ "seed": 22,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 2.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/09-E4d-2F0040.json b/tools/f35_cal4_host/plan_r2/09-E4d-2F0040.json
+new file mode 100644
+index 0000000..9aac20b
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/09-E4d-2F0040.json
+@@ -0,0 +1,30 @@
++{
++ "id": "09-E4d-2F0040",
++ "role": "exploratory",
++ "bind": "2F 00 40",
++ "purpose": "Identity 2F 00 40, row 1, selector 3: V13 vs V11 traversal, uniform vs stock-like period, RX probe and raw stream (per-channel timing on this row).",
++ "rounds": 4,
++ "slots": 1500,
++ "seed": 23,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 2.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/10-rebind-own.json b/tools/f35_cal4_host/plan_r2/10-rebind-own.json
+new file mode 100644
+index 0000000..bc7beb0
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/10-rebind-own.json
+@@ -0,0 +1,13 @@
++{
++ "id": "10-rebind-own",
++ "role": "setup",
++ "bind": "2F 00 3D",
++ "purpose": "Leave the aircraft bound to the own identity; short baseline check.",
++ "rounds": 1,
++ "slots": 1000,
++ "seed": 30,
++ "conditions": {
++  "BASE": {}
++ },
++ "estimated_minutes": 0.6
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r2/11-OPT-detached.json b/tools/f35_cal4_host/plan_r2/11-OPT-detached.json
+new file mode 100644
+index 0000000..9e2db44
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r2/11-OPT-detached.json
+@@ -0,0 +1,13 @@
++{
++ "id": "11-OPT-detached",
++ "role": "exploratory",
++ "kind": "detached",
++ "purpose": "Optional: USB unplugged during the run (defaults only) vs the connected baseline.",
++ "rounds": 2,
++ "slots": 3000,
++ "seed": 31,
++ "conditions": {
++  "DETACHED": {}
++ },
++ "estimated_minutes": 0.5
++}
+\ No newline at end of file
+-- 
+2.43.0
+

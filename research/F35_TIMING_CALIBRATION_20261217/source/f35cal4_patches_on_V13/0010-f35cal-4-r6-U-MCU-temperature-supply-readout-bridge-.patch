@@ -1,0 +1,260 @@
+From e94493f6a6792304cf546537e8391a7050de3d2e Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 20:23:52 -0500
+Subject: [PATCH 10/11] f35cal 4 r6: U = MCU temperature/supply readout; bridge
+ drives the unmodified 14 Dec console (f35cal 3) for the A-B-A comparison; env
+ per run
+
+---
+ Multiprotocol/F35_cal4.h                |  18 ++++
+ tools/f35_cal4_host/cal4_host.cpp       |   2 +
+ tools/f35_cal4_host/f35cal4.py          | 109 ++++++++++++++++++++++++
+ tools/f35_cal4_host/f35cal4_bridge.py   |  15 +++-
+ tools/f35_cal4_host/selftest_output.txt |   1 +
+ 5 files changed, 141 insertions(+), 4 deletions(-)
+
+diff --git a/Multiprotocol/F35_cal4.h b/Multiprotocol/F35_cal4.h
+index 6a9cc80..ec6af21 100644
+--- a/Multiprotocol/F35_cal4.h
++++ b/Multiprotocol/F35_cal4.h
+@@ -33,6 +33,9 @@ extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
+ extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
+ extern "C" uint32 usb_cdcacm_data_available(void);
+ #include <stdarg.h>
++#ifndef F35C_HOST
++	#include <libmaple/adc.h>
++#endif
+ 
+ #define F35C_VERSION        "f35cal 4"
+ #define F35C_CAPS           "cal4"
+@@ -269,6 +272,21 @@ static void F35C_command(char *c)
+ 		case 'B': case 'b': if(c[1]) F35C_put("@ERR syntax B\r\n"); break;
+ 		case 'H': case 'h': case '?':
+ 			F35C_put("@HELP V C G N S(W P D R F J T O K E G L V U I C) D K Z M(n[ d]) A(n) Q Y I(id) X T B\r\n"); break;
++		case 'U': case 'u':
++		{	// environment: STM32 internal temperature sensor (ADC16) and internal reference (ADC17, typ. 1.20 V). MCU die, not
++			// the radio; absolute accuracy is poor (V25 1.34-1.52 V, slope 4.0-4.6 mV/C, Vrefint 1.16-1.24 V): use for drift only.
++			uint16_t ts = 0, vr = 0;
++		#ifndef F35C_HOST
++			ADC1->regs->CR2 |= ADC_CR2_TSVREFE;
++			adc_set_sample_rate(ADC1, ADC_SMPR_239_5);
++			uint32_t a = 0, b = 0;
++			for(uint8_t i = 0; i < 8; i++) { a += adc_read(ADC1, 16); b += adc_read(ADC1, 17); }
++			ts = a / 8; vr = b / 8;
++		#endif
++			const uint32_t vdd = vr ? 1200UL * 4095UL / vr : 0;                       // mV, nominal Vrefint
++			const int32_t vs = vr ? (int32_t)ts * 1200 / vr : 0;                      // mV at the sensor
++			const int32_t t10 = vr ? (14300 - vs * 10) * 100 / 43 / 10 + 250 : 0;    // 0.1 C, nominal V25 = 1.43 V, 4.3 mV/C
++			F35C_putf("@ENV ms=%lu ts_raw=%u vref_raw=%u vdd_mV=%lu t_c10=%ld\r\n", (unsigned long)millis(), ts, vr, (unsigned long)vdd, (long)t10); break; }
+ 		case 'X': case 'x':
+ 			F35C_motors_ok = true; F35C_motors_ms = millis();
+ 			F35C_put("@OK motors disconnected confirmed (30 s)\r\n"); break;
+diff --git a/tools/f35_cal4_host/cal4_host.cpp b/tools/f35_cal4_host/cal4_host.cpp
+index 9445c81..285b88b 100644
+--- a/tools/f35_cal4_host/cal4_host.cpp
++++ b/tools/f35_cal4_host/cal4_host.cpp
+@@ -19,6 +19,7 @@ typedef uint32_t uint32; typedef uint8_t uint8; typedef uint16_t uint16;
+ #define SGF22_NRF24L01_INO
+ #define SGF22_HUB_TELEMETRY
+ #ifdef F35_CAL4
++	#define F35C_HOST
+ 	#define SERIAL_USB
+ 	#define F35C_SRC "host"
+ 	#define F35C_BUILD "host"
+@@ -331,6 +332,7 @@ static int selftest()
+ 		auto med = [](Rep &r, const char *n) { long t = 0, h = 0; for(long v : r.h[n]) t += v; for(size_t i = 0; i < r.h[n].size(); i++) { h += r.h[n][i]; if(2 * h >= t) return (long)i; } return -1L; };
+ 		CHECK(med(a, "trig1") > med(a, "trig2") && med(b, "trig1") == med(b, "trig2"), "first packets trigger later (%ld vs %ld us); with C=1 both classes equal", med(a, "trig1"), med(a, "trig2"));
+ 		host_send("D"); run_us(20000); lines(); }
++	{	Rep e = cmd("U", "@ENV"); CHECK(e.r.count("@ENV") && e.r["@ENV"].count("vdd_mV"), "U reports the environment line"); }
+ 	printf("T15 gated init step (binding confirmation)\n");
+ 	{	host_send("T"); run_us(30000); bool ref1 = false; for(auto &l : lines()) if(l.rfind("@ERR init refused", 0) == 0 && l.find("motors_confirmed=0") != std::string::npos) ref1 = true;
+ 		CHECK(ref1, "refused without the motors-disconnected confirmation");
+diff --git a/tools/f35_cal4_host/f35cal4.py b/tools/f35_cal4_host/f35cal4.py
+index 4e44327..af8e8ad 100644
+--- a/tools/f35_cal4_host/f35cal4.py
++++ b/tools/f35_cal4_host/f35cal4.py
+@@ -187,6 +187,12 @@ class Console:
+         self.ident = dict(ver=ver, cap=cap, par=par, id=ident)
+         return self.ident
+ 
++    def env(self):
++        try:
++            return parse_kv(self.expect('U', '@ENV', 3.0))
++        except F35Error as e:
++            return dict(error=str(e))
++
+     def params(self):
+         return parse_kv(self.expect('G', '@PAR'))
+ 
+@@ -329,6 +335,109 @@ def validate(res):
+     return v
+ 
+ 
++# ---- the 14 Dec calibration console (f35cal 3, binary 733174ff...) for the A-B-A comparison ---------------------------------
++LEGACY_VER = os.environ.get('F35CAL4_TEST_LEGACY_VER', '@VER f35cal 3 drv=current src=36d77b8 emu=3538f18')   # override: host simulator tests only
++LEGACY_DEFAULTS = dict(W=125, P=95, D=600, R=700)
++
++
++class LegacyConsole(Console):
++    """Drives the unmodified 14 Dec console with its own protocol (S W= P= D= R=, M n, report, X histogram, K)."""
++
++    def identify(self, timeout=35.0):
++        self.ident = None
++        end = time.monotonic() + timeout; ver = None
++        while ver is None:
++            try:
++                ver = self.expect('V', '@VER', timeout=3.0)
++            except F35Error:
++                if time.monotonic() > end:
++                    raise
++        if not ver.startswith(LEGACY_VER):
++            raise F35Error(f'not the 14 Dec console: {ver}')
++        cap = self.expect('C', '@CAP')
++        if ' cal3 ' not in cap + ' ':
++            raise F35Error(f'capability cal3 missing: {cap}')
++        self.ident = dict(ver=ver, cap=cap, par=parse_kv(self.expect('G', '@PAR')), id='(f35cal 3: identity from the radio RX number)', legacy=True)
++        return self.ident
++
++    def apply(self, p, timeout=3.0):
++        q = dict(LEGACY_DEFAULTS); q.update({k: v for k, v in p.items() if k in 'WPDR'})
++        if set(p) - set('WPDRO'):
++            raise F35Error(f'f35cal 3 only takes W P D R: {p}')
++        self.expect(f'S W={q["W"]} P={q["P"]} D={q["D"]} R={q["R"]}', '@OK staged')
++        end = time.monotonic() + timeout
++        while time.monotonic() < end:
++            cur = parse_kv(self.expect('G', '@PAR'))
++            if cur.get('stg') == 0 and all(cur.get(k) == q[k] for k in 'WPDR'):
++                return q
++            self.wait(0.05)
++        raise F35Error(f'parameters not applied: {cur}')
++
++    def restore_defaults(self, timeout=5.0):
++        if not self.ident:
++            raise F35Error('refusing to restore an unidentified device')
++        saved, self.cancel = self.cancel, None
++        try:
++            self.expect('K', '@OK stopped', timeout)
++            end = time.monotonic() + timeout
++            while time.monotonic() < end:
++                cur = parse_kv(self.expect('G', '@PAR'))
++                if cur.get('stg') == 0 and cur.get('run') == 0 and all(cur.get(k) == LEGACY_DEFAULTS[k] for k in 'WPDR'):
++                    return cur
++                self.wait(0.05)
++            raise F35Error(f'defaults not verified: {cur}')
++        finally:
++            self.cancel = saved
++
++    def measure(self, p, n, acq=False, detached=False, timeout=None, settle_s=0.3):
++        if acq or detached:
++            raise F35Error('f35cal 3: flight runs only')
++        q = self.apply(p); self.wait(settle_s)
++        self.send(f'M {n}')
++        res = dict(params=q, n=n, kind='flight', legacy=True, start=now(), stream=[], lines=[])
++        for line in self.lines(lambda l: l.startswith('@END') or l.startswith('@ERR'), timeout or n * SLOT_S * 1.6 + 30):
++            res['lines'].append(line)
++            if line.startswith('@ERR'):
++                raise F35Error(f'M rejected: {line}')
++        self.send('X')
++        for line in self.lines(lambda l: l.startswith('@HEND') or l.startswith('@ERR'), 30):
++            res['lines'].append(line)
++        res['end'] = now()
++        rep, hist = {}, {'c': [0] * 128, 'w': [0] * 128}
++        for l in res['lines']:
++            tag = l.split(' ', 1)[0]
++            m = re.match(r'@H([cw])(\d+) (.*)', l)
++            if m:
++                vals = [int(x) for x in m.group(3).split()]
++                for j, v in enumerate(vals):
++                    hist[m.group(1)][int(m.group(2)) + j] = v          # line label = first bin index (bins of 8 us)
++            elif tag.startswith('@'):
++                rep[tag] = parse_kv(l)
++        res['report'], res['hist8'] = rep, hist
++        del res['lines']
++        v = []
++        r1, r0 = rep.get('@R1', {}), rep.get('@R0', {}); r20 = rep.get('@R20', {})
++        if r0.get('slots') != n: v.append(f'slots {r0.get("slots")} != {n}')
++        if r1.get('ok', 0) + r1.get('to', 0) != n: v.append('ok + to != slots')
++        if any(r20.get(k, 1) for k in ('sat', 'hbto', 'disc', 'slack_bad')): v.append(f'safety/slack {r20}')
++        if r0.get('W') != q['W']: v.append('W not in force')
++        if sum(hist['c']) + sum(hist['w']) != r1.get('ok', -1): v.append('histogram != detections')
++        res['validity'] = v; res['valid'] = not v
++        return res
++
++
++def open_console(port, rawlog=None):
++    """f35cal 4 if present, else the 14 Dec f35cal 3 console (both strictly identified)."""
++    con = Console(port, rawlog)
++    try:
++        con.identify(); return con
++    except F35Error as e:
++        if 'not an f35cal 4' not in str(e):
++            raise
++    con.close()
++    con = LegacyConsole(port, rawlog); con.identify(); return con
++
++
+ # ---- CLI ---------------------------------------------------------------------------------------------------------------------
+ def main(argv):
+     if len(argv) < 3:
+diff --git a/tools/f35_cal4_host/f35cal4_bridge.py b/tools/f35_cal4_host/f35cal4_bridge.py
+index 917057d..719fa5f 100644
+--- a/tools/f35_cal4_host/f35cal4_bridge.py
++++ b/tools/f35_cal4_host/f35cal4_bridge.py
+@@ -61,8 +61,8 @@ class Bridge:
+     def connect(self):
+         if self.con:
+             self.con.close()
+-        self.con = Console(self.port, self.raw)
+-        ident = self.con.identify()
++        self.con = f35cal4.open_console(self.port, self.raw)
++        ident = self.con.ident
+         self.con.cancel = self.cancel_hook
+         self.write_status(state='idle', firmware=ident)
+         return ident
+@@ -109,6 +109,11 @@ class Bridge:
+                     self.con.chatter = conds[name].get('_chatter', 0.0)
+                     n = req.get('slots', 2000)
+                     t0 = time.monotonic()
++                    env0 = self.con.env() if not getattr(self.con, 'ident', {}).get('legacy') else None
++                    if kind == 'legacy3' and not self.con.ident.get('legacy'):
++                        raise F35Error('request for the 14 Dec console, but f35cal 4 is connected')
++                    if kind != 'legacy3' and self.con.ident.get('legacy'):
++                        raise F35Error('f35cal 4 request, but the 14 Dec console is connected')
+                     try:
+                         if kind == 'detached':
+                             res = self.detached_run(p, n)
+@@ -118,7 +123,8 @@ class Bridge:
+                         res = dict(params=p, n=n, kind=kind, valid=False, validity=[f'run failed: {e}'], error=str(e))
+                     finally:
+                         self.con.chatter = 0.0
+-                    res.update(cond=name, round=rnd, request=rid, wall_s=round(time.monotonic() - t0, 2))
++                    res.update(cond=name, round=rnd, request=rid, wall_s=round(time.monotonic() - t0, 2), env_before=env0,
++                               firmware=self.con.ident.get('ver'))
+                     stream = res.pop('stream', [])
+                     if stream:
+                         with open(os.path.join(out, f'stream_r{rnd:02d}_{name}.txt'), 'w') as f:
+@@ -129,7 +135,8 @@ class Bridge:
+                     summary['runs'] += 1
+                     flag = 'ok' if res.get('valid') else 'INVALID ' + '; '.join(res.get('validity', []))[:160]
+                     rep = res.get('report', {})
+-                    print(f'  r{rnd} {name:10s} {flag}  ok={rep.get("@R3", {}).get("ok")} to={rep.get("@R3", {}).get("to")} '
++                    okk = rep.get('@R1' if res.get('legacy') else '@R3', {})
++                    print(f'  r{rnd} {name:10s} {flag}  ok={okk.get("ok")} first={okk.get("first")} to={okk.get("to")} '
+                           f'acq={rep.get("@R23", {}).get("n") if kind == "acq" else "-"}')
+                     self.restore()                                   # baseline after every run
+                     if not res.get('valid'):
+diff --git a/tools/f35_cal4_host/selftest_output.txt b/tools/f35_cal4_host/selftest_output.txt
+index 58aaa02..3071165 100644
+--- a/tools/f35_cal4_host/selftest_output.txt
++++ b/tools/f35_cal4_host/selftest_output.txt
+@@ -77,6 +77,7 @@ T16 TX trigger timestamps and RF_CH on every packet (C=1)
+   [PASS] trigger and pre-trigger samples per packet class
+   [PASS] C=1 writes RF_CH on every packet (1000)
+   [PASS] first packets trigger later (59 vs 56 us); with C=1 both classes equal
++  [PASS] U reports the environment line
+ T15 gated init step (binding confirmation)
+   [PASS] refused without the motors-disconnected confirmation
+   [PASS] refused with the radio throttle up
+-- 
+2.43.0
+

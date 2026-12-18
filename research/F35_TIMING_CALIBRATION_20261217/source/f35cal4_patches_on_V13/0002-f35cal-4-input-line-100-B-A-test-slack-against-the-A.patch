@@ -1,0 +1,1696 @@
+From 8a8d95b4a4d73817e1020df16f34bde74dcdc871 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 19:14:12 -0500
+Subject: [PATCH 02/11] f35cal 4: input line 100 B, A-test slack against the A0
+ deadline, stream fields, strict single-letter commands; PC controller,
+ bridge, analysis, experiment plan
+
+---
+ Multiprotocol/F35_cal4.h                      |  12 +-
+ docs/F35_CAL4/OPERATOR_STEPS.md               |  32 ++
+ docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN.md  | 151 +++++++
+ tools/f35_cal4_host/cal4_host.cpp             |   8 +-
+ tools/f35_cal4_host/f35cal4.py                | 353 ++++++++++++++++
+ tools/f35_cal4_host/f35cal4_analyze.py        | 391 ++++++++++++++++++
+ tools/f35_cal4_host/f35cal4_bridge.py         | 232 +++++++++++
+ .../plan/00-P0-bind-own-smoke.json            |  17 +
+ .../plan/01-E1-instrumentation.json           |  27 ++
+ .../plan/02-E2-tx-completion.json             |  24 ++
+ tools/f35_cal4_host/plan/03-E2b-spin.json     |  22 +
+ tools/f35_cal4_host/plan/04-E3-rx-window.json |  38 ++
+ .../plan/05-E5-bind-polling.json              |  25 ++
+ tools/f35_cal4_host/plan/06-E4a-0800B1.json   |  30 ++
+ tools/f35_cal4_host/plan/07-E4b-080092.json   |  30 ++
+ tools/f35_cal4_host/plan/08-E4c-2F0040.json   |  30 ++
+ tools/f35_cal4_host/plan/09-E4d-2F003D.json   |  30 ++
+ tools/f35_cal4_host/plan/10-OPT-detached.json |  13 +
+ tools/f35_cal4_host/selftest_output.txt       |   1 +
+ 19 files changed, 1460 insertions(+), 6 deletions(-)
+ create mode 100644 docs/F35_CAL4/OPERATOR_STEPS.md
+ create mode 100644 docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN.md
+ create mode 100644 tools/f35_cal4_host/f35cal4.py
+ create mode 100644 tools/f35_cal4_host/f35cal4_analyze.py
+ create mode 100644 tools/f35_cal4_host/f35cal4_bridge.py
+ create mode 100644 tools/f35_cal4_host/plan/00-P0-bind-own-smoke.json
+ create mode 100644 tools/f35_cal4_host/plan/01-E1-instrumentation.json
+ create mode 100644 tools/f35_cal4_host/plan/02-E2-tx-completion.json
+ create mode 100644 tools/f35_cal4_host/plan/03-E2b-spin.json
+ create mode 100644 tools/f35_cal4_host/plan/04-E3-rx-window.json
+ create mode 100644 tools/f35_cal4_host/plan/05-E5-bind-polling.json
+ create mode 100644 tools/f35_cal4_host/plan/06-E4a-0800B1.json
+ create mode 100644 tools/f35_cal4_host/plan/07-E4b-080092.json
+ create mode 100644 tools/f35_cal4_host/plan/08-E4c-2F0040.json
+ create mode 100644 tools/f35_cal4_host/plan/09-E4d-2F003D.json
+ create mode 100644 tools/f35_cal4_host/plan/10-OPT-detached.json
+
+diff --git a/Multiprotocol/F35_cal4.h b/Multiprotocol/F35_cal4.h
+index 4b1c442..09b23fe 100644
+--- a/Multiprotocol/F35_cal4.h
++++ b/Multiprotocol/F35_cal4.h
+@@ -98,7 +98,7 @@ static uint16_t F35C_t_send;          // TCNT1 at SEND entry
+ static uint32_t F35C_us_send, F35C_us_prev_send;
+ static uint16_t F35C_send_dl;         // this SEND's deadline (OCR1A)
+ static uint16_t F35C_period = SGF22_F35_DATA_PERIOD, F35C_prev_period = SGF22_F35_DATA_PERIOD;
+-static uint8_t F35C_pos, F35C_start = 0, F35C_prev_timeout, F35C_ws_idx, F35C_wslot;
++static uint8_t F35C_pos, F35C_slot_start, F35C_start = 0, F35C_prev_timeout, F35C_ws_idx, F35C_wslot;
+ static uint16_t F35C_Wslot, F35C_checks, F35C_det_us, F35C_turn_us, F35C_con_us;
+ static uint8_t F35C_pr_idx; static uint16_t F35C_pr_k; static bool F35C_pr_pending, F35C_pr_hit; static uint16_t F35C_pr_off;
+ static uint16_t F35C_win_left;
+@@ -112,7 +112,7 @@ static uint8_t F35C_msg;              // 1 bind ok, 2 bind timeout, 3 bind ack d
+ static uint32_t F35C_msg_ms;
+ // console i/o
+ static char F35C_out[512]; static uint16_t F35C_oh, F35C_ot;
+-static char F35C_in[48]; static uint8_t F35C_inlen; static bool F35C_in_over;
++static char F35C_in[100]; static uint8_t F35C_inlen; static bool F35C_in_over;
+ static int8_t F35C_rep = -1; static int16_t F35C_hl = -1;
+ static uint16_t F35C_disc_slots, F35C_hb_slots;
+ static char F35C_stream[64]; static bool F35C_stream_due; static uint16_t F35C_seq;
+@@ -447,7 +447,7 @@ static void F35C_service(int16_t remaining)
+ 	const uint16_t dt = F35C_us_since(t0);
+ 	F35C_con_us = dt;
+ 	if(F35C_meas)
+-	{	const int16_t slack = F35C_remaining_us();
++	{	const int16_t slack = remaining - (int16_t)dt;        // against the deadline the caller passed (flight or A0)
+ 		F35C_inc(F35C.slack_n);
+ 		if(slack <= 0) { F35C_inc(F35C.slack_bad); F35C.slack_min = 0; }
+ 		else if((uint16_t)slack < F35C.slack_min) F35C.slack_min = slack;
+@@ -509,6 +509,7 @@ static bool F35C_on_send(uint16_t t_entry)
+ 	F35C_us_prev_send = F35C_meas ? F35C_us_send : 0;
+ 	if(F35C_meas && F35C_prev_timeout && XN297_IsPacketSent()) F35C_inc(F35C.late);
+ 	F35C_pos = packet_count & 7;
++	F35C_slot_start = F35C_start;
+ 	F35C_period = F35C_p.T ? ((F35C_pos & 1) ? 3988 : 3968) : SGF22_F35_DATA_PERIOD;
+ 	F35C_prev_period = F35C_period;
+ 	if(F35C_p.U > 1) { F35C_wslot = F35C_ws_idx % F35C_p.U; F35C_ws_idx++; } else F35C_wslot = 0;
+@@ -577,8 +578,9 @@ static void F35C_probe_record()
+ static void F35C_stream_line()
+ {
+ 	if(!F35C_meas || !F35C_p.G) return;
+-	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u\r\n", F35C_seq++, F35C_pos, F35C_det_us, F35C_turn_us,
+-	         F35C_late_send, F35C_checks, F35C_perdev, F35C_rx, F35C_pr_off, F35C_pr_hit ? 1 : 0);
++	// ~seq pos det_us turn_us late_send_us checks period_dev_us rx(0 none,1 E,2 S,3 bad) probe_us probe_hit w_index start
++	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u\r\n", F35C_seq++, F35C_pos, F35C_det_us, F35C_turn_us,
++	         F35C_late_send, F35C_checks, F35C_perdev, F35C_rx, F35C_pr_off, F35C_pr_hit ? 1 : 0, F35C_wslot, F35C_slot_start);
+ 	F35C_stream_due = true;                              // emitted by the next console service, before anything else
+ }
+ 
+diff --git a/docs/F35_CAL4/OPERATOR_STEPS.md b/docs/F35_CAL4/OPERATOR_STEPS.md
+new file mode 100644
+index 0000000..c28339e
+--- /dev/null
++++ b/docs/F35_CAL4/OPERATOR_STEPS.md
+@@ -0,0 +1,32 @@
++# V13 timing calibration: operator steps (bench only)
++
++> **f35cal 4 is calibration firmware, not flight firmware.** The EDF/motor must be **physically disconnected** for the whole session. The throttle stays at minimum. Nothing here moves the throttle.
++
++## Before "go"
++1. **Disconnect the EDF/motor.** Aircraft and radio stay where they were for the HOPDIAG sessions, stationary.
++2. **Copy the firmware** `F35_CAL4\firmware\F35_CAL4_AETR.bin` to the radio SD card under `FIRMWARE`.
++3. **Flash it** the usual way: SD → FIRMWARE → long-press the file → **Flash external Multi**.
++4. **Connect the module's USB cable to the PC.** It should appear as COM4, as before. Leave the radio on, on the F35 model.
++5. **Start the bridge** in a terminal and leave it open:
++   ```
++   cd %USERPROFILE%\Downloads\f35bridge\F35_CAL4\host
++   py f35cal4_bridge.py COM4
++   ```
++   - It identifies the console (`f35cal 4 base=V13`), restores the defaults, then asks you to type **YES** to confirm the motor is disconnected.
++   - pyserial is already installed from the earlier sessions.
++6. **Tell me "go".** I put the request files into `F35_CAL4\cal4bridge\requests\` one phase at a time and read the results as they finish.
++
++## What you will be asked during the session (in the bridge window)
++| When | You do |
++|---|---|
++| Requests 00, 06, 07, 08, 09 (USB bind) | When the window says **"switch the aircraft OFF and ON again now"**, unplug the aircraft battery, plug it back in within about 20 s, then wait. The window prints `@BIND ok` |
++| Request 05 (bind polling) | **Aircraft OFF**, then press Enter. At the end: plug the aircraft back in, wait 5 s, press Enter |
++| Request 10 (optional) | Unplug the module's USB cable when asked, wait the stated time, plug it back in |
++| Everything else | Nothing. Don't touch the radio, the aircraft or the antenna |
++
++- **To stop at any time:** create a file named `STOP` in `F35_CAL4\cal4bridge\`, or press Ctrl+C in the bridge window. Either way the defaults are restored.
++- **If anything looks wrong:** switch the radio off. The module stops transmitting.
++
++## After the session
++- **Reflash your normal firmware.** For V11, use `F35_V11_AETR` from the V11 release, or your current production file.
++- **The aircraft ends bound to identity 2F 00 3D,** the module's own. Normal firmware on the usual RX number uses that identity, so no rebind should be needed. If the aircraft doesn't respond, rebind from the radio.
+diff --git a/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN.md b/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN.md
+new file mode 100644
+index 0000000..5151891
+--- /dev/null
++++ b/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN.md
+@@ -0,0 +1,151 @@
++# V13 physical RF timing calibration: firmware and experiment plan
++
++**Status:** firmware built and verified on the host only. Nothing has been flashed or run on hardware. Hardware tests start only after your readiness confirmation.
++
++**Scope:** separate calibration package. V11, V12, V13 and PR #1231 are untouched. The calibration firmware (`f35cal 4`) is the V13 F35 driver plus a bench console behind the build flag `F35_CAL4`, on the local branch `sayzon-f35-v13-cal4`.
++
++## 1. V11 baseline: what carries over to V13
++
++**Source:** the 14 December physical session (`f35cal 3`, current XN297 driver, IRX4 Plus on COM4), `PHYSICAL_TIMING_FINDINGS.md` and `SCHEDULER_TIMER_WRAP_INVESTIGATION.md`.
++
++| Topic | 14 Dec result | Applies to V13? |
++|---|---|---|
++| TX command → TX_DS, cold slots | Edge at about 497–502 µs. W505 100 % first check (106k slots); W520 100 % (92k), about 18–20 µs margin. Two completion populations suspected (CDF step 490–500 µs), cause not resolved | **Mostly yes.** The TX path (SetPower, TX_EN, payload upload) is the same code in V13. The **order of RF_CH writes changes with the selector**, and the first/second-packet split was never measured: revalidate both, per identity |
++| Warm slots (after a timeout) | Complete later; never occur at W≥505, D600 | Yes; counted again |
++| SPI polling during TX | Continuous polling costs about 2–2.5 points of reception; 5 polls no measurable cost; W505/W520 single check ≈ baseline | Yes (same radio and driver); rechecked in E1/E2b |
++| Opening RX later | W470–485 (detection 570–590 µs) still received 0.81–0.83 | Partly: **reply arrival time was never measured**, only the outcome. V13 changes which channel follows which, so arrival vs RX-ready needs measuring per identity (E3, E4) |
++| RX window 700 µs | Not a measured stock value | **Needs measurement** (E3) |
++| Scheduler | SEND/poll lateness ≤ 7 µs at W505–W530. The 125 µs first poll always runs ~64 µs late via the "Short CB" path | Flight: yes, recheck. **Bind path in V13 still uses 125/25 µs** |
++| Timer-wrap race | P=20 µs gave 0.31 % 32.77 ms stalls (`diff == 0` in the upstream main loop). P ≥ 50 clean | **The bind poll is 25 µs in V11 and V13 and was never tested** (E5) |
++| Legacy vs current XN297 driver | Legacy completes 2–5 µs earlier | V13 uses the current driver (unchanged `XN297_EMU.ino`); legacy not retested |
++| Native nRF24 vs XN297 emulation | This module emulates the XN297 on its nRF24L01; there is no native XN297 here, so only the emulation path can be measured | Same |
++| UART and telemetry contention | Not resolved on 14 Dec (analysis only) | Measured as forced updates, updates inside the wait, updates overrunning a deadline, and telemetry on/off (E1) |
++| Reply channel | Aircraft answers on one hop channel at a time; it moves after disruption | Same; reported per identity and order |
++
++## 2. What the calibration firmware measures
++
++All times are **MCU-side observations**: TIMER2 at 0.5 µs, or `micros()` for periods. Each is the moment a register state was **seen**, or an SPI command **finished**. The nRF24 exposes no over-the-air timestamp. Bounds that can only be inferred are marked as inferred.
++
++| Measurement (your table) | How | Observed or inferred |
++|---|---|---|
++| TX command → TX-complete | (a) per-slot W sweep: one STATUS read per slot at W + kV, success rate per W, giving the completion CDF at 3 µs steps with one SPI read; (b) continuous polling (P=0), detection histogram at about 10 µs resolution; (c) at production W520, the detection time is the check time | Observed: TX_DS seen by time t. The over-the-air end of the packet is earlier by an unknown amount |
++| TX-complete → RX-ready | Duration of the RX_EN command after TX_DS was seen (STATUS clear, RX flush, CONFIG write) | Command end observed. The nRF24 RX settling (130 µs, datasheet) is **inferred**; bounded from below by the earliest reply seen |
++| RX-ready → reply detection | RX_DR probe: one extra STATUS read per slot at a cycling offset (80 µs after RX_EN up to R−40, 10 µs steps). CDF of "reply already in the FIFO", conditioned on a valid reply at the end of the window | Observed: RX_DR seen by time t |
++| Reply arrival vs slot start | Same probe, binned against the SEND callback start | Observed (SEND lateness is measured separately) |
++| Callback execution time | SEND (first and second packet), WAIT_TX, LISTEN (console excluded), console | Observed |
++| Scheduled vs actual start | Lateness of SEND, WAIT_TX and LISTEN against the programmed compare value; SEND-to-SEND interval minus the scheduled period; gaps over 30 ms | Observed |
++| RF channel switch | RF_CH write duration (first packet of a dwell); TX completion and SEND time split by first and second packet | Observed (SPI write). PLL settling inside the radio is not visible |
++| First vs second packet | Every TX histogram, the W sweep and the per-slot stream are split by packet in the dwell | Observed |
++| Radio wake-up | Production powers the radio down after LISTEN (cold start). K=1 leaves it in standby-II instead (powered, TX FIFO flushed, nothing keyed: CE is held active on this board). Completion distributions compared | Observed difference. The crystal start-up itself is inferred from it |
++| Scheduler integrity | Main-loop counters: short-callback path, deadlines within 4 µs of "now" (the `diff == 0` race exposure), forced updates, updates inside the wait, updates that overran the deadline (max duration), waits over 30 ms | Observed |
++| Bind timing | A0 loop with the aircraft off: A0 period, polls per A0, poll lateness, TX_DS time, with the bind poll constants (F first check, J interval) as parameters. Real binds over USB report the time to ACK | Observed |
++
++**Parameters** (USB, validated in firmware and host; staged and applied at the next SEND):
++
++| Key | Meaning | Default (= V13) | Range |
++|---|---|---|---|
++| W | first flight TX_DS check, µs after SEND | 520 | 100–900 |
++| P | fallback poll interval (0 = continuous polling) | 95 | 0 or 50–200 (below 50 reached the wrap race) |
++| D | TX deadline | 600 | ≥ W + (U−1)V, ≤ 1200 |
++| R | RX window | 700 | 200–1500, D + R + 700 ≤ 3968 |
++| V, U | per-slot W sweep: W + kV, k = 0..U−1 | 0, 1 | V ≤ 20, U ≤ 32 |
++| T | period: 0 uniform 3,970 µs, 1 stock-like 3,968 / 3,988 µs | 0 | 0/1 |
++| O | traversal: 0 V13 (identity), 1 V11 table order; switched at a tour boundary | 0 | 0/1 |
++| K | between slots: 0 power-down (production), 1 standby | 0 | 0/1 |
++| E | telemetry decode and frames to the radio | 1 | 0/1 |
++| L | RX_DR probe | 0 | 0/1 |
++| G | per-slot raw stream over USB (immediate formatting) | 0 | 0/1 |
++| I | timing hooks: 1 full, 0 minimal (outcome counters only) | 1 | 0/1 |
++| F, J | bind: first TX_DS check, poll interval (A test and USB binds) | 125, 25 | 20–2000, 20–500 |
++
++**Safety, unchanged from f35cal 3:**
++- K stops and restores the defaults.
++- Host loss (DTR, about 1 s) or heartbeat loss (about 3 s) restores the defaults by itself while anything is experimental.
++- The host restores and verifies the defaults after **every run** and after every failure.
++- A detached run (USB unplugged) is accepted only at the production defaults.
++- No throttle path is touched. Throttle comes from the radio exactly as in V13.
++
++## 3. Verification done (host, no hardware)
++
++- **Equivalence:** at default parameters with no host traffic, the calibration build and production V13 were each compiled from the same source and driven by the same simulated radio and scheduler. Their event traces are identical: 20,000 callbacks, every radio command, channel and return value. The schedule is the production schedule; only instrumentation is added.
++- **Self-test:** 61/61 scripted checks (`tools/f35_cal4_host/selftest_output.txt`):
++  - bounds and syntax rejection;
++  - counter and histogram consistency;
++  - W sweep, continuous polling and probe;
++  - standby, stock-like periods and the V11/V13 order switch;
++  - USB identity bind and its timeout restore;
++  - A test returning to flight on the same identity;
++  - telemetry off and the raw stream;
++  - heartbeat and host-loss restore, and a detached run with report after reconnection;
++  - the live query and K.
++- **Pipeline:** the PC bridge and analysis were run against the real firmware code on a simulated serial port. Two defects were found and fixed this way: command lines over 48 characters were refused, and A-test console slack was measured against the flight deadline.
++- **Build:** 70.5 KB flash, about 10.4 KB RAM (of 20 KB); same toolchain and core as HOPDIAG 3.4.1 USB.
++- **Not verified:** anything about real radio timing. The simulator's radio model only exercises the logic.
++
++## 4. Experiment plan (exploratory, then declared confirmation)
++
++**Setup:**
++- Radio and aircraft stationary, as on 14 December.
++- EDF/motor physically disconnected, throttle at minimum.
++- Short interleaved blocks in a seeded random order per round, with the defaults restored and verified after every block.
++- Identities cover all four selectors: 2F 00 3D (sel 0, own), 08 00 B1 (sel 1), 08 00 92 (sel 2), 2F 00 40 (sel 3).
++- Five USB binds in total, the last one back to the own identity.
++
++| # | Request | What | Approx. time |
++|---|---|---|---|
++| 00 | P0 | USB bind to 2F 00 3D, pipeline check | 1 min |
++| 01 | E1 instrumentation | BASE vs minimal hooks, raw stream, probe, telemetry off, host chatter: 6 conditions × 8 rounds × 2,000 slots | 7 min |
++| 02 | E2 TX completion | W sweep 470–530 (cold) and 330–540 (standby) with raw stream: 8 rounds × 2,500 | 3 min |
++| 03 | E2b continuous polling | direct detection histograms, cold and standby | 1 min |
++| 04 | E3 RX window | probe at W 505/520/560, R 450/700/1,000, standby: 7 × 8 × 2,000 | 8 min |
++| 05 | E5 bind polling | **aircraft OFF:** J 25/50/95 µs, F 505: 4 × 8 × 250 A0 attempts | 3 min |
++| 06–09 | E4 per identity | bind, then V13 vs V11 order × uniform vs stock-like period, probe + stream: 4 × 6 × 1,500 each | 4 × 3.5 min |
++| 10 | optional | detached run (USB unplugged), defaults only | 1 min |
++
++**Total:** about 35 minutes of runs, plus the binds and operator steps.
++
++**Counts are chosen for rare events.**
++- Each exploratory baseline condition gets 16,000 to 20,000 slots. Each W of the sweep gets about 950 cold first checks per packet class per request; the 14 December data adds more.
++- With zero failures in n trials, the 95 % upper bound on the failure rate is 3/n. For example, 0 in 20,000 means below 0.015 %.
++
++**Decision rules, declared now, before any data.** A production change is proposed only when a rule is met and an independent confirmation passes:
++
++1. **Earlier TX check (W).**
++   - Candidate W*: the smallest W with 100 % first-check success, cold start, **both packet classes and all four identities**, with at least 3,000 checks each and a Wilson 95 % lower bound of at least 99.9 %.
++   - W* must also be at least 15 µs above the latest TX_DS ever seen in continuous polling.
++   - It must show a benefit. Either replies arrive early enough that the 520 µs RX enable can miss them (E3: probe CDF at 1 % within 20 µs of RX-ready at W520), or the RX window can start meaningfully earlier with a measured reception gain.
++   - Otherwise W stays 520.
++2. **RX window (R).**
++   - A shorter R is proposed only if the reply-arrival 99.9th percentile (all identities) plus 50 µs is at least 100 µs shorter than 700. Even then it is reported as optional: a shorter window frees idle time but does not improve reception.
++   - A longer R is proposed if replies are seen arriving after the end of the current window, or if R1000 shows a significant gain.
++3. **Bind polling (J, F).**
++   - J changes from 25 µs if the A test at J=25 shows any wait over 30 ms, or deadlines within 4 µs of "now" at a rate above zero with J≥50 at zero.
++   - The candidate is the smallest clean J among 50 and 95.
++   - Its confirmation must also show no change in A0 period and TX_DS times, plus three real USB binds.
++4. **Stock-like period (T).** Changed only if V13_ALT minus V13 pair-rate is positive with paired t ≥ 2 on at least 3 of 4 identities, and the confirmation repeats it.
++5. **Traversal.** Not a timing constant. V11 vs V13 differences in timing distributions or reply channel are reported per identity; they change no constant.
++6. **Instrumentation.**
++   - If MIN, STREAM, PROBE or CHAT differ from BASE in timeouts, first-check rate, period extremes or scheduler counters, the affected conditions are reported as contaminated, and only minimal-hook data is used for that quantity.
++   - A reception difference above 1 point (paired t ≥ 2) counts as contamination.
++
++**Confirmation:** new interleaved runs of candidate vs production, 10 rounds × 4,000 slots, on two identities (own plus one with a different order), with a new seed. They are declared in a file written before they run. No exploratory data is reused.
++
++**Pass criteria:**
++- zero TX timeouts;
++- first-check lower bound at least 99.95 %;
++- paired pair-rate difference not significantly negative (t > −2);
++- clean scheduler: zero waits over 30 ms, slack min at least 300 µs, no drops.
++
++If no rule is met, the report says V13's timing is appropriate and no firmware change is made.
++
++## 5. Deliverables after the bench session
++
++- V11 vs V13 physical timing comparison.
++- Per-channel and per-slot distributions.
++- Percentile tables: median, p95, p99, p99.9 and max, each with n.
++- Recommended constants, each with its justification, worst-case margin and regression risk, or "no change".
++- Scheduler integrity report.
++- Raw logs and the reproducible analysis (`f35cal4_analyze.py`).
++- A minimal firmware diff, only if justified.
++- Bench-validation procedure for any change.
++- Summary for Pascal.
+diff --git a/tools/f35_cal4_host/cal4_host.cpp b/tools/f35_cal4_host/cal4_host.cpp
+index a4f02b0..93bd4e7 100644
+--- a/tools/f35_cal4_host/cal4_host.cpp
++++ b/tools/f35_cal4_host/cal4_host.cpp
+@@ -292,6 +292,7 @@ static int selftest()
+ 		CHECK(a.ok && a.r["@R0"]["kind"] == 1 && q["n"] == 300 && q["ok"] + q["to"] == 300, "300 A0 attempts, ok + to = n");
+ 		CHECK(p["per_min"] > 15800 && p["per_max"] < 16100 && p["per_gt30"] == 0, "A0 period %ld..%ld us", p["per_min"], p["per_max"]);
+ 		CHECK(q["ack"] == 0, "no ACK with the aircraft off");
++		CHECK(a.r["@R21"]["slack_bad"] == 0 && a.r["@R21"]["slack_n"] > 0, "console slack against the A0 deadline (min %ld us)", a.r["@R21"]["slack_min"]);
+ 		run_tx(20);
+ 		CHECK(F35_state >= F35_FLIGHT_SEND && hopping_frequency[1] == h0 && rx_tx_addr[3] == 0x92, "back to flight, identity and hops unchanged");
+ 		R.aircraft_on = true;
+@@ -301,7 +302,7 @@ static int selftest()
+ 	printf("T12 telemetry off (E=0) and raw stream (G=1)\n");
+ 	{	Rep a = measure("S E=1", 1000); Rep b = measure("S E=0 G=1", 1000);
+ 		CHECK(a.r["@R20"]["tel"] > 0 && b.r["@R20"]["tel"] == 0, "telemetry frames %ld with E=1, 0 with E=0", a.r["@R20"]["tel"]);
+-		int nstream = 0; bool parse = true; for(auto &l : b.seen) if(l[0] == '~') { nstream++; int f[10]; if(sscanf(l.c_str() + 1, "%d %d %d %d %d %d %d %d %d %d", f, f+1, f+2, f+3, f+4, f+5, f+6, f+7, f+8, f+9) != 10) parse = false; }
++		int nstream = 0; bool parse = true; for(auto &l : b.seen) if(l[0] == '~') { nstream++; int f[12]; if(sscanf(l.c_str() + 1, "%d %d %d %d %d %d %d %d %d %d %d %d", f, f+1, f+2, f+3, f+4, f+5, f+6, f+7, f+8, f+9, f+10, f+11) != 12) parse = false; }
+ 		CHECK(nstream == 1000 && parse, "one parseable raw line per slot (%d)", nstream);
+ 		CHECK(b.r["@R21"]["drops"] == 0 && b.r["@R21"]["slack_bad"] == 0, "stream fits the console budget (slack min %ld us)", b.r["@R21"]["slack_min"]); }
+ 	printf("T13 safety: heartbeat loss, host loss, detached run at defaults\n");
+@@ -343,6 +344,11 @@ static int device(const char *link)
+ 	{	timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
+ 		const uint32_t real = (t.tv_sec - t0.tv_sec) * 1000000u + (t.tv_nsec - t0.tv_nsec) / 1000;
+ 		while(now_us - s0 < real) step();
++		// simulated aircraft: power off while the file LINK.off exists; in bind mode while LINK.bind exists
++		std::string off = std::string(link) + ".off", bnd = std::string(link) + ".bind";
++		R.aircraft_on = access(off.c_str(), F_OK) != 0; const bool bm = access(bnd.c_str(), F_OK) == 0;
++		if(bm && !R.aircraft_bind) R.a0_count = 0;
++		R.aircraft_bind = bm;
+ 		char b[256]; ssize_t k = read(m, b, sizeof b); for(ssize_t i = 0; i < k; i++) H.in.push_back(b[i]);
+ 		if(!H.out.empty()) { ssize_t w = write(m, H.out.data(), H.out.size()); if(w > 0) H.out.erase(0, w); }
+ 		usleep(2000); }
+diff --git a/tools/f35_cal4_host/f35cal4.py b/tools/f35_cal4_host/f35cal4.py
+new file mode 100644
+index 0000000..37d66b9
+--- /dev/null
++++ b/tools/f35_cal4_host/f35cal4.py
+@@ -0,0 +1,353 @@
++#!/usr/bin/env python3
++"""f35cal4: PC side of the f35cal 4 V13 timing-calibration console (bench only; EDF/motor physically disconnected).
++
++The STM32 does all real-time RF scheduling. This module only configures runs, collects the reports and histograms,
++validates them, and restores the V13 production defaults after every experiment and on any error.
++
++  py f35cal4.py COM4 info                     identification, parameters, identity
++  py f35cal4.py COM4 run 2000 [KEY=VAL ...]   one run with the given parameters, then defaults (JSON on stdout)
++  py f35cal4.py COM4 restore                  K, then verify the defaults
++
++Library use: Console(port).identify(); res = con.measure({'W': 505}, 4000); con.restore_defaults()
++"""
++import json, os, re, sys, threading, time, datetime
++try:
++    import serial
++except ImportError:
++    serial = None
++
++VERSION = 'f35cal 4'
++DEFAULTS = dict(W=520, P=95, D=600, R=700, F=125, J=25, T=0, O=0, K=0, E=1, G=0, L=0, V=0, U=1, I=1)
++KEYS = 'WPDRFJTOKEGLVUI'
++HEARTBEAT_S = 1.0
++LINE_MAX = 112
++SLOT_S = 0.00397
++
++
++class F35Error(Exception):
++    pass
++
++
++class Cancelled(Exception):
++    pass
++
++
++def now():
++    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds')
++
++
++def check_params(p):
++    """Same bounds as the firmware (F35C_valid), so a bad request is refused before anything is sent."""
++    q = dict(DEFAULTS); q.update(p)
++    W, P, D, R, F, J, U, V = (q[k] for k in 'WPDRFJUV')
++    errs = []
++    if set(p) - set(KEYS): errs.append(f'unknown keys {sorted(set(p) - set(KEYS))}')
++    if not 100 <= W <= 900: errs.append('W 100..900')
++    if P != 0 and not 50 <= P <= 200: errs.append('P 0 or 50..200 (P < 50 reached the timer-wrap race on 14 Dec)')
++    if not (1 <= U <= 32 and V <= 20 and (U == 1 or V > 0)): errs.append('U 1..32, V 0..20, V > 0 when U > 1')
++    if not (W + (U - 1) * V <= D <= 1200): errs.append('W + (U-1)V <= D <= 1200')
++    if not 200 <= R <= 1500: errs.append('R 200..1500')
++    if D + R + 700 > 3968: errs.append('D + R + 700 <= 3968')
++    if not (20 <= F <= 2000 and 20 <= J <= 500): errs.append('F 20..2000, J 20..500')
++    for k in 'TOKEGLI':
++        if q[k] not in (0, 1): errs.append(f'{k} 0|1')
++    if q['L'] and R < 120: errs.append('L=1 needs R >= 120')
++    if q['G'] and not q['I']: errs.append('G=1 needs I=1')
++    if errs:
++        raise F35Error('parameters out of bounds: ' + '; '.join(errs))
++    return q
++
++
++def parse_kv(text):
++    out = {}
++    for m in re.finditer(r'(\w+)=(-?\d+)', text):
++        out[m.group(1)] = int(m.group(2))
++    return out
++
++
++class Console:
++    def __init__(self, port, rawlog=None, timeout=0.2, write_timeout=1.0):
++        if serial is None:
++            raise F35Error('pyserial is required: py -m pip install pyserial')
++        self.port = port
++        kw = dict(baudrate=115200, timeout=timeout, write_timeout=write_timeout)
++        try:
++            self.s = serial.serial_for_url(port, **kw) if '://' in port else serial.Serial(port, **kw)
++        except (serial.SerialException, OSError) as e:
++            raise F35Error(f'cannot open {port}: {e}')
++        self.raw = rawlog
++        self.buf = b''
++        self.ident = None
++        self.cancel = None            # callable raising Cancelled, checked on every read
++        self.lock = threading.Lock()
++        self.last_tx = 0.0
++        self.chatter = 0.0            # > 0: extra host traffic (a 'G' every chatter seconds) during runs
++        self.last_chatter = 0.0
++
++    def close(self):
++        try:
++            self.s.close()
++        except Exception:
++            pass
++
++    def _log(self, text):
++        if self.raw:
++            try:
++                self.raw.write(f'{now()} {text}\n'); self.raw.flush()
++            except ValueError:
++                pass
++
++    def send(self, cmd):
++        if not re.fullmatch(r'[A-Za-z][A-Za-z0-9 =]{0,98}', cmd):
++            raise F35Error(f'refusing malformed console command {cmd!r}')
++        with self.lock:
++            self._log(f'> {cmd}')
++            try:
++                self.s.write((cmd + '\n').encode('ascii'))
++            except (serial.SerialTimeoutException, serial.SerialException, OSError) as e:
++                raise F35Error(f'write to {self.port} failed: {e}')
++            self.last_tx = time.monotonic()
++
++    def _tick(self):
++        t = time.monotonic()
++        if self.ident and t - self.last_tx >= HEARTBEAT_S:
++            self.send('B')
++        if self.ident and self.chatter and t - self.last_chatter >= self.chatter:
++            self.last_chatter = t; self.send('G')            # host-activity condition: a query with a reply
++
++    def _split(self):
++        while b'\n' in self.buf:
++            raw, self.buf = self.buf.split(b'\n', 1)
++            line = raw.decode('ascii', 'replace').strip()
++            if line:
++                self._log(line)
++                yield line
++
++    def lines(self, until, timeout):
++        end = time.monotonic() + timeout
++        for line in self._split():
++            yield line
++            if until(line):
++                return
++        while True:
++            if self.cancel:
++                self.cancel()
++            self._tick()
++            if time.monotonic() >= end:
++                raise F35Error(f'timeout ({timeout:.0f} s) waiting for the console')
++            try:
++                chunk = self.s.read(512)
++            except (serial.SerialException, OSError) as e:
++                raise F35Error(f'read from {self.port} failed: {e}')
++            if not chunk:
++                continue
++            self.buf += chunk
++            if len(self.buf) > 8192 and b'\n' not in self.buf:
++                raise F35Error('no line structure in console output')
++            for line in self._split():
++                yield line
++                if until(line):
++                    return
++
++    def wait(self, seconds):
++        try:
++            for _ in self.lines(lambda l: False, seconds):
++                pass
++        except F35Error as e:
++            if 'timeout' not in str(e):
++                raise
++
++    def expect(self, cmd, prefix, timeout=5.0):
++        self.send(cmd)
++        for line in self.lines(lambda l: l.startswith(prefix) or l.startswith('@ERR'), timeout):
++            if line.startswith('@ERR'):
++                raise F35Error(f'{cmd!r} rejected by firmware: {line}')
++            if line.startswith(prefix):
++                return line
++
++    # ---- identification and parameters
++    def identify(self, timeout=35.0):
++        """Strict: only an f35cal 4 console (capability cal4) is accepted; nothing but V, C, G, N is sent before."""
++        self.ident = None
++        end = time.monotonic() + timeout
++        ver = None
++        while ver is None:
++            try:
++                ver = self.expect('V', '@VER', timeout=3.0)
++            except F35Error:
++                if time.monotonic() > end:
++                    raise
++        if not ver.startswith(f'@VER {VERSION} base=V13 '):
++            raise F35Error(f'not an f35cal 4 console: {ver}')
++        cap = self.expect('C', '@CAP')
++        if ' cal4 ' not in cap + ' ':
++            raise F35Error(f'capability cal4 missing: {cap}')
++        par = parse_kv(self.expect('G', '@PAR'))
++        ident = self.expect('N', '@ID')
++        self.ident = dict(ver=ver, cap=cap, par=par, id=ident)
++        return self.ident
++
++    def params(self):
++        return parse_kv(self.expect('G', '@PAR'))
++
++    def apply(self, p, timeout=3.0):
++        """Stage parameters (full set, so nothing is inherited) and wait until they are in force (stg=0)."""
++        q = check_params(p)
++        self.expect('S ' + ' '.join(f'{k}={q[k]}' for k in KEYS), '@OK staged')
++        end = time.monotonic() + timeout
++        while time.monotonic() < end:
++            cur = self.params()
++            if cur.get('stg') == 0 and all(cur.get(k) == q[k] for k in KEYS):
++                return cur
++            self.wait(0.05)
++        raise F35Error(f'parameters not applied: {cur}')
++
++    def restore_defaults(self, timeout=5.0):
++        """Not cancellable: K, then verify every default and that no run or change is pending."""
++        if not self.ident:
++            raise F35Error('refusing to restore an unidentified device')
++        saved, self.cancel = self.cancel, None
++        try:
++            self.expect('K', '@OK stopped', timeout)
++            end = time.monotonic() + timeout
++            while time.monotonic() < end:
++                cur = self.params()
++                if cur.get('stg') == 0 and cur.get('run') == 0 and all(cur.get(k) == DEFAULTS[k] for k in KEYS):
++                    return cur
++                self.wait(0.05)
++            raise F35Error(f'defaults not verified: {cur}')
++        finally:
++            self.cancel = saved
++
++    def bind(self, id3, timeout=40.0):
++        """USB identity bind: the aircraft must be power-cycled while the module sends A0 (operator step)."""
++        if not re.fullmatch(r'[0-9A-Fa-f]{2} [0-9A-Fa-f]{2} [0-9A-Fa-f]{2}', id3):
++            raise F35Error(f'identity must be "hh hh hh": {id3!r}')
++        self.expect(f'I {id3}', '@OK bind', 3.0)
++        res = None
++        for line in self.lines(lambda l: l.startswith('@ID'), timeout):
++            if line.startswith('@BIND'):
++                res = line
++        return dict(result=res, ok=bool(res and res.startswith('@BIND ok')), id=self.expect('N', '@ID'))
++
++    # ---- runs
++    def measure(self, p, n, acq=False, detached=False, timeout=None):
++        """One run (flight M or acquisition A) with parameters p; returns the parsed, validated result.
++        The caller restores defaults afterwards (the bridge does so after every request)."""
++        q = self.apply(p)
++        cmd = ('A ' if acq else 'M ') + str(n) + (' d' if detached else '')
++        self.send(cmd)
++        res = dict(params=q, n=n, kind='acq' if acq else 'flight', start=now(), stream=[], lines=[])
++        timeout = timeout or (n * (0.016 if acq else SLOT_S) * 1.6 + 30)
++        state = {'run': None}
++
++        def until(l):
++            return l.startswith('@HEND') or l.startswith('@ERR')
++
++        for line in self.lines(until, timeout):
++            if line.startswith('~'):
++                res['stream'].append(line)
++            else:
++                res['lines'].append(line)
++            if line.startswith('@RUN'):
++                state['run'] = parse_kv(line).get('id')
++            if line.startswith('@ERR'):
++                raise F35Error(f'{cmd!r} rejected: {line}')
++        res['end'] = now()
++        parse_result(res)
++        res['validity'] = validate(res)
++        res['valid'] = not res['validity']
++        return res
++
++
++# ---- parsing and validation -----------------------------------------------------------------------------------------------
++def parse_result(res):
++    rep, hd, h, he = {}, {}, {}, {}
++    for l in res['lines']:
++        tag = l.split(' ', 1)[0]
++        if tag == '@HD':
++            _, name, nb, org, w = l.split()
++            hd[name] = dict(n=int(nb), origin=int(org), width=int(w)); h[name] = [0] * int(nb)
++        elif tag == '@H':
++            f = l.split(); name, first = f[1], int(f[2])
++            for j, v in enumerate(f[3:11]):
++                if first + j < len(h.get(name, [])):
++                    h[name][first + j] = int(v)
++        elif tag == '@HE':
++            _, name, tot = l.split(); he[name] = int(tot)
++        elif tag.startswith('@'):
++            rep[tag] = parse_kv(l)
++            if tag == '@R2':
++                m = re.search(r'id=([0-9A-F]{6}).*ch=([\d/]+)', l)
++                if m:
++                    rep[tag]['id'] = m.group(1); rep[tag]['ch'] = m.group(2)
++    res['report'], res['hdef'], res['hist'], res['htot'] = rep, hd, h, he
++    res['stream_n'] = len(res['stream'])
++    del res['lines']
++    return res
++
++
++def validate(res):
++    """Explicit validity list (empty = valid). Nothing is hidden: scheduler, console and safety events invalidate."""
++    v, r, h = [], res['report'], res['hist']
++    need = lambda c, m: None if c else v.append(m)
++    for tag in ['@R0', '@R1', '@R2', '@R3', '@R18', '@R19', '@R20', '@R21', '@R22', '@R23', '@R24', '@R25', '@END']:
++        need(tag in r, f'missing {tag}')
++    if v:
++        return v
++    n = res['n']; R0, R3 = r['@R0'], r['@R3']
++    need(R0['complete'] == 1, 'run not complete')
++    for k in KEYS:
++        need(r['@R1'].get(k) == res['params'][k], f'parameter {k} reported {r["@R1"].get(k)} != requested {res["params"][k]}')
++    for name, tot in res['htot'].items():
++        need(sum(h.get(name, [])) == tot, f'histogram {name} lines do not add up')
++    need(set(res['hdef']) == set(res['htot']), 'histogram set incomplete')
++    if res['kind'] == 'flight':
++        need(R0['slots'] == n, f'slots {R0["slots"]} != {n}')
++        need(R3['ok'] + R3['to'] == n, 'ok + to != slots')
++        need(sum(r[f'@P{i}']['sch'] for i in range(8)) == n, 'per-position sums')
++        if res['params']['I']:
++            det = sum(sum(h.get(f'det_{c}', [])) for c in ('c1', 'c2', 'w1', 'w2', 's1', 's2'))
++            need(det + r['@R19']['det_lo'] + r['@R19']['det_hi'] == R3['ok'], 'det histogram != detections')
++            need(sum(h.get('per', [])) + r['@R18']['per_lo'] + r['@R18']['per_hi'] == n - 1, 'period histogram != slots - 1')
++        if res['params']['G']:
++            need(res['stream_n'] == n, f'raw stream {res["stream_n"]} lines != {n}')
++    else:
++        need(r['@R23']['n'] == n, f'A0 attempts {r["@R23"]["n"]} != {n}')
++        need(r['@R23']['ok'] + r['@R23']['to'] == n, 'acq ok + to != n')
++        need(r['@R23']['ack'] == 0, 'bind ACK during the A test (aircraft was on and in bind mode)')
++    s = r['@R22']; c = r['@R21']; z = r['@R25']
++    need(s['stall'] == 0, f'scheduler: {s["stall"]} waits > 30 ms (timer-wrap stall)')
++    need(c['slack_bad'] == 0 and (c['slack_n'] == 0 or c['slack_min'] >= 300), f'console slack (min {c["slack_min"]}, bad {c["slack_bad"]})')
++    need(c['drops'] == 0, f'{c["drops"]} output bytes dropped')
++    need(z['sat'] == 0 and z['hbto'] == 0 and z['disc'] == 0, f'safety/saturation events {z}')
++    if res['kind'] == 'flight':
++        need(r['@R18']['per_gt30'] == 0, f'{r["@R18"]["per_gt30"]} SEND gaps > 30 ms')
++    return v
++
++
++# ---- CLI ---------------------------------------------------------------------------------------------------------------------
++def main(argv):
++    if len(argv) < 3:
++        print(__doc__); return 2
++    port, what = argv[1], argv[2]
++    log = open(f'f35cal4_{datetime.datetime.now():%Y%m%d_%H%M%S}.log', 'w')
++    con = Console(port, log)
++    try:
++        print(json.dumps(con.identify(), indent=1))
++        if what == 'run':
++            p = {k: int(v) for k, v in (a.split('=') for a in argv[4:])}
++            try:
++                res = con.measure(p, int(argv[3]))
++                print(json.dumps({k: res[k] for k in ('params', 'n', 'valid', 'validity', 'report')}, indent=1))
++            finally:
++                print('restored:', con.restore_defaults())
++        elif what == 'restore':
++            print('restored:', con.restore_defaults())
++    finally:
++        con.close(); log.close()
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main(sys.argv))
+diff --git a/tools/f35_cal4_host/f35cal4_analyze.py b/tools/f35_cal4_host/f35cal4_analyze.py
+new file mode 100644
+index 0000000..7608fdd
+--- /dev/null
++++ b/tools/f35_cal4_host/f35cal4_analyze.py
+@@ -0,0 +1,391 @@
++#!/usr/bin/env python3
++"""f35cal4_analyze: analysis of f35cal 4 bridge results (V13 physical timing calibration).
++
++  py f35cal4_analyze.py RESULTS_DIR [RESULTS_DIR ...] --out REPORT_DIR
++
++Reads results\\<request>\\runs.jsonl (+ stream_*.txt) and writes REPORT_DIR\\analysis.md, tables\\*.csv and
++analysis.json. Only valid runs enter the statistics; invalid runs are listed with their reasons.
++
++Every time is an MCU-side observation (TCNT1, 0.5 us ticks, or micros()): the moment a register state was SEEN or an SPI
++command FINISHED, never an over-the-air timestamp. Histogram percentiles are reported as the upper edge of the bin in
++which the percentile falls (conservative), with the bin width; maxima are exact where the firmware records them.
++"""
++import argparse, collections, csv, glob, json, math, os, statistics, sys
++
++PCTS = [('median', 0.5), ('p95', 0.95), ('p99', 0.99), ('p99.9', 0.999)]
++HIST_UNITS = {'det_c1': 'TX command -> TX_DS seen, cold start, first packet of dwell',
++              'det_c2': 'TX command -> TX_DS seen, cold start, second packet',
++              'det_w1': 'same, warm start (after a TX timeout), first packet', 'det_w2': 'warm, second packet',
++              'det_s1': 'same, standby start (K=1), first packet', 'det_s2': 'standby, second packet',
++              'send1': 'SEND callback execution, first packet (includes RF_CH write)', 'send2': 'SEND callback, second packet',
++              'rfch': 'RF_CH write (channel change)', 'poll': 'WAIT_TX callback execution',
++              'listen': 'LISTEN callback execution (console time excluded)', 'console': 'console service time',
++              'turn': 'RX_EN command (TX_DS seen -> RX mode command finished)',
++              'late_send': 'SEND start - programmed deadline', 'late_poll': 'WAIT_TX start - deadline',
++              'late_listen': 'LISTEN start - deadline', 'per': 'SEND-to-SEND interval - scheduled period',
++              'acq_det': 'A0 TX command -> TX_DS seen (bind)', 'acq_late': 'bind poll start - deadline'}
++
++
++def wilson(k, n, z=1.96):
++    if n == 0:
++        return (float('nan'), float('nan'))
++    p = k / n; d = 1 + z * z / n; c = p + z * z / (2 * n); r = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
++    return ((c - r) / d, (c + r) / d)
++
++
++def hist_pcts(bins, origin, width, lo=0, hi=0, exact_max=None):
++    n = sum(bins) + lo + hi
++    out = dict(n=n, width=width, below=lo, above=hi)
++    if n == 0:
++        return out
++    cum, i, edges = lo, 0, []
++    for name, q in PCTS:
++        target = q * n
++        while i < len(bins) and cum + bins[i] < target:
++            cum += bins[i]; i += 1
++        out[name] = (origin + (i + 1) * width) if i < len(bins) else f'>{origin + len(bins) * width}'
++    top = max((j for j, v in enumerate(bins) if v), default=None)
++    out['max'] = exact_max if exact_max is not None else (f'>{origin + len(bins) * width}' if hi else
++                                                           (origin + (top + 1) * width if top is not None else None))
++    out['min_bin'] = origin + min((j for j, v in enumerate(bins) if v), default=0) * width
++    return out
++
++
++def load(dirs):
++    runs = []
++    for d in dirs:
++        for f in glob.glob(os.path.join(d, '**', 'runs.jsonl'), recursive=True):
++            rdir = os.path.dirname(f)
++            req = json.load(open(os.path.join(rdir, 'request.json'))) if os.path.exists(os.path.join(rdir, 'request.json')) else {}
++            for line in open(f):
++                r = json.loads(line); r['_dir'] = rdir; r['_req'] = req
++                sp = os.path.join(rdir, f'stream_r{r.get("round", 0):02d}_{r.get("cond")}.txt')
++                r['_stream'] = sp if os.path.exists(sp) else None
++                runs.append(r)
++    return runs
++
++
++def key(r):
++    return (r.get('request'), r.get('cond'))
++
++
++def merge(runs):
++    """Sum histograms and counters of the valid runs of one condition."""
++    h, rep_sum, maxima, mins = collections.defaultdict(list), collections.Counter(), {}, {}
++    for r in runs:
++        for name, b in r['hist'].items():
++            if not h[name]:
++                h[name] = [0] * len(b)
++            h[name] = [x + y for x, y in zip(h[name], b)]
++        for tag, kv in r['report'].items():
++            for k, v in kv.items():
++                if not isinstance(v, int):
++                    continue
++                kk = f'{tag}.{k}'
++                if k in ('max', 'xmax', 'late_max', 'con_max', 'updmax', 'pmax', 'per_max', 'dmax', 'a_late_max'):
++                    maxima[kk] = max(maxima.get(kk, v), v)
++                elif k in ('min', 'slack_min', 'per_min', 'dmin'):
++                    mins[kk] = min(mins.get(kk, v), v)
++                else:
++                    rep_sum[kk] += v
++    return h, rep_sum, maxima, mins
++
++
++def reply_rate(r):
++    rep = r['report']; sch = sum(rep[f'@P{i}']['sch'] for i in range(8))
++    rx = sum(rep[f'@P{i}']['E'] + rep[f'@P{i}']['S'] for i in range(8))
++    return rx / sch if sch else float('nan')
++
++
++def pair_rate(r):
++    """Replies on the busiest position pair / scheduled opportunities of that pair (the aircraft answers one channel)."""
++    rep = r['report']; best = None
++    for hop in range(4):
++        a, b = rep[f'@P{2 * hop}'], rep[f'@P{2 * hop + 1}']
++        rx = a['E'] + a['S'] + b['E'] + b['S']; sch = a['sch'] + b['sch']
++        if best is None or rx > best[0]:
++            best = (rx, sch, hop, rep[f'@P{2 * hop}']['ch'])
++    return dict(rate=best[0] / best[1] if best[1] else float('nan'), hop=best[2], ch=best[3])
++
++
++def paired(rounds_a, rounds_b):
++    """Mean difference b - a over rounds present in both, with a paired t statistic."""
++    common = sorted(set(rounds_a) & set(rounds_b))
++    d = [rounds_b[k] - rounds_a[k] for k in common]
++    if len(d) < 2:
++        return dict(pairs=len(d), mean=(d[0] if d else float('nan')), t=float('nan'))
++    m = statistics.mean(d); sd = statistics.stdev(d)
++    return dict(pairs=len(d), mean=m, sd=sd, t=(m / (sd / math.sqrt(len(d))) if sd > 0 else float('inf') if m else 0.0))
++
++
++def ws_table(runs):
++    """First-check success per scheduled W, by packet class, pooled over runs with the same (W, V, U)."""
++    rows = []
++    groups = collections.defaultdict(list)
++    for r in runs:
++        p = r['params']
++        if p['U'] > 1 or True:
++            groups[(p['W'], p['V'], p['U'], p['K'])].append(r)
++    for (W, V, U, K), rs in sorted(groups.items()):
++        for k in range(U):
++            for cls in (1, 2):
++                n = sum(r['hist'].get(f'ws_n{cls}', [0] * 32)[k] for r in rs)
++                ok = sum(r['hist'].get(f'ws_ok{cls}', [0] * 32)[k] for r in rs)
++                if n:
++                    lo, hi = wilson(ok, n)
++                    rows.append(dict(start='standby' if K else 'cold', W=W + k * V, packet=cls, n=n, first_ok=ok,
++                                     rate=ok / n, ci_lo=lo, ci_hi=hi))
++    return rows
++
++
++def probe_cdf(runs):
++    n = hit = None; org = 500; w = 10
++    for r in runs:
++        a, b = r['hist'].get('pr_n'), r['hist'].get('pr_hit')
++        if not a:
++            continue
++        n = a if n is None else [x + y for x, y in zip(n, a)]
++        hit = b if hit is None else [x + y for x, y in zip(hit, b)]
++    if not n:
++        return []
++    return [dict(t_us=org + i * w, t_hi_us=org + (i + 1) * w, n=n[i], hit=hit[i], cdf=hit[i] / n[i],
++                 ci_lo=wilson(hit[i], n[i])[0], ci_hi=wilson(hit[i], n[i])[1]) for i in range(len(n)) if n[i]]
++
++
++def stream_rows(r):
++    if not r.get('_stream'):
++        return []
++    rows = []
++    for line in open(r['_stream']):
++        f = line[1:].split()
++        if len(f) != 12:
++            continue
++        seq, pos, det, turn, late, chk, dev, rx, pr, ph, wi, st = (int(x) for x in f)
++        rows.append(dict(seq=seq, pos=pos, det=det, turn=turn, late=late, checks=chk, perdev=dev, rx=rx, probe=pr,
++                         probe_hit=ph, w=r['params']['W'] + wi * r['params']['V'], start=st))
++    return rows
++
++
++def quantiles(vals):
++    if not vals:
++        return {}
++    v = sorted(vals); n = len(v)
++    q = lambda p: v[min(n - 1, int(math.ceil(p * n)) - 1)]
++    return dict(n=n, median=q(0.5), p95=q(0.95), p99=q(0.99), **{'p99.9': q(0.999)}, max=v[-1], min=v[0])
++
++
++def fmt(x, nd=3):
++    if isinstance(x, float):
++        return 'nan' if math.isnan(x) else f'{x:.{nd}f}'
++    return str(x)
++
++
++def write_csv(path, rows):
++    if not rows:
++        return
++    keys = list(rows[0].keys())
++    for r in rows:
++        for k in r:
++            if k not in keys:
++                keys.append(k)
++    with open(path, 'w', newline='') as f:
++        w = csv.DictWriter(f, fieldnames=keys); w.writeheader(); [w.writerow(r) for r in rows]
++
++
++def analyze(dirs, out):
++    os.makedirs(os.path.join(out, 'tables'), exist_ok=True)
++    runs = load(dirs)
++    valid = [r for r in runs if r.get('valid')]
++    invalid = [r for r in runs if not r.get('valid')]
++    md = ['# f35cal 4: V13 physical timing calibration, analysis', '',
++          f'Runs: {len(runs)} ({len(valid)} valid, {len(invalid)} invalid). Requests: '
++          + ', '.join(sorted({r.get("request") for r in runs})), '',
++          'All times are MCU-side observations (register state seen, SPI command finished), not over-the-air timestamps. '
++          'Histogram percentiles are the upper edge of the bin containing the percentile.', '']
++    J = dict(conditions={}, invalid=[dict(request=r.get('request'), cond=r.get('cond'), round=r.get('round'),
++                                          validity=r.get('validity')) for r in invalid])
++    if invalid:
++        md += ['## Invalid runs (excluded)', '', '| request | condition | round | reasons |', '|---|---|---|---|']
++        md += [f'| {r.get("request")} | {r.get("cond")} | {r.get("round")} | {"; ".join(r.get("validity", []))[:200]} |' for r in invalid]
++        md += ['']
++    by = collections.defaultdict(list)
++    for r in valid:
++        by[key(r)].append(r)
++
++    # ---- per-condition summary and timing distributions
++    summ, dist = [], []
++    for (req, cond), rs in sorted(by.items()):
++        h, s, mx, mn = merge(rs)
++        p = rs[0]['params']; kind = rs[0]['kind']; ident = rs[0]['report'].get('@R2', {})
++        row = dict(request=req, condition=cond, kind=kind, runs=len(rs), id=ident.get('id'), sel=ident.get('sel'),
++                   order='V11' if p['O'] else 'V13', W=p['W'], P=p['P'], D=p['D'], R=p['R'], T=p['T'], K=p['K'], E=p['E'],
++                   G=p['G'], L=p['L'], I=p['I'], sweep=f'{p["W"]}+{p["V"]}k,k<{p["U"]}' if p['U'] > 1 else '')
++        if kind == 'flight':
++            slots = s['@R0.slots']
++            row.update(slots=slots, tx_timeouts=s['@R3.to'], first_check=s['@R3.first'] / slots if slots else None,
++                       late_completions=s['@R3.late'], extra_checks=s['@R3.xchk'],
++                       reply_rate=statistics.mean(reply_rate(r) for r in rs),
++                       pair_rate=statistics.mean(pair_rate(r)['rate'] for r in rs),
++                       reply_ch='/'.join(sorted({str(pair_rate(r)['ch']) for r in rs})),
++                       crc_bad=sum(s[f'@P{i}.bad'] for i in range(8)), tel_frames=s['@R20.tel'], host_cmds=s['@R20.cmds'],
++                       per_dmin=mn.get('@R18.dmin'), per_dmax=mx.get('@R18.dmax'), per_off=s['@R18.per_lo'] + s['@R18.per_hi'],
++                       per_gt30=s['@R18.per_gt30'])
++        else:
++            row.update(attempts=s['@R23.n'], acq_ok=s['@R23.ok'], acq_to=s['@R23.to'], acq_ack=s['@R23.ack'],
++                       acq_polls=s['@R23.polls'], polls_per_attempt=(s['@R23.polls'] / s['@R23.n'] if s['@R23.n'] else None),
++                       acq_det_min=mn.get('@R23.min'), acq_det_max=mx.get('@R23.max'), a0_per_min=mn.get('@R24.per_min'),
++                       a0_per_max=mx.get('@R24.per_max'), a0_per_off50=s['@R24.per_off50'], a0_gt30=s['@R24.per_gt30'],
++                       bind_poll_late_max=mx.get('@R24.late_max'))
++        row.update(sched_cb=s['@R22.cb'], sched_short=s['@R22.short'], sched_small=s['@R22.small'], sched_force=s['@R22.force'],
++                   sched_upd=s['@R22.upd'], sched_long=s['@R22.long'], sched_stall=s['@R22.stall'], upd_max=mx.get('@R22.updmax'),
++                   slack_min=mn.get('@R21.slack_min'), slack_bad=s['@R21.slack_bad'], con_max=mx.get('@R21.con_max'),
++                   drops=s['@R21.drops'])
++        summ.append(row)
++        # distributions
++        for name in sorted(h):
++            if name.startswith(('ws_', 'pr_')):
++                continue
++            hd = rs[0]['hdef'].get(name, {})
++            lo = hi = 0; exact = None
++            if name.startswith('det_'):
++                cls = ['c1', 'c2', 'w1', 'w2', 's1', 's2'].index(name[4:])
++                exact = mx.get(f'@C{cls}.max') if any(r['report'].get(f'@C{cls}', {}).get('n') for r in rs) else None
++            if name in ('send1', 'send2', 'listen', 'console', 'poll', 'turn', 'rfch', 'acq_det', 'late_send', 'late_poll',
++                        'late_listen', 'acq_late'):
++                # the last bin is an overflow bin
++                b = list(h[name]); hi = b[-1]; b[-1] = 0
++                d = hist_pcts(b, hd.get('origin', 0), hd.get('width', 1), 0, hi,
++                              exact_max={'late_send': mx.get('@R20.late_max'), 'acq_det': mx.get('@R23.max')}.get(name))
++            elif name == 'per':
++                d = hist_pcts(h[name], -32, 1, s['@R18.per_lo'], s['@R18.per_hi'])
++                d['dmin'], d['dmax'] = mn.get('@R18.dmin'), mx.get('@R18.dmax')
++            else:
++                d = hist_pcts(h[name], hd.get('origin', 0), hd.get('width', 1), 0, 0, exact)
++            if d['n']:
++                dist.append(dict(request=req, condition=cond, measure=name, what=HIST_UNITS.get(name, ''), **d))
++    write_csv(os.path.join(out, 'tables', 'conditions.csv'), summ)
++    write_csv(os.path.join(out, 'tables', 'distributions.csv'), dist)
++    J['conditions'] = summ; J['distributions'] = dist
++
++    md += ['## Conditions', '', '| request | condition | id / sel | order | W P D R | T K E G L I | runs | slots | TX timeouts | first check | pair reply rate | reply ch | period dev min/max | stalls | slack min |',
++           '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
++    for r in summ:
++        if r['kind'] != 'flight':
++            continue
++        md.append(f'| {r["request"]} | {r["condition"]} | {r["id"]} / {r["sel"]} | {r["order"]} | {r["W"]} {r["P"]} {r["D"]} {r["R"]}{" " + r["sweep"] if r["sweep"] else ""} | '
++                  f'{r["T"]} {r["K"]} {r["E"]} {r["G"]} {r["L"]} {r["I"]} | {r["runs"]} | {r["slots"]} | {r["tx_timeouts"]} | {fmt(r["first_check"], 4)} | '
++                  f'{fmt(r["pair_rate"])} | {r["reply_ch"]} | {r["per_dmin"]}/{r["per_dmax"]} | {r["sched_stall"]} | {r["slack_min"]} |')
++    acq = [r for r in summ if r['kind'] == 'acq']
++    if acq:
++        md += ['', '## Bind (A0) polling', '', '| request | condition | F / J | attempts | ok / timeout | polls per A0 | TX_DS seen min..max | A0 period min..max | short / small / stall | bind-poll late max |',
++               '|---|---|---|---|---|---|---|---|---|---|']
++        for r in acq:
++            p = by[(r['request'], r['condition'])][0]['params']
++            md.append(f'| {r["request"]} | {r["condition"]} | {p["F"]} / {p["J"]} | {r["attempts"]} | {r["acq_ok"]} / {r["acq_to"]} | {fmt(r["polls_per_attempt"], 1)} | '
++                      f'{r["acq_det_min"]}..{r["acq_det_max"]} | {r["a0_per_min"]}..{r["a0_per_max"]} | {r["sched_short"]} / {r["sched_small"]} / {r["sched_stall"]} | {r["bind_poll_late_max"]} |')
++
++    md += ['', '## Timing distributions (median / p95 / p99 / p99.9 / max, us; n = samples)', '',
++           '| request | condition | measure | n | median | p95 | p99 | p99.9 | max | bin | beyond range |', '|---|---|---|---|---|---|---|---|---|---|---|']
++    for d in dist:
++        md.append(f'| {d["request"]} | {d["condition"]} | {d["measure"]} | {d["n"]} | {d.get("median")} | {d.get("p95")} | {d.get("p99")} | '
++                  f'{d.get("p99.9")} | {d.get("max")} | {d["width"]} | {d["below"]}/{d["above"]} |')
++
++    # ---- completion CDF (W sweep) and reply arrival CDF (probe)
++    ws = ws_table([r for r in valid if r['kind'] == 'flight'])
++    write_csv(os.path.join(out, 'tables', 'tx_completion_cdf.csv'), ws); J['tx_completion_cdf'] = ws
++    if ws:
++        md += ['', '## TX completion: first-check success vs scheduled W (cold = radio powered down before SEND)', '',
++               '| start | packet | W us | n | success | 95% CI |', '|---|---|---|---|---|---|']
++        for w in ws:
++            if w['n'] >= 50:
++                md.append(f'| {w["start"]} | {w["packet"]} | {w["W"]} | {w["n"]} | {w["rate"]:.4f} | {w["ci_lo"]:.4f}..{w["ci_hi"]:.4f} |')
++    prs = collections.defaultdict(list)
++    for r in valid:
++        if r['kind'] == 'flight' and r['params']['L']:
++            ident = r['report']['@R2']
++            prs[(ident.get('id'), 'V11' if r['params']['O'] else 'V13', r['params']['W'], r['params']['K'])].append(r)
++    pr_rows = []
++    for (ident, order, W, K), rs in sorted(prs.items()):
++        for c in probe_cdf(rs):
++            pr_rows.append(dict(id=ident, order=order, W=W, K=K, **c))
++    write_csv(os.path.join(out, 'tables', 'reply_arrival_cdf.csv'), pr_rows); J['reply_arrival_cdf'] = pr_rows
++    if pr_rows:
++        md += ['', '## Reply arrival (RX_DR seen by the probe), time after SEND, slots with a valid reply', '',
++               '| id | order | W | K | first t with CDF >= 1% | 50% | 99% | 100% (n >= 30) |', '|---|---|---|---|---|---|---|---|']
++        for (ident, order, W, K), rs in sorted(prs.items()):
++            c = probe_cdf(rs)
++            f = lambda q: next((x['t_hi_us'] for x in c if x['cdf'] >= q and x['n'] >= 30), None)
++            md.append(f'| {ident} | {order} | {W} | {K} | {f(0.01)} | {f(0.5)} | {f(0.99)} | {f(1.0)} |')
++
++    # ---- paired comparisons inside each request (interleaved rounds)
++    cmp_rows = []
++    reqs = collections.defaultdict(lambda: collections.defaultdict(dict))
++    for r in valid:
++        if r['kind'] == 'flight':
++            reqs[r['request']][r['cond']][r['round']] = r
++    for req, conds in sorted(reqs.items()):
++        names = list(conds)
++        base = 'BASE' if 'BASE' in conds else names[0]
++        for c in names:
++            if c == base:
++                continue
++            for metric, fn in (('pair_rate', lambda r: pair_rate(r)['rate']), ('first_check', lambda r: r['report']['@R3']['first'] / r['n']),
++                               ('tx_timeout_rate', lambda r: r['report']['@R3']['to'] / r['n'])):
++                pr = paired({k: fn(v) for k, v in conds[base].items()}, {k: fn(v) for k, v in conds[c].items()})
++                cmp_rows.append(dict(request=req, base=base, condition=c, metric=metric, **pr))
++    write_csv(os.path.join(out, 'tables', 'paired_comparisons.csv'), cmp_rows); J['paired'] = cmp_rows
++    if cmp_rows:
++        md += ['', '## Paired comparisons (condition - base, interleaved rounds)', '', '| request | base | condition | metric | pairs | mean diff | t |', '|---|---|---|---|---|---|---|']
++        for c in cmp_rows:
++            md.append(f'| {c["request"]} | {c["base"]} | {c["condition"]} | {c["metric"]} | {c["pairs"]} | {fmt(c["mean"], 4)} | {fmt(c.get("t"), 2)} |')
++
++    # ---- per-channel and per-slot distributions from the raw streams
++    ch_rows = []
++    for (req, cond), rs in sorted(by.items()):
++        per = collections.defaultdict(lambda: collections.defaultdict(list))
++        for r in rs:
++            chs = [r['report'][f'@P{i}']['ch'] for i in range(8)]
++            for s in stream_rows(r):
++                k = (s['pos'], chs[s['pos']])
++                if s['det']:
++                    per[k]['det'].append(s['det']); per[k]['turn'].append(s['turn'])
++                per[k]['late'].append(s['late']); per[k]['perdev'].append(s['perdev'])
++                per[k]['rx'].append(1 if s['rx'] in (1, 2) else 0)
++        for (pos, ch), m in sorted(per.items()):
++            row = dict(request=req, condition=cond, position=pos, channel=ch, packet=1 + (pos & 1), slots=len(m['late']),
++                       reply_rate=sum(m['rx']) / len(m['rx']) if m['rx'] else None)
++            for meas in ('det', 'turn', 'late', 'perdev'):
++                for k2, v in quantiles(m[meas]).items():
++                    row[f'{meas}_{k2}'] = v
++            ch_rows.append(row)
++    write_csv(os.path.join(out, 'tables', 'per_channel_slot.csv'), ch_rows); J['per_channel_slot'] = ch_rows
++    if ch_rows:
++        md += ['', '## Per channel and slot position (raw stream runs)', '',
++               '| request | condition | pos | ch | n | reply rate | TX_DS seen median/p99/max | RX_EN median/max | SEND late p99/max | period dev min/max |',
++               '|---|---|---|---|---|---|---|---|---|---|']
++        for r in ch_rows:
++            md.append(f'| {r["request"]} | {r["condition"]} | {r["position"]} | {r["channel"]} | {r["slots"]} | {fmt(r["reply_rate"])} | '
++                      f'{r.get("det_median")}/{r.get("det_p99")}/{r.get("det_max")} | {r.get("turn_median")}/{r.get("turn_max")} | '
++                      f'{r.get("late_p99")}/{r.get("late_max")} | {r.get("perdev_min")}/{r.get("perdev_max")} |')
++
++    # ---- scheduler integrity
++    md += ['', '## Scheduler integrity', '', '| request | condition | callbacks | short-CB | deadline < 4 us | forced upd | upd in wait | upd overran | waits > 30 ms | upd max us | slack min | slack bad | drops |',
++           '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
++    for r in summ:
++        md.append(f'| {r["request"]} | {r["condition"]} | {r["sched_cb"]} | {r["sched_short"]} | {r["sched_small"]} | {r["sched_force"]} | {r["sched_upd"]} | '
++                  f'{r["sched_long"]} | {r["sched_stall"]} | {r["upd_max"]} | {r["slack_min"]} | {r["slack_bad"]} | {r["drops"]} |')
++    open(os.path.join(out, 'analysis.md'), 'w').write('\n'.join(md) + '\n')
++    json.dump(J, open(os.path.join(out, 'analysis.json'), 'w'), indent=1, default=str)
++    return J
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument('results', nargs='+'); ap.add_argument('--out', default='f35cal4_report')
++    a = ap.parse_args()
++    J = analyze(a.results, a.out)
++    print(f'{len(J["conditions"])} conditions, {len(J["invalid"])} invalid runs -> {os.path.join(a.out, "analysis.md")}')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/f35_cal4_host/f35cal4_bridge.py b/tools/f35_cal4_host/f35cal4_bridge.py
+new file mode 100644
+index 0000000..fc1ef9f
+--- /dev/null
++++ b/tools/f35_cal4_host/f35cal4_bridge.py
+@@ -0,0 +1,232 @@
++#!/usr/bin/env python3
++"""f35cal4_bridge: file-driven runner for the f35cal 4 console (bench only; EDF/motor physically disconnected).
++
++  py f35cal4_bridge.py COM4 [--bridge DIR]
++
++Watches DIR\\requests\\ for request files (JSON). Each request runs short interleaved blocks of named conditions,
++writes every run to DIR\\results\\<id>\\, restores and verifies the V13 production defaults after every run and after
++every failure, and moves the request file to DIR\\done\\. A file named STOP in DIR cancels the current request
++(defaults are restored). Operator steps (aircraft power, USB cable) are asked in THIS window and answered here only.
++
++Request schema (see plan\\*.json):
++  {"id": "...", "purpose": "...", "role": "exploratory|confirmatory", "seed": 1,
++   "bind": "08 00 92",                          optional USB identity bind first (operator power-cycles the aircraft)
++   "operator_before": "text", "operator_after": "text",
++   "kind": "flight" | "acq" | "detached",
++   "conditions": {"BASE": {}, "W505": {"W": 505}, "CHAT": {"_chatter": 0.05}},
++   "rounds": 6, "slots": 2000, "order": "random" | "fixed",
++   "stop_on_invalid": false}
++Condition keys are console parameters (W P D R F J T O K E G L V U I); "_chatter" adds host traffic (seconds).
++"""
++import argparse, datetime, json, os, random, shutil, sys, time, traceback
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import f35cal4
++from f35cal4 import Console, F35Error, Cancelled, now
++
++BRIDGE_SCHEMA = 'f35cal4-bridge/1'
++
++
++class Bridge:
++    def __init__(self, port, root):
++        self.port, self.root = port, os.path.abspath(root)
++        for d in ('requests', 'results', 'done', 'failed'):
++            os.makedirs(os.path.join(self.root, d), exist_ok=True)
++        self.raw = open(os.path.join(self.root, f'serial_raw_{datetime.datetime.now():%Y%m%d_%H%M%S}.log'), 'a')
++        self.con = None
++        self.status = dict(schema=BRIDGE_SCHEMA, state='starting', port=port, current=None, last=None, started=now())
++        self.motors_ok = False
++
++    def write_status(self, **kw):
++        self.status.update(kw); self.status['heartbeat'] = now()
++        tmp = os.path.join(self.root, 'status.json.tmp')
++        with open(tmp, 'w') as f:
++            json.dump(self.status, f, indent=1)
++        os.replace(tmp, os.path.join(self.root, 'status.json'))
++
++    def stop_requested(self):
++        return os.path.exists(os.path.join(self.root, 'STOP'))
++
++    def cancel_hook(self):
++        if self.stop_requested():
++            raise Cancelled('STOP file')
++
++    def ask(self, text, expect=None):
++        print('\n' + '=' * 72 + '\nOPERATOR: ' + text); sys.stdout.flush()
++        while True:
++            a = input('> ').strip()
++            if expect is None or a.upper() == expect:
++                return a
++            print(f'please type {expect} (or Ctrl+C to quit)')
++
++    def connect(self):
++        if self.con:
++            self.con.close()
++        self.con = Console(self.port, self.raw)
++        ident = self.con.identify()
++        self.con.cancel = self.cancel_hook
++        self.write_status(state='idle', firmware=ident)
++        return ident
++
++    def restore(self):
++        try:
++            return self.con.restore_defaults()
++        except Exception:
++            self.connect()
++            return self.con.restore_defaults()
++
++    # ---- one request
++    def run_request(self, path):
++        req = json.load(open(path))
++        rid = req['id']
++        out = os.path.join(self.root, 'results', rid)
++        if os.path.exists(out):
++            out = out + datetime.datetime.now().strftime('_%H%M%S')
++        os.makedirs(out)
++        shutil.copy(path, os.path.join(out, 'request.json'))
++        log = open(os.path.join(out, 'runs.jsonl'), 'a')
++        summary = dict(id=rid, purpose=req.get('purpose'), role=req.get('role', 'exploratory'), start=now(), runs=0,
++                       invalid=0, events=[], firmware=self.con.ident)
++        self.write_status(state='running', current=rid)
++        print(f'\n--- {rid}: {req.get("purpose", "")}')
++        try:
++            if req.get('operator_before'):
++                self.ask(req['operator_before'] + '  (press Enter when done)')
++            if req.get('bind'):
++                print(f'binding identity {req["bind"]}: switch the aircraft OFF and ON again now (within 20 s)')
++                b = self.con.bind(req['bind'])
++                summary['bind'] = b; summary['events'].append(dict(t=now(), bind=b))
++                print('bind:', b['result'], '|', b['id'])
++                if not b['ok']:
++                    raise F35Error(f'bind failed: {b["result"]}')
++            kind = req.get('kind', 'flight')
++            conds = req['conditions']
++            rng = random.Random(req.get('seed', 1))
++            for rnd in range(req.get('rounds', 1)):
++                order = list(conds)
++                if req.get('order', 'random') == 'random':
++                    rng.shuffle(order)
++                for name in order:
++                    self.cancel_hook()
++                    p = {k: v for k, v in conds[name].items() if not k.startswith('_')}
++                    self.con.chatter = conds[name].get('_chatter', 0.0)
++                    n = req.get('slots', 2000)
++                    t0 = time.monotonic()
++                    try:
++                        if kind == 'detached':
++                            res = self.detached_run(p, n)
++                        else:
++                            res = self.con.measure(p, n, acq=(kind == 'acq'))
++                    except F35Error as e:
++                        res = dict(params=p, n=n, kind=kind, valid=False, validity=[f'run failed: {e}'], error=str(e))
++                    finally:
++                        self.con.chatter = 0.0
++                    res.update(cond=name, round=rnd, request=rid, wall_s=round(time.monotonic() - t0, 2))
++                    stream = res.pop('stream', [])
++                    if stream:
++                        with open(os.path.join(out, f'stream_r{rnd:02d}_{name}.txt'), 'w') as f:
++                            f.write('\n'.join(stream) + '\n')
++                    log.write(json.dumps(res) + '\n'); log.flush()
++                    summary['runs'] += 1
++                    flag = 'ok' if res.get('valid') else 'INVALID ' + '; '.join(res.get('validity', []))[:160]
++                    rep = res.get('report', {})
++                    print(f'  r{rnd} {name:10s} {flag}  ok={rep.get("@R3", {}).get("ok")} to={rep.get("@R3", {}).get("to")} '
++                          f'acq={rep.get("@R23", {}).get("n") if kind == "acq" else "-"}')
++                    self.restore()                                   # baseline after every run
++                    if not res.get('valid'):
++                        summary['invalid'] += 1
++                        if req.get('stop_on_invalid'):
++                            raise F35Error('stopping on invalid run')
++            if req.get('operator_after'):
++                self.ask(req['operator_after'] + '  (press Enter when done)')
++            summary['result'] = 'done'
++        except Cancelled as e:
++            summary['result'] = f'cancelled: {e}'
++        except (F35Error, KeyError, ValueError) as e:
++            summary['result'] = f'failed: {e}'; summary['trace'] = traceback.format_exc()
++        finally:
++            try:
++                summary['restored'] = self.restore()
++            except Exception as e:
++                summary['restored'] = f'RESTORE FAILED: {e}'
++                print('!!! could not verify the defaults: power-cycle the module or reflash production firmware')
++            summary['end'] = now()
++            json.dump(summary, open(os.path.join(out, 'summary.json'), 'w'), indent=1)
++            log.close()
++            dest = 'done' if summary['result'] == 'done' else 'failed'
++            shutil.move(path, os.path.join(self.root, dest, os.path.basename(path)))
++            if self.stop_requested() and summary['result'].startswith('cancelled'):
++                os.remove(os.path.join(self.root, 'STOP'))
++            self.write_status(state='idle', current=None, last=dict(id=rid, result=summary['result'], runs=summary['runs'],
++                                                                   invalid=summary['invalid']))
++            print(f'--- {rid}: {summary["result"]} ({summary["runs"]} runs, {summary["invalid"]} invalid)')
++
++    def detached_run(self, p, n):
++        """USB unplugged during the run (defaults only): the firmware keeps the run and reports after reconnection."""
++        if p:
++            raise F35Error('detached runs use the production defaults only')
++        self.con.apply({})
++        self.con.send(f'M {n} d')
++        dur = n * f35cal4.SLOT_S
++        self.ask(f'Unplug the module USB cable NOW (radio stays on). Wait about {dur + 3:.0f} s, then plug it back in.')
++        print('reconnecting...'); time.sleep(1.0)
++        end = time.monotonic() + 60
++        while True:
++            try:
++                self.connect(); break
++            except F35Error:
++                if time.monotonic() > end:
++                    raise
++                time.sleep(1.0)
++        self.con.send('Y')
++        res = dict(params=f35cal4.check_params({}), n=n, kind='flight', start=now(), stream=[], lines=[])
++        for line in self.con.lines(lambda l: l.startswith('@HEND') or l.startswith('@ERR'), 30):
++            res['lines'].append(line)
++            if line.startswith('@ERR'):
++                raise F35Error(f'no detached report: {line}')
++        f35cal4.parse_result(res)
++        res['validity'] = f35cal4.validate(res)
++        if res['report'].get('@R0', {}).get('det') != 1:
++            res['validity'].append('report is not from a detached run')
++        res['valid'] = not res['validity']
++        return res
++
++    def loop(self):
++        print('f35cal4 bridge: connecting to', self.port)
++        ident = self.connect()
++        print('console:', ident['ver'], '|', ident['id'])
++        print('restored:', self.restore())
++        if not self.motors_ok:
++            self.ask('Confirm the EDF/motor is PHYSICALLY DISCONNECTED and the radio throttle is at minimum. Type YES', 'YES')
++            self.motors_ok = True
++        req = os.path.join(self.root, 'requests')
++        print('watching', req, '| STOP file in', self.root, 'cancels | Ctrl+C quits')
++        while True:
++            self.write_status()
++            files = sorted(f for f in os.listdir(req) if f.endswith('.json'))
++            if files and not self.stop_requested():
++                self.run_request(os.path.join(req, files[0]))
++            else:
++                try:
++                    self.con.wait(1.0)                         # heart-beating idle wait
++                except Cancelled:
++                    pass
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument('port')
++    ap.add_argument('--bridge', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cal4bridge'))
++    a = ap.parse_args()
++    b = Bridge(a.port, a.bridge)
++    try:
++        b.loop()
++    except KeyboardInterrupt:
++        print('\nquitting: restoring defaults')
++        try:
++            b.restore()
++        except Exception as e:
++            print('restore failed:', e)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/f35_cal4_host/plan/00-P0-bind-own-smoke.json b/tools/f35_cal4_host/plan/00-P0-bind-own-smoke.json
+new file mode 100644
+index 0000000..5130703
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/00-P0-bind-own-smoke.json
+@@ -0,0 +1,17 @@
++{
++ "id": "00-P0-bind-own-smoke",
++ "role": "setup",
++ "purpose": "Bind the aircraft to the module's own identity 2F 00 3D (selector 0) over USB; pipeline check at defaults.",
++ "bind": "2F 00 3D",
++ "rounds": 2,
++ "slots": 1000,
++ "seed": 10,
++ "conditions": {
++  "BASE": {},
++  "STREAM": {
++   "G": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 0.8
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/01-E1-instrumentation.json b/tools/f35_cal4_host/plan/01-E1-instrumentation.json
+new file mode 100644
+index 0000000..937438e
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/01-E1-instrumentation.json
+@@ -0,0 +1,27 @@
++{
++ "id": "01-E1-instrumentation",
++ "role": "exploratory",
++ "purpose": "Instrumentation contamination: minimal hooks (I=0), raw per-slot stream (G=1), RX probe (L=1), telemetry off (E=0), host chatter (20 Hz queries) vs baseline. Outcome metrics, period and scheduler counters are compared.",
++ "rounds": 8,
++ "slots": 2000,
++ "seed": 11,
++ "conditions": {
++  "BASE": {},
++  "MIN": {
++   "I": 0
++  },
++  "STREAM": {
++   "G": 1
++  },
++  "PROBE": {
++   "L": 1
++  },
++  "TELOFF": {
++   "E": 0
++  },
++  "CHAT": {
++   "_chatter": 0.05
++  }
++ },
++ "estimated_minutes": 7.1
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/02-E2-tx-completion.json b/tools/f35_cal4_host/plan/02-E2-tx-completion.json
+new file mode 100644
+index 0000000..d229101
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/02-E2-tx-completion.json
+@@ -0,0 +1,24 @@
++{
++ "id": "02-E2-tx-completion",
++ "role": "exploratory",
++ "purpose": "TX command -> TX_DS: per-slot W sweep (one SPI read per slot), cold start (production power-down) and standby start (K=1), first and second packet of each dwell, with the raw stream for per-channel distributions.",
++ "rounds": 8,
++ "slots": 2500,
++ "seed": 12,
++ "conditions": {
++  "SW_COLD": {
++   "W": 470,
++   "V": 3,
++   "U": 21,
++   "G": 1
++  },
++  "SW_STBY": {
++   "W": 330,
++   "V": 10,
++   "U": 22,
++   "K": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 2.9
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/03-E2b-spin.json b/tools/f35_cal4_host/plan/03-E2b-spin.json
+new file mode 100644
+index 0000000..9fab41e
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/03-E2b-spin.json
+@@ -0,0 +1,22 @@
++{
++ "id": "03-E2b-spin",
++ "role": "exploratory",
++ "purpose": "Direct TX_DS detection by continuous polling (P=0, ~10 us resolution), cold and standby start. Known to reduce reception by ~2 points (14 Dec): timing only.",
++ "rounds": 3,
++ "slots": 2000,
++ "seed": 13,
++ "conditions": {
++  "SPIN_C": {
++   "W": 420,
++   "P": 0,
++   "G": 1
++  },
++  "SPIN_S": {
++   "W": 300,
++   "P": 0,
++   "K": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 0.9
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/04-E3-rx-window.json b/tools/f35_cal4_host/plan/04-E3-rx-window.json
+new file mode 100644
+index 0000000..d6d22a3
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/04-E3-rx-window.json
+@@ -0,0 +1,38 @@
++{
++ "id": "04-E3-rx-window",
++ "role": "exploratory",
++ "purpose": "Reply arrival CDF (RX_DR probe) at W 505/520/560, RX window 450/700/1000 us, standby start; reception vs window and RX-enable time.",
++ "rounds": 8,
++ "slots": 2000,
++ "seed": 14,
++ "conditions": {
++  "BASE": {},
++  "PR520": {
++   "L": 1,
++   "G": 1
++  },
++  "PR505": {
++   "W": 505,
++   "L": 1,
++   "G": 1
++  },
++  "PR560": {
++   "W": 560,
++   "L": 1,
++   "G": 1
++  },
++  "R450": {
++   "R": 450,
++   "L": 1
++  },
++  "R1000": {
++   "R": 1000,
++   "L": 1
++  },
++  "STBY": {
++   "K": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 8.2
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/05-E5-bind-polling.json b/tools/f35_cal4_host/plan/05-E5-bind-polling.json
+new file mode 100644
+index 0000000..0968929
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/05-E5-bind-polling.json
+@@ -0,0 +1,25 @@
++{
++ "id": "05-E5-bind-polling",
++ "role": "exploratory",
++ "kind": "acq",
++ "purpose": "A0 acquisition loop with the aircraft OFF: production bind polls (first 125 us, then every 25 us) vs 50 and 95 us polls and a first check at 505 us. Looks for scheduler stalls and near-zero deadlines.",
++ "operator_before": "Switch the AIRCRAFT OFF (battery unplugged) and leave it off. Radio stays on.",
++ "operator_after": "Plug the aircraft battery back in (it reconnects to the current identity without a rebind). Wait 5 s.",
++ "rounds": 8,
++ "slots": 250,
++ "seed": 15,
++ "conditions": {
++  "J25": {},
++  "J50": {
++   "J": 50
++  },
++  "J95": {
++   "J": 95
++  },
++  "F505": {
++   "F": 505,
++   "J": 25
++  }
++ },
++ "estimated_minutes": 2.5
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/06-E4a-0800B1.json b/tools/f35_cal4_host/plan/06-E4a-0800B1.json
+new file mode 100644
+index 0000000..3f4e85e
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/06-E4a-0800B1.json
+@@ -0,0 +1,30 @@
++{
++ "id": "06-E4a-0800B1",
++ "role": "exploratory",
++ "bind": "08 00 B1",
++ "purpose": "Identity 08 00 B1, selector 1, row 0 (stock TX2 identity): V13 vs V11 traversal, uniform vs stock-like period, with the RX probe and raw stream.",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 20,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 3.2
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/07-E4b-080092.json b/tools/f35_cal4_host/plan/07-E4b-080092.json
+new file mode 100644
+index 0000000..33120d9
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/07-E4b-080092.json
+@@ -0,0 +1,30 @@
++{
++ "id": "07-E4b-080092",
++ "role": "exploratory",
++ "bind": "08 00 92",
++ "purpose": "Identity 08 00 92, selector 2, row 4 (stock TX1 identity): V13 vs V11 traversal, uniform vs stock-like period, with the RX probe and raw stream.",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 21,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 3.2
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/08-E4c-2F0040.json b/tools/f35_cal4_host/plan/08-E4c-2F0040.json
+new file mode 100644
+index 0000000..158d67e
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/08-E4c-2F0040.json
+@@ -0,0 +1,30 @@
++{
++ "id": "08-E4c-2F0040",
++ "role": "exploratory",
++ "bind": "2F 00 40",
++ "purpose": "Identity 2F 00 40, selector 3, row 1: V13 vs V11 traversal, uniform vs stock-like period, with the RX probe and raw stream.",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 22,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 3.2
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/09-E4d-2F003D.json b/tools/f35_cal4_host/plan/09-E4d-2F003D.json
+new file mode 100644
+index 0000000..33eb4fd
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/09-E4d-2F003D.json
+@@ -0,0 +1,30 @@
++{
++ "id": "09-E4d-2F003D",
++ "role": "exploratory",
++ "bind": "2F 00 3D",
++ "purpose": "Identity 2F 00 3D, selector 0, row 3 (own identity; V11 order = V13 order: control); leaves the aircraft bound to the own identity: V13 vs V11 traversal, uniform vs stock-like period, with the RX probe and raw stream.",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 23,
++ "conditions": {
++  "V13": {
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "O": 1,
++   "L": 1,
++   "G": 1
++  },
++  "V13_ALT": {
++   "T": 1,
++   "L": 1
++  },
++  "V11_ALT": {
++   "O": 1,
++   "T": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 3.2
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan/10-OPT-detached.json b/tools/f35_cal4_host/plan/10-OPT-detached.json
+new file mode 100644
+index 0000000..98d4ab4
+--- /dev/null
++++ b/tools/f35_cal4_host/plan/10-OPT-detached.json
+@@ -0,0 +1,13 @@
++{
++ "id": "10-OPT-detached",
++ "role": "exploratory",
++ "kind": "detached",
++ "purpose": "Optional: USB cable unplugged during the run (defaults only) vs the connected baseline in 01.",
++ "rounds": 2,
++ "slots": 3000,
++ "seed": 30,
++ "conditions": {
++  "DETACHED": {}
++ },
++ "estimated_minutes": 0.4
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/selftest_output.txt b/tools/f35_cal4_host/selftest_output.txt
+index 99ace1a..dd10b98 100644
+--- a/tools/f35_cal4_host/selftest_output.txt
++++ b/tools/f35_cal4_host/selftest_output.txt
+@@ -57,6 +57,7 @@ T11 acquisition test (aircraft off): bind poll constants
+   [PASS] 300 A0 attempts, ok + to = n
+   [PASS] A0 period 15910..15910 us
+   [PASS] no ACK with the aircraft off
++  [PASS] console slack against the A0 deadline (min 14690 us)
+   [PASS] back to flight, identity and hops unchanged
+   [PASS] A test with J=50 recorded with its parameters
+ T12 telemetry off (E=0) and raw stream (G=1)
+-- 
+2.43.0
+

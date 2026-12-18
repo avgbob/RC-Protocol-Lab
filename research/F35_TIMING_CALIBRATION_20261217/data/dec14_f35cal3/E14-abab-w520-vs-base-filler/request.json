@@ -1,0 +1,37 @@
+{
+ "schema": "f35bridge/2",
+ "id": "E14-abab-w520-vs-base-filler",
+ "firmware": {
+  "version": "f35cal 3",
+  "driver": "current",
+  "src": "36d77b8"
+ },
+ "operation": "sweep",
+ "params": {
+  "configs": [
+   {
+    "W": 520,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   },
+   {
+    "W": 125,
+    "P": 95,
+    "D": 600,
+    "R": 700
+   }
+  ],
+  "slots": 4000,
+  "repeat": 3,
+  "reference": false,
+  "hist": false
+ },
+ "max_duration_s": 182,
+ "termination": {
+  "stop_on_scheduler_problem": true,
+  "max_timeout_rate": 0.2,
+  "max_consecutive_failures": 2
+ },
+ "notes": "stoppable filler: W520 vs baseline (continues the paired series); stopped when the user is ready for the next physical test"
+}

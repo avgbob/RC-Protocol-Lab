@@ -1,0 +1,38 @@
+{
+ "id": "A1-current",
+ "role": "A-B-A comparison: A (current cal firmware r6), before",
+ "rounds": 2,
+ "slots": 1000,
+ "seed": 91,
+ "purpose": "Fixed first-check delay W, SGF22 table (V11) order, identity 2F 00 6A, same setup. Pooled TX_DS-at-first-check rate per W gives the completion edge; compare with the other two blocks to see whether the ~6 us later edge follows the firmware or the conditions.",
+ "conditions": {
+  "W490": {
+   "W": 490,
+   "O": 1
+  },
+  "W495": {
+   "W": 495,
+   "O": 1
+  },
+  "W500": {
+   "W": 500,
+   "O": 1
+  },
+  "W502": {
+   "W": 502,
+   "O": 1
+  },
+  "W505": {
+   "W": 505,
+   "O": 1
+  },
+  "W510": {
+   "W": 510,
+   "O": 1
+  },
+  "W520": {
+   "W": 520,
+   "O": 1
+  }
+ }
+}

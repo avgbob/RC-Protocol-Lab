@@ -1,0 +1,22 @@
+{
+ "id": "03-E2b-spin",
+ "role": "exploratory",
+ "purpose": "Counted wait loop (Pascal's loop, P=0): direct TX_DS detection, cold and standby. Reception cost known (14 Dec): timing only.",
+ "rounds": 3,
+ "slots": 2000,
+ "seed": 13,
+ "conditions": {
+  "SPIN_C": {
+   "W": 420,
+   "P": 0,
+   "G": 1
+  },
+  "SPIN_S": {
+   "W": 300,
+   "P": 0,
+   "K": 1,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 1.0
+}

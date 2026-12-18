@@ -1,0 +1,17 @@
+{
+ "id": "00-P0-bind-own-smoke",
+ "role": "setup",
+ "purpose": "Bind the aircraft to the module's own identity 2F 00 3D (selector 0) over USB; pipeline check at defaults.",
+ "bind": "2F 00 3D",
+ "rounds": 2,
+ "slots": 1000,
+ "seed": 10,
+ "conditions": {
+  "BASE": {},
+  "STREAM": {
+   "G": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 0.8
+}

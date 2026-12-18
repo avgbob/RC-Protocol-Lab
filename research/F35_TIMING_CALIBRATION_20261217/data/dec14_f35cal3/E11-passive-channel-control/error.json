@@ -1,0 +1,16 @@
+{
+ "id": "E11-passive-channel-control",
+ "error": "repeat=60 must be an integer 1..10",
+ "kind": "F35Error",
+ "utc": "2026-12-14T20:46:16.682577+00:00",
+ "partial": null,
+ "defaults_restored": {
+  "W": 125,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "T": 3970,
+  "stg": 0,
+  "run": 0
+ }
+}

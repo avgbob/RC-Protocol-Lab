@@ -1,0 +1,135 @@
+From 3ada3b9cd317bc20329758979880a74fa4753b02 Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 19:28:00 -0500
+Subject: [PATCH 06/11] plan r3 docs
+
+---
+ docs/F35_CAL4/OPERATOR_STEPS_r3.md            | 31 ++++++++
+ .../V13_TIMING_CALIBRATION_PLAN_r3.md         | 77 +++++++++++++++++++
+ 2 files changed, 108 insertions(+)
+ create mode 100644 docs/F35_CAL4/OPERATOR_STEPS_r3.md
+ create mode 100644 docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r3.md
+
+diff --git a/docs/F35_CAL4/OPERATOR_STEPS_r3.md b/docs/F35_CAL4/OPERATOR_STEPS_r3.md
+new file mode 100644
+index 0000000..96449ac
+--- /dev/null
++++ b/docs/F35_CAL4/OPERATOR_STEPS_r3.md
+@@ -0,0 +1,31 @@
++# V13 timing calibration: operator steps (bench only)
++
++> **f35cal 4 is calibration firmware, not flight firmware.** The EDF/motor must be **physically disconnected** for the whole session. The throttle stays at minimum. Nothing here moves the throttle.
++
++## Before "go"
++1. **Disconnect the EDF/motor.** Aircraft and radio stay where they were for the HOPDIAG sessions, stationary.
++2. **Copy the firmware** `F35_CAL4\firmware\F35_CAL4_AETR_r2.bin` to the radio SD card under `FIRMWARE`.
++3. **Flash it** the usual way: SD → FIRMWARE → long-press the file → **Flash external Multi**.
++4. **Connect the module's USB cable to the PC.** It should appear as COM4, as before. Leave the radio on, on the F35 model.
++5. **Start the bridge** in a terminal and leave it open:
++   ```
++   cd %USERPROFILE%\Downloads\f35bridge\F35_CAL4\host_r3
++   py f35cal4_bridge.py COM4
++   ```
++   - It identifies the console (`f35cal 4 base=V13`), restores the defaults, then asks you to type **YES** to confirm the motor is disconnected.
++   - pyserial is already installed from the earlier sessions.
++6. **Tell me "go".** I put the request files from `plan_r3` into `F35_CAL4\cal4bridge\requests\` one phase at a time and read the results as they finish.
++
++## What you will be asked during the session (in the bridge window)
++| When | You do |
++|---|---|
++| Requests 00 and 06–10 (USB bind) | When the window says **"switch the aircraft OFF and ON again now"**, unplug the aircraft battery, plug it back in within about 20 s, then wait. The window prints `@BIND ok` |
++| Request 05 (bind polling) | **Aircraft OFF**, then press Enter. At the end: plug the aircraft back in, wait 5 s, press Enter |
++| Everything else | Nothing. Don't touch the radio, the aircraft or the antenna |
++
++- **To stop at any time:** create a file named `STOP` in `F35_CAL4\cal4bridge\`, or press Ctrl+C in the bridge window. Either way the defaults are restored.
++- **If anything looks wrong:** switch the radio off. The module stops transmitting.
++
++## After the session
++- **Reflash your normal firmware.** For V11, use `F35_V11_AETR` from the V11 release, or your current production file.
++- **The aircraft ends bound to identity 2F 00 3D,** the module's own. Normal firmware on the usual RX number uses that identity, so no rebind should be needed. If the aircraft doesn't respond, rebind from the radio.
+diff --git a/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r3.md b/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r3.md
+new file mode 100644
+index 0000000..b0598f6
+--- /dev/null
++++ b/docs/F35_CAL4/V13_TIMING_CALIBRATION_PLAN_r3.md
+@@ -0,0 +1,77 @@
++# V13 timing calibration, plan r3 (gated, 28-minute ceiling)
++
++**Objective:** decide whether V13 needs any timing change. No new constant is proposed unless a declared rule (plan r2, section 4) is met and an independent confirmation passes.
++
++**Firmware:** `F35_CAL4_AETR_r2.bin` (`@VER f35cal 4 base=V13 src=026e006b`). Compared with r1, each raw-stream line also carries:
++- the slot's SEND deadline in TIMER2 ticks, i.e. its phase in the 32.768 ms timer wrap;
++- the number of framework updates, forced updates, and short or near-zero deadlines during that exchange.
++
++At defaults the schedule is still identical to production V13 (host equivalence trace), and the self-test passes 61/61.
++
++**Prior evidence:**
++- **14 Dec calibration:** W520 92,000/92,000 first checks, edge 497–502 µs, about 20 µs margin; continuous polling costs about 2 points of reception; the P=20 µs timer-wrap stall.
++- **Stock capture:** reply start 482 µs after the control frame start (median, n = 3,816).
++- **HOPDIAG 3.x:** reply rates under every order.
++
++These are treated as established. Stage 1 only checks that V13 reproduces them.
++
++**Measurement limits:**
++- Every time is an MCU observation: a register state seen, or an SPI command finished. TX_DS seen ≠ the packet's last bit on air. RX_DR seen ≠ the reply's arrival. The difference is bounded, never assumed zero.
++- Radio settling (Tstby2a) and crystal start-up are inferred, not observed.
++
++## Blocks
++
++| # | Block | Runs | Slots | Est. min | Information gained |
++|---|---|---|---|---|---|
++| 00 | Bind own (2F 00 3D), smoke | always | 4,000 | 0.9 | Bind works; console, bridge and stream verified on hardware |
++| 01 | **S1 reproduce (gate G1)**: BASE W520, MIN (hooks off), STREAM, SWEEP W 488–520 / 2 µs | always | 36,000 | 3.0 | W520 first check: 0 failures in 9,000 bounds the rate below 0.033 %. Edge at 2 µs, first vs second packet. Instrumentation effect. Miss correlation with timer phase and updates |
++| 02 | S1b counted loop (Pascal's loop, P=0) | always | 3,000 | 0.2 | Direct detection range vs 14 Dec (497–520 µs), per channel |
++| 03 | S2 boundary, W 494–510 / 1 µs | **only if 01 leaves the edge shape or the first/second-packet difference unresolved** | 15,000 | 1.2 | One or two completion populations; channel-switch effect to about 1 µs |
++| 04 | S3 RX: BASE, probe at W520 / W505, window 450 | always | 36,000 | 3.0 | Reply arrival CDF vs RX-ready; whether earlier RX enable or a shorter window changes reception; RX_EN command time; probe effect |
++| 05 | S4 bind polling (**aircraft OFF**): J 25/50/95, F 505 | always | 8,000 A0 | 3.4 | 2,000 A0 per condition: a 0.3 % stall rate shows about 6 events; 0 events bounds it below 0.15 %. Near-zero deadlines counted directly |
++| 06–09 | S5 row screen: 08 00 B1, 08 00 92, 2F 00 3C, 2F 00 40 (rows 0, 4, 2, 1) | always | 4 × 4,500 | 4 × 0.9 | Edge and reply arrival per row, same sweep as the own row (about 260 samples per W) |
++| 10 | Rebind own | always | 1,000 | 0.6 | Aircraft ends bound to 2F 00 3D |
++| X1 | Row expansion: V13 vs V11 order, per channel | **only for a row whose 50 % or 99 % edge differs from the own row by more than 3 µs** | 18,000 | 2.5 each | Per-channel timing on that row, with the V11 order as control |
++| C1 | Independent confirmation: candidate vs production, 10 rounds × 4,000, own identity + one identity with a different order, new seed | **only if a declared rule produces a candidate** | 160,000 | 11.9 | The predefined confirmation, unchanged |
++
++**Budget:**
++- **Default queue: 14.7 min,** about 145,000 slots and 8,000 A0 attempts.
++- **With 03 and a confirmation:** 27.8 min.
++- **If a row expansion is needed as well,** the confirmation does not fit inside 28 min. It is then run as its own session rather than shortened, because the confirmation requirements stay as declared.
++
++## Gates (declared before any data)
++
++**G1 (after 01 and 02): does V13 reproduce V11?**
++
++| Check | Pass |
++|---|---|
++| W520 first check | every first check succeeds, 0 timeouts, at least 6,000 BASE slots |
++| Edge | 99 % point within 496–506 µs |
++| Margin | 100 % from at most 508 µs (margin at least 12 µs) |
++| Counted loop | detection within 493–526 µs |
++| Measurement-induced change | MIN and STREAM vs BASE: no timeouts or stalls, period extremes within 10 µs, reception within 1 point (or t < 2) |
++
++- **AGREE:** narrow to blocks 03 (if needed), 04, 05, 06–09 and 10 as listed.
++- **DISAGREE:** stop. I report what differs before anything else is run. The wider plan r2 characterization (sweeps 470–530 and standby) is the fallback and would be proposed, not started.
++
++**Skip rules:**
++- 03 is skipped when 01 already resolves the edge. That means both packet classes' 50 %, 99 % and 100 % points are known to 2 µs, with at least 250 samples per W per class inside the band.
++- E1's other contamination conditions (telemetry off, host chatter), standby wake, the stock-like period and the detached run are dropped. They are not among the questions that decide a timing change.
++
++**Expansion:** only a row flagged by the screen gets X1. If none is flagged, no per-channel block runs beyond the screen's own stream data.
++
++## What the analysis checks besides the gates
++
++- **Correlated failures:**
++  - run lengths and P(event after event) for timeouts, late SENDs (> 20 µs), period deviations (> 50 µs) and near-zero deadlines;
++  - first-check misses inside the boundary band, observed vs expected from the per-W rate, split by: a framework update during the exchange or not; first or second packet; and each of the 8 sectors of the 32.768 ms timer wrap (timer phase).
++- **Measurement-induced changes:**
++  - MIN vs BASE vs STREAM (01);
++  - probe vs no probe (04);
++  - console time and slack in every run;
++  - streams are used only for quantities where 01 shows no stream effect.
++- **Every run's validity list** (stalls, slack, drops, saturation, safety) is kept and shown. Invalid runs are excluded, not hidden.
++
++## Outcome
++
++Either "V13 timing is appropriate, no change", with the evidence per question, or a proposed change. A proposed change comes with its previous and new value, measured justification, worst-case margin, scheduling and binding effects, the confirmation result and the regression risk. No production candidate, PR or release is touched without your approval.
+-- 
+2.43.0
+

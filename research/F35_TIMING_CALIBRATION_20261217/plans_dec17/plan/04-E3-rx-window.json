@@ -1,0 +1,38 @@
+{
+ "id": "04-E3-rx-window",
+ "role": "exploratory",
+ "purpose": "Reply arrival CDF (RX_DR probe) at W 505/520/560, RX window 450/700/1000 us, standby start; reception vs window and RX-enable time.",
+ "rounds": 8,
+ "slots": 2000,
+ "seed": 14,
+ "conditions": {
+  "BASE": {},
+  "PR520": {
+   "L": 1,
+   "G": 1
+  },
+  "PR505": {
+   "W": 505,
+   "L": 1,
+   "G": 1
+  },
+  "PR560": {
+   "W": 560,
+   "L": 1,
+   "G": 1
+  },
+  "R450": {
+   "R": 450,
+   "L": 1
+  },
+  "R1000": {
+   "R": 1000,
+   "L": 1
+  },
+  "STBY": {
+   "K": 1,
+   "L": 1
+  }
+ },
+ "estimated_minutes": 8.2
+}

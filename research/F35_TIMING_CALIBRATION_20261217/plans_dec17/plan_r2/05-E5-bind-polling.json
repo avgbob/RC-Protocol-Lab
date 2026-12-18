@@ -1,0 +1,25 @@
+{
+ "id": "05-E5-bind-polling",
+ "role": "exploratory",
+ "kind": "acq",
+ "purpose": "A0 loop with the aircraft OFF: production bind polls (125 us, then 25 us) vs 50 / 95 us and a first check at 505 us; scheduler stalls and near-zero deadlines.",
+ "operator_before": "Switch the AIRCRAFT OFF (battery unplugged) and leave it off. Radio stays on.",
+ "operator_after": "Plug the aircraft battery back in (it reconnects to the current identity without a rebind). Wait 5 s.",
+ "rounds": 8,
+ "slots": 250,
+ "seed": 15,
+ "conditions": {
+  "J25": {},
+  "J50": {
+   "J": 50
+  },
+  "J95": {
+   "J": 95
+  },
+  "F505": {
+   "F": 505,
+   "J": 25
+  }
+ },
+ "estimated_minutes": 2.9
+}

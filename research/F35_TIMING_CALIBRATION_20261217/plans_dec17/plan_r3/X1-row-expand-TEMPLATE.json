@@ -1,0 +1,29 @@
+{
+ "id": "X1-row-expand-TEMPLATE",
+ "role": "exploratory",
+ "bind": "hh hh hh",
+ "rounds": 6,
+ "slots": 1500,
+ "seed": 60,
+ "purpose": "Only for a row flagged by the screen: V13 vs V11 order with sweep + probe, per channel.",
+ "conditions": {
+  "V13": {
+   "W": 488,
+   "V": 2,
+   "U": 17,
+   "L": 1,
+   "G": 1
+  },
+  "V11": {
+   "W": 488,
+   "V": 2,
+   "U": 17,
+   "L": 1,
+   "G": 1,
+   "O": 1
+  }
+ },
+ "estimated_minutes": 2.0,
+ "plan": "gated",
+ "information": "Per-channel timing on a flagged row, with the V11 order as control"
+}

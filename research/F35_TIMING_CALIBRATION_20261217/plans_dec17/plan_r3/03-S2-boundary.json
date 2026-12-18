@@ -1,0 +1,19 @@
+{
+ "id": "03-S2-boundary",
+ "role": "exploratory",
+ "rounds": 6,
+ "slots": 2500,
+ "seed": 43,
+ "purpose": "Completion boundary at 1 us steps (494..510) with raw stream: shape of the edge (one or two populations), first vs second packet (channel switch), per channel.",
+ "conditions": {
+  "FINE": {
+   "W": 494,
+   "V": 1,
+   "U": 17,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 1.2,
+ "plan": "gated",
+ "information": "Run only if 01 leaves the edge shape or the first/second-packet difference unresolved (difference not resolved to within 2 us, or fewer than 250 samples per W per packet in the band)"
+}

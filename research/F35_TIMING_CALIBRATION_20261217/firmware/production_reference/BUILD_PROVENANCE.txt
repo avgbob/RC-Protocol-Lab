@@ -1,0 +1,7 @@
+V13 source commit: 6a9cb5a7d3ac3492a857e80bd26a43d5c197c3c3
+V11 reference commit: 7c1116f9496b3a83a8c61e90e96d82eb38143a68 (released hashes reproduced for AETR, RETA, TAER)
+Recipe: MULTI_AIR, #undef ENABLE_PPM/CFLIE_NRF24L01_INO/MJXQ_CCNRF_INO, USE_MY_CONFIG, channel order per file
+Toolchain: multi4in1:STM32F1 1.3.1, xpack-arm-none-eabi-gcc 8.3.1-1.4, flags of arduino-cli 0.32.2 (tools/f35_v13_build/flags.sh)
+F35_V13_AETR.bin 117764 bytes
+F35_V13_RETA.bin 117764 bytes
+F35_V13_TAER.bin 117780 bytes

@@ -1,0 +1,14 @@
+{
+ "id": "smoke-after-standby",
+ "role": "smoke",
+ "rounds": 1,
+ "slots": 500,
+ "seed": 99,
+ "no_link_check": true,
+ "purpose": "Does the aircraft still answer right after the standby-only run (no link check, so no automatic rebind first).",
+ "conditions": {
+  "W520": {
+   "W": 520
+  }
+ }
+}

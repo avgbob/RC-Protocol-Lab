@@ -1,0 +1,27 @@
+{
+ "id": "05-S4-bind-polling",
+ "role": "exploratory",
+ "kind": "acq",
+ "operator_before": "Switch the AIRCRAFT OFF (battery unplugged) and leave it off. Radio stays on.",
+ "operator_after": "Plug the aircraft battery back in (it reconnects to the current identity without a rebind). Wait 5 s.",
+ "rounds": 8,
+ "slots": 250,
+ "seed": 45,
+ "purpose": "Bind-polling scheduler stalls with the aircraft OFF: production 125/25 us vs 50 and 95 us polls and a first check at 505 us.",
+ "conditions": {
+  "J25": {},
+  "J50": {
+   "J": 50
+  },
+  "J95": {
+   "J": 95
+  },
+  "F505": {
+   "F": 505,
+   "J": 25
+  }
+ },
+ "estimated_minutes": 3.4,
+ "plan": "queue",
+ "information": "2,000 A0 per condition: a 0.3 % stall rate shows about 6 events; 0 events bounds it < 0.15 %; near-zero deadlines counted directly"
+}

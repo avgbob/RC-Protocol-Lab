@@ -1,0 +1,39 @@
+fit on r6 D3 medians: a = 0.0387 us/instruction (2.78 cycles at 72 MHz), s = 1.912 us/SPI byte
+  median +-0.5 us (1 us histogram bins): a 0.0338..0.0435, s 1.149..2.676
+validation, r6 C=1 second packet: 3651 instructions, 24 SPI bytes -> predicted 187.0 us, measured median 187 us (p5-p95 185-189)
+
+build                            first: instr/SPI -> us     second: instr/SPI -> us  check instr -> us
+V11 PR #1231 (7c1116f9)        3352/24 ->  175.5       3272/22 ->  168.6        45 ->  1.7
+V13 production (6a9cb5a7)      3352/24 ->  175.5       3272/22 ->  168.6        45 ->  1.7
+Dec 14 f35cal 3 (36d77b8)      3506/24 ->  181.4       3426/22 ->  174.5       119 ->  4.6
+r6 f35cal 4 (e94493f6)         3650/24 ->  187.0       3542/22 ->  179.0       121 ->  4.7
+
+predicted completion-edge shift relative to r6 (positive = completes earlier in W terms):
+  shift = (r6 launch - build launch) - (r6 check - build check) + (SEND lateness difference) - (check lateness difference)
+  V11 PR #1231 (7c1116f9)      first : launch/check +8.6 us, lateness ? -> +8.6 us + lateness difference (not measured on production)
+  V11 PR #1231 (7c1116f9)      second: launch/check +7.5 us, lateness ? -> +7.5 us + lateness difference (not measured on production)
+  V13 production (6a9cb5a7)    first : launch/check +8.6 us, lateness ? -> +8.6 us + lateness difference (not measured on production)
+  V13 production (6a9cb5a7)    second: launch/check +7.5 us, lateness ? -> +7.5 us + lateness difference (not measured on production)
+  Dec 14 f35cal 3 (36d77b8)    first : launch/check +5.5 us, lateness -0.0 -> +5.5 us
+  Dec 14 f35cal 3 (36d77b8)    second: launch/check +4.4 us, lateness -0.0 -> +4.4 us
+
+constrained variant: s fixed to 1.78..2.20 us/SPI byte (4.5 MHz clock + loop), a from the r6 second-packet median:
+  s 1.78 -> a 0.0395; r6 first predicted 186.8 (measured 187), C=1 186.9 (187); vs V11 PR #1231: first +8.8, second +7.7 us; vs V13 production: first +8.8, second +7.7 us; vs Dec 14 f35cal 3: first +5.6, second +4.5 us
+  s 2.20 -> a 0.0369; r6 first predicted 187.4 (measured 187), C=1 187.4 (187); vs V11 PR #1231: first +8.2, second +7.2 us; vs V13 production: first +8.2, second +7.2 us; vs Dec 14 f35cal 3: first +5.2, second +4.2 us
+
+measured r6 - Dec 14 shift (A-B-A, per-class reconstruction): second packets 50 % point r6 497 vs B < 490 (66 % at 490, 100 % at 495) -> about 7-8 us; first packets r6 505 vs B between 495 (0 %) and 500 (99 %) -> 5-10 us.
+
+instructions executed before the launch, per function, where the builds differ (first packet / second packet):
+      V11 PR #1231    V13 production    Dec 14 f35cal        r6 f35cal 4  function
+       84 /    80       84 /    80      160 /   156      259 /   244  SGF22_callback()
+        0 /     0        0 /     0        0 /     0        8 /     0  F35C_inc16(unsigned short&)
+        0 /     0        0 /     0        0 /     0       30 /    30  F35C_safety()
+        0 /     0        0 /     0       32 /    32        0 /     0  F35_cal_add(unsigned long&, unsigned long)
+        0 /     0        0 /     0        0 /     0       28 /    28  F35C_lateness(unsigned char, unsigned short)
+        0 /     0        0 /     0       28 /    28        0 /     0  F35_cal_lateness(unsigned char)
+        0 /     0        0 /     0      267 /   267      267 /   267  XN297_WriteEnhancedPayload(unsigned char*, unsigned char, unsigned char) [clone 
+      275 /   275      275 /   275        0 /     0        0 /     0  XN297_WriteEnhancedPayload(unsigned char*, unsigned char, unsigned char) [clone 
+        0 /     0        0 /     0       17 /    17       17 /    17  micros()
+        0 /     0        0 /     0        0 /     0       21 /    21  F35C_add(unsigned long&, unsigned long)
+        0 /     0        0 /     0        0 /     0       18 /     9  F35C_full()
+        0 /     0        0 /     0        9 /     9        9 /     9  USBSerial::operator bool()

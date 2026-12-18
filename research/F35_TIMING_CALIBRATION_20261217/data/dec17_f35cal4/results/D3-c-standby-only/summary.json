@@ -1,0 +1,66 @@
+{
+ "id": "D3-c-standby-only",
+ "purpose": "K=1 standby start alone, preceded and followed by the bridge link check: does a standby run cut the link (D3 and D3-b both started with it and the aircraft stopped answering)?",
+ "role": "diagnostic",
+ "start": "2026-12-18T01:47:46.044+00:00",
+ "runs": 1,
+ "invalid": 1,
+ "events": [
+  {
+   "t": "2026-12-18T01:47:48.862+00:00",
+   "link": {
+    "slots": 250,
+    "ok_before": 250,
+    "ok": true
+   }
+  }
+ ],
+ "firmware": {
+  "ver": "@VER f35cal 4 base=V13 src=e94493f6 build=F35_CAL4_AETR_r6",
+  "cap": "@CAP cal4 stop=K hb=B hb_slots=756 bounds=W100-900,P0|50-200,D-1200,R200-1500,F20-2000,J20-500,U1-32,V0-20 trig=1",
+  "par": {
+   "W": 520,
+   "P": 95,
+   "D": 600,
+   "R": 700,
+   "F": 125,
+   "J": 25,
+   "T": 0,
+   "O": 0,
+   "K": 0,
+   "E": 1,
+   "G": 0,
+   "L": 0,
+   "V": 0,
+   "U": 1,
+   "I": 1,
+   "C": 0,
+   "stg": 0,
+   "run": 0
+  },
+  "id": "@ID id=2F006A row=3 sel=1 ord=V13 ch=21/68/52/36 bind=0"
+ },
+ "result": "failed: link lost (a run with no TX_DS): request stopped; it can be re-queued under a new id once the aircraft answers",
+ "trace": "Traceback (most recent call last):\n  File \"<BENCH>\\F35_CAL4\\host_r8\\f35cal4_bridge.py\", line 158, in run_request\n    raise F35Error('link lost (a run with no TX_DS): request stopped; it can be re-queued under a new id once the aircraft answers')\nf35cal4.F35Error: link lost (a run with no TX_DS): request stopped; it can be re-queued under a new id once the aircraft answers\n",
+ "restored": {
+  "W": 520,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "F": 125,
+  "J": 25,
+  "T": 0,
+  "O": 0,
+  "K": 0,
+  "E": 1,
+  "G": 0,
+  "L": 0,
+  "V": 0,
+  "U": 1,
+  "I": 1,
+  "C": 0,
+  "stg": 0,
+  "run": 0
+ },
+ "end": "2026-12-18T01:47:59.218+00:00"
+}

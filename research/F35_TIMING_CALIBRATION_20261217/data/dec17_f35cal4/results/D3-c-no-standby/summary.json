@@ -1,0 +1,98 @@
+{
+ "id": "D3-c-no-standby",
+ "purpose": "D3 without the standby (K=1) condition, after a HOPDIAG bind + init. Firmware r6, same identity, no rebind. Separates a later launch from a longer transmission: TX trigger time (payload upload end) per packet; C=1 rewrites RF_CH on second packets too (same channel, SPI cost without a frequency change); K=1 standby start (no crystal start-up) to size the power-down start-up contribution. W sweep 492..512 (cold) and 300..510 (standby), raw stream.",
+ "role": "exploratory (diagnostic)",
+ "start": "2026-12-18T01:45:37.133+00:00",
+ "runs": 8,
+ "invalid": 0,
+ "events": [
+  {
+   "t": "2026-12-18T01:46:25.603+00:00",
+   "link": {
+    "slots": 250,
+    "ok_before": 0,
+    "bind": {
+     "identity": "2F 00 6A",
+     "row": 3,
+     "expected_channels": [
+      21,
+      36,
+      52,
+      68
+     ],
+     "attempts": [
+      {
+       "attempt": 1,
+       "stale_ack": true,
+       "bind": "@BIND ok ms=1832",
+       "init": "@OK init step thr=30 ms=600 cap=51",
+       "init_done": "@INIT done max=30",
+       "tx_channels": [
+        21,
+        36,
+        52,
+        68
+       ],
+       "replies_by_channel": {
+        "36": 528
+       },
+       "replies": 528,
+       "result": "ok"
+      }
+     ],
+     "ok": true,
+     "reasons": []
+    },
+    "ok_after": 250,
+    "ok": true
+   }
+  }
+ ],
+ "firmware": {
+  "ver": "@VER f35cal 4 base=V13 src=e94493f6 build=F35_CAL4_AETR_r6",
+  "cap": "@CAP cal4 stop=K hb=B hb_slots=756 bounds=W100-900,P0|50-200,D-1200,R200-1500,F20-2000,J20-500,U1-32,V0-20 trig=1",
+  "par": {
+   "W": 520,
+   "P": 95,
+   "D": 600,
+   "R": 700,
+   "F": 125,
+   "J": 25,
+   "T": 0,
+   "O": 0,
+   "K": 0,
+   "E": 1,
+   "G": 0,
+   "L": 0,
+   "V": 0,
+   "U": 1,
+   "I": 1,
+   "C": 0,
+   "stg": 0,
+   "run": 0
+  },
+  "id": "@ID id=2F006A row=3 sel=1 ord=V13 ch=21/68/52/36 bind=0"
+ },
+ "result": "done",
+ "restored": {
+  "W": 520,
+  "P": 95,
+  "D": 600,
+  "R": 700,
+  "F": 125,
+  "J": 25,
+  "T": 0,
+  "O": 0,
+  "K": 0,
+  "E": 1,
+  "G": 0,
+  "L": 0,
+  "V": 0,
+  "U": 1,
+  "I": 1,
+  "C": 0,
+  "stg": 0,
+  "run": 0
+ },
+ "end": "2026-12-18T01:47:46.026+00:00"
+}

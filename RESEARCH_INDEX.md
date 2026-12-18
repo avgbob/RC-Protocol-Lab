@@ -20,6 +20,7 @@
 | Cross-family census and XN297Dump AUTO-mode defects | `research/UPSTREAM_MOD4_CENSUS/` | working-history commit `8489e750`, unchanged |
 | HOPDIAG diagnostic firmware and tools, versions 3.0–3.4.1 (readable source) | `hopdiag/` | from the diagnostic branches; commits in `hopdiag/history/` |
 | Experimental firmware V13 | link | DIY fork `sayzon-f35-v13-experimental` @ `0030585a` (firmware change `66279e95`) |
+| TX-completion and receive-window timing calibration (14 and 17 Dec): W520/P95/D600/R700 retained; RF_CH-write cost; firmware-dependent completion shift; compiled send-path comparison | `research/F35_TIMING_CALIBRATION_20261217/` | f35cal 4 patches on `0030585a`; f35cal 3 `36d77b8` |
 
 ## Findings by topic
 
@@ -31,6 +32,11 @@
 | Recovery is a fixed internal cycle, not the transmitted order | Same cycle under three transmitted orders | **Final** |
 | Retain-one dropout | Short dropout even with the stock order | **Final** |
 | Blackout timing (3.4.1 E2) | Steps increase with gap length; frozen vs advancing shows no detectable difference (not shown equivalent) | **Final** |
+| TX completion edge (current driver) | Two-step: second packets complete ~8 µs before first (RF_CH write); 100 % by W500–509 depending on build; 0 misses in 134,000 W520 slots | **Final** |
+| Calibration-build completion shift | Follows the firmware (A–B–A); about two thirds explained by extra instructions before the payload write | **Final** (measured); remainder **Unresolved** |
+| Production V13 completion edge | Predicted W500–502 from compiled-code comparison | **Unresolved** (not measured on hardware) |
+| Standby start between slots (K=1) | Aircraft stopped acknowledging; this configuration only | **Final** (observation), mechanism **Unresolved** |
+| Scheduler `diff == 0` timer-wrap stall (P=20) | Observed once; mechanism hypothesis | **Unresolved** |
 | Payload content effect | None detectable (about 3–4 pp sensitivity) | **Supporting** |
 | Weak channels 15–21, 49 | Tied to physical frequency | **Supporting**, exploratory |
 | 08 00 8F order | Partially supported (one transition) | **Unresolved** |

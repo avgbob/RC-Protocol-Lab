@@ -1,0 +1,26 @@
+{
+ "id": "01-S1-reproduce",
+ "role": "confirmatory (prior: 14 Dec)",
+ "rounds": 6,
+ "slots": 1500,
+ "seed": 41,
+ "purpose": "Gate G1: does V13 reproduce V11's TX completion and W520 margin? W520 baseline, minimal hooks and raw stream (measurement-induced changes), and a per-slot sweep W = 488..520 us in 2 us steps.",
+ "conditions": {
+  "BASE": {},
+  "MIN": {
+   "I": 0
+  },
+  "STREAM": {
+   "G": 1
+  },
+  "SWEEP": {
+   "W": 488,
+   "V": 2,
+   "U": 17,
+   "G": 1
+  }
+ },
+ "estimated_minutes": 3.0,
+ "plan": "queue",
+ "information": "W520 first-check rate (0 in 9,000 failures bounds it < 0.033 %); completion edge at 2 us; first vs second packet; instrumentation effect; timer phase and update correlation of misses"
+}

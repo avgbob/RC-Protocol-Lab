@@ -1,0 +1,705 @@
+From 026e006b1d55f33e8e2bb08459a3d04e50fc94ce Mon Sep 17 00:00:00 2001
+From: avgbob <avgbob@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 19:27:28 -0500
+Subject: [PATCH 05/11] f35cal 4 r2: stream carries scheduler timer phase and
+ per-exchange update/near-deadline counts; gate G1, correlated-failure and
+ row-screen analysis; plan r3 (gated, 28 min ceiling)
+
+---
+ Multiprotocol/F35_cal4.h                      |  11 +-
+ tools/f35_cal4_host/cal4_host.cpp             |   2 +-
+ tools/f35_cal4_host/f35cal4_analyze.py        | 181 +++++++++++++++++-
+ .../f35_cal4_host/plan_r3/00-P0-bind-own.json |  19 ++
+ .../plan_r3/01-S1-reproduce.json              |  26 +++
+ tools/f35_cal4_host/plan_r3/02-S1b-loop.json  |  18 ++
+ .../f35_cal4_host/plan_r3/03-S2-boundary.json |  19 ++
+ tools/f35_cal4_host/plan_r3/04-S3-rx.json     |  27 +++
+ .../plan_r3/05-S4-bind-polling.json           |  27 +++
+ .../plan_r3/06-S5a-row-0800B1.json            |  21 ++
+ .../plan_r3/07-S5b-row-080092.json            |  21 ++
+ .../plan_r3/08-S5c-row-2F003C.json            |  21 ++
+ .../plan_r3/09-S5d-row-2F0040.json            |  21 ++
+ .../f35_cal4_host/plan_r3/10-rebind-own.json  |  15 ++
+ .../plan_r3/C1-confirm-TEMPLATE.json          |  15 ++
+ .../plan_r3/X1-row-expand-TEMPLATE.json       |  29 +++
+ tools/f35_cal4_host/selftest_output.txt       |   8 +-
+ 17 files changed, 469 insertions(+), 12 deletions(-)
+ create mode 100644 tools/f35_cal4_host/plan_r3/00-P0-bind-own.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/01-S1-reproduce.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/02-S1b-loop.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/03-S2-boundary.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/04-S3-rx.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/05-S4-bind-polling.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/06-S5a-row-0800B1.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/07-S5b-row-080092.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/08-S5c-row-2F003C.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/09-S5d-row-2F0040.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/10-rebind-own.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/C1-confirm-TEMPLATE.json
+ create mode 100644 tools/f35_cal4_host/plan_r3/X1-row-expand-TEMPLATE.json
+
+diff --git a/Multiprotocol/F35_cal4.h b/Multiprotocol/F35_cal4.h
+index 09b23fe..1335788 100644
+--- a/Multiprotocol/F35_cal4.h
++++ b/Multiprotocol/F35_cal4.h
+@@ -115,7 +115,7 @@ static char F35C_out[512]; static uint16_t F35C_oh, F35C_ot;
+ static char F35C_in[100]; static uint8_t F35C_inlen; static bool F35C_in_over;
+ static int8_t F35C_rep = -1; static int16_t F35C_hl = -1;
+ static uint16_t F35C_disc_slots, F35C_hb_slots;
+-static char F35C_stream[64]; static bool F35C_stream_due; static uint16_t F35C_seq;
++static char F35C_stream[96]; static uint32_t F35C_s_slot[3]; static bool F35C_stream_due; static uint16_t F35C_seq;
+ 
+ static void F35C_add(uint32_t &a, uint32_t v) { if(a > 0xFFFFFFFFUL - v) { a = 0xFFFFFFFFUL; F35C.sat |= 1; } else a += v; }
+ static void F35C_inc16(uint16_t &a) { if(a == 0xFFFF) F35C.sat |= 1; else a++; }
+@@ -443,7 +443,7 @@ static void F35C_service(int16_t remaining)
+ 		else if(F35C_rep >= 0) { if(!F35C_report_line()) { F35C_rep = -1; if(F35C_hl == -2) F35C_hl = 0; } else F35C_rep++; }
+ 		else if(F35C_hl >= 0) { if(!F35C_hist_out()) F35C_hl = -1; }
+ 	}
+-	F35C_flush();
++	F35C_flush(); F35C_flush();
+ 	const uint16_t dt = F35C_us_since(t0);
+ 	F35C_con_us = dt;
+ 	if(F35C_meas)
+@@ -510,6 +510,7 @@ static bool F35C_on_send(uint16_t t_entry)
+ 	if(F35C_meas && F35C_prev_timeout && XN297_IsPacketSent()) F35C_inc(F35C.late);
+ 	F35C_pos = packet_count & 7;
+ 	F35C_slot_start = F35C_start;
++	F35C_s_slot[0] = f35s_upd; F35C_s_slot[1] = f35s_force; F35C_s_slot[2] = f35s_small + f35s_short;
+ 	F35C_period = F35C_p.T ? ((F35C_pos & 1) ? 3988 : 3968) : SGF22_F35_DATA_PERIOD;
+ 	F35C_prev_period = F35C_period;
+ 	if(F35C_p.U > 1) { F35C_wslot = F35C_ws_idx % F35C_p.U; F35C_ws_idx++; } else F35C_wslot = 0;
+@@ -579,8 +580,10 @@ static void F35C_stream_line()
+ {
+ 	if(!F35C_meas || !F35C_p.G) return;
+ 	// ~seq pos det_us turn_us late_send_us checks period_dev_us rx(0 none,1 E,2 S,3 bad) probe_us probe_hit w_index start
+-	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u\r\n", F35C_seq++, F35C_pos, F35C_det_us, F35C_turn_us,
+-	         F35C_late_send, F35C_checks, F35C_perdev, F35C_rx, F35C_pr_off, F35C_pr_hit ? 1 : 0, F35C_wslot, F35C_slot_start);
++	//  send_deadline(TIMER2 ticks: phase in the 32.768 ms wrap) updates forced_updates short_or_near_deadlines (this exchange)
++	snprintf(F35C_stream, sizeof(F35C_stream), "~%u %u %u %u %u %u %d %u %u %u %u %u %u %lu %lu %lu\r\n", F35C_seq++, F35C_pos, F35C_det_us,
++	         F35C_turn_us, F35C_late_send, F35C_checks, F35C_perdev, F35C_rx, F35C_pr_off, F35C_pr_hit ? 1 : 0, F35C_wslot, F35C_slot_start,
++	         F35C_send_dl, UL(f35s_upd - F35C_s_slot[0]), UL(f35s_force - F35C_s_slot[1]), UL(f35s_small + f35s_short - F35C_s_slot[2]));
+ 	F35C_stream_due = true;                              // emitted by the next console service, before anything else
+ }
+ 
+diff --git a/tools/f35_cal4_host/cal4_host.cpp b/tools/f35_cal4_host/cal4_host.cpp
+index 93bd4e7..b10135c 100644
+--- a/tools/f35_cal4_host/cal4_host.cpp
++++ b/tools/f35_cal4_host/cal4_host.cpp
+@@ -302,7 +302,7 @@ static int selftest()
+ 	printf("T12 telemetry off (E=0) and raw stream (G=1)\n");
+ 	{	Rep a = measure("S E=1", 1000); Rep b = measure("S E=0 G=1", 1000);
+ 		CHECK(a.r["@R20"]["tel"] > 0 && b.r["@R20"]["tel"] == 0, "telemetry frames %ld with E=1, 0 with E=0", a.r["@R20"]["tel"]);
+-		int nstream = 0; bool parse = true; for(auto &l : b.seen) if(l[0] == '~') { nstream++; int f[12]; if(sscanf(l.c_str() + 1, "%d %d %d %d %d %d %d %d %d %d %d %d", f, f+1, f+2, f+3, f+4, f+5, f+6, f+7, f+8, f+9, f+10, f+11) != 12) parse = false; }
++		int nstream = 0; bool parse = true; for(auto &l : b.seen) if(l[0] == '~') { nstream++; long f[16]; if(sscanf(l.c_str() + 1, "%ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld", f, f+1, f+2, f+3, f+4, f+5, f+6, f+7, f+8, f+9, f+10, f+11, f+12, f+13, f+14, f+15) != 16) parse = false; }
+ 		CHECK(nstream == 1000 && parse, "one parseable raw line per slot (%d)", nstream);
+ 		CHECK(b.r["@R21"]["drops"] == 0 && b.r["@R21"]["slack_bad"] == 0, "stream fits the console budget (slack min %ld us)", b.r["@R21"]["slack_min"]); }
+ 	printf("T13 safety: heartbeat loss, host loss, detached run at defaults\n");
+diff --git a/tools/f35_cal4_host/f35cal4_analyze.py b/tools/f35_cal4_host/f35cal4_analyze.py
+index 7608fdd..bd364ed 100644
+--- a/tools/f35_cal4_host/f35cal4_analyze.py
++++ b/tools/f35_cal4_host/f35cal4_analyze.py
+@@ -158,11 +158,12 @@ def stream_rows(r):
+     rows = []
+     for line in open(r['_stream']):
+         f = line[1:].split()
+-        if len(f) != 12:
++        if len(f) not in (12, 16):
+             continue
+-        seq, pos, det, turn, late, chk, dev, rx, pr, ph, wi, st = (int(x) for x in f)
++        v = [int(x) for x in f] + [None] * (16 - len(f))
++        seq, pos, det, turn, late, chk, dev, rx, pr, ph, wi, st, dl, upd, force, near = v
+         rows.append(dict(seq=seq, pos=pos, det=det, turn=turn, late=late, checks=chk, perdev=dev, rx=rx, probe=pr,
+-                         probe_hit=ph, w=r['params']['W'] + wi * r['params']['V'], start=st))
++                         probe_hit=ph, w=r['params']['W'] + wi * r['params']['V'], start=st, dl=dl, upd=upd, force=force, near=near))
+     return rows
+ 
+ 
+@@ -374,11 +375,185 @@ def analyze(dirs, out):
+     for r in summ:
+         md.append(f'| {r["request"]} | {r["condition"]} | {r["sched_cb"]} | {r["sched_short"]} | {r["sched_small"]} | {r["sched_force"]} | {r["sched_upd"]} | '
+                   f'{r["sched_long"]} | {r["sched_stall"]} | {r["upd_max"]} | {r["slack_min"]} | {r["slack_bad"]} | {r["drops"]} |')
++    g1 = gate_g1(valid)
++    if g1:
++        J['gate_g1'] = g1
++        md += ['', f'## Gate G1: does V13 reproduce V11\'s TX completion? **{g1["verdict"]}**', '', f'Reference: {g1["reference"]}', '',
++               '| criterion | value | rule | result |', '|---|---|---|---|']
++        md += [f'| {c["criterion"]} | {c["value"]} | {c["rule"]} | {c["result"]} |' for c in g1['criteria']]
++    cr = correlated(valid)
++    if cr:
++        J['correlated'] = cr; write_csv(os.path.join(out, 'tables', 'correlated_failures.csv'), cr)
++        md += ['', '## Correlated failures and scheduler phase (raw streams)', '',
++               'Timer sector = TIMER2 at SEND >> 13 (8 sectors of the 32.768 ms wrap). obs/exp = observed events / expected from the per-W rate.', '',
++               '| request | condition | event | slots | events | max run | P(event after event) | with / without framework update | timer sectors 0-7 | first/second packet |',
++               '|---|---|---|---|---|---|---|---|---|---|']
++        for c in cr:
++            if c['event'].startswith('first_check'):
++                md.append(f'| {c["request"]} | {c["condition"]} | {c["event"]} | {c["slots"]} | {c["events"]} | | | obs/exp {c["obs_exp_with_update"]} | {c["obs_exp_by_timer_sector"]} | obs/exp {c["obs_exp_first_packet"]} |')
++            else:
++                md.append(f'| {c["request"]} | {c["condition"]} | {c["event"]} | {c["slots"]} | {c["events"]} | {c.get("max_run", "")} | {fmt(c.get("p_after_event", float("nan")))} | '
++                          f'{fmt(c.get("rate_with_update") or 0.0, 5)} / {fmt(c.get("rate_without_update") or 0.0, 5)} | {c.get("timer_sectors", "")} | {c.get("first_vs_second", "")} |')
++    rsc = row_screen(valid)
++    if rsc:
++        J['row_screen'] = rsc; write_csv(os.path.join(out, 'tables', 'row_screen.csv'), rsc)
++        md += ['', '## Row screen (expand a row only if its edge differs by more than 3 us from the own row)', '',
++               '| id | row | sel | channels | 50 % | 99 % | 100 % | d50 | d99 | reply median us | timeouts | expand |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
++        md += [f'| {x["id"]} | {x["row"]} | {x["sel"]} | {x["ch"]} | {x["edge50"]} | {x["edge99"]} | {x["edge100"]} | {x["d_edge50"]} | {x["d_edge99"]} | {x["reply_median_us"]} | {x["timeouts"]} | {x["expand"]} |' for x in rsc]
+     open(os.path.join(out, 'analysis.md'), 'w').write('\n'.join(md) + '\n')
+     json.dump(J, open(os.path.join(out, 'analysis.json'), 'w'), indent=1, default=str)
+     return J
+ 
+ 
++# ---- gate G1, correlated failures, row screen (plan r3) ----------------------------------------------------------------------
++G1_REF = 'Dec 14 (f35cal 3, current driver): first-check success 36.8 % at 490, 52.0 % at 495, 99.52 % at 500, 100 % at 502-530; ' \
++         'continuous-poll detection 497-520 us; W520 92,000/92,000 first checks, margin about 18-20 us.'
++
++
++def sweep_curve(rs):
++    """Pooled first-check success per scheduled W (cold start), both packet classes together and separately."""
++    out = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])      # W -> n, ok, n1, ok1, n2, ok2
++    for r in rs:
++        p = r['params']
++        if p['U'] <= 1 or p['K']:
++            continue
++        for k in range(p['U']):
++            W = p['W'] + k * p['V']
++            for cls in (1, 2):
++                n = r['hist'].get(f'ws_n{cls}', [0] * 32)[k]; ok = r['hist'].get(f'ws_ok{cls}', [0] * 32)[k]
++                o = out[W]; o[0] += n; o[1] += ok; o[2 * cls] += n; o[2 * cls + 1] += ok
++    return dict(sorted(out.items()))
++
++
++def edges(curve, idx=(0, 1)):
++    n_i, ok_i = idx
++    ws = [W for W, v in curve.items() if v[n_i]]
++    rate = {W: curve[W][ok_i] / curve[W][n_i] for W in ws}
++    e50 = next((W for W in ws if rate[W] >= 0.5), None)
++    e99 = next((W for W in ws if all(rate[x] >= 0.99 for x in ws if x >= W)), None)
++    e100 = next((W for W in ws if all(rate[x] == 1.0 for x in ws if x >= W)), None)
++    return dict(e50=e50, e99=e99, e100=e100, rate=rate)
++
++
++def gate_g1(valid):
++    rs = [r for r in valid if str(r.get('request', '')).startswith(('01-', '02-'))]
++    if not rs:
++        return None
++    by = collections.defaultdict(list)
++    for r in rs:
++        by[r['cond']].append(r)
++    res = []
++    def crit(name, ok, value, rule):
++        res.append(dict(criterion=name, value=value, rule=rule, result='pass' if ok else 'FAIL'))
++    base = by.get('BASE', [])
++    nb = sum(r['n'] for r in base); to = sum(r['report']['@R3']['to'] for r in base); fo = sum(r['report']['@R3']['first'] for r in base)
++    crit('W520 first check (BASE)', nb >= 6000 and to == 0 and fo == nb, f'{fo}/{nb}, timeouts {to}', '>= 6,000 slots, every first check succeeds, 0 timeouts')
++    cv = sweep_curve(by.get('SWEEP', []))
++    if cv:
++        e = edges(cv)
++        r490 = e['rate'].get(490); r500 = e['rate'].get(500)
++        crit('completion edge (sweep, both packets)', e['e99'] is not None and 496 <= e['e99'] <= 506,
++             f'50 % at {e["e50"]}, 99 % from {e["e99"]}, 100 % from {e["e100"]} us; 490: {fmt(r490)}, 500: {fmt(r500)}',
++             '99 % point within 496-506 us (Dec 14: 500)')
++        crit('W520 margin', e['e100'] is not None and 520 - e['e100'] >= 12, f'{520 - e["e100"] if e["e100"] else "?"} us',
++             '100 % from <= 508 us, i.e. margin >= 12 us (Dec 14: 18-20)')
++        for cls, lab in ((1, 'first packet (after RF_CH write)'), (2, 'second packet (same channel)')):
++            ec = edges(cv, (2 * cls, 2 * cls + 1))
++            res.append(dict(criterion=f'edge, {lab}', value=f'50 % {ec["e50"]}, 99 % {ec["e99"]}, 100 % {ec["e100"]}', rule='reported (channel-switch effect)', result='info'))
++    spin = by.get('SPIN', [])
++    if spin:
++        lo = min(r['report']['@C0']['min'] for r in spin if r['report']['@C0']['n']); hi = max(max(r['report']['@C0']['max'], r['report']['@C1']['max']) for r in spin)
++        crit('continuous-poll detection range (cold)', 493 <= lo and hi <= 526, f'{lo}..{hi} us', 'within 493-526 us (Dec 14: 497-520)')
++    def per(rs_):
++        return (min(r['report']['@R18']['dmin'] for r in rs_), max(r['report']['@R18']['dmax'] for r in rs_),
++                sum(r['report']['@R3']['to'] for r in rs_), sum(r['report']['@R22']['stall'] for r in rs_))
++    if base:
++        b = per(base)
++        for c in ('MIN', 'STREAM'):
++            if by.get(c):
++                x = per(by[c])
++                d = paired({r['round']: pair_rate(r)['rate'] for r in base}, {r['round']: pair_rate(r)['rate'] for r in by[c]})
++                ok = x[2] == 0 and x[3] == 0 and abs(x[0] - b[0]) <= 10 and abs(x[1] - b[1]) <= 10 and not (abs(d['mean']) > 0.01 and abs(d.get('t', 0)) >= 2)
++                crit(f'instrumentation: {c} vs BASE', ok, f'period dev {x[0]}..{x[1]} vs {b[0]}..{b[1]} us, timeouts {x[2]}, stalls {x[3]}, '
++                     f'pair rate {fmt(d["mean"], 4)} (t {fmt(d.get("t"), 2)})', 'no timeouts or stalls, period extremes within 10 us, reception within 1 point or t < 2')
++    verdict = 'AGREE' if all(r['result'] != 'FAIL' for r in res) else 'DISAGREE'
++    return dict(verdict=verdict, criteria=res, reference=G1_REF)
++
++
++def correlated(valid):
++    """Failure clustering from the raw streams: run lengths, lag-1 dependence, and association with framework updates,
++    near-zero deadlines, the scheduler timer phase (sector of the 32.768 ms TIMER2 wrap) and the packet position.
++    First-check misses are stratified by scheduled W (rate depends on W), so only W where 0 < rate < 1 contribute."""
++    rows = []
++    for (req, cond), rs in sorted(collections.defaultdict(list, {k: v for k, v in _group(valid).items()}).items()):
++        st = [s for r in rs for s in stream_rows(r)]
++        if not st or st[0].get('dl') is None:
++            continue
++        ev = dict(timeout=lambda s: s['det'] == 0, late_send=lambda s: s['late'] > 20, period=lambda s: abs(s['perdev']) > 50,
++                  near_deadline=lambda s: (s['near'] or 0) > 0)
++        for name, f in ev.items():
++            x = [1 if f(s) else 0 for s in st]
++            k = sum(x)
++            if not k:
++                rows.append(dict(request=req, condition=cond, event=name, slots=len(x), events=0)); continue
++            run = best = 0
++            for v in x:
++                run = run + 1 if v else 0; best = max(best, run)
++            after = sum(1 for a, b in zip(x, x[1:]) if a and b) / max(1, sum(x[:-1]))
++            upd = [s for s in st if s['upd']]; noupd = [s for s in st if not s['upd']]
++            sect = collections.Counter((s['dl'] >> 13) for s, v in zip(st, x) if v)
++            rows.append(dict(request=req, condition=cond, event=name, slots=len(x), events=k, rate=k / len(x), max_run=best,
++                             p_after_event=after, rate_with_update=(sum(f(s) for s in upd) / len(upd)) if upd else None,
++                             rate_without_update=(sum(f(s) for s in noupd) / len(noupd)) if noupd else None,
++                             timer_sectors=' '.join(str(sect.get(i, 0)) for i in range(8)),
++                             first_vs_second=f'{sum(1 for s, v in zip(st, x) if v and not s["pos"] & 1)}/{sum(1 for s, v in zip(st, x) if v and s["pos"] & 1)}'))
++        # first-check misses inside the boundary band, observed vs expected from the per-W rate
++        byw = collections.defaultdict(list)
++        for s in st:
++            if s['det']:
++                byw[s['w']].append(s)
++        band = {W: v for W, v in byw.items() if 0 < sum(1 for s in v if s['checks'] > 1) < len(v)}
++        if band:
++            def oe(pred):
++                o = e = 0.0
++                for W, v in band.items():
++                    p_w = sum(1 for s in v if s['checks'] > 1) / len(v)
++                    sel = [s for s in v if pred(s)]
++                    o += sum(1 for s in sel if s['checks'] > 1); e += p_w * len(sel)
++                return f'{o:.0f}/{e:.1f}'
++            rows.append(dict(request=req, condition=cond, event='first_check_miss (boundary band)', slots=sum(len(v) for v in band.values()),
++                             events=sum(1 for v in band.values() for s in v if s['checks'] > 1),
++                             obs_exp_with_update=oe(lambda s: s['upd'] > 0), obs_exp_first_packet=oe(lambda s: not s['pos'] & 1),
++                             obs_exp_by_timer_sector=' '.join(oe(lambda s, i=i: (s['dl'] >> 13) == i) for i in range(8)),
++                             obs_exp_after_miss='n/a'))
++    return rows
++
++
++def _group(valid):
++    g = collections.defaultdict(list)
++    for r in valid:
++        g[key(r)].append(r)
++    return g
++
++
++def row_screen(valid):
++    """Rows screened with the same sweep + probe as the own row: expand a row only on a meaningful difference."""
++    ref_rs = [r for r in valid if str(r.get('request', '')).startswith('01-') and r['cond'] == 'SWEEP']
++    out = []
++    ref = edges(sweep_curve(ref_rs)) if ref_rs else None
++    for req in sorted({r['request'] for r in valid if str(r.get('request', '')).startswith('0') and '-S5' in r['request']}):
++        rs = [r for r in valid if r['request'] == req]
++        e = edges(sweep_curve(rs)); ident = rs[0]['report']['@R2']
++        pr = probe_cdf(rs); med = next((x['t_hi_us'] for x in pr if x['cdf'] >= 0.5 and x['n'] >= 20), None)
++        d50 = (e['e50'] - ref['e50']) if ref and e['e50'] and ref['e50'] else None
++        d99 = (e['e99'] - ref['e99']) if ref and e['e99'] and ref['e99'] else None
++        expand = (d50 is not None and abs(d50) > 3) or (d99 is not None and d99 > 3)
++        out.append(dict(request=req, id=ident.get('id'), row=ident.get('row'), sel=ident.get('sel'), ch=ident.get('ch'),
++                        edge50=e['e50'], edge99=e['e99'], edge100=e['e100'], d_edge50=d50, d_edge99=d99, reply_median_us=med,
++                        timeouts=sum(r['report']['@R3']['to'] for r in rs), expand='YES' if expand else 'no'))
++    return out
++
++
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument('results', nargs='+'); ap.add_argument('--out', default='f35cal4_report')
+diff --git a/tools/f35_cal4_host/plan_r3/00-P0-bind-own.json b/tools/f35_cal4_host/plan_r3/00-P0-bind-own.json
+new file mode 100644
+index 0000000..be5128f
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/00-P0-bind-own.json
+@@ -0,0 +1,19 @@
++{
++ "id": "00-P0-bind-own",
++ "role": "setup",
++ "bind": "2F 00 3D",
++ "rounds": 2,
++ "slots": 1000,
++ "seed": 40,
++ "purpose": "Bind to the own identity 2F 00 3D (row 3, sel 0); pipeline and stream check.",
++ "conditions": {
++  "BASE": {},
++  "STREAM": {
++   "G": 1,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 0.9,
++ "plan": "queue",
++ "information": "Bind; console, bridge and stream work on hardware"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/01-S1-reproduce.json b/tools/f35_cal4_host/plan_r3/01-S1-reproduce.json
+new file mode 100644
+index 0000000..7398de6
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/01-S1-reproduce.json
+@@ -0,0 +1,26 @@
++{
++ "id": "01-S1-reproduce",
++ "role": "confirmatory (prior: 14 Dec)",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 41,
++ "purpose": "Gate G1: does V13 reproduce V11's TX completion and W520 margin? W520 baseline, minimal hooks and raw stream (measurement-induced changes), and a per-slot sweep W = 488..520 us in 2 us steps.",
++ "conditions": {
++  "BASE": {},
++  "MIN": {
++   "I": 0
++  },
++  "STREAM": {
++   "G": 1
++  },
++  "SWEEP": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 3.0,
++ "plan": "queue",
++ "information": "W520 first-check rate (0 in 9,000 failures bounds it < 0.033 %); completion edge at 2 us; first vs second packet; instrumentation effect; timer phase and update correlation of misses"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/02-S1b-loop.json b/tools/f35_cal4_host/plan_r3/02-S1b-loop.json
+new file mode 100644
+index 0000000..a8ab643
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/02-S1b-loop.json
+@@ -0,0 +1,18 @@
++{
++ "id": "02-S1b-loop",
++ "role": "confirmatory (prior: 14 Dec)",
++ "rounds": 2,
++ "slots": 1500,
++ "seed": 42,
++ "purpose": "Gate G1: Pascal's counted loop run continuously (P=0): direct detection range vs 14 Dec (497-520 us). Reception cost known: timing only.",
++ "conditions": {
++  "SPIN": {
++   "W": 420,
++   "P": 0,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 0.2,
++ "plan": "queue",
++ "information": "Detection range at ~10 us resolution, cold start, per channel"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/03-S2-boundary.json b/tools/f35_cal4_host/plan_r3/03-S2-boundary.json
+new file mode 100644
+index 0000000..6684911
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/03-S2-boundary.json
+@@ -0,0 +1,19 @@
++{
++ "id": "03-S2-boundary",
++ "role": "exploratory",
++ "rounds": 6,
++ "slots": 2500,
++ "seed": 43,
++ "purpose": "Completion boundary at 1 us steps (494..510) with raw stream: shape of the edge (one or two populations), first vs second packet (channel switch), per channel.",
++ "conditions": {
++  "FINE": {
++   "W": 494,
++   "V": 1,
++   "U": 17,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 1.2,
++ "plan": "gated",
++ "information": "Run only if 01 leaves the edge shape or the first/second-packet difference unresolved (difference not resolved to within 2 us, or fewer than 250 samples per W per packet in the band)"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/04-S3-rx.json b/tools/f35_cal4_host/plan_r3/04-S3-rx.json
+new file mode 100644
+index 0000000..6c2cd04
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/04-S3-rx.json
+@@ -0,0 +1,27 @@
++{
++ "id": "04-S3-rx",
++ "role": "exploratory",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 44,
++ "purpose": "RX turnaround and receive window: RX_DR probe at W520 and W505 (earlier RX enable), window 450 vs 700 us; stock capture predicts replies about 790-850 us after SEND.",
++ "conditions": {
++  "BASE": {},
++  "PR520": {
++   "L": 1,
++   "G": 1
++  },
++  "PR505": {
++   "W": 505,
++   "L": 1,
++   "G": 1
++  },
++  "R450": {
++   "R": 450,
++   "L": 1
++  }
++ },
++ "estimated_minutes": 3.0,
++ "plan": "queue",
++ "information": "Reply-arrival CDF (10 us bins) vs RX-ready; whether earlier RX enable or a shorter window changes reception; RX_EN command time; probe effect (PR520 vs BASE)"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/05-S4-bind-polling.json b/tools/f35_cal4_host/plan_r3/05-S4-bind-polling.json
+new file mode 100644
+index 0000000..29a16ea
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/05-S4-bind-polling.json
+@@ -0,0 +1,27 @@
++{
++ "id": "05-S4-bind-polling",
++ "role": "exploratory",
++ "kind": "acq",
++ "operator_before": "Switch the AIRCRAFT OFF (battery unplugged) and leave it off. Radio stays on.",
++ "operator_after": "Plug the aircraft battery back in (it reconnects to the current identity without a rebind). Wait 5 s.",
++ "rounds": 8,
++ "slots": 250,
++ "seed": 45,
++ "purpose": "Bind-polling scheduler stalls with the aircraft OFF: production 125/25 us vs 50 and 95 us polls and a first check at 505 us.",
++ "conditions": {
++  "J25": {},
++  "J50": {
++   "J": 50
++  },
++  "J95": {
++   "J": 95
++  },
++  "F505": {
++   "F": 505,
++   "J": 25
++  }
++ },
++ "estimated_minutes": 3.4,
++ "plan": "queue",
++ "information": "2,000 A0 per condition: a 0.3 % stall rate shows about 6 events; 0 events bounds it < 0.15 %; near-zero deadlines counted directly"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/06-S5a-row-0800B1.json b/tools/f35_cal4_host/plan_r3/06-S5a-row-0800B1.json
+new file mode 100644
+index 0000000..63424cb
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/06-S5a-row-0800B1.json
+@@ -0,0 +1,21 @@
++{
++ "id": "06-S5a-row-0800B1",
++ "role": "screen",
++ "bind": "08 00 B1",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 46,
++ "purpose": "Row screen 08 00 B1 (row 0, sel 1): same 488..520 sweep + RX probe as the own row, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 0.9,
++ "plan": "queue",
++ "information": "Edge 50/99/100 % and reply arrival per row (about 260 samples per W); expand only on > 3 us difference"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/07-S5b-row-080092.json b/tools/f35_cal4_host/plan_r3/07-S5b-row-080092.json
+new file mode 100644
+index 0000000..770bd49
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/07-S5b-row-080092.json
+@@ -0,0 +1,21 @@
++{
++ "id": "07-S5b-row-080092",
++ "role": "screen",
++ "bind": "08 00 92",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 47,
++ "purpose": "Row screen 08 00 92 (row 4, sel 2): same 488..520 sweep + RX probe as the own row, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 0.9,
++ "plan": "queue",
++ "information": "Edge 50/99/100 % and reply arrival per row (about 260 samples per W); expand only on > 3 us difference"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/08-S5c-row-2F003C.json b/tools/f35_cal4_host/plan_r3/08-S5c-row-2F003C.json
+new file mode 100644
+index 0000000..2904e7d
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/08-S5c-row-2F003C.json
+@@ -0,0 +1,21 @@
++{
++ "id": "08-S5c-row-2F003C",
++ "role": "screen",
++ "bind": "2F 00 3C",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 48,
++ "purpose": "Row screen 2F 00 3C (row 2, sel 3): same 488..520 sweep + RX probe as the own row, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 0.9,
++ "plan": "queue",
++ "information": "Edge 50/99/100 % and reply arrival per row (about 260 samples per W); expand only on > 3 us difference"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/09-S5d-row-2F0040.json b/tools/f35_cal4_host/plan_r3/09-S5d-row-2F0040.json
+new file mode 100644
+index 0000000..ec8df89
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/09-S5d-row-2F0040.json
+@@ -0,0 +1,21 @@
++{
++ "id": "09-S5d-row-2F0040",
++ "role": "screen",
++ "bind": "2F 00 40",
++ "rounds": 3,
++ "slots": 1500,
++ "seed": 49,
++ "purpose": "Row screen 2F 00 40 (row 1, sel 3): same 488..520 sweep + RX probe as the own row, V13 order.",
++ "conditions": {
++  "SCREEN": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  }
++ },
++ "estimated_minutes": 0.9,
++ "plan": "queue",
++ "information": "Edge 50/99/100 % and reply arrival per row (about 260 samples per W); expand only on > 3 us difference"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/10-rebind-own.json b/tools/f35_cal4_host/plan_r3/10-rebind-own.json
+new file mode 100644
+index 0000000..f6bfc34
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/10-rebind-own.json
+@@ -0,0 +1,15 @@
++{
++ "id": "10-rebind-own",
++ "role": "setup",
++ "bind": "2F 00 3D",
++ "rounds": 1,
++ "slots": 1000,
++ "seed": 50,
++ "purpose": "Leave the aircraft bound to the own identity; short baseline check.",
++ "conditions": {
++  "BASE": {}
++ },
++ "estimated_minutes": 0.6,
++ "plan": "queue",
++ "information": "Ends bound to 2F 00 3D"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/C1-confirm-TEMPLATE.json b/tools/f35_cal4_host/plan_r3/C1-confirm-TEMPLATE.json
+new file mode 100644
+index 0000000..6cb6008
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/C1-confirm-TEMPLATE.json
+@@ -0,0 +1,15 @@
++{
++ "id": "C1-confirm-TEMPLATE",
++ "role": "confirmatory",
++ "rounds": 10,
++ "slots": 4000,
++ "seed": 70,
++ "purpose": "Only if a declared rule produces a candidate: candidate vs production, new seed, own identity + one identity with a different order (declared before running).",
++ "conditions": {
++  "PROD": {},
++  "CAND": {}
++ },
++ "estimated_minutes": 11.9,
++ "plan": "gated",
++ "information": "Independent confirmation, 2 identities x 80,000 slots"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/plan_r3/X1-row-expand-TEMPLATE.json b/tools/f35_cal4_host/plan_r3/X1-row-expand-TEMPLATE.json
+new file mode 100644
+index 0000000..d8cf4a9
+--- /dev/null
++++ b/tools/f35_cal4_host/plan_r3/X1-row-expand-TEMPLATE.json
+@@ -0,0 +1,29 @@
++{
++ "id": "X1-row-expand-TEMPLATE",
++ "role": "exploratory",
++ "bind": "hh hh hh",
++ "rounds": 6,
++ "slots": 1500,
++ "seed": 60,
++ "purpose": "Only for a row flagged by the screen: V13 vs V11 order with sweep + probe, per channel.",
++ "conditions": {
++  "V13": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1
++  },
++  "V11": {
++   "W": 488,
++   "V": 2,
++   "U": 17,
++   "L": 1,
++   "G": 1,
++   "O": 1
++  }
++ },
++ "estimated_minutes": 2.0,
++ "plan": "gated",
++ "information": "Per-channel timing on a flagged row, with the V11 order as control"
++}
+\ No newline at end of file
+diff --git a/tools/f35_cal4_host/selftest_output.txt b/tools/f35_cal4_host/selftest_output.txt
+index dd10b98..0472b5e 100644
+--- a/tools/f35_cal4_host/selftest_output.txt
++++ b/tools/f35_cal4_host/selftest_output.txt
+@@ -28,7 +28,7 @@ T3 baseline run at defaults: bookkeeping
+ T4 W sweep (one first check per slot at W + k*V)
+   [PASS] all 16 W values sampled
+   [PASS] first-check success rises with W
+-  [PASS] misses fall back to P95 polls (772 extra checks)
++  [PASS] misses fall back to P95 polls (803 extra checks)
+ T5 spin (P=0): counted checks
+   [PASS] spin detects every packet with extra checks
+   [PASS] spin returns no near-zero deadlines
+@@ -57,13 +57,13 @@ T11 acquisition test (aircraft off): bind poll constants
+   [PASS] 300 A0 attempts, ok + to = n
+   [PASS] A0 period 15910..15910 us
+   [PASS] no ACK with the aircraft off
+-  [PASS] console slack against the A0 deadline (min 14690 us)
++  [PASS] console slack against the A0 deadline (min 14697 us)
+   [PASS] back to flight, identity and hops unchanged
+   [PASS] A test with J=50 recorded with its parameters
+ T12 telemetry off (E=0) and raw stream (G=1)
+-  [PASS] telemetry frames 30 with E=1, 0 with E=0
++  [PASS] telemetry frames 31 with E=1, 0 with E=0
+   [PASS] one parseable raw line per slot (1000)
+-  [PASS] stream fits the console budget (slack min 2709 us)
++  [PASS] stream fits the console budget (slack min 2712 us)
+ T13 safety: heartbeat loss, host loss, detached run at defaults
+   [PASS] heartbeat loss restored W=520
+   [PASS] heartbeat warning emitted
+-- 
+2.43.0
+
