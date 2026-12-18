@@ -1,0 +1,1 @@
+Copied unmodified from avgbob/RC-Protocol-Lab b3fd560bf1e2af80eff9ecc78d27422328d58305 research/HOPDIAG_PROTOCOL_FINGERPRINT_DB/validation/implementation_test_vectors.json; sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d

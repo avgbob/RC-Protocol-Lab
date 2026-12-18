@@ -47,10 +47,33 @@ def parse_raw(lines):
     return out
 
 
-def structure(caps):
+def structure(caps, anchored=False):
     """Clusters captures by the first KEY_BITS bits after the preamble. Random (noise) captures essentially never
-    share a 24-bit key (chance per pair 2^-24); a cluster of >= 3 is bit-synchronous structure."""
+    share a 24-bit key (chance per pair 2^-24); a cluster of >= 3 is bit-synchronous structure.
+    anchored=True: the captures were taken after a long, derived sync word (>= 24 bits): each capture starts at the
+    same point of the frame, so every capture is a member (noise syncs ~2^-24..2^-32 per bit time) and no key is
+    needed; the data right after such a sync may vary from frame to frame."""
     good = [c for c in caps if "data" in c]
+    if anchored:
+        for c in good:
+            c["_bits"], c["_start"] = to_bits(c["data"]), 0
+        n = len(good)
+        res = {"captures": n, "malformed": len(caps) - n, "keys": None, "anchored": True,
+               "top_clusters": [{"key_hex": "anchored", "count": n}], "chance_shared_key_pairs": None,
+               "structured": n >= 3, "members": good, "late_alignment_members": [],
+               "alignments": [{"shift_bits": 0, "count": n, "key_hex": "anchored"}], "structured_yield": n,
+               "clusters_ge3": [n], "cluster_share": 1.0 if n else 0.0}
+        if n >= 3:
+            L = min(len(c["_bits"]) for c in good)
+            const = []
+            for p in range(L):
+                ones = sum(c["_bits"][p] for c in good)
+                if max(ones, n - ones) / n < 0.9:
+                    break
+                const.append(1 if 2 * ones >= n else 0)
+            res.update(constant_prefix_bits=len(const), constant_prefix_hex=bits_hex(const), constant_prefix=const,
+                       periodicity=periodicity(good), trivial_key=False, other_families=[])
+        return res
     keyed = defaultdict(list)
     for c in good:
         b = to_bits(c["data"])
@@ -72,17 +95,9 @@ def structure(caps):
         res["periodicity"] = periodicity([dict(c, _start=0) for c in good])
         return res
     key, mem = ranked[0]
-    # reference alignment: among clusters that are alignments of the main one, the one that starts EARLIEST in the
-    # packet (it keeps the most leading bits, which a frame check may cover)
-    for k2, v in ranked[1:]:
-        if len(v) < 3:
-            continue
-        r = v[0]
-        for sh in range(1, 33):
-            a = r["_start"] + sh
-            if a + KEY_BITS <= len(r["_bits"]) and tuple(r["_bits"][a:a + KEY_BITS]) == key:
-                key, mem = k2, v
-                break
+    # reference alignment: the LARGEST cluster. (An earlier-starting minority alignment keeps a few more leading bits,
+    # but making it the reference set the majority aside: found on hardware, 3 vs 399 captures.) Earlier and later
+    # alignments are merged or kept below; the CRC search starts a few bits before the reference anyway.
     mem = list(mem)
     trivial = len(set(key)) == 1
     # the same packet can be captured at another bit alignment (the sync matched at a different point of the
@@ -135,7 +150,43 @@ def structure(caps):
                clusters_ge3=shared, constant_prefix_bits=len(const), constant_prefix_hex=bits_hex(const),
                constant_prefix=const, periodicity=periodicity(mem), alignments=alignments,
                late_alignment_members=late, structured_yield=len(mem) + len(late))
+    res["other_families"] = other_families(good, mem + late)
     return res
+
+
+def other_families(good, used, key_bits=16, min_share=0.01, min_n=5):
+    """Packet families other than the main one (e.g. a second emitter's replies, another frame type): clusters on a
+    SHORTER key (16 bits) among the captures not in the main family, each with its constant leading bits and the bit
+    positions that are constant across its members (a constant tail is reported too)."""
+    ids = {id(c) for c in used}
+    rest = [c for c in good if id(c) not in ids and len(c["_bits"]) - c["_start"] >= key_bits]
+    groups = defaultdict(list)
+    for c in rest:
+        groups[tuple(c["_bits"][c["_start"]:c["_start"] + key_bits])].append(c)
+    out = []
+    for k, v in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        if len(v) < max(min_n, min_share * len(good)) or len(set(k)) == 1:
+            continue
+        L = min(len(c["_bits"]) - c["_start"] for c in v)
+        const = []
+        for p in range(L):
+            ones = sum(c["_bits"][c["_start"] + p] for c in v)
+            const.append(1 if ones >= 0.9 * len(v) else 0 if ones <= 0.1 * len(v) else None)
+        lead = 0
+        while lead < L and const[lead] is not None:
+            lead += 1
+        tail = 0
+        while tail < L and const[L - 1 - tail] is not None:
+            tail += 1
+        distinct = len({tuple(c["_bits"][c["_start"]:c["_start"] + L]) for c in v})
+        rs = sorted(c["rssi"] for c in v if c.get("rssi") is not None)
+        out.append({"key_hex": bits_hex(list(k)), "count": len(v), "distinct_contents": distinct,
+                    "constant_leading_bits": lead, "constant_trailing_bits": tail,
+                    "varying_bits": sum(1 for x in const if x is None), "compared_bits": L,
+                    "rssi_median": rs[len(rs) // 2] if rs else None})
+        if len(out) >= 4:
+            break
+    return out
 
 
 def periodicity(mem, lags=(16, 32, 64, 128), win=8):
@@ -352,7 +403,12 @@ def period_estimate(times):
         return None
     mn = min(iv)
     siv = [b - a for a, b in zip(starts, starts[1:])]
-    T0 = min(siv)
+    # fundamental = the TYPICAL start-to-start interval (median of those near the overall median), not the minimum:
+    # on hardware an occasional extra packet 1.3 ms after a frame made 'start' intervals of 3.7 ms, and the minimum
+    # gave 3436.95 us instead of ~5000 us (forensic finding). Multiples (missed dwells) still divide.
+    med = sorted(siv)[len(siv) // 2]
+    near = sorted(x for x in siv if 0.6 * med <= x <= 1.4 * med) or siv
+    T0 = near[len(near) // 2]
     samples = []
     for x in siv:
         k = round(x / T0)
@@ -361,8 +417,160 @@ def period_estimate(times):
     if len(samples) < 2:
         return None
     m = sum(samples) / len(samples)
+    off_grid = len(siv) - len(samples)
     sd = (sum((x - m) ** 2 for x in samples) / (len(samples) - 1)) ** 0.5
     short = [x for x in iv if x <= thr]
     return {"period_us": m, "se_us": sd / len(samples) ** 0.5, "sd_us": sd, "n": len(samples),
             "packets_per_dwell": round(len(t) / len(starts), 2), "shortest_interval_us": mn,
+            "start_intervals_off_grid": off_grid,
             "within_dwell_us": (sorted(short)[len(short) // 2] if short else None)}
+
+
+# ------------------------------------------------------------------ synchronisation-word discovery
+def _bits_to_hex_padded(bits):
+    b = list(bits) + [0] * (-len(bits) % 8)
+    return bits_hex(b)
+
+
+def sync_candidates(const, lengths=range(8, 33)):
+    """Candidate synchronisation words derived from the constant bits that every frame of a family shares (after
+    the preamble). For each length 8..32 bits the best window is chosen by:
+      1. unique inside the constant run (appears once: a unique sync gives one alignment),
+      2. not preamble-like (fewer than 95 % bit transitions),
+      3. largest self-period (a pattern that repeats every 8 bits, like a repeated address byte, matches at several
+         shifts: exactly the 1-bit ambiguity seen on hardware),
+      4. earliest start (more frame after it).
+    The bench's raw framing takes 1..4 whole bytes, so only lengths 8/16/24/32 are configurable; other lengths are
+    reported (and can be enforced in software after a shorter hardware sync)."""
+    out = []
+    L = len(const)
+    for n in lengths:
+        best = None
+        for a in range(0, L - n + 1):
+            w = const[a:a + n]
+            trans = sum(w[i] != w[i + 1] for i in range(n - 1)) / (n - 1)
+            selfm = sum(1 for j in range(L - n + 1) if const[j:j + n] == w)
+            period = min((k for k in range(1, n) if w[k:] == w[:n - k]), default=n)
+            key = (selfm == 1, trans < 0.95, period, -a)
+            if best is None or key > best[0]:
+                best = (key, a, w, trans, selfm, period)
+        if best:
+            _, a, w, trans, selfm, period = best
+            out.append({"bits": n, "start_bit": a, "pattern_bits": "".join(map(str, w)),
+                        "hex_left_aligned": _bits_to_hex_padded(w), "unique_in_prefix": selfm == 1,
+                        "preamble_like": trans >= 0.95, "self_period_bits": period,
+                        "bench_configurable": n % 8 == 0})
+    return out
+
+
+def score_sync(caps, pattern_bits, configured_sync_bits=None, window=64):
+    """Offline check of a candidate on captures already taken: in how many captures does it occur in the first
+    `window` bits (with the configured sync bits prepended, i.e. as on air), and at how many distinct offsets"""
+    pat = [int(x) for x in pattern_bits]
+    pre = [int(x) for x in (configured_sync_bits or "")]
+    hits, offs = 0, Counter()
+    for c in caps:
+        if "data" not in c:
+            continue
+        b = pre + to_bits(c["data"])
+        for i in range(0, min(window, len(b) - len(pat)) + 1):
+            if b[i:i + len(pat)] == pat:
+                hits += 1
+                offs[i - len(pre)] += 1
+                break
+    n = sum(1 for c in caps if "data" in c)
+    return {"captures": n, "containing": hits, "share": round(hits / n, 3) if n else 0.0,
+            "offsets": dict(offs.most_common(4))}
+
+
+def choose_bench_sync(cands):
+    """the longest bench-configurable candidate that is unique, not preamble-like, and not shorter-periodic"""
+    ok = [c for c in cands if c["bench_configurable"] and c["unique_in_prefix"] and not c["preamble_like"]
+          and c["self_period_bits"] == c["bits"]]
+    ok.sort(key=lambda c: (-c["bits"], c["start_bit"]))
+    return ok[0] if ok else None
+
+
+def align_family(caps, key_bits, max_shift=16):
+    """Captures holding the family key near the preamble end, re-aligned to the key's start. Matches on the key's
+    last 16 bits so a capture that starts a few bits INTO the key still aligns; captures that lack the key's first
+    bits are not used (their positions would be unknown). key_bits None = anchored captures (all, start 0)."""
+    out = []
+    for c in caps:
+        if "data" not in c:
+            continue
+        bits = to_bits(c["data"])
+        if key_bits is None:
+            out.append({**c, "_bits": bits, "_start": 0, "_alignment_shift": 0})
+            continue
+        core, off = key_bits[-16:], len(key_bits) - 16
+        st0 = preamble_end(bits)
+        for sh in [0] + [x for r in range(1, max_shift + off + 1) for x in (r, -r)]:
+            a = st0 + sh
+            if 0 <= a and bits[a:a + 16] == core:
+                start = a - off
+                if start >= 0:
+                    out.append({**c, "_bits": bits, "_start": start, "_alignment_shift": start - st0})
+                break
+    return out
+
+
+def drop_fragments(fam, airtime_us):
+    """A capture that starts less than one packet airtime after a family capture is a re-synchronisation INSIDE the
+    same packet (a short sync word matching coded data), not another packet: forensic finding, a 'second family'
+    1040 us after every packet at the same RSSI was the tail of the same 1150 us packet."""
+    out, last = [], None
+    for c in sorted(fam, key=lambda c: c["t"]):
+        if last is not None and 0 <= c["t"] - last < airtime_us:
+            continue
+        out.append(c)
+        last = c["t"]
+    return out
+
+
+def fragment_share(family_times, other_times, airtime_us):
+    """share of another 'family's captures that start within one packet airtime after a family capture: near 1
+    means the other family is the TAIL of the same packets (a short sync word re-matching coded data), not an
+    independent emitter or frame type"""
+    if not other_times or not family_times or not airtime_us:
+        return None
+    import bisect
+    ft = sorted(family_times)
+    inside = 0
+    for t in other_times:
+        i = bisect.bisect_right(ft, t) - 1
+        if i >= 0 and 0 < t - ft[i] < airtime_us:
+            inside += 1
+    return round(inside / len(other_times), 3)
+
+
+def repeat_extent(vecs, min_repeats=3, step=8, floor=32):
+    """Data-driven frame extent (bits from the aligned start): the longest prefix length at which repeated contents
+    (>= min_repeats identical prefixes) still cover at least half the frames they cover at `floor` bits. Past the end
+    of a frame the capture holds receiver noise, so repetition collapses abruptly there. Used to judge 'repeated
+    content' on the frame only (airtime estimates include the preamble and overshoot)."""
+    from collections import Counter as _C
+    vecs = [v for v in vecs if len(v) >= floor]
+    if len(vecs) < min_repeats:
+        return None
+
+    def cover(P):
+        vv = [tuple(v[:P]) for v in vecs if len(v) >= P]
+        if not vv:
+            return 0.0
+        c = _C(vv)
+        return sum(n for n in c.values() if n >= min_repeats) / len(vecs)
+
+    base = cover(floor)
+    if base == 0:
+        return None
+    best = floor
+    P = floor + step
+    maxlen = max(len(v) for v in vecs)
+    while P <= maxlen:
+        if cover(P) >= 0.5 * base:
+            best = P
+        else:
+            break
+        P += step
+    return best

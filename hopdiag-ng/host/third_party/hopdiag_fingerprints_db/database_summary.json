@@ -1,0 +1,33 @@
+{
+  "explicit_subtype_count": 242,
+  "protocol_count": 107,
+  "protocols_by_emulated_chipset": {
+    "A7105_NATIVE": 9,
+    "CC2500_NATIVE": 17,
+    "CYRF6936_NATIVE": 9,
+    "HS6200": 1,
+    "LT8900": 1,
+    "NRF24_ESB": 7,
+    "NRF24_SB": 10,
+    "NRF250K_EMU": 3,
+    "RF2500": 2,
+    "SSV7241": 1,
+    "SX1276_LORA": 2,
+    "UNKNOWN": 1,
+    "XN297": 31,
+    "XN297L_ENHANCED": 11
+  },
+  "protocols_by_rf_chipset": {
+    "A7105": 9,
+    "CC2500": 19,
+    "CYRF6936": 13,
+    "NONE_UTILITY": 1,
+    "NRF24L01": 46,
+    "NRF24L01_OR_CC2500": 17,
+    "SX1276": 2
+  },
+  "schema_version": "1.0.0",
+  "subtype_record_count": 280,
+  "upstream_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+  "upstream_repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+}

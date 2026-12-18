@@ -37,6 +37,26 @@ GUIDED_STEPS = [
 ]
 
 
+LAYOUTS = {
+    # operator-chosen layouts for nonstandard transmitters (names describe controls, never a product)
+    "two_channel_aircraft": [("throttle", "oneway"), ("steering", "centred")],
+    "car": [("throttle", "centred"), ("steering", "centred")],              # forward / brake-reverse on one trigger
+    "boat": [("throttle", "oneway"), ("rudder", "centred")],
+    "boat_reversible": [("throttle", "centred"), ("rudder", "centred")],
+    "tank_dual_stick": [("left_track", "centred"), ("right_track", "centred")],
+    "plane_4ch": [("throttle", "oneway"), ("aileron", "centred"), ("elevator", "centred"), ("rudder", "centred")],
+    "multirotor_4ch": [("throttle", "oneway"), ("roll", "centred"), ("pitch", "centred"), ("yaw", "centred")],
+}
+
+
+def step_group(name):
+    if name in ("rest", "rest_end"):
+        return "rest"
+    if name.startswith("m_"):
+        return "matrix"
+    return name.rsplit("_", 1)[0]
+
+
 def build_steps(controls=None, matrix=True):
     """Guided steps for the controls the operator says exist (none supplied: the generic two-stick list).
     controls: [(name, kind)] with kind 'oneway' (rests at one end, e.g. a throttle) or 'centred' (springs to the
@@ -58,6 +78,13 @@ def build_steps(controls=None, matrix=True):
                       ("%s_centre" % n, "%s back to CENTRE and hold." % n.upper())]
     ow = [n for n, k in controls if k == "oneway"]
     ce = [n for n, k in controls if k == "centred"]
+    if matrix and not ow and len(ce) >= 2:                  # e.g. car / tank: two centred controls in combination
+        a_, b_ = ce[0], ce[1]
+        sd = {"a": "fully to side A", "centre": "CENTRED", "b": "fully to side B"}
+        for x in ("a", "centre", "b"):
+            for y in ("a", "centre", "b"):
+                steps.append(("m_%s_%s_%s_%s" % (a_, x, b_, y), "MATRIX: %s %s and %s %s, hold." % (
+                    a_.upper(), sd[x], b_.upper(), sd[y])))
     if matrix and ow and ce:
         o, c = ow[0], ce[0]
         lv = {"low": "at its LOWEST", "half": "at about HALF", "high": "FULLY UP"}
@@ -121,19 +148,19 @@ class StagedValidation:
             return None
         prefix = f["hit"].get("constant_prefix") if f["test"][0] != "xn297" else None
         ref_key = None
-        if f["test"][0] != "xn297":
+        if f["test"][0] != "xn297" and not f["test"][0].startswith("sync:"):
             al = f["hit"].get("alignments") or []
             ref_key = al[0]["key_hex"] if al else f["hit"]["top_clusters"][0]["key_hex"]
         return {"test": f["test"], "channel": f["channel"], "key": ref_key,
-                "prefix": prefix[:64] if prefix else None,
+                "prefix": prefix[:64] if prefix else None, "anchored": f["test"][0].startswith("sync:"),
                 "cell": (getattr(s, "_framing", {}) or {}).get("cell")}
 
-    def _setup_for(self, s, sref, cfg):
+    def _setup_for(self, s, sref, cfg, longer=1):
         rid, kind, ch = cfg["test"][1], cfg["test"][0], cfg["channel"]
-        burst = sref.r["stages"]["S2_traces"]["burst_us_median_all"]
-        r = s._rate(rid)
-        nbytes = int(min(255, max(12, (burst or 500) * r["rate"] / 8e6 + 3)))
-        return s._raw_setup(rid, kind, ch, 48 if kind == "xn297" else nbytes)
+        f = getattr(sref, "_found", None)
+        nb = (f["result"].get("capture_bytes") if f else None) or 32
+        s._use_alt = getattr(sref, "_use_alt", None)
+        return s._raw_setup(rid, kind, ch, 48 if kind == "xn297" else int(min(255, nb * longer)))
 
     def watch(self, s, cfg, setup, seconds, stage, purpose):
         """Parks on a working channel/configuration and classifies every capture against the earlier state's family:
@@ -157,15 +184,15 @@ class StagedValidation:
                 ms = xn297probe.probe(c["data"]) if xn297probe else []
                 enh = [m for m in ms if m["enhanced"]]
                 lab = ("xn297 " + enh[0]["addr"]) if enh else "other"
-            else:
+            elif cfg.get("anchored"):
                 bits = an.to_bits(c["data"])
-                st0 = an.preamble_end(bits)
+                lab = "as before" if bits[:len(pre)] == pre else "same start, new content"
+            else:
+                al = an.align_family([c], key)
                 lab = "other"
-                for sh in [0] + [x for r in range(1, 17) for x in (r, -r)]:
-                    a = st0 + sh
-                    if 0 <= a and bits[a:a + len(key)] == key:
-                        lab = "as before" if bits[a:a + len(pre)] == pre else "same start, new content"
-                        break
+                if al:
+                    bits, a = al[0]["_bits"], al[0]["_start"]
+                    lab = "as before" if bits[a:a + len(pre)] == pre else "same start, new content"
             if lab != "other" and first_struct is None:
                 first_struct = round((c["t"] - t_first) / 1e6, 3)
             if lab != "as before":
@@ -182,7 +209,7 @@ class StagedValidation:
         out.update(captures=len(caps), first_family_capture_s=first_struct,
                    timeline_segments=[{"from_s": x["from_s"], "to_s": x["to_s"], "per_s": dict(x["sig"])} for x in segs])
         if other:
-            st = an.structure([dict(c) for c in other])
+            st = an.structure([dict(c) for c in other], anchored=bool(cfg.get("anchored")))
             info = {"captures": st["captures"], "structured": st["structured"], "top_clusters": st["top_clusters"][:3],
                     "alignments": st.get("alignments")}
             if st["structured"]:
@@ -265,23 +292,76 @@ class StagedValidation:
 
     # ------------------------------------------------------------------ B4
     @staticmethod
-    def _aligned(caps, key, max_shift=16):
-        """captures holding the family key within +-max_shift bits of the preamble end, re-aligned to the key"""
-        out = []
-        for c in caps:
-            if "data" not in c:
-                continue
-            bits = an.to_bits(c["data"])
-            st0 = an.preamble_end(bits)
-            for sh in [0] + [x for r in range(1, max_shift + 1) for x in (r, -r)]:
-                a = st0 + sh
-                if 0 <= a and bits[a:a + len(key)] == key:
-                    out.append({**c, "_bits": bits, "_start": a, "_alignment_shift": sh})
-                    break
-        return out
+    def _consensus(vs, max_dist=0.2, min_n=5):
+        """Robust per-bit consensus of a step's family frames. Noise captures that happen to carry the family key are
+        about 50 % away from the true content in every later bit; per-bit majorities still follow the true content when
+        real frames are a sizeable share, so: majority -> keep frames within max_dist (Hamming, fraction of bits) of
+        it -> per-bit stability on those. Counters and other changing fields stay 'unstable' instead of breaking the
+        method (an exact-content mode fails when every frame carries a counter)."""
+        if not vs:
+            return None
+        L = min(len(v) for v in vs)
+        if L < 8:
+            return None
+        maj = [1 if 2 * sum(v[i] for v in vs) >= len(vs) else 0 for i in range(L)]
+        keep = [v for v in vs if sum(v[i] != maj[i] for i in range(L)) <= max_dist * L]
+        if len(keep) < min_n:
+            return {"frames": len(vs), "kept": len(keep), "L": L, "cons": None}
+        frac = [sum(v[i] for v in keep) / len(keep) for i in range(L)]
+        cons = [1 if f >= 0.5 else 0 for f in frac]
+        stable = [f >= 0.9 or f <= 0.1 for f in frac]
+        return {"frames": len(vs), "kept": len(keep), "L": L, "cons": cons, "stable": stable}
 
     @staticmethod
     def _bit_changes(rest, step, prev):
+        """Bits that are stable within rest and within this step (robust consensus, see _consensus) and differ between
+        them; 'new' = also different from the previous step. A per-bit majority over ALL frames was used before and
+        failed on hardware (noise captures carrying the key diluted every bit); an exact-content mode fails on links
+        with counters. Both are covered by the consensus with outlier rejection."""
+        cr, cs = StagedValidation._consensus(rest), StagedValidation._consensus(step)
+        cp = StagedValidation._consensus(prev) if prev else cr
+        if not cr or not cs or cr.get("cons") is None or cs.get("cons") is None:
+            return {"no_consensus": True, "rest": {k: v for k, v in (cr or {}).items() if k in ("frames", "kept")},
+                    "step": {k: v for k, v in (cs or {}).items() if k in ("frames", "kept")},
+                    "changed_bit_ranges": [], "new_in_this_step": []}
+        if not cp or cp.get("cons") is None:
+            cp = cr
+        L = min(cr["L"], cs["L"], cp["L"])
+        def rngs(a, b):
+            out = []
+            for i in range(L):
+                if a["stable"][i] and b["stable"][i] and a["cons"][i] != b["cons"][i]:
+                    if out and out[-1][1] == i:
+                        out[-1][1] = i + 1
+                    else:
+                        out.append([i, i + 1])
+            return out
+        return {"compared_bits": L, "rest_frames_kept": [cr["kept"], cr["frames"]], "step_frames_kept": [cs["kept"], cs["frames"]],
+                "changed_bit_ranges": rngs(cr, cs), "new_in_this_step": rngs(cp, cs),
+                "step_consensus_hex": an.bits_hex(cs["cons"]),
+                "unstable_bits_in_step": sum(1 for x in cs["stable"][:L] if not x)}
+
+    @staticmethod
+    def repeated_frames(frames, min_repeats=3, frame_bits=None):
+        """one representative per content seen >= min_repeats times (real frames repeat; noise does not). Content is
+        judged over the frame region only (frame_bits from the airtime estimate): captures longer than the frame end
+        in receiver noise, so whole-capture identity made every capture unique and the framing check was skipped
+        (regression found by test_blind_staged_sim sum8 after guided captures were lengthened)."""
+        ext = an.repeat_extent([c["_bits"][c["_start"]:] for c in frames], min_repeats)
+        fb = min(x for x in (frame_bits, ext) if x) if (frame_bits or ext) else None
+        key = (lambda c: tuple(c["_bits"][c["_start"]:c["_start"] + fb])) if fb else \
+              (lambda c: tuple(c["_bits"][c["_start"]:]))
+        cnt = Counter(key(c) for c in frames)
+        seen, out = set(), []
+        for c in frames:
+            k = key(c)
+            if cnt[k] >= min_repeats and k not in seen:
+                seen.add(k)
+                out.append(c)
+        return out
+
+    @staticmethod
+    def _bit_changes_majority(rest, step, prev):
         """bit positions stable at rest (>= 95 % one value) whose majority value differs in this step; grouped into
         contiguous ranges. 'new' = also different from the previous step."""
         if not rest or not step:
@@ -327,11 +407,16 @@ class StagedValidation:
             setup = ["xn 1 %d %d 0 %d" % (fi["scrambled"], rid == "250k", fi["enhanced"]), bs.PLAN_1M,
                      "xaddr " + fi["address"], "ch %d" % ch, "rx 32"]
         else:
-            setup = self._setup_for(s, s3, dict(cfg, channel=ch))
-        key = an.to_bits(bytes.fromhex(cfg["key"])) if cfg.get("key") else None
+            setup = self._setup_for(s, s3, dict(cfg, channel=ch), longer=2)   # more of each frame
+        key = an.to_bits(bytes.fromhex(cfg["key"])) if cfg.get("key") else None        # None: anchored captures
         est = s3.r["stages"].get("S5_framing", {}).get("estimated_frame_bits_from_airtime")
         steps, pooled = [], []
+        skip_groups, seen_groups, rest_v, prev_v = {}, set(), None, None
         for name, text in self.steps:
+            grp = step_group(name)
+            if grp in skip_groups:
+                steps.append({"step": name, "skipped": True, "auto_skipped": skip_groups[grp]})
+                continue
             ans = self.ask("GUIDED %s: %s Press Enter when holding it (or type s to skip)." % (name, text))
             if ans.strip().lower() == "s":
                 steps.append({"step": name, "skipped": True})
@@ -344,7 +429,7 @@ class StagedValidation:
                 st["_bytes"] = vals
             else:
                 caps = an.parse_raw(lines)
-                al = self._aligned(caps, key)
+                al = an.align_family(caps, key)
                 st["family_captures"] = len(al)
                 st["alignment_shifts"] = dict(Counter(c["_alignment_shift"] for c in al))
                 lim = int(est) if est and est > 0 else None
@@ -357,14 +442,26 @@ class StagedValidation:
                                           for i in range(0, len(f["covered"]) - 7, 8)) for f in fr]
             st["frames"] = len(st["_bitv"])
             steps.append(st)
+            # adaptive layout: a control whose FIRST step changes nothing observable is not exercised further
+            if name == "rest":
+                rest_v = st["_bitv"]
+            elif rest_v is not None and grp not in ("rest", "matrix") and grp not in seen_groups:
+                ch_ = self._bit_changes(rest_v, st["_bitv"], prev_v)
+                if not ch_.get("no_consensus") and not ch_["changed_bit_ranges"] and not ch_["new_in_this_step"]:
+                    skip_groups[grp] = ("no observable change in '%s' (frames %d): the control may not exist or not "
+                                        "be transmitted; its remaining steps were skipped" % (name, st["frames"]))
+                    s.progress("B4 guided", "adaptive: %s" % skip_groups[grp])
+            seen_groups.add(grp)
+            prev_v = st["_bitv"]
             s.progress("B4 guided", "%s: %d family frames" % (name, st["frames"]))
         res = {"channel": ch, "configuration": setup, "eligibility": s3.r.get("outcome"), "steps": []}
         # framing hypotheses discriminated with the pooled guided captures (contents now differ)
         cell = cfg.get("cell")
         if kind != "xn297" and not cell and pooled:
+            rep_frames = self.repeated_frames(pooled, frame_bits=int(est) if est and est > 0 else None)
             stp = an.structure([dict(c) for c in pooled])
-            if stp["structured"]:
-                cs = an.crc_search(stp["members"])
+            if stp["structured"] and len(rep_frames) >= 3:
+                cs = an.crc_search(rep_frames)
                 res["framing_hypotheses_with_guided_frames"] = {
                     "distinct_frames": cs["distinct_frames"], "configurations_tried": cs["cells_tried"],
                     "accepted": cs["accepted"][:3],

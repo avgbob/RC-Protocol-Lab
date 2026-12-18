@@ -1,0 +1,7623 @@
+{
+ "format": "hdng-blind-staged/1",
+ "supplied": "nothing about the transmitter or receiver",
+ "acquisitions": [
+  {
+   "id": "A001",
+   "state": "baseline",
+   "stage": "B0",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 85"
+   ],
+   "purpose": "baseline survey",
+   "start_s": 18.36,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "rssiscan 0 83 150 85",
+     "rssiscan first=0 last=83 ms=150 dbm=-85"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=40 freq=2440000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssiscan first=0 last=83 ms=150 dbm=-85",
+   "lines": 85,
+   "duration_s": 13.14,
+   "resets": 0
+  },
+  {
+   "id": "A002",
+   "state": "tx_only",
+   "stage": "S1",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 85"
+   ],
+   "purpose": "survey, tx_only",
+   "start_s": 40.5,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "rssiscan 0 83 150 85",
+     "rssiscan first=0 last=83 ms=150 dbm=-85"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=40 freq=2440000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssiscan first=0 last=83 ms=150 dbm=-85",
+   "lines": 85,
+   "duration_s": 13.16,
+   "resets": 0,
+   "s_since_operator_power_event": 13.16
+  },
+  {
+   "id": "A003",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 50",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 50",
+   "start_s": 53.66,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=50 ms=1300 dbm=-70 gap=30 t0=185998902"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=50 ms=1300 dbm=-70 gap=30 t0=185998902",
+   "lines": 147,
+   "duration_s": 2.1,
+   "resets": 0,
+   "s_since_operator_power_event": 15.26
+  },
+  {
+   "id": "A004",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 56",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 56",
+   "start_s": 55.76,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 56",
+     "ch=56 freq=2456000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=56 ms=1300 dbm=-70 gap=30 t0=188096500"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=56 freq=2456000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=56 ms=1300 dbm=-70 gap=30 t0=188096500",
+   "lines": 328,
+   "duration_s": 2.16,
+   "resets": 0,
+   "s_since_operator_power_event": 17.42
+  },
+  {
+   "id": "A005",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 8",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 8",
+   "start_s": 57.92,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 8",
+     "ch=8 freq=2408000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=8 ms=1300 dbm=-70 gap=30 t0=190249555"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=8 freq=2408000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=8 ms=1300 dbm=-70 gap=30 t0=190249555",
+   "lines": 76,
+   "duration_s": 2.08,
+   "resets": 0,
+   "s_since_operator_power_event": 19.5
+  },
+  {
+   "id": "A006",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 61",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 61",
+   "start_s": 60.0,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 61",
+     "ch=61 freq=2461000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=61 ms=1300 dbm=-70 gap=30 t0=192333735"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=61 freq=2461000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=61 ms=1300 dbm=-70 gap=30 t0=192333735",
+   "lines": 50,
+   "duration_s": 2.06,
+   "resets": 0,
+   "s_since_operator_power_event": 21.56
+  },
+  {
+   "id": "A007",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 39",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 39",
+   "start_s": 62.06,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 39",
+     "ch=39 freq=2439000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=39 ms=1300 dbm=-70 gap=30 t0=194403476"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=39 freq=2439000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=39 ms=1300 dbm=-70 gap=30 t0=194403476",
+   "lines": 601,
+   "duration_s": 2.25,
+   "resets": 0,
+   "s_since_operator_power_event": 23.81
+  },
+  {
+   "id": "A008",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 75",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 75",
+   "start_s": 64.31,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 75",
+     "ch=75 freq=2475000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=75 ms=1300 dbm=-70 gap=30 t0=196634612"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=75 freq=2475000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=75 ms=1300 dbm=-70 gap=30 t0=196634612",
+   "lines": 40,
+   "duration_s": 2.06,
+   "resets": 0,
+   "s_since_operator_power_event": 25.88
+  },
+  {
+   "id": "A009",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 66",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 66",
+   "start_s": 66.38,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 66",
+     "ch=66 freq=2466000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=66 ms=1300 dbm=-70 gap=30 t0=198704714"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=66 freq=2466000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=66 ms=1300 dbm=-70 gap=30 t0=198704714",
+   "lines": 52,
+   "duration_s": 2.07,
+   "resets": 0,
+   "s_since_operator_power_event": 27.95
+  },
+  {
+   "id": "A010",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 25",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 25",
+   "start_s": 68.45,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 25",
+     "ch=25 freq=2425000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=25 ms=1300 dbm=-70 gap=30 t0=200778059"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=25 freq=2425000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=25 ms=1300 dbm=-70 gap=30 t0=200778059",
+   "lines": 171,
+   "duration_s": 2.11,
+   "resets": 0,
+   "s_since_operator_power_event": 30.06
+  },
+  {
+   "id": "A011",
+   "state": "tx_only",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 42",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 42",
+   "start_s": 70.56,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 42",
+     "ch=42 freq=2442000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=42 ms=1300 dbm=-70 gap=30 t0=202894631"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=42 freq=2442000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=42 ms=1300 dbm=-70 gap=30 t0=202894631",
+   "lines": 263,
+   "duration_s": 2.14,
+   "resets": 0,
+   "s_since_operator_power_event": 32.2
+  },
+  {
+   "id": "A012",
+   "state": "tx_only",
+   "stage": "S3",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "phy 250000 60000 85",
+    "chplan 2447000000 250000",
+    "rssiscan 0 24 100 95"
+   ],
+   "purpose": "occupied bandwidth ch 50",
+   "start_s": 72.7,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "phy 250000 60000 85",
+     "phy=custom"
+    ],
+    [
+     "chplan 2447000000 250000",
+     "chplan base=2447000000 spacing=250000"
+    ],
+    [
+     "rssiscan 0 24 100 95",
+     "rssiscan first=0 last=24 ms=100 dbm=-95"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=250000 dev_hz=60000 rx_bw=85 fsk=0 ch=42 freq=2442000 chplan=2447000000/250000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssiscan first=0 last=24 ms=100 dbm=-95",
+   "lines": 26,
+   "duration_s": 3.28,
+   "resets": 0,
+   "s_since_operator_power_event": 35.48
+  },
+  {
+   "id": "A013",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "phy 500000 250000 97",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 50",
+    "rxraw 12"
+   ],
+   "purpose": "pre16 @ 500k ch 50",
+   "start_s": 75.98,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "phy 500000 250000 97",
+     "phy=custom"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aaaa 5555",
+     "framing=raw sync=0000aaaa bits=16 alt=00005555"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=500000 dev_hz=250000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 0,
+   "duration_s": 3.38,
+   "resets": 0,
+   "s_since_operator_power_event": 38.86
+  },
+  {
+   "id": "A014",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 50",
+    "rxraw 14"
+   ],
+   "purpose": "pre16 @ 1M ch 50",
+   "start_s": 79.36,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aaaa 5555",
+     "framing=raw sync=0000aaaa bits=16 alt=00005555"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rxraw 14",
+     "rxraw len=14"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=14",
+   "lines": 1,
+   "duration_s": 3.37,
+   "resets": 0,
+   "s_since_operator_power_event": 42.23
+  },
+  {
+   "id": "A015",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf2mble",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 50",
+    "rxraw 25"
+   ],
+   "purpose": "pre16 @ 2M ch 50",
+   "start_s": 82.73,
+   "replies": [],
+   "failed_command": "preset nrf2mble",
+   "outcome": "device_error",
+   "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+   "error_class": "INSTRUMENT LIMITATION (the device refused this setting)",
+   "response": null,
+   "lines": 0,
+   "duration_s": 0.33,
+   "resets": 0,
+   "s_since_operator_power_event": 42.56
+  },
+  {
+   "id": "A016",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "phy 500000 250000 97",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 50",
+    "rxraw 12"
+   ],
+   "purpose": "pre8 @ 500k ch 50",
+   "start_s": 83.06,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "phy 500000 250000 97",
+     "phy=custom"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=500000 dev_hz=250000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1,
+   "duration_s": 3.49,
+   "resets": 0,
+   "s_since_operator_power_event": 46.05
+  },
+  {
+   "id": "A017",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf2mble",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 50",
+    "rxraw 25"
+   ],
+   "purpose": "pre8 @ 2M ch 50",
+   "start_s": 86.55,
+   "replies": [],
+   "failed_command": "preset nrf2mble",
+   "outcome": "device_error",
+   "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+   "error_class": "INSTRUMENT LIMITATION (the device refused this setting)",
+   "response": null,
+   "lines": 0,
+   "duration_s": 0.33,
+   "resets": 0,
+   "s_since_operator_power_event": 46.38
+  },
+  {
+   "id": "A018",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 50",
+    "rxraw 14"
+   ],
+   "purpose": "pre8 @ 1M ch 50",
+   "start_s": 86.88,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rxraw 14",
+     "rxraw len=14"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=14",
+   "lines": 12,
+   "duration_s": 3.28,
+   "resets": 0,
+   "s_since_operator_power_event": 49.66
+  },
+  {
+   "id": "A019",
+   "state": "tx_only",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "sync 0c710f55",
+    "ch 50",
+    "rxraw 48"
+   ],
+   "purpose": "xn297 @ 1M ch 50",
+   "start_s": 90.16,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync 0c710f55",
+     "framing=raw sync=0c710f55 bits=32"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rxraw 48",
+     "rxraw len=48"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=48",
+   "lines": 0,
+   "duration_s": 3.39,
+   "resets": 0,
+   "s_since_operator_power_event": 53.05
+  },
+  {
+   "id": "A020",
+   "state": "tx_restart",
+   "stage": "B1r",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 50",
+    "rssitrace 10000 70"
+   ],
+   "purpose": "startup energy ch 50",
+   "start_s": 99.7,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 50",
+     "ch=50 freq=2450000"
+    ],
+    [
+     "rssitrace 10000 70",
+     "rssitrace ch=50 ms=10000 dbm=-70 gap=30 t0=231992127"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=50 ms=10000 dbm=-70 gap=30 t0=231992127",
+   "lines": 601,
+   "duration_s": 10.89,
+   "resets": 0,
+   "s_since_operator_power_event": 9.39
+  },
+  {
+   "id": "A021",
+   "state": "binding",
+   "stage": "B2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 85"
+   ],
+   "purpose": "survey after receiver power-up",
+   "start_s": 110.61,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "rssiscan 0 83 150 85",
+     "rssiscan first=0 last=83 ms=150 dbm=-85"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssiscan first=0 last=83 ms=150 dbm=-85",
+   "lines": 85,
+   "duration_s": 13.17,
+   "resets": 0,
+   "s_since_operator_power_event": 13.17
+  },
+  {
+   "id": "A022",
+   "state": "link",
+   "stage": "S1",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 85"
+   ],
+   "purpose": "survey, link",
+   "start_s": 132.3,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "rssiscan 0 83 150 85",
+     "rssiscan first=0 last=83 ms=150 dbm=-85"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssiscan first=0 last=83 ms=150 dbm=-85",
+   "lines": 85,
+   "duration_s": 13.2,
+   "resets": 0
+  },
+  {
+   "id": "A023",
+   "state": "link",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 52",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 52",
+   "start_s": 145.5,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=52 ms=1300 dbm=-70 gap=30 t0=277829106"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=52 ms=1300 dbm=-70 gap=30 t0=277829106",
+   "lines": 601,
+   "duration_s": 2.23,
+   "resets": 0
+  },
+  {
+   "id": "A024",
+   "state": "link",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 44",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 44",
+   "start_s": 147.73,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 44",
+     "ch=44 freq=2444000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=44 ms=1300 dbm=-70 gap=30 t0=280059866"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=44 freq=2444000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=44 ms=1300 dbm=-70 gap=30 t0=280059866",
+   "lines": 63,
+   "duration_s": 2.07,
+   "resets": 0
+  },
+  {
+   "id": "A025",
+   "state": "link",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 74",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 74",
+   "start_s": 149.8,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 74",
+     "ch=74 freq=2474000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=74 ms=1300 dbm=-70 gap=30 t0=282128311"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=74 freq=2474000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=74 ms=1300 dbm=-70 gap=30 t0=282128311",
+   "lines": 103,
+   "duration_s": 2.09,
+   "resets": 0
+  },
+  {
+   "id": "A026",
+   "state": "link",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 40",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 40",
+   "start_s": 151.89,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 40",
+     "ch=40 freq=2440000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=40 ms=1300 dbm=-70 gap=30 t0=284219306"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=40 freq=2440000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=40 ms=1300 dbm=-70 gap=30 t0=284219306",
+   "lines": 229,
+   "duration_s": 2.12,
+   "resets": 0
+  },
+  {
+   "id": "A027",
+   "state": "link",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 58",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 58",
+   "start_s": 154.01,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 58",
+     "ch=58 freq=2458000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=58 ms=1300 dbm=-70 gap=30 t0=286352117"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=58 freq=2458000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=58 ms=1300 dbm=-70 gap=30 t0=286352117",
+   "lines": 601,
+   "duration_s": 2.24,
+   "resets": 0
+  },
+  {
+   "id": "A028",
+   "state": "link",
+   "stage": "S2",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "ch 63",
+    "rssitrace 1300 70"
+   ],
+   "purpose": "energy bursts ch 63",
+   "start_s": 156.25,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "ch 63",
+     "ch=63 freq=2463000"
+    ],
+    [
+     "rssitrace 1300 70",
+     "rssitrace ch=63 ms=1300 dbm=-70 gap=30 t0=288577450"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=63 freq=2463000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssitrace ch=63 ms=1300 dbm=-70 gap=30 t0=288577450",
+   "lines": 108,
+   "duration_s": 2.09,
+   "resets": 0
+  },
+  {
+   "id": "A029",
+   "state": "link",
+   "stage": "S3",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "phy 250000 60000 85",
+    "chplan 2449000000 250000",
+    "rssiscan 0 24 100 95"
+   ],
+   "purpose": "occupied bandwidth ch 52",
+   "start_s": 158.34,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "phy 250000 60000 85",
+     "phy=custom"
+    ],
+    [
+     "chplan 2449000000 250000",
+     "chplan base=2449000000 spacing=250000"
+    ],
+    [
+     "rssiscan 0 24 100 95",
+     "rssiscan first=0 last=24 ms=100 dbm=-95"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=250000 dev_hz=60000 rx_bw=85 fsk=0 ch=63 freq=2463000 chplan=2449000000/250000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rssiscan first=0 last=24 ms=100 dbm=-95",
+   "lines": 26,
+   "duration_s": 3.27,
+   "resets": 0
+  },
+  {
+   "id": "A030",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "pre16 @ 250k ch 52",
+   "start_s": 161.61,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aaaa 5555",
+     "framing=raw sync=0000aaaa bits=16 alt=00005555"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 0,
+   "duration_s": 3.39,
+   "resets": 0
+  },
+  {
+   "id": "A031",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "phy 500000 250000 97",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 52",
+    "rxraw 21"
+   ],
+   "purpose": "pre16 @ 500k ch 52",
+   "start_s": 165.0,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "phy 500000 250000 97",
+     "phy=custom"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aaaa 5555",
+     "framing=raw sync=0000aaaa bits=16 alt=00005555"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 21",
+     "rxraw len=21"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=500000 dev_hz=250000 rx_bw=97 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=21",
+   "lines": 0,
+   "duration_s": 3.48,
+   "resets": 0
+  },
+  {
+   "id": "A032",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf2mble",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 52",
+    "rxraw 72"
+   ],
+   "purpose": "pre16 @ 2M ch 52",
+   "start_s": 168.48,
+   "replies": [],
+   "failed_command": "preset nrf2mble",
+   "outcome": "device_error",
+   "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+   "error_class": "INSTRUMENT LIMITATION (the device refused this setting)",
+   "response": null,
+   "lines": 0,
+   "duration_s": 0.33,
+   "resets": 0
+  },
+  {
+   "id": "A033",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf2mble",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 72"
+   ],
+   "purpose": "pre8 @ 2M ch 52",
+   "start_s": 168.81,
+   "replies": [],
+   "failed_command": "preset nrf2mble",
+   "outcome": "device_error",
+   "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+   "error_class": "INSTRUMENT LIMITATION (the device refused this setting)",
+   "response": null,
+   "lines": 0,
+   "duration_s": 0.33,
+   "resets": 0
+  },
+  {
+   "id": "A034",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "phy 125000 62500 89",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "pre16 @ 125k ch 52",
+   "start_s": 169.14,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "phy 125000 62500 89",
+     "phy=custom"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aaaa 5555",
+     "framing=raw sync=0000aaaa bits=16 alt=00005555"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=125000 dev_hz=62500 rx_bw=89 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 0,
+   "duration_s": 3.5,
+   "resets": 0
+  },
+  {
+   "id": "A035",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "sync aaaa 5555",
+    "ch 52",
+    "rxraw 38"
+   ],
+   "purpose": "pre16 @ 1M ch 52",
+   "start_s": 172.64,
+   "replies": [
+    [
+     "preset nrf1m",
+     "preset=nrf1m"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aaaa 5555",
+     "framing=raw sync=0000aaaa bits=16 alt=00005555"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 38",
+     "rxraw len=38"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=38",
+   "lines": 2,
+   "duration_s": 3.37,
+   "resets": 0
+  },
+  {
+   "id": "A036",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "pre8 @ 250k ch 52",
+   "start_s": 176.01,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 865,
+   "duration_s": 3.29,
+   "resets": 0
+  },
+  {
+   "id": "A037",
+   "state": "link",
+   "stage": "S4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset xn250k",
+    "chplan 2400000000 1000000",
+    "sync 0c710f55",
+    "ch 52",
+    "rxraw 48"
+   ],
+   "purpose": "xn297 @ 250k ch 52",
+   "start_s": 179.34,
+   "replies": [
+    [
+     "preset xn250k",
+     "preset=xn250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync 0c710f55",
+     "framing=raw sync=0c710f55 bits=32"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 48",
+     "rxraw len=48"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=xn250k rate=250000 dev_hz=127000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=48",
+   "lines": 0,
+   "duration_s": 3.35,
+   "resets": 0
+  },
+  {
+   "id": "A038",
+   "state": "link",
+   "stage": "S6",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 40",
+    "rxraw 12"
+   ],
+   "purpose": "membership ch 40",
+   "start_s": 182.69,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 40",
+     "ch=40 freq=2440000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=40 freq=2440000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1,
+   "duration_s": 4.79,
+   "resets": 0
+  },
+  {
+   "id": "A039",
+   "state": "link",
+   "stage": "S6",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 44",
+    "rxraw 12"
+   ],
+   "purpose": "membership ch 44",
+   "start_s": 187.48,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 44",
+     "ch=44 freq=2444000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=44 freq=2444000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 7,
+   "duration_s": 4.8,
+   "resets": 0
+  },
+  {
+   "id": "A040",
+   "state": "link",
+   "stage": "S6",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "membership ch 52",
+   "start_s": 192.28,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1353,
+   "duration_s": 4.77,
+   "resets": 0
+  },
+  {
+   "id": "A041",
+   "state": "link",
+   "stage": "S6",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 63",
+    "rxraw 12"
+   ],
+   "purpose": "membership ch 63",
+   "start_s": 197.06,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 63",
+     "ch=63 freq=2463000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=63 freq=2463000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 156,
+   "duration_s": 4.89,
+   "resets": 0
+  },
+  {
+   "id": "A042",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided rest",
+   "start_s": 215.31,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1691,
+   "duration_s": 5.7,
+   "resets": 0
+  },
+  {
+   "id": "A043",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided right_h_low",
+   "start_s": 232.41,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1444,
+   "duration_s": 5.72,
+   "resets": 0
+  },
+  {
+   "id": "A044",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided right_h_high",
+   "start_s": 243.62,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1367,
+   "duration_s": 5.72,
+   "resets": 0
+  },
+  {
+   "id": "A045",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided right_v_high",
+   "start_s": 268.41,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1401,
+   "duration_s": 5.7,
+   "resets": 0
+  },
+  {
+   "id": "A046",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided right_v_low",
+   "start_s": 279.19,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1367,
+   "duration_s": 5.72,
+   "resets": 0
+  },
+  {
+   "id": "A047",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided left_h_low",
+   "start_s": 302.73,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1425,
+   "duration_s": 5.75,
+   "resets": 0
+  },
+  {
+   "id": "A048",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided left_h_high",
+   "start_s": 317.01,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1395,
+   "duration_s": 5.79,
+   "resets": 0
+  },
+  {
+   "id": "A049",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided left_v_high",
+   "start_s": 332.48,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1304,
+   "duration_s": 5.71,
+   "resets": 0
+  },
+  {
+   "id": "A050",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided left_v_low",
+   "start_s": 340.88,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1342,
+   "duration_s": 5.7,
+   "resets": 0
+  },
+  {
+   "id": "A051",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided switch_a",
+   "start_s": 356.45,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1440,
+   "duration_s": 5.72,
+   "resets": 0
+  },
+  {
+   "id": "A052",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided switch_b",
+   "start_s": 367.41,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1425,
+   "duration_s": 5.68,
+   "resets": 0
+  },
+  {
+   "id": "A053",
+   "state": "guided",
+   "stage": "B4",
+   "instrument": "dongle0",
+   "setup": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "purpose": "guided rest_end",
+   "start_s": 388.48,
+   "replies": [
+    [
+     "preset nrf250k",
+     "preset=nrf250k"
+    ],
+    [
+     "chplan 2400000000 1000000",
+     "chplan base=2400000000 spacing=1000000"
+    ],
+    [
+     "sync aa 55",
+     "framing=raw sync=000000aa bits=8 alt=00000055"
+    ],
+    [
+     "ch 52",
+     "ch=52 freq=2452000"
+    ],
+    [
+     "rxraw 12",
+     "rxraw len=12"
+    ]
+   ],
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "outcome": "completed",
+   "response": "rxraw len=12",
+   "lines": 1435,
+   "duration_s": 5.69,
+   "resets": 0
+  }
+ ],
+ "progress": [
+  {
+   "t_s": 31.5,
+   "state": "baseline",
+   "stage": "B0 baseline",
+   "msg": "84 channels surveyed; busiest [71, 70, 69, 68, 14]",
+   "valid_frames": 0,
+   "acquisitions": 1
+  },
+  {
+   "t_s": 53.7,
+   "state": "tx_only",
+   "stage": "S1 survey",
+   "msg": "9 channels rose with the transmitter on",
+   "valid_frames": 0,
+   "acquisitions": 2,
+   "candidates": [
+    50,
+    56,
+    8,
+    61,
+    39,
+    75,
+    66,
+    25,
+    42
+   ]
+  },
+  {
+   "t_s": 55.8,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 50: 146 bursts (102 primary)",
+   "valid_frames": 0,
+   "acquisitions": 3,
+   "traced": 1,
+   "of": 9
+  },
+  {
+   "t_s": 57.9,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 56: 327 bursts (327 primary)",
+   "valid_frames": 0,
+   "acquisitions": 4,
+   "traced": 2,
+   "of": 9
+  },
+  {
+   "t_s": 60.0,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 8: 75 bursts (75 primary)",
+   "valid_frames": 0,
+   "acquisitions": 5,
+   "traced": 3,
+   "of": 9
+  },
+  {
+   "t_s": 62.1,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 61: 49 bursts (49 primary)",
+   "valid_frames": 0,
+   "acquisitions": 6,
+   "traced": 4,
+   "of": 9
+  },
+  {
+   "t_s": 64.3,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 39: 600 bursts (600 primary)",
+   "valid_frames": 0,
+   "acquisitions": 7,
+   "traced": 5,
+   "of": 9
+  },
+  {
+   "t_s": 66.4,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 75: 39 bursts (39 primary)",
+   "valid_frames": 0,
+   "acquisitions": 8,
+   "traced": 6,
+   "of": 9
+  },
+  {
+   "t_s": 68.5,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 66: 51 bursts (51 primary)",
+   "valid_frames": 0,
+   "acquisitions": 9,
+   "traced": 7,
+   "of": 9
+  },
+  {
+   "t_s": 70.6,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 25: 170 bursts (170 primary)",
+   "valid_frames": 0,
+   "acquisitions": 10,
+   "traced": 8,
+   "of": 9
+  },
+  {
+   "t_s": 72.7,
+   "state": "tx_only",
+   "stage": "S2 traces",
+   "msg": "ch 42: 262 bursts (3 primary)",
+   "valid_frames": 0,
+   "acquisitions": 11,
+   "traced": 9,
+   "of": 9
+  },
+  {
+   "t_s": 76.0,
+   "state": "tx_only",
+   "stage": "S3 bandwidth",
+   "msg": "ch 50: -10 dB width 0.75 MHz",
+   "valid_frames": 0,
+   "acquisitions": 12
+  },
+  {
+   "t_s": 76.0,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "prior from burst 86 us, bandwidth 0.75 MHz",
+   "valid_frames": 0,
+   "acquisitions": 12,
+   "uncertainty": {
+    "entropy_bits": 1.75,
+    "top": [
+     [
+      "500k",
+      0.482
+     ],
+     [
+      "1M",
+      0.277
+     ],
+     [
+      "outside_tested_phys",
+      0.15
+     ]
+    ]
+   },
+   "prior": {
+    "2M": 0.092,
+    "1M": 0.277,
+    "500k": 0.482,
+    "250k": 0.0,
+    "125k": 0.0,
+    "50k": 0.0,
+    "31k": 0.0,
+    "outside_tested_phys": 0.15
+   }
+  },
+  {
+   "t_s": 79.4,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 500k ch 50: 0 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 13,
+   "uncertainty": {
+    "entropy_bits": 1.85,
+    "top": [
+     [
+      "1M",
+      0.449
+     ],
+     [
+      "outside_tested_phys",
+      0.243
+     ],
+     [
+      "500k",
+      0.159
+     ]
+    ]
+   },
+   "candidates_tested": 1
+  },
+  {
+   "t_s": 82.7,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 1M ch 50: 1 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 14,
+   "uncertainty": {
+    "entropy_bits": 1.92,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.378
+     ],
+     [
+      "500k",
+      0.248
+     ],
+     [
+      "2M",
+      0.231
+     ]
+    ]
+   },
+   "candidates_tested": 2
+  },
+  {
+   "t_s": 83.1,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 2M: device refused (COM7: 'preset nrf2mble' -> radio init status=0x0002)",
+   "valid_frames": 0,
+   "acquisitions": 15,
+   "uncertainty": {
+    "entropy_bits": 1.92,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.378
+     ],
+     [
+      "500k",
+      0.248
+     ],
+     [
+      "2M",
+      0.231
+     ]
+    ]
+   },
+   "candidates_tested": 3
+  },
+  {
+   "t_s": 86.5,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "pre8 at 500k ch 50: 1 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 16,
+   "uncertainty": {
+    "entropy_bits": 1.64,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.487
+     ],
+     [
+      "2M",
+      0.297
+     ],
+     [
+      "1M",
+      0.183
+     ]
+    ]
+   },
+   "candidates_tested": 4
+  },
+  {
+   "t_s": 86.9,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "pre8 at 2M: device refused (COM7: 'preset nrf2mble' -> radio init status=0x0002)",
+   "valid_frames": 0,
+   "acquisitions": 17,
+   "uncertainty": {
+    "entropy_bits": 1.64,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.487
+     ],
+     [
+      "2M",
+      0.297
+     ],
+     [
+      "1M",
+      0.183
+     ]
+    ]
+   },
+   "candidates_tested": 5
+  },
+  {
+   "t_s": 90.2,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "pre8 at 1M ch 50: 12 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 18,
+   "uncertainty": {
+    "entropy_bits": 1.29,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.582
+     ],
+     [
+      "2M",
+      0.356
+     ],
+     [
+      "500k",
+      0.039
+     ]
+    ]
+   },
+   "candidates_tested": 6
+  },
+  {
+   "t_s": 93.5,
+   "state": "tx_only",
+   "stage": "S4 PHY search",
+   "msg": "xn297 at 1M ch 50: 0 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 19,
+   "uncertainty": {
+    "entropy_bits": 1.26,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.586
+     ],
+     [
+      "2M",
+      0.358
+     ],
+     [
+      "500k",
+      0.04
+     ]
+    ]
+   },
+   "candidates_tested": 7
+  },
+  {
+   "t_s": 93.5,
+   "state": "tx_only",
+   "stage": "done",
+   "msg": "RF OBSERVED, NOT DEMODULATED with the tested bench PHYs",
+   "valid_frames": 0,
+   "acquisitions": 19,
+   "uncertainty": {
+    "entropy_bits": 1.26,
+    "top": [
+     [
+      "outside_tested_phys",
+      0.586
+     ],
+     [
+      "2M",
+      0.358
+     ],
+     [
+      "500k",
+      0.04
+     ]
+    ]
+   }
+  },
+  {
+   "t_s": 123.8,
+   "state": "binding",
+   "stage": "B2 binding",
+   "msg": "survey after receiver power-up: candidates [50, 41, 64, 72, 68, 25]",
+   "valid_frames": 0,
+   "acquisitions": 21
+  },
+  {
+   "t_s": 145.5,
+   "state": "link",
+   "stage": "S1 survey",
+   "msg": "6 channels rose with the transmitter on",
+   "valid_frames": 0,
+   "acquisitions": 22,
+   "candidates": [
+    52,
+    44,
+    74,
+    40,
+    58,
+    63
+   ]
+  },
+  {
+   "t_s": 147.7,
+   "state": "link",
+   "stage": "S2 traces",
+   "msg": "ch 52: 600 bursts (189 primary)",
+   "valid_frames": 0,
+   "acquisitions": 23,
+   "traced": 1,
+   "of": 6
+  },
+  {
+   "t_s": 149.8,
+   "state": "link",
+   "stage": "S2 traces",
+   "msg": "ch 44: 62 bursts (62 primary)",
+   "valid_frames": 0,
+   "acquisitions": 24,
+   "traced": 2,
+   "of": 6
+  },
+  {
+   "t_s": 151.9,
+   "state": "link",
+   "stage": "S2 traces",
+   "msg": "ch 74: 102 bursts (2 primary)",
+   "valid_frames": 0,
+   "acquisitions": 25,
+   "traced": 3,
+   "of": 6
+  },
+  {
+   "t_s": 154.0,
+   "state": "link",
+   "stage": "S2 traces",
+   "msg": "ch 40: 228 bursts (228 primary)",
+   "valid_frames": 0,
+   "acquisitions": 26,
+   "traced": 4,
+   "of": 6
+  },
+  {
+   "t_s": 156.2,
+   "state": "link",
+   "stage": "S2 traces",
+   "msg": "ch 58: 600 bursts (1 primary)",
+   "valid_frames": 0,
+   "acquisitions": 27,
+   "traced": 5,
+   "of": 6
+  },
+  {
+   "t_s": 158.3,
+   "state": "link",
+   "stage": "S2 traces",
+   "msg": "ch 63: 107 bursts (107 primary)",
+   "valid_frames": 0,
+   "acquisitions": 28,
+   "traced": 6,
+   "of": 6
+  },
+  {
+   "t_s": 161.6,
+   "state": "link",
+   "stage": "S3 bandwidth",
+   "msg": "ch 52: -10 dB width 0.75 MHz",
+   "valid_frames": 0,
+   "acquisitions": 29
+  },
+  {
+   "t_s": 161.6,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "prior from burst 273.0 us, bandwidth 0.75 MHz",
+   "valid_frames": 0,
+   "acquisitions": 29,
+   "uncertainty": {
+    "entropy_bits": 2.41,
+    "top": [
+     [
+      "250k",
+      0.259
+     ],
+     [
+      "500k",
+      0.232
+     ],
+     [
+      "2M",
+      0.221
+     ]
+    ]
+   },
+   "prior": {
+    "2M": 0.221,
+    "1M": 0.054,
+    "500k": 0.232,
+    "250k": 0.259,
+    "125k": 0.084,
+    "50k": 0.0,
+    "31k": 0.0,
+    "outside_tested_phys": 0.15
+   }
+  },
+  {
+   "t_s": 165.0,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 250k ch 52: 0 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 30,
+   "uncertainty": {
+    "entropy_bits": 2.35,
+    "top": [
+     [
+      "500k",
+      0.293
+     ],
+     [
+      "2M",
+      0.278
+     ],
+     [
+      "outside_tested_phys",
+      0.189
+     ]
+    ]
+   },
+   "candidates_tested": 1
+  },
+  {
+   "t_s": 168.5,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 500k ch 52: 0 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 31,
+   "uncertainty": {
+    "entropy_bits": 2.33,
+    "top": [
+     [
+      "2M",
+      0.363
+     ],
+     [
+      "outside_tested_phys",
+      0.246
+     ],
+     [
+      "125k",
+      0.137
+     ]
+    ]
+   },
+   "candidates_tested": 2
+  },
+  {
+   "t_s": 168.8,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 2M: device refused (COM7: 'preset nrf2mble' -> radio init status=0x0002)",
+   "valid_frames": 0,
+   "acquisitions": 32,
+   "uncertainty": {
+    "entropy_bits": 2.33,
+    "top": [
+     [
+      "2M",
+      0.363
+     ],
+     [
+      "outside_tested_phys",
+      0.246
+     ],
+     [
+      "125k",
+      0.137
+     ]
+    ]
+   },
+   "candidates_tested": 3
+  },
+  {
+   "t_s": 169.1,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre8 at 2M: device refused (COM7: 'preset nrf2mble' -> radio init status=0x0002)",
+   "valid_frames": 0,
+   "acquisitions": 33,
+   "uncertainty": {
+    "entropy_bits": 2.33,
+    "top": [
+     [
+      "2M",
+      0.363
+     ],
+     [
+      "outside_tested_phys",
+      0.246
+     ],
+     [
+      "125k",
+      0.137
+     ]
+    ]
+   },
+   "candidates_tested": 4
+  },
+  {
+   "t_s": 172.6,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 125k ch 52: 0 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 34,
+   "uncertainty": {
+    "entropy_bits": 2.16,
+    "top": [
+     [
+      "2M",
+      0.407
+     ],
+     [
+      "outside_tested_phys",
+      0.277
+     ],
+     [
+      "1M",
+      0.1
+     ]
+    ]
+   },
+   "candidates_tested": 5
+  },
+  {
+   "t_s": 176.0,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre16 at 1M ch 52: 2 captures, no structure",
+   "valid_frames": 0,
+   "acquisitions": 35,
+   "uncertainty": {
+    "entropy_bits": 2.0,
+    "top": [
+     [
+      "2M",
+      0.442
+     ],
+     [
+      "outside_tested_phys",
+      0.3
+     ],
+     [
+      "250k",
+      0.106
+     ]
+    ]
+   },
+   "candidates_tested": 6
+  },
+  {
+   "t_s": 179.3,
+   "state": "link",
+   "stage": "S4 PHY search",
+   "msg": "pre8 at 250k ch 52: 865 captures, STRUCTURE (4 in the dominant cluster)",
+   "valid_frames": 0,
+   "acquisitions": 36,
+   "uncertainty": {
+    "entropy_bits": 1.13,
+    "top": [
+     [
+      "250k",
+      0.78
+     ],
+     [
+      "2M",
+      0.109
+     ],
+     [
+      "outside_tested_phys",
+      0.074
+     ]
+    ]
+   },
+   "candidates_tested": 7
+  },
+  {
+   "t_s": 179.3,
+   "state": "link",
+   "stage": "S5 framing",
+   "msg": "CRC search over 4 distinct frames",
+   "valid_frames": 0,
+   "acquisitions": 36,
+   "uncertainty": {
+    "entropy_bits": 1.13,
+    "top": [
+     [
+      "250k",
+      0.78
+     ],
+     [
+      "2M",
+      0.109
+     ],
+     [
+      "outside_tested_phys",
+      0.074
+     ]
+    ]
+   }
+  },
+  {
+   "t_s": 182.7,
+   "state": "link",
+   "stage": "S5 framing",
+   "msg": "XN297 family test at 250k: negative",
+   "valid_frames": 0,
+   "acquisitions": 37,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   }
+  },
+  {
+   "t_s": 182.7,
+   "state": "link",
+   "stage": "S5 framing",
+   "msg": "STRUCTURE, NOT DECODED: every captured frame is identical (42 constant bits of about 36 on air), so no frame check can be validated: a different-content frame is needed",
+   "valid_frames": 0,
+   "acquisitions": 37,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   }
+  },
+  {
+   "t_s": 187.5,
+   "state": "link",
+   "stage": "S6 membership",
+   "msg": "ch 40: 0 structured",
+   "valid_frames": 0,
+   "acquisitions": 38,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   },
+   "done": 1,
+   "of": 4
+  },
+  {
+   "t_s": 192.3,
+   "state": "link",
+   "stage": "S6 membership",
+   "msg": "ch 44: 1 structured",
+   "valid_frames": 0,
+   "acquisitions": 39,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   },
+   "done": 2,
+   "of": 4
+  },
+  {
+   "t_s": 197.1,
+   "state": "link",
+   "stage": "S6 membership",
+   "msg": "ch 52: 726 structured",
+   "valid_frames": 0,
+   "acquisitions": 40,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   },
+   "done": 3,
+   "of": 4
+  },
+  {
+   "t_s": 202.0,
+   "state": "link",
+   "stage": "S6 membership",
+   "msg": "ch 63: 85 structured",
+   "valid_frames": 0,
+   "acquisitions": 41,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   },
+   "done": 4,
+   "of": 4
+  },
+  {
+   "t_s": 202.0,
+   "state": "link",
+   "stage": "done",
+   "msg": "DEMODULATED, NOT DECODED: bit structure found, frame check unknown",
+   "valid_frames": 0,
+   "acquisitions": 41,
+   "uncertainty": {
+    "entropy_bits": 1.34,
+    "top": [
+     [
+      "250k",
+      0.714
+     ],
+     [
+      "2M",
+      0.141
+     ],
+     [
+      "outside_tested_phys",
+      0.096
+     ]
+    ]
+   }
+  },
+  {
+   "t_s": 221.0,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "rest: 3 family frames",
+   "valid_frames": 0,
+   "acquisitions": 42
+  },
+  {
+   "t_s": 238.1,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "right_h_low: 4 family frames",
+   "valid_frames": 0,
+   "acquisitions": 43
+  },
+  {
+   "t_s": 249.4,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "right_h_high: 4 family frames",
+   "valid_frames": 0,
+   "acquisitions": 44
+  },
+  {
+   "t_s": 274.1,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "right_v_high: 9 family frames",
+   "valid_frames": 0,
+   "acquisitions": 45
+  },
+  {
+   "t_s": 284.9,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "right_v_low: 3 family frames",
+   "valid_frames": 0,
+   "acquisitions": 46
+  },
+  {
+   "t_s": 308.5,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "left_h_low: 5 family frames",
+   "valid_frames": 0,
+   "acquisitions": 47
+  },
+  {
+   "t_s": 322.8,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "left_h_high: 9 family frames",
+   "valid_frames": 0,
+   "acquisitions": 48
+  },
+  {
+   "t_s": 338.2,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "left_v_high: 6 family frames",
+   "valid_frames": 0,
+   "acquisitions": 49
+  },
+  {
+   "t_s": 346.6,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "left_v_low: 5 family frames",
+   "valid_frames": 0,
+   "acquisitions": 50
+  },
+  {
+   "t_s": 362.2,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "switch_a: 2 family frames",
+   "valid_frames": 0,
+   "acquisitions": 51
+  },
+  {
+   "t_s": 373.1,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "switch_b: 9 family frames",
+   "valid_frames": 0,
+   "acquisitions": 52
+  },
+  {
+   "t_s": 394.2,
+   "state": "guided",
+   "stage": "B4 guided",
+   "msg": "rest_end: 8 family frames",
+   "valid_frames": 0,
+   "acquisitions": 53
+  }
+ ],
+ "states": {
+  "B0_baseline": {
+   "acquisition": "A001",
+   "device": "completed",
+   "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=40 freq=2440000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+   "channels": 84,
+   "busiest": [
+    {
+     "ch": 71,
+     "busy": 0.817
+    },
+    {
+     "ch": 70,
+     "busy": 0.814
+    },
+    {
+     "ch": 69,
+     "busy": 0.789
+    },
+    {
+     "ch": 68,
+     "busy": 0.782
+    },
+    {
+     "ch": 14,
+     "busy": 0.777
+    },
+    {
+     "ch": 17,
+     "busy": 0.728
+    },
+    {
+     "ch": 19,
+     "busy": 0.697
+    },
+    {
+     "ch": 16,
+     "busy": 0.664
+    }
+   ],
+   "off": {
+    "0": {
+     "busy": 0.14514608859566447,
+     "max": -49
+    },
+    "1": {
+     "busy": 0.1347785108388313,
+     "max": -48
+    },
+    "2": {
+     "busy": 0.2403393025447691,
+     "max": -40
+    },
+    "3": {
+     "busy": 0.10744580584354382,
+     "max": -47
+    },
+    "4": {
+     "busy": 0.176248821866164,
+     "max": -49
+    },
+    "5": {
+     "busy": 0.1112158341187559,
+     "max": -42
+    },
+    "6": {
+     "busy": 0.117813383600377,
+     "max": -58
+    },
+    "7": {
+     "busy": 0.1291234684260132,
+     "max": -38
+    },
+    "8": {
+     "busy": 0.23069679849340866,
+     "max": -40
+    },
+    "9": {
+     "busy": 0.20527306967984935,
+     "max": -36
+    },
+    "10": {
+     "busy": 0.5014111006585137,
+     "max": -31
+    },
+    "11": {
+     "busy": 0.3587570621468927,
+     "max": -21
+    },
+    "12": {
+     "busy": 0.4891815616180621,
+     "max": -23
+    },
+    "13": {
+     "busy": 0.3932267168391345,
+     "max": -22
+    },
+    "14": {
+     "busy": 0.7765258215962442,
+     "max": -23
+    },
+    "15": {
+     "busy": 0.5183443085606774,
+     "max": -21
+    },
+    "16": {
+     "busy": 0.6644736842105263,
+     "max": -20
+    },
+    "17": {
+     "busy": 0.7276995305164319,
+     "max": -19
+    },
+    "18": {
+     "busy": 0.6400375939849624,
+     "max": -19
+    },
+    "19": {
+     "busy": 0.6973684210526315,
+     "max": -20
+    },
+    "20": {
+     "busy": 0.5145813734713076,
+     "max": -22
+    },
+    "21": {
+     "busy": 0.631578947368421,
+     "max": -23
+    },
+    "22": {
+     "busy": 0.5559736594543744,
+     "max": -25
+    },
+    "23": {
+     "busy": 0.5,
+     "max": -28
+    },
+    "24": {
+     "busy": 0.3060263653483992,
+     "max": -29
+    },
+    "25": {
+     "busy": 0.51552210724365,
+     "max": -33
+    },
+    "26": {
+     "busy": 0.1988689915174364,
+     "max": -25
+    },
+    "27": {
+     "busy": 0.2806026365348399,
+     "max": -42
+    },
+    "28": {
+     "busy": 0.2495291902071563,
+     "max": -45
+    },
+    "29": {
+     "busy": 0.1828463713477851,
+     "max": -50
+    },
+    "30": {
+     "busy": 0.2947269303201507,
+     "max": -43
+    },
+    "31": {
+     "busy": 0.20829406220546653,
+     "max": -43
+    },
+    "32": {
+     "busy": 0.263653483992467,
+     "max": -45
+    },
+    "33": {
+     "busy": 0.3088512241054614,
+     "max": -45
+    },
+    "34": {
+     "busy": 0.300376647834275,
+     "max": -46
+    },
+    "35": {
+     "busy": 0.07917059377945335,
+     "max": -47
+    },
+    "36": {
+     "busy": 0.21677662582469368,
+     "max": -49
+    },
+    "37": {
+     "busy": 0.09896324222431668,
+     "max": -52
+    },
+    "38": {
+     "busy": 0.1536286522148916,
+     "max": -57
+    },
+    "39": {
+     "busy": 0.1347785108388313,
+     "max": -59
+    },
+    "40": {
+     "busy": 0.20923656927426956,
+     "max": -56
+    },
+    "41": {
+     "busy": 0.13666352497643733,
+     "max": -57
+    },
+    "42": {
+     "busy": 0.23374175306314798,
+     "max": -57
+    },
+    "43": {
+     "busy": 0.1526861451460886,
+     "max": -57
+    },
+    "44": {
+     "busy": 0.18190386427898209,
+     "max": -56
+    },
+    "45": {
+     "busy": 0.1828463713477851,
+     "max": -56
+    },
+    "46": {
+     "busy": 0.12252591894439209,
+     "max": -49
+    },
+    "47": {
+     "busy": 0.1470311027332705,
+     "max": -58
+    },
+    "48": {
+     "busy": 0.06503298774740811,
+     "max": -61
+    },
+    "49": {
+     "busy": 0.18832391713747645,
+     "max": -61
+    },
+    "50": {
+     "busy": 0.0763430725730443,
+     "max": -71
+    },
+    "51": {
+     "busy": 0.18096135721017909,
+     "max": -52
+    },
+    "52": {
+     "busy": 0.08294062205466542,
+     "max": -66
+    },
+    "53": {
+     "busy": 0.1705937794533459,
+     "max": -41
+    },
+    "54": {
+     "busy": 0.10084825636192271,
+     "max": -62
+    },
+    "55": {
+     "busy": 0.24342105263157895,
+     "max": -49
+    },
+    "56": {
+     "busy": 0.0687382297551789,
+     "max": -66
+    },
+    "57": {
+     "busy": 0.19303201506591336,
+     "max": -61
+    },
+    "58": {
+     "busy": 0.10367577756833177,
+     "max": -62
+    },
+    "59": {
+     "busy": 0.21657250470809794,
+     "max": -71
+    },
+    "60": {
+     "busy": 0.13854853911404336,
+     "max": -68
+    },
+    "61": {
+     "busy": 0.14030131826741996,
+     "max": -60
+    },
+    "62": {
+     "busy": 0.12441093308199812,
+     "max": -69
+    },
+    "63": {
+     "busy": 0.22504708097928436,
+     "max": -59
+    },
+    "64": {
+     "busy": 0.19397363465160075,
+     "max": -67
+    },
+    "65": {
+     "busy": 0.09519321394910461,
+     "max": -58
+    },
+    "66": {
+     "busy": 0.22504708097928436,
+     "max": -69
+    },
+    "67": {
+     "busy": 0.22598870056497175,
+     "max": -57
+    },
+    "68": {
+     "busy": 0.7823639774859287,
+     "max": -56
+    },
+    "69": {
+     "busy": 0.7887323943661971,
+     "max": -48
+    },
+    "70": {
+     "busy": 0.8142589118198874,
+     "max": -52
+    },
+    "71": {
+     "busy": 0.8169014084507042,
+     "max": -59
+    },
+    "72": {
+     "busy": 0.2495291902071563,
+     "max": -59
+    },
+    "73": {
+     "busy": 0.12629594721960416,
+     "max": -57
+    },
+    "74": {
+     "busy": 0.21960414703110273,
+     "max": -69
+    },
+    "75": {
+     "busy": 0.08671065032987747,
+     "max": -69
+    },
+    "76": {
+     "busy": 0.20263901979264845,
+     "max": -40
+    },
+    "77": {
+     "busy": 0.13006597549481622,
+     "max": -57
+    },
+    "78": {
+     "busy": 0.06314797360980208,
+     "max": -72
+    },
+    "79": {
+     "busy": 0.3220338983050847,
+     "max": -50
+    },
+    "80": {
+     "busy": 0.2627118644067797,
+     "max": -38
+    },
+    "81": {
+     "busy": 0.18096135721017909,
+     "max": -47
+    },
+    "82": {
+     "busy": 0.07445805843543826,
+     "max": -47
+    },
+    "83": {
+     "busy": 0.1705937794533459,
+     "max": -71
+    }
+   }
+  },
+  "B1_tx_only": {
+   "format": "hdng-blind/1",
+   "supplied": "nothing (no manufacturer, model, chip, protocol, address, rate, length or channels)",
+   "stages": {
+    "S1_survey": {
+     "label": "FREQUENCY DETECTION (energy only; not packets)",
+     "off": {
+      "0": {
+       "busy": 0.14514608859566447,
+       "max": -49
+      },
+      "1": {
+       "busy": 0.1347785108388313,
+       "max": -48
+      },
+      "2": {
+       "busy": 0.2403393025447691,
+       "max": -40
+      },
+      "3": {
+       "busy": 0.10744580584354382,
+       "max": -47
+      },
+      "4": {
+       "busy": 0.176248821866164,
+       "max": -49
+      },
+      "5": {
+       "busy": 0.1112158341187559,
+       "max": -42
+      },
+      "6": {
+       "busy": 0.117813383600377,
+       "max": -58
+      },
+      "7": {
+       "busy": 0.1291234684260132,
+       "max": -38
+      },
+      "8": {
+       "busy": 0.23069679849340866,
+       "max": -40
+      },
+      "9": {
+       "busy": 0.20527306967984935,
+       "max": -36
+      },
+      "10": {
+       "busy": 0.5014111006585137,
+       "max": -31
+      },
+      "11": {
+       "busy": 0.3587570621468927,
+       "max": -21
+      },
+      "12": {
+       "busy": 0.4891815616180621,
+       "max": -23
+      },
+      "13": {
+       "busy": 0.3932267168391345,
+       "max": -22
+      },
+      "14": {
+       "busy": 0.7765258215962442,
+       "max": -23
+      },
+      "15": {
+       "busy": 0.5183443085606774,
+       "max": -21
+      },
+      "16": {
+       "busy": 0.6644736842105263,
+       "max": -20
+      },
+      "17": {
+       "busy": 0.7276995305164319,
+       "max": -19
+      },
+      "18": {
+       "busy": 0.6400375939849624,
+       "max": -19
+      },
+      "19": {
+       "busy": 0.6973684210526315,
+       "max": -20
+      },
+      "20": {
+       "busy": 0.5145813734713076,
+       "max": -22
+      },
+      "21": {
+       "busy": 0.631578947368421,
+       "max": -23
+      },
+      "22": {
+       "busy": 0.5559736594543744,
+       "max": -25
+      },
+      "23": {
+       "busy": 0.5,
+       "max": -28
+      },
+      "24": {
+       "busy": 0.3060263653483992,
+       "max": -29
+      },
+      "25": {
+       "busy": 0.51552210724365,
+       "max": -33
+      },
+      "26": {
+       "busy": 0.1988689915174364,
+       "max": -25
+      },
+      "27": {
+       "busy": 0.2806026365348399,
+       "max": -42
+      },
+      "28": {
+       "busy": 0.2495291902071563,
+       "max": -45
+      },
+      "29": {
+       "busy": 0.1828463713477851,
+       "max": -50
+      },
+      "30": {
+       "busy": 0.2947269303201507,
+       "max": -43
+      },
+      "31": {
+       "busy": 0.20829406220546653,
+       "max": -43
+      },
+      "32": {
+       "busy": 0.263653483992467,
+       "max": -45
+      },
+      "33": {
+       "busy": 0.3088512241054614,
+       "max": -45
+      },
+      "34": {
+       "busy": 0.300376647834275,
+       "max": -46
+      },
+      "35": {
+       "busy": 0.07917059377945335,
+       "max": -47
+      },
+      "36": {
+       "busy": 0.21677662582469368,
+       "max": -49
+      },
+      "37": {
+       "busy": 0.09896324222431668,
+       "max": -52
+      },
+      "38": {
+       "busy": 0.1536286522148916,
+       "max": -57
+      },
+      "39": {
+       "busy": 0.1347785108388313,
+       "max": -59
+      },
+      "40": {
+       "busy": 0.20923656927426956,
+       "max": -56
+      },
+      "41": {
+       "busy": 0.13666352497643733,
+       "max": -57
+      },
+      "42": {
+       "busy": 0.23374175306314798,
+       "max": -57
+      },
+      "43": {
+       "busy": 0.1526861451460886,
+       "max": -57
+      },
+      "44": {
+       "busy": 0.18190386427898209,
+       "max": -56
+      },
+      "45": {
+       "busy": 0.1828463713477851,
+       "max": -56
+      },
+      "46": {
+       "busy": 0.12252591894439209,
+       "max": -49
+      },
+      "47": {
+       "busy": 0.1470311027332705,
+       "max": -58
+      },
+      "48": {
+       "busy": 0.06503298774740811,
+       "max": -61
+      },
+      "49": {
+       "busy": 0.18832391713747645,
+       "max": -61
+      },
+      "50": {
+       "busy": 0.0763430725730443,
+       "max": -71
+      },
+      "51": {
+       "busy": 0.18096135721017909,
+       "max": -52
+      },
+      "52": {
+       "busy": 0.08294062205466542,
+       "max": -66
+      },
+      "53": {
+       "busy": 0.1705937794533459,
+       "max": -41
+      },
+      "54": {
+       "busy": 0.10084825636192271,
+       "max": -62
+      },
+      "55": {
+       "busy": 0.24342105263157895,
+       "max": -49
+      },
+      "56": {
+       "busy": 0.0687382297551789,
+       "max": -66
+      },
+      "57": {
+       "busy": 0.19303201506591336,
+       "max": -61
+      },
+      "58": {
+       "busy": 0.10367577756833177,
+       "max": -62
+      },
+      "59": {
+       "busy": 0.21657250470809794,
+       "max": -71
+      },
+      "60": {
+       "busy": 0.13854853911404336,
+       "max": -68
+      },
+      "61": {
+       "busy": 0.14030131826741996,
+       "max": -60
+      },
+      "62": {
+       "busy": 0.12441093308199812,
+       "max": -69
+      },
+      "63": {
+       "busy": 0.22504708097928436,
+       "max": -59
+      },
+      "64": {
+       "busy": 0.19397363465160075,
+       "max": -67
+      },
+      "65": {
+       "busy": 0.09519321394910461,
+       "max": -58
+      },
+      "66": {
+       "busy": 0.22504708097928436,
+       "max": -69
+      },
+      "67": {
+       "busy": 0.22598870056497175,
+       "max": -57
+      },
+      "68": {
+       "busy": 0.7823639774859287,
+       "max": -56
+      },
+      "69": {
+       "busy": 0.7887323943661971,
+       "max": -48
+      },
+      "70": {
+       "busy": 0.8142589118198874,
+       "max": -52
+      },
+      "71": {
+       "busy": 0.8169014084507042,
+       "max": -59
+      },
+      "72": {
+       "busy": 0.2495291902071563,
+       "max": -59
+      },
+      "73": {
+       "busy": 0.12629594721960416,
+       "max": -57
+      },
+      "74": {
+       "busy": 0.21960414703110273,
+       "max": -69
+      },
+      "75": {
+       "busy": 0.08671065032987747,
+       "max": -69
+      },
+      "76": {
+       "busy": 0.20263901979264845,
+       "max": -40
+      },
+      "77": {
+       "busy": 0.13006597549481622,
+       "max": -57
+      },
+      "78": {
+       "busy": 0.06314797360980208,
+       "max": -72
+      },
+      "79": {
+       "busy": 0.3220338983050847,
+       "max": -50
+      },
+      "80": {
+       "busy": 0.2627118644067797,
+       "max": -38
+      },
+      "81": {
+       "busy": 0.18096135721017909,
+       "max": -47
+      },
+      "82": {
+       "busy": 0.07445805843543826,
+       "max": -47
+      },
+      "83": {
+       "busy": 0.1705937794533459,
+       "max": -71
+      }
+     },
+     "on": {
+      "0": {
+       "busy": 0.09236569274269557,
+       "max": -48
+      },
+      "1": {
+       "busy": 0.1875589066918002,
+       "max": -43
+      },
+      "2": {
+       "busy": 0.1347785108388313,
+       "max": -44
+      },
+      "3": {
+       "busy": 0.18473138548539114,
+       "max": -48
+      },
+      "4": {
+       "busy": 0.0763430725730443,
+       "max": -49
+      },
+      "5": {
+       "busy": 0.16588124410933083,
+       "max": -53
+      },
+      "6": {
+       "busy": 0.07728557964184732,
+       "max": -45
+      },
+      "7": {
+       "busy": 0.1696512723845429,
+       "max": -32
+      },
+      "8": {
+       "busy": 0.10273327049952875,
+       "max": -23
+      },
+      "9": {
+       "busy": 0.477892756349953,
+       "max": -35
+      },
+      "10": {
+       "busy": 0.4703668861712135,
+       "max": -30
+      },
+      "11": {
+       "busy": 0.42521166509877706,
+       "max": -22
+      },
+      "12": {
+       "busy": 0.4506114769520226,
+       "max": -23
+      },
+      "13": {
+       "busy": 0.39040451552210725,
+       "max": -24
+      },
+      "14": {
+       "busy": 0.431796801505174,
+       "max": -22
+      },
+      "15": {
+       "busy": 0.541862652869238,
+       "max": -21
+      },
+      "16": {
+       "busy": 0.5851364063969896,
+       "max": -20
+      },
+      "17": {
+       "busy": 0.451552210724365,
+       "max": -19
+      },
+      "18": {
+       "busy": 0.6287593984962406,
+       "max": -18
+      },
+      "19": {
+       "busy": 0.40733772342427094,
+       "max": -20
+      },
+      "20": {
+       "busy": 0.5747883349012229,
+       "max": -21
+      },
+      "21": {
+       "busy": 0.3775894538606403,
+       "max": -23
+      },
+      "22": {
+       "busy": 0.4760112888052681,
+       "max": -25
+      },
+      "23": {
+       "busy": 0.3493408662900188,
+       "max": -28
+      },
+      "24": {
+       "busy": 0.4336782690498589,
+       "max": -30
+      },
+      "25": {
+       "busy": 0.5305738476011289,
+       "max": -26
+      },
+      "26": {
+       "busy": 0.3969896519285042,
+       "max": -32
+      },
+      "27": {
+       "busy": 0.17247879359095195,
+       "max": -45
+      },
+      "28": {
+       "busy": 0.10838831291234684,
+       "max": -41
+      },
+      "29": {
+       "busy": 0.2542372881355932,
+       "max": -49
+      },
+      "30": {
+       "busy": 0.3512241054613936,
+       "max": -43
+      },
+      "31": {
+       "busy": 0.3709981167608286,
+       "max": -42
+      },
+      "32": {
+       "busy": 0.23258003766478344,
+       "max": -41
+      },
+      "33": {
+       "busy": 0.2335216572504708,
+       "max": -45
+      },
+      "34": {
+       "busy": 0.18001885014137606,
+       "max": -46
+      },
+      "35": {
+       "busy": 0.2224316682375118,
+       "max": -46
+      },
+      "36": {
+       "busy": 0.17436380772855797,
+       "max": -47
+      },
+      "37": {
+       "busy": 0.16760828625235405,
+       "max": -52
+      },
+      "38": {
+       "busy": 0.1967984934086629,
+       "max": -55
+      },
+      "39": {
+       "busy": 0.2909604519774011,
+       "max": -47
+      },
+      "40": {
+       "busy": 0.2947269303201507,
+       "max": -55
+      },
+      "41": {
+       "busy": 0.2233741753063148,
+       "max": -57
+      },
+      "42": {
+       "busy": 0.2937853107344633,
+       "max": -51
+      },
+      "43": {
+       "busy": 0.22504708097928436,
+       "max": -54
+      },
+      "44": {
+       "busy": 0.295668549905838,
+       "max": -54
+      },
+      "45": {
+       "busy": 0.268361581920904,
+       "max": -56
+      },
+      "46": {
+       "busy": 0.3135593220338983,
+       "max": -51
+      },
+      "47": {
+       "busy": 0.15928369462770972,
+       "max": -59
+      },
+      "48": {
+       "busy": 0.21657250470809794,
+       "max": -57
+      },
+      "49": {
+       "busy": 0.15551366635249764,
+       "max": -35
+      },
+      "50": {
+       "busy": 0.2391713747645951,
+       "max": -23
+      },
+      "51": {
+       "busy": 0.1423185673892554,
+       "max": -32
+      },
+      "52": {
+       "busy": 0.2975517890772128,
+       "max": -33
+      },
+      "53": {
+       "busy": 0.16760828625235405,
+       "max": -44
+      },
+      "54": {
+       "busy": 0.275894538606403,
+       "max": -45
+      },
+      "55": {
+       "busy": 0.25281954887218044,
+       "max": -61
+      },
+      "56": {
+       "busy": 0.2580037664783427,
+       "max": -45
+      },
+      "57": {
+       "busy": 0.2382297551789077,
+       "max": -59
+      },
+      "58": {
+       "busy": 0.211864406779661,
+       "max": -53
+      },
+      "59": {
+       "busy": 0.3236124176857949,
+       "max": -60
+      },
+      "60": {
+       "busy": 0.2033898305084746,
+       "max": -51
+      },
+      "61": {
+       "busy": 0.22598870056497175,
+       "max": -47
+      },
+      "62": {
+       "busy": 0.17796610169491525,
+       "max": -72
+      },
+      "63": {
+       "busy": 0.2184557438794727,
+       "max": -58
+      },
+      "64": {
+       "busy": 0.09896324222431668,
+       "max": -60
+      },
+      "65": {
+       "busy": 0.18473138548539114,
+       "max": -60
+      },
+      "66": {
+       "busy": 0.18944392082940623,
+       "max": -58
+      },
+      "67": {
+       "busy": 0.26246472248353714,
+       "max": -65
+      },
+      "68": {
+       "busy": 0.8142589118198874,
+       "max": -58
+      },
+      "69": {
+       "busy": 0.8272300469483568,
+       "max": -49
+      },
+      "70": {
+       "busy": 0.8208255159474672,
+       "max": -53
+      },
+      "71": {
+       "busy": 0.7763157894736842,
+       "max": -57
+      },
+      "72": {
+       "busy": 0.11498586239396795,
+       "max": -58
+      },
+      "73": {
+       "busy": 0.1526861451460886,
+       "max": -61
+      },
+      "74": {
+       "busy": 0.12064090480678605,
+       "max": -71
+      },
+      "75": {
+       "busy": 0.10273327049952875,
+       "max": -57
+      },
+      "76": {
+       "busy": 0.20056497175141244,
+       "max": -57
+      },
+      "77": {
+       "busy": 0.09613572101790764,
+       "max": -68
+      },
+      "78": {
+       "busy": 0.1526861451460886,
+       "max": -68
+      },
+      "79": {
+       "busy": 0.16399622997172478,
+       "max": -49
+      },
+      "80": {
+       "busy": 0.23634651600753295,
+       "max": -39
+      },
+      "81": {
+       "busy": 0.14985862393967955,
+       "max": -45
+      },
+      "82": {
+       "busy": 0.24199623352165725,
+       "max": -51
+      },
+      "83": {
+       "busy": 0.1885014137606032,
+       "max": -64
+      }
+     },
+     "candidates": [
+      {
+       "channel": 50,
+       "rise_db": 48,
+       "busy_gain": 0.1628,
+       "busy_off": 0.0763430725730443,
+       "max_on": -23,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 56,
+       "rise_db": 21,
+       "busy_gain": 0.1893,
+       "busy_off": 0.0687382297551789,
+       "max_on": -45,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 8,
+       "rise_db": 17,
+       "busy_gain": -0.128,
+       "busy_off": 0.23069679849340866,
+       "max_on": -23,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 61,
+       "rise_db": 13,
+       "busy_gain": 0.0857,
+       "busy_off": 0.14030131826741996,
+       "max_on": -47,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 39,
+       "rise_db": 12,
+       "busy_gain": 0.1562,
+       "busy_off": 0.1347785108388313,
+       "max_on": -47,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 75,
+       "rise_db": 12,
+       "busy_gain": 0.016,
+       "busy_off": 0.08671065032987747,
+       "max_on": -57,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 66,
+       "rise_db": 11,
+       "busy_gain": -0.0356,
+       "busy_off": 0.22504708097928436,
+       "max_on": -58,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 25,
+       "rise_db": 7,
+       "busy_gain": 0.0151,
+       "busy_off": 0.51552210724365,
+       "max_on": -26,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 42,
+       "rise_db": 6,
+       "busy_gain": 0.06,
+       "busy_off": 0.23374175306314798,
+       "max_on": -51,
+       "quiet_when_off": false,
+       "plateau": null
+      }
+     ],
+     "channels_scanned": 84,
+     "grid": "1 MHz, 2400-2483 MHz"
+    },
+    "S2_traces": {
+     "label": "MEASURED (energy bursts, not packets)",
+     "per_channel": {
+      "50": {
+       "acquisition": "A003",
+       "bursts": 146,
+       "primary": 102,
+       "weaker": 44,
+       "length_us_median": 1250.0,
+       "length_us_values": [
+        [
+         1251,
+         22
+        ],
+        [
+         1250,
+         21
+        ],
+        [
+         1236,
+         20
+        ],
+        [
+         1222,
+         7
+        ]
+       ],
+       "level_dbm_median": -23.0,
+       "repeat": {
+        "period_us": 5119.785108024691,
+        "se_us": 14.348342584767579,
+        "sd_us": 86.09005550860547,
+        "n": 36,
+        "packets_per_dwell": 1.0,
+        "shortest_interval_us": 5134,
+        "within_dwell_us": null
+       },
+       "weaker_bursts": {
+        "count": 44,
+        "level_dbm_median": -63.5,
+        "delay_after_primary_us_median": 4845.5,
+        "note": "a second, weaker emitter answering on the same channel (e.g. a receiver's replies) is one explanation; not decoded"
+       }
+      },
+      "56": {
+       "acquisition": "A004",
+       "bursts": 327,
+       "primary": 327,
+       "weaker": 0,
+       "length_us_median": 287,
+       "length_us_values": [
+        [
+         0,
+         19
+        ],
+        [
+         86,
+         15
+        ],
+        [
+         14,
+         14
+        ],
+        [
+         373,
+         9
+        ]
+       ],
+       "level_dbm_median": -64,
+       "repeat": {
+        "period_us": 1771.7133489633438,
+        "se_us": 2.2659200848514955,
+        "sd_us": 20.890750958961235,
+        "n": 85,
+        "packets_per_dwell": 2.55,
+        "shortest_interval_us": 57,
+        "within_dwell_us": 344
+       }
+      },
+      "8": {
+       "acquisition": "A005",
+       "bursts": 75,
+       "primary": 75,
+       "weaker": 0,
+       "length_us_median": 86,
+       "length_us_values": [
+        [
+         0,
+         11
+        ],
+        [
+         43,
+         8
+        ],
+        [
+         29,
+         7
+        ],
+        [
+         58,
+         3
+        ]
+       ],
+       "level_dbm_median": -41,
+       "repeat": {
+        "period_us": 7330.985282898919,
+        "se_us": 38.7793774539433,
+        "sd_us": 128.6166446182976,
+        "n": 11,
+        "packets_per_dwell": 1.79,
+        "shortest_interval_us": 101,
+        "within_dwell_us": 1773
+       }
+      },
+      "61": {
+       "acquisition": "A006",
+       "bursts": 49,
+       "primary": 49,
+       "weaker": 0,
+       "length_us_median": 86,
+       "length_us_values": [
+        [
+         86,
+         15
+        ],
+        [
+         72,
+         6
+        ],
+        [
+         71,
+         4
+        ],
+        [
+         14,
+         3
+        ]
+       ],
+       "level_dbm_median": -60,
+       "repeat": {
+        "period_us": 11063.327194011508,
+        "se_us": 40.912657633589454,
+        "sd_us": 122.73797290076836,
+        "n": 9,
+        "packets_per_dwell": 3.27,
+        "shortest_interval_us": 72,
+        "within_dwell_us": 4510
+       }
+      },
+      "39": {
+       "acquisition": "A007",
+       "bursts": 600,
+       "primary": 600,
+       "weaker": 0,
+       "length_us_median": 58.0,
+       "length_us_values": [
+        [
+         0,
+         103
+        ],
+        [
+         14,
+         51
+        ],
+        [
+         43,
+         47
+        ],
+        [
+         29,
+         32
+        ]
+       ],
+       "level_dbm_median": -68.0,
+       "repeat": {
+        "period_us": 128.10247101099057,
+        "se_us": 0.12485856544575907,
+        "sd_us": 1.5138296537855296,
+        "n": 147,
+        "packets_per_dwell": 1.48,
+        "shortest_interval_us": 57,
+        "within_dwell_us": 86
+       }
+      },
+      "75": {
+       "acquisition": "A008",
+       "bursts": 39,
+       "primary": 39,
+       "weaker": 0,
+       "length_us_median": 86,
+       "length_us_values": [
+        [
+         86,
+         8
+        ],
+        [
+         0,
+         4
+        ],
+        [
+         72,
+         3
+        ],
+        [
+         1235,
+         2
+        ]
+       ],
+       "level_dbm_median": -60,
+       "repeat": {
+        "period_us": 2728.6377839665224,
+        "se_us": 5.973014065166358,
+        "sd_us": 18.88832894214709,
+        "n": 10,
+        "packets_per_dwell": 1.15,
+        "shortest_interval_us": 272,
+        "within_dwell_us": 398
+       }
+      },
+      "66": {
+       "acquisition": "A009",
+       "bursts": 51,
+       "primary": 51,
+       "weaker": 0,
+       "length_us_median": 72,
+       "length_us_values": [
+        [
+         0,
+         8
+        ],
+        [
+         86,
+         7
+        ],
+        [
+         14,
+         6
+        ],
+        [
+         72,
+         5
+        ]
+       ],
+       "level_dbm_median": -64,
+       "repeat": {
+        "period_us": 4119.463661120296,
+        "se_us": 18.63501366034993,
+        "sd_us": 64.55358091893231,
+        "n": 12,
+        "packets_per_dwell": 1.09,
+        "shortest_interval_us": 171,
+        "within_dwell_us": 2172
+       }
+      },
+      "25": {
+       "acquisition": "A010",
+       "bursts": 170,
+       "primary": 170,
+       "weaker": 0,
+       "length_us_median": 57.5,
+       "length_us_values": [
+        [
+         0,
+         29
+        ],
+        [
+         29,
+         18
+        ],
+        [
+         14,
+         16
+        ],
+        [
+         15,
+         8
+        ]
+       ],
+       "level_dbm_median": -54.0,
+       "repeat": {
+        "period_us": 3586.1564844877344,
+        "se_us": 10.79519049420824,
+        "sd_us": 52.885416773907096,
+        "n": 24,
+        "packets_per_dwell": 2.0,
+        "shortest_interval_us": 58,
+        "within_dwell_us": 814
+       }
+      },
+      "42": {
+       "acquisition": "A011",
+       "bursts": 262,
+       "primary": 3,
+       "weaker": 259,
+       "length_us_median": 58,
+       "length_us_values": [
+        [
+         58,
+         2
+        ],
+        [
+         29,
+         1
+        ]
+       ],
+       "level_dbm_median": -29,
+       "repeat": null,
+       "weaker_bursts": {
+        "count": 259,
+        "level_dbm_median": -69,
+        "delay_after_primary_us_median": 132355.0,
+        "note": "a second, weaker emitter answering on the same channel (e.g. a receiver's replies) is one explanation; not decoded"
+       }
+      }
+     },
+     "confirmed": [
+      50,
+      56,
+      8,
+      61,
+      39,
+      75,
+      66,
+      25,
+      42
+     ],
+     "energy_only_not_confirmed": [],
+     "burst_us_median_all": 86,
+     "repeat_period_energy": {
+      "period_us": 127.87011821082783,
+      "se_us": 0.08490843392656346,
+      "channels": 8
+     },
+     "adjacent_leakage_set_aside": {},
+     "order_energy": {
+      "label": "UNRESOLVED (phase uncertainty too large: energy bursts)",
+      "order_cyclic": null,
+      "phase_us": {
+       "50": 2.4,
+       "66": 6.1,
+       "8": 9.0,
+       "75": 20.3,
+       "56": 43.1,
+       "39": 44.1,
+       "61": 50.8,
+       "25": 72.9,
+       "42": 96.5
+      },
+      "phase_sigma_us": {
+       "50": 473.6,
+       "66": 9007.9,
+       "8": 3091.8,
+       "75": 7630.9,
+       "56": 1845.2,
+       "39": 5863.2,
+       "61": 4652.1,
+       "25": 10340.6,
+       "42": 11897.3
+      },
+      "adjacent_gaps": [
+       {
+        "from": 50,
+        "to": 66,
+        "gap_us": 3.7,
+        "sigma_us": 9007.9
+       },
+       {
+        "from": 66,
+        "to": 8,
+        "gap_us": 2.9,
+        "sigma_us": 9007.9
+       },
+       {
+        "from": 8,
+        "to": 75,
+        "gap_us": 11.3,
+        "sigma_us": 7630.9
+       },
+       {
+        "from": 75,
+        "to": 56,
+        "gap_us": 22.9,
+        "sigma_us": 7630.9
+       },
+       {
+        "from": 56,
+        "to": 39,
+        "gap_us": 1.0,
+        "sigma_us": 5863.2
+       },
+       {
+        "from": 39,
+        "to": 61,
+        "gap_us": 6.7,
+        "sigma_us": 5863.2
+       },
+       {
+        "from": 61,
+        "to": 25,
+        "gap_us": 22.1,
+        "sigma_us": 10340.6
+       },
+       {
+        "from": 25,
+        "to": 42,
+        "gap_us": 23.5,
+        "sigma_us": 11897.3
+       },
+       {
+        "from": 42,
+        "to": 50,
+        "gap_us": 33.8,
+        "sigma_us": 11897.3
+       }
+      ],
+      "period_us": 127.87,
+      "period_se_us": 0.085
+     },
+     "resurvey": {
+      "done": false,
+      "reason": "repeat period within the survey dwell"
+     }
+    },
+    "S3_bandwidth": {
+     "acquisition": "A012",
+     "channel": 50,
+     "grid_khz": 250,
+     "filter": "rx_bw code 85 (175 kHz)",
+     "levels": {
+      "2447.0": -66,
+      "2447.25": -47,
+      "2447.5": -69,
+      "2447.75": -69,
+      "2448.0": -67,
+      "2448.25": -70,
+      "2448.5": -71,
+      "2448.75": -57,
+      "2449.0": -66,
+      "2449.25": -57,
+      "2449.5": -53,
+      "2449.75": -27,
+      "2450.0": -30,
+      "2450.25": -25,
+      "2450.5": -56,
+      "2450.75": -55,
+      "2451.0": -60,
+      "2451.25": -57,
+      "2451.5": -62,
+      "2451.75": -65,
+      "2452.0": -64,
+      "2452.25": -66,
+      "2452.5": -71,
+      "2452.75": -75,
+      "2453.0": -53
+     },
+     "peak_dbm": -25,
+     "width_10db_mhz": 0.75,
+     "centre_mhz": 2450.0,
+     "label": "MEASURED (coarse: 250 kHz grid, 175 kHz filter, peak hold)"
+    },
+    "S4_phy_search": {
+     "label": "MEASURED per test; rate posterior is a model output (likelihoods stated in the planner)",
+     "prior": {
+      "2M": 0.0341,
+      "1M": 0.103,
+      "500k": 0.1793,
+      "250k": 0.0,
+      "125k": 0.0,
+      "50k": 0.0,
+      "31k": 0.0
+     },
+     "tests": [
+      {
+       "acquisition": "A013",
+       "test": [
+        "pre16",
+        "500k"
+       ],
+       "channel": 50,
+       "capture_bytes": 12,
+       "captures": 0,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=500000 dev_hz=250000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 0,
+        "malformed": 0,
+        "keys": 0,
+        "top_clusters": [],
+        "chance_shared_key_pairs": 0.0,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": null,
+          "32": null,
+          "64": null,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.0,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 0,
+         "median": null,
+         "p90": null
+        },
+        "flags": []
+       },
+       "classification": "NO SYNC (nothing matched the sync word: wrong rate / deviation / sync type, or nothing on air on this channel during the capture)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "500k"
+        ],
+        "p_positive": 0.3957,
+        "info_bits": 0.5473,
+        "per_cost": 0.5473
+       }
+      },
+      {
+       "acquisition": "A014",
+       "test": [
+        "pre16",
+        "1M"
+       ],
+       "channel": 50,
+       "capture_bytes": 14,
+       "captures": 1,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 1,
+        "malformed": 0,
+        "keys": 1,
+        "top_clusters": [
+         {
+          "key_hex": "c2718c",
+          "count": 1
+         }
+        ],
+        "chance_shared_key_pairs": 0.0,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": 0.146,
+          "32": 0.25,
+          "64": 0.333,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.3,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 1,
+         "median": -75,
+         "p90": -75
+        },
+        "flags": []
+       },
+       "classification": "CAPTURES WITHOUT STRUCTURE (syncs on noise or at the wrong rate; not a device limit)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "1M"
+        ],
+        "p_positive": 0.37,
+        "info_bits": 0.5488,
+        "per_cost": 0.5488
+       }
+      },
+      {
+       "acquisition": "A015",
+       "test": [
+        "pre16",
+        "2M"
+       ],
+       "channel": 50,
+       "capture_bytes": 25,
+       "captures": 0,
+       "device": "device_error",
+       "readback": null,
+       "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+       "classification": "INSTRUMENT LIMITATION (the device refused this setting)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "2M"
+        ],
+        "p_positive": 0.2003,
+        "info_bits": 0.4469,
+        "per_cost": 0.4469
+       }
+      },
+      {
+       "acquisition": "A016",
+       "test": [
+        "pre8",
+        "500k"
+       ],
+       "channel": 50,
+       "capture_bytes": 12,
+       "captures": 1,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=500000 dev_hz=250000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 1,
+        "malformed": 0,
+        "keys": 1,
+        "top_clusters": [
+         {
+          "key_hex": "01017f",
+          "count": 1
+         }
+        ],
+        "chance_shared_key_pairs": 0.0,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": 0.35,
+          "32": 0.344,
+          "64": 0.312,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.29,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 1,
+         "median": -99,
+         "p90": -99
+        },
+        "flags": []
+       },
+       "classification": "CAPTURES WITHOUT STRUCTURE (syncs on noise or at the wrong rate; not a device limit)",
+       "planner_choice": {
+        "test": [
+         "pre8",
+         "500k"
+        ],
+        "p_positive": 0.2457,
+        "info_bits": 0.542,
+        "per_cost": 0.4169
+       }
+      },
+      {
+       "acquisition": "A017",
+       "test": [
+        "pre8",
+        "2M"
+       ],
+       "channel": 50,
+       "capture_bytes": 25,
+       "captures": 0,
+       "device": "device_error",
+       "readback": null,
+       "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+       "classification": "INSTRUMENT LIMITATION (the device refused this setting)",
+       "planner_choice": {
+        "test": [
+         "pre8",
+         "2M"
+        ],
+        "p_positive": 0.2887,
+        "info_bits": 0.591,
+        "per_cost": 0.4546
+       }
+      },
+      {
+       "acquisition": "A018",
+       "test": [
+        "pre8",
+        "1M"
+       ],
+       "channel": 50,
+       "capture_bytes": 14,
+       "captures": 12,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 12,
+        "malformed": 0,
+        "keys": 12,
+        "top_clusters": [
+         {
+          "key_hex": "e68434",
+          "count": 1
+         },
+         {
+          "key_hex": "f50169",
+          "count": 1
+         },
+         {
+          "key_hex": "e9927c",
+          "count": 1
+         },
+         {
+          "key_hex": "37c77b",
+          "count": 1
+         },
+         {
+          "key_hex": "3c5c43",
+          "count": 1
+         }
+        ],
+        "chance_shared_key_pairs": 3.933906555175781e-06,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": 0.286,
+          "32": 0.24,
+          "64": 0.281,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 3.66,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 12,
+         "median": -77,
+         "p90": -75
+        },
+        "flags": []
+       },
+       "classification": "CAPTURES WITHOUT STRUCTURE (syncs on noise or at the wrong rate; not a device limit)",
+       "planner_choice": {
+        "test": [
+         "pre8",
+         "1M"
+        ],
+        "p_positive": 0.1894,
+        "info_bits": 0.4555,
+        "per_cost": 0.3504
+       }
+      },
+      {
+       "acquisition": "A019",
+       "test": [
+        "xn297",
+        "1M"
+       ],
+       "channel": 50,
+       "capture_bytes": 14,
+       "captures": 0,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=50 freq=2450000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "xn297": {
+        "captures": 0,
+        "with_crc_valid_frame": 0,
+        "addresses": []
+       },
+       "positive": false,
+       "classification": "NO SYNC (no capture after the XN297 preamble)",
+       "planner_choice": {
+        "test": [
+         "xn297",
+         "1M"
+        ],
+        "p_positive": 0.0117,
+        "info_bits": 0.0273,
+        "per_cost": 0.0273
+       }
+      }
+     ],
+     "planner_history": [
+      {
+       "test": [
+        "pre16",
+        "500k"
+       ],
+       "positive": false,
+       "note": "A013",
+       "posterior": {
+        "2M": 0.1486,
+        "1M": 0.4487,
+        "500k": 0.1594,
+        "250k": 0.0,
+        "125k": 0.0,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.2433
+       }
+      },
+      {
+       "test": [
+        "pre16",
+        "1M"
+       ],
+       "positive": false,
+       "note": "A014",
+       "posterior": {
+        "2M": 0.2312,
+        "1M": 0.1424,
+        "500k": 0.248,
+        "250k": 0.0,
+        "125k": 0.0,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.3784
+       }
+      },
+      {
+       "test": [
+        "pre16",
+        "2M"
+       ],
+       "positive": null,
+       "note": "not executed: COM7: 'preset nrf2mble' -> radio init status=0x0002"
+      },
+      {
+       "test": [
+        "pre8",
+        "500k"
+       ],
+       "positive": false,
+       "note": "A016",
+       "posterior": {
+        "2M": 0.2973,
+        "1M": 0.1832,
+        "500k": 0.0329,
+        "250k": 0.0,
+        "125k": 0.0,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.4866
+       }
+      },
+      {
+       "test": [
+        "pre8",
+        "2M"
+       ],
+       "positive": null,
+       "note": "not executed: COM7: 'preset nrf2mble' -> radio init status=0x0002"
+      },
+      {
+       "test": [
+        "pre8",
+        "1M"
+       ],
+       "positive": false,
+       "note": "A018",
+       "posterior": {
+        "2M": 0.3558,
+        "1M": 0.0226,
+        "500k": 0.0393,
+        "250k": 0.0,
+        "125k": 0.0,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.5823
+       }
+      },
+      {
+       "test": [
+        "xn297",
+        "1M"
+       ],
+       "positive": false,
+       "note": "A019",
+       "posterior": {
+        "2M": 0.3582,
+        "1M": 0.016,
+        "500k": 0.0396,
+        "250k": 0.0,
+        "125k": 0.0,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.5862
+       }
+      }
+     ],
+     "posterior": {
+      "2M": 0.3582,
+      "1M": 0.016,
+      "500k": 0.0396,
+      "250k": 0.0,
+      "125k": 0.0,
+      "50k": 0.0,
+      "31k": 0.0,
+      "outside_tested_phys": 0.5862
+     },
+     "remaining_candidates": [
+      {
+       "test": [
+        "pre16",
+        "125k"
+       ],
+       "p_positive": 0.02,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre8",
+        "125k"
+       ],
+       "p_positive": 0.03,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre16",
+        "250k"
+       ],
+       "p_positive": 0.02,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre8",
+        "250k"
+       ],
+       "p_positive": 0.03,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "xn297",
+        "250k"
+       ],
+       "p_positive": 0.005,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre16",
+        "31k"
+       ],
+       "p_positive": 0.02,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre8",
+        "31k"
+       ],
+       "p_positive": 0.03,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre16",
+        "50k"
+       ],
+       "p_positive": 0.02,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      }
+     ],
+     "stopped_because": "planner: no remaining test with >= 0.02 bits expected information",
+     "sync_comparison": null
+    },
+    "S9_next": [
+     {
+      "acquisition": "pre16 at 125k",
+      "expected_info_bits": 0.0,
+      "how": "run again with --extend <this run folder> (more time per test, another channel)"
+     },
+     {
+      "acquisition": "pre8 at 125k",
+      "expected_info_bits": 0.0,
+      "how": "run again with --extend <this run folder> (more time per test, another channel)"
+     },
+     {
+      "acquisition": "pre16 at 250k",
+      "expected_info_bits": 0.0,
+      "how": "run again with --extend <this run folder> (more time per test, another channel)"
+     },
+     {
+      "acquisition": "bit rate / deviation / sync measured directly",
+      "capability_needed": "an SDR capture (mpm-v2 tools/bench/sdr.py with an ESP32-S3 running esp-sdr) - not available on the dongle alone"
+     },
+     {
+      "acquisition": "preamble-less capture with carrier sense and 1-byte sync pairs (Raphael's Sanwa/WirelessUSB method, `rxraw <len> <dbm>`)",
+      "capability_needed": "host-side despreading / code search for an unknown chip code (not implemented in HOPDIAG-NG)"
+     }
+    ]
+   },
+   "started_utc": "2026-12-18T17:00:52Z",
+   "instruments": [
+    {
+     "id": "dongle0",
+     "info": {
+      "bench": "1",
+      "sniffer": "13",
+      "dev": "cc2652p",
+      "phy": "none",
+      "rate": "0",
+      "dev_hz": "0",
+      "rx_bw": "0",
+      "fsk": "0",
+      "ch": "40",
+      "freq": "2440000",
+      "chplan": "2400000000/1000000",
+      "framing": "raw",
+      "esb": "0",
+      "ack": "0",
+      "pwr": "0x7217",
+      "trim": "0",
+      "autotrim": "off",
+      "hposc": "0",
+      "chip": "cc2652p"
+     }
+    }
+   ],
+   "outcome": "RF OBSERVED, NOT DEMODULATED with the tested bench PHYs",
+   "elapsed_s": 93.5
+  },
+  "B1r_restart": {
+   "decision": {
+    "restart": true,
+    "reason": "the first 38.86 s after power-on were not observed on a working channel; startup / binding packets may have ended before discovery reached them",
+    "unobserved_after_power_on_s": 38.86
+   },
+   "energy": {
+    "acquisition": "A020",
+    "bursts": 600,
+    "first_burst_ms": 321.023,
+    "repeat": {
+     "period_us": 1702.0155423607694,
+     "se_us": 1.9012484321352372,
+     "sd_us": 23.822574573487675,
+     "n": 157,
+     "packets_per_dwell": 1.16,
+     "shortest_interval_us": 101,
+     "within_dwell_us": 696
+    },
+    "burst_lengths": [
+     [
+      1250,
+      62
+     ],
+     [
+      1236,
+      59
+     ],
+     [
+      86,
+      52
+     ],
+     [
+      0,
+      46
+     ]
+    ]
+   }
+  },
+  "B2_binding": {
+   "watched": null,
+   "survey_after": {
+    "acquisition": "A021",
+    "candidates": [
+     {
+      "channel": 50,
+      "rise_db": 49,
+      "busy_gain": 0.1638,
+      "busy_off": 0.0763430725730443,
+      "max_on": -22,
+      "quiet_when_off": false,
+      "plateau": null
+     },
+     {
+      "channel": 41,
+      "rise_db": 29,
+      "busy_gain": 0.1251,
+      "busy_off": 0.13666352497643733,
+      "max_on": -28,
+      "quiet_when_off": false,
+      "plateau": null
+     },
+     {
+      "channel": 64,
+      "rise_db": 26,
+      "busy_gain": -0.0358,
+      "busy_off": 0.19397363465160075,
+      "max_on": -41,
+      "quiet_when_off": false,
+      "plateau": null
+     },
+     {
+      "channel": 72,
+      "rise_db": 9,
+      "busy_gain": -0.1468,
+      "busy_off": 0.2495291902071563,
+      "max_on": -50,
+      "quiet_when_off": false,
+      "plateau": null
+     },
+     {
+      "channel": 68,
+      "rise_db": 7,
+      "busy_gain": 0.0328,
+      "busy_off": 0.7823639774859287,
+      "max_on": -49,
+      "quiet_when_off": false,
+      "plateau": null
+     },
+     {
+      "channel": 25,
+      "rise_db": 7,
+      "busy_gain": -0.0254,
+      "busy_off": 0.51552210724365,
+      "max_on": -26,
+      "quiet_when_off": false,
+      "plateau": null
+     }
+    ]
+   }
+  },
+  "B3_link": {
+   "format": "hdng-blind/1",
+   "supplied": "nothing (no manufacturer, model, chip, protocol, address, rate, length or channels)",
+   "stages": {
+    "S1_survey": {
+     "label": "FREQUENCY DETECTION (energy only; not packets)",
+     "off": {
+      "0": {
+       "busy": 0.14514608859566447,
+       "max": -49
+      },
+      "1": {
+       "busy": 0.1347785108388313,
+       "max": -48
+      },
+      "2": {
+       "busy": 0.2403393025447691,
+       "max": -40
+      },
+      "3": {
+       "busy": 0.10744580584354382,
+       "max": -47
+      },
+      "4": {
+       "busy": 0.176248821866164,
+       "max": -49
+      },
+      "5": {
+       "busy": 0.1112158341187559,
+       "max": -42
+      },
+      "6": {
+       "busy": 0.117813383600377,
+       "max": -58
+      },
+      "7": {
+       "busy": 0.1291234684260132,
+       "max": -38
+      },
+      "8": {
+       "busy": 0.23069679849340866,
+       "max": -40
+      },
+      "9": {
+       "busy": 0.20527306967984935,
+       "max": -36
+      },
+      "10": {
+       "busy": 0.5014111006585137,
+       "max": -31
+      },
+      "11": {
+       "busy": 0.3587570621468927,
+       "max": -21
+      },
+      "12": {
+       "busy": 0.4891815616180621,
+       "max": -23
+      },
+      "13": {
+       "busy": 0.3932267168391345,
+       "max": -22
+      },
+      "14": {
+       "busy": 0.7765258215962442,
+       "max": -23
+      },
+      "15": {
+       "busy": 0.5183443085606774,
+       "max": -21
+      },
+      "16": {
+       "busy": 0.6644736842105263,
+       "max": -20
+      },
+      "17": {
+       "busy": 0.7276995305164319,
+       "max": -19
+      },
+      "18": {
+       "busy": 0.6400375939849624,
+       "max": -19
+      },
+      "19": {
+       "busy": 0.6973684210526315,
+       "max": -20
+      },
+      "20": {
+       "busy": 0.5145813734713076,
+       "max": -22
+      },
+      "21": {
+       "busy": 0.631578947368421,
+       "max": -23
+      },
+      "22": {
+       "busy": 0.5559736594543744,
+       "max": -25
+      },
+      "23": {
+       "busy": 0.5,
+       "max": -28
+      },
+      "24": {
+       "busy": 0.3060263653483992,
+       "max": -29
+      },
+      "25": {
+       "busy": 0.51552210724365,
+       "max": -33
+      },
+      "26": {
+       "busy": 0.1988689915174364,
+       "max": -25
+      },
+      "27": {
+       "busy": 0.2806026365348399,
+       "max": -42
+      },
+      "28": {
+       "busy": 0.2495291902071563,
+       "max": -45
+      },
+      "29": {
+       "busy": 0.1828463713477851,
+       "max": -50
+      },
+      "30": {
+       "busy": 0.2947269303201507,
+       "max": -43
+      },
+      "31": {
+       "busy": 0.20829406220546653,
+       "max": -43
+      },
+      "32": {
+       "busy": 0.263653483992467,
+       "max": -45
+      },
+      "33": {
+       "busy": 0.3088512241054614,
+       "max": -45
+      },
+      "34": {
+       "busy": 0.300376647834275,
+       "max": -46
+      },
+      "35": {
+       "busy": 0.07917059377945335,
+       "max": -47
+      },
+      "36": {
+       "busy": 0.21677662582469368,
+       "max": -49
+      },
+      "37": {
+       "busy": 0.09896324222431668,
+       "max": -52
+      },
+      "38": {
+       "busy": 0.1536286522148916,
+       "max": -57
+      },
+      "39": {
+       "busy": 0.1347785108388313,
+       "max": -59
+      },
+      "40": {
+       "busy": 0.20923656927426956,
+       "max": -56
+      },
+      "41": {
+       "busy": 0.13666352497643733,
+       "max": -57
+      },
+      "42": {
+       "busy": 0.23374175306314798,
+       "max": -57
+      },
+      "43": {
+       "busy": 0.1526861451460886,
+       "max": -57
+      },
+      "44": {
+       "busy": 0.18190386427898209,
+       "max": -56
+      },
+      "45": {
+       "busy": 0.1828463713477851,
+       "max": -56
+      },
+      "46": {
+       "busy": 0.12252591894439209,
+       "max": -49
+      },
+      "47": {
+       "busy": 0.1470311027332705,
+       "max": -58
+      },
+      "48": {
+       "busy": 0.06503298774740811,
+       "max": -61
+      },
+      "49": {
+       "busy": 0.18832391713747645,
+       "max": -61
+      },
+      "50": {
+       "busy": 0.0763430725730443,
+       "max": -71
+      },
+      "51": {
+       "busy": 0.18096135721017909,
+       "max": -52
+      },
+      "52": {
+       "busy": 0.08294062205466542,
+       "max": -66
+      },
+      "53": {
+       "busy": 0.1705937794533459,
+       "max": -41
+      },
+      "54": {
+       "busy": 0.10084825636192271,
+       "max": -62
+      },
+      "55": {
+       "busy": 0.24342105263157895,
+       "max": -49
+      },
+      "56": {
+       "busy": 0.0687382297551789,
+       "max": -66
+      },
+      "57": {
+       "busy": 0.19303201506591336,
+       "max": -61
+      },
+      "58": {
+       "busy": 0.10367577756833177,
+       "max": -62
+      },
+      "59": {
+       "busy": 0.21657250470809794,
+       "max": -71
+      },
+      "60": {
+       "busy": 0.13854853911404336,
+       "max": -68
+      },
+      "61": {
+       "busy": 0.14030131826741996,
+       "max": -60
+      },
+      "62": {
+       "busy": 0.12441093308199812,
+       "max": -69
+      },
+      "63": {
+       "busy": 0.22504708097928436,
+       "max": -59
+      },
+      "64": {
+       "busy": 0.19397363465160075,
+       "max": -67
+      },
+      "65": {
+       "busy": 0.09519321394910461,
+       "max": -58
+      },
+      "66": {
+       "busy": 0.22504708097928436,
+       "max": -69
+      },
+      "67": {
+       "busy": 0.22598870056497175,
+       "max": -57
+      },
+      "68": {
+       "busy": 0.7823639774859287,
+       "max": -56
+      },
+      "69": {
+       "busy": 0.7887323943661971,
+       "max": -48
+      },
+      "70": {
+       "busy": 0.8142589118198874,
+       "max": -52
+      },
+      "71": {
+       "busy": 0.8169014084507042,
+       "max": -59
+      },
+      "72": {
+       "busy": 0.2495291902071563,
+       "max": -59
+      },
+      "73": {
+       "busy": 0.12629594721960416,
+       "max": -57
+      },
+      "74": {
+       "busy": 0.21960414703110273,
+       "max": -69
+      },
+      "75": {
+       "busy": 0.08671065032987747,
+       "max": -69
+      },
+      "76": {
+       "busy": 0.20263901979264845,
+       "max": -40
+      },
+      "77": {
+       "busy": 0.13006597549481622,
+       "max": -57
+      },
+      "78": {
+       "busy": 0.06314797360980208,
+       "max": -72
+      },
+      "79": {
+       "busy": 0.3220338983050847,
+       "max": -50
+      },
+      "80": {
+       "busy": 0.2627118644067797,
+       "max": -38
+      },
+      "81": {
+       "busy": 0.18096135721017909,
+       "max": -47
+      },
+      "82": {
+       "busy": 0.07445805843543826,
+       "max": -47
+      },
+      "83": {
+       "busy": 0.1705937794533459,
+       "max": -71
+      }
+     },
+     "on": {
+      "0": {
+       "busy": 0.117813383600377,
+       "max": -45
+      },
+      "1": {
+       "busy": 0.19604147031102734,
+       "max": -42
+      },
+      "2": {
+       "busy": 0.13383600377002827,
+       "max": -38
+      },
+      "3": {
+       "busy": 0.17153628652214892,
+       "max": -48
+      },
+      "4": {
+       "busy": 0.14043355325164938,
+       "max": -42
+      },
+      "5": {
+       "busy": 0.15551366635249764,
+       "max": -41
+      },
+      "6": {
+       "busy": 0.1958568738229755,
+       "max": -57
+      },
+      "7": {
+       "busy": 0.09707822808671066,
+       "max": -51
+      },
+      "8": {
+       "busy": 0.1696512723845429,
+       "max": -38
+      },
+      "9": {
+       "busy": 0.1828463713477851,
+       "max": -36
+      },
+      "10": {
+       "busy": 0.3625235404896422,
+       "max": -26
+      },
+      "11": {
+       "busy": 0.235626767200754,
+       "max": -24
+      },
+      "12": {
+       "busy": 0.6015037593984962,
+       "max": -23
+      },
+      "13": {
+       "busy": 0.47412982126058323,
+       "max": -23
+      },
+      "14": {
+       "busy": 0.6240601503759399,
+       "max": -22
+      },
+      "15": {
+       "busy": 0.45625587958607716,
+       "max": -21
+      },
+      "16": {
+       "busy": 0.631578947368421,
+       "max": -19
+      },
+      "17": {
+       "busy": 0.4393226716839135,
+       "max": -19
+      },
+      "18": {
+       "busy": 0.548447789275635,
+       "max": -19
+      },
+      "19": {
+       "busy": 0.5864661654135338,
+       "max": -20
+      },
+      "20": {
+       "busy": 0.5667293233082706,
+       "max": -20
+      },
+      "21": {
+       "busy": 0.46942615239887114,
+       "max": -23
+      },
+      "22": {
+       "busy": 0.3988711194731891,
+       "max": -25
+      },
+      "23": {
+       "busy": 0.674812030075188,
+       "max": -24
+      },
+      "24": {
+       "busy": 0.327683615819209,
+       "max": -29
+      },
+      "25": {
+       "busy": 0.46378174976481656,
+       "max": -33
+      },
+      "26": {
+       "busy": 0.2598870056497175,
+       "max": -37
+      },
+      "27": {
+       "busy": 0.20056497175141244,
+       "max": -44
+      },
+      "28": {
+       "busy": 0.10367577756833177,
+       "max": -43
+      },
+      "29": {
+       "busy": 0.2391713747645951,
+       "max": -43
+      },
+      "30": {
+       "busy": 0.4205079962370649,
+       "max": -42
+      },
+      "31": {
+       "busy": 0.3973634651600753,
+       "max": -45
+      },
+      "32": {
+       "busy": 0.3405456255879586,
+       "max": -45
+      },
+      "33": {
+       "busy": 0.3088512241054614,
+       "max": -44
+      },
+      "34": {
+       "busy": 0.40357478833490124,
+       "max": -46
+      },
+      "35": {
+       "busy": 0.3879472693032015,
+       "max": -47
+      },
+      "36": {
+       "busy": 0.39981185324553153,
+       "max": -49
+      },
+      "37": {
+       "busy": 0.20433145009416195,
+       "max": -52
+      },
+      "38": {
+       "busy": 0.263653483992467,
+       "max": -48
+      },
+      "39": {
+       "busy": 0.2231638418079096,
+       "max": -57
+      },
+      "40": {
+       "busy": 0.2937853107344633,
+       "max": -38
+      },
+      "41": {
+       "busy": 0.30950141110065854,
+       "max": -47
+      },
+      "42": {
+       "busy": 0.4082784571966134,
+       "max": -54
+      },
+      "43": {
+       "busy": 0.4336782690498589,
+       "max": -56
+      },
+      "44": {
+       "busy": 0.5051740357478833,
+       "max": -27
+      },
+      "45": {
+       "busy": 0.46942615239887114,
+       "max": -29
+      },
+      "46": {
+       "busy": 0.49200376293508935,
+       "max": -55
+      },
+      "47": {
+       "busy": 0.4026340545625588,
+       "max": -55
+      },
+      "48": {
+       "busy": 0.47318908748824084,
+       "max": -52
+      },
+      "49": {
+       "busy": 0.4167450611476952,
+       "max": -49
+      },
+      "50": {
+       "busy": 0.4543744120413923,
+       "max": -57
+      },
+      "51": {
+       "busy": 0.42521166509877706,
+       "max": -35
+      },
+      "52": {
+       "busy": 0.5371589840075258,
+       "max": -24
+      },
+      "53": {
+       "busy": 0.4412041392285983,
+       "max": -35
+      },
+      "54": {
+       "busy": 0.40733772342427094,
+       "max": -37
+      },
+      "55": {
+       "busy": 0.5126760563380282,
+       "max": -51
+      },
+      "56": {
+       "busy": 0.46146616541353386,
+       "max": -57
+      },
+      "57": {
+       "busy": 0.46754468485418627,
+       "max": -59
+      },
+      "58": {
+       "busy": 0.4007525870178739,
+       "max": -46
+      },
+      "59": {
+       "busy": 0.4506114769520226,
+       "max": -60
+      },
+      "60": {
+       "busy": 0.4026340545625588,
+       "max": -55
+      },
+      "61": {
+       "busy": 0.47507055503292567,
+       "max": -65
+      },
+      "62": {
+       "busy": 0.41768579492003766,
+       "max": -58
+      },
+      "63": {
+       "busy": 0.37347130761994357,
+       "max": -50
+      },
+      "64": {
+       "busy": 0.2297551789077213,
+       "max": -59
+      },
+      "65": {
+       "busy": 0.23728813559322035,
+       "max": -65
+      },
+      "66": {
+       "busy": 0.1696512723845429,
+       "max": -57
+      },
+      "67": {
+       "busy": 0.2664783427495292,
+       "max": -57
+      },
+      "68": {
+       "busy": 0.8133208255159474,
+       "max": -54
+      },
+      "69": {
+       "busy": 0.7593984962406015,
+       "max": -51
+      },
+      "70": {
+       "busy": 0.8245778611632271,
+       "max": -53
+      },
+      "71": {
+       "busy": 0.7821596244131456,
+       "max": -54
+      },
+      "72": {
+       "busy": 0.20433145009416195,
+       "max": -54
+      },
+      "73": {
+       "busy": 0.1470311027332705,
+       "max": -67
+      },
+      "74": {
+       "busy": 0.2551789077212806,
+       "max": -45
+      },
+      "75": {
+       "busy": 0.13383600377002827,
+       "max": -54
+      },
+      "76": {
+       "busy": 0.19491525423728814,
+       "max": -55
+      },
+      "77": {
+       "busy": 0.08953817153628653,
+       "max": -64
+      },
+      "78": {
+       "busy": 0.1817325800376648,
+       "max": -42
+      },
+      "79": {
+       "busy": 0.10367577756833177,
+       "max": -46
+      },
+      "80": {
+       "busy": 0.2558795860771402,
+       "max": -38
+      },
+      "81": {
+       "busy": 0.16022620169651272,
+       "max": -45
+      },
+      "82": {
+       "busy": 0.22504708097928436,
+       "max": -46
+      },
+      "83": {
+       "busy": 0.2504708097928437,
+       "max": -66
+      }
+     },
+     "candidates": [
+      {
+       "channel": 52,
+       "rise_db": 42,
+       "busy_gain": 0.4542,
+       "busy_off": 0.08294062205466542,
+       "max_on": -24,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 44,
+       "rise_db": 29,
+       "busy_gain": 0.3233,
+       "busy_off": 0.18190386427898209,
+       "max_on": -27,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 74,
+       "rise_db": 24,
+       "busy_gain": 0.0356,
+       "busy_off": 0.21960414703110273,
+       "max_on": -45,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 40,
+       "rise_db": 18,
+       "busy_gain": 0.0845,
+       "busy_off": 0.20923656927426956,
+       "max_on": -38,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 58,
+       "rise_db": 16,
+       "busy_gain": 0.2971,
+       "busy_off": 0.10367577756833177,
+       "max_on": -46,
+       "quiet_when_off": false,
+       "plateau": null
+      },
+      {
+       "channel": 63,
+       "rise_db": 9,
+       "busy_gain": 0.1484,
+       "busy_off": 0.22504708097928436,
+       "max_on": -50,
+       "quiet_when_off": false,
+       "plateau": null
+      }
+     ],
+     "channels_scanned": 84,
+     "grid": "1 MHz, 2400-2483 MHz"
+    },
+    "S2_traces": {
+     "label": "MEASURED (energy bursts, not packets)",
+     "per_channel": {
+      "52": {
+       "acquisition": "A023",
+       "bursts": 600,
+       "primary": 189,
+       "weaker": 411,
+       "length_us_median": 1222,
+       "length_us_values": [
+        [
+         216,
+         22
+        ],
+        [
+         230,
+         21
+        ],
+        [
+         215,
+         18
+        ],
+        [
+         1236,
+         14
+        ]
+       ],
+       "level_dbm_median": -26,
+       "repeat": null,
+       "weaker_bursts": {
+        "count": 411,
+        "level_dbm_median": -70,
+        "delay_after_primary_us_median": 1968,
+        "note": "a second, weaker emitter answering on the same channel (e.g. a receiver's replies) is one explanation; not decoded"
+       }
+      },
+      "44": {
+       "acquisition": "A024",
+       "bursts": 62,
+       "primary": 62,
+       "weaker": 0,
+       "length_us_median": 100.0,
+       "length_us_values": [
+        [
+         14,
+         7
+        ],
+        [
+         29,
+         4
+        ],
+        [
+         15,
+         3
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "level_dbm_median": -55.0,
+       "repeat": {
+        "period_us": 9949.368181818181,
+        "se_us": 44.88679119474161,
+        "sd_us": 148.8726444359865,
+        "n": 11,
+        "packets_per_dwell": 2.14,
+        "shortest_interval_us": 228,
+        "within_dwell_us": 686
+       }
+      },
+      "74": {
+       "acquisition": "A025",
+       "bursts": 102,
+       "primary": 2,
+       "weaker": 100,
+       "weaker_bursts": {
+        "count": 100,
+        "level_dbm_median": -58.0,
+        "delay_after_primary_us_median": 174503,
+        "note": "a second, weaker emitter answering on the same channel (e.g. a receiver's replies) is one explanation; not decoded"
+       }
+      },
+      "40": {
+       "acquisition": "A026",
+       "bursts": 228,
+       "primary": 228,
+       "weaker": 0,
+       "length_us_median": 331.0,
+       "length_us_values": [
+        [
+         331,
+         60
+        ],
+        [
+         345,
+         38
+        ],
+        [
+         330,
+         37
+        ],
+        [
+         346,
+         14
+        ]
+       ],
+       "level_dbm_median": -64.0,
+       "repeat": {
+        "period_us": 2577.831762384441,
+        "se_us": 8.394939622425841,
+        "sd_us": 44.421845024682504,
+        "n": 28,
+        "packets_per_dwell": 2.02,
+        "shortest_interval_us": 214,
+        "within_dwell_us": 801
+       }
+      },
+      "58": {
+       "acquisition": "A027",
+       "bursts": 600,
+       "primary": 1,
+       "weaker": 599,
+       "weaker_bursts": {
+        "count": 599,
+        "level_dbm_median": -67,
+        "delay_after_primary_us_median": 42196,
+        "note": "a second, weaker emitter answering on the same channel (e.g. a receiver's replies) is one explanation; not decoded"
+       }
+      },
+      "63": {
+       "acquisition": "A028",
+       "bursts": 107,
+       "primary": 107,
+       "weaker": 0,
+       "length_us_median": 215,
+       "length_us_values": [
+        [
+         216,
+         13
+        ],
+        [
+         86,
+         11
+        ],
+        [
+         1237,
+         8
+        ],
+        [
+         0,
+         7
+        ]
+       ],
+       "level_dbm_median": -52,
+       "repeat": {
+        "period_us": 3536.4378979563035,
+        "se_us": 13.04226340915845,
+        "sd_us": 50.51246898052105,
+        "n": 15,
+        "packets_per_dwell": 1.73,
+        "shortest_interval_us": 58,
+        "within_dwell_us": 1367
+       }
+      }
+     },
+     "confirmed": [
+      52,
+      44,
+      40,
+      63
+     ],
+     "energy_only_not_confirmed": [
+      74,
+      58
+     ],
+     "burst_us_median_all": 273.0,
+     "repeat_period_energy": {
+      "period_us": 2577.831762384441,
+      "se_us": 8.394939622425841,
+      "channels": 1
+     },
+     "adjacent_leakage_set_aside": {},
+     "order_energy": {
+      "label": "UNRESOLVED (phase uncertainty too large: energy bursts)",
+      "order_cyclic": null,
+      "phase_us": {
+       "63": 503.4,
+       "40": 505.7,
+       "44": 2205.0,
+       "52": 2527.4
+      },
+      "phase_sigma_us": {
+       "63": 38296.3,
+       "40": 23847.5,
+       "44": 9696.1,
+       "52": 1698.5
+      },
+      "adjacent_gaps": [
+       {
+        "from": 63,
+        "to": 40,
+        "gap_us": 2.2,
+        "sigma_us": 38296.3
+       },
+       {
+        "from": 40,
+        "to": 44,
+        "gap_us": 1699.4,
+        "sigma_us": 23847.5
+       },
+       {
+        "from": 44,
+        "to": 52,
+        "gap_us": 322.4,
+        "sigma_us": 9696.1
+       },
+       {
+        "from": 52,
+        "to": 63,
+        "gap_us": 553.9,
+        "sigma_us": 38296.3
+       }
+      ],
+      "period_us": 2577.832,
+      "period_se_us": 8.395
+     },
+     "resurvey": {
+      "done": false,
+      "reason": "repeat period within the survey dwell"
+     }
+    },
+    "S3_bandwidth": {
+     "acquisition": "A029",
+     "channel": 52,
+     "grid_khz": 250,
+     "filter": "rx_bw code 85 (175 kHz)",
+     "levels": {
+      "2449.0": -58,
+      "2449.25": -51,
+      "2449.5": -76,
+      "2449.75": -62,
+      "2450.0": -71,
+      "2450.25": -69,
+      "2450.5": -72,
+      "2450.75": -60,
+      "2451.0": -58,
+      "2451.25": -59,
+      "2451.5": -54,
+      "2451.75": -30,
+      "2452.0": -31,
+      "2452.25": -27,
+      "2452.5": -55,
+      "2452.75": -59,
+      "2453.0": -60,
+      "2453.25": -58,
+      "2453.5": -66,
+      "2453.75": -66,
+      "2454.0": -67,
+      "2454.25": -69,
+      "2454.5": -72,
+      "2454.75": -55,
+      "2455.0": -53
+     },
+     "peak_dbm": -27,
+     "width_10db_mhz": 0.75,
+     "centre_mhz": 2452.0,
+     "label": "MEASURED (coarse: 250 kHz grid, 175 kHz filter, peak hold)"
+    },
+    "S4_phy_search": {
+     "label": "MEASURED per test; rate posterior is a model output (likelihoods stated in the planner)",
+     "prior": {
+      "2M": 0.1837,
+      "1M": 0.045,
+      "500k": 0.1931,
+      "250k": 0.2155,
+      "125k": 0.0696,
+      "50k": 0.0,
+      "31k": 0.0
+     },
+     "tests": [
+      {
+       "acquisition": "A030",
+       "test": [
+        "pre16",
+        "250k"
+       ],
+       "channel": 52,
+       "capture_bytes": 12,
+       "captures": 0,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 0,
+        "malformed": 0,
+        "keys": 0,
+        "top_clusters": [],
+        "chance_shared_key_pairs": 0.0,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": null,
+          "32": null,
+          "64": null,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.0,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 0,
+         "median": null,
+         "p90": null
+        },
+        "flags": []
+       },
+       "classification": "NO SYNC (nothing matched the sync word: wrong rate / deviation / sync type, or nothing on air on this channel during the capture)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "250k"
+        ],
+        "p_positive": 0.2221,
+        "info_bits": 0.4722,
+        "per_cost": 0.4722
+       }
+      },
+      {
+       "acquisition": "A031",
+       "test": [
+        "pre16",
+        "500k"
+       ],
+       "channel": 52,
+       "capture_bytes": 21,
+       "captures": 0,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=500000 dev_hz=250000 rx_bw=97 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 0,
+        "malformed": 0,
+        "keys": 0,
+        "top_clusters": [],
+        "chance_shared_key_pairs": 0.0,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": null,
+          "32": null,
+          "64": null,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.0,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 0,
+         "median": null,
+         "p90": null
+        },
+        "flags": []
+       },
+       "classification": "NO SYNC (nothing matched the sync word: wrong rate / deviation / sync type, or nothing on air on this channel during the capture)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "500k"
+        ],
+        "p_positive": 0.2482,
+        "info_bits": 0.4971,
+        "per_cost": 0.4971
+       }
+      },
+      {
+       "acquisition": "A032",
+       "test": [
+        "pre16",
+        "2M"
+       ],
+       "channel": 52,
+       "capture_bytes": 72,
+       "captures": 0,
+       "device": "device_error",
+       "readback": null,
+       "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+       "classification": "INSTRUMENT LIMITATION (the device refused this setting)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "2M"
+        ],
+        "p_positive": 0.3029,
+        "info_bits": 0.5328,
+        "per_cost": 0.5328
+       }
+      },
+      {
+       "acquisition": "A033",
+       "test": [
+        "pre8",
+        "2M"
+       ],
+       "channel": 52,
+       "capture_bytes": 72,
+       "captures": 0,
+       "device": "device_error",
+       "readback": null,
+       "error": "COM7: 'preset nrf2mble' -> radio init status=0x0002",
+       "classification": "INSTRUMENT LIMITATION (the device refused this setting)",
+       "planner_choice": {
+        "test": [
+         "pre8",
+         "2M"
+        ],
+        "p_positive": 0.3455,
+        "info_bits": 0.636,
+        "per_cost": 0.4893
+       }
+      },
+      {
+       "acquisition": "A034",
+       "test": [
+        "pre16",
+        "125k"
+       ],
+       "channel": 52,
+       "capture_bytes": 12,
+       "captures": 0,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=custom rate=125000 dev_hz=62500 rx_bw=89 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 0,
+        "malformed": 0,
+        "keys": 0,
+        "top_clusters": [],
+        "chance_shared_key_pairs": 0.0,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": null,
+          "32": null,
+          "64": null,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.0,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 0,
+         "median": null,
+         "p90": null
+        },
+        "flags": []
+       },
+       "classification": "NO SYNC (nothing matched the sync word: wrong rate / deviation / sync type, or nothing on air on this channel during the capture)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "125k"
+        ],
+        "p_positive": 0.1271,
+        "info_bits": 0.3284,
+        "per_cost": 0.3284
+       }
+      },
+      {
+       "acquisition": "A035",
+       "test": [
+        "pre16",
+        "1M"
+       ],
+       "channel": 52,
+       "capture_bytes": 38,
+       "captures": 2,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf1m rate=1000000 dev_hz=160000 rx_bw=97 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 2,
+        "malformed": 0,
+        "keys": 2,
+        "top_clusters": [
+         {
+          "key_hex": "e4a522",
+          "count": 1
+         },
+         {
+          "key_hex": "352ad3",
+          "count": 1
+         }
+        ],
+        "chance_shared_key_pairs": 5.960464477539063e-08,
+        "structured": false,
+        "periodicity": {
+         "by_lag": {
+          "16": 0.302,
+          "32": 0.298,
+          "64": 0.412,
+          "128": 0.261
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        }
+       },
+       "positive": false,
+       "structured_per_s": 0.0,
+       "captures_per_s": 0.59,
+       "rssi": {
+        "structured": {
+         "n": 0,
+         "min": null,
+         "p10": null,
+         "median": null
+        },
+        "other": {
+         "n": 2,
+         "median": -70,
+         "p90": -70
+        },
+        "flags": []
+       },
+       "classification": "CAPTURES WITHOUT STRUCTURE (syncs on noise or at the wrong rate; not a device limit)",
+       "planner_choice": {
+        "test": [
+         "pre16",
+         "1M"
+        ],
+        "p_positive": 0.0979,
+        "info_bits": 0.2629,
+        "per_cost": 0.2629
+       }
+      },
+      {
+       "acquisition": "A036",
+       "test": [
+        "pre8",
+        "250k"
+       ],
+       "channel": 52,
+       "capture_bytes": 12,
+       "captures": 865,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=nrf250k rate=250000 dev_hz=160000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "structure": {
+        "captures": 865,
+        "malformed": 0,
+        "keys": 20,
+        "top_clusters": [
+         {
+          "key_hex": "cdcfcf",
+          "count": 478
+         },
+         {
+          "key_hex": "c91bd3",
+          "count": 95
+         },
+         {
+          "key_hex": "c91bd2",
+          "count": 83
+         },
+         {
+          "key_hex": "c91bd7",
+          "count": 54
+         },
+         {
+          "key_hex": "c91bd6",
+          "count": 39
+         }
+        ],
+        "chance_shared_key_pairs": 0.02227306365966797,
+        "structured": true,
+        "trivial_key": false,
+        "cluster_share": 0.005,
+        "clusters_ge3": [
+         478,
+         95,
+         83,
+         54,
+         39,
+         36,
+         22,
+         15,
+         10,
+         9,
+         4,
+         4,
+         4,
+         3
+        ],
+        "constant_prefix_bits": 42,
+        "constant_prefix_hex": "e6e7e7e7e7",
+        "periodicity": {
+         "by_lag": {
+          "16": 0.494,
+          "32": 0.422,
+          "64": 0.312,
+          "128": null
+         },
+         "spread_spectrum_suspected": false,
+         "period_bits": null,
+         "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+        },
+        "alignments": [
+         {
+          "shift_bits": 0,
+          "count": 4,
+          "key_hex": "e6e7e7"
+         },
+         {
+          "shift_bits": -1,
+          "count": 478,
+          "key_hex": "cdcfcf",
+          "note": "starts inside the packet: counted, kept, not used for bit statistics"
+         }
+        ],
+        "structured_yield": 482
+       },
+       "positive": true,
+       "structured_per_s": 146.5,
+       "captures_per_s": 262.92,
+       "rssi": {
+        "structured": {
+         "n": 482,
+         "min": -36,
+         "p10": -34,
+         "median": -30
+        },
+        "other": {
+         "n": 383,
+         "median": -30,
+         "p90": -30
+        },
+        "flags": [
+         "unstructured captures as strong as structured ones: RSSI alone cannot separate them"
+        ]
+       },
+       "classification": "STRUCTURE (bit-synchronous frames demodulated)",
+       "planner_choice": {
+        "test": [
+         "pre8",
+         "250k"
+        ],
+        "p_positive": 0.1222,
+        "info_bits": 0.3121,
+        "per_cost": 0.2401
+       }
+      },
+      {
+       "acquisition": "A037",
+       "test": [
+        "xn297",
+        "250k"
+       ],
+       "channel": 52,
+       "capture_bytes": 12,
+       "captures": 0,
+       "device": "completed",
+       "readback": "bench=1 sniffer=13 dev=cc2652p phy=xn250k rate=250000 dev_hz=127000 rx_bw=94 fsk=0 ch=52 freq=2452000 chplan=2400000000/1000000 framing=raw esb=0 ack=0 pwr=0x7217 trim=0 autotrim=off hposc=0 chip=cc2652p",
+       "xn297": {
+        "captures": 0,
+        "with_crc_valid_frame": 0,
+        "addresses": []
+       },
+       "positive": false,
+       "classification": "NO SYNC (no capture after the XN297 preamble)",
+       "planner_choice": "framing follow-up after an undecoded structure"
+      }
+     ],
+     "planner_history": [
+      {
+       "test": [
+        "pre16",
+        "250k"
+       ],
+       "positive": false,
+       "note": "A030",
+       "posterior": {
+        "2M": 0.2782,
+        "1M": 0.0682,
+        "500k": 0.2925,
+        "250k": 0.0666,
+        "125k": 0.1054,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.189
+       }
+      },
+      {
+       "test": [
+        "pre16",
+        "500k"
+       ],
+       "positive": false,
+       "note": "A031",
+       "posterior": {
+        "2M": 0.3627,
+        "1M": 0.089,
+        "500k": 0.0778,
+        "250k": 0.0869,
+        "125k": 0.1374,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.2463
+       }
+      },
+      {
+       "test": [
+        "pre16",
+        "2M"
+       ],
+       "positive": null,
+       "note": "not executed: COM7: 'preset nrf2mble' -> radio init status=0x0002"
+      },
+      {
+       "test": [
+        "pre8",
+        "2M"
+       ],
+       "positive": null,
+       "note": "not executed: COM7: 'preset nrf2mble' -> radio init status=0x0002"
+      },
+      {
+       "test": [
+        "pre16",
+        "125k"
+       ],
+       "positive": false,
+       "note": "A034",
+       "posterior": {
+        "2M": 0.4072,
+        "1M": 0.0999,
+        "500k": 0.0874,
+        "250k": 0.0975,
+        "125k": 0.0315,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.2766
+       }
+      },
+      {
+       "test": [
+        "pre16",
+        "1M"
+       ],
+       "positive": false,
+       "note": "A035",
+       "posterior": {
+        "2M": 0.4424,
+        "1M": 0.0221,
+        "500k": 0.0949,
+        "250k": 0.1059,
+        "125k": 0.0342,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.3005
+       }
+      },
+      {
+       "test": [
+        "pre8",
+        "250k"
+       ],
+       "positive": true,
+       "note": "A036",
+       "posterior": {
+        "2M": 0.1086,
+        "1M": 0.0054,
+        "500k": 0.0233,
+        "250k": 0.7804,
+        "125k": 0.0084,
+        "50k": 0.0,
+        "31k": 0.0,
+        "outside_tested_phys": 0.0738
+       }
+      }
+     ],
+     "posterior": {
+      "2M": 0.1086,
+      "1M": 0.0054,
+      "500k": 0.0233,
+      "250k": 0.7804,
+      "125k": 0.0084,
+      "50k": 0.0,
+      "31k": 0.0,
+      "outside_tested_phys": 0.0738
+     },
+     "remaining_candidates": [
+      {
+       "test": [
+        "xn297",
+        "250k"
+       ],
+       "p_positive": 0.2352,
+       "info_bits": 0.0893,
+       "per_cost": 0.0893
+      },
+      {
+       "test": [
+        "pre8",
+        "500k"
+       ],
+       "p_positive": 0.0503,
+       "info_bits": 0.0868,
+       "per_cost": 0.0668
+      },
+      {
+       "test": [
+        "pre8",
+        "125k"
+       ],
+       "p_positive": 0.0373,
+       "info_bits": 0.0331,
+       "per_cost": 0.0255
+      },
+      {
+       "test": [
+        "pre8",
+        "1M"
+       ],
+       "p_positive": 0.0347,
+       "info_bits": 0.0217,
+       "per_cost": 0.0167
+      },
+      {
+       "test": [
+        "xn297",
+        "1M"
+       ],
+       "p_positive": 0.0066,
+       "info_bits": 0.0074,
+       "per_cost": 0.0074
+      },
+      {
+       "test": [
+        "pre16",
+        "31k"
+       ],
+       "p_positive": 0.02,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre8",
+        "31k"
+       ],
+       "p_positive": 0.03,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      },
+      {
+       "test": [
+        "pre16",
+        "50k"
+       ],
+       "p_positive": 0.02,
+       "info_bits": 0.0,
+       "per_cost": 0.0
+      }
+     ],
+     "stopped_because": null,
+     "sync_comparison": null
+    },
+    "S5_framing": {
+     "rate_hypothesis": "250k",
+     "acquired_with": "pre8",
+     "channel": 52,
+     "constant_prefix_bits": 42,
+     "constant_prefix_hex": "e6e7e7e7e7",
+     "constant_prefix_note": "bits right after the preamble that every frame of the dominant cluster shares: a sync word / address candidate. Bit alignment to byte boundaries is not known (the preamble/sync boundary is ambiguous by up to a few bits)",
+     "periodicity": {
+      "by_lag": {
+       "16": 0.494,
+       "32": 0.422,
+       "64": 0.312,
+       "128": null
+      },
+      "spread_spectrum_suspected": false,
+      "period_bits": null,
+      "rule": "mean |2a-1| over 8-bit windows > 0.8 (independent data: ~0.27)"
+     },
+     "clusters_ge3": [
+      478,
+      95,
+      83,
+      54,
+      39,
+      36,
+      22,
+      15,
+      10,
+      9,
+      4,
+      4,
+      4,
+      3
+     ],
+     "alignments": [
+      {
+       "shift_bits": 0,
+       "count": 4,
+       "key_hex": "e6e7e7"
+      },
+      {
+       "shift_bits": -1,
+       "count": 478,
+       "key_hex": "cdcfcf",
+       "note": "starts inside the packet: counted, kept, not used for bit statistics"
+      }
+     ],
+     "crc_search": {
+      "distinct_frames": 2,
+      "cells_tried": 48165,
+      "alpha": 0.001,
+      "candidates_with_any_hit": 127,
+      "rule": "accept if P(Binom(distinct, 2^-w) >= hits) * cells_tried < alpha and hits >= 3"
+     },
+     "crc_accepted": [],
+     "label": "STRUCTURE, NOT DECODED: every captured frame is identical (42 constant bits of about 36 on air), so no frame check can be validated: a different-content frame is needed",
+     "estimated_frame_bits_from_airtime": 36,
+     "identical_frames": true,
+     "xn297_followup": {
+      "acquisition": "A037",
+      "positive": false
+     }
+    },
+    "S6_membership": {
+     "label": "STRUCTURE per channel (bit pattern match, no CRC)",
+     "members": [
+      52,
+      63
+     ],
+     "evidence": "structured_matches",
+     "threshold": 3,
+     "per_channel": {
+      "40": {
+       "acquisition": "A038",
+       "instrument": "dongle0",
+       "device": "completed",
+       "captures": 1,
+       "structured_matches": 0,
+       "crc_valid": null
+      },
+      "44": {
+       "acquisition": "A039",
+       "instrument": "dongle0",
+       "device": "completed",
+       "captures": 7,
+       "structured_matches": 1,
+       "crc_valid": null
+      },
+      "52": {
+       "acquisition": "A040",
+       "instrument": "dongle0",
+       "device": "completed",
+       "captures": 1353,
+       "structured_matches": 726,
+       "crc_valid": null
+      },
+      "63": {
+       "acquisition": "A041",
+       "instrument": "dongle0",
+       "device": "completed",
+       "captures": 156,
+       "structured_matches": 85,
+       "crc_valid": null
+      }
+     },
+     "not_tested": "channels without an energy rise were not tested: absence there is not evidence"
+    },
+    "S7_timing": {
+     "per_channel_repeat": {
+      "52": {
+       "period_us": 3436.9487179487182,
+       "se_us": 12.192651455155401,
+       "sd_us": 43.96123000542342,
+       "n": 13,
+       "packets_per_dwell": 1.08,
+       "shortest_interval_us": 1314,
+       "within_dwell_us": 1316
+      },
+      "63": null
+     },
+     "repeat_period_decoded": {
+      "period_us": 3436.9487179487182,
+      "se_us": 12.192651455155401,
+      "channels": 1
+     },
+     "order_decoded": {
+      "label": "UNRESOLVED (phase uncertainty too large: decoded frame times)",
+      "order_cyclic": null,
+      "phase_us": {
+       "63": 2381.1,
+       "52": 3376.2
+      },
+      "phase_sigma_us": {
+       "63": 24339.8,
+       "52": 8320.0
+      },
+      "adjacent_gaps": [
+       {
+        "from": 63,
+        "to": 52,
+        "gap_us": 995.2,
+        "sigma_us": 24339.8
+       },
+       {
+        "from": 52,
+        "to": 63,
+        "gap_us": 2441.8,
+        "sigma_us": 24339.8
+       }
+      ],
+      "period_us": 3436.949,
+      "period_se_us": 12.193
+     },
+     "slot_us_if_one_dwell_per_tour": 1718.47,
+     "within_dwell_spacing_us_median": 1316
+    },
+    "S9_next": [
+     {
+      "acquisition": "a state in which the content changes (another power state, a link, control movement)",
+      "how": "the staged run's next state, or --extend after changing it"
+     }
+    ]
+   },
+   "started_utc": "2026-12-18T17:02:24Z",
+   "instruments": [
+    {
+     "id": "dongle0",
+     "info": {
+      "bench": "1",
+      "sniffer": "13",
+      "dev": "cc2652p",
+      "phy": "none",
+      "rate": "0",
+      "dev_hz": "0",
+      "rx_bw": "0",
+      "fsk": "0",
+      "ch": "40",
+      "freq": "2440000",
+      "chplan": "2400000000/1000000",
+      "framing": "raw",
+      "esb": "0",
+      "ack": "0",
+      "pwr": "0x7217",
+      "trim": "0",
+      "autotrim": "off",
+      "hposc": "0",
+      "chip": "cc2652p"
+     }
+    }
+   ],
+   "outcome": "DEMODULATED, NOT DECODED: bit structure found, frame check unknown",
+   "elapsed_s": 202.0
+  },
+  "B4_guided": {
+   "channel": 52,
+   "configuration": [
+    "preset nrf250k",
+    "chplan 2400000000 1000000",
+    "sync aa 55",
+    "ch 52",
+    "rxraw 12"
+   ],
+   "eligibility": "DEMODULATED, NOT DECODED: bit structure found, frame check unknown",
+   "steps": [
+    {
+     "step": "rest",
+     "operator_label": "",
+     "acquisition": "A042",
+     "device": "completed",
+     "family_captures": 3,
+     "alignment_shifts": {
+      "0": 3
+     },
+     "frames": 3
+    },
+    {
+     "step": "right_h_low",
+     "operator_label": "",
+     "acquisition": "A043",
+     "device": "completed",
+     "family_captures": 4,
+     "alignment_shifts": {
+      "0": 4
+     },
+     "frames": 4,
+     "requested": "RIGHT stick fully LEFT and hold.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "right_h_high",
+     "operator_label": "",
+     "acquisition": "A044",
+     "device": "completed",
+     "family_captures": 4,
+     "alignment_shifts": {
+      "0": 4
+     },
+     "frames": 4,
+     "requested": "RIGHT stick fully RIGHT and hold.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "right_v_high",
+     "operator_label": "",
+     "acquisition": "A045",
+     "device": "completed",
+     "family_captures": 9,
+     "alignment_shifts": {
+      "0": 9
+     },
+     "frames": 9,
+     "requested": "RIGHT stick fully UP and hold.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "right_v_low",
+     "operator_label": "",
+     "acquisition": "A046",
+     "device": "completed",
+     "family_captures": 3,
+     "alignment_shifts": {
+      "0": 3
+     },
+     "frames": 3,
+     "requested": "RIGHT stick fully DOWN and hold.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "left_h_low",
+     "operator_label": "",
+     "acquisition": "A047",
+     "device": "completed",
+     "family_captures": 5,
+     "alignment_shifts": {
+      "0": 5
+     },
+     "frames": 5,
+     "requested": "LEFT stick fully LEFT and hold (if this stick springs back to centre horizontally).",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "left_h_high",
+     "operator_label": "",
+     "acquisition": "A048",
+     "device": "completed",
+     "family_captures": 9,
+     "alignment_shifts": {
+      "0": 9
+     },
+     "frames": 9,
+     "requested": "LEFT stick fully RIGHT and hold.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "left_v_high",
+     "operator_label": "",
+     "acquisition": "A049",
+     "device": "completed",
+     "family_captures": 6,
+     "alignment_shifts": {
+      "0": 6
+     },
+     "frames": 6,
+     "requested": "LEFT stick fully UP and hold. ONLY if motors/propellers are physically disconnected; else type s.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "left_v_low",
+     "operator_label": "",
+     "acquisition": "A050",
+     "device": "completed",
+     "family_captures": 5,
+     "alignment_shifts": {
+      "0": 5
+     },
+     "frames": 5,
+     "requested": "LEFT stick fully DOWN and hold.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "switch_a",
+     "operator_label": "",
+     "acquisition": "A051",
+     "device": "completed",
+     "family_captures": 2,
+     "alignment_shifts": {
+      "0": 2
+     },
+     "frames": 2,
+     "requested": "Move ONE switch or button to another position and hold (type its name, then Enter).",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "switch_b",
+     "operator_label": "",
+     "acquisition": "A052",
+     "device": "completed",
+     "family_captures": 9,
+     "alignment_shifts": {
+      "0": 9
+     },
+     "frames": 9,
+     "requested": "Move ANOTHER switch or button to another position and hold (type its name, then Enter).",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    },
+    {
+     "step": "trim",
+     "skipped": true
+    },
+    {
+     "step": "rest_end",
+     "operator_label": "",
+     "acquisition": "A053",
+     "device": "completed",
+     "family_captures": 8,
+     "alignment_shifts": {
+      "0": 8
+     },
+     "frames": 8,
+     "requested": "All controls back to rest, as in the first step.",
+     "bits": {
+      "compared_bits": 36,
+      "changed_bit_ranges": [],
+      "new_in_this_step": []
+     },
+     "label": "OBSERVED changes against rest and against the previous step; the mapping request -> field is INFERRED from co-occurrence"
+    }
+   ],
+   "framing_hypotheses_with_guided_frames": {
+    "distinct_frames": 26,
+    "configurations_tried": 48165,
+    "accepted": [],
+    "result": "still no standard CRC beyond chance (unknown check, scrambling, FEC or line code)"
+   },
+   "bit_positions_note": "bit positions count from the start of the family's reference alignment (the sync word as found); the preamble/sync boundary is uncertain by a few bits"
+  }
+ },
+ "operator_interventions": [
+  {
+   "t_s": 0.0,
+   "prompt": "BASELINE: transmitter OFF and receiver OFF. Nothing else of yours transmitting nearby if possible.",
+   "answer": "",
+   "wait_s": 18.4
+  },
+  {
+   "t_s": 31.5,
+   "prompt": "TRANSMITTER ON now (receiver stays OFF). Press Enter as you switch it on, then leave the controls alone.",
+   "answer": "",
+   "wait_s": 9.0
+  },
+  {
+   "t_s": 93.5,
+   "prompt": "RESTART: switch the TRANSMITTER OFF now (receiver stays OFF). Press Enter when it is off.",
+   "answer": "",
+   "wait_s": 0.0
+  },
+  {
+   "t_s": 96.5,
+   "prompt": "Press Enter, then switch the TRANSMITTER ON within 3 s. Hands off. Energy trace for 10 s on ch 50.",
+   "answer": "",
+   "wait_s": 3.2
+  },
+  {
+   "t_s": 110.6,
+   "prompt": "Switch the RECEIVER ON now, then press Enter. (No configuration from the previous state to watch: energy only.)",
+   "answer": "",
+   "wait_s": 0.0
+  },
+  {
+   "t_s": 123.8,
+   "prompt": "Wait until the transmitter and receiver show an established link (status light), leave the controls at rest, then press Enter.",
+   "answer": "",
+   "wait_s": 8.5
+  },
+  {
+   "t_s": 202.0,
+   "prompt": "GUIDED rest: All controls at rest: sticks centred, throttle stick at its lowest, switches in their usual positions. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 13.3
+  },
+  {
+   "t_s": 221.0,
+   "prompt": "GUIDED right_h_low: RIGHT stick fully LEFT and hold. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 11.4
+  },
+  {
+   "t_s": 238.1,
+   "prompt": "GUIDED right_h_high: RIGHT stick fully RIGHT and hold. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 5.5
+  },
+  {
+   "t_s": 249.4,
+   "prompt": "GUIDED right_v_high: RIGHT stick fully UP and hold. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 19.0
+  },
+  {
+   "t_s": 274.1,
+   "prompt": "GUIDED right_v_low: RIGHT stick fully DOWN and hold. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 5.1
+  },
+  {
+   "t_s": 284.9,
+   "prompt": "GUIDED left_h_low: LEFT stick fully LEFT and hold (if this stick springs back to centre horizontally). Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 17.8
+  },
+  {
+   "t_s": 308.5,
+   "prompt": "GUIDED left_h_high: LEFT stick fully RIGHT and hold. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 8.5
+  },
+  {
+   "t_s": 322.8,
+   "prompt": "GUIDED left_v_high: LEFT stick fully UP and hold. ONLY if motors/propellers are physically disconnected; else type s. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 9.7
+  },
+  {
+   "t_s": 338.2,
+   "prompt": "GUIDED left_v_low: LEFT stick fully DOWN and hold. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 2.7
+  },
+  {
+   "t_s": 346.6,
+   "prompt": "GUIDED switch_a: Move ONE switch or button to another position and hold (type its name, then Enter). Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 9.9
+  },
+  {
+   "t_s": 362.2,
+   "prompt": "GUIDED switch_b: Move ANOTHER switch or button to another position and hold (type its name, then Enter). Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 5.2
+  },
+  {
+   "t_s": 373.1,
+   "prompt": "GUIDED trim: Press ONE trim button 3 times in one direction (type which, then Enter). Press Enter when holding it (or type s to skip).",
+   "answer": "s",
+   "wait_s": 8.9
+  },
+  {
+   "t_s": 382.0,
+   "prompt": "GUIDED rest_end: All controls back to rest, as in the first step. Press Enter when holding it (or type s to skip).",
+   "answer": "",
+   "wait_s": 6.5
+  }
+ ],
+ "outcome": {
+  "B1_tx_only": "RF OBSERVED, NOT DEMODULATED with the tested bench PHYs",
+  "B3_link": "DEMODULATED, NOT DECODED: bit structure found, frame check unknown"
+ },
+ "elapsed_s": 394.7,
+ "metrics": {
+  "acquisitions": 53,
+  "acquisitions_by_state": {
+   "baseline": 1,
+   "tx_only": 18,
+   "tx_restart": 1,
+   "binding": 1,
+   "link": 20,
+   "guided": 12
+  },
+  "device_errors": [
+   "A015",
+   "A017",
+   "A032",
+   "A033"
+  ],
+  "phy_tests": 15,
+  "phy_tests_negative": 10,
+  "operator_interventions": 19,
+  "operator_wait_s": 162.6,
+  "elapsed_s": 394.7
+ },
+ "run_id": "BLIND_20261218_120011",
+ "operator_note_not_used_by_engine": "",
+ "budget_s": 600.0
+}

@@ -50,6 +50,9 @@ def main():
     ap.add_argument("--controls", default="",
                     help="staged runs: controls that exist, as name:oneway|centred, comma separated "
                          "(e.g. throttle:oneway,steering:centred). Guided capture then asks only for these")
+    ap.add_argument("--layout", default="",
+                    help="staged runs: a control layout instead of --controls: two_channel_aircraft, car, boat, "
+                         "boat_reversible, tank_dual_stick, plane_4ch, multirotor_4ch")
     ap.add_argument("--no-matrix", action="store_true", help="staged runs: no combined control matrix")
     ap.add_argument("--note", default="", help="operator note stored with the run; NOT given to the discovery engine")
     a = ap.parse_args()
@@ -92,6 +95,10 @@ def main():
     if a.staged:
         import staged as sg
         ctl = [tuple(x.strip().split(":", 1)) for x in a.controls.split(",") if x.strip()] if a.controls else None
+        if a.layout:
+            if a.layout not in sg.LAYOUTS:
+                raise SystemExit("--layout: one of %s" % ", ".join(sg.LAYOUTS))
+            ctl = list(sg.LAYOUTS[a.layout])
         if ctl and any(len(c) != 2 or c[1] not in ("oneway", "centred") for c in ctl):
             raise SystemExit("--controls: name:oneway or name:centred, comma separated")
         s = sg.StagedValidation(insts, operator, progress, budget_tx=a.budget, budget_link=a.budget,

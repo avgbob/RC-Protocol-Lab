@@ -34,7 +34,7 @@ except Exception:                      # pragma: no cover
 
 # bit-rate hypotheses the bench can demodulate (2-GFSK/2-FSK). Deviation for custom PHYs: modulation index 0.5.
 RATES = [
-    {"id": "2M", "rate": 2_000_000, "phy": ["preset nrf2mble"]},
+    {"id": "2M", "rate": 2_000_000, "phy": ["preset nrf2mble"], "alt_phy": ["preset nrf2m"]},
     {"id": "1M", "rate": 1_000_000, "phy": ["preset nrf1m"]},
     {"id": "500k", "rate": 500_000, "phy": ["preset nrf1m", "phy 500000 250000 97"]},
     {"id": "250k", "rate": 250_000, "phy": ["preset nrf250k"]},
@@ -121,6 +121,17 @@ class RatePlanner:
         self.history.append({"test": test, "positive": positive, "note": note,
                              "posterior": {k: round(v, 4) for k, v in self.post.items()}})
 
+    def coverage_next(self):
+        """Before concluding 'not demodulated': every bench rate gets at least one permissive test (1-byte preamble
+        sync), highest posterior first. The information threshold can go quiet while rates remain untested (forensic
+        finding: 250 kbit/s was never tried in the transmitter-only state)."""
+        rest = [r["id"] for r in RATES if self.tries[("pre8", r["id"])] == 0 and ("pre8", r["id"]) not in self.unavailable]
+        if not rest:
+            return None
+        rid = max(rest, key=lambda x: self.post.get(x, 0))
+        return {"test": ("pre8", rid), "p_positive": None, "info_bits": None, "per_cost": None,
+                "reason": "coverage sweep (planner below its information threshold)"}
+
     def refused(self, test, why):
         self.unavailable.add(test)
         self.history.append({"test": test, "positive": None, "note": "not executed: " + why})
@@ -130,19 +141,50 @@ class RatePlanner:
         return {"entropy_bits": round(self._H(self.post), 2), "top": [(k, round(v, 3)) for k, v in top]}
 
 
-def airtime_prior(burst_us, bw_mhz=None):
-    """weight of each bit rate from the burst duration (bytes implied, RC links: ~6..60 bytes on air) and, when
-    measured, the occupied bandwidth (GFSK: about 1.5 x the bit rate + filter and grid resolution)"""
+MIN_BURST_US = 40          # rssitrace samples every ~13 us: shorter 'bursts' are 1..3 samples (spikes / fragments)
+
+
+def length_classes(lengths, tol=0.03, min_us=MIN_BURST_US):
+    """burst-length classes: lengths within +-tol of a class centre, credible lengths only, largest class first"""
+    ls = sorted(l for l in lengths if l >= min_us)
+    cls = []
+    for l in ls:
+        if cls and l <= cls[-1]["centre"] * (1 + tol) + 2:
+            c = cls[-1]
+            c["n"] += 1
+            c["sum"] += l
+            c["centre"] = c["sum"] / c["n"]
+        else:
+            cls.append({"centre": float(l), "n": 1, "sum": float(l)})
+    tot = len(ls) or 1
+    return [{"length_us": round(c["centre"], 1), "count": c["n"], "share": round(c["n"] / tot, 3)}
+            for c in sorted(cls, key=lambda c: -c["n"])]
+
+
+def airtime_prior(bursts, bw_mhz=None):
+    """Weight of each bit rate from burst-length CLASSES of the channel under test (each class weighted by its
+    share; RC packets ~6..60 bytes on air) and, when measured, the occupied bandwidth (GFSK ~1.5 x rate + filter /
+    grid resolution). Accepts a number (one length) or a list of classes. Never zero (floor 0.02).
+    On hardware the median across ALL candidate channels (mostly Wi-Fi spikes of 0..86 us) outvoted the real
+    channel's 1250 us bursts and gave 250 kbit/s a zero prior, so it was never tested (forensic finding)."""
+    if isinstance(bursts, (int, float)):
+        classes = [{"length_us": float(bursts), "share": 1.0}] if bursts else []
+    else:
+        classes = [c for c in (bursts or []) if c.get("share", 0) >= 0.1]
     pri = {}
     for r in RATES:
         w = 1.0
-        if burst_us:
-            nbytes = burst_us * r["rate"] / 8e6
-            w = 0.0 if nbytes < 3 or nbytes > 400 else math.exp(-(math.log(nbytes / 20.0)) ** 2 / (2 * 0.9 ** 2))
+        if classes:
+            w = 0.0
+            for c in classes:
+                nbytes = c["length_us"] * r["rate"] / 8e6
+                w = max(w, c.get("share", 1.0) ** 0.5 *
+                        math.exp(-(math.log(max(nbytes, 0.1) / 20.0)) ** 2 / (2 * 0.9 ** 2)))
+            w = max(0.02, w)
         if bw_mhz is not None:
             exp = 1.5 * r["rate"] / 1e6 + 0.4
             sd = max(0.35, 0.3 * exp)
-            w *= math.exp(-((bw_mhz - exp) / sd) ** 2 / 2)
+            w *= max(0.02, math.exp(-((bw_mhz - exp) / sd) ** 2 / 2))
         pri[r["id"]] = w
     if sum(pri.values()) == 0:
         pri = {r["id"]: 1.0 for r in RATES}
@@ -293,6 +335,69 @@ def rssi_profile(caps, structured):
     return out
 
 
+def frame_estimate(classes, median_all, rate, const_bits, cap_bits):
+    """Frame length from the LONGEST credible burst class (share >= 10 %) at this rate, and what can be concluded
+    about 'identical frames'. Forensic finding: '42 constant bits of about 36 on air' came from a median over noise
+    bursts; a constant run longer than the estimate means the estimate is wrong, never that frames are identical,
+    and a capture shorter than the frame cannot show that frames are identical either."""
+    longest = max((c["length_us"] for c in classes if c.get("share", 0) >= 0.1), default=None)
+    burst = longest or median_all
+    out = {"airtime_basis": {"burst_class_us": burst, "classes": classes[:4]}, "captured_bits_per_frame": cap_bits,
+           "verdict": "unknown", "estimated_frame_bits_from_airtime": None}
+    if not burst:
+        return out
+    est = round(burst * rate / 1e6 - 8)                       # minus about one preamble byte
+    out["estimated_frame_bits_from_airtime"] = est
+    if const_bits > est:
+        out["airtime_inconsistent"] = ("%d constant bits exceed the %d-bit estimate from a %s us burst class: the burst "
+                                       "classes do not describe this frame" % (const_bits, est, burst))
+        out["verdict"] = "inconsistent"
+    elif cap_bits and cap_bits < est:
+        out["capture_shorter_than_frame"] = ("captured %d bits per frame of about %d: frames that look identical may "
+                                             "differ after the capture" % (cap_bits, est))
+        out["verdict"] = "capture_too_short"
+    elif const_bits >= 0.8 * est:
+        out["verdict"] = "identical"
+    else:
+        out["verdict"] = "varying"
+    return out
+
+
+def off_channel_duplicates(per_channel, members, min_db=15):
+    """A member whose robust family consensus equals the strongest member's but which is >= min_db weaker is an
+    off-channel duplicate candidate (receiver spurious response or transmitter spur), not an independent hop channel
+    unless a simultaneous observation shows it filling the strongest channel's gaps."""
+    sus = {}
+    if len(members) < 2:
+        return sus
+    top = max(members, key=lambda c: (per_channel[c].get("family_rssi_median") or -127))
+    for c in members:
+        if c == top:
+            continue
+        d = (per_channel[top].get("family_rssi_median") or -127) - (per_channel[c].get("family_rssi_median") or -127)
+        a_, b_ = per_channel[c].get("_consensus"), per_channel[top].get("_consensus")
+        n_ = min(len(a_ or ""), len(b_ or ""))
+        same = bool(a_ and b_ and n_ >= 6 and a_[:n_] == b_[:n_])          # compared over the common length
+        if d >= min_db and same:
+            sus[c] = {"strongest_member": top, "db_weaker": d, "identical_content": True,
+                      "conclusion": "UNRESOLVED: same content, >= %d dB weaker - leakage / spurious reception OR a "
+                                    "weaker hop channel (a hop channel carries the same packets); not counted as a "
+                                    "confirmed hop channel until simultaneous timing evidence (channel_confidence)" % min_db}
+    return sus
+
+
+def consensus_hex(vecs, max_dist=0.2):
+    """robust per-bit consensus of aligned family frames (outliers > max_dist away dropped), as hex; None if < 5"""
+    if len(vecs) < 5:
+        return None
+    L = min(len(v) for v in vecs)
+    maj = [1 if 2 * sum(v[i] for v in vecs) >= len(vecs) else 0 for i in range(L)]
+    keep = [v for v in vecs if sum(v[i] != maj[i] for i in range(L)) <= max_dist * L]
+    if len(keep) < 5:
+        return None
+    return an.bits_hex([1 if 2 * sum(v[i] for v in keep) >= len(keep) else 0 for i in range(L)])
+
+
 def prune_leakage(confirmed, per_channel, min_db=5.0):
     """A strong signal leaks into the adjacent 1 MHz channels; when a survey dwell missed the real channel, the
     neighbour can look like a member. A confirmed channel is set aside as leakage when an adjacent confirmed channel
@@ -330,7 +435,9 @@ class BlindSession:
                   "length or channels)", "acquisitions": [], "stages": {}, "progress": []}
         self.lines = {}             # acquisition id -> verbatim lines
         self.unwrap = {i.id: Unwrap() for i in instruments}
-        if shared is not None:      # one acquisition numbering, transcript and clock across the states of a run
+        self.refused = {}           # PHY settings the instrument refused in this session (not retried)
+        if shared is not None:
+            self.refused = shared.setdefault("refused", {})      # one acquisition numbering, transcript and clock across the states of a run
             self.r["acquisitions"] = shared["acq"]
             self.r["progress"] = shared["progress"]
             self.lines = shared["lines"]
@@ -443,10 +550,14 @@ class BlindSession:
                 kv = dict(x.split("=", 1) for x in resp.split() if "=" in x)
                 t0 = int(kv["t0"]) if "t0" in kv else None
             info = {"acquisition": aid, "bursts": len(b), "primary": len(prim), "weaker": len(weak)}
-            if len(prim) >= 3:
+            cred = [x for x in prim if x[1] >= MIN_BURST_US]
+            info["credible"] = len(cred)
+            if len(cred) >= 3:
+                prim = cred
                 lens = [x[1] for x in prim]
+                cls = length_classes(lens)
                 info.update(length_us_median=statistics.median(lens),
-                            length_us_values=Counter(lens).most_common(4),
+                            length_us_values=Counter(lens).most_common(4), length_classes=cls[:5],
                             level_dbm_median=statistics.median(x[2] for x in prim))
                 if t0 is not None:
                     u = self.unwrap[self.inst[0].id](t0)
@@ -467,13 +578,22 @@ class BlindSession:
             out[ch] = info
             self.progress("S2 traces", "ch %d: %d bursts (%d primary)" % (ch, len(b), len(prim)),
                           traced=k + 1, of=min(32, len(cands)))
-        confirmed = [c["channel"] for c in cands[:32] if out.get(c["channel"], {}).get("primary", 0) >= 3]
+        def credible(v):
+            # repeated bursts of a consistent length (a dominant class) or a measurable repeat period; random spikes of
+            # Wi-Fi / noise (0..86 us, all lengths) are not a transmitter (forensic finding: 8 of 9 'confirmed'
+            # channels in the first hardware run were such noise)
+            cls = v.get("length_classes") or []
+            return v.get("credible", 0) >= 3 and ((cls and cls[0]["share"] >= 0.25 and cls[0]["count"] >= 3)
+                                                  or (v.get("repeat") and v["repeat"].get("n", 0) >= 5))
+        confirmed = [c["channel"] for c in cands[:32] if credible(out.get(c["channel"], {}))]
         confirmed, leak = prune_leakage(confirmed, out)
         energy_only = [c["channel"] for c in cands if c["channel"] not in confirmed]
         allb = [x for ch in confirmed for x in [out[ch].get("length_us_median")] if x]
+        lens_all = sorted(l for ch in confirmed for l, n in out[ch].get("length_us_values", []) for _ in range(n))
         per = combine_periods([out[ch].get("repeat") for ch in confirmed])
         st = {"label": "MEASURED (energy bursts, not packets)", "per_channel": out, "confirmed": confirmed,
               "energy_only_not_confirmed": energy_only, "burst_us_median_all": statistics.median(allb) if allb else None,
+              "burst_us_p90_all": lens_all[int(0.9 * (len(lens_all) - 1))] if lens_all else None,
               "repeat_period_energy": per, "adjacent_leakage_set_aside": leak}
         if per and len(confirmed) >= 2:
             st["order_energy"] = order_from_phases({c: abs_times.get(c, []) for c in confirmed}, per["period_us"],
@@ -563,15 +683,30 @@ class BlindSession:
         if kind == "xn297":
             phy = ["preset nrf1m"] if rid == "1M" else ["preset xn250k"]
             return phy + [PLAN_1M, "sync 0c710f55", "ch %d" % ch, "rxraw 48"]
-        return r["phy"] + [PLAN_1M, SYNCS[kind], "ch %d" % ch, "rxraw %d" % nbytes]
+        phy = r["alt_phy"] if getattr(self, "_use_alt", None) == rid and r.get("alt_phy") else r["phy"]
+        sync = SYNCS[kind] if kind in SYNCS else "sync " + kind.split(":", 1)[1]      # 'sync:<hex>': derived word
+        return phy + [PLAN_1M, sync, "ch %d" % ch, "rxraw %d" % nbytes]
 
     def run_test(self, test, ch, burst_us, pps, scale=1.0):
         kind, rid = test
         r = self._rate(rid)
-        nbytes = int(min(255, max(12, math.ceil((burst_us or 500) * r["rate"] / 8e6) + 3)))
+        p90 = self.r["stages"].get("S2_traces", {}).get("burst_us_p90_all")
+        span = max(burst_us or 0, p90 or 0) or 500
+        nbytes = int(min(255, max(16, math.ceil(1.5 * span * r["rate"] / 8e6) + 4)))
         secs = scale * min(10.0, max(2.5, 25.0 / max(pps, 0.1)))
         setup = self._raw_setup(rid, kind, ch, nbytes)
+        phy_key = tuple(l for l in setup if l.split()[0] in ("preset", "phy", "chip"))
+        known = self.refused.get(phy_key)
+        if known:
+            # the same PHY settings were refused earlier in this session: not retried unless the settings change
+            res = {"acquisition": None, "test": list(test), "channel": ch, "capture_bytes": nbytes, "captures": 0,
+                   "device": "skipped_known_refusal", "error": known["error"],
+                   "classification": "INSTRUMENT LIMITATION (known: %s refused this setting; not retried)" % known["acquisition"]}
+            return res, None, []
         aid, lines, _, rec = self.acquire(self.inst[0], "S4", setup, secs, None, "%s @ %s ch %d" % (kind, rid, ch))
+        if rec["outcome"] != "completed" and (rec.get("error_class") or "").startswith("INSTRUMENT LIMITATION") \
+                and rec.get("failed_command", "").split()[0] in ("preset", "phy", "chip"):
+            self.refused[phy_key] = {"acquisition": aid, "error": rec.get("error")}
         caps = an.parse_raw(lines)
         res = {"acquisition": aid, "test": list(test), "channel": ch, "capture_bytes": nbytes, "captures": len(caps),
                "device": rec["outcome"]}
@@ -591,9 +726,10 @@ class BlindSession:
                                      "NO SYNC (no capture after the XN297 preamble)" if not caps else
                                      "CAPTURES, NO XN297 FRAME ABOVE CHANCE (decoding unsuccessful, not a device limit)")
             return res, (disc or None), caps
-        st = an.structure(caps)
+        st = an.structure(caps, anchored=kind.startswith("sync:"))
         res.update(structure={k: v for k, v in st.items() if k not in ("members", "constant_prefix",
                                                                           "late_alignment_members")},
+                   capture_bytes_rule="1.5 x max(median, p90 burst) at this rate + 4, 16..255",
                    positive=bool(st["structured"]))
         dur = max(0.1, rec.get("duration_s") or secs)
         # sync candidates are compared by STRUCTURED yield (packets of the family per second), never by raw count:
@@ -609,9 +745,15 @@ class BlindSession:
 
     def s4_phy(self, confirmed):
         tr = self.r["stages"]["S2_traces"]
-        burst = tr["burst_us_median_all"]
+        per = tr["per_channel"]
         bw = self.r["stages"].get("S3_bandwidth", {}).get("width_10db_mhz")
-        prior = airtime_prior(burst, bw)
+        # burst classes of the channel(s) actually under test: the strongest confirmed channel, not a median over
+        # every candidate (most of which may be noise)
+        ref = max(confirmed, key=lambda c: (per[c].get("level_dbm_median") or -127)) if confirmed else None
+        classes = (per.get(ref) or {}).get("length_classes") or []
+        burst = classes[0]["length_us"] if classes else tr["burst_us_median_all"]
+        self._burst_classes = classes
+        prior = airtime_prior(classes or burst, bw)
         if self.prior_hint:
             # this engine's own result from an earlier state of the same transmitter: a prior, not a conclusion
             # (mixed 50/50 with the airtime prior so a different PHY in this state can still win)
@@ -641,14 +783,28 @@ class BlindSession:
                 break
             choice = self.planner.choose()
             if not choice:
-                break
+                # coverage: before concluding 'not demodulated', every bench rate gets at least one permissive test
+                # (1-byte sync), lowest-cost first by prior; a model that has gone quiet is not evidence
+                choice = self.planner.coverage_next()
+                if not choice:
+                    break
             t = tuple(choice["test"])
             k = self.planner.tries[t]
             ch = order[min(k, len(order) - 1)]
-            pps = per[ch].get("primary", 3) / 1.3
+            pps = per.get(ch, {}).get("primary", 3) / 1.3
             res, hit, caps = self.run_test(t, ch, burst, pps, scale=1.0 + k)
             res["planner_choice"] = choice
             tests.append(res)
+            if res["device"] == "device_error" and self._rate(t[1]).get("alt_phy") and not getattr(self, "_alt_" + t[1], False):
+                # the instrument refused this PHY: try the alternative PHY for the same rate once before giving up
+                setattr(self, "_alt_" + t[1], True)
+                self.progress("S4 PHY search", "%s refused (%s): trying %s" % (self._rate(t[1])["phy"], res.get("error"),
+                                                                              self._rate(t[1])["alt_phy"]))
+                self._use_alt = t[1]
+                res2, hit2, caps2 = self.run_test(t, ch, burst, pps, scale=1.0 + k)
+                res2["planner_choice"] = "alternative PHY after a refusal"
+                tests.append(res2)
+                res, hit, caps = res2, hit2, caps2
             if res["device"] != "completed":
                 self.planner.refused(t, res.get("error") or "device error")
                 self.progress("S4 PHY search", "%s at %s: device refused (%s)" % (t[0], t[1], res.get("error")),
@@ -681,6 +837,8 @@ class BlindSession:
                         self.progress("S4 PHY search", "sync comparison at %s: %s %.1f/s vs %s %.1f/s structured -> %s" % (
                             t[1], t[0], res["structured_per_s"], alt[0], r2.get("structured_per_s") or 0,
                             found["test"][0]), candidates_tested=len(tests))
+                    if not self.over_budget():
+                        found = self.sync_discovery(found, ch, burst, pps, k, tests)
                 break
         self.r["stages"]["S4_phy_search"] = {
             "label": "MEASURED per test; rate posterior is a model output (likelihoods stated in the planner)",
@@ -688,7 +846,55 @@ class BlindSession:
             "planner_history": [dict(h, test=list(h["test"])) for h in self.planner.history],
             "posterior": {k: round(v, 4) for k, v in self.planner.post.items()},
             "remaining_candidates": self.planner.candidates()[:8], "stopped_because": None if found else self._s4_stop,
-            "sync_comparison": getattr(self, "_sync_comparison", None)}
+            "sync_comparison": getattr(self, "_sync_comparison", None),
+            "sync_discovery": getattr(self, "_sync_discovery", None)}
+        return found
+
+    def sync_discovery(self, found, ch, burst, pps, k, tests):
+        """Derive synchronisation words (8..32 bits) from the constant bits every frame of the family shares, score
+        them offline on the captures already taken, and test the best bench-configurable one (whole bytes, unique,
+        not preamble-like, no shorter self-period) on air.
+
+        A derived sync is recorded as a finding and, when it is at least as rich and purer on air, flagged as the
+        acquisition the operator / later runs / S6 membership should use (fewer noise captures, one alignment). It is
+        NOT swapped into the decode path: configuring a long sync makes the device strip the leading frame bytes it
+        matched, which shifts the whitening phase and frame offset, so S5 decodes on the key-aligned captures that
+        still contain the whole frame. (Regression: adopting the derived sync for decoding broke S5 on the gfsk250k /
+        esb2m / staged simulations, which de-whiten and CRC-check from the frame start.)"""
+        hit = found["hit"]
+        const = hit.get("constant_prefix") or []
+        rec = {"from": list(found["test"]), "constant_bits": len(const)}
+        cands = an.sync_candidates(const) if len(const) >= 8 else []
+        rec["candidates"] = [{k: v for k, v in c.items() if k != "pattern_bits"} for c in cands]
+        best = an.choose_bench_sync(cands)
+        if not best:
+            rec["result"] = "no unique, non-periodic, bench-configurable window in the constant bits"
+            self._sync_discovery = rec
+            return found
+        cfg_sync = SYNCS.get(found["test"][0], "").split()[1:2]
+        pre = "".join("".join(str((int(h, 16) >> (3 - i)) & 1) for i in range(4)) for h in (cfg_sync[0] if cfg_sync else ""))
+        rec["chosen"] = {k: v for k, v in best.items() if k != "pattern_bits"}
+        rec["offline_score_on_current_captures"] = an.score_sync(found["caps"], best["pattern_bits"], pre)
+        t2 = ("sync:" + best["hex_left_aligned"][: best["bits"] // 4], found["test"][1])
+        r3, hit3, caps3 = self.run_test(t2, ch, burst, pps, scale=1.0 + k)
+        r3["planner_choice"] = "sync word derived from the family's constant bits"
+        tests.append(r3)
+        cur = found["result"]
+        pur = lambda r_: (r_.get("structure") or {}).get("structured_yield", 0) / max(1, r_.get("captures") or 1)
+        better = bool(hit3 and (r3.get("structured_per_s") or 0) >= 0.8 * (cur.get("structured_per_s") or 0)
+                      and pur(r3) > pur(cur))
+        rec["on_air"] = {"current": {"test": list(found["test"]), "structured_per_s": cur.get("structured_per_s"),
+                                     "purity": round(pur(cur), 3)},
+                         "derived": {"test": list(t2), "structured_per_s": r3.get("structured_per_s"),
+                                     "purity": round(pur(r3), 3), "device": r3["device"]}}
+        rec["result"] = ("derived sync is richer and purer: recommended for acquisition / S6 membership (decode stays "
+                         "on the key-aligned captures)" if better else "derived sync not better on air")
+        # a finding on `found`, never a replacement of the decode captures
+        found["derived_sync"] = {"hex": best["hex_left_aligned"][: best["bits"] // 4], "bits": best["bits"],
+                                 "use_for_membership": better}
+        self._sync_discovery = rec
+        self.progress("S4 PHY search", "sync discovery: %d-bit %s -> %s" % (best["bits"], t2[0][5:],
+                      "recommended" if better else "kept short sync for decode"))
         return found
 
     # -- S5
@@ -709,7 +915,20 @@ class BlindSession:
                    constant_prefix_note="bits right after the preamble that every frame of the dominant cluster "
                                         "shares: a sync word / address candidate. Bit alignment to byte boundaries "
                                         "is not known (the preamble/sync boundary is ambiguous by up to a few bits)",
-                   periodicity=st["periodicity"], clusters_ge3=st["clusters_ge3"], alignments=st.get("alignments"))
+                   periodicity=st["periodicity"], clusters_ge3=st["clusters_ge3"], alignments=st.get("alignments"),
+                   other_families=st.get("other_families"))
+        cls_ = getattr(self, "_burst_classes", None) or []
+        longest = max((c["length_us"] for c in cls_ if c.get("share", 0) >= 0.1), default=None)
+        if st.get("other_families") and longest:
+            ids = {id(c) for c in st.get("members", []) + st.get("late_alignment_members", [])}
+            famt = [c["t"] for c in st.get("members", [])]
+            oth = [c["t"] for c in found["caps"] if "data" in c and id(c) not in ids]
+            fsh = an.fragment_share(famt, oth, longest)
+            res["other_captures_inside_family_packets"] = fsh
+            if fsh is not None and fsh > 0.8:
+                res["other_families_note"] = ("%.0f %% of the other captures start inside a family packet (%.0f us): "
+                                              "intra-packet re-synchronisation of the short sync word, not another "
+                                              "emitter or frame type" % (100 * fsh, longest))
         if st["periodicity"]["spread_spectrum_suspected"]:
             res.update(label="STRUCTURE, NOT DECODED: repeating chip code (period %s bits at this rate)" %
                        st["periodicity"]["period_bits"])
@@ -731,11 +950,13 @@ class BlindSession:
         else:
             res["label"] = "STRUCTURE, NOT DECODED (no standard CRC closes the frames beyond chance)"
             # identical frames cannot validate any frame check: say so instead of implying a decoding failure
-            burst = self.r["stages"]["S2_traces"].get("burst_us_median_all")
-            if burst:
-                est_bits = burst * self._rate(t[1])["rate"] / 1e6 - 32
-                res["estimated_frame_bits_from_airtime"] = round(est_bits)
-                if st["constant_prefix_bits"] >= 0.8 * est_bits:
+            fe = frame_estimate(getattr(self, "_burst_classes", None) or [],
+                                self.r["stages"]["S2_traces"].get("burst_us_median_all"), self._rate(t[1])["rate"],
+                                st["constant_prefix_bits"], 8 * (found["result"].get("capture_bytes") or 0))
+            res.update({k: v for k, v in fe.items() if k != "verdict"})
+            if fe.get("estimated_frame_bits_from_airtime") is not None:
+                est_bits = fe["estimated_frame_bits_from_airtime"]
+                if fe["verdict"] == "identical":
                     res["label"] = ("STRUCTURE, NOT DECODED: every captured frame is identical (%d constant bits of "
                                     "about %d on air), so no frame check can be validated: a different-content frame "
                                     "is needed" % (st["constant_prefix_bits"], est_bits))
@@ -744,7 +965,7 @@ class BlindSession:
             # not been tested yet (one more hypothesis, decided by its own CRC, not assumed)
             xt = ("xn297", t[1])
             if t[1] in ("1M", "250k") and self.planner and self.planner.tries[xt] == 0:
-                per = self.r["stages"]["S2_traces"]["per_channel"][found["channel"]]
+                per = self.r["stages"]["S2_traces"]["per_channel"].get(found["channel"], {})
                 r2, hit2, caps2 = self.run_test(xt, found["channel"], self.r["stages"]["S2_traces"]["burst_us_median_all"],
                                                 per.get("primary", 3) / 1.3)
                 r2["planner_choice"] = "framing follow-up after an undecoded structure"
@@ -770,7 +991,7 @@ class BlindSession:
         result."""
         if t[1] not in ("1M", "250k") or (self.planner and self.planner.tries[("xn297", t[1])]):
             return {"tested": False}
-        per = self.r["stages"]["S2_traces"]["per_channel"][found["channel"]]
+        per = self.r["stages"]["S2_traces"]["per_channel"].get(found["channel"], {})
         r2, hit2, _ = self.run_test(("xn297", t[1]), found["channel"], self.r["stages"]["S2_traces"]["burst_us_median_all"],
                                     per.get("primary", 3) / 1.3)
         r2["planner_choice"] = "family interpretation after a generic decode"
@@ -793,7 +1014,8 @@ class BlindSession:
         cell = framing.get("cell")
         key_hex = None
         if t[0] != "xn297":
-            key_hex = found["hit"]["top_clusters"][0]["key_hex"]
+            al = found["hit"].get("alignments") or []
+            key_hex = al[0]["key_hex"] if al else found["hit"]["top_clusters"][0]["key_hex"]
         burst = self.r["stages"]["S2_traces"]["burst_us_median_all"]
         per = self.r["stages"]["S2_traces"]["per_channel"]
 
@@ -804,9 +1026,7 @@ class BlindSession:
                     setup = ["xn 1 %d %d 0 %d" % (a["scrambled"], t[1] == "250k", a["enhanced"]), PLAN_1M,
                              "xaddr " + a["address"], "ch %d" % ch, "rx 32"]
                 else:
-                    r = self._rate(t[1])
-                    nbytes = int(min(255, max(12, math.ceil((burst or 500) * r["rate"] / 8e6) + 3)))
-                    setup = self._raw_setup(t[1], t[0], ch, nbytes)
+                    setup = self._raw_setup(t[1], t[0], ch, found["result"]["capture_bytes"])
                 pps = per.get(ch, {}).get("primary", 3) / 1.3
                 aid, lines, _, rec = self.acquire(inst, "S6", setup, max(secs, min(10.0, 12.0 / max(pps, 0.1))), None,
                                                   "membership ch %d" % ch)
@@ -819,10 +1039,18 @@ class BlindSession:
                     frames = [{"t": int(l.split()[1]), "covered": an.to_bits(bytes.fromhex(l.split()[3]))} for l in ok]
                 else:
                     caps = an.parse_raw(lines)
-                    st = an.structure(caps)
-                    match = [c for c in caps if "_bits" in c and
-                             an.bits_hex(c["_bits"][c["_start"]:c["_start"] + an.KEY_BITS]) == key_hex]
-                    info.update(captures=len(caps), structured_matches=len(match))
+                    anchored = t[0].startswith("sync:")
+                    key_bits = None if anchored else an.to_bits(bytes.fromhex(key_hex))
+                    match = an.align_family(caps, key_bits)
+                    airtime = (self._burst_classes[0]["length_us"] if getattr(self, "_burst_classes", None) else 0)
+                    if airtime:
+                        frag = len(match)
+                        match = an.drop_fragments(match, 0.9 * airtime)
+                        info["intra_packet_fragments_dropped"] = frag - len(match)
+                    rs = sorted(c["rssi"] for c in match if c.get("rssi") is not None)
+                    info.update(captures=len(caps), structured_matches=len(match),
+                                family_rssi_median=rs[len(rs) // 2] if rs else None)
+                    info["_consensus"] = consensus_hex([c["_bits"][c["_start"]:] for c in match])
                     frames = an.frames_with(cell, caps) if cell else []
                     info["crc_valid"] = len(frames) if cell else None
                     times = [f["t"] for f in frames] if cell else [c["t"] for c in match]
@@ -845,11 +1073,17 @@ class BlindSession:
         evidence = "crc_valid" if (cell or t[0] == "xn297") else "structured_matches"
         need = 2 if evidence == "crc_valid" else 3
         members = sorted(ch for ch, v in res.items() if (v.get(evidence) or 0) >= need)
+        # independent-channel check: a member whose family content is identical to the strongest member's but which is
+        # >= 15 dB weaker is an off-channel duplicate candidate (receiver spurious response or transmitter spur), not
+        # evidence of hopping, unless a simultaneous observation shows it in the strongest channel's gaps
+        suspects = off_channel_duplicates(res, members) if evidence == "structured_matches" else {}
+        members = [c for c in members if c not in suspects]
         self.r["stages"]["S6_membership"] = {
             "label": "DECODED per channel (CRC valid)" if evidence == "crc_valid" else
                      "STRUCTURE per channel (bit pattern match, no CRC)",
-            "members": members, "evidence": evidence, "threshold": need,
-            "per_channel": {ch: {k: v for k, v in r.items() if not k.startswith("_")} for ch, r in sorted(res.items())},
+            "members": members, "evidence": evidence, "threshold": need, "set_aside_as_off_channel": suspects,
+            "per_channel": {ch: {k: v for k, v in r.items() if not k.startswith("_") or k == "_consensus"}
+                            for ch, r in sorted(res.items())},
             "not_tested": "channels without an energy rise were not tested: absence there is not evidence"}
         return members, res
 

@@ -1,0 +1,19 @@
+{
+ "source_file": "AUTO_SCAN_01.log (cumulative through AUTO_SCAN_01(20261218-164213), 75752 lines)",
+ "source_sha256": "9a1cddc122a8b9830fe4b2ff1748f973316a521ea6b4bd6770221814136693ef",
+ "windows_lines_1_based": {
+  "startup_ch50_sync_aa55": [
+   3288,
+   5224
+  ],
+  "ch52_sync_e7e7e7e7": [
+   20450,
+   23059
+  ],
+  "ch52_sync_cfcfcfcf": [
+   23064,
+   25592
+  ]
+ },
+ "note": "verbatim line ranges (plus the configuration commands shortly before each); used only by regression tests, read after the blind run was frozen"
+}

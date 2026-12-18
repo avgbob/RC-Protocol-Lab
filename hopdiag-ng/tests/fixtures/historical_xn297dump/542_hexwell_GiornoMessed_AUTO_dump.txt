@@ -1,0 +1,170 @@
+Protocol selected: 63, sub proto 3, rxnum 0, option 0
+XN297 dump, address length=5, bitrate=250K
+Proto=XN297DP, nbr_sub=7, Sub=Auto  , Opt=8, FS=0, CHMap=0, rfSw=2
+------------------------
+Detecting XN297 packets.
+XN297 dump, address length=5, bitrate=250K
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84
+XN297 dump, address length=5, bitrate=1M
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55
+
+Packet detected: bitrate=Using NRF
+1M C=55 S=Y A= C7 95 3C BB A5 P(12)= 85 C8 4C D7 00 7F 7E 7F 04 00 42 10
+--------------------------------
+Identifying all RF channels in use.
+Trying RF channel: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55
+RX on channel: 55, Time:     0us P: 85 D0 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4152us P: 85 D1 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4170us P: 85 D6 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time: 42855us P: 85 D4 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4158us P: 85 D5 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4167us P: 85 DA 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time: 42825us P: 85 D8 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 55, Time:  4157us P: 85 D9 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 55, Time:  4803us P: 85 DE 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time: 42177us P: 85 DC 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4784us P: 85 DD 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4169us P: 85 E2 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time: 42228us P: 85 E0 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4781us P: 85 E1 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4151us P: 85 E6 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time: 42827us P: 85 E4 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4155us P: 85 E5 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4170us P: 85 EA 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 55, Time: 42790us P: 85 E8 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4156us P: 85 E9 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 55, Time:  4161us P: 85 EE 4C D7 00 7F 7F 7F 04 00 42 10
+Trying RF channel: ,56,57,58,59,60
+RX on channel: 60, Time:     0us P: 85 85 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4159us P: 85 86 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time: 42811us P: 85 88 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 60, Time:  4159us P: 85 89 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 60, Time:  4165us P: 85 8A 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 60, Time: 42862us P: 85 8C 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4160us P: 85 8D 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4153us P: 85 8E 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 60, Time: 42835us P: 85 90 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4160us P: 85 91 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4158us P: 85 92 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time: 42818us P: 85 94 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4164us P: 85 95 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4157us P: 85 96 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 60, Time: 42866us P: 85 98 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 60, Time:  4166us P: 85 99 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 60, Time:  4161us P: 85 9A 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 60, Time: 42818us P: 85 9C 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4158us P: 85 9D 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time:  4150us P: 85 9E 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 60, Time: 42872us P: 85 A0 4C D7 00 7F 7E 7F 04 00 42 10
+Trying RF channel: ,61,62,63,64,65,66
+RX on channel: 66, Time:     0us P: 85 D9 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4765us P: 85 DA 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 66, Time: 42215us P: 85 DC 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4799us P: 85 DD 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4160us P: 85 DE 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time: 42824us P: 85 E0 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4158us P: 85 E1 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4168us P: 85 E2 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time: 42858us P: 85 E4 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4160us P: 85 E5 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4136us P: 85 E6 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time: 42861us P: 85 E8 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 66, Time:  4156us P: 85 E9 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 66, Time:  4167us P: 85 EA 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 66, Time: 42791us P: 85 EC 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4156us P: 85 ED 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4167us P: 85 EE 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time: 42858us P: 85 F0 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4155us P: 85 F1 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time:  4163us P: 85 F2 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 66, Time: 42832us P: 85 F4 4C D7 00 7E 7E 7F 04 00 42 10
+Trying RF channel: ,67,68,69,70,71
+RX on channel: 71, Time:     0us P: 85 90 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 71, Time:  4155us P: 85 91 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 71, Time:  4156us P: 85 92 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 71, Time: 42856us P: 85 94 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4153us P: 85 95 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4161us P: 85 96 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time: 42828us P: 85 98 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4155us P: 85 99 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4797us P: 85 9A 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 71, Time: 42227us P: 85 9C 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 71, Time:  4157us P: 85 9D 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 71, Time:  4800us P: 85 9E 4C D7 00 7F 7E 7F 04 00 42 10
+RX on channel: 71, Time: 42175us P: 85 A0 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4815us P: 85 A1 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4162us P: 85 A2 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time: 42177us P: 85 A4 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4792us P: 85 A5 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4153us P: 85 A6 4C D7 00 7E 7F 7F 04 00 42 10
+RX on channel: 71, Time: 42218us P: 85 A8 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4791us P: 85 A9 4C D7 00 7F 7F 7F 04 00 42 10
+RX on channel: 71, Time:  4160us P: 85 AA 4C D7 00 7F 7F 7F 04 00 42 10
+Trying RF channel: ,72,73,74,75,76,77,78,79,80,81,82,83,84
+
+4 RF channels identified: 55[21] 60[21] 66[21] 71[21]
+Keeping only RF channels with more than 14 packets: 55* 60 66 71
+--------------------------------
+Identifying RF channels order.
+Time between CH:55 and CH:55
+Time:  4150us
+Time: 42833us
+Time:  4796us
+Time:  4784us
+Time: 42233us
+Time:  4174us
+Time:  4813us
+Time: 42201us
+Time:  4159us
+Time:  4150us
+Time: 42824us
+Time:  4168us
+Time between CH:55 and CH:60
+Time: 21423us
+Time: 25581us
+Time: 25600us
+Time: 25557us
+Time: 25582us
+Time: 25589us
+Time: 25543us
+Time: 25612us
+Time: 25578us
+Time between CH:55 and CH:66
+Time:  2636us
+Time: 38065us
+Time: 38044us
+Time between CH:55 and CH:71
+Time:  8317us
+Time: 12476us
+Time: 12453us
+Time: 12472us
+Time: 13101us
+Time: 13106us
+Time: 13132us
+Time: 13111us
+Time: 13104us
+
+
+Channel order:
+55:     0us
+66:  2636us
+71:  8317us
+60: 21423us
+
+--------------------------------
+Identifying Sticks and features.
+P: 85 8D 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 8E 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 90 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 91 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 92 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 94 4C D7 00 7F 7E 7F 04 00 42 10
+P: 85 95 4C D7 00 7F 7E 7F 04 00 42 10
+P: 85 96 4C D7 00 7F 7E 7F 04 00 42 10
+P: 85 98 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 99 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 9A 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 9C 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 9D 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 9E 4C D7 00 7F 7F 7F 04 00 42 10
+P: 85 A0 4C D7 00 7E 7F 7F 04 00 42 10
