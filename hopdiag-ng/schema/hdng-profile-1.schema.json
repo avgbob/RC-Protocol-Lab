@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hdng-profile-1",
+  "title": "HOPDIAG-NG protocol profile, format 1",
+  "description": "Source form of a protocol profile. The compiler (host/hdprof.py) checks semantics and limits; the firmware decoder re-checks the binary. Structure only here.",
+  "type": "object",
+  "required": ["format", "id", "backend", "nhops", "init_prog", "programs", "states"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "hdng-profile/1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9_]{1,15}$"},
+    "title": {"type": "string"},
+    "provenance": {"type": "string", "description": "Where the protocol description comes from and what level of validation it has."},
+    "backend": {
+      "type": "object", "required": ["family"], "additionalProperties": false,
+      "properties": {
+        "family": {"enum": ["sim_raw", "xn297", "nrf24", "cc2500", "a7105", "cyrf6936"]},
+        "capabilities": {"type": "array", "uniqueItems": true,
+          "items": {"enum": ["tx", "rx", "tx_complete", "resend", "variant1", "wake", "rssi", "ack_payload"]}}
+      }
+    },
+    "nhops": {"type": "integer", "minimum": 1, "maximum": 16},
+    "motor_controls": {"type": "array", "items": {"enum": ["ail", "ele", "thr", "rud", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16"]},
+      "description": "Controls forced to safe_value outside an INIT window. Throttle is always included."},
+    "safe_value": {"type": "integer", "minimum": 0, "maximum": 255},
+    "init_prog": {"type": "string"},
+    "abort_prog": {"type": "string"},
+    "abort_period": {"type": "integer", "minimum": 20, "maximum": 30000},
+    "crc": {"type": "array", "maxItems": 4, "items": {"type": "object", "required": ["poly"], "additionalProperties": false,
+      "properties": {"poly": {"type": "integer", "minimum": 0, "maximum": 255}, "init": {"type": "integer", "minimum": 0, "maximum": 255},
+                     "xorout": {"type": "integer", "minimum": 0, "maximum": 255}}}},
+    "registers": {"type": "array", "items": {"type": "object", "required": ["name", "at"], "additionalProperties": false,
+      "properties": {"name": {"type": "string", "pattern": "^[a-z_][a-z0-9_]*$"}, "at": {"type": "integer", "minimum": 0, "maximum": 47},
+                     "size": {"type": "integer", "minimum": 1, "maximum": 48},
+                     "init": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 255}, "maxItems": 48},
+                     "comment": {"type": "string"}}}},
+    "special_init": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 255}},
+    "tables": {"type": "object", "maxProperties": 8,
+      "additionalProperties": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"type": "integer", "minimum": 0, "maximum": 255}}},
+    "programs": {"type": "object", "maxProperties": 16,
+      "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+    "states": {"type": "array", "minItems": 1, "maxItems": 16, "items": {
+      "type": "object", "required": ["name", "kind", "d1", "next"], "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "kind": {"enum": ["send", "wait_tx", "listen", "resend", "rxwin", "idle"]},
+        "flags": {"type": "array", "uniqueItems": true, "items": {"enum": ["variant", "poll", "clamp", "abort", "maskable", "rxon"]}},
+        "prog": {"type": ["string", "null"]}, "prog2": {"type": ["string", "null"]},
+        "next": {"type": "string"}, "alt": {"type": ["string", "null"]},
+        "len": {"type": "integer", "minimum": 0, "maximum": 32},
+        "d1": {"type": "integer", "minimum": 20, "maximum": 30000},
+        "d2": {"type": "integer", "minimum": 0, "maximum": 30000},
+        "d3": {"type": "integer", "minimum": 0, "maximum": 30000},
+        "period": {"type": "integer", "minimum": 0, "maximum": 30000}
+      }}}
+  }
+}

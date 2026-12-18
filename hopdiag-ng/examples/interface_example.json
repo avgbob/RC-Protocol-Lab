@@ -1,0 +1,22 @@
+{"inventory": {"interface": "hdng-experiment-interface/1", "message": {"type": "instrument_inventory", "instruments": [
+  {"id": "irx4-hopdiag341", "kind": "hopdiag341", "tx_policy": "authorised-run-only", "available": true,
+   "clock": {"unit_us": 1, "reference": "TX command time (module micros)", "independent_of_dut": false},
+   "capabilities": [{"id": "tx.profile", "evidence": "hardware-verified"}, {"id": "timing.tx_records", "evidence": "hardware-verified"},
+                    {"id": "rx.xn297", "evidence": "hardware-verified", "note": "replies to its own packets only"}]},
+  {"id": "zbdongle-p-01", "kind": "mpmv2-bench", "tx_policy": "authorised-run-only", "available": true,
+   "clock": {"unit_us": 1, "reference": "sync word found", "independent_of_dut": true},
+   "capabilities": [{"id": "rx.xn297", "evidence": "hardware-verified", "limits": {"channels_simultaneous": 1, "hop_follow": false}},
+                    {"id": "rx.raw", "evidence": "upstream-measured", "limits": {"channels_simultaneous": 1}},
+                    {"id": "rx.raw.xn297_blind", "evidence": "simulated", "limits": {"channels_simultaneous": 1}},
+                    {"id": "survey.rssiscan", "evidence": "upstream-measured"}]}]}},
+ "proposal": {"interface": "hdng-experiment-interface/1", "message": {"type": "experiment_proposal", "proposal_id": "P-example-1",
+   "hypotheses": [{"id": "H1", "statement": "the aircraft replies to the first packet of a dwell with a status byte"}],
+   "candidates": [
+     {"id": "C1-passive", "active": false, "observations": [{"id": "packets_on_channel", "params": {"channel": 27}}, {"id": "response_latency"}],
+      "expected_outcomes": [{"hypothesis": "H1", "prediction": {"status_byte_after_even_counter_share": ">0.6"}}],
+      "constraints": {"max_duration_s": 120, "requires_operator_approval": false},
+      "operator_actions": [{"step": 1, "instruction": "stock transmitter on, aircraft on, motors disconnected", "confirm": "button"}]},
+     {"id": "C2-active", "active": true, "profile": "f35_v13", "settings": {"mask": "keep-anchor"},
+      "observations": [{"id": "tx_slot_records"}, {"id": "packets_on_channel"}],
+      "expected_outcomes": [{"hypothesis": "H1", "prediction": {}}],
+      "constraints": {"motors_disconnected_required": true, "throttle_cap": 51, "requires_operator_approval": true}}]}}}

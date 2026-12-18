@@ -1,0 +1,30 @@
+{
+ "format": "hdng-fixture/1",
+ "id": "sonoff_f35_stock_bind_ch28_20261218",
+ "kind": "hardware capture (passive)",
+ "status": "PENDING: capture file not yet received in this workspace",
+ "instrument": "zbdongle-p-01, mpm-v2 bench, unmodified, sniffer=13",
+ "original_filename": "Pasted text(20261218-144509).txt",
+ "prior_knowledge": {
+  "channel": "28 (2428 MHz)",
+  "address": "C7953CBBA5",
+  "rx_length": 8,
+  "framing": "XN297 enhanced, 1 Mbit/s, scrambled, CRC",
+  "statement": "bind address and channel supplied: reception does not discover them"
+ },
+ "devices_on_air": "stock F35 transmitter, aircraft off",
+ "operator_analysis": {
+  "packets": 1002,
+  "crc_valid": 997,
+  "crc_invalid": 5,
+  "valid_payload": "A0090B81000800B1",
+  "median_interval_us": 15915,
+  "interval_sd_us": 1.76,
+  "sd_note": "excluding one apparent missed packet",
+  "transmissions": 0,
+  "rf_buffer_overruns": 0,
+  "invalid_with_apparent_identity_change": 2,
+  "rule": "CRC-invalid packets never enter identity inference (capture_analysis: invalid_contradictions)"
+ },
+ "expected_when_added": "host/tests/test_hw_fixtures.py: 997/5 split, one cluster, period ~15915 us, 1 missed, identity candidates from valid packets only"
+}

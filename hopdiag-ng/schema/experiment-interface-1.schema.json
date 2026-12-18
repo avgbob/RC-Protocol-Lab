@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hdng-experiment-interface-1",
+  "title": "HOPDIAG-NG <-> external planner/inference engine interface, version 1 (proposal for reconciliation)",
+  "description": "Messages exchanged as JSON documents. HOPDIAG-NG supplies instruments, observation types and results; the external engine (Grok's) supplies candidate experiments, expected outcomes and its inferences. HOPDIAG-NG executes only experiments that pass its own constraint and safety checks; it never accepts an inference as a measurement.",
+  "type": "object",
+  "required": ["interface", "message"],
+  "properties": {
+    "interface": {"const": "hdng-experiment-interface/1"},
+    "message": {"oneOf": [
+      {"$ref": "#/$defs/instrument_inventory"},
+      {"$ref": "#/$defs/observation_catalogue"},
+      {"$ref": "#/$defs/experiment_proposal"},
+      {"$ref": "#/$defs/execution_plan"},
+      {"$ref": "#/$defs/run_result"},
+      {"$ref": "#/$defs/inference_report"}
+    ]}
+  },
+  "$defs": {
+    "evidence_level": {"enum": ["hardware-verified", "upstream-measured", "source-only", "simulated", "unverified"]},
+    "capability": {
+      "type": "object", "required": ["id", "evidence"],
+      "properties": {
+        "id": {"type": "string", "description": "e.g. rx.xn297, rx.raw, survey.rssiscan, tx.profile, timing.tx_records"},
+        "evidence": {"$ref": "#/$defs/evidence_level"},
+        "limits": {"type": "object", "description": "channels_simultaneous, hop_follow, max_payload, timestamp resolution, ..."},
+        "note": {"type": "string"}
+      }
+    },
+    "instrument_inventory": {
+      "type": "object", "required": ["type", "instruments"],
+      "properties": {
+        "type": {"const": "instrument_inventory"},
+        "instruments": {"type": "array", "items": {
+          "type": "object", "required": ["id", "kind", "tx_policy", "clock", "capabilities"],
+          "properties": {
+            "id": {"type": "string"}, "kind": {"type": "string"},
+            "tx_policy": {"enum": ["never", "authorised-run-only", "always"]},
+            "clock": {"type": "object", "properties": {"unit_us": {"type": "number"}, "reference": {"type": "string"},
+                      "independent_of_dut": {"type": "boolean"}}},
+            "capabilities": {"type": "array", "items": {"$ref": "#/$defs/capability"}},
+            "available": {"type": "boolean"}
+          }}}
+      }
+    },
+    "observation_catalogue": {
+      "type": "object", "required": ["type", "observations"],
+      "properties": {"type": {"const": "observation_catalogue"},
+        "observations": {"type": "array", "items": {"type": "object", "required": ["id", "requires"],
+          "properties": {"id": {"type": "string", "description": "e.g. packets_on_channel, response_latency, slot_period, rssi_occupancy, address_from_bits"},
+                         "requires": {"type": "array", "items": {"type": "string"}, "description": "capability ids"},
+                         "output_fields": {"type": "array", "items": {"type": "string"}}}}}}
+    },
+    "experiment_proposal": {
+      "type": "object", "required": ["type", "proposal_id", "candidates"],
+      "properties": {
+        "type": {"const": "experiment_proposal"},
+        "proposal_id": {"type": "string"},
+        "hypotheses": {"type": "array", "items": {"type": "object", "required": ["id", "statement"],
+          "properties": {"id": {"type": "string"}, "statement": {"type": "string"}, "prior": {"type": "number"}}}},
+        "candidates": {"type": "array", "items": {
+          "type": "object", "required": ["id", "observations", "expected_outcomes", "constraints"],
+          "properties": {
+            "id": {"type": "string"},
+            "active": {"type": "boolean", "description": "true if anything must transmit"},
+            "profile": {"type": "string", "description": "protocol profile id for active steps"},
+            "settings": {"type": "object", "description": "channel masks, gaps, identities, durations, ..."},
+            "observations": {"type": "array", "items": {"type": "object", "required": ["id"],
+              "properties": {"id": {"type": "string"}, "params": {"type": "object"}}}},
+            "expected_outcomes": {"type": "array", "items": {"type": "object", "required": ["hypothesis", "prediction"],
+              "properties": {"hypothesis": {"type": "string"}, "prediction": {"type": "object"},
+                             "likelihood_model": {"type": "string"}}}},
+            "information_value": {"type": "number", "description": "engine's own score; HOPDIAG-NG does not re-rank on it"},
+            "constraints": {"type": "object", "properties": {
+              "max_duration_s": {"type": "number"}, "max_tx_slots": {"type": "integer"},
+              "motors_disconnected_required": {"type": "boolean"},
+              "throttle_cap": {"type": "integer", "maximum": 51},
+              "requires_operator_approval": {"type": "boolean"}}},
+            "operator_actions": {"type": "array", "items": {"type": "object", "required": ["step", "instruction"],
+              "properties": {"step": {"type": "integer"}, "instruction": {"type": "string"},
+                             "confirm": {"enum": ["none", "button", "observed"]}}}}
+          }}}
+      }
+    },
+    "execution_plan": {
+      "type": "object", "required": ["type", "proposal_id", "candidate_id", "assignments", "accepted"],
+      "properties": {
+        "type": {"const": "execution_plan"}, "proposal_id": {"type": "string"}, "candidate_id": {"type": "string"},
+        "accepted": {"type": "boolean"},
+        "refusals": {"type": "array", "items": {"type": "string"}, "description": "why HOPDIAG-NG would not run it (safety, capability, approval)"},
+        "assignments": {"type": "array", "items": {"type": "object", "required": ["observation", "instrument"],
+          "properties": {"observation": {"type": "string"}, "instrument": {"type": "string"},
+                         "selection_reason": {"type": "string"}}}},
+        "coverage_limits": {"type": "array", "items": {"type": "string"}, "description": "what cannot be observed with the assignment (e.g. 1 of 4 hop channels)"},
+        "operator_actions": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "run_result": {
+      "type": "object", "required": ["type", "run_id", "candidate_id", "validity", "observations"],
+      "properties": {
+        "type": {"const": "run_result"}, "run_id": {"type": "string"}, "candidate_id": {"type": "string"},
+        "validity": {"type": "object", "required": ["valid", "flags"], "properties": {
+          "valid": {"type": "boolean"}, "flags": {"type": "array", "items": {"type": "string"}},
+          "instrument_resets": {"type": "integer"}, "unexpected_tx": {"type": "boolean"}}},
+        "coverage": {"type": "object", "description": "per instrument: channels, addresses, windows, missed observation opportunities"},
+        "observations": {"type": "array", "items": {"type": "object", "required": ["id", "instrument", "value", "status"],
+          "properties": {"id": {"type": "string"}, "instrument": {"type": "string"}, "value": {},
+                         "status": {"enum": ["measured", "not_observed_no_opportunity", "not_observed_with_opportunity", "invalid"]},
+                         "uncertainty": {"type": "object"}}}},
+        "raw_evidence": {"type": "array", "items": {"type": "object", "required": ["file", "sha256"],
+          "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}}}},
+        "operator_actions_done": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "inference_report": {
+      "type": "object", "required": ["type", "engine", "conclusions"],
+      "properties": {
+        "type": {"const": "inference_report"}, "engine": {"type": "string"},
+        "conclusions": {"type": "array", "items": {"type": "object", "required": ["hypothesis", "status"],
+          "properties": {"hypothesis": {"type": "string"},
+                         "status": {"enum": ["inferred", "rejected", "undetermined"],
+                                    "description": "never 'measured' or 'validated': validation needs a separate confirming run"},
+                         "posterior": {"type": "number"}, "based_on_runs": {"type": "array", "items": {"type": "string"}}}}}
+      }
+    }
+  }
+}

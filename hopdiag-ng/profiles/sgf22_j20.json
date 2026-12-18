@@ -1,0 +1,309 @@
+{
+ "format": "hdng-profile/1",
+ "id": "sgf22_j20",
+ "title": "SGF22 sub 2 (KF700 J20), MultiProtocol SGF22_nrf24l01.ino legacy path",
+ "provenance": "Transcribed from Multiprotocol/SGF22_nrf24l01.ino (V13 tree, legacy sub protocols unchanged by V13). Simulator equivalence only.",
+ "backend": {
+  "family": "xn297",
+  "capabilities": [
+   "tx",
+   "rx",
+   "resend",
+   "variant1"
+  ]
+ },
+ "nhops": 4,
+ "motor_controls": [
+  "thr"
+ ],
+ "safe_value": 0,
+ "init_prog": "init",
+ "registers": [
+  {
+   "name": "id",
+   "at": 0,
+   "size": 5
+  },
+  {
+   "name": "bindaddr",
+   "at": 8,
+   "init": [
+    199,
+    149,
+    60,
+    187,
+    165
+   ]
+  },
+  {
+   "name": "bindch",
+   "at": 13,
+   "init": [
+    28
+   ]
+  },
+  {
+   "name": "rfcfg",
+   "at": 14,
+   "init": [
+    3
+   ]
+  },
+  {
+   "name": "p0data",
+   "at": 15,
+   "init": [
+    30
+   ],
+   "comment": "0x1B + 3"
+  },
+  {
+   "name": "p0bind",
+   "at": 31,
+   "init": [
+    94
+   ],
+   "comment": "0x5B + 3"
+  },
+  {
+   "name": "pc",
+   "at": 16
+  },
+  {
+   "name": "ps",
+   "at": 17
+  },
+  {
+   "name": "tc",
+   "at": 18
+  },
+  {
+   "name": "rxf",
+   "at": 19
+  },
+  {
+   "name": "t0",
+   "at": 20
+  },
+  {
+   "name": "t1",
+   "at": 21
+  },
+  {
+   "name": "t2",
+   "at": 22
+  },
+  {
+   "name": "t3",
+   "at": 23
+  },
+  {
+   "name": "sum",
+   "at": 28
+  },
+  {
+   "name": "row",
+   "at": 29
+  },
+  {
+   "name": "sel",
+   "at": 30
+  }
+ ],
+ "tables": {
+  "hoprows": [
+   12,
+   42,
+   27,
+   57,
+   15,
+   45,
+   30,
+   61,
+   18,
+   49,
+   33,
+   65,
+   21,
+   52,
+   36,
+   68,
+   24,
+   55,
+   39,
+   71
+  ],
+  "hopperm": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "ch5flags": [
+   0,
+   128,
+   192
+  ]
+ },
+ "programs": {
+  "init": [
+   "bindstart                 ; autobind protocol",
+   "add sum, r2, r3           ; SGF22_set_hops(id[2], id[3]): (uint8_t)(high + low) % 5",
+   "modi row, sum, 5",
+   "ldi sel, 0",
+   "hops row, sel, hoprows",
+   "rfsetup rfcfg, 1",
+   "addrtx bindaddr, 5",
+   "addrrx bindaddr, 12, 5",
+   "rfch bindch",
+   "setbc 50",
+   "ldi pc, 0x26",
+   "ldi ps, 0x26",
+   "ldi rssi, 100",
+   "ldi tlost, 1",
+   "goto DATA1"
+  ],
+  "d1_pre": [
+   "isrx rxf",
+   "mode off",
+   "skipnz binding, bind",
+   "andi t0, ps, 3            ; XN297_Hopping(packet_sent & 3)",
+   "mov hopidx, t0",
+   "cmpeqi t1, t0, 2",
+   "skipz t1, nopc",
+   "mov pc, ps",
+   "nopc:",
+   "addi ps, ps, 1",
+   "cmpgei t1, ps, 0x7C",
+   "skipz t1, nowrap",
+   "ldi ps, 0",
+   "nowrap:",
+   "andi tourpos, ps, 3",
+   "stb 0, p0data",
+   "ldi t2, 0",
+   "swb t3, ch6",
+   "muli t3, t3, 0x08",
+   "or t2, t2, t3",
+   "swb t3, ch7",
+   "muli t3, t3, 0x04",
+   "or t2, t2, t3",
+   "swb t3, ch9",
+   "muli t3, t3, 0x10",
+   "or t2, t2, t3",
+   "swb t3, ch11",
+   "muli t3, t3, 0x02",
+   "or t2, t2, t3",
+   "swb t3, ch12",
+   "or t2, t2, t3",
+   "chgt t3, ch13, 1",
+   "muli t3, t3, 0x20",
+   "or t2, t2, t3",
+   "chpos t3, ch5",
+   "lut t3, t3, ch5flags",
+   "or t2, t2, t3",
+   "stb 8, t2",
+   "swb t2, ch8",
+   "muli t2, t2, 0x40",
+   "swb t3, ch10",
+   "muli t3, t3, 0x80",
+   "or t2, t2, t3",
+   "stb 9, t2",
+   "stbi 10, 0x42",
+   "stbi 11, 0x10",
+   "skipz zero, common",
+   "bind:",
+   "stb 0, p0bind",
+   "stbi 8, 0",
+   "stbi 9, 0",
+   "stbi 10, 0xAA",
+   "stbi 11, 0x55",
+   "common:",
+   "stb 1, pc",
+   "stb 2, r2",
+   "stb 3, r3",
+   "ch8 t0, thr",
+   "stb 4, t0",
+   "ch8 t0, rud",
+   "stb 5, t0",
+   "ch8 t0, ele",
+   "stb 6, t0",
+   "ch8 t0, ail",
+   "stb 7, t0"
+  ],
+  "d1_post": [
+   "skipz binding, telem",
+   "decbc t0",
+   "skipz t0, telem",
+   "binddone",
+   "telem:",
+   "skipz rxf, count",
+   "rxread 12, 1",
+   "cmpeqi t0, rxlen, 3",
+   "skipz t0, count",
+   "rxb t1, 0",
+   "cmpeq t1, t1, r2",
+   "skipz t1, count",
+   "rxb t1, 1",
+   "cmpeq t1, t1, r3",
+   "skipz t1, count",
+   "ori tclr, tclr, 0xFF      ; telemetry_link = 1",
+   "ori tset, tset, 1",
+   "rxb t1, 2",
+   "cmpeqi t1, t1, 0",
+   "muli v1, t1, 255",
+   "ldi tlost, 0",
+   "ldi tc, 0",
+   "count:",
+   "cmpgei t0, tc, 253        ; telem_count > 4*63",
+   "skipz t0, inc",
+   "ldi tlost, 1",
+   "skipz zero, end",
+   "inc:",
+   "addi tc, tc, 1",
+   "skipnz tlost, end",
+   "andi t0, tc, 0x3F",
+   "skipnz t0, end",
+   "ori tclr, tclr, 0xFF",
+   "ori tset, tset, 1",
+   "end:"
+  ]
+ },
+ "states": [
+  {
+   "name": "DATA1",
+   "kind": "send",
+   "flags": [
+    "variant",
+    "maskable"
+   ],
+   "prog": "d1_pre",
+   "prog2": "d1_post",
+   "len": 12,
+   "d1": 1550,
+   "period": 11950,
+   "next": "DATA2",
+   "alt": "DATA1"
+  },
+  {
+   "name": "DATA2",
+   "kind": "resend",
+   "d1": 1550,
+   "next": "DATA3"
+  },
+  {
+   "name": "DATA3",
+   "kind": "resend",
+   "d1": 1550,
+   "next": "RX"
+  },
+  {
+   "name": "RX",
+   "kind": "rxwin",
+   "flags": [
+    "rxon"
+   ],
+   "d1": 7300,
+   "next": "DATA1"
+  }
+ ]
+}

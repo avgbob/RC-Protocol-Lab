@@ -1,2 +1,5 @@
+build/
+target/out/
 __pycache__/
 *.pyc
+*.su

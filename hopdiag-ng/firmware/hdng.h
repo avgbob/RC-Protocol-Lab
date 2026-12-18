@@ -48,7 +48,8 @@ extern "C" {
 #define HD_DELAY_MIN       20u
 #define HD_DELAY_MAX    30000u
 #define HD_GAP_CHUNK    30000u
-#define HD_WAKE_LEAD     5000u   /* last part of a frozen gap: radio powered up without transmitting (3.4.1 wake chunk) */
+#define HD_WAKE_LEAD     5000u   /* last part of a frozen gap: radio powered up without transmitting (3.4.1 GAP_WAKE_US) */
+#define HD_GAP_LAST_MIN  6000u   /* smallest last chunk of a gap longer than 30 ms (3.4.1 GAP_LAST_MIN) */
 
 /* ---------------------------------------------------------------- special registers (indices into the register file) */
 enum {
@@ -104,13 +105,15 @@ enum {
 	OP_MULI,    /* R[a] = R[b] * c (8-bit wrap) */
 	OP_SUB,     /* R[a] = R[b] - R[c] */
 	/* radio and engine actions (allowed in every program; they are the same calls a protocol driver makes) */
-	OP_RFCFG,   /* configure radio: a = flags (bit0 CRC, bit1 scrambled, bit2 enhanced), b = bitrate code */
-	OP_TXADDR,  /* TX address = R[a .. a+b-1] */
-	OP_RXADDR,  /* RX address = R[a .. a+4], payload length b */
-	OP_RFCH,    /* RF channel = R[a] */
+	/* radio operations: generic; what a setup block, an address or a framing variant means is defined by the RF
+	   backend family the profile declares (see hd_rf_t), never by the engine */
+	OP_RFSETUP, /* backend setup block = R[a .. a+b-1] (family-defined: PHY / framing parameters) */
+	OP_ADDRTX,  /* TX address or sync word = R[a .. a+b-1] */
+	OP_ADDRRX,  /* RX address or sync word = R[a .. a+c-1], RX payload length b */
+	OP_RFCH,    /* RF channel = R[a] (family channel numbering) */
 	OP_MODE,    /* radio mode a: 0 off, 1 TX, 2 RX */
 	OP_ISRX,    /* R[a] = radio has a received packet */
-	OP_RXREAD,  /* read enhanced payload (at most a bytes) into RX, R_RXLEN = length or 0xFF */
+	OP_RXREAD,  /* read a received payload (at most a bytes, framing variant b) into RX, R_RXLEN = length or 0xFF */
 	OP_BINDDONE,/* bind finished */
 	OP_SETBC,   /* bind counter = b | c << 8 */
 	OP_DECBC,   /* R[a] = (--bind counter == 0) */
@@ -135,7 +138,7 @@ enum {
 };
 /* state flags */
 enum {
-	SF_ENHANCED = 0x01,  /* K_SEND: enhanced payload (XN297 enhanced mode), else plain */
+	SF_VARIANT  = 0x01,  /* K_SEND / K_LISTEN: framing variant 1 of the backend family (XN297: enhanced mode) */
 	SF_POLL     = 0x02,  /* K_SEND: start TX-complete polling (elapsed = first poll) */
 	SF_CLAMP    = 0x04,  /* K_WAIT_TX: clamp the last poll to the timeout */
 	SF_ABORT    = 0x08,  /* bind may be ended by the radio while in this state (MultiProtocol End_Bind) */
@@ -160,48 +163,65 @@ typedef struct { uint8_t poly, init, xorout, flags; } hd_crc_t;   /* flags bit0 
 
 typedef struct {
 	char id[16];
+	uint8_t family;                        /* backend family the profile is written for */
+	uint32_t req_caps;                     /* capabilities it needs */
 	uint8_t nhops, nstates, nprog, ntab;
 	uint8_t motor_mask_lo, motor_mask_hi;  /* logical controls treated as motor outputs (bit 2 = throttle always set) */
 	uint8_t safe_value;                    /* value sent for a gated motor control */
 	uint8_t init_prog;                     /* run once at protocol init */
 	uint8_t abort_prog;                    /* run when the radio ends bind before acknowledgement (SF_ABORT states) */
 	uint16_t abort_period;
-	uint8_t reg_init[HD_NREG];
-	uint8_t tab[HD_NTAB][HD_TABLEN];
+	/* execute in place: reg_init, tables and program code point INTO the validated blob, which must outlive the
+	   profile (profiles linked into flash, or a host-loaded buffer kept for the session); only the index is in RAM */
+	const uint8_t *reg_init;
+	const uint8_t *tab[HD_NTAB];
 	uint8_t tablen[HD_NTAB];
 	hd_crc_t crc[4];
-	uint16_t prog_off[HD_NPROG], prog_len[HD_NPROG];
-	hd_ins_t code[HD_MAX_CODE];
+	const hd_ins_t *prog[HD_NPROG];
+	uint8_t prog_len[HD_NPROG];
 	hd_state_t st[HD_NSTATE];
 	uint32_t blob_crc;
 } hd_profile_t;
 
-/* ---------------------------------------------------------------- RF backend interface (capability based) */
+/* ---------------------------------------------------------------- RF backend interface (capability based)
+ The engine knows packets, channels, addresses, modes and time, nothing about a chip or a framing. A backend is a
+ family (how setup blocks, addresses, channel numbers and framing variants are interpreted) plus capability bits.
+ A profile names the family it was written for and the capabilities it needs; hd_profile_decode() refuses a profile
+ whose family differs or whose capabilities the backend lacks. Phase 1 backends: HD_FAM_XN297 on the MULTI-Module
+ XN297 functions (hd_rf_xn297_mpm.h, MPM or mpm-v2) and the host simulator. CC2500, A7105 and CYRF6936 families
+ get their own adapters over the MULTI-Module chip functions; external instruments are host-side, not here. */
 enum {
-	CAP_XN297_EMU   = 1u << 0,   /* XN297 framing (scrambling, CRC, enhanced mode) emulated or native */
-	CAP_ENHANCED    = 1u << 1,   /* enhanced payloads with ACK payload reception */
-	CAP_TX_COMPLETE = 1u << 2,   /* TX-complete status can be polled */
-	CAP_RX          = 1u << 3,   /* can receive */
-	CAP_WAKE        = 1u << 4,   /* radio can be powered up without transmitting */
-	CAP_RSSI        = 1u << 5,
-	CAP_PROMISC     = 1u << 6,   /* promiscuous / raw capture */
-	CAP_BR_250K     = 1u << 8,
-	CAP_BR_1M       = 1u << 9,
-	CAP_BR_2M       = 1u << 10
+	HD_FAM_SIM_RAW = 0,      /* simulator-only raw family (tests) */
+	HD_FAM_XN297   = 1,      /* XN297 framing: setup {flags: bit0 CRC, bit1 scrambled, bit2 250 kbit/s}, 3..5 byte
+	                            addresses, channel = 2400 + n MHz, variant 1 = enhanced mode (packet control field) */
+	HD_FAM_NRF24   = 2,      /* reserved: plain nRF24L01 framing */
+	HD_FAM_CC2500  = 3,      /* reserved */
+	HD_FAM_A7105   = 4,      /* reserved */
+	HD_FAM_CYRF6936 = 5      /* reserved */
+};
+enum {
+	CAP_TX          = 1u << 0,
+	CAP_RX          = 1u << 1,
+	CAP_TX_COMPLETE = 1u << 2,   /* tx_done() reports the end of a transmission */
+	CAP_RESEND      = 1u << 3,   /* resend the last payload without rewriting it */
+	CAP_VARIANT1    = 1u << 4,   /* framing variant 1 (XN297: enhanced mode) for send and receive */
+	CAP_WAKE        = 1u << 5,   /* power up without transmitting (frozen-gap wake) */
+	CAP_RSSI        = 1u << 6,
+	CAP_ACK_PAYLOAD = 1u << 7    /* reception of a reply right after a send (enhanced ack) */
 };
 typedef struct {
+	uint8_t family;
 	uint32_t caps;
-	void (*configure)(uint8_t flags, uint8_t bitrate);
-	void (*tx_addr)(const uint8_t *a, uint8_t len);
-	void (*rx_addr)(const uint8_t *a, uint8_t paylen);
+	void (*setup)(const uint8_t *cfg, uint8_t len);
+	void (*address)(uint8_t rx, const uint8_t *a, uint8_t len, uint8_t rx_paylen);
 	void (*channel)(uint8_t ch);
 	void (*power)(void);
-	void (*mode)(uint8_t m);
-	void (*write)(const uint8_t *p, uint8_t len, bool enhanced);
+	void (*mode)(uint8_t m);                                  /* 0 off, 1 TX, 2 RX */
+	void (*send)(const uint8_t *p, uint8_t len, uint8_t variant);
 	void (*resend)(void);
 	bool (*tx_done)(void);
 	bool (*rx_ready)(void);
-	uint8_t (*rx_read)(uint8_t *p, uint8_t maxlen);   /* returns length */
+	uint8_t (*rx_read)(uint8_t *p, uint8_t maxlen, uint8_t variant);   /* length, 0xFF = invalid frame */
 	void (*wake)(void);
 } hd_rf_t;
 
@@ -230,7 +250,8 @@ typedef struct {
 	uint8_t mask_mode, ranks;     /* rank bitmask (rank 0 = lowest frequency) */
 	uint16_t mask_slots;          /* sends the mask stays active (0 = until cleared) */
 	uint32_t gap_us;              /* frozen gap requested at the next tour start, 0 = none */
-	uint8_t anchor_rank;          /* rank with most replies in the tracker window, 0xFF = unknown */
+	uint8_t anchor_rank;          /* rank with most replies so far (tracker, keeps counting), 0xFF = unknown */
+	uint8_t mask_anchor;          /* anchor frozen when the mask was set: the experiment does not chase a moving anchor */
 	uint16_t rank_hits[HD_MAX_HOPS];
 	uint16_t window_sends;
 } hd_exp_t;
@@ -256,8 +277,8 @@ typedef struct {
 	uint16_t elapsed, delay_override;
 	uint16_t bind_counter;
 	bool binding, running;
-	uint32_t gap_left;
-	bool gap_woke;
+	uint32_t gap_pending;         /* frozen gap still to return (3.4.1 chunking) */
+	uint16_t gap_wake;            /* wake chunk still to return */
 	uint16_t slot;
 	hd_safety_t safe;
 	hd_exp_t exp;
@@ -271,8 +292,8 @@ typedef struct {
 /* ---------------------------------------------------------------- API */
 /* profile decoding and validation (non real-time): returns 0 or an error code (HD_E_*) */
 enum { HD_OK = 0, HD_E_MAGIC, HD_E_FORMAT, HD_E_LENGTH, HD_E_CRC, HD_E_LIMIT, HD_E_REG, HD_E_TABLE, HD_E_OPCODE,
-       HD_E_SKIP, HD_E_STATE, HD_E_DELAY, HD_E_PAYLOAD, HD_E_CAPS, HD_E_PROGREF };
-int hd_profile_decode(hd_profile_t *p, const uint8_t *blob, uint16_t len, uint32_t caps);
+       HD_E_SKIP, HD_E_STATE, HD_E_DELAY, HD_E_PAYLOAD, HD_E_CAPS, HD_E_PROGREF, HD_E_FAMILY };
+int hd_profile_decode(hd_profile_t *p, const uint8_t *blob, uint16_t len, const hd_rf_t *rf);
 uint32_t hd_crc32(const uint8_t *d, uint16_t n);
 
 /* protocol init (MultiProtocol Init): id5 = transport identity bytes (MultiProtocol rx_tx_addr after set_rx_tx_addr),

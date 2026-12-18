@@ -1,0 +1,33 @@
+{
+  "format": "hdng-instrument-manifest/1",
+  "id": "zbdongle-p-01",
+  "kind": "mpmv2-bench",
+  "hardware": {
+    "board": "Sonoff ZBDongle-P (Zigbee 3.0 USB Dongle Plus)",
+    "soc": "CC2652P",
+    "identity_source": "operator confirmation + ROM boot loader report during flashing (2026-12-18)",
+    "rom_bootloader": {"chip_id": "3202f000", "icepick_device_id": "3bb4102f", "flash_kb": 352},
+    "usb_serial": "CP2102N (as documented for this board by mpm-v2; VID/PID not recorded in this session)"
+  },
+  "firmware_history": [
+    {"step": 1, "image": "Sonoff factory Zigbee firmware", "preserved": false,
+     "note": "NOT backed up before it was replaced. No backup of later contents may be described as the factory firmware."},
+    {"step": 2, "image": "mpm-v2 Futaba test-radio firmware (MPM port), flashed by the web page", "result": "flashed",
+     "note": "the web sniffer page's own flashing stalled at boot-loader entry; the test-radio page succeeded"},
+    {"step": 3, "image": "fasst-sniffer-zbdongle-p.bin (mpm-v2 radio bench, as published by the sniffer page)",
+     "tool": "tools/rom_flash.py --sonoff --baud 115200 --port <dongle port>",
+     "result": "101388 bytes written and verified (boot loader CRC check) in 12.1 s; reset: the image starts",
+     "sha256": null, "sha256_note": "not recorded: compute on the operator PC (Get-FileHash -Algorithm SHA256) and add here",
+     "upstream_commit": null, "upstream_note": "published image; the matching mpm-v2 commit is not stated by the page"}
+  ],
+  "running_firmware": {"reported_by_info": "bench=1 sniffer=13 dev=cc2652p (operator session 2026-12-18)",
+                       "reflash_policy": "do not reflash unnecessarily; any flash needs operator approval"},
+  "verified_on_this_unit": [
+    {"capability": "rx.xn297 enhanced, 1 Mbit/s, scrambled, CRC",
+     "against": "real stock F35 transmitter (bind beacon)",
+     "configuration_supplied_beforehand": {"address": "c7953cbba5", "channel": "28 as reported (see note)", "framing": "xn 1 1 0 0 1"},
+     "result_reported_by_operator": "1002 packets, 997 CRC-valid, 5 CRC-invalid; all valid = a0 09 0b 81 00 08 00 b1; median interval 15915 us, SD 1.76 us excluding one apparent missed packet; 0 transmissions; 0 RF buffer overruns",
+     "evidence_file": "pending (raw capture to be attached as fixture tests/fixtures/)",
+     "note": "Reception on a supplied address and channel: verifies the instrument, does not discover the protocol. An earlier session transcript shows 'ch 27' on this unit: the channel number of the reported capture is to be confirmed."}
+  ]
+}

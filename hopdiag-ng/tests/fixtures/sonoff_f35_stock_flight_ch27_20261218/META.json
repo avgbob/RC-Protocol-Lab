@@ -1,0 +1,40 @@
+{
+ "format": "hdng-fixture/1",
+ "id": "sonoff_f35_stock_flight_ch27_20261218",
+ "kind": "hardware capture (passive), not simulation",
+ "instrument": "zbdongle-p-01 (instruments/manifests/zbdongle-p-01.json), mpm-v2 bench, unmodified, sniffer=13",
+ "source": "operator terminal transcript (PowerShell) of tools/bench/mpm_bench.py shell, 2026-12-18; delivered as a chat attachment",
+ "original_sha256": "c083f8a6c9d24da35bb4aeaa815f2e4b38da501b66e5163b7e9f79305cee7afc",
+ "original_bytes": 488892,
+ "original_lines": 9031,
+ "sanitized_sha256": "584ed73729c61b64039251ebac75a9cbd87d03e6a8f9e5ebae0ff5da90dfc2e4",
+ "sanitization": {
+  "replacements": 5,
+  "rule": "user name and home path in PowerShell prompt lines replaced (host/instruments/capture_analysis.py sanitize); every @ line byte-identical to the original"
+ },
+ "known_incompleteness": [
+  "the transcript starts mid-stream: the setup commands, the start of the capture and the configured address are not in it",
+  "no 'stop' answer: the instrument's own counters (tx, RF buffer overruns) are not in this file",
+  "one @rx line merged with terminal echo ('foff=-97=0'): kept verbatim, classified malformed, never used"
+ ],
+ "prior_knowledge": {
+  "channel": "27 (2427 MHz), chosen by the operator",
+  "address": "550800B1FD (flight address derived from the bind identity 08 00 B1), configured by the operator",
+  "rx_length": 9,
+  "framing": "XN297 enhanced, 1 Mbit/s, scrambled, CRC (operator setup)",
+  "statement": "address and channel were known before the capture: reception does not discover them"
+ },
+ "devices_on_air": "stock F35 transmitter and the aircraft (motors disconnected, per the standing bench rule)",
+ "original_filename": "Pasted text(20261218-150053).txt",
+ "operator_analysis": {
+  "control_packets_valid": 4682,
+  "telemetry_1byte_valid": 2245,
+  "empty_replies_valid": 1911,
+  "note": "operator count of control packets includes the one line merged with terminal echo; the fixture analysis classifies it malformed (4681 + 1)",
+  "conclusions_by_operator": [
+   "TREA control mapping confirmed independently",
+   "flight-mode values 0x10, 0x14, 0x18 all transmit full aileron travel: min 0x01, centre 0x7F/0x80, max 0xFF",
+   "rules out mode-dependent limiting of the transmitted aileron range; any physical servo-travel limit would be receiver-side"
+  ]
+ }
+}

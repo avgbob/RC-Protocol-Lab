@@ -19,7 +19,7 @@ DELAY_MIN, DELAY_MAX = 20, 30000
 
 OPS = ["END", "LDI", "MOV", "ADD", "ADDI", "AND", "ANDI", "OR", "ORI", "XOR", "XORI", "SHLI", "SHRI", "MODI", "LUT",
        "CH8", "CHPOS", "SWB", "CHGT", "CMOV", "STB", "STBI", "CRC8", "SKIPZ", "SKIPNZ", "CMPEQ", "CMPEQI", "CMPLTI",
-       "CMPGEI", "HOPS", "RXB", "DEC", "MULI", "SUB", "RFCFG", "TXADDR", "RXADDR", "RFCH", "MODE", "ISRX", "RXREAD",
+       "CMPGEI", "HOPS", "RXB", "DEC", "MULI", "SUB", "RFSETUP", "ADDRTX", "ADDRRX", "RFCH", "MODE", "ISRX", "RXREAD",
        "BINDDONE", "SETBC", "DECBC", "GOTO", "DELAY", "ELAPSED", "CALL", "BINDSTART"]
 OPC = {n: i for i, n in enumerate(OPS)}
 # operand signatures: R register, I imm8, T table, S state, L forward label, P program, C logical control, X aux switch,
@@ -28,8 +28,8 @@ SIG = {"END": "", "LDI": "RI", "MOV": "RR", "ADD": "RRR", "SUB": "RRR", "AND": "
        "CMPEQ": "RRR", "CMOV": "RRR", "ADDI": "RRI", "ANDI": "RRI", "ORI": "RRI", "XORI": "RRI", "SHLI": "RRI",
        "SHRI": "RRI", "MODI": "RRI", "MULI": "RRI", "CMPEQI": "RRI", "CMPLTI": "RRI", "CMPGEI": "RRI", "LUT": "RRT",
        "CH8": "RC", "CHPOS": "RC", "SWB": "RX", "CHGT": "RCI", "STB": "IR", "STBI": "II", "CRC8": "RRNG",
-       "SKIPZ": "RL", "SKIPNZ": "RL", "HOPS": "RRT", "RXB": "RI", "DEC": "R", "RFCFG": "II", "TXADDR": "RN",
-       "RXADDR": "RN", "RFCH": "R", "MODE": "M", "ISRX": "R", "RXREAD": "N", "BINDDONE": "", "SETBC": "W",
+       "SKIPZ": "RL", "SKIPNZ": "RL", "HOPS": "RRT", "RXB": "RI", "DEC": "R", "RFSETUP": "RN", "ADDRTX": "RN",
+       "ADDRRX": "RNN", "RFCH": "R", "MODE": "M", "ISRX": "R", "RXREAD": "NN", "BINDDONE": "", "SETBC": "W",
        "DECBC": "R", "GOTO": "S", "DELAY": "W", "ELAPSED": "W", "CALL": "P", "BINDSTART": ""}
 SPECIAL = {"hopidx": 48, "binding": 49, "v1": 50, "v2": 51, "tset": 52, "tlost": 53, "rssi": 54, "rxlen": 55,
            "tevent": 56, "tourpos": 57, "zero": 58, "nhops": 59, "rfch": 60, "tclr": 61}
@@ -38,9 +38,9 @@ CONTROLS = {"ail": 0, "ele": 1, "thr": 2, "rud": 3, **{"ch%d" % i: i - 1 for i i
 AUX = {"ch%d" % i: i - 5 for i in range(5, 13)}
 MODES = {"off": 0, "tx": 1, "rx": 2}
 KINDS = {"send": 1, "wait_tx": 2, "listen": 3, "resend": 4, "rxwin": 5, "idle": 6}
-SFLAGS = {"enhanced": 0x01, "poll": 0x02, "clamp": 0x04, "abort": 0x08, "maskable": 0x10, "rxon": 0x20}
-RF_FLAGS = {"crc": 1, "scrambled": 2, "enhanced": 4}
-BITRATES = {"1m": 0, "250k": 1, "2m": 2}
+SFLAGS = {"variant": 0x01, "poll": 0x02, "clamp": 0x04, "abort": 0x08, "maskable": 0x10, "rxon": 0x20}
+FAMILIES = {"sim_raw": 0, "xn297": 1, "nrf24": 2, "cc2500": 3, "a7105": 4, "cyrf6936": 5}
+CAPS = {"tx": 1, "rx": 2, "tx_complete": 4, "resend": 8, "variant1": 16, "wake": 32, "rssi": 64, "ack_payload": 128}
 
 
 class ProfileError(Exception):
@@ -139,18 +139,9 @@ def compile_profile(src, base_dir="."):
             f = []
             for j, (kind, a) in enumerate(zip(sig, args)):
                 if kind == "R":
-                    f.append(reg(a, ctx, write=(j == 0 and op not in ("STB", "RXB", "SKIPZ", "SKIPNZ", "TXADDR", "RXADDR", "RFCH", "HOPS"))))
+                    f.append(reg(a, ctx, write=(j == 0 and op not in ("STB", "SKIPZ", "SKIPNZ", "ADDRTX", "ADDRRX", "RFCH", "HOPS", "RFSETUP"))))
                 elif kind in "IN":
-                    if op == "RFCFG" and j == 0 and not re.fullmatch(r"(0x)?[0-9a-f]+", a.lower()):
-                        v = 0
-                        for x in a.lower().split("|"):
-                            if x.strip() not in RF_FLAGS:
-                                raise ProfileError("%s: unknown radio flag %r" % (ctx, x))
-                            v |= RF_FLAGS[x.strip()]
-                    elif op == "RFCFG" and j == 1 and a.lower() in BITRATES:
-                        v = BITRATES[a.lower()]
-                    else:
-                        v = num(a, ctx)
+                    v = num(a, ctx)
                     if not 0 <= v <= 255:
                         raise ProfileError("%s: immediate out of range" % ctx)
                     f.append(v)
@@ -237,9 +228,26 @@ def compile_profile(src, base_dir="."):
     if not 1 <= nhops <= MAX_HOPS:
         raise ProfileError("nhops")
     ap = src.get("abort_prog")
+    be = src["backend"]
+    if be["family"] not in FAMILIES:
+        raise ProfileError("unknown backend family %r" % be["family"])
+    req = 0
+    for cap in be.get("capabilities", []):
+        req |= CAPS[cap]
+    need = 0
+    for s_ in states:
+        fl = s_.get("flags", [])
+        k = s_["kind"]
+        need |= (CAPS["variant1"] if "variant" in fl else 0) | (CAPS["tx"] if k == "send" else 0) | \
+            (CAPS["tx_complete"] if k == "wait_tx" else 0) | (CAPS["rx"] if k in ("listen", "rxwin") else 0) | \
+            (CAPS["resend"] if k == "resend" else 0)
+    if need & ~req:
+        missing = [c for c, v in CAPS.items() if v & need & ~req]
+        raise ProfileError("states use capabilities not declared in backend.capabilities: %s" % ", ".join(missing))
     body = pid.encode().ljust(16, b"\0")
     body += struct.pack("<10BH", nhops, len(snames), len(pnames), len(tnames), motor & 0xFF, motor >> 8,
                         src.get("safe_value", 0), pnames.index(src["init_prog"]), pidx(ap), 0, src.get("abort_period", 0))
+    body += struct.pack("<BI3x", FAMILIES[be["family"]], req)
     body += bytes(reg_init) + crcb
     for t in tnames:
         body += bytes([len(tables[t])]) + bytes(tables[t])
@@ -263,9 +271,12 @@ def disassemble(blob):
     nh, ns, npg, nt, mlo, mhi, safe, ip, ap, _, aper = struct.unpack_from("<10BH", blob, 28)
     out.append("id %s hops %d states %d programs %d tables %d motor mask %04X safe %d init P%d abort %s/%d us" %
                (pid, nh, ns, npg, nt, mlo | mhi << 8, safe, ip, "P%d" % ap if ap != 255 else "-", aper))
-    regs = blob[40:104]
+    fam, req = struct.unpack_from("<BI", blob, 40)
+    out.append("backend family %s, capabilities %s" % ({v: k for k, v in FAMILIES.items()}.get(fam, fam),
+               ",".join(c for c, v in CAPS.items() if v & req)))
+    regs = blob[48:112]
     out.append("reg init: " + " ".join("r%d=%02X" % (i, v) for i, v in enumerate(regs) if v))
-    o = 120
+    o = 128
     for t in range(nt):
         n = blob[o]; out.append("T%d [%d] %s" % (t, n, " ".join("%02X" % b for b in blob[o + 1:o + 1 + n]))); o += 1 + n
     rn = {v: k for k, v in SPECIAL.items()}

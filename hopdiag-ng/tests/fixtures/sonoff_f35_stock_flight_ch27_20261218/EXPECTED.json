@@ -1,0 +1,158 @@
+{
+ "counts": {
+  "rx": 9022,
+  "crc_valid": 8837,
+  "crc_invalid": 185,
+  "crc_unchecked": 0,
+  "raw": 0,
+  "resets": 0,
+  "errors": 0,
+  "other_lines": 8,
+  "markers": 0,
+  "malformed": 1
+ },
+ "channels": [
+  27
+ ],
+ "classes": {
+  "0": {
+   "count": 1911,
+   "distinct_payloads": 1,
+   "constant_positions": [],
+   "values_per_position": [],
+   "rssi_dbm": {
+    "median": -61,
+    "min": -65,
+    "max": -59
+   },
+   "foff_khz": {
+    "median": -28,
+    "min": -104,
+    "max": 0
+   }
+  },
+  "1": {
+   "count": 2245,
+   "distinct_payloads": 2,
+   "constant_positions": [],
+   "values_per_position": [
+    2
+   ],
+   "rssi_dbm": {
+    "median": -60,
+    "min": -64,
+    "max": -58
+   },
+   "foff_khz": {
+    "median": -28,
+    "min": -112,
+    "max": 91
+   }
+  },
+  "9": {
+   "count": 4681,
+   "distinct_payloads": 806,
+   "constant_positions": [
+    6,
+    7,
+    8
+   ],
+   "values_per_position": [
+    30,
+    13,
+    2,
+    44,
+    30,
+    3,
+    1,
+    1,
+    1
+   ],
+   "rssi_dbm": {
+    "median": -30,
+    "min": -46,
+    "max": -23
+   },
+   "foff_khz": {
+    "median": -110,
+    "min": -133,
+    "max": -81
+   }
+  }
+ },
+ "slots": {
+  "slot_period_us": 3978.689632141389,
+  "k_histogram": {
+   "1": 2284,
+   "7": 2247,
+   "8": 112,
+   "15": 37
+  },
+  "residual_sd_us": 5.86939229073889,
+  "observation_pattern": {
+   "slots_per_cycle": 8,
+   "observed_per_cycle": 2,
+   "expected_packets": 4867,
+   "observed_packets": 4681,
+   "missed_observations": 186,
+   "missed_share": 0.03821656050955414,
+   "other_k": [
+    8,
+    15
+   ]
+  },
+  "irregular": 0
+ },
+ "responses": {
+  "primary_packets": 4681,
+  "responses": 4144,
+  "response_rate": 0.8852809228797266,
+  "latency_us": {
+   "min": 487,
+   "median": 489.0,
+   "max": 491,
+   "sd": 0.6463340933066584
+  },
+  "response_payloads": {
+   "e0": 2131,
+   "<empty>": 1906,
+   "d0": 107
+  },
+  "note": "latency = sync-word time of the response minus that of the packet before it (same receiver clock)"
+ },
+ "completion": {
+  "criteria": [
+   {
+    "check": "valid packets >= 200",
+    "pass": true,
+    "value": 8837
+   },
+   {
+    "check": "invalid share <= 0.05",
+    "pass": true,
+    "value": 0.0205
+   },
+   {
+    "check": "period SD <= 10.0 us",
+    "pass": true,
+    "value": 5.86939229073889
+   },
+   {
+    "check": "missed share <= 0.05",
+    "pass": true,
+    "value": 0.0382
+   },
+   {
+    "check": "instrument transmitted nothing",
+    "pass": false,
+    "value": "no stop counters in capture"
+   },
+   {
+    "check": "no instrument reset",
+    "pass": true,
+    "value": 0
+   }
+  ],
+  "complete": false
+ }
+}

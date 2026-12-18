@@ -86,6 +86,8 @@ class Event:
 
 def parse_line(line: str, unwrap: Unwrapper, host_ns: int) -> Event:
     """Bench line -> Event. Formats from docs/bench.md (line protocol)."""
+    if line.startswith("!disconnect"):
+        return Event(host_ns, "disconnect", line)
     if line.startswith(RESET_MARK):
         unwrap.reset()
         return Event(host_ns, "reset", line, None, {"reason": line.split("reset=")[-1] if "reset=" in line else ""})
@@ -139,6 +141,14 @@ class Mpmv2Bench:
         self._log(Event(time.monotonic_ns(), "cmd", line))
         return self.b.cmd(line, timeout)
 
+    def capabilities(self) -> dict:
+        """Static descriptor (caps file) + what the device reports now (info) + a check that they agree."""
+        info = self.info or self.identify()
+        caps = dict(self.caps or {})
+        caps["reported"] = info
+        caps["device_matches_descriptor"] = (not self.caps) or info.get("dev") in ("cc2652p", "cc2652", "cc2652r1", "cc2755")
+        return caps
+
     def identify(self) -> dict:
         resp = self.cmd("info")
         self.info = dict(x.split("=", 1) for x in resp.split() if "=" in x)
@@ -175,7 +185,90 @@ class Mpmv2Bench:
                     self.cmd(l)
 
 
-def open_bench(port: str):
+# ---------------------------------------------------------------- passive configuration helpers (setup lines only)
+def xn297_setup(address_hex: str, channel: int, crc=True, scramble=True, rate="1m", enhanced=False,
+                max_len=32, fixed=False) -> list[str]:
+    """XN297 reception (normal or enhanced). The bench's xn command: <crc> <scramble> <250k> [force_nrf] [enhanced]."""
+    if rate not in ("1m", "250k"):
+        raise ValueError("XN297 on the bench: 1m or 250k")
+    return ["xn %d %d %d 0 %d" % (crc, scramble, rate == "250k", enhanced), "xaddr " + address_hex,
+            "ch %d" % channel, "rx %d%s" % (max_len, " fixed" if fixed else "")]
+
+
+def raw_setup(phy: str, sync_hex: str, channel: int | None = None, freq_khz: int | None = None,
+              air_len: int = 64, cs_dbm: int | None = None) -> list[str]:
+    """Raw demodulated capture after a chosen 1-4 byte sync word; phy: a preset name or 'phy <rate> <dev> <bw> ...'."""
+    l = [phy if phy.startswith("phy ") else "preset " + phy, "sync " + sync_hex]
+    l.append("freq %d" % freq_khz if freq_khz else "ch %d" % channel)
+    l.append("rxraw %d%s" % (air_len, " %d" % cs_dbm if cs_dbm else ""))
+    return l
+
+
+def survey_setup(preset: str, first=0, last=83, ms=200, dbm=70) -> list[str]:
+    return ["preset " + preset, "rssiscan %d %d %d %d" % (first, last, ms, dbm)]
+
+
+@dataclass
+class CaptureWindow:
+    """What one capture could and could not have seen: reported with every result."""
+    instrument: str
+    setup: list
+    prior_knowledge: dict
+    t_start_ns: int = 0
+    t_end_ns: int = 0
+    counts: dict = field(default_factory=lambda: {"rx": 0, "crc_ok": 0, "crc_bad": 0, "raw": 0})
+    resets: list = field(default_factory=list)
+    disconnects: list = field(default_factory=list)
+    stop_counters: dict = field(default_factory=dict)
+    tx_seen: bool = False
+
+    def validity(self) -> dict:
+        tx = int(self.stop_counters.get("tx", "0") or 0)
+        problems = []
+        if self.resets:
+            problems.append("instrument reset %d time(s): observations missing until re-armed" % len(self.resets))
+        if self.disconnects:
+            problems.append("serial disconnect: capture ends early")
+        if tx:
+            problems.append("instrument reports %d transmissions during a passive capture" % tx)
+        if not self.stop_counters:
+            problems.append("no stop counters: dropped-record count unknown")
+        return {"valid": not problems, "problems": problems,
+                "dropped_by_rf_core": self.stop_counters.get("buf_full"),
+                "coverage": {"setup": self.setup,
+                             "statement": "one channel and one address/sync word as configured; no conclusion about "
+                                          "other channels, addresses or times outside the window"},
+                "prior_knowledge": self.prior_knowledge,
+                "duration_s": (self.t_end_ns - self.t_start_ns) / 1e9}
+
+
+def capture(inst, setup: list, seconds: float, prior_knowledge: dict) -> tuple[CaptureWindow, list]:
+    """Passive capture: configure, record for `seconds`, stop (counters), and report validity. Raw lines are in the
+    instrument's transcript; Events are returned."""
+    w = CaptureWindow(inst.id, list(setup), prior_knowledge)
+    inst.configure(setup)
+    w.t_start_ns = time.monotonic_ns()
+    evs = []
+    for ev in inst.events(seconds):
+        evs.append(ev)
+        if ev.kind == "rx":
+            w.counts["rx"] += 1
+            w.counts["crc_ok" if ev.fields.get("crc") == "ok" else "crc_bad"] += 1
+        elif ev.kind == "raw":
+            w.counts["raw"] += 1
+        elif ev.kind == "reset":
+            w.resets.append(ev.host_ns)
+        elif ev.kind == "disconnect":
+            w.disconnects.append(ev.host_ns)
+            break
+    w.t_end_ns = time.monotonic_ns()
+    if not w.disconnects:
+        resp = inst.cmd("stop")
+        w.stop_counters = dict(x.split("=", 1) for x in resp.split() if "=" in x)
+    return w, evs
+
+
+def open_bench(port: str, transcript=None):
     """mpm_bench.Bench from the pinned mpm-v2 checkout ($MPMV2_DIR/tools/bench), unmodified, with one override:
     upstream's reader drops lines that do not start with '@' (debug output), which includes the watchdog's
     "# mpm-v2 bench ready reset=..." line. The subclass routes that one line to the event queue as well; everything
@@ -188,15 +281,30 @@ def open_bench(port: str):
     from mpm_bench import Bench   # noqa: E402  (upstream, unmodified)
 
     class ResetAwareBench(Bench):
+        transcript_file = transcript
+
+        def _t(self, direction, raw: bytes):
+            if self.transcript_file:     # every byte line as received / sent, with host time: the raw evidence
+                self.transcript_file.write("%d %s %s\n" % (time.monotonic_ns(), direction,
+                                                            raw.decode(errors="backslashreplace").rstrip("\r")))
+                self.transcript_file.flush()
+
+        def cmd(self, line, timeout=2.0):
+            self._t(">", line.encode())
+            return super().cmd(line, timeout)
+
         def _read_loop(self):
             buf = b""
             while not self._stop:
                 try:
                     buf += self.ser.read(256)
-                except serial.SerialException:
+                except (serial.SerialException, OSError) as e:
+                    self.events.put("!disconnect %s" % e)        # the port went away: capture invalid from here
+                    self._t("!", ("disconnect %s" % e).encode())
                     break
                 while b"\n" in buf:
                     raw, buf = buf.split(b"\n", 1)
+                    self._t("<", raw)
                     line = raw.decode(errors="replace").strip()
                     if line.startswith(("@ok", "@err")):
                         self.responses.put(line)

@@ -19,10 +19,16 @@ master, slave = pty.openpty()
 received = []
 
 
+import select
+unplug = threading.Event()
+
+
 def device():
     buf = b""
     sent_reset = False
-    while True:
+    while not unplug.is_set():
+        if not select.select([master], [], [], 0.05)[0]:
+            continue
         try:
             buf += os.read(master, 256)
         except OSError:
@@ -40,12 +46,15 @@ def device():
                 if not sent_reset:
                     sent_reset = True
                     os.write(master, b"# mpm-v2 bench ready reset=system\r\n")
+            elif l == "stop":
+                os.write(master, b"@ok stop tx=0 rx=2 err=0 ok=2 nok=0 buf_full=0\r\n")
             else:
                 os.write(master, b"@ok\r\n")
 
 
 threading.Thread(target=device, daemon=True).start()
-bench = ad.open_bench(os.ttyname(slave))
+transcript = io.StringIO()
+bench = ad.open_bench(os.ttyname(slave), transcript)
 log = io.StringIO()
 inst = ad.Mpmv2Bench(bench, "dongle1", os.path.join(os.path.dirname(__file__), "..", "instruments", "caps",
                                                     "mpmv2-bench-zbdongle-p.json"), log)
@@ -68,7 +77,26 @@ time.sleep(0.2)
 fails += any(r.startswith("tx") for r in received)
 fails += received.count("xaddr c7953cbba5") != 2          # setup re-applied once after the reset
 print("device received:", received)
+# capture window with validity (the device answers the 2nd rx without a reset)
+w, evs2 = ad.capture(inst, ad.xn297_setup("c7953cbba5", 28, enhanced=True, max_len=9), 0.8,
+                     {"address": "supplied by the operator", "channel": "supplied"})
+v = w.validity()
+print("validity:", v["valid"], v["problems"], w.counts, w.stop_counters)
+fails += not (v["valid"] and w.counts["crc_ok"] == 2 and w.stop_counters.get("tx") == "0")
+tr = transcript.getvalue().splitlines()
+fails += not (any(" > rx 9" in l for l in tr) and any(" < @rx 1000 28 a0090b81002f006a" in l for l in tr))
+print("transcript lines:", len(tr))
+# disconnect: the port disappears
+unplug.set(); time.sleep(0.2)
+os.close(master)
+time.sleep(0.5)
+evs3 = list(inst.events(1.5))
+print("after close:", [e.kind for e in evs3])
+fails += not any(e.kind == "disconnect" for e in evs3)
 print("log lines:", len(log.getvalue().splitlines()), "first:", json.loads(log.getvalue().splitlines()[0])["kind"])
-bench.close()
+try:
+    bench.close()
+except Exception:
+    pass
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

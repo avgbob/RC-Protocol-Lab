@@ -29,9 +29,10 @@ uint32_t hd_crc32(const uint8_t *d, uint16_t n)
    0  u32 magic "HDNP"   4 u8 format   5 u8 flags   6 u16 total length   8 u32 CRC-32 of bytes 12..end
   12  char id[16]
   28  u8 nhops, nstates, nprog, ntab, motor_lo, motor_hi, safe_value, init_prog, abort_prog, rsv  u16 abort_period
-  40  u8 reg_init[64]
- 104  crc configs 4 x 4
- 120  per table: u8 len, then len bytes                (ntab tables)
+  40  u8 family  u32 required capabilities  u8 rsv[3]
+  48  u8 reg_init[64]
+ 112  crc configs 4 x 4
+ 128  per table: u8 len, then len bytes                (ntab tables)
       per program: u8 ninstr, then 4*ninstr bytes      (nprog programs)
       per state: 20 bytes (kind flags prog prog2 next alt len spare d1 d2 d3 period)   (nstates states)
 */
@@ -41,7 +42,7 @@ static uint32_t rd32(const uint8_t *b) { return (uint32_t)b[0] | ((uint32_t)b[1]
 static int check_prog(const hd_profile_t *p, uint8_t id)
 {
 	const uint16_t n = p->prog_len[id];
-	const hd_ins_t *c = &p->code[p->prog_off[id]];
+	const hd_ins_t *c = p->prog[id];
 	for(uint16_t i = 0; i < n; i++)
 	{
 		const hd_ins_t *x = &c[i];
@@ -94,11 +95,14 @@ static int check_prog(const hd_profile_t *p, uint8_t id)
 			case OP_RXB:
 				if(x->a >= HD_NREG || x->b >= HD_MAX_PAYLOAD) return HD_E_PAYLOAD;
 				break;
-			case OP_TXADDR:
-				if(x->b < 3 || x->b > 5 || x->a + x->b > HD_NREG) return HD_E_REG;
+			case OP_RFSETUP:
+				if(x->b == 0 || x->a + x->b > HD_NREG) return HD_E_REG;
 				break;
-			case OP_RXADDR:
-				if(x->a + 5 > HD_NREG || x->b > HD_MAX_PAYLOAD) return HD_E_REG;
+			case OP_ADDRTX:
+				if(x->b == 0 || x->b > 8 || x->a + x->b > HD_NREG) return HD_E_REG;
+				break;
+			case OP_ADDRRX:
+				if(x->c == 0 || x->c > 8 || x->a + x->c > HD_NREG || x->b > HD_MAX_PAYLOAD) return HD_E_REG;
 				break;
 			case OP_RFCH:
 				if(x->a >= HD_NREG) return HD_E_REG;
@@ -107,7 +111,7 @@ static int check_prog(const hd_profile_t *p, uint8_t id)
 				if(x->a > 2) return HD_E_LIMIT;
 				break;
 			case OP_RXREAD:
-				if(x->a > HD_MAX_PAYLOAD) return HD_E_PAYLOAD;
+				if(x->a > HD_MAX_PAYLOAD || x->b > 1) return HD_E_PAYLOAD;
 				break;
 			case OP_DECBC:
 				if(x->a >= HD_NREG) return HD_E_REG;
@@ -117,7 +121,7 @@ static int check_prog(const hd_profile_t *p, uint8_t id)
 				break;
 			case OP_CALL:
 				if(x->a >= p->nprog || x->a == id) return HD_E_PROGREF;
-				{	const hd_ins_t *cc = &p->code[p->prog_off[x->a]];
+				{	const hd_ins_t *cc = p->prog[x->a];
 					for(uint16_t j = 0; j < p->prog_len[x->a]; j++) if(cc[j].op == OP_CALL) return HD_E_PROGREF; }
 				break;
 			case OP_DELAY:
@@ -128,9 +132,10 @@ static int check_prog(const hd_profile_t *p, uint8_t id)
 	return HD_OK;
 }
 
-int hd_profile_decode(hd_profile_t *p, const uint8_t *b, uint16_t len, uint32_t caps)
+int hd_profile_decode(hd_profile_t *p, const uint8_t *b, uint16_t len, const hd_rf_t *rf)
 {
-	if(len < 120 || len > HD_PROFILE_MAX) return HD_E_LENGTH;
+	const uint32_t caps = rf->caps;
+	if(len < 128 || len > HD_PROFILE_MAX) return HD_E_LENGTH;
 	if(rd32(b) != HD_PROFILE_MAGIC) return HD_E_MAGIC;
 	if(b[4] != HD_PROFILE_FORMAT) return HD_E_FORMAT;
 	if(rd16(b + 6) != len) return HD_E_LENGTH;
@@ -142,21 +147,24 @@ int hd_profile_decode(hd_profile_t *p, const uint8_t *b, uint16_t len, uint32_t 
 	p->motor_mask_lo = (uint8_t)(b[32] | 0x04); p->motor_mask_hi = b[33];    /* throttle is always a motor control */
 	p->safe_value = b[34]; p->init_prog = b[35]; p->abort_prog = b[36];
 	p->abort_period = rd16(b + 38);
+	p->family = b[40]; p->req_caps = rd32(b + 41);
+	if(p->family != rf->family) return HD_E_FAMILY;
+	if(p->req_caps & ~caps) return HD_E_CAPS;
 	if(p->nhops == 0 || p->nhops > HD_MAX_HOPS || p->nstates == 0 || p->nstates > HD_NSTATE || p->nprog > HD_NPROG || p->ntab > HD_NTAB)
 		return HD_E_LIMIT;
 	if(p->init_prog >= p->nprog) return HD_E_PROGREF;
 	if(p->abort_prog != 0xFF && p->abort_prog >= p->nprog) return HD_E_PROGREF;
 	if(p->abort_period && (p->abort_period < HD_DELAY_MIN || p->abort_period > HD_DELAY_MAX)) return HD_E_DELAY;
-	memcpy(p->reg_init, b + 40, HD_NREG);
+	p->reg_init = b + 48;
 	for(uint8_t i = 0; i < 4; i++)
-	{	p->crc[i].poly = b[104 + 4 * i]; p->crc[i].init = b[105 + 4 * i]; p->crc[i].xorout = b[106 + 4 * i]; p->crc[i].flags = b[107 + 4 * i]; }
-	uint16_t o = 120;
+	{	p->crc[i].poly = b[112 + 4 * i]; p->crc[i].init = b[113 + 4 * i]; p->crc[i].xorout = b[114 + 4 * i]; p->crc[i].flags = b[115 + 4 * i]; }
+	uint16_t o = 128;
 	for(uint8_t t = 0; t < p->ntab; t++)
 	{
 		if(o + 1 > len) return HD_E_LENGTH;
 		const uint8_t n = b[o++];
 		if(n == 0 || n > HD_TABLEN || o + n > len) return HD_E_TABLE;
-		p->tablen[t] = n; memcpy(p->tab[t], b + o, n); o = (uint16_t)(o + n);
+		p->tablen[t] = n; p->tab[t] = b + o; o = (uint16_t)(o + n);
 	}
 	uint16_t pc = 0;
 	for(uint8_t g = 0; g < p->nprog; g++)
@@ -164,9 +172,8 @@ int hd_profile_decode(hd_profile_t *p, const uint8_t *b, uint16_t len, uint32_t 
 		if(o + 1 > len) return HD_E_LENGTH;
 		const uint8_t n = b[o++];
 		if(n > HD_MAX_PROG || pc + n > HD_MAX_CODE || o + 4u * n > len) return HD_E_LIMIT;
-		p->prog_off[g] = pc; p->prog_len[g] = n;
-		for(uint8_t i = 0; i < n; i++, o = (uint16_t)(o + 4))
-		{	p->code[pc].op = b[o]; p->code[pc].a = b[o + 1]; p->code[pc].b = b[o + 2]; p->code[pc].c = b[o + 3]; pc++; }
+		p->prog[g] = (const hd_ins_t *)(const void *)(b + o); p->prog_len[g] = n;    /* 4-byte records, byte aligned */
+		pc = (uint16_t)(pc + n); o = (uint16_t)(o + 4u * n);
 	}
 	for(uint8_t s = 0; s < p->nstates; s++, o = (uint16_t)(o + 20))
 	{
@@ -193,9 +200,14 @@ int hd_profile_decode(hd_profile_t *p, const uint8_t *b, uint16_t len, uint32_t 
 		if(t->kind == K_WAIT_TX && (t->d2 < t->d1 || t->d3 < HD_DELAY_MIN || t->d3 > HD_DELAY_MAX || t->alt == 0xFF)) return HD_E_DELAY;
 		if((t->kind == K_WAIT_TX || t->kind == K_LISTEN || (t->flags & SF_POLL)) && (t->period < HD_DELAY_MIN || t->period > HD_DELAY_MAX))
 			return HD_E_DELAY;
-		if((t->flags & SF_ENHANCED) && !(caps & CAP_ENHANCED)) return HD_E_CAPS;
-		if(t->kind == K_WAIT_TX && !(caps & CAP_TX_COMPLETE)) return HD_E_CAPS;
-		if((t->kind == K_LISTEN || t->kind == K_RXWIN) && !(caps & CAP_RX)) return HD_E_CAPS;
+		/* every capability a state uses must be declared by the profile (and so be present in the backend) */
+		uint32_t need = 0;
+		if(t->flags & SF_VARIANT) need |= CAP_VARIANT1;
+		if(t->kind == K_SEND) need |= CAP_TX;
+		if(t->kind == K_WAIT_TX) need |= CAP_TX_COMPLETE;
+		if(t->kind == K_LISTEN || t->kind == K_RXWIN) need |= CAP_RX;
+		if(t->kind == K_RESEND) need |= CAP_RESEND;
+		if(need & ~p->req_caps) return HD_E_CAPS;
 	}
 	return HD_OK;
 }
@@ -283,7 +295,7 @@ int hd_run(hd_ctx_t *c, uint8_t g)
 {
 	const hd_profile_t *p = c->p;
 	if(g == 0xFF) return 0;
-	const hd_ins_t *x = &p->code[p->prog_off[g]];
+	const hd_ins_t *x = p->prog[g];
 	const hd_ins_t *end = x + p->prog_len[g];
 	uint8_t *R = c->R;
 	const hd_rf_t *rf = c->rf;
@@ -335,13 +347,13 @@ int hd_run(hd_ctx_t *c, uint8_t g)
 			case OP_CMPGEI: R[a] = R[b] >= k; break;
 			case OP_HOPS: set_hops(c, R[a], R[b], k); break;
 			case OP_RXB: R[a] = c->rx[b]; break;
-			case OP_RFCFG: rf->configure(a, b); break;
-			case OP_TXADDR: rf->tx_addr(&R[a], b); break;
-			case OP_RXADDR: rf->rx_addr(&R[a], b); break;
+			case OP_RFSETUP: rf->setup(&R[a], b); break;
+			case OP_ADDRTX: rf->address(0, &R[a], b, 0); break;
+			case OP_ADDRRX: rf->address(1, &R[a], k, b); break;
 			case OP_RFCH: R[R_RFCH] = R[a]; rf->channel(R[a]); break;
 			case OP_MODE: rf->mode(a); break;
 			case OP_ISRX: R[a] = rf->rx_ready() ? 1 : 0; break;
-			case OP_RXREAD: { const uint8_t n = rf->rx_read(c->rx, a); R[R_RXLEN] = n; } break;
+			case OP_RXREAD: { const uint8_t n = rf->rx_read(c->rx, a, b); R[R_RXLEN] = n; } break;
 			case OP_BINDDONE: c->binding = false; R[R_BINDING] = 0; break;
 			case OP_SETBC: c->bind_counter = (uint16_t)(b | (k << 8)); break;
 			case OP_DECBC: c->bind_counter--; R[a] = c->bind_counter == 0; break;
@@ -365,8 +377,11 @@ static void record(hd_ctx_t *c, uint8_t flags, uint8_t ch, uint8_t rxlen, uint8_
 }
 
 /* ================================================================ experiments */
-void hd_mask(hd_ctx_t *c, uint8_t mode, uint8_t ranks, uint16_t slots) { c->exp.mask_mode = mode; c->exp.ranks = ranks; c->exp.mask_slots = slots; }
-void hd_gap(hd_ctx_t *c, uint32_t us) { c->exp.gap_us = us; }
+void hd_mask(hd_ctx_t *c, uint8_t mode, uint8_t ranks, uint16_t slots)
+{	c->exp.mask_mode = mode; c->exp.ranks = ranks; c->exp.mask_slots = slots; c->exp.mask_anchor = c->exp.anchor_rank; }
+/* gaps are whole milliseconds, as in 3.4.1 (SR gap in ms): the chunking then never produces a callback below
+   HD_DELAY_MIN and matches 3.4.1 exactly; a request is rounded down to a whole ms, 0 = none */
+void hd_gap(hd_ctx_t *c, uint32_t us) { c->exp.gap_us = us / 1000u * 1000u; }
 
 static bool suppressed(hd_ctx_t *c, uint8_t hop_index)
 {
@@ -378,8 +393,8 @@ static bool suppressed(hd_ctx_t *c, uint8_t hop_index)
 	{
 		case MASK_SUPPRESS_RANKS:  s = (e->ranks >> r) & 1; break;
 		case MASK_KEEP_RANKS:      s = !((e->ranks >> r) & 1); break;
-		case MASK_SUPPRESS_ANCHOR: s = e->anchor_rank != 0xFF && r == e->anchor_rank; break;   /* single-channel loss */
-		case MASK_KEEP_ANCHOR:     s = e->anchor_rank != 0xFF && r != e->anchor_rank; break;   /* retain-one */
+		case MASK_SUPPRESS_ANCHOR: s = e->mask_anchor != 0xFF && r == e->mask_anchor; break;   /* single-channel loss */
+		case MASK_KEEP_ANCHOR:     s = e->mask_anchor != 0xFF && r != e->mask_anchor; break;   /* retain-one */
 		default:                   s = true; break;                                            /* blackout */
 	}
 	if(e->mask_slots && --e->mask_slots == 0) e->mask_mode = MASK_NONE;
@@ -443,6 +458,23 @@ static uint16_t clamp_delay(hd_ctx_t *c, uint32_t d)
 static uint16_t remain(uint16_t period, uint16_t elapsed, uint16_t min)
 {	return elapsed >= period ? min : (uint16_t)(period - elapsed); }
 
+/* frozen gap (3.4.1 rule): see the call site */
+static uint16_t gap_step(hd_ctx_t *c)
+{
+	const hd_rf_t *rf = c->rf;
+	uint32_t ch; bool wake = false;
+	if(c->gap_pending)
+	{	const uint32_t g = c->gap_pending;
+		ch = g > HD_GAP_CHUNK ? (g - HD_GAP_CHUNK < HD_GAP_LAST_MIN ? g - HD_GAP_LAST_MIN : HD_GAP_CHUNK) : g;
+		c->gap_pending -= ch;
+		if(!c->gap_pending)
+		{	if(ch > HD_WAKE_LEAD) { c->gap_wake = HD_WAKE_LEAD; ch -= HD_WAKE_LEAD; }
+			else wake = true; } }
+	else { ch = c->gap_wake; c->gap_wake = 0; wake = true; }
+	if(wake && rf->wake && (rf->caps & CAP_WAKE)) rf->wake();
+	return clamp_delay(c, ch);
+}
+
 uint16_t hd_callback(hd_ctx_t *c)
 {
 	const hd_profile_t *p = c->p;
@@ -453,18 +485,11 @@ uint16_t hd_callback(hd_ctx_t *c)
 	c->next_override = 0xFF;
 	c->delay_override = 0;
 
-	/* frozen gap in progress: radio off, schedule frozen, returned in chunks below the timer-wrap limit; the radio is
-	   powered up (without transmitting) for the last HD_WAKE_LEAD us so the first send after the gap is not late */
-	if(c->gap_left)
-	{
-		if(!c->gap_woke && c->gap_left <= HD_WAKE_LEAD + HD_DELAY_MIN)
-		{	if(rf->wake && (rf->caps & CAP_WAKE)) rf->wake();
-			c->gap_woke = true; }
-		uint32_t d = c->gap_left > HD_GAP_CHUNK ? HD_GAP_CHUNK : c->gap_left;
-		if(!c->gap_woke && c->gap_left - d < HD_WAKE_LEAD) d = c->gap_left - HD_WAKE_LEAD;
-		c->gap_left -= d;
-		return clamp_delay(c, d);
-	}
+	/* frozen gap (3.4.1 rule): schedule frozen, radio off, returned in chunks of at most 30 ms, no chunk but the wake
+	   chunk below HD_GAP_LAST_MIN; the last HD_WAKE_LEAD us are a separate chunk in which the radio is powered up
+	   without transmitting (CAP_WAKE), so the first resumed packet is not late. A gap shorter than the lead is one
+	   wake chunk. */
+	if(c->gap_pending || c->gap_wake) return gap_step(c);
 
 	/* acquisition stopped by the radio (hd_bind_end changed the 0xFFFF bind counter): same rule as the F35 driver */
 	if((s->flags & SF_ABORT) && c->bind_counter != 0xFFFF)
@@ -485,17 +510,10 @@ uint16_t hd_callback(hd_ctx_t *c)
 			c->R[R_HOPIDX] = 0xFF;
 			if((s->flags & SF_MASKABLE) && c->exp.gap_us && c->R[R_TOURPOS] == 0 && !c->binding)
 			{	/* frozen gap starts here, before this tour's first send; the send runs when the gap is over */
-				uint32_t g = c->exp.gap_us; c->exp.gap_us = 0;
-				if(g < 2u * HD_DELAY_MIN) g = 2u * HD_DELAY_MIN;
-				c->stats.gaps++; c->gap_woke = false;
+				c->gap_pending = c->exp.gap_us < HD_DELAY_MIN ? HD_DELAY_MIN : c->exp.gap_us; c->exp.gap_us = 0;
+				c->stats.gaps++;
 				rf->mode(0); record(c, RF_GAP, c->R[R_RFCH], 0xFF, 0);
-				uint32_t d = g > HD_GAP_CHUNK ? HD_GAP_CHUNK : g;
-				if(g > HD_WAKE_LEAD + HD_DELAY_MIN && g - d < HD_WAKE_LEAD) d = g - HD_WAKE_LEAD;
-				c->gap_left = g - d;
-				if(c->gap_left == 0 || c->gap_left <= HD_WAKE_LEAD + HD_DELAY_MIN)
-				{	if(rf->wake && (rf->caps & CAP_WAKE)) rf->wake();
-					c->gap_woke = true; }
-				return clamp_delay(c, d);
+				return gap_step(c);
 			}
 			hd_run(c, s->prog);
 			uint8_t flags = c->binding ? RF_BIND : 0;
@@ -515,7 +533,7 @@ uint16_t hd_callback(hd_ctx_t *c)
 				break; }
 			rf->power();
 			rf->mode(1);
-			rf->write(c->tx, s->len, (s->flags & SF_ENHANCED) != 0);
+			rf->send(c->tx, s->len, (uint8_t)(s->flags & SF_VARIANT));
 			flags |= RF_TX;
 			hd_run(c, s->prog2);
 			c->polls = 0;
@@ -547,7 +565,7 @@ uint16_t hd_callback(hd_ctx_t *c)
 		{
 			c->R[R_RXLEN] = 0xFF; c->R[R_TEVENT] = 0;
 			if(rf->rx_ready())
-			{	c->R[R_RXLEN] = rf->rx_read(c->rx, s->len); }
+			{	c->R[R_RXLEN] = rf->rx_read(c->rx, s->len, (uint8_t)(s->flags & SF_VARIANT)); }
 			hd_run(c, s->prog);
 			rf->mode(0);
 			if(c->R[R_RXLEN] != 0xFF)
