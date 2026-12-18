@@ -1,0 +1,606 @@
+{
+  "schema_version": "1.0.0",
+  "amendment_id": "AMENDMENT_20261218_RX_ISOLATION_AND_CHECKSUM",
+  "supersedes_assumption_in": "AMENDMENT_20261218_TX2_RX2_BEACON (commit 18c36f5319beef3c3036a6b6e3b1c2011c255b82)",
+  "timestamp_est": "2026-12-18T15:25:00-05:00",
+  "capture_archive": {
+    "logical_name": "RX_ID_ISOLATION_20261218-150504.zip",
+    "size_bytes": 195531,
+    "sha256": "919033cc952d137257dbd737fdc98a10150bcbd051c9ab3ceadaf74927a13d4b",
+    "entry_count": 12,
+    "nested_zip_count": 0,
+    "duplicate_entry_groups": [],
+    "entries": [
+      {
+        "filename": "01_BASELINE.log",
+        "size_bytes": 844,
+        "sha256": "5ed74735836c848d4bcd2a2f0e60dee9fa2b9358f41f9cd9fcb26ccb2c657e0d"
+      },
+      {
+        "filename": "01_BASELINE_STOP.log",
+        "size_bytes": 332,
+        "sha256": "2f369e5dd6929bd05478826fc6174c44701d0ff9b24ed4e05474c35ea69dddc8"
+      },
+      {
+        "filename": "02_AIRCRAFT_A.log",
+        "size_bytes": 203156,
+        "sha256": "6a1a7b6bbc29e993f35df74c972566c4c65b7b52aa9af3c55fc1b3c076b2df5c"
+      },
+      {
+        "filename": "02_AIRCRAFT_A_STOP.log",
+        "size_bytes": 332,
+        "sha256": "f2604eacd507ac6d8b5a4ea9dbd8a12a8cb3b77484fe8536c7886b7ae80290c1"
+      },
+      {
+        "filename": "03_AIRCRAFT_B.log",
+        "size_bytes": 211516,
+        "sha256": "ac1a8879b4fac0733a70755acdfcd7d429c2e53b06b311e6e54b41b451ca74b0"
+      },
+      {
+        "filename": "03_AIRCRAFT_B_STOP.log",
+        "size_bytes": 332,
+        "sha256": "93a6d6fd9a139719bb68281071cb3e8a4c0fe38fdb6b3ef71718c59d1ebb0db1"
+      },
+      {
+        "filename": "04_BOTH_AIRCRAFT.log",
+        "size_bytes": 350292,
+        "sha256": "943e47174439ab7d4a3b037ae5da6eed814875793311226f5289c972cb8d2d25"
+      },
+      {
+        "filename": "04_BOTH_AIRCRAFT_STOP.log",
+        "size_bytes": 518,
+        "sha256": "4b82c8d88d997379826baba3837d74d78ca081f9a51321d55c916c69902db7f1"
+      },
+      {
+        "filename": "05_A_RESTART.log",
+        "size_bytes": 204676,
+        "sha256": "07918e32a1ddfebb613a489d4601483f711c39758765c2e77aad82493a072925"
+      },
+      {
+        "filename": "05_A_RESTART_STOP.log",
+        "size_bytes": 332,
+        "sha256": "1fa804172ee83bbe3dbab17e9981d0a80cccc422eada2336901818cfd3c99a63"
+      },
+      {
+        "filename": "06_B_RESTART.log",
+        "size_bytes": 216228,
+        "sha256": "5d20028a3f11a30d0ff766324295021deb7e9bd0da233668541e9143acd62792"
+      },
+      {
+        "filename": "06_B_RESTART_STOP.log",
+        "size_bytes": 332,
+        "sha256": "060d5dc7a2cf20f568d30bbfefd2fb150cc2baab3a45d30b4aaac24623935ffd"
+      }
+    ]
+  },
+  "totals": {
+    "raw_packets": 7775,
+    "outer_crc_valid": 7775,
+    "zero_error": 7728,
+    "viterbi_recovered": 47,
+    "outer_crc_invalid": 0,
+    "inner_modbus_valid": 0,
+    "duplicate_tails": 0
+  },
+  "segments": [
+    {
+      "filename": "01_BASELINE.log",
+      "channels": {},
+      "raw_packets": 0,
+      "outer_crc_valid": 0,
+      "zero_error": 0,
+      "viterbi_recovered": 0,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": null,
+      "rssi_median_dbm": null,
+      "rssi_p90_dbm": null,
+      "plaintexts": {},
+      "per_rx_id": {}
+    },
+    {
+      "filename": "02_AIRCRAFT_A.log",
+      "channels": {
+        "51": 1331
+      },
+      "raw_packets": 1331,
+      "outer_crc_valid": 1331,
+      "zero_error": 1331,
+      "viterbi_recovered": 0,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": -57.0,
+      "rssi_median_dbm": -41,
+      "rssi_p90_dbm": -41.0,
+      "plaintexts": {
+        "20CADE63E1E7D30000000000003EA0": 1331
+      },
+      "per_rx_id": {
+        "63E1E7": {
+          "count": 1331,
+          "zero_error": 1331,
+          "viterbi_recovered": 0,
+          "rssi_p10_dbm": -57.0,
+          "rssi_median_dbm": -41,
+          "rssi_p90_dbm": -41.0,
+          "timing": {
+            "n": 1331,
+            "span_s": 15.025,
+            "short_dt_count": 934,
+            "short_dt_p10_us": 6351.0,
+            "short_dt_median_us": 6389.0,
+            "short_dt_p90_us": 6610.0,
+            "silent_gap_count": 137,
+            "silent_gap_p10_us": 38729.2,
+            "silent_gap_median_us": 38815,
+            "silent_gap_p90_us": 45175.8,
+            "superframe_count": 136,
+            "superframe_median_us": 109718.0,
+            "superframe_rayleigh_r_at_median": 0.9872,
+            "superframe_best_period_ms": 109.71,
+            "superframe_best_rayleigh_r": 0.9875,
+            "r_102_4ms": 0.0314,
+            "generalized_rayleigh_20_500ms_best_period_ms": 109.72,
+            "generalized_rayleigh_20_500ms_best_r": 0.3648
+          }
+        }
+      }
+    },
+    {
+      "filename": "03_AIRCRAFT_B.log",
+      "channels": {
+        "51": 1386
+      },
+      "raw_packets": 1386,
+      "outer_crc_valid": 1386,
+      "zero_error": 1341,
+      "viterbi_recovered": 45,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": -61.0,
+      "rssi_median_dbm": -47.0,
+      "rssi_p90_dbm": -46.0,
+      "plaintexts": {
+        "20CADE7825ABF00000000000007C25": 1386
+      },
+      "per_rx_id": {
+        "7825AB": {
+          "count": 1386,
+          "zero_error": 1341,
+          "viterbi_recovered": 45,
+          "rssi_p10_dbm": -61.0,
+          "rssi_median_dbm": -47.0,
+          "rssi_p90_dbm": -46.0,
+          "timing": {
+            "n": 1386,
+            "span_s": 15.014,
+            "short_dt_count": 1028,
+            "short_dt_p10_us": 6346.0,
+            "short_dt_median_us": 6384.0,
+            "short_dt_p90_us": 6601.0,
+            "silent_gap_count": 137,
+            "silent_gap_p10_us": 38710.0,
+            "silent_gap_median_us": 38783,
+            "silent_gap_p90_us": 45145.0,
+            "superframe_count": 136,
+            "superframe_median_us": 109634.5,
+            "superframe_rayleigh_r_at_median": 0.9923,
+            "superframe_best_period_ms": 109.62,
+            "superframe_best_rayleigh_r": 0.9929,
+            "r_102_4ms": 0.0208,
+            "generalized_rayleigh_20_500ms_best_period_ms": 109.62,
+            "generalized_rayleigh_20_500ms_best_r": 0.3546
+          }
+        }
+      }
+    },
+    {
+      "filename": "04_BOTH_AIRCRAFT.log",
+      "channels": {
+        "51": 2299
+      },
+      "raw_packets": 2299,
+      "outer_crc_valid": 2299,
+      "zero_error": 2298,
+      "viterbi_recovered": 1,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": -56.0,
+      "rssi_median_dbm": -41,
+      "rssi_p90_dbm": -39.0,
+      "plaintexts": {
+        "20CADE63E1E7D30000000000003EA0": 1387,
+        "20CADE7825ABF00000000000007C25": 912
+      },
+      "per_rx_id": {
+        "63E1E7": {
+          "count": 1387,
+          "zero_error": 1386,
+          "viterbi_recovered": 1,
+          "rssi_p10_dbm": -56.0,
+          "rssi_median_dbm": -40,
+          "rssi_p90_dbm": -39.0,
+          "timing": {
+            "n": 1387,
+            "span_s": 15.033,
+            "short_dt_count": 1100,
+            "short_dt_p10_us": 6350.0,
+            "short_dt_median_us": 6387.0,
+            "short_dt_p90_us": 6611.0,
+            "silent_gap_count": 141,
+            "silent_gap_p10_us": 38720.0,
+            "silent_gap_median_us": 38819,
+            "silent_gap_p90_us": 45213.0,
+            "superframe_count": 123,
+            "superframe_median_us": 109710,
+            "superframe_rayleigh_r_at_median": 0.9041,
+            "superframe_best_period_ms": 109.69,
+            "superframe_best_rayleigh_r": 0.9049,
+            "r_102_4ms": 0.0245,
+            "generalized_rayleigh_20_500ms_best_period_ms": 109.69,
+            "generalized_rayleigh_20_500ms_best_r": 0.3772
+          }
+        },
+        "7825AB": {
+          "count": 912,
+          "zero_error": 912,
+          "viterbi_recovered": 0,
+          "rssi_p10_dbm": -59.0,
+          "rssi_median_dbm": -43.0,
+          "rssi_p90_dbm": -42.0,
+          "timing": {
+            "n": 912,
+            "span_s": 15.028,
+            "short_dt_count": 661,
+            "short_dt_p10_us": 6348.0,
+            "short_dt_median_us": 6383,
+            "short_dt_p90_us": 6606.0,
+            "silent_gap_count": 106,
+            "silent_gap_p10_us": 38727.5,
+            "silent_gap_median_us": 38793.5,
+            "silent_gap_p90_us": 51566.0,
+            "superframe_count": 58,
+            "superframe_median_us": 109694.0,
+            "superframe_rayleigh_r_at_median": 0.599,
+            "superframe_best_period_ms": 109.72,
+            "superframe_best_rayleigh_r": 0.5996,
+            "r_102_4ms": 0.0479,
+            "generalized_rayleigh_20_500ms_best_period_ms": 109.72,
+            "generalized_rayleigh_20_500ms_best_r": 0.3035
+          }
+        }
+      },
+      "simultaneous_interleaving": {
+        "id_switch_count": 1043,
+        "cross_id_dt_min_us": 2588,
+        "cross_id_dt_p10_us": 2675.0,
+        "cross_id_dt_median_us": 3512,
+        "cross_id_dt_p90_us": 21846.8
+      }
+    },
+    {
+      "filename": "04_BOTH_AIRCRAFT_STOP.log",
+      "channels": {
+        "None": 1
+      },
+      "raw_packets": 1,
+      "outer_crc_valid": 1,
+      "zero_error": 1,
+      "viterbi_recovered": 0,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": -44.0,
+      "rssi_median_dbm": -44,
+      "rssi_p90_dbm": -44.0,
+      "plaintexts": {
+        "20CADE7825ABF00000000000007C25": 1
+      },
+      "per_rx_id": {
+        "7825AB": {
+          "count": 1,
+          "zero_error": 1,
+          "viterbi_recovered": 0,
+          "rssi_p10_dbm": -44.0,
+          "rssi_median_dbm": -44,
+          "rssi_p90_dbm": -44.0,
+          "timing": {
+            "n": 1
+          }
+        }
+      }
+    },
+    {
+      "filename": "05_A_RESTART.log",
+      "channels": {
+        "51": 1341
+      },
+      "raw_packets": 1341,
+      "outer_crc_valid": 1341,
+      "zero_error": 1340,
+      "viterbi_recovered": 1,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": -57.0,
+      "rssi_median_dbm": -41,
+      "rssi_p90_dbm": -40.0,
+      "plaintexts": {
+        "20CADE63E1E7D30000000000003EA0": 1341
+      },
+      "per_rx_id": {
+        "63E1E7": {
+          "count": 1341,
+          "zero_error": 1340,
+          "viterbi_recovered": 1,
+          "rssi_p10_dbm": -57.0,
+          "rssi_median_dbm": -41,
+          "rssi_p90_dbm": -40.0,
+          "timing": {
+            "n": 1341,
+            "span_s": 15.022,
+            "short_dt_count": 940,
+            "short_dt_p10_us": 6350.0,
+            "short_dt_median_us": 6389.5,
+            "short_dt_p90_us": 6614.0,
+            "silent_gap_count": 137,
+            "silent_gap_p10_us": 38740.6,
+            "silent_gap_median_us": 38802,
+            "silent_gap_p90_us": 45153.8,
+            "superframe_count": 136,
+            "superframe_median_us": 109742.5,
+            "superframe_rayleigh_r_at_median": 0.9889,
+            "superframe_best_period_ms": 109.74,
+            "superframe_best_rayleigh_r": 0.989,
+            "r_102_4ms": 0.03,
+            "generalized_rayleigh_20_500ms_best_period_ms": 109.72,
+            "generalized_rayleigh_20_500ms_best_r": 0.3471
+          }
+        }
+      }
+    },
+    {
+      "filename": "06_B_RESTART.log",
+      "channels": {
+        "51": 1417
+      },
+      "raw_packets": 1417,
+      "outer_crc_valid": 1417,
+      "zero_error": 1417,
+      "viterbi_recovered": 0,
+      "outer_crc_invalid": 0,
+      "inner_modbus_valid": 0,
+      "duplicate_tails": 0,
+      "rssi_p10_dbm": -39.0,
+      "rssi_median_dbm": -33,
+      "rssi_p90_dbm": -32.0,
+      "plaintexts": {
+        "20CADE7825ABF00000000000007C25": 1417
+      },
+      "per_rx_id": {
+        "7825AB": {
+          "count": 1417,
+          "zero_error": 1417,
+          "viterbi_recovered": 0,
+          "rssi_p10_dbm": -39.0,
+          "rssi_median_dbm": -33,
+          "rssi_p90_dbm": -32.0,
+          "timing": {
+            "n": 1417,
+            "span_s": 15.019,
+            "short_dt_count": 1081,
+            "short_dt_p10_us": 6347.0,
+            "short_dt_median_us": 6383,
+            "short_dt_p90_us": 6603.0,
+            "silent_gap_count": 137,
+            "silent_gap_p10_us": 38713.6,
+            "silent_gap_median_us": 38767,
+            "silent_gap_p90_us": 45119.0,
+            "superframe_count": 136,
+            "superframe_median_us": 109619.0,
+            "superframe_rayleigh_r_at_median": 0.9922,
+            "superframe_best_period_ms": 109.63,
+            "superframe_best_rayleigh_r": 0.9924,
+            "r_102_4ms": 0.0374,
+            "generalized_rayleigh_20_500ms_best_period_ms": 109.62,
+            "generalized_rayleigh_20_500ms_best_r": 0.3576
+          }
+        }
+      }
+    }
+  ],
+  "verified_isolated_aircraft": {
+    "aircraft_a_rx1": {
+      "rx_id_hex": "63E1E7",
+      "plaintext_15b_hex": "20CADE63E1E7D30000000000003EA0",
+      "byte6_hex": "D3",
+      "sum_pt_1_6_mod256_hex": "D3",
+      "outer_crc16_ccitt_hex": "3EA0",
+      "inner_modbus_crc_present": false,
+      "true_channel": 51,
+      "solo_count": 1331,
+      "restart_count": 1341,
+      "both_powered_count": 1387,
+      "power_cycle_persistent": true,
+      "mean_short_dt_us": 6389.25,
+      "mean_silent_gap_us": 38808.5,
+      "mean_superframe_us": 109730.25
+    },
+    "aircraft_b_rx2": {
+      "rx_id_hex": "7825AB",
+      "plaintext_15b_hex": "20CADE7825ABF00000000000007C25",
+      "byte6_hex": "F0",
+      "sum_pt_1_6_mod256_hex": "F0",
+      "outer_crc16_ccitt_hex": "7C25",
+      "inner_modbus_crc_present": false,
+      "true_channel": 51,
+      "solo_count": 1386,
+      "restart_count": 1417,
+      "both_powered_count": 912,
+      "both_powered_stop_trailing_count": 1,
+      "power_cycle_persistent": true,
+      "mean_short_dt_us": 6383.5,
+      "mean_silent_gap_us": 38775.0,
+      "mean_superframe_us": 109626.75
+    },
+    "negative_control_baseline": {
+      "filename": "01_BASELINE.log",
+      "raw_packets": 0,
+      "outer_crc_valid": 0
+    },
+    "oscillator_ppm_b_vs_a": {
+      "short_dt_ppm": -899.9,
+      "silent_gap_ppm": -863.2,
+      "superframe_ppm": -943.2,
+      "interpretation": "Uniform ~-900 ppm scaling across slot, gap, and 17-slot superframe confirms identical firmware schedule with ceramic/RC oscillator tolerance."
+    }
+  },
+  "attribution_correction": {
+    "prior_commit": "18c36f5319beef3c3036a6b6e3b1c2011c255b82",
+    "prior_error": "Attributed 63E1E7 beacon in rxtxbeacon.zip to RX2 because TX2 advertised 63E1E7 in its BIND_PAIRED field without a solo powered-isolation capture.",
+    "corrected_attribution": "rxtxbeacon.zip captured TX2 (43446B, [51,54,76,80]) alongside Aircraft A / RX1 (63E1E7). Aircraft B / RX2 is independently verified in solo isolation as 7825AB.",
+    "hopdiag_invariant": "Physical device identity must never be inferred from another device's advertised pairing field; it requires a solo powered-isolation capture paired with a powered-off negative control."
+  },
+  "byte6_additive_checksum_analysis": {
+    "candidate_formula": "sum(pt[1:6]) & 0xFF",
+    "algebraic_equivalent_on_cade_beacons": "(0xA8 + pt[3] + pt[4] + pt[5]) & 0xFF",
+    "verified_matches": {
+      "aircraft_a_63E1E7": {
+        "observed": "D3",
+        "predicted": "D3",
+        "match": true
+      },
+      "aircraft_b_7825AB": {
+        "observed": "F0",
+        "predicted": "F0",
+        "match": true
+      }
+    },
+    "already_falsified_alternatives": [
+      {
+        "formula": "sum(pt[0:6]) & 0xFF",
+        "a": "F3",
+        "b": "10"
+      },
+      {
+        "formula": "sum(pt[3:6]) & 0xFF",
+        "a": "2B",
+        "b": "48"
+      },
+      {
+        "formula": "xor(pt[1:6])",
+        "a": "71",
+        "b": "E2"
+      },
+      {
+        "formula": "xor(pt[0:6])",
+        "a": "51",
+        "b": "C2"
+      },
+      {
+        "formula": "xor(pt[3:6])",
+        "a": "65",
+        "b": "F6"
+      },
+      {
+        "formula": "(-sum(pt[1:6])) & 0xFF",
+        "a": "2D",
+        "b": "10"
+      },
+      {
+        "formula": "(~sum(pt[1:6])) & 0xFF",
+        "a": "2C",
+        "b": "0F"
+      },
+      {
+        "formula": "constant 0xD3",
+        "a": "D3",
+        "b": "D3"
+      }
+    ],
+    "frozen_prediction_rx3": {
+      "status": "FROZEN_BEFORE_RX3_INSPECTION",
+      "formula": "pt[6] == sum(pt[1:6]) & 0xFF",
+      "pass_criterion": "Exact 1-byte match on solo-isolated RX3 CH51 beacon (false-positive rate 1/256 = 0.39% against non-additive / LUT / CRC-8 / constant alternatives).",
+      "surviving_competitors_separated_by_rx3": [
+        "sum(pt[1:6]) & 0xFF (predicted)",
+        "Non-additive CRC-8 / LFSR / LUT over pt[1:6]",
+        "Weighted linear combination (w0*rx0 + w1*rx1 + w2*rx2 + c) mod 256"
+      ]
+    }
+  },
+  "cross_frame_additive_checksum_sweep": {
+    "total_unique_verified_plaintexts_tested": 10,
+    "families": {
+      "RX_BIND_ACK": {
+        "count": 2,
+        "unexplained_bytes_remaining": "pt[1:3]=CADE (marker), pt[7:13]=000000000000 (zero pad)",
+        "additive_checksum_hits": [
+          "pt[6] == sum(pt[1:6]) & 0xFF"
+        ]
+      },
+      "TX_BIND": {
+        "count": 3,
+        "unexplained_bytes_remaining": "none (all 15 bytes accounted for: header 0x20, inner MODBUS CRC pt[1]/pt[12], TX_ID pt[2:5], 4-ch table pt[5:9], paired RX_ID pt[9:12], outer CCITT CRC pt[13:15])",
+        "additive_checksum_hits": []
+      },
+      "OP_CONTROL": {
+        "count": 5,
+        "unexplained_bytes_remaining": "pt[9:12]=00 20 60 (constant across all 5 Unit-1 stick/throttle frames; not an additive checksum of control bytes pt[5:9] or of OP_ID/TX_ID/RX_ID: sum(OP_ID)=0x87, sum(TX1)=0x5C, sum(RX1)=0x2B)",
+        "additive_checksum_hits": []
+      }
+    }
+  },
+  "frozen_predictions_next_acquisition_e7_pair_tx2_rx2": {
+    "experiment_id": "E7_PAIR_TX2_RX2",
+    "tx_device": {
+      "label": "TX2",
+      "tx_id_hex": "43446B",
+      "advertised_channels": [
+        51,
+        54,
+        76,
+        80
+      ]
+    },
+    "rx_device": {
+      "label": "RX2 (Aircraft B)",
+      "rx_id_hex": "7825AB"
+    },
+    "op_id_predictions": {
+      "bytewise_add_mod256": "BB6916",
+      "tx_plus_const_63E1E7_mod256": "A62552",
+      "carry24_big_endian": "BB6A16",
+      "carry24_little_endian": "BB6916",
+      "bytewise_xor": "3B61C0",
+      "tx_only_identity": "43446B",
+      "rx_only_identity": "7825AB",
+      "rx_only_unit1_constant": "85C53D"
+    },
+    "cross_pair_reference_tx2_rx1": {
+      "rx_device": {
+        "label": "RX1 (Aircraft A)",
+        "rx_id_hex": "63E1E7"
+      },
+      "op_id_predictions": {
+        "bytewise_add_mod256": "A62552",
+        "tx_plus_const_63E1E7_mod256": "A62552",
+        "carry24_big_endian": "A72652",
+        "carry24_little_endian": "A62553",
+        "bytewise_xor": "20A58C",
+        "tx_only_identity": "43446B",
+        "rx_only_identity": "63E1E7",
+        "rx_only_unit1_constant": "85C53D"
+      }
+    }
+  },
+  "held_out_status": {
+    "tx4_rx4_inspected": false,
+    "predictions_frozen_for_tx4_rx4": false,
+    "rx3_inspected": false
+  }
+}
