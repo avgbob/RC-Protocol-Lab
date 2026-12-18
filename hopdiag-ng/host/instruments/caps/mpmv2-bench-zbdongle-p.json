@@ -1,0 +1,29 @@
+{
+  "format": "hdng-instrument-caps/1",
+  "kind": "mpmv2-bench",
+  "device": "Sonoff ZBDongle-P (CC2652P), mpm-v2 radio bench, unmodified",
+  "upstream": {"repo": "https://github.com/raphaelcoeffic/mpmv2", "commit": "cb6da60883eed6183e11b6d31d16efda0027a960",
+               "image": "zbdongle-p-bench.bin", "license": "GPL-3.0", "min_sniffer_version": 13},
+  "transport": {"type": "serial", "baud": 921600, "usb": "CP2102N 10c4:ea60"},
+  "tx_policy": "authorised-run-only",
+  "clock": {"unit_us": 1, "bits": 32, "rx_reference": "sync word found (RF core timer)",
+            "absolute_delay": "unmeasured", "independent_of_dut": true,
+            "reset_marker": "# mpm-v2 bench ready"},
+  "capabilities": [
+    {"id": "rx.xn297", "modes": ["standard", "enhanced"], "rates": ["1m", "250k"], "addr_len": [3, 5],
+     "scramble": [true, false], "crc": [true, false], "max_payload": 32,
+     "channels_simultaneous": 1, "addresses_simultaneous": 1, "hop_follow": false,
+     "reports": ["payload", "crc", "rssi_dbm", "foff_khz", "time_us"], "not_reported": ["xn297_pid", "noack_bit"],
+     "evidence": "upstream-measured", "evidence_note": "MPM XN297 emulation -> CC2652 100% (interop-results.md); never against a real XN297 or on the ZBDongle-P"},
+    {"id": "rx.xn297.ack_after_tx", "evidence": "unverified",
+     "limit": "variable-length RX re-arms ~70 us after the end-of-packet interrupt (20 bit times + 40 us): an ack ~130 us after a TX packet may be missed; 'rx N fixed' to be compared"},
+    {"id": "rx.raw", "max_air_bytes": 1400, "sync_bytes": [1, 4], "carrier_sense_start": true, "evidence": "upstream-measured"},
+    {"id": "survey.rssiscan", "window_us": 128, "evidence": "upstream-measured"},
+    {"id": "survey.rssitrace", "sample_us": 13, "max_bursts": 600, "evidence": "upstream-measured"},
+    {"id": "tx.single_channel", "commands": ["tx", "txp"], "policy": "authorised-run-only",
+     "power": "CC2652R words, unmeasured on CC2652P; 20 dBm PA path unused", "evidence": "source-only"},
+    {"id": "rx.emulation.xn297_prx_ack", "available": false, "evidence": "source-only"},
+    {"id": "tx.emulation.sgf22", "available": false, "evidence": "source-only", "note": "SGF22 not in the MPM-port protocol list"},
+    {"id": "timing.pa_lna_edges", "available": false, "evidence": "source-only"}
+  ]
+}
