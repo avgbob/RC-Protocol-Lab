@@ -1,0 +1,69 @@
+{
+  "address_crc8_poly": "0x31",
+  "checksum": "sum8(payload[0:9]) + 0x5A at payload[9]",
+  "control_encoding": "10-bit little-endian packed channels",
+  "evidence_kind": "SYNTHETIC_SIMULATION",
+  "hop_table": [
+    [
+      10,
+      24,
+      38,
+      52
+    ],
+    [
+      14,
+      28,
+      42,
+      56
+    ],
+    [
+      18,
+      32,
+      46,
+      60
+    ],
+    [
+      22,
+      36,
+      50,
+      64
+    ],
+    [
+      26,
+      40,
+      54,
+      68
+    ],
+    [
+      30,
+      44,
+      58,
+      72
+    ]
+  ],
+  "id_length": 4,
+  "protocol_name": "SYNTH_XN297_PROTO_ALPHA",
+  "row_rule": "uint8(id[0]+id[1]+id[3]) % 6",
+  "sample_units": [
+    {
+      "crc8": 213,
+      "id_bytes": [
+        18,
+        52,
+        86,
+        120
+      ],
+      "unit": "U1"
+    },
+    {
+      "crc8": 9,
+      "id_bytes": [
+        144,
+        160,
+        1,
+        128
+      ],
+      "unit": "U2"
+    }
+  ]
+}

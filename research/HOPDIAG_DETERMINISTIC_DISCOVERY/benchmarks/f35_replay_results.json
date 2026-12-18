@@ -1,0 +1,242 @@
+{
+  "evidence_labels": {
+    "frequency_table_formula": "HISTORICAL_REPLAY",
+    "identity_and_crc": "HISTORICAL_REPLAY",
+    "recovery_timing_bounds": "HISTORICAL_REPLAY",
+    "row_rule_hist_only": "HISTORICAL_REPLAY",
+    "row_rule_with_generic_grid": "HISTORICAL_REPLAY + SYNTHETIC_SIMULATION",
+    "sequence_and_timing": "SYNTHETIC_SIMULATION (generated from documented SGF22_nrf24l01.ino spec)",
+    "traversal_selector_exploratory_and_held_out": "HISTORICAL_REPLAY (with held-out prospective split)"
+  },
+  "frequency_table_top_formula": {
+    "exact_cells": 20,
+    "expression": "b0 = 12 + 3*r; col[0] = b0; col[1] = b0 + 30 + (r >= 2); col[2] = b0 + 15; col[3] = b0 + 45 + (r >= 1) + (r >= 2)",
+    "kind": "piecewise_step_offset",
+    "total_cells": 20
+  },
+  "identity_model": {
+    "bind_payload_slice": [
+      5,
+      8
+    ],
+    "flight_address_rule": "prefix=0x55+id[3B]=bind[5:8]+crc8(addr[0:4],poly=0x07,init=0x00,xor=0x00)",
+    "identity_length": 3,
+    "suffix_crc8": {
+      "candidates_count": 1,
+      "init": 0,
+      "poly": 7,
+      "refin": false,
+      "refout": false,
+      "scope": "addr[0:4]",
+      "xorout": 0
+    }
+  },
+  "pid_rule": "STRICT_INCREMENT_MOD4_EVERY_TX",
+  "receiver_timing_bounds": {
+    "frozen_vs_advancing_diff_steps": 0.0,
+    "t_dwell_est_ms": 13.75,
+    "t_loss_max_ms": 45.0,
+    "t_loss_min_ms": 35.0
+  },
+  "recovery_cycle_top": {
+    "cycle": [
+      24,
+      39,
+      55,
+      71
+    ],
+    "kendall_tau_like": 1.0
+  },
+  "row_rule_replay": {
+    "full_grid_ig_first_proposal": {
+      "exp_id": "probe_80_03_80",
+      "rationale": "Entropy/cost planner chose probe_80_03_80: IG=2.000 bits across 4 outcome buckets (worst-case 1/4 remaining, cost_penalty=0.640).",
+      "warnings": [
+        "Calibrated priors unavailable; info gain computed over uniform combinatorial weights (not a calibrated Bayesian posterior)."
+      ]
+    },
+    "full_grid_ig_run": {
+      "diagnostics": {},
+      "eliminated_count": 10,
+      "estimated_time_s": 90.0,
+      "experiments_run": 2,
+      "planner": "entropy_info_gain",
+      "surviving_hypotheses": [
+        "row_w8_012_m5_o0"
+      ],
+      "terminal_status": "CONFIRMED",
+      "total_captures": 2,
+      "total_operator_actions": 4,
+      "total_power_cycles": 2,
+      "trace": [
+        {
+          "exp_id": "probe_80_03_80",
+          "is_confirmation": false,
+          "observed_value": "3",
+          "rationale": "Entropy/cost planner chose probe_80_03_80: IG=2.000 bits across 4 outcome buckets (worst-case 1/4 remaining, cost_penalty=0.640).",
+          "status_after": "NEEDS_CONFIRMATION",
+          "surviving_after": [
+            "row_w8_012_m5_o0"
+          ],
+          "valid": true
+        },
+        {
+          "exp_id": "probe_01_02_03",
+          "is_confirmation": true,
+          "observed_value": "1",
+          "rationale": "Independent confirmation for sole surviving hypothesis 'row_w8_012_m5_o0': predicts (1,); any mismatch will trigger MODEL_MISSPECIFICATION.",
+          "status_after": "CONFIRMED",
+          "surviving_after": [
+            "row_w8_012_m5_o0"
+          ],
+          "valid": true
+        }
+      ],
+      "warnings": []
+    },
+    "full_grid_minimax_first_proposal": {
+      "exp_id": "probe_80_03_80",
+      "outcome_partition": {
+        "0": [
+          "row_w8_02_m5_o0"
+        ],
+        "1": [
+          "row_full_02_m5_o0"
+        ],
+        "3": [
+          "row_w8_012_m5_o0"
+        ],
+        "4": [
+          "row_full_012_m5_o0"
+        ]
+      },
+      "rationale": "Minimax separation chose probe_80_03_80 (prior-free): guarantees eliminating >= 3/4 hypotheses (worst-case 1 remaining across 4 outcomes; cost_penalty=0.640)."
+    },
+    "full_grid_minimax_run": {
+      "diagnostics": {},
+      "eliminated_count": 10,
+      "estimated_time_s": 90.0,
+      "experiments_run": 2,
+      "planner": "minimax_separation",
+      "surviving_hypotheses": [
+        "row_w8_012_m5_o0"
+      ],
+      "terminal_status": "CONFIRMED",
+      "total_captures": 2,
+      "total_operator_actions": 4,
+      "total_power_cycles": 2,
+      "trace": [
+        {
+          "exp_id": "probe_80_03_80",
+          "is_confirmation": false,
+          "observed_value": "3",
+          "rationale": "Minimax separation chose probe_80_03_80 (prior-free): guarantees eliminating >= 3/4 hypotheses (worst-case 1 remaining across 4 outcomes; cost_penalty=0.640).",
+          "status_after": "NEEDS_CONFIRMATION",
+          "surviving_after": [
+            "row_w8_012_m5_o0"
+          ],
+          "valid": true
+        },
+        {
+          "exp_id": "probe_01_02_03",
+          "is_confirmation": true,
+          "observed_value": "1",
+          "rationale": "Independent confirmation for sole surviving hypothesis 'row_w8_012_m5_o0': predicts (1,); any mismatch will trigger MODEL_MISSPECIFICATION.",
+          "status_after": "CONFIRMED",
+          "surviving_after": [
+            "row_w8_012_m5_o0"
+          ],
+          "valid": true
+        }
+      ],
+      "warnings": []
+    },
+    "hist_only_first_proposal": {
+      "exp_id": "probe_08_02_F7",
+      "outcome_partition": {
+        "0": [
+          "row_full_02_m5_o0",
+          "row_w8_02_m5_o0"
+        ],
+        "1": [
+          "row_w8_012_m5_o0"
+        ],
+        "2": [
+          "row_full_012_m5_o0"
+        ]
+      },
+      "rationale": "Minimax separation chose probe_08_02_F7 (prior-free): guarantees eliminating >= 2/4 hypotheses (worst-case 2 remaining across 3 outcomes; cost_penalty=0.640)."
+    },
+    "hist_only_run": {
+      "diagnostics": {},
+      "eliminated_count": 10,
+      "estimated_time_s": 90.0,
+      "experiments_run": 2,
+      "planner": "minimax_separation",
+      "surviving_hypotheses": [
+        "row_w8_012_m5_o0"
+      ],
+      "terminal_status": "CONFIRMED",
+      "total_captures": 2,
+      "total_operator_actions": 4,
+      "total_power_cycles": 2,
+      "trace": [
+        {
+          "exp_id": "probe_08_02_F7",
+          "is_confirmation": false,
+          "observed_value": "1",
+          "rationale": "Minimax separation chose probe_08_02_F7 (prior-free): guarantees eliminating >= 2/4 hypotheses (worst-case 2 remaining across 3 outcomes; cost_penalty=0.640).",
+          "status_after": "NEEDS_CONFIRMATION",
+          "surviving_after": [
+            "row_w8_012_m5_o0"
+          ],
+          "valid": true
+        },
+        {
+          "exp_id": "probe_08_01_91",
+          "is_confirmation": true,
+          "observed_value": "4",
+          "rationale": "Independent confirmation for sole surviving hypothesis 'row_w8_012_m5_o0': predicts (4,); any mismatch will trigger MODEL_MISSPECIFICATION.",
+          "status_after": "CONFIRMED",
+          "surviving_after": [
+            "row_w8_012_m5_o0"
+          ],
+          "valid": true
+        }
+      ],
+      "warnings": []
+    },
+    "initial_unbiased_hypotheses": 11,
+    "surviving_after_tx1_tx2": [
+      "row_full_02_m5_o0",
+      "row_w8_02_m5_o0",
+      "row_full_012_m5_o0",
+      "row_w8_012_m5_o0"
+    ]
+  },
+  "sequence_counter_top": "byte[0] split-bit counter: bit0=subslot, bits[4:2]=slot (mod 64), aux_mask=0xE2",
+  "timing_profile": {
+    "packet_period_us": 3970.0,
+    "packets_per_dwell": 2,
+    "rx_turnaround_median_us": 200.0,
+    "tour_period_us": 31760.0
+  },
+  "traversal_selector_replay": {
+    "after_exploratory_only_count": 8,
+    "after_exploratory_only_ids": [
+      "sel_sum_2_m4",
+      "sel_xor_2_m4",
+      "sel_sum_02_m4",
+      "sel_sum_12_m4",
+      "sel_xor_02_m4",
+      "sel_xor_12_m4",
+      "sel_sum_012_m4",
+      "sel_xor_012_m4"
+    ],
+    "after_held_out_prospective_count": 1,
+    "after_held_out_prospective_ids": [
+      "sel_sum_012_m4"
+    ],
+    "winning_selector_description": "(id[0]+id[1]+id[2]) % 4 -> 4/4 classes observed"
+  }
+}

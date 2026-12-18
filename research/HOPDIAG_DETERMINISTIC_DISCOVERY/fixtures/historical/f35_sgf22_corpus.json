@@ -1,0 +1,406 @@
+{
+  "canonical_hop_table": [
+    [
+      12,
+      42,
+      27,
+      57
+    ],
+    [
+      15,
+      45,
+      30,
+      61
+    ],
+    [
+      18,
+      49,
+      33,
+      65
+    ],
+    [
+      21,
+      52,
+      36,
+      68
+    ],
+    [
+      24,
+      55,
+      39,
+      71
+    ]
+  ],
+  "direct_row_tests": [
+    {
+      "entry": "B",
+      "id_bytes": [
+        8,
+        2,
+        146
+      ],
+      "id_hex": "080292",
+      "observed_row": 1,
+      "status": "prospective_held_out"
+    },
+    {
+      "entry": "C1",
+      "id_bytes": [
+        8,
+        1,
+        146
+      ],
+      "id_hex": "080192",
+      "observed_row": 0,
+      "status": "prospective_held_out"
+    },
+    {
+      "entry": "C2",
+      "id_bytes": [
+        8,
+        1,
+        145
+      ],
+      "id_hex": "080191",
+      "observed_row": 4,
+      "status": "prospective_held_out"
+    },
+    {
+      "entry": "D",
+      "id_bytes": [
+        136,
+        0,
+        146
+      ],
+      "id_hex": "880092",
+      "observed_row": 1,
+      "status": "prospective_held_out"
+    },
+    {
+      "entry": "F",
+      "id_bytes": [
+        8,
+        2,
+        247
+      ],
+      "id_hex": "0802F7",
+      "observed_row": 1,
+      "status": "prospective_held_out"
+    }
+  ],
+  "evidence_kind": "HISTORICAL_REPLAY",
+  "non_f35_sgf22_captures": [
+    {
+      "selector_class": 3,
+      "status": "retrospective_correlated",
+      "variant": "T28"
+    },
+    {
+      "selector_class": 3,
+      "status": "retrospective_correlated",
+      "variant": "J20"
+    },
+    {
+      "selector_class": 3,
+      "status": "retrospective_correlated",
+      "variant": "CX10"
+    }
+  ],
+  "receiver_recovery_tests": [
+    {
+      "entry": "R1",
+      "id_bytes": [
+        8,
+        0,
+        177
+      ],
+      "observed_rank_perm": [
+        1,
+        4,
+        3,
+        2
+      ],
+      "observed_row": 0,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R2",
+      "id_bytes": [
+        8,
+        0,
+        146
+      ],
+      "observed_rank_perm": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "observed_row": 4,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R3",
+      "id_bytes": [
+        8,
+        0,
+        151
+      ],
+      "observed_rank_perm": [
+        1,
+        4,
+        2,
+        3
+      ],
+      "observed_row": 4,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R4",
+      "id_bytes": [
+        8,
+        0,
+        142
+      ],
+      "observed_rank_perm": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "observed_row": 0,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R5",
+      "id_bytes": [
+        8,
+        0,
+        148
+      ],
+      "observed_rank_perm": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "observed_row": 1,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R7",
+      "id_bytes": [
+        8,
+        0,
+        149
+      ],
+      "observed_rank_perm": [
+        1,
+        4,
+        3,
+        2
+      ],
+      "observed_row": 2,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R8",
+      "id_bytes": [
+        8,
+        0,
+        144
+      ],
+      "observed_rank_perm": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "observed_row": 2,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R9",
+      "id_bytes": [
+        8,
+        0,
+        150
+      ],
+      "observed_rank_perm": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "observed_row": 3,
+      "split": "exploratory"
+    },
+    {
+      "entry": "R11",
+      "id_bytes": [
+        47,
+        0,
+        61
+      ],
+      "observed_rank_perm": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "observed_row": 3,
+      "split": "prospective_held_out"
+    },
+    {
+      "entry": "R12",
+      "id_bytes": [
+        8,
+        0,
+        147
+      ],
+      "observed_rank_perm": [
+        1,
+        4,
+        2,
+        3
+      ],
+      "observed_row": 0,
+      "split": "prospective_held_out"
+    },
+    {
+      "entry": "R13",
+      "id_bytes": [
+        9,
+        0,
+        145
+      ],
+      "observed_rank_perm": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "observed_row": 4,
+      "split": "prospective_held_out"
+    },
+    {
+      "entry": "R14",
+      "id_bytes": [
+        8,
+        5,
+        146
+      ],
+      "observed_rank_perm": [
+        1,
+        4,
+        2,
+        3
+      ],
+      "observed_row": 4,
+      "split": "prospective_held_out"
+    }
+  ],
+  "source": "research/F35_SGF22_FINAL_20261217/EVIDENCE_MATRIX_FINAL_20261217.md",
+  "stock_transmitters": [
+    {
+      "bind_address_hex": "5555555555",
+      "bind_payload_hex": "A000000000080092",
+      "entry": "S1",
+      "flight_address_hex": "5508009214",
+      "id_bytes": [
+        8,
+        0,
+        146
+      ],
+      "id_hex": "080092",
+      "observed_channels_chronological": [
+        24,
+        39,
+        55,
+        71
+      ],
+      "observed_rank_perm": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "observed_row": 4,
+      "status": "retrospective",
+      "unit": "TX1"
+    },
+    {
+      "bind_address_hex": "5555555555",
+      "bind_payload_hex": "A0000000000800B1",
+      "entry": "S2",
+      "flight_address_hex": "550800B1FD",
+      "id_bytes": [
+        8,
+        0,
+        177
+      ],
+      "id_hex": "0800B1",
+      "observed_channels_chronological": [
+        12,
+        57,
+        42,
+        27
+      ],
+      "observed_rank_perm": [
+        1,
+        4,
+        3,
+        2
+      ],
+      "observed_row": 0,
+      "status": "retrospective",
+      "unit": "TX2"
+    }
+  ],
+  "timing_reference": {
+    "bind_channel": 28,
+    "bind_period_us": 15910,
+    "channels_per_tour": 4,
+    "flight_period_us": 3970,
+    "packets_per_dwell": 2,
+    "rx_blackout_summary": [
+      {
+        "gap_ms": 20.0,
+        "mode": "frozen",
+        "recovery_steps": 0.0,
+        "tx_observed_outage_ms": 48.0
+      },
+      {
+        "gap_ms": 35.0,
+        "mode": "frozen",
+        "recovery_steps": 0.0,
+        "tx_observed_outage_ms": 63.0
+      },
+      {
+        "gap_ms": 45.0,
+        "mode": "frozen",
+        "recovery_steps": 1.0,
+        "tx_observed_outage_ms": 74.0
+      },
+      {
+        "gap_ms": 85.0,
+        "mode": "frozen",
+        "recovery_steps": 2.0,
+        "tx_observed_outage_ms": 114.0
+      },
+      {
+        "gap_ms": 45.0,
+        "mode": "advancing",
+        "recovery_steps": 1.0,
+        "tx_observed_outage_ms": 75.0
+      },
+      {
+        "gap_ms": 85.0,
+        "mode": "advancing",
+        "recovery_steps": 2.0,
+        "tx_observed_outage_ms": 113.0
+      }
+    ],
+    "tour_period_us": 31760
+  }
+}

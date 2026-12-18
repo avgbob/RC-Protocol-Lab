@@ -1,0 +1,133 @@
+{
+  "canonical_sgf22_table": [
+    [
+      12,
+      42,
+      27,
+      57
+    ],
+    [
+      15,
+      45,
+      30,
+      61
+    ],
+    [
+      18,
+      49,
+      33,
+      65
+    ],
+    [
+      21,
+      52,
+      36,
+      68
+    ],
+    [
+      24,
+      55,
+      39,
+      71
+    ]
+  ],
+  "conclusion": "PROSE_TRANSCRIPTION_ERROR_CONFIRMED: 5 + 4r + {0, 17, 36, 53}[c] neither reproduces the canonical SGF22 table {12, 42, 27, 57}..{24, 55, 39, 71} nor is a coordinate transformation of it. The benchmark script and compiled STM32/AVR JSON measurements in commit 9786c4e2 tested the canonical {12, 42, 27, 57} table; only the prose summaries in four markdown files fabricated the 5 + 4r matrix.",
+  "independent_discovery_on_canonical": [
+    {
+      "complexity": 9,
+      "exact_cells": 20,
+      "expression": "b0 = 12 + 3*r; col[0] = b0; col[1] = b0 + 30 + (r >= 2); col[2] = b0 + 15; col[3] = b0 + 45 + (r >= 1) + (r >= 2)",
+      "kind": "piecewise_step_offset",
+      "parameters": {
+        "base": 12,
+        "col_offsets": [
+          0,
+          30,
+          15,
+          45
+        ],
+        "row_slope": 3,
+        "step_thresholds": {
+          "0": [],
+          "1": [
+            2
+          ],
+          "2": [],
+          "3": [
+            1,
+            2
+          ]
+        }
+      },
+      "total_cells": 20
+    },
+    {
+      "complexity": 20,
+      "exact_cells": 20,
+      "expression": "ROM_LUT[5][4] (20 bytes)",
+      "kind": "lut_fallback",
+      "parameters": {
+        "cols": 4,
+        "rows": 5
+      },
+      "total_cells": 20
+    }
+  ],
+  "prose_error_table": [
+    [
+      5,
+      22,
+      41,
+      58
+    ],
+    [
+      9,
+      26,
+      45,
+      62
+    ],
+    [
+      13,
+      31,
+      49,
+      66
+    ],
+    [
+      17,
+      34,
+      53,
+      70
+    ],
+    [
+      21,
+      38,
+      57,
+      74
+    ]
+  ],
+  "transform_check": {
+    "canonical_col0_steps": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "constant_shift_match": false,
+    "exact_cell_matches": 0,
+    "global_affine_match": false,
+    "is_coordinate_transformation": false,
+    "prose_col0_steps": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "total_cells": 20,
+    "value_set_overlap": [
+      21,
+      45,
+      49,
+      57
+    ]
+  }
+}
