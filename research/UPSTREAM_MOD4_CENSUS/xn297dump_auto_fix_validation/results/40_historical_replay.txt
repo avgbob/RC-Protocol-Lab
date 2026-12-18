@@ -1,0 +1,19 @@
+tables replayed: 30 (includes the script's synthetic examples)
+compiled baseline loop == Python stock translation: 30/30
+compiled fixed loop == Python fixed translation: 29/29 (tables the script also replays with the fix)
+tables whose printed summary changes with the fix: 15
+  reference 20: stock 30-40-20 -> fixed 30-40-10-20
+  reference 67: stock 67 -> fixed 67-64
+  reference 55: stock 66-71-60 -> fixed 66-55-71-60
+  reference 42: stock 42 -> fixed 42-27
+  reference 50: stock 53-66-73 -> fixed 53-66-73-50
+  reference 65: stock 69-73-77 -> fixed 69-73-77-65
+  reference 39: stock 59-79-39 -> fixed 59-79-19-39
+  reference 23: stock 37-70-54 -> fixed 37-70-54-23
+  reference 61: stock 29-42-61 -> fixed 29-12-42-61
+  reference 12: stock 42-61-29 -> fixed 42-61-29-12
+  reference 23: stock 37-70-54 -> fixed 37-70-54-23
+  reference 12: stock 48-67 -> fixed 48-67-12
+  reference 67: stock 67 -> fixed 67-66
+  reference 51: stock 67-52-51-58-59 -> fixed 67-52-51-58-45-59
+  reference 45: stock 45 -> fixed 45-44

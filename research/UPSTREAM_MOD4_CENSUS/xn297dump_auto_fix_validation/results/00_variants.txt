@@ -1,0 +1,29 @@
+baseline de509f77bb917ed1dbe90b272a9a8b06748c3079
+fix A    f02db641e6cff12bf5150384c4cfa3496be2a806
+fix A+B  0a44b6ff98868c017fbf0b0df0f4a7a47d634e8c
+07de772ec64b1a800fff7c84458c5905caf2ce7818ebc5f037f1dea5dcff518f  base.ino
+d67ad98ee4526001630072c4aac88a9d821f0290bdc568490bb589fce69b625f  fixA.ino
+5cbf5c7ec4762f3bc7070adbbb64922ac152955c507aa7c05e3acd1e9a99f90f  fixB.ino
+fd298fe47ba6072d40237cbd72943003d6e8fa67d588aabc80a2075680985f46  fixAB.ino
+
+production diff (baseline..fix A+B):
+diff --git a/Multiprotocol/XN297Dump_nrf24l01.ino b/Multiprotocol/XN297Dump_nrf24l01.ino
+index b092c40..9463272 100644
+--- a/Multiprotocol/XN297Dump_nrf24l01.ino
++++ b/Multiprotocol/XN297Dump_nrf24l01.ino
+@@ -514,6 +514,7 @@ static uint16_t XN297Dump_callback()
+ 					{	// Scan frequencies
+ 						hopping_frequency_no++;
+ 						scan_counter=0;
++						packet_count=0;
+ 						if(hopping_frequency_no>=rf_ch_num)
+ 						{
+ 							uint8_t next=0;
+@@ -535,6 +536,7 @@ static uint16_t XN297Dump_callback()
+ 									time_rf[next]=-1;
+ 									debugln("%d: %5luus",hopping_frequency[next],time);
+ 									i=0;
++									continue;
+ 								}
+ 								i++;
+ 							}

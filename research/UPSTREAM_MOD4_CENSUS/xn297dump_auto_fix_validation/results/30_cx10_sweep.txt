@@ -1,0 +1,4 @@
+base   CX-10 sweep: 420 runs, odd-count timeouts 261, contaminated 142, wrong summary 78, e.g. 55-60-71-66
+fixA   CX-10 sweep: 420 runs, odd-count timeouts 410, contaminated 0, wrong summary 0
+fixB   CX-10 sweep: 420 runs, odd-count timeouts 261, contaminated 142, wrong summary 78, e.g. 55-60-71-66-55
+fixAB  CX-10 sweep: 420 runs, odd-count timeouts 410, contaminated 0, wrong summary 0

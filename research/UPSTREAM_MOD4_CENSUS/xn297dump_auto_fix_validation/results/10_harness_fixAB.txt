@@ -1,0 +1,15 @@
+== variant fixAB (Fix A on, Fix B on)
+  T1 index0 non-reference            printed: 20 30 40 10 20  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T2 index0 = reference              printed: 10 20 30 40 10  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T3 index0 smallest                 printed: 20 10 30 40 20  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T4 8ch/40ms cycle (rep 0)          printed: 5 15 25 35 45 55 65 75 5  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T4 40 runs: odd-count timeouts in 30, contaminated summaries in 0
+  T5 channel 30 silent               printed: 20 40 10 20  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T6 all silent                      printed: 20  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T7 single channel                  printed: 33 33  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T7 two channels ref idx0           printed: 10 50 10  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T7 two channels ref idx1           printed: 50 10 50  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  T8 lossy ch30                      printed: 20 40 10 20  | omitted=0 contaminated=0 wrong=0 dup=0 done=1
+  Monte Carlo 10000 runs: runs with odd-count timeout 5423 | contaminated 0 | omitted entry 0 | loss-inflated minimum 1400 | summary != true order (accurate minima) 0 | duplicates 0 | unsorted print 0 | not finished 0 | ref=index0 runs 3415 (omission 0)
+  Exhaustive summary tables: 5460 tables, with an omitted entry 0, incorrect 0
+== fixAB: all expected outcomes (0 failed checks)

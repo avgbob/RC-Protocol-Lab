@@ -1,0 +1,7 @@
+base vs fixA : 3824/4905 identical output
+  differing runs explained by an even non-zero carry-over: 1081/1081
+  runs with no carry-over at all: 3505/3505 identical
+base vs fixB : 3542/3542 identical output
+base vs fixAB: 2198/2473 identical output
+  differing runs explained by an even non-zero carry-over: 275/275
+  runs with no carry-over at all: 2011/2011 identical

@@ -1,0 +1,30 @@
+config             src    status     text   data    bss bin_bytes xn297dump_symbols
+rel-usbdebug       base   ok        55452   3640   1968    59116 11
+rel-usbdebug       fix    ok        55452   3640   1968    59116 11
+  rel-usbdebug: binaries differ
+  rel-usbdebug: symbol size changes: < XN297Dump_callback() 0000131c > XN297Dump_callback() 00001324 
+rel-serialdebug    base   ok        50044   3424   1344    53492 11
+rel-serialdebug    fix    ok        50044   3424   1344    53492 11
+  rel-serialdebug: binaries differ
+  rel-serialdebug: symbol size changes: < XN297Dump_callback() 0000131c > XN297Dump_callback() 00001324 
+ci-usbdebug        base   ok        71532   3640   2272    75196 11
+ci-usbdebug        fix    ok        71548   3640   2272    75212 11
+  ci-usbdebug: binaries differ
+  ci-usbdebug: symbol size changes: < XN297Dump_callback() 0000131c > XN297Dump_callback() 00001324 
+ci-serialdebug     base   ok        66148   3424   1648    69596 11
+ci-serialdebug     fix    ok        66148   3424   1648    69596 11
+  ci-serialdebug: binaries differ
+  ci-serialdebug: symbol size changes: < XN297Dump_callback() 0000131c > XN297Dump_callback() 00001324 
+usbdebug-allnrf    base   ok        99124   3648   2304   102796 11
+usbdebug-allnrf    fix    ok        99124   3648   2304   102796 11
+  usbdebug-allnrf: binaries differ
+  usbdebug-allnrf: symbol size changes: < XN297Dump_callback() 00001328 > XN297Dump_callback() 0000132c 
+cb-nodebug-nrf     base   ok        62568   2032   1568    64624 0
+cb-nodebug-nrf     fix    ok        62568   2032   1568    64624 0
+  cb-nodebug-nrf: binaries identical
+c8-nodebug-ci      base   ok        34252   2024   1520    36300 0
+c8-nodebug-ci      fix    ok        34252   2024   1520    36300 0
+  c8-nodebug-ci: binaries identical
+t18-nrf            base   ok        60284   2032   1472    62340 0
+t18-nrf            fix    ok        60284   2032   1472    62340 0
+  t18-nrf: binaries identical

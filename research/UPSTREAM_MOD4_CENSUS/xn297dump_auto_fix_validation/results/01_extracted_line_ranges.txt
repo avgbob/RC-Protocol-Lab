@@ -1,0 +1,4 @@
+base: case3 lines 512-610, summary lines 522-541, overflow 179-186
+fixA: case3 lines 512-611, summary lines 523-542, overflow 179-186
+fixB: case3 lines 512-611, summary lines 522-542, overflow 179-186
+fixAB: case3 lines 512-612, summary lines 523-543, overflow 179-186
