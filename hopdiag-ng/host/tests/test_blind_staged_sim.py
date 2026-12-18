@@ -40,6 +40,22 @@ def fake_input(prompt=""):
         world.tx_on_us = emu.now_us() + int(1.0 * 1e6 * SPEED)
     elif "POWER THE RECEIVER" in p:
         world.rx_on_us = emu.now_us() + int(1.0 * 1e6 * SPEED)
+    elif "GUIDED" in p and CTL:
+        step = prompt.split("GUIDED ", 1)[1].split(":", 1)[0]
+        c = world.controls
+        thr = {"low": 0x00, "half": 0x80, "high": 0xFF}
+        rud = {"a": 0x00, "centre": 0x80, "b": 0xFF}
+        if step in ("rest", "rest_end"):
+            c.update(thr=0x00, rud=0x80)
+        elif step.startswith("throttle_"):
+            c["thr"] = thr[step.split("_")[1]]
+        elif step.startswith("steering_"):
+            c["rud"] = rud[step.split("_")[1]]
+            return "left" if step.endswith("_a") else ""
+        elif step.startswith("m_"):
+            w = step.split("_")
+            c.update(thr=thr[w[2]], rud=rud[w[4]])
+        return ""
     elif "GUIDED" in p:
         step = prompt.split("GUIDED ", 1)[1].split(":", 1)[0]
         c = world.controls
@@ -63,8 +79,9 @@ def fake_input(prompt=""):
 
 builtins.input = fake_input
 out = tempfile.mkdtemp()
+CTL = len(sys.argv) > 2 and sys.argv[2] == "controls"
 sys.argv = ["hdng_blind.py", "--mpmv2", os.environ["MPMV2_DIR"], "--port", emu.port, "--out", out, "--budget", "300",
-            "--staged"]
+            "--staged"] + (["--controls", "throttle:oneway,steering:centred"] if CTL else [])
 hdng_blind.main()
 run = os.path.join(out, os.listdir(out)[0])
 fails = 0
@@ -99,7 +116,16 @@ sc = (b3["stages"].get("S4_phy_search") or {}).get("sync_comparison")
 check(bool(sc), "sync types compared by structured yield: %s" % sc)
 g = {x["step"]: x for x in st["B4_guided"].get("steps", [])}
 check(bool(g), "guided capture ran (B3 outcome: %s)" % b3.get("outcome"))
-if CHECK == "crc":
+if CHECK == "crc" and CTL:
+    check(set(g) == {n for n, _ in __import__("staged").build_steps([("throttle", "oneway"), ("steering", "centred")])},
+          "guided asked only for the declared controls (+ matrix)")
+    for step, byte in {"throttle_half": 7, "throttle_high": 7, "steering_a": 8, "steering_b": 8,
+                       "m_throttle_high_steering_b": 8}.items():
+        got = (g.get(step, {}).get("bytes") or {}).get("new_in_this_step")
+        check(got == [byte], "B4 %s -> new byte %s (got %s)" % (step, byte, got))
+    got = (g.get("m_throttle_half_steering_a", {}).get("bytes") or {}).get("new_in_this_step")
+    check(got == [7, 8], "matrix step changing both controls -> bytes 7 and 8 (got %s)" % got)
+elif CHECK == "crc":
     check(str(b3.get("outcome", "")).startswith("DECODED"), "B3 decoded (link)")
     want = {"right_h_low": 5, "right_h_high": 5, "right_v_high": 6, "left_h_high": 8, "left_v_high": 7, "switch_a": 9, "trim": 10}
     for step, byte in want.items():

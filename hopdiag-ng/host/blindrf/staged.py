@@ -37,16 +37,54 @@ GUIDED_STEPS = [
 ]
 
 
+def build_steps(controls=None, matrix=True):
+    """Guided steps for the controls the operator says exist (none supplied: the generic two-stick list).
+    controls: [(name, kind)] with kind 'oneway' (rests at one end, e.g. a throttle) or 'centred' (springs to the
+    middle, e.g. steering). With two or more controls and matrix=True, the first oneway x first centred control are
+    also captured in combination (low / half / high x side A / centre / side B)."""
+    if not controls:
+        return list(GUIDED_STEPS)
+    warn = " ONLY if motors/propellers are physically disconnected; otherwise type s."
+    steps = [("rest", "All controls at rest: %s." % ", ".join(
+        "%s at its lowest" % n.upper() if k == "oneway" else "%s centred" % n.upper() for n, k in controls))]
+    for n, k in controls:
+        if k == "oneway":
+            steps += [("%s_half" % n, "%s at about HALF and hold.%s" % (n.upper(), warn)),
+                      ("%s_high" % n, "%s FULLY UP and hold.%s" % (n.upper(), warn)),
+                      ("%s_low" % n, "%s back to its LOWEST and hold." % n.upper())]
+        else:
+            steps += [("%s_a" % n, "%s fully to ONE side (call it side A; type which, e.g. left) and hold." % n.upper()),
+                      ("%s_b" % n, "%s fully to the OTHER side (side B) and hold." % n.upper()),
+                      ("%s_centre" % n, "%s back to CENTRE and hold." % n.upper())]
+    ow = [n for n, k in controls if k == "oneway"]
+    ce = [n for n, k in controls if k == "centred"]
+    if matrix and ow and ce:
+        o, c = ow[0], ce[0]
+        lv = {"low": "at its LOWEST", "half": "at about HALF", "high": "FULLY UP"}
+        sd = {"a": "fully to side A", "centre": "CENTRED", "b": "fully to side B"}
+        for a in ("low", "half", "high"):
+            for b in ("a", "centre", "b"):
+                steps.append(("m_%s_%s_%s_%s" % (o, a, c, b), "MATRIX: %s %s and %s %s, hold.%s" % (
+                    o.upper(), lv[a], c.upper(), sd[b], warn if a != "low" else "")))
+    steps.append(("rest_end", "All controls back to rest, as in the first step."))
+    return steps
+
+
 class StagedValidation:
-    def __init__(self, instruments, operator, progress, budget_tx=600.0, budget_link=600.0, guided_s=5.0, bind_s=25.0):
+    def __init__(self, instruments, operator, progress, budget_tx=600.0, budget_link=600.0, guided_s=5.0, bind_s=25.0,
+                 controls=None, matrix=True):
         self.inst, self.op, self.progress_cb = instruments, operator, progress
+        self.steps = build_steps(controls, matrix)
         self.budget_tx, self.budget_link, self.guided_s, self.bind_s = budget_tx, budget_link, guided_s, bind_s
         self.t0 = time.monotonic()
         self.shared = {"acq": [], "progress": [], "lines": {}, "t0": self.t0,
                        "unwrap": {i.id: bs.Unwrap() for i in instruments}}
         self.r = {"format": "hdng-blind-staged/1", "supplied": "nothing about the transmitter or receiver",
                   "acquisitions": self.shared["acq"], "progress": self.shared["progress"], "states": {},
-                  "operator_interventions": []}
+                  "operator_interventions": [],
+                  "declared_controls": [list(c) for c in (controls or [])],
+                  "declared_controls_note": "operator statement of which controls exist; used only to choose the "
+                                            "guided steps, never by discovery"}
 
     def ask(self, text):
         t = time.monotonic()
@@ -293,7 +331,7 @@ class StagedValidation:
         key = an.to_bits(bytes.fromhex(cfg["key"])) if cfg.get("key") else None
         est = s3.r["stages"].get("S5_framing", {}).get("estimated_frame_bits_from_airtime")
         steps, pooled = [], []
-        for name, text in GUIDED_STEPS:
+        for name, text in self.steps:
             ans = self.ask("GUIDED %s: %s Press Enter when holding it (or type s to skip)." % (name, text))
             if ans.strip().lower() == "s":
                 steps.append({"step": name, "skipped": True})
@@ -347,7 +385,7 @@ class StagedValidation:
                 res["steps"].append({k: v for k, v in x.items() if not k.startswith("_")})
                 continue
             row = {k: v for k, v in x.items() if not k.startswith("_")}
-            row["requested"] = dict(GUIDED_STEPS)[x["step"]]
+            row["requested"] = dict(self.steps)[x["step"]]
             row["bits"] = self._bit_changes(rest["_bitv"], x["_bitv"], prev["_bitv"] if prev else None)
             if row["bits"] and row["bits"]["new_in_this_step"]:
                 nsteps += 1
