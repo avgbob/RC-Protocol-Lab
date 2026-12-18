@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0.0",
+  "package_commit_base": "ff96ed7f22a054e85844ae5efa4e57f60cfa0324",
+  "epistemic_note": "All direct bench numbers are MEASURED; oscillator ppm ratios and period-multiple classifications are DERIVED; underlying hop-cycle visit order and 102.4 ms interference cause remain UNRESOLVED.",
+  "tx_bind_cadence_ch50": {
+    "epistemic_status": "MEASURED",
+    "units": {
+      "TX1_22E456": {
+        "base_slot_median_us": 5359,
+        "observed_cluster_multiples_us": [
+          10665,
+          16014,
+          50692
+        ],
+        "source": "AUTO_SCAN_01(20261218-164213).log & FRESH_BIND_VALIDATION"
+      },
+      "TX2_43446B": {
+        "base_slot_median_us_seg3": 5340,
+        "base_slot_median_us_seg7": 5341,
+        "delta_vs_tx1_us": -19,
+        "delta_vs_tx1_ppm": -3545.4,
+        "rayleigh_r_max_seg3": 0.0118,
+        "rayleigh_r_max_seg7": 0.0146,
+        "source": "rxtxbeacon.zip (03_CH50.log, 07_CH50.log)"
+      },
+      "TX3_1AFD28": {
+        "base_slot_min_us_a010": 5319,
+        "median_dt_us_a010": 15808.5,
+        "source": "hdng-passive/1 archive (A010, A017)"
+      }
+    }
+  },
+  "tx_operational_cadence_ch52": {
+    "epistemic_status": "MEASURED",
+    "unit1_tx1_ch52_auto_scan": {
+      "base_slot_1x_median_us": 5005,
+      "base_slot_1x_p10_p90_us": [
+        4857,
+        5154
+      ],
+      "base_slot_2x_median_us": 10013,
+      "base_slot_3x_median_us": 15262,
+      "interval_count": 30473,
+      "back_to_back_start_to_start_est_us": 1152,
+      "source": "AUTO_SCAN_01(20261218-164213).log"
+    },
+    "unit3_tx3_ch52_a022_a023": {
+      "duplicate_tail_bit_delta": 329,
+      "duplicate_tail_spacing_us": 1316,
+      "a022_dup_tail_count": 3,
+      "a023_dup_tail_count": 24,
+      "a023_rayleigh_20_500ms_r_max": 0.8296,
+      "a023_rayleigh_20_500ms_t_max_ms": 102.4,
+      "a023_rayleigh_r_102_4ms": 0.8296,
+      "source": "hdng-passive/1 archive (A022, A023)"
+    },
+    "full_hop_cycle_duration_status": "UNRESOLVED (requires synchronized multi-channel capture on all 4 hop channels)"
+  },
+  "rx_solo_beacon_ch51": {
+    "epistemic_status": "MEASURED",
+    "aircraft_a_rx1_63E1E7": {
+      "source": "RX_ID_ISOLATION_20261218-150504.zip (02_AIRCRAFT_A.log)",
+      "n_packets": 1331,
+      "span_s": 15.025,
+      "short_dt_us": {
+        "count": 934,
+        "p10": 6351,
+        "median": 6389,
+        "p90": 6610,
+        "mean_across_runs": 6389.25
+      },
+      "silent_gap_us": {
+        "count": 137,
+        "p10": 38729.2,
+        "median": 38815,
+        "p90": 45175.8,
+        "mean_across_runs": 38808.5
+      },
+      "superframe_17slot_us": {
+        "count": 136,
+        "median": 109718,
+        "mean_across_runs": 109730.25,
+        "burst_start_rayleigh_r": 0.9872
+      },
+      "generalized_rayleigh_20_500ms": {
+        "r_max": 0.3648,
+        "t_max_ms": 109.72,
+        "r_at_102_4ms": 0.0314
+      }
+    },
+    "aircraft_b_rx2_7825AB": {
+      "source": "RX_ID_ISOLATION_20261218-150504.zip (03_AIRCRAFT_B.log)",
+      "n_packets": 1386,
+      "span_s": 15.014,
+      "short_dt_us": {
+        "count": 1028,
+        "p10": 6346,
+        "median": 6384,
+        "p90": 6601,
+        "mean_across_runs": 6383.5
+      },
+      "silent_gap_us": {
+        "count": 137,
+        "p10": 38710,
+        "median": 38783,
+        "p90": 45145,
+        "mean_across_runs": 38775
+      },
+      "superframe_17slot_us": {
+        "count": 136,
+        "median": 109634.5,
+        "mean_across_runs": 109626.75,
+        "burst_start_rayleigh_r": 0.9923
+      },
+      "generalized_rayleigh_20_500ms": {
+        "r_max": 0.3546,
+        "t_max_ms": 109.62,
+        "r_at_102_4ms": 0.0208
+      }
+    },
+    "aircraft_c_rx3_FDB451": {
+      "source": "E2_RX3_SOLO CH51 log (SHA-256 f7dfb3f3...)",
+      "n_packets": 322,
+      "span_s": 3.479443,
+      "short_dt_us": {
+        "count": 246,
+        "min": 6323,
+        "median": 6410.5,
+        "mean": 6468,
+        "max": 6676
+      },
+      "silent_gap_us": {
+        "count": 31,
+        "min": 26016,
+        "median": 39008,
+        "mean": 40627.8,
+        "max": 45479
+      },
+      "superframe_17slot_us": {
+        "count": 28,
+        "median": 110154,
+        "mean": 110140.2,
+        "burst_start_rayleigh_r": 0.9201,
+        "all_pkts_rayleigh_r": 0.3663
+      },
+      "generalized_rayleigh_20_500ms": {
+        "r_max": 0.3673,
+        "t_max_ms": 110.294,
+        "r_at_102_4ms": 0.0218
+      }
+    }
+  },
+  "cross_unit_oscillator_ppm": {
+    "epistemic_status": "DERIVED",
+    "aircraft_b_vs_a_rx_isolation_medians": {
+      "short_dt_ppm": -782.6,
+      "silent_gap_ppm": -824.4,
+      "superframe_ppm": -761,
+      "mean_run_ratios_ppm": {
+        "short_dt_ppm": -899.9,
+        "silent_gap_ppm": -863.2,
+        "superframe_ppm": -943.2
+      }
+    },
+    "aircraft_c_vs_a": {
+      "short_dt_ppm": 3365.2,
+      "silent_gap_ppm": 4972.3,
+      "superframe_ppm": 3973.8
+    },
+    "aircraft_c_vs_b": {
+      "short_dt_ppm": 4151,
+      "silent_gap_ppm": 5801.5,
+      "superframe_ppm": 4738.5
+    },
+    "interpretation": "Uniform cross-feature scaling (~-800..-900 ppm for B vs A; +3,365..+5,802 ppm for C vs A/B) matches identical firmware scheduling driven by ceramic/RC resonator tolerance."
+  },
+  "rayleigh_102_4ms_caution": {
+    "epistemic_status": "MEASURED",
+    "observed_on_rx_beacons": false,
+    "rx_r_at_102_4ms_values": {
+      "rx1": 0.0314,
+      "rx2": 0.0208,
+      "rx3": 0.0218
+    },
+    "observed_on_tx_non_primary_bleedthrough_and_a023": true,
+    "cause_status": "UNRESOLVED (candidate causes: periodic 2.4 GHz emitter such as Wi-Fi beacon gating sniffer detection, receiver AGC behavior, or transmitter-side excursion; 102.4 ms MUST NOT be assumed to be a universal protocol constant)."
+  }
+}
