@@ -1,0 +1,496 @@
+{
+  "captures": {
+    "SG_F22_1F61": {
+      "hdr_packet_count": 1,
+      "stream_packet_count": 73,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 12,
+          "b0": "5B",
+          "enhanced": true,
+          "count": 1,
+          "sample": "5B 26 1F 61 04 7F 80 7A 00 00 AA 55",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 12,
+        "dominant_b0": "1B",
+        "dominant_count": 73,
+        "channels_seen": [
+          21,
+          36,
+          52,
+          68
+        ],
+        "trailers_last2": [
+          "42 10"
+        ],
+        "sample": "1B BA 1F 61 04 7F 80 7A 04 00 42 10",
+        "seq_byte1_first12_hex": [
+          "BA",
+          "BA",
+          "BA",
+          "BE",
+          "BE",
+          "BE",
+          "C2",
+          "C2",
+          "C2",
+          "C6",
+          "C6",
+          "C6"
+        ],
+        "intra_count": 41,
+        "intra_median_us": 1548,
+        "inter_count": 28,
+        "inter_median_us": 44775.0,
+        "dwell_pkts_mode": 3,
+        "est_full_tour_us": 47871.0,
+        "est_slot_us": 11967.8
+      }
+    },
+    "SG_F22_2ADE": {
+      "hdr_packet_count": 1,
+      "stream_packet_count": 168,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 12,
+          "b0": "5B",
+          "enhanced": true,
+          "count": 1,
+          "sample": "5B 26 2A DE 0C 7D 7F 7F 00 00 AA 55",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 12,
+        "dominant_b0": "1B",
+        "dominant_count": 168,
+        "channels_seen": [
+          18,
+          20,
+          21,
+          25,
+          36,
+          37,
+          40,
+          49
+        ],
+        "trailers_last2": [
+          "42 10"
+        ],
+        "sample": "1B D2 2A DE 67 7D 7F 7F 04 00 42 10",
+        "seq_byte1_first12_hex": [
+          "D2",
+          "D2",
+          "DE",
+          "DE",
+          "E6",
+          "EA",
+          "9E",
+          "9E",
+          "A2",
+          "A6",
+          "A6",
+          "AA"
+        ],
+        "intra_count": 67,
+        "intra_median_us": 1549,
+        "inter_count": 69,
+        "inter_median_us": 36275,
+        "dwell_pkts_mode": 1,
+        "est_full_tour_us": 36275,
+        "est_slot_us": 9068.8
+      }
+    },
+    "KF700_J20_000B": {
+      "hdr_packet_count": 1,
+      "stream_packet_count": 73,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 12,
+          "b0": "5E",
+          "enhanced": true,
+          "count": 1,
+          "sample": "5E 26 00 0B 03 7E 7E 81 00 00 AA 55",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 12,
+        "dominant_b0": "1E",
+        "dominant_count": 73,
+        "channels_seen": [
+          15,
+          30,
+          45,
+          61
+        ],
+        "trailers_last2": [
+          "42 10"
+        ],
+        "sample": "1E 0A 00 0B 03 7E AD 80 84 00 42 10",
+        "seq_byte1_first12_hex": [
+          "0A",
+          "0A",
+          "0A",
+          "0E",
+          "0E",
+          "0E",
+          "12",
+          "12",
+          "12",
+          "16",
+          "16",
+          "16"
+        ],
+        "intra_count": 42,
+        "intra_median_us": 1547.0,
+        "inter_count": 27,
+        "inter_median_us": 45113,
+        "dwell_pkts_mode": 3,
+        "est_full_tour_us": 48207.0,
+        "est_slot_us": 12051.8
+      }
+    },
+    "FMS_T28_0DB6_Dump3": {
+      "hdr_packet_count": 1,
+      "stream_packet_count": 119,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 12,
+          "b0": "21",
+          "enhanced": true,
+          "count": 1,
+          "sample": "21 FA 0D B6 01 81 80 82 04 00 42 10",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 12,
+        "dominant_b0": "21",
+        "dominant_count": 119,
+        "channels_seen": [
+          12,
+          27,
+          42,
+          57
+        ],
+        "trailers_last2": [
+          "42 10"
+        ],
+        "sample": "21 F6 0D B6 01 81 80 82 04 00 42 10",
+        "seq_byte1_first12_hex": [
+          "F6",
+          "FA",
+          "82",
+          "86",
+          "8A",
+          "8E",
+          "92",
+          "96",
+          "9A",
+          "9E",
+          "A2",
+          "A6"
+        ],
+        "intra_count": 41,
+        "intra_median_us": 1552,
+        "inter_count": 74,
+        "inter_median_us": 48494.5,
+        "dwell_pkts_mode": 2,
+        "est_full_tour_us": 50046.5,
+        "est_slot_us": 12511.6
+      }
+    },
+    "FMS_T28_0DB6_Dump5": {
+      "hdr_packet_count": 1,
+      "stream_packet_count": 167,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 12,
+          "b0": "21",
+          "enhanced": true,
+          "count": 1,
+          "sample": "21 EA 0D B6 00 81 80 82 04 00 42 10",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 12,
+        "dominant_b0": "21",
+        "dominant_count": 167,
+        "channels_seen": [
+          12,
+          27,
+          42,
+          57
+        ],
+        "trailers_last2": [
+          "42 10"
+        ],
+        "sample": "21 E6 0D B6 00 81 80 82 04 00 42 10",
+        "seq_byte1_first12_hex": [
+          "E6",
+          "E6",
+          "EA",
+          "EA",
+          "EE",
+          "EE",
+          "F2",
+          "F2",
+          "F6",
+          "F6",
+          "FA",
+          "FA"
+        ],
+        "intra_count": 83,
+        "intra_median_us": 1552,
+        "inter_count": 80,
+        "inter_median_us": 46979.0,
+        "dwell_pkts_mode": 2,
+        "est_full_tour_us": 48531.0,
+        "est_slot_us": 12132.8
+      }
+    },
+    "SGF22_CX10_4CD7": {
+      "hdr_packet_count": 1,
+      "stream_packet_count": 84,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 12,
+          "b0": "85",
+          "enhanced": false,
+          "count": 1,
+          "sample": "85 C8 4C D7 00 7F 7E 7F 04 00 42 10",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 12,
+        "dominant_b0": "85",
+        "dominant_count": 84,
+        "channels_seen": [
+          55,
+          60,
+          66,
+          71
+        ],
+        "trailers_last2": [
+          "42 10"
+        ],
+        "sample": "85 D0 4C D7 00 7F 7F 7F 04 00 42 10",
+        "seq_byte1_first12_hex": [
+          "D0",
+          "D1",
+          "D6",
+          "D4",
+          "D5",
+          "DA",
+          "D8",
+          "D9",
+          "DE",
+          "DC",
+          "DD",
+          "E2"
+        ],
+        "intra_count": 54,
+        "intra_median_us": 4160.0,
+        "inter_count": 26,
+        "inter_median_us": 42824.5,
+        "dwell_pkts_mode": 3,
+        "est_full_tour_us": 51144.5,
+        "est_slot_us": 12786.1
+      }
+    },
+    "F35_TX1_080092_AUTO": {
+      "hdr_packet_count": 2,
+      "stream_packet_count": 273,
+      "header_groups": [
+        {
+          "addr": "C7 95 3C BB A5",
+          "plen": 8,
+          "b0": "A0",
+          "enhanced": true,
+          "count": 1,
+          "sample": "A0 09 0B 81 00 08 00 92",
+          "intra_median_us": null,
+          "inter_median_us": null
+        },
+        {
+          "addr": "55 08 00 92 14",
+          "plen": 9,
+          "b0": "88",
+          "enhanced": true,
+          "count": 1,
+          "sample": "88 01 7F 80 7F 18 00 10 42",
+          "intra_median_us": null,
+          "inter_median_us": null
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 8,
+        "dominant_b0": "A0",
+        "dominant_count": 51,
+        "channels_seen": [
+          28
+        ],
+        "trailers_last2": [
+          "00 92"
+        ],
+        "sample": "A0 09 0B 81 00 08 00 92",
+        "seq_byte1_first12_hex": [
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09",
+          "09"
+        ],
+        "intra_count": 0,
+        "intra_median_us": null,
+        "inter_count": 50,
+        "inter_median_us": 15910.0,
+        "dwell_pkts_mode": 1,
+        "est_full_tour_us": 15910.0,
+        "est_slot_us": 3977.5
+      }
+    },
+    "F35_TX2_0800B1_AUTO": {
+      "hdr_packet_count": 29548,
+      "stream_packet_count": 258,
+      "header_groups": [
+        {
+          "addr": "55 08 00 B1 FD",
+          "plen": 9,
+          "b0": "F0",
+          "enhanced": true,
+          "count": 999,
+          "sample": "F0 01 81 80 7F 10 00 10 42",
+          "intra_median_us": 3968.5,
+          "inter_median_us": 31834.5
+        },
+        {
+          "addr": "55 08 00 B1 FD",
+          "plen": 9,
+          "b0": "F1",
+          "enhanced": true,
+          "count": 998,
+          "sample": "F1 01 81 80 7F 10 00 10 42",
+          "intra_median_us": null,
+          "inter_median_us": 27866.5
+        },
+        {
+          "addr": "55 08 00 B1 FD",
+          "plen": 9,
+          "b0": "E1",
+          "enhanced": true,
+          "count": 998,
+          "sample": "E1 01 81 80 7F 10 00 10 42",
+          "intra_median_us": null,
+          "inter_median_us": 27865
+        },
+        {
+          "addr": "55 08 00 B1 FD",
+          "plen": 9,
+          "b0": "D4",
+          "enhanced": true,
+          "count": 997,
+          "sample": "D4 01 80 80 7F 10 00 10 42",
+          "intra_median_us": 3970.0,
+          "inter_median_us": 31835.0
+        },
+        {
+          "addr": "55 08 00 B1 FD",
+          "plen": 9,
+          "b0": "F4",
+          "enhanced": true,
+          "count": 995,
+          "sample": "F4 01 81 80 7F 10 00 10 42",
+          "intra_median_us": 3968.0,
+          "inter_median_us": 31836.0
+        }
+      ],
+      "stream_summary": {
+        "dominant_plen": 9,
+        "dominant_b0": "E1",
+        "dominant_count": 11,
+        "channels_seen": [
+          12,
+          24,
+          27,
+          42,
+          54,
+          57,
+          71,
+          82
+        ],
+        "trailers_last2": [
+          "10 42"
+        ],
+        "sample": "E1 01 80 80 7F 10 00 10 42",
+        "seq_byte1_first12_hex": [
+          "01",
+          "01",
+          "01",
+          "01",
+          "01",
+          "01",
+          "01",
+          "01",
+          "01",
+          "01",
+          "01"
+        ],
+        "intra_count": 8,
+        "intra_median_us": 3968.5,
+        "inter_count": 1,
+        "inter_median_us": 31827,
+        "dwell_pkts_mode": 1,
+        "est_full_tour_us": 31827.0,
+        "est_slot_us": 7956.8
+      }
+    }
+  },
+  "crc8_checks": {
+    "F35_TX1_080092": {
+      "input": "55 08 00 92",
+      "crc8_smbus": "14"
+    },
+    "F35_TX2_0800B1": {
+      "input": "55 08 00 B1",
+      "crc8_smbus": "FD"
+    },
+    "F35_RX50_2F006A": {
+      "input": "55 2F 00 6A",
+      "crc8_smbus": "A7"
+    }
+  },
+  "mod4_chance_probabilities": {
+    "null_single_cycle_prob": 0.166667,
+    "retrospective_3_stock_non_f35_non_1f61_all_match_p": 0.00463,
+    "retrospective_2_direct_only_t28_cx10_all_match_p": 0.027778,
+    "prospective_4_f35_rx_declared_tests_all_match_p": 0.000772,
+    "combined_7_non_derivation_observations_all_match_p": 3.57e-06,
+    "caveat": "Retrospective stock corroboration includes only sel 0 (1F 61, known prior) and sel 3 (T28, J20, CX10); sel 1 and sel 2 have 0 independent non-F35 raw stock captures."
+  }
+}

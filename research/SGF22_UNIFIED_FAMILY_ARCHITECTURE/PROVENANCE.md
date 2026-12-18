@@ -1,0 +1,21 @@
+# Provenance and Reproducibility Record
+
+- **Research Branch:** `research/sgf22-unified-family-architecture`
+- **Base `origin/main` Commit:** `cc0c03e731e9ba2625686d0a9bf993f5106cc8d2`
+- **Frozen Pre-Inspection Predictions Commit:** `b4797176c4c78320aad63ce9ea9ad7b1698b9805`
+  - File: `research/SGF22_UNIFIED_FAMILY_ARCHITECTURE/P51_A160_FROZEN_PREDICTIONS.md`
+  - Freeze Timestamp (UTC): `2026-12-18T12:52:51.510Z`
+  - SHA-256: `3af78d59ef52b0a8872e7c1abfe941312d5c5813025cee38ab75579192cbd262`
+  - Verified untouched in all subsequent commits.
+- **Prior Research Packages Reused (Read-Only):**
+  - `research/F35_SGF22_FINAL_20261217/`
+  - `research/UPSTREAM_MOD4_CENSUS/` (including `NEWLY_RECOVERED_PRIMARY_CAPTURES/`)
+  - `research/F35_TIMING_CALIBRATION_20261217/`
+  - `research/F35_V11_V13_RECOVERY_REANALYSIS_20261217/`
+  - `research/F35_V11_V13_CONFIRMATION_RUN_20261217/` (`cc0c03e7`)
+  - `hopdiag/3.3/`, `hopdiag/3.4/`, `hopdiag/3.4.1/`
+  - Branch `origin/research/f35-stock-timing-completeness-20261217` (`f35ce5b6005d49c4fc1f666b1f54e6618b98117f`)
+- **Upstream & Fork Repositories Referenced (Read-Only, Unmodified):**
+  - `pascallanger/DIY-Multiprotocol-TX-Module` (master `85810ab2`, issues `#1195`, `#1196`, PR `#1231`)
+  - `avgbob/DIY-Multiprotocol-TX-Module` (branch `origin/test/f35-v13-integration-20261218`)
+- **Compile-Size Benchmark Toolchain:** `gcc (Debian 14.2.0-19) 14.2.0` (`x86_64-linux-gnu`), `size -A`, standalone C11 translation units with zero modifications to MultiProtocol source.

@@ -1,0 +1,71 @@
+{
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "target_isa": "x86_64-linux-gnu",
+  "builds": {
+    "-Os": {
+      "arch_a_existing": {
+        "text_bytes": 2465,
+        "rodata_bytes": 76,
+        "data_bytes": 0,
+        "bss_bytes": 8,
+        "rom_total_bytes": 2541,
+        "ram_static_bytes": 8,
+        "delta_rom_vs_arch_a_bytes": 0,
+        "delta_rom_vs_arch_a_pct": 0.0
+      },
+      "arch_b_shared_helpers": {
+        "text_bytes": 2384,
+        "rodata_bytes": 88,
+        "data_bytes": 0,
+        "bss_bytes": 7,
+        "rom_total_bytes": 2472,
+        "ram_static_bytes": 7,
+        "delta_rom_vs_arch_a_bytes": -69,
+        "delta_rom_vs_arch_a_pct": -2.72
+      },
+      "arch_c_profile_engine": {
+        "text_bytes": 2504,
+        "rodata_bytes": 185,
+        "data_bytes": 0,
+        "bss_bytes": 16,
+        "rom_total_bytes": 2689,
+        "ram_static_bytes": 16,
+        "delta_rom_vs_arch_a_bytes": 148,
+        "delta_rom_vs_arch_a_pct": 5.82
+      }
+    },
+    "-O2": {
+      "arch_a_existing": {
+        "text_bytes": 3123,
+        "rodata_bytes": 84,
+        "data_bytes": 0,
+        "bss_bytes": 8,
+        "rom_total_bytes": 3207,
+        "ram_static_bytes": 8,
+        "delta_rom_vs_arch_a_bytes": 0,
+        "delta_rom_vs_arch_a_pct": 0.0
+      },
+      "arch_b_shared_helpers": {
+        "text_bytes": 3017,
+        "rodata_bytes": 88,
+        "data_bytes": 0,
+        "bss_bytes": 7,
+        "rom_total_bytes": 3105,
+        "ram_static_bytes": 7,
+        "delta_rom_vs_arch_a_bytes": -102,
+        "delta_rom_vs_arch_a_pct": -3.18
+      },
+      "arch_c_profile_engine": {
+        "text_bytes": 3225,
+        "rodata_bytes": 185,
+        "data_bytes": 0,
+        "bss_bytes": 16,
+        "rom_total_bytes": 3410,
+        "ram_static_bytes": 16,
+        "delta_rom_vs_arch_a_bytes": 203,
+        "delta_rom_vs_arch_a_pct": 6.33
+      }
+    }
+  },
+  "equivalence_test": "EQUIVALENCE PASS: 12/12 subprotocol x bind states byte-identical across Arch A, B, C"
+}
