@@ -1,0 +1,617 @@
+{
+  "schema_version": "1.0.0",
+  "amendment_id": "AMENDMENT_20261218_TX2_RX2_BEACON",
+  "verified_date_est": "2026-12-18",
+  "capture_archive": {
+    "logical_name": "rxtxbeacon.zip",
+    "size_bytes": 191379,
+    "sha256": "086844ac1ba6e5d4fc6ea1b61b4b8872fdf14b309f194a64bbfed6e591b1eb74",
+    "entry_count": 8,
+    "nested_zip_count": 0,
+    "duplicate_entry_groups": [],
+    "entries": [
+      {
+        "filename": "01_CH48.log",
+        "size_bytes": 28256,
+        "sha256": "fef43be95a2e35b4863f9929dff1d0e4b93bce738ec28655e8819e40577b7c00",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "02_CH49.log",
+        "size_bytes": 34141,
+        "sha256": "ded6cb41d9fed4b66657cf2fa81d4e50bc687f927ea46e2d3e8bffcaa64877ca",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "03_CH50.log",
+        "size_bytes": 381719,
+        "sha256": "e37b800d103a64ddfa4c6d5f94338a1963ec0ffbdf9217324bca8309f3d62ecb",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "04_CH51.log",
+        "size_bytes": 258674,
+        "sha256": "e2757851650f723425b2144b838bcaa2e8d8690672d2fb0926361f9d22b32ba5",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "05_CH52.log",
+        "size_bytes": 25972,
+        "sha256": "04419c1c4be2762f0556b6443f0aa348f21a55498c1244941e35c1ca63dc189b",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "06_CH53.log",
+        "size_bytes": 48605,
+        "sha256": "70b253a1a868bdf37e012709410f4520c4bcf2df57d28f1c30404d719beef8a5",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "07_CH50.log",
+        "size_bytes": 374614,
+        "sha256": "0a89052de9caae4383154bca3572a39065039693e806f4f98b55ac8df53afe46",
+        "is_nested_zip": false
+      },
+      {
+        "filename": "FINAL_STOP.log",
+        "size_bytes": 332,
+        "sha256": "5d24c65c6139195ba836be9fdc30b95765dd3597100a7b19da903271da11a9ae",
+        "is_nested_zip": false
+      }
+    ]
+  },
+  "totals": {
+    "active_segments": 7,
+    "raw_packets": 7490,
+    "outer_crc_valid": 7242,
+    "outer_crc_valid_pct": 96.69,
+    "tx_origin_valid": 5253,
+    "rx_origin_valid": 1989,
+    "operational_packets_measured": 0,
+    "unique_plaintexts": {
+      "20CADE63E1E7D30000000000003EA0": 1989,
+      "205F43446B33364C5063E1E7E57296": 5253
+    }
+  },
+  "verified_identities_and_frames": {
+    "tx2": {
+      "epistemic_status": "MEASURED",
+      "plaintext_15b_hex": "205F43446B33364C5063E1E7E57296",
+      "family": "BIND_PAIRED",
+      "tx_id_hex": "43446B",
+      "advertised_channels": [
+        51,
+        54,
+        76,
+        80
+      ],
+      "relative_offsets": [
+        0,
+        3,
+        25,
+        29
+      ],
+      "paired_rx_id_field_hex": "63E1E7",
+      "inner_modbus_crc_hex": "5FE5",
+      "inner_modbus_crc_ok_all": true,
+      "outer_ccitt_crc_hex": "7296",
+      "outer_ccitt_crc_ok_all": true,
+      "true_channel": 50,
+      "true_frequency_mhz": 2450,
+      "true_median_rssi_dbm": -34.0,
+      "true_zero_err_pct": 100.0,
+      "true_rayleigh_r_max_seg3": 0.0118,
+      "true_rayleigh_r_max_seg7": 0.0146,
+      "bind_period_median_us_seg3": 5340.0,
+      "bind_period_median_us_seg7": 5341.0
+    },
+    "rx2": {
+      "epistemic_status": "MEASURED",
+      "plaintext_15b_hex": "20CADE63E1E7D30000000000003EA0",
+      "byte_identical_to_rx1": true,
+      "family": "BIND_ACK_RX",
+      "rx_id_hex": "63E1E7",
+      "inner_modbus_crc_present": false,
+      "outer_ccitt_crc_hex": "3EA0",
+      "outer_ccitt_crc_ok_all": true,
+      "true_channel": 51,
+      "true_frequency_mhz": 2451,
+      "true_median_rssi_dbm": -29.0,
+      "true_zero_err_pct": 100.0,
+      "short_dt_median_us": 6390.0,
+      "silent_gap_median_us": 38776.0,
+      "superframe_period_ms": 109.71,
+      "superframe_r_gap": 0.9515,
+      "superframe_slots_est": 17,
+      "rayleigh_r_max_all_pkts": 0.3583,
+      "rayleigh_peak_period_ms": 109.6876
+    }
+  },
+  "unit2_vs_unit1_comparison": {
+    "tx_id_unit1": "22E456",
+    "tx_id_unit2": "43446B",
+    "tx_id_unique": true,
+    "rx_id_unit1": "63E1E7",
+    "rx_id_unit2": "63E1E7",
+    "rx_id_identical": true,
+    "hop_table_unit1": [
+      52,
+      55,
+      77,
+      81
+    ],
+    "hop_table_unit2": [
+      51,
+      54,
+      76,
+      80
+    ],
+    "base_channel_shift_mhz": -1,
+    "relative_offsets_unit1": [
+      0,
+      3,
+      25,
+      29
+    ],
+    "relative_offsets_unit2": [
+      0,
+      3,
+      25,
+      29
+    ],
+    "relative_offsets_identical": true,
+    "split_bind_channels_unit1": {
+      "tx": 50,
+      "rx": 51
+    },
+    "split_bind_channels_unit2": {
+      "tx": 50,
+      "rx": 51
+    },
+    "split_bind_unchanged": true,
+    "timing_comparison": {
+      "tx_bind_period": {
+        "unit1_us": 5359.0,
+        "unit2_us": 5340.0,
+        "delta_us": -19.0,
+        "delta_ppm": -3545.4,
+        "classifier": "rc_ceramic_oscillator_band"
+      },
+      "rx_beacon_period": {
+        "unit1_us": 6386.0,
+        "unit2_us": 6390.0,
+        "delta_us": 4.0,
+        "delta_ppm": 626.4,
+        "classifier": "rc_ceramic_oscillator_band"
+      },
+      "rx_silent_gap": {
+        "unit1_us": 38765.0,
+        "unit2_us": 38776.0,
+        "delta_us": 11.0,
+        "delta_ppm": 283.8,
+        "classifier": "crystal_oscillator_band"
+      },
+      "rx_superframe_period": {
+        "unit1_us": 109665.0,
+        "unit2_us": 109710.0,
+        "delta_us": 45.0,
+        "delta_ppm": 410.3,
+        "classifier": "crystal_oscillator_band"
+      }
+    }
+  },
+  "frozen_predictions_tx2_rx2_operational": {
+    "status": "FROZEN_BEFORE_E7_CAPTURE",
+    "tx2_id_hex": "43446B",
+    "rx2_id_hex": "63E1E7",
+    "carry_positions_exercised": {
+      "byte0_carry": false,
+      "byte1_carry": true,
+      "byte2_carry": true
+    },
+    "op_id_predictions": {
+      "bytewise_add_mod256": "A62552",
+      "tx_plus_const_63E1E7_mod256": "A62552",
+      "carry24_big_endian": "A72652",
+      "carry24_little_endian": "A62553",
+      "bytewise_xor": "20A58C",
+      "tx_only_identity": "43446B",
+      "rx_only_identity": "63E1E7",
+      "rx_only_unit1_constant": "85C53D"
+    },
+    "primary_op_channel_predictions": {
+      "tx_advertised_ch0": 51,
+      "universal_ch52": 52,
+      "bind_avoidance_ch1": 54
+    }
+  },
+  "held_out_status": {
+    "tx4_rx4_inspected": false,
+    "predictions_frozen_for_tx4_rx4": false,
+    "note": "TX4/RX4 remains strictly sealed until training captures complete and predictions_tx4_rx4.json is frozen."
+  },
+  "segments": [
+    {
+      "filename": "01_CH48.log",
+      "channel": 48,
+      "frequency_mhz": 2448,
+      "utc_start": "2026-12-18T19:46:41.588856",
+      "utc_end": "2026-12-18T19:46:57.360578",
+      "raw_packets": 178,
+      "outer_crc_valid": 156,
+      "outer_crc_fail": 22,
+      "outer_crc_valid_pct": 87.64,
+      "unique_plaintexts": {
+        "20CADE63E1E7D30000000000003EA0": 156
+      },
+      "tx_origin": null,
+      "rx_origin": {
+        "valid_packets": 156,
+        "zero_err_packets": 134,
+        "viterbi_recovered_packets": 22,
+        "zero_err_pct": 85.9,
+        "viterbi_max_errors": 3,
+        "inner_modbus_crc_ok_packets": 0,
+        "rssi_p10_dbm": -56.0,
+        "rssi_median_dbm": -56.0,
+        "rssi_p90_dbm": -55.0,
+        "delta_freq_mhz_vs_true": -3,
+        "delta_rssi_db_vs_true": -27.0,
+        "short_dt_median_us": 6384.0,
+        "short_dt_p10_us": 6347.0,
+        "short_dt_p90_us": 6599.0,
+        "gap_count": 90,
+        "gap_median_us": 96892.0,
+        "superframe_period_ms": 103.222,
+        "superframe_r_gap": 0.1253,
+        "superframe_slots_est": 16,
+        "rayleigh_r_max": 0.949,
+        "rayleigh_peak_period_ms": 102.3919,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "dup_tail_heuristic_false_positives": []
+    },
+    {
+      "filename": "02_CH49.log",
+      "channel": 49,
+      "frequency_mhz": 2449,
+      "utc_start": "2026-12-18T19:46:57.626733",
+      "utc_end": "2026-12-18T19:47:13.437910",
+      "raw_packets": 216,
+      "outer_crc_valid": 169,
+      "outer_crc_fail": 47,
+      "outer_crc_valid_pct": 78.24,
+      "unique_plaintexts": {
+        "205F43446B33364C5063E1E7E57296": 169
+      },
+      "tx_origin": {
+        "valid_packets": 169,
+        "zero_err_packets": 61,
+        "viterbi_recovered_packets": 108,
+        "zero_err_pct": 36.09,
+        "viterbi_max_errors": 19,
+        "inner_modbus_crc_ok_packets": 169,
+        "rssi_p10_dbm": -65.0,
+        "rssi_median_dbm": -65,
+        "rssi_p90_dbm": -65.0,
+        "delta_freq_mhz_vs_true": -1,
+        "delta_rssi_db_vs_true": -31.0,
+        "short_dt_median_us": 5339.0,
+        "short_dt_p10_us": 5304.0,
+        "short_dt_p90_us": 5390.0,
+        "gap_count": 104,
+        "gap_median_us": 101164.5,
+        "superframe_period_ms": 106.276,
+        "superframe_r_gap": 0.0797,
+        "superframe_slots_est": 20,
+        "rayleigh_r_max": 0.9406,
+        "rayleigh_peak_period_ms": 102.459,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "rx_origin": null,
+      "dup_tail_heuristic_false_positives": []
+    },
+    {
+      "filename": "03_CH50.log",
+      "channel": 50,
+      "frequency_mhz": 2450,
+      "utc_start": "2026-12-18T19:47:13.690728",
+      "utc_end": "2026-12-18T19:47:29.361920",
+      "raw_packets": 2473,
+      "outer_crc_valid": 2432,
+      "outer_crc_fail": 41,
+      "outer_crc_valid_pct": 98.34,
+      "unique_plaintexts": {
+        "205F43446B33364C5063E1E7E57296": 2383,
+        "20CADE63E1E7D30000000000003EA0": 49
+      },
+      "tx_origin": {
+        "valid_packets": 2383,
+        "zero_err_packets": 2383,
+        "viterbi_recovered_packets": 0,
+        "zero_err_pct": 100.0,
+        "viterbi_max_errors": 0,
+        "inner_modbus_crc_ok_packets": 2383,
+        "rssi_p10_dbm": -35.0,
+        "rssi_median_dbm": -34,
+        "rssi_p90_dbm": -34.0,
+        "delta_freq_mhz_vs_true": 0,
+        "delta_rssi_db_vs_true": 0.0,
+        "short_dt_median_us": 5340.0,
+        "short_dt_p10_us": 5220.0,
+        "short_dt_p90_us": 5380.0,
+        "gap_count": 36,
+        "gap_median_us": 16031.5,
+        "superframe_period_ms": 186.791,
+        "superframe_r_gap": 0.1855,
+        "superframe_slots_est": 35,
+        "rayleigh_r_max": 0.0118,
+        "rayleigh_peak_period_ms": 59.3092,
+        "channel_confidence": "true_tx_continuous"
+      },
+      "rx_origin": {
+        "valid_packets": 49,
+        "zero_err_packets": 40,
+        "viterbi_recovered_packets": 9,
+        "zero_err_pct": 81.63,
+        "viterbi_max_errors": 3,
+        "inner_modbus_crc_ok_packets": 0,
+        "rssi_p10_dbm": -62.0,
+        "rssi_median_dbm": -61,
+        "rssi_p90_dbm": -60.0,
+        "delta_freq_mhz_vs_true": -1,
+        "delta_rssi_db_vs_true": -32.0,
+        "short_dt_median_us": 6535.0,
+        "short_dt_p10_us": 6378.0,
+        "short_dt_p90_us": 6535.0,
+        "gap_count": 17,
+        "gap_median_us": 103285.0,
+        "superframe_period_ms": 116.318,
+        "superframe_r_gap": 0.4593,
+        "superframe_slots_est": 18,
+        "rayleigh_r_max": 0.9589,
+        "rayleigh_peak_period_ms": 102.3919,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "dup_tail_heuristic_false_positives": []
+    },
+    {
+      "filename": "04_CH51.log",
+      "channel": 51,
+      "frequency_mhz": 2451,
+      "utc_start": "2026-12-18T19:47:29.621746",
+      "utc_end": "2026-12-18T19:47:45.297189",
+      "raw_packets": 1674,
+      "outer_crc_valid": 1642,
+      "outer_crc_fail": 32,
+      "outer_crc_valid_pct": 98.09,
+      "unique_plaintexts": {
+        "205F43446B33364C5063E1E7E57296": 66,
+        "20CADE63E1E7D30000000000003EA0": 1576
+      },
+      "tx_origin": {
+        "valid_packets": 66,
+        "zero_err_packets": 5,
+        "viterbi_recovered_packets": 61,
+        "zero_err_pct": 7.58,
+        "viterbi_max_errors": 10,
+        "inner_modbus_crc_ok_packets": 66,
+        "rssi_p10_dbm": -66.0,
+        "rssi_median_dbm": -65.0,
+        "rssi_p90_dbm": -63.0,
+        "delta_freq_mhz_vs_true": 1,
+        "delta_rssi_db_vs_true": -31.0,
+        "short_dt_median_us": 5317.0,
+        "short_dt_p10_us": 5149.0,
+        "short_dt_p90_us": 5351.0,
+        "gap_count": 23,
+        "gap_median_us": 101222.0,
+        "superframe_period_ms": 103.912,
+        "superframe_r_gap": 0.0332,
+        "superframe_slots_est": 20,
+        "rayleigh_r_max": 0.9338,
+        "rayleigh_peak_period_ms": 102.3583,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "rx_origin": {
+        "valid_packets": 1576,
+        "zero_err_packets": 1576,
+        "viterbi_recovered_packets": 0,
+        "zero_err_pct": 100.0,
+        "viterbi_max_errors": 0,
+        "inner_modbus_crc_ok_packets": 0,
+        "rssi_p10_dbm": -30.0,
+        "rssi_median_dbm": -29.0,
+        "rssi_p90_dbm": -29.0,
+        "delta_freq_mhz_vs_true": 0,
+        "delta_rssi_db_vs_true": 0.0,
+        "short_dt_median_us": 6390.0,
+        "short_dt_p10_us": 6351.0,
+        "short_dt_p90_us": 6613.0,
+        "gap_count": 141,
+        "gap_median_us": 38776.0,
+        "superframe_period_ms": 109.71,
+        "superframe_r_gap": 0.9515,
+        "superframe_slots_est": 17,
+        "rayleigh_r_max": 0.3583,
+        "rayleigh_peak_period_ms": 109.6876,
+        "channel_confidence": "ambiguous_insufficient"
+      },
+      "dup_tail_heuristic_false_positives": [
+        {
+          "timestamp_us": 2819213303,
+          "rssi_dbm": -66,
+          "viterbi_errors": 6,
+          "plaintext_hex": "205F43446B33364C5063E1E7E57296",
+          "note": "Off-channel bleed-through noise in raw[35..39] triggered bit-tolerant dup-tail heuristic; plaintext is exact BIND_PAIRED."
+        },
+        {
+          "timestamp_us": 2831907491,
+          "rssi_dbm": -65,
+          "viterbi_errors": 6,
+          "plaintext_hex": "205F43446B33364C5063E1E7E57296",
+          "note": "Off-channel bleed-through noise in raw[35..39] triggered bit-tolerant dup-tail heuristic; plaintext is exact BIND_PAIRED."
+        }
+      ]
+    },
+    {
+      "filename": "05_CH52.log",
+      "channel": 52,
+      "frequency_mhz": 2452,
+      "utc_start": "2026-12-18T19:47:45.557310",
+      "utc_end": "2026-12-18T19:48:01.342298",
+      "raw_packets": 166,
+      "outer_crc_valid": 147,
+      "outer_crc_fail": 19,
+      "outer_crc_valid_pct": 88.55,
+      "unique_plaintexts": {
+        "20CADE63E1E7D30000000000003EA0": 147
+      },
+      "tx_origin": null,
+      "rx_origin": {
+        "valid_packets": 147,
+        "zero_err_packets": 87,
+        "viterbi_recovered_packets": 60,
+        "zero_err_pct": 59.18,
+        "viterbi_max_errors": 4,
+        "inner_modbus_crc_ok_packets": 0,
+        "rssi_p10_dbm": -62.0,
+        "rssi_median_dbm": -61,
+        "rssi_p90_dbm": -60.0,
+        "delta_freq_mhz_vs_true": 1,
+        "delta_rssi_db_vs_true": -32.0,
+        "short_dt_median_us": 6385.5,
+        "short_dt_p10_us": 6356.0,
+        "short_dt_p90_us": 6595.0,
+        "gap_count": 83,
+        "gap_median_us": 96943.0,
+        "superframe_period_ms": 103.268,
+        "superframe_r_gap": 0.2008,
+        "superframe_slots_est": 16,
+        "rayleigh_r_max": 0.9489,
+        "rayleigh_peak_period_ms": 102.3583,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "dup_tail_heuristic_false_positives": []
+    },
+    {
+      "filename": "06_CH53.log",
+      "channel": 53,
+      "frequency_mhz": 2453,
+      "utc_start": "2026-12-18T19:48:01.608885",
+      "utc_end": "2026-12-18T19:48:17.490244",
+      "raw_packets": 314,
+      "outer_crc_valid": 259,
+      "outer_crc_fail": 55,
+      "outer_crc_valid_pct": 82.48,
+      "unique_plaintexts": {
+        "205F43446B33364C5063E1E7E57296": 259
+      },
+      "tx_origin": {
+        "valid_packets": 259,
+        "zero_err_packets": 168,
+        "viterbi_recovered_packets": 91,
+        "zero_err_pct": 64.86,
+        "viterbi_max_errors": 5,
+        "inner_modbus_crc_ok_packets": 259,
+        "rssi_p10_dbm": -62.0,
+        "rssi_median_dbm": -61,
+        "rssi_p90_dbm": -59.0,
+        "delta_freq_mhz_vs_true": 3,
+        "delta_rssi_db_vs_true": -27.0,
+        "short_dt_median_us": 5343.0,
+        "short_dt_p10_us": 5184.0,
+        "short_dt_p90_us": 5371.0,
+        "gap_count": 144,
+        "gap_median_us": 101099.0,
+        "superframe_period_ms": 101.293,
+        "superframe_r_gap": 0.1769,
+        "superframe_slots_est": 19,
+        "rayleigh_r_max": 0.9309,
+        "rayleigh_peak_period_ms": 102.3919,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "rx_origin": null,
+      "dup_tail_heuristic_false_positives": []
+    },
+    {
+      "filename": "07_CH50.log",
+      "channel": 50,
+      "frequency_mhz": 2450,
+      "utc_start": "2026-12-18T19:48:17.741639",
+      "utc_end": "2026-12-18T19:48:33.418429",
+      "raw_packets": 2469,
+      "outer_crc_valid": 2437,
+      "outer_crc_fail": 32,
+      "outer_crc_valid_pct": 98.7,
+      "unique_plaintexts": {
+        "205F43446B33364C5063E1E7E57296": 2376,
+        "20CADE63E1E7D30000000000003EA0": 61
+      },
+      "tx_origin": {
+        "valid_packets": 2376,
+        "zero_err_packets": 2376,
+        "viterbi_recovered_packets": 0,
+        "zero_err_pct": 100.0,
+        "viterbi_max_errors": 0,
+        "inner_modbus_crc_ok_packets": 2376,
+        "rssi_p10_dbm": -35.0,
+        "rssi_median_dbm": -34.0,
+        "rssi_p90_dbm": -34.0,
+        "delta_freq_mhz_vs_true": 0,
+        "delta_rssi_db_vs_true": 0.0,
+        "short_dt_median_us": 5341.0,
+        "short_dt_p10_us": 5210.0,
+        "short_dt_p90_us": 5378.0,
+        "gap_count": 48,
+        "gap_median_us": 16023.5,
+        "superframe_period_ms": 197.312,
+        "superframe_r_gap": 0.0875,
+        "superframe_slots_est": 37,
+        "rayleigh_r_max": 0.0146,
+        "rayleigh_peak_period_ms": 58.818,
+        "channel_confidence": "true_tx_continuous"
+      },
+      "rx_origin": {
+        "valid_packets": 61,
+        "zero_err_packets": 43,
+        "viterbi_recovered_packets": 18,
+        "zero_err_pct": 70.49,
+        "viterbi_max_errors": 3,
+        "inner_modbus_crc_ok_packets": 0,
+        "rssi_p10_dbm": -62,
+        "rssi_median_dbm": -61,
+        "rssi_p90_dbm": -60,
+        "delta_freq_mhz_vs_true": -1,
+        "delta_rssi_db_vs_true": -32.0,
+        "short_dt_median_us": 6367.0,
+        "short_dt_p10_us": 6354.0,
+        "short_dt_p90_us": 6378.0,
+        "gap_count": 24,
+        "gap_median_us": 103180.5,
+        "superframe_period_ms": 299.998,
+        "superframe_r_gap": 0.2473,
+        "superframe_slots_est": 47,
+        "rayleigh_r_max": 0.9824,
+        "rayleigh_peak_period_ms": 102.3919,
+        "channel_confidence": "gated_off_channel_bleedthrough"
+      },
+      "dup_tail_heuristic_false_positives": []
+    },
+    {
+      "filename": "FINAL_STOP.log",
+      "channel": null,
+      "frequency_mhz": null,
+      "utc_start": "2026-12-18T19:48:33.677780",
+      "utc_end": "2026-12-18T19:48:34.096257",
+      "raw_packets": 0,
+      "outer_crc_valid": 0,
+      "outer_crc_fail": 0,
+      "outer_crc_valid_pct": null,
+      "unique_plaintexts": {},
+      "tx_origin": null,
+      "rx_origin": null,
+      "dup_tail_heuristic_false_positives": []
+    }
+  ]
+}

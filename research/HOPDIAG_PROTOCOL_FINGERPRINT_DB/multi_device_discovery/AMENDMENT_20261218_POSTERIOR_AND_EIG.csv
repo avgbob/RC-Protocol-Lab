@@ -1,0 +1,42 @@
+record_type,id,domain_or_status,prior_or_orig_eig_bits,likelihood_or_bench_time_min,posterior_or_cond_eig_bits,cond_eig_per_min,domain_eig_breakdown,rationale
+POSTERIOR,H_TXID_UNIQUE_STABLE,TX_ID,0.7000,1.0000,0.800000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_TXID_SEQUENTIAL_LOT,TX_ID,0.1500,0.5000,0.085714,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_TXID_DYNAMIC_SESSION,TX_ID,0.1000,1.0000,0.114286,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_TXID_FIXED_GLOBAL,TX_ID,0.0500,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_RXID_UNIQUE_STABLE,RX_ID,0.6500,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_RXID_SEQUENTIAL_LOT,RX_ID,0.2000,0.0200,0.074074,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_RXID_DYNAMIC_SESSION,RX_ID,0.1000,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_RXID_FIXED_GLOBAL,RX_ID,0.0500,1.0000,0.925926,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_OPID_BYTEWISE_ADD,OP_ID,0.5500,1.0000,0.550000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_OPID_NONLINEAR_HASH_OR_LUT,OP_ID,0.1500,1.0000,0.150000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_OPID_TX_ONLY_DERIVED,OP_ID,0.1200,1.0000,0.120000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_OPID_RX_ONLY_DERIVED,OP_ID,0.0800,1.0000,0.080000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_OPID_RANDOM_PER_BIND,OP_ID,0.0800,1.0000,0.080000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_OPID_CARRY24_VARIANT,OP_ID,0.0200,1.0000,0.020000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_FREQ_TX_DERIVED_TABLE,FREQ_TABLE,0.3500,1.0000,0.813953,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_FREQ_UNIVERSAL_TABLE,FREQ_TABLE,0.3000,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_FREQ_PAIRING_OR_RX_TABLE,FREQ_TABLE,0.2000,0.4000,0.186047,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_FREQ_PRIMARY_VARIES_TABLE_FIXED,FREQ_TABLE,0.1500,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_SPLIT_UNIVERSAL_50_51,SPLIT_BIND,0.7500,1.0000,0.970874,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_SPLIT_OFFSET_SHIFTED,SPLIT_BIND,0.1500,0.1500,0.029126,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_SPLIT_UNIT1_ANOMALY,SPLIT_BIND,0.1000,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_BIND_OPEN_CROSSPAIR_VOLATILE,BIND_BEHAVIOR,0.4500,1.0000,0.500000,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_BIND_RETAINED_WITH_FALLBACK,BIND_BEHAVIOR,0.3500,1.0000,0.388889,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_BIND_FACTORY_LOCKED,BIND_BEHAVIOR,0.1000,1.0000,0.111111,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_BIND_TX_INITIATED_ONLY,BIND_BEHAVIOR,0.1000,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+POSTERIOR,H_TIME_UNIVERSAL_OSC_DRIFT,TIMING,0.7500,1.0000,0.859599,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_TIME_PROTOCOL_VARIANT,TIMING,0.1500,0.1500,0.025788,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_TIME_PAIRING_DEPENDENT,TIMING,0.1000,1.0000,0.114613,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_ENC_UNIVERSAL_CC2500_DUALCRC,ENCODING,0.8000,1.0000,0.955224,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_ENC_SILENT_HW_FW_REVISION,ENCODING,0.1500,0.2500,0.044776,,,Updated via Bayes rule conditional on rxtxbeacon.zip
+POSTERIOR,H_ENC_UNIT_SPECIFIC_SYNC_OR_WHITENING,ENCODING,0.0500,0.0000,0.000000,,,FALSIFIED by rxtxbeacon.zip
+EIG,E7_PAIR_TX2_RX2,ESSENTIAL_NEXT,3.7215,2.5,2.9180,1.1672,OP_ID:1.2792;FREQ_TABLE:0.6931;TIMING:0.6819;ENCODING:0.2638,Highest total conditional EIG (2.9180 bits); tests OP_ID with double-carry (43446B+63E1E7) and resolves CH51 bind/op channel collision using TX2+RX2 already on bench.
+EIG,E5_TX3_SOLO,ESSENTIAL_REMAINING,2.5402,1.5,2.5689,1.7126,TX_ID:0.4220;FREQ_TABLE:0.6931;BIND_BEHAVIOR:1.0000;SPLIT_BIND:0.1900;ENCODING:0.2638,Highest EIG/min (1.7126 bits/min); N=3 TX_ID lot & ch[0] correlation test plus solo TX boot state (EDEDED vs retained).
+EIG,E6_TX2_RESTART,ESSENTIAL_REMAINING,1.4618,1.0,1.5127,1.5127,TX_ID:0.5127;BIND_BEHAVIOR:1.0000,Tests TX2 restart ID stability and absorbs E4 solo-TX boot check (whether TX2 boots EDEDED or retained 63E1E7 with RX2 OFF).
+EIG,E8_PAIR_TX3_RX3,ESSENTIAL_REMAINING,2.9996,2.5,2.6542,1.0617,OP_ID:1.2792;FREQ_TABLE:0.6931;TIMING:0.6819,N=3 independent OP_ID and operational-channel confirmation after E5/E2.
+EIG,E2_RX3_SOLO,ESSENTIAL_REMAINING,2.5250,1.5,0.8347,0.5565,RX_ID:0.3809;SPLIT_BIND:0.1900;ENCODING:0.2638,Tests whether RX_ID=63E1E7 is universal (N=3) vs a 2-unit lot coincidence; gates whether E9_CROSSPAIR_TX2_RX3 is promoted back to essential.
+EIG,E10_HELDOUT_TX4_RX4,HELD_OUT_SEALED,4.1073,4.0,2.0618,0.5155,OP_ID:0.9149;FREQ_TABLE:0.6931;SPLIT_BIND:0.1900;ENCODING:0.2638,Strictly sealed until predictions_tx4_rx4.json is committed with SHA-256.
+EIG,E9_CROSSPAIR_TX2_RX3,DOWNGRADED_CONDITIONAL,3.9504,3.5,0.6048,0.1728,OP_ID:0.0502;BIND_BEHAVIOR:0.5033;FREQ_TABLE:0.0513,EIG collapsed 84.7% (3.9504 -> 0.6048 bits; OP_ID EIG collapsed 97.1% to 0.0502 bits) because P(RX3==63E1E7)=0.9259. Promoted back to ESSENTIAL only if E2_RX3_SOLO finds RX3_ID != 63E1E7; otherwise optional factory-lock & hidden-RX-ID check.
+EIG,E1_RX2_SOLO,SATISFIED,4.0088,1.5,0.0000,0.0000,,"Fully satisfied by rxtxbeacon.zip (04_CH51.log + CH48-CH53 sweep: 1,576 0-err RX2 beacons at -29 dBm, 63E1E7, 109.71 ms superframe)."
+EIG,E4_TX2_SOLO,SATISFIED,4.9149,1.5,0.0000,0.0000,,"Satisfied by rxtxbeacon.zip (03_CH50/07_CH50: 4,759 0-err TX2 frames at -34 dBm, 43446B, [51,54,76,80]); residual solo-boot EDEDED check absorbed into E6_TX2_RESTART."
+EIG,E3_RX2_POWERCYCLE,ELIMINATED,0.9380,1.0,0.0000,0.0000,,Eliminated (0.0000 bits): H_RXID_DYNAMIC_SESSION and H_BIND_TX_INITIATED_ONLY already falsified by RX2 == RX1 == 63E1E7.
