@@ -269,6 +269,30 @@ def combine_periods(ests):
     return {"period_us": m, "se_us": (1 / sum(iw)) ** 0.5, "channels": len(w)}
 
 
+TRACE_DBM, SURVEY_DBM = -70, -85
+
+
+def rssi_profile(caps, structured):
+    """RSSI the device reported for structured captures vs the rest, checked against the energy thresholds the
+    survey (-85 dBm busy) and the burst traces (-70 dBm) use: a structured packet weaker than a threshold means that
+    energy stage could not have seen it"""
+    sid = {id(c) for c in structured}
+    a = sorted(c["rssi"] for c in caps if "data" in c and id(c) in sid and c.get("rssi") is not None)
+    b = sorted(c["rssi"] for c in caps if "data" in c and id(c) not in sid and c.get("rssi") is not None)
+    q = lambda v, f: v[min(len(v) - 1, int(f * len(v)))] if v else None
+    out = {"structured": {"n": len(a), "min": q(a, 0), "p10": q(a, 0.1), "median": q(a, 0.5)},
+           "other": {"n": len(b), "median": q(b, 0.5), "p90": q(b, 0.9)}}
+    flags = []
+    if a and q(a, 0.1) < TRACE_DBM:
+        flags.append("10 %% of structured packets are below the burst-trace threshold (%d dBm): traces under-count" % TRACE_DBM)
+    if a and q(a, 0.1) < SURVEY_DBM:
+        flags.append("structured packets below the survey threshold (%d dBm): the survey can miss such channels" % SURVEY_DBM)
+    if a and b and q(b, 0.9) >= q(a, 0.1):
+        flags.append("unstructured captures as strong as structured ones: RSSI alone cannot separate them")
+    out["flags"] = flags
+    return out
+
+
 def prune_leakage(confirmed, per_channel, min_db=5.0):
     """A strong signal leaks into the adjacent 1 MHz channels; when a survey dwell missed the real channel, the
     neighbour can look like a member. A confirmed channel is set aside as leakage when an adjacent confirmed channel
@@ -568,8 +592,15 @@ class BlindSession:
                                      "CAPTURES, NO XN297 FRAME ABOVE CHANCE (decoding unsuccessful, not a device limit)")
             return res, (disc or None), caps
         st = an.structure(caps)
-        res.update(structure={k: v for k, v in st.items() if k not in ("members", "constant_prefix")},
+        res.update(structure={k: v for k, v in st.items() if k not in ("members", "constant_prefix",
+                                                                          "late_alignment_members")},
                    positive=bool(st["structured"]))
+        dur = max(0.1, rec.get("duration_s") or secs)
+        # sync candidates are compared by STRUCTURED yield (packets of the family per second), never by raw count:
+        # a short sync word produces many captures on noise
+        res["structured_per_s"] = round(st.get("structured_yield", 0) / dur, 2)
+        res["captures_per_s"] = round(len(caps) / dur, 2)
+        res["rssi"] = rssi_profile(caps, st.get("members", []) + st.get("late_alignment_members", []))
         res["classification"] = ("STRUCTURE (bit-synchronous frames demodulated)" if st["structured"] else
                                  "NO SYNC (nothing matched the sync word: wrong rate / deviation / sync type, or "
                                  "nothing on air on this channel during the capture)" if not caps else
@@ -630,13 +661,34 @@ class BlindSession:
                 "XN297 frames with valid CRC" if hit else "no structure"), candidates_tested=len(tests))
             if hit:
                 found = {"test": t, "channel": ch, "hit": hit, "caps": caps, "result": res}
+                # the other sync type at the same rate: keep the one with the higher structured yield
+                if t[0] in SYNCS:
+                    alt = ("pre8" if t[0] == "pre16" else "pre16", t[1])
+                    if self.planner.tries[alt] == 0 and not self.over_budget():
+                        r2, hit2, caps2 = self.run_test(alt, ch, burst, pps, scale=1.0 + k)
+                        r2["planner_choice"] = "sync comparison at the confirmed rate (structured yield)"
+                        tests.append(r2)
+                        if r2["device"] == "completed":
+                            self.planner.observe(alt, r2["positive"], r2["acquisition"])
+                        comp = {"first": {"test": list(t), "structured_per_s": res["structured_per_s"],
+                                          "captures_per_s": res["captures_per_s"]},
+                                "second": {"test": list(alt), "structured_per_s": r2.get("structured_per_s"),
+                                           "captures_per_s": r2.get("captures_per_s")}}
+                        if hit2 and (r2.get("structured_per_s") or 0) > res["structured_per_s"]:
+                            found = {"test": alt, "channel": ch, "hit": hit2, "caps": caps2, "result": r2}
+                        comp["chosen"] = list(found["test"])
+                        self._sync_comparison = comp
+                        self.progress("S4 PHY search", "sync comparison at %s: %s %.1f/s vs %s %.1f/s structured -> %s" % (
+                            t[1], t[0], res["structured_per_s"], alt[0], r2.get("structured_per_s") or 0,
+                            found["test"][0]), candidates_tested=len(tests))
                 break
         self.r["stages"]["S4_phy_search"] = {
             "label": "MEASURED per test; rate posterior is a model output (likelihoods stated in the planner)",
             "prior": {k: round(v, 4) for k, v in prior.items()}, "tests": tests,
             "planner_history": [dict(h, test=list(h["test"])) for h in self.planner.history],
             "posterior": {k: round(v, 4) for k, v in self.planner.post.items()},
-            "remaining_candidates": self.planner.candidates()[:8], "stopped_because": None if found else self._s4_stop}
+            "remaining_candidates": self.planner.candidates()[:8], "stopped_because": None if found else self._s4_stop,
+            "sync_comparison": getattr(self, "_sync_comparison", None)}
         return found
 
     # -- S5
@@ -657,7 +709,7 @@ class BlindSession:
                    constant_prefix_note="bits right after the preamble that every frame of the dominant cluster "
                                         "shares: a sync word / address candidate. Bit alignment to byte boundaries "
                                         "is not known (the preamble/sync boundary is ambiguous by up to a few bits)",
-                   periodicity=st["periodicity"], clusters_ge3=st["clusters_ge3"])
+                   periodicity=st["periodicity"], clusters_ge3=st["clusters_ge3"], alignments=st.get("alignments"))
         if st["periodicity"]["spread_spectrum_suspected"]:
             res.update(label="STRUCTURE, NOT DECODED: repeating chip code (period %s bits at this rate)" %
                        st["periodicity"]["period_bits"])

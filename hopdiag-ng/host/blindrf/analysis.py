@@ -72,7 +72,54 @@ def structure(caps):
         res["periodicity"] = periodicity([dict(c, _start=0) for c in good])
         return res
     key, mem = ranked[0]
+    # reference alignment: among clusters that are alignments of the main one, the one that starts EARLIEST in the
+    # packet (it keeps the most leading bits, which a frame check may cover)
+    for k2, v in ranked[1:]:
+        if len(v) < 3:
+            continue
+        r = v[0]
+        for sh in range(1, 33):
+            a = r["_start"] + sh
+            if a + KEY_BITS <= len(r["_bits"]) and tuple(r["_bits"][a:a + KEY_BITS]) == key:
+                key, mem = k2, v
+                break
+    mem = list(mem)
     trivial = len(set(key)) == 1
+    # the same packet can be captured at another bit alignment (the sync matched at a different point of the
+    # preamble or inside the packet): a smaller cluster whose bits contain the main key shifted by k bits is the same
+    # family. Its members are re-aligned and merged; every alignment is kept on record.
+    alignments = [{"shift_bits": 0, "count": len(mem), "key_hex": bits_hex(list(key))}]
+    late = []          # captures that start inside the packet (their first bits were not captured)
+    ref0 = mem[0]
+    for k2, v in ranked:
+        if len(v) < 3 or k2 == key:
+            continue
+        hit = None
+        for sh in range(1, 33):
+            r = v[0]
+            a = r["_start"] + sh
+            if a + KEY_BITS <= len(r["_bits"]) and tuple(r["_bits"][a:a + KEY_BITS]) == key:
+                hit = ("earlier", sh)            # this cluster starts sh bits BEFORE the main alignment
+                break
+            b = ref0["_start"] + sh
+            if b + KEY_BITS <= len(ref0["_bits"]) and tuple(ref0["_bits"][b:b + KEY_BITS]) == k2:
+                hit = ("later", sh)              # this cluster starts sh bits INTO the packet
+                break
+        if not hit:
+            continue
+        kind, sh = hit
+        if kind == "earlier":
+            for c in v:
+                c["_alignment_shift"] = sh
+                c["_start"] += sh
+                mem.append(c)
+        else:
+            for c in v:
+                c["_alignment_shift"] = -sh
+            late += v
+        alignments.append({"shift_bits": sh if kind == "earlier" else -sh, "count": len(v), "key_hex": bits_hex(list(k2)),
+                           "note": "re-aligned and merged" if kind == "earlier" else
+                                   "starts inside the packet: counted, kept, not used for bit statistics"})
     # constant prefix inside the cluster: bit positions where >= 90 % of the members agree
     L = min(len(c["_bits"]) - c["_start"] for c in mem)
     const = []
@@ -86,7 +133,8 @@ def structure(caps):
     shared = [len(v) for k, v in ranked if len(v) >= 3]
     res.update(structured=not trivial, trivial_key=trivial, members=mem, cluster_share=round(len(mem) / n, 3),
                clusters_ge3=shared, constant_prefix_bits=len(const), constant_prefix_hex=bits_hex(const),
-               constant_prefix=const, periodicity=periodicity(mem))
+               constant_prefix=const, periodicity=periodicity(mem), alignments=alignments,
+               late_alignment_members=late, structured_yield=len(mem) + len(late))
     return res
 
 

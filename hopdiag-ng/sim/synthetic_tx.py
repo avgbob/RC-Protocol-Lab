@@ -158,9 +158,12 @@ class StagedWorld(SynthWorld):
     BIND_CH, BIND_SYNC, LINK_SYNC = 50, bytes.fromhex("c3a5964b"), bytes.fromhex("9b3c5e21")
     IDENT = bytes.fromhex("7d41a6")
 
-    def __init__(self, bind_s=1.5):
+    def __init__(self, bind_s=1.5, check="crc", startup_s=None):
         super().__init__("staged250k", [], {}, 250000, 1, {}, wifi=(1, 22))
         self.rx_on_us = None
+        self.tx_on_us = None              # emulator time of the last transmitter power-on (startup burst)
+        self.startup_us = int(startup_s * 1e6) if startup_s else None
+        self.check = check
         self.bind_us = int(bind_s * 1e6)
         self.controls = {"ail": 0x80, "ele": 0x80, "thr": 0x00, "rud": 0x80, "sw": 0x00, "trim": 0x40}
         self.truth = {"rate": 250000, "bind_channel": self.BIND_CH, "link_channels": sorted(self.HOPS),
@@ -170,6 +173,8 @@ class StagedWorld(SynthWorld):
 
     def _frame(self, sync, payload):
         body = bytes([len(payload)]) + payload
+        if self.check == "sum8":                 # an 8-bit additive checksum, no whitening: not a CRC
+            return b"\xaa" * 4 + sync + body + bytes([sum(body) & 0xFF])
         crc = _bits_to_bytes(crc_bits(_bytes_to_bits(body), 16, 0x8005, 0xFFFF))
         return b"\xaa" * 4 + sync + bytes(a ^ b for a, b in zip(body + crc, pn9(len(body) + 2)))
 
@@ -182,16 +187,20 @@ class StagedWorld(SynthWorld):
         if not self.tx_on:
             return []
         out = []
-        # beacons every 5 ms while not linked
+        # beacons every 5 ms while not linked; with a startup phase: fast 'B0' beacons for startup_us after power-on,
+        # then 'B1' beacons every 20 ms
         for k in range(t0 // 5000, t1 // 5000 + 1):
             t = k * 5000
             if not (t0 <= t < t1) or self.mode_at(t) == "link":
                 continue
-            pay = bytes([0xB1]) + self.IDENT + bytes([0x00, 0x05])
+            startup = self.startup_us is not None and self.tx_on_us is not None and t < self.tx_on_us + self.startup_us
+            if self.startup_us is not None and not startup and k % 4:
+                continue
+            pay = bytes([0xB0 if startup else 0xB1]) + self.IDENT + bytes([0x00, 0x05])
             key = ("b", pay)
             self.air.setdefault(key, self._frame(self.BIND_SYNC, pay))
             out.append((t, self.BIND_CH, None, key, None, -40, "tx"))
-            if self.mode_at(t) == "bind":
+            if self.mode_at(t) == "bind" and not startup:
                 rp = bytes([0xB2]) + bytes.fromhex("5ae0") + self.IDENT[:1]
                 rk = ("r", rp)
                 self.air.setdefault(rk, self._frame(self.BIND_SYNC, rp))

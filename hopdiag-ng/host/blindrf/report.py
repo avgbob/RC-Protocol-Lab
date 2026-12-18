@@ -50,10 +50,20 @@ def to_text(r):
     if s4:
         L.append("S4 PHY search (planner, %d test(s)):" % len(s4["tests"]))
         for t in s4["tests"]:
-            L.append("   %-6s %-5s ch %-3s %4s captures -> %s" % (
-                t["test"][0], t["test"][1], t["channel"], t["captures"],
-                ("device refused: %s" % t.get("error")) if t["device"] != "completed" else
-                ("POSITIVE" if t.get("positive") else "negative")))
+            L.append("   %-6s %-5s ch %-3s %5s captures (%s structured/s) -> %s" % (
+                t["test"][0], t["test"][1], t["channel"], t["captures"], t.get("structured_per_s", "-"),
+                ("%s: %s" % (t.get("classification"), t.get("error"))) if t["device"] != "completed" else
+                ("POSITIVE" if t.get("positive") else "negative") + " [%s]" % t.get("classification", "")))
+            rs = t.get("rssi") or {}
+            if rs.get("structured", {}).get("n"):
+                L.append("          RSSI structured median %s dBm (p10 %s), other median %s dBm%s" % (
+                    rs["structured"]["median"], rs["structured"]["p10"], rs["other"]["median"],
+                    ("; " + "; ".join(rs["flags"])) if rs.get("flags") else ""))
+        if s4.get("sync_comparison"):
+            sc = s4["sync_comparison"]
+            L.append("   sync comparison by structured yield: %s %s/s vs %s %s/s -> %s" % (
+                sc["first"]["test"][0], sc["first"]["structured_per_s"], sc["second"]["test"][0],
+                sc["second"]["structured_per_s"], sc["chosen"][0]))
         post = sorted(s4["posterior"].items(), key=lambda kv: -kv[1])[:4]
         L.append("   posterior: %s" % ", ".join("%s %.3f" % kv for kv in post))
     s5 = st.get("S5_framing")
@@ -65,6 +75,8 @@ def to_text(r):
                 s5["address"], s5["enhanced"], s5["scrambled"], s5["frames"], s5["chance_level_frames"]))
         if "constant_prefix_hex" in s5:
             L.append("   constant bits after the preamble: %d (%s...)" % (s5["constant_prefix_bits"], s5["constant_prefix_hex"]))
+            if s5.get("alignments") and len(s5["alignments"]) > 1:
+                L.append("   same packet at other bit alignments: %s" % [(a["shift_bits"], a["count"]) for a in s5["alignments"][1:]])
             p = s5["periodicity"]
             L.append("   repeating-code test: %s (by lag %s)" % ("SPREADING SUSPECTED, period %s" % p["period_bits"]
                                                                  if p["spread_spectrum_suspected"] else "no", p["by_lag"]))
@@ -145,22 +157,53 @@ def staged_text(r):
                     ns["captures"], ns["structured"], ns.get("constant_prefix_hex"),
                     [(c["crc"], c["init"], c["transform"]) for c in ns.get("crc_accepted", [])]))
         L.append("   survey after power-up: %s" % [c["channel"] for c in b2["survey_after"]["candidates"]])
+    b1r = st.get("B1r_restart")
+    if b1r:
+        L.append("B1r TARGETED TRANSMITTER RESTART (planner request): %s" % b1r.get("decision"))
+        w = b1r.get("watch")
+        if w:
+            L.append("   %s, first family capture %s s after the recording started" % (w["configuration"], w.get("first_family_capture_s")))
+            for sg in w.get("timeline_segments", []):
+                L.append("   s %4d..%-4d %s" % (sg["from_s"], sg["to_s"], sg["per_s"]))
+            nb = w.get("not_as_before")
+            if nb:
+                L.append("   not as before: %d captures, structured %s, prefix %s, CRC %s" % (
+                    nb["captures"], nb["structured"], nb.get("constant_prefix_hex"),
+                    [(c["crc"], c["init"], c["transform"]) for c in nb.get("crc_accepted", [])]))
+        if b1r.get("energy"):
+            L.append("   energy from power-on: %s" % b1r["energy"])
     b4 = st.get("B4_guided")
     if b4:
         L.append("B4 GUIDED CONTROLS")
         if b4.get("done") is False:
             L.append("   not run: %s" % b4["reason"])
         else:
-            L.append("   channel %s; bytes changing at rest: %s" % (b4["channel"], b4.get("bytes_changing_at_rest")))
+            L.append("   channel %s; eligible because: %s" % (b4["channel"], b4.get("eligibility")))
+            fh = b4.get("framing_hypotheses_with_guided_frames")
+            if fh:
+                L.append("   framing hypotheses with the guided frames: %s (%d distinct frames, %d configurations)" % (
+                    fh["result"], fh["distinct_frames"], fh["configurations_tried"]))
+                for c in fh.get("accepted", [])[:1]:
+                    L.append("      %s init %s %s from bit %+d for %d bits, %d/%d frames" % (
+                        c["crc"], c["init"], c["transform"], c["start_rel_bits"], c["covered_bits"],
+                        c["distinct_frames_closing"], c["distinct_frames"]))
             for x in b4["steps"]:
                 if x.get("skipped"):
                     L.append("   %-13s skipped" % x["step"])
-                elif "observed_changed_bytes" in x:
-                    L.append("   %-13s %3d frames -> %s%s" % (x["step"], x["frames"], ", ".join(
-                        "byte %d %s..%s (rest %s)%s" % (c["byte"], c["min"], c["max"], "/".join(c["rest"]),
-                                                       " carried over" if c.get("carried_over_from_previous_step") else "")
-                        for c in x["observed_changed_bytes"]) or "no byte changed",
-                        "  [%s]" % x["operator_label"] if x.get("operator_label") else ""))
+                    continue
+                if "bits" not in x:
+                    continue
+                bt = x["bits"] or {}
+                by = x.get("bytes") or {}
+                L.append("   %-13s %4d frames  new bit ranges %s%s%s" % (
+                    x["step"], x["frames"], bt.get("new_in_this_step"),
+                    ("  new bytes %s" % ", ".join("%d:%s..%s(rest %s)" % (c["byte"], c["min"], c["max"], "/".join(c["rest"]))
+                                                  for c in by.get("changed", []) if not c["carried_over_from_previous_step"]))
+                    if by else "",
+                    "  [%s]" % x["operator_label"] if x.get("operator_label") else ""))
+            if b4.get("bits_changing_with_every_control"):
+                L.append("   bits changing with every control: %s -> %s" % (
+                    b4["bits_changing_with_every_control"]["ranges"], b4["bits_changing_with_every_control"]["hypothesis"]))
     m = r.get("metrics", {})
     L.append("")
     L.append("Metrics: %s" % m)

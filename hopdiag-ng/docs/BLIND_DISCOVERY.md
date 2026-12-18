@@ -157,3 +157,33 @@ Defects found by this test and fixed:
 - B2 classified only by the first 24 bits, so replies that share the sync word were invisible.
 - B4 attributed a switch left in its new position to the next step.
 - Identical beacons were reported as a decoding failure.
+
+## Revision before hardware validation (11:30 requirements)
+
+- **Guided eligibility.** B4 runs whenever the link state produced a repeatable structured packet family, even when
+  framing, the check, scrambling or payload are unresolved.
+  - Per step, it reports bit ranges that changed against rest and against the previous step (carry-over separated),
+    counted from the family's reference alignment. Bytes are added when a frame check is known.
+  - The pooled guided frames, whose contents now differ, are run through the CRC search again. That decides the check
+    hypotheses, and an additive checksum is not mistaken for a CRC.
+  - Bits that change in ≥ 75 % of the steps that changed anything are reported as an integrity-field (or spreading
+    scrambler) candidate.
+- **Transient startup (B1r).** Startup or binding packets can end before the survey and PHY search finish. Once B1 has
+  a working channel and configuration (or at least an energy channel), the planner requests one targeted restart.
+  - The request records why, including how long after power-on the first working-channel capture started.
+  - The dongle is parked there before power-on and classifies captures as "as before", "same start, new content" or
+    "other".
+  - Without a configuration, it records a 10 s energy trace from power-on.
+- **Sync candidates compared by structured yield.** After a positive test, the other sync type at the same rate is
+  tried. The one with more packets of the family per second is kept; the raw capture count is not used.
+- **Alternate bit alignments.** A cluster whose bits contain the main key shifted by up to 32 bits is the same packet.
+  - Earlier-starting alignments become the reference, keeping the leading bits that a frame check may cover.
+  - The others are re-aligned and merged. Clusters that start inside the packet are counted and kept, but are not
+    used for bit statistics.
+  - Every alignment is listed.
+- **RSSI check.** For each capture test, the RSSI the device reported for structured vs other captures is compared
+  with the survey (-85 dBm) and trace (-70 dBm) thresholds. It is flagged when packets are weaker than a threshold, or
+  when RSSI cannot separate structured captures from noise.
+
+Simulation: `test_blind_staged_sim.py crc` and `test_blind_staged_sim.py sum8`. The sum8 world uses an additive
+checksum and no whitening, so it is structured but not CRC-decodable.

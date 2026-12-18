@@ -82,83 +82,136 @@ class StagedValidation:
         if not f:
             return None
         prefix = f["hit"].get("constant_prefix") if f["test"][0] != "xn297" else None
-        return {"test": f["test"], "channel": f["channel"], "key": (f["hit"]["top_clusters"][0]["key_hex"]
-                                                                    if f["test"][0] != "xn297" else None),
+        ref_key = None
+        if f["test"][0] != "xn297":
+            al = f["hit"].get("alignments") or []
+            ref_key = al[0]["key_hex"] if al else f["hit"]["top_clusters"][0]["key_hex"]
+        return {"test": f["test"], "channel": f["channel"], "key": ref_key,
                 "prefix": prefix[:64] if prefix else None,
                 "cell": (getattr(s, "_framing", {}) or {}).get("cell")}
+
+    def _setup_for(self, s, sref, cfg):
+        rid, kind, ch = cfg["test"][1], cfg["test"][0], cfg["channel"]
+        burst = sref.r["stages"]["S2_traces"]["burst_us_median_all"]
+        r = s._rate(rid)
+        nbytes = int(min(255, max(12, (burst or 500) * r["rate"] / 8e6 + 3)))
+        return s._raw_setup(rid, kind, ch, 48 if kind == "xn297" else nbytes)
+
+    def watch(self, s, cfg, setup, seconds, stage, purpose):
+        """Parks on a working channel/configuration and classifies every capture against the earlier state's family:
+        'as before' (same full constant prefix), 'same start, new content' (the family's key at any bit alignment
+        within 16 bits, other content), 'other'. Reports time segments and analyses everything that was not 'as
+        before' (structure, alignments, CRC search)."""
+        aid, lines, _, rec = s.acquire(self.inst[0], stage, setup, seconds, None, purpose)
+        out = {"acquisition": aid, "device": rec["outcome"], "readback": rec.get("readback"), "configuration": setup,
+               "error_class": rec.get("error_class")}
+        caps = an.parse_raw(lines)
+        kind = cfg["test"][0]
+        key = an.to_bits(bytes.fromhex(cfg["key"])) if cfg.get("key") else None
+        pre = cfg.get("prefix") or []
+        bins, other, t_first, first_struct = defaultdict(Counter), [], None, None
+        for c in caps:
+            if "data" not in c:
+                continue
+            t_first = c["t"] if t_first is None else t_first
+            b = int((c["t"] - t_first) / 1e6)
+            if kind == "xn297":
+                ms = xn297probe.probe(c["data"]) if xn297probe else []
+                enh = [m for m in ms if m["enhanced"]]
+                lab = ("xn297 " + enh[0]["addr"]) if enh else "other"
+            else:
+                bits = an.to_bits(c["data"])
+                st0 = an.preamble_end(bits)
+                lab = "other"
+                for sh in [0] + [x for r in range(1, 17) for x in (r, -r)]:
+                    a = st0 + sh
+                    if 0 <= a and bits[a:a + len(key)] == key:
+                        lab = "as before" if bits[a:a + len(pre)] == pre else "same start, new content"
+                        break
+            if lab != "other" and first_struct is None:
+                first_struct = round((c["t"] - t_first) / 1e6, 3)
+            if lab != "as before":
+                other.append(c)
+            bins[b][lab] += 1
+        segs = []
+        for b, v in sorted(bins.items()):
+            top = max(v.values())
+            sig = tuple(sorted((lab, round(n, -2) if n >= 0.2 * top else "<20%") for lab, n in v.items() if n >= 3))
+            if segs and segs[-1]["sig"] == sig and segs[-1]["to_s"] == b - 1:
+                segs[-1]["to_s"] = b
+            else:
+                segs.append({"from_s": b, "to_s": b, "sig": sig})
+        out.update(captures=len(caps), first_family_capture_s=first_struct,
+                   timeline_segments=[{"from_s": x["from_s"], "to_s": x["to_s"], "per_s": dict(x["sig"])} for x in segs])
+        if other:
+            st = an.structure([dict(c) for c in other])
+            info = {"captures": st["captures"], "structured": st["structured"], "top_clusters": st["top_clusters"][:3],
+                    "alignments": st.get("alignments")}
+            if st["structured"]:
+                info["constant_prefix_hex"] = st["constant_prefix_hex"]
+                cs = an.crc_search(st["members"])
+                info["crc_accepted"] = cs["accepted"][:2]
+                info["crc_cells_tried"] = cs["cells_tried"]
+                info["rssi"] = bs.rssi_profile(other, st["members"])
+            out["not_as_before"] = info
+        lv = Counter((c.get("rssi") or -127) // 5 * 5 for c in caps if "data" in c)
+        out["capture_levels_dbm_5db_bins"] = dict(sorted(lv.items()))
+        s.progress(stage, "%s: %d captures, first family capture at %s s, %s" % (
+            purpose, len(caps), first_struct, "new structure seen" if out.get("not_as_before", {}).get("structured")
+            else "no new structure"))
+        return out
+
+    def b1r_restart(self, s1):
+        """Transient startup. Binding / startup packets can end before the survey and PHY search are done, so the
+        start of the transmitter was not observed. Once B1 has a working channel and configuration (or at least an
+        energy channel), the planner requests one targeted restart and records it from before power-on."""
+        cfg = self._config_of(s1)
+        first = [a for a in self.r["acquisitions"] if a.get("state") == "tx_only" and a["stage"] in ("S4", "S6")]
+        unobserved = first[0].get("s_since_operator_power_event") if first else None
+        conf = s1.r["stages"].get("S2_traces", {}).get("confirmed") or []
+        out = {"decision": None}
+        if not cfg and not conf:
+            out["decision"] = {"restart": False, "reason": "B1 found no channel: nothing to park on"}
+            self.r["states"]["B1r_restart"] = out
+            return
+        out["decision"] = {"restart": True, "reason": "the first %s s after power-on were not observed on a working "
+                           "channel; startup / binding packets may have ended before discovery reached them" % unobserved,
+                           "unobserved_after_power_on_s": unobserved}
+        s = self.session("tx_restart", 120)
+        self.ask("RESTART: switch the TRANSMITTER OFF now (receiver stays OFF). Press Enter when it is off.")
+        time.sleep(3)
+        if cfg:
+            setup = self._setup_for(s, s1, cfg)
+            self.ask("Press Enter, then switch the TRANSMITTER ON within 3 s. Hands off. Recording %d s." % self.bind_s)
+            s.power_on_t = time.monotonic() + 1.5
+            out["watch"] = self.watch(s, cfg, setup, self.bind_s, "B1r", "startup on ch %d" % cfg["channel"])
+        else:
+            ch = conf[0]
+            self.ask("Press Enter, then switch the TRANSMITTER ON within 3 s. Hands off. Energy trace for 10 s on ch %d." % ch)
+            s.power_on_t = time.monotonic() + 1.5
+            aid, lines, resp, rec = s.acquire(self.inst[0], "B1r", ["preset nrf1m", bs.PLAN_1M, "ch %d" % ch,
+                                                                    "rssitrace 10000 70"], 15, "@end rssitrace",
+                                              "startup energy ch %d" % ch)
+            b = bs.parse_bursts(lines)
+            out["energy"] = {"acquisition": aid, "bursts": len(b), "first_burst_ms": (b[0][0] / 1000.0) if b else None,
+                             "repeat": an.period_estimate([x[0] for x in b]) if len(b) > 3 else None,
+                             "burst_lengths": Counter(x[1] for x in b).most_common(4)}
+        self.r["states"]["B1r_restart"] = out
 
     def b2_binding(self, s1):
         cfg = self._config_of(s1)
         s = self.session("binding", 300)
         out = {"watched": None}
         if cfg:
-            rid, kind, ch = cfg["test"][1], cfg["test"][0], cfg["channel"]
-            burst = s1.r["stages"]["S2_traces"]["burst_us_median_all"]
-            r = s._rate(rid)
-            nbytes = int(min(255, max(12, (burst or 500) * r["rate"] / 8e6 + 3)))
-            setup = s._raw_setup(rid, "xn297" if kind == "xn297" else kind, ch, 48 if kind == "xn297" else nbytes)
-            out["watched"] = {"channel": ch, "configuration": setup}
+            setup = self._setup_for(s, s1, cfg)
+            out["watched"] = {"channel": cfg["channel"], "configuration": setup}
             self.ask("Get ready to power the RECEIVER. Press Enter, then switch the receiver ON within 3 seconds. "
                      "The engine records for %d s." % self.bind_s)
             s.power_on_t = time.monotonic() + 1.5
-            aid, lines, _, rec = s.acquire(self.inst[0], "B2", setup, self.bind_s, None,
-                                           "watch ch %d while the receiver powers up" % ch)
-            out.update(acquisition=aid, device=rec["outcome"], readback=rec.get("readback"))
-            caps = an.parse_raw(lines)
-            t_first = None
-            bins = defaultdict(Counter)
-            other = []
-            for c in caps:
-                if "data" not in c:
-                    continue
-                t_first = c["t"] if t_first is None else t_first
-                b = int((c["t"] - t_first) / 1e6)
-                if kind == "xn297":
-                    ms = xn297probe.probe(c["data"]) if xn297probe else []
-                    enh = [m for m in ms if m["enhanced"]]
-                    lab = ("xn297 " + enh[0]["addr"]) if enh else "no valid frame"
-                else:
-                    bits = an.to_bits(c["data"])
-                    st = an.preamble_end(bits)
-                    k = an.bits_hex(bits[st:st + an.KEY_BITS])
-                    pre = cfg["prefix"] or []
-                    if k != cfg["key"]:
-                        lab = "other"
-                    elif bits[st:st + len(pre)] == pre:
-                        lab = "as before"
-                    else:
-                        lab = "same start, new content"
-                    if lab != "as before":
-                        other.append(c)
-                bins[b][lab] += 1
-            out["timeline_per_s"] = {b: dict(v) for b, v in sorted(bins.items())}
-            # segments: consecutive seconds with the same set of capture classes (and similar rates)
-            segs = []
-            for b, v in sorted(bins.items()):
-                top = max(v.values())
-                # classes below 20 % of the busiest one in that second are noise-level: presence only, no rate
-                sig = tuple(sorted((lab, round(n, -2) if n >= 0.2 * top else "<20%") for lab, n in v.items() if n >= 3))
-                if segs and segs[-1]["sig"] == sig and segs[-1]["to_s"] == b - 1:
-                    segs[-1]["to_s"] = b
-                else:
-                    segs.append({"from_s": b, "to_s": b, "sig": sig})
-            out["timeline_segments"] = [{"from_s": x["from_s"], "to_s": x["to_s"], "per_s": dict(x["sig"])}
-                                        for x in segs]
-            if other:
-                st = an.structure([dict(c) for c in other])
-                info = {"captures": st["captures"], "structured": st["structured"], "top_clusters": st["top_clusters"][:3]}
-                if st["structured"]:
-                    info["constant_prefix_hex"] = st["constant_prefix_hex"]
-                    cs = an.crc_search(st["members"])
-                    info["crc_accepted"] = cs["accepted"][:2]
-                    info["crc_cells_tried"] = cs["cells_tried"]
-                out["new_structure_on_watched_channel"] = info
-            # a weaker second emitter answering on the same channel
-            lv = Counter((c.get("rssi") or -127) // 5 * 5 for c in caps if "data" in c)
-            out["capture_levels_dbm_5db_bins"] = dict(sorted(lv.items()))
-            s.progress("B2 binding", "ch %d watched %d s: %d captures, %s" % (
-                ch, self.bind_s, len(caps), "new structure seen" if other and out["new_structure_on_watched_channel"]
-                .get("structured") else "no new structure"))
+            w = self.watch(s, cfg, setup, self.bind_s, "B2", "watch ch %d while the receiver powers up" % cfg["channel"])
+            out.update(w)
+            if "not_as_before" in w:
+                out["new_structure_on_watched_channel"] = w["not_as_before"]
         else:
             self.ask("Switch the RECEIVER ON now, then press Enter. (No configuration from the previous state to watch: "
                      "energy only.)")
@@ -173,14 +226,61 @@ class StagedValidation:
         self.r["states"]["B2_binding"] = out
 
     # ------------------------------------------------------------------ B4
+    @staticmethod
+    def _aligned(caps, key, max_shift=16):
+        """captures holding the family key within +-max_shift bits of the preamble end, re-aligned to the key"""
+        out = []
+        for c in caps:
+            if "data" not in c:
+                continue
+            bits = an.to_bits(c["data"])
+            st0 = an.preamble_end(bits)
+            for sh in [0] + [x for r in range(1, max_shift + 1) for x in (r, -r)]:
+                a = st0 + sh
+                if 0 <= a and bits[a:a + len(key)] == key:
+                    out.append({**c, "_bits": bits, "_start": a, "_alignment_shift": sh})
+                    break
+        return out
+
+    @staticmethod
+    def _bit_changes(rest, step, prev):
+        """bit positions stable at rest (>= 95 % one value) whose majority value differs in this step; grouped into
+        contiguous ranges. 'new' = also different from the previous step."""
+        if not rest or not step:
+            return None
+        L = min(min(len(v) for v in rest), min(len(v) for v in step))
+        def maj(vs, i):
+            ones = sum(v[i] for v in vs)
+            return ones / len(vs)
+        ranges, newr, cur, curn = [], [], None, None
+        for i in range(L):
+            pr = maj(rest, i)
+            stable = pr <= 0.05 or pr >= 0.95
+            ps = maj(step, i)
+            ch = stable and ((pr >= 0.95 and ps <= 0.4) or (pr <= 0.05 and ps >= 0.6))
+            pp = maj(prev, i) if prev else pr
+            nw = ch and abs(ps - pp) >= 0.6
+            for flag, lst, name in ((ch, ranges, "c"), (nw, newr, "n")):
+                if flag and lst and lst[-1][1] == i:
+                    lst[-1][1] = i + 1
+                elif flag:
+                    lst.append([i, i + 1])
+        return {"compared_bits": L, "changed_bit_ranges": ranges, "new_in_this_step": newr}
+
     def b4_guided(self, s3):
+        """Eligible whenever the link state yielded a repeatable structured packet family, even with framing, check,
+        scrambling or payload unresolved. Bit-level changes per step are always reported (relative to the family's
+        key); bytes when a frame check is known. The pooled guided captures are then used to discriminate framing
+        hypotheses: a CRC search over frames whose contents now differ, and the bits that change in EVERY step
+        that changed anything (a checksum / integrity field candidate)."""
         cfg = self._config_of(s3)
         m = s3.r["stages"].get("S6_membership", {})
         per = m.get("per_channel", {})
         if not cfg or not per:
-            self.r["states"]["B4_guided"] = {"done": False, "reason": "no decoded frames in the link state"}
+            self.r["states"]["B4_guided"] = {"done": False, "reason": "no repeatable structured packet family in the link state"}
             return
-        ch = max(per, key=lambda c: (per[c].get("crc_valid") or 0))
+        ev = "crc_valid" if any(v.get("crc_valid") for v in per.values()) else "structured_matches"
+        ch = max(per, key=lambda c: (per[c].get(ev) or 0))
         rid, kind = cfg["test"][1], cfg["test"][0]
         s = self.session("guided", 900)
         if kind == "xn297":
@@ -189,65 +289,111 @@ class StagedValidation:
             setup = ["xn 1 %d %d 0 %d" % (fi["scrambled"], rid == "250k", fi["enhanced"]), bs.PLAN_1M,
                      "xaddr " + fi["address"], "ch %d" % ch, "rx 32"]
         else:
-            burst = s3.r["stages"]["S2_traces"]["burst_us_median_all"]
-            r = s._rate(rid)
-            nbytes = int(min(255, max(12, (burst or 500) * r["rate"] / 8e6 + 3)))
-            setup = s._raw_setup(rid, kind, ch, nbytes)
-        steps = []
+            setup = self._setup_for(s, s3, dict(cfg, channel=ch))
+        key = an.to_bits(bytes.fromhex(cfg["key"])) if cfg.get("key") else None
+        est = s3.r["stages"].get("S5_framing", {}).get("estimated_frame_bits_from_airtime")
+        steps, pooled = [], []
         for name, text in GUIDED_STEPS:
             ans = self.ask("GUIDED %s: %s Press Enter when holding it (or type s to skip)." % (name, text))
             if ans.strip().lower() == "s":
                 steps.append({"step": name, "skipped": True})
                 continue
             aid, lines, _, rec = s.acquire(self.inst[0], "B4", setup, self.guided_s, None, "guided %s" % name)
+            st = {"step": name, "operator_label": ans.strip(), "acquisition": aid, "device": rec["outcome"]}
             if kind == "xn297":
                 vals = [bytes.fromhex(l.split()[3]) for l in lines if l.startswith("@rx") and "crc=ok" in l]
+                st["_bitv"] = [an.to_bits(v) for v in vals]
+                st["_bytes"] = vals
             else:
                 caps = an.parse_raw(lines)
-                fr = an.frames_with(cfg["cell"], caps) if cfg["cell"] else []
-                vals = [bytes(int("".join(map(str, f["covered"][i:i + 8])), 2) for i in range(0, len(f["covered"]) - 7, 8))
-                        for f in fr]
-            steps.append({"step": name, "operator_label": ans.strip(), "acquisition": aid, "frames": len(vals),
-                          "_vals": vals})
-            s.progress("B4 guided", "%s: %d CRC-valid frames" % (name, len(vals)))
+                al = self._aligned(caps, key)
+                st["family_captures"] = len(al)
+                st["alignment_shifts"] = dict(Counter(c["_alignment_shift"] for c in al))
+                lim = int(est) if est and est > 0 else None
+                st["_bitv"] = [c["_bits"][c["_start"]:(c["_start"] + lim) if lim else None] for c in al]
+                st["_caps"] = al
+                pooled += al
+                if cfg.get("cell"):
+                    fr = an.frames_with(cfg["cell"], [dict(c) for c in al])
+                    st["_bytes"] = [bytes(int("".join(map(str, f["covered"][i:i + 8])), 2)
+                                          for i in range(0, len(f["covered"]) - 7, 8)) for f in fr]
+            st["frames"] = len(st["_bitv"])
+            steps.append(st)
+            s.progress("B4 guided", "%s: %d family frames" % (name, st["frames"]))
+        res = {"channel": ch, "configuration": setup, "eligibility": s3.r.get("outcome"), "steps": []}
+        # framing hypotheses discriminated with the pooled guided captures (contents now differ)
+        cell = cfg.get("cell")
+        if kind != "xn297" and not cell and pooled:
+            stp = an.structure([dict(c) for c in pooled])
+            if stp["structured"]:
+                cs = an.crc_search(stp["members"])
+                res["framing_hypotheses_with_guided_frames"] = {
+                    "distinct_frames": cs["distinct_frames"], "configurations_tried": cs["cells_tried"],
+                    "accepted": cs["accepted"][:3],
+                    "result": "frame check VALIDATED by the guided captures" if cs["accepted"] else
+                              "still no standard CRC beyond chance (unknown check, scrambling, FEC or line code)"}
+                if cs["accepted"]:
+                    cell = cs["accepted"][0]
+                    for st in steps:
+                        if st.get("_caps"):
+                            fr = an.frames_with(cell, [dict(c) for c in st["_caps"]])
+                            st["_bytes"] = [bytes(int("".join(map(str, f["covered"][i:i + 8])), 2)
+                                                  for i in range(0, len(f["covered"]) - 7, 8)) for f in fr]
         rest = next((x for x in steps if x["step"] == "rest" and not x.get("skipped")), None)
-        res = {"channel": ch, "configuration": setup, "steps": []}
-        if rest and rest["_vals"]:
-            n = min(len(v) for x in steps if not x.get("skipped") and x["_vals"] for v in x["_vals"])
-            rest_sets = [set(v[i] for v in rest["_vals"]) for i in range(n)]
-            moving_at_rest = [i for i in range(n) if len(rest_sets[i]) > 3]
-            prev_vals = {"vals": rest["_vals"]}
-            res["bytes_changing_at_rest"] = moving_at_rest
-            for x in steps:
-                if x.get("skipped") or not x["_vals"] or x["step"] == "rest":
-                    res["steps"].append({k: v for k, v in x.items() if k != "_vals"})
-                    continue
-                changed = []
-                prev = prev_vals.get("vals")
-                for i in range(n):
-                    if i in moving_at_rest:
-                        continue
-                    vs = [v[i] for v in x["_vals"]]
-                    new = [v for v in vs if v not in rest_sets[i]]
-                    if len(new) >= max(1, len(vs) // 2):
-                        pset = set(v[i] for v in prev) if prev else set()
-                        carried = bool(pset) and Counter(vs).most_common(1)[0][0] in pset
-                        changed.append({"byte": i, "rest": ["%02x" % v for v in sorted(rest_sets[i])],
-                                        "observed": ["%02x" % v for v, _ in Counter(vs).most_common(3)],
-                                        "min": "%02x" % min(vs), "max": "%02x" % max(vs),
-                                        "carried_over_from_previous_step": carried})
-                prev_vals["vals"] = x["_vals"]
-                res["steps"].append({**{k: v for k, v in x.items() if k != "_vals"},
-                                     "requested": dict(GUIDED_STEPS)[x["step"]],
-                                     "observed_changed_bytes": changed,
-                                     "new_changes_in_this_step": [c["byte"] for c in changed
-                                                                  if not c["carried_over_from_previous_step"]],
-                                     "label": "OBSERVED (byte changes against rest; the request is the operator's "
-                                              "action, the mapping is INFERRED from co-occurrence)"})
-        else:
-            res["note"] = "no CRC-valid frames at rest: no comparison possible"
-            res["steps"] = [{k: v for k, v in x.items() if k != "_vals"} for x in steps]
+        prev = rest
+        counts, nsteps = Counter(), 0
+        for x in steps:
+            if x.get("skipped") or x["step"] == "rest" or not rest:
+                res["steps"].append({k: v for k, v in x.items() if not k.startswith("_")})
+                continue
+            row = {k: v for k, v in x.items() if not k.startswith("_")}
+            row["requested"] = dict(GUIDED_STEPS)[x["step"]]
+            row["bits"] = self._bit_changes(rest["_bitv"], x["_bitv"], prev["_bitv"] if prev else None)
+            if row["bits"] and row["bits"]["new_in_this_step"]:
+                nsteps += 1
+                counts.update({i for a, b in row["bits"]["new_in_this_step"] for i in range(a, b)})
+            if rest.get("_bytes") and x.get("_bytes"):
+                row["bytes"] = self._byte_changes(rest["_bytes"], x["_bytes"], prev.get("_bytes") if prev else None)
+            row["label"] = ("OBSERVED changes against rest and against the previous step; the mapping request -> field "
+                            "is INFERRED from co-occurrence")
+            res["steps"].append(row)
+            prev = x
+        always = {i for i, n in counts.items() if nsteps >= 3 and n >= 0.75 * nsteps}
+        if always:
+            srt = sorted(always)
+            rngs = []
+            for i in srt:
+                if rngs and rngs[-1][1] == i:
+                    rngs[-1][1] = i + 1
+                else:
+                    rngs.append([i, i + 1])
+            res["bits_changing_with_every_control"] = {"ranges": rngs, "steps_with_changes": nsteps,
+                                                       "rule": "bit changed (new) in >= 75 % of the steps that changed anything",
+                                                       "hypothesis": "checksum / integrity field (or "
+                                                       "scrambling that spreads every change); INFERRED"}
+        res["bit_positions_note"] = ("bit positions count from the start of the family's reference alignment (the sync "
+                                     "word as found); the preamble/sync boundary is uncertain by a few bits")
         self.r["states"]["B4_guided"] = res
+
+    @staticmethod
+    def _byte_changes(rest, step, prev):
+        n = min(min(len(v) for v in rest), min(len(v) for v in step))
+        rest_sets = [set(v[i] for v in rest) for i in range(n)]
+        moving = [i for i in range(n) if len(rest_sets[i]) > 3]
+        out = []
+        for i in range(n):
+            if i in moving:
+                continue
+            vs = [v[i] for v in step]
+            new = [v for v in vs if v not in rest_sets[i]]
+            if len(new) >= max(1, len(vs) // 2):
+                pset = set(v[i] for v in prev) if prev else set()
+                out.append({"byte": i, "rest": ["%02x" % v for v in sorted(rest_sets[i])],
+                            "observed": ["%02x" % v for v, _ in Counter(vs).most_common(3)],
+                            "min": "%02x" % min(vs), "max": "%02x" % max(vs),
+                            "carried_over_from_previous_step": bool(pset) and Counter(vs).most_common(1)[0][0] in pset})
+        return {"changing_at_rest": moving, "changed": out,
+                "new_in_this_step": [c["byte"] for c in out if not c["carried_over_from_previous_step"]]}
 
     # ------------------------------------------------------------------ run
     def run(self):
@@ -261,16 +407,18 @@ class StagedValidation:
             s1 = self.session("tx_only", self.budget_tx, off=self.off)
             s1.power_on_t = time.monotonic()
             self.r["states"]["B1_tx_only"] = {k: v for k, v in s1.run().items() if k not in ("acquisitions", "progress")}
+            self.b1r_restart(s1)
             self.b2_binding(s1)
             self.ask("Wait until the transmitter and receiver show an established link (status light), leave the controls "
                      "at rest, then press Enter.")
             hint = s1.r["stages"].get("S4_phy_search", {}).get("posterior")
             s3 = self.session("link", self.budget_link, off=self.off, hint=hint)
             self.r["states"]["B3_link"] = {k: v for k, v in s3.run().items() if k not in ("acquisitions", "progress")}
-            if str(s3.r.get("outcome", "")).startswith("DECODED"):
-                self.b4_guided(s3)
+            if getattr(s3, "_found", None) and "SPREAD" not in str(s3.r.get("outcome", "")):
+                self.b4_guided(s3)          # eligible on a repeatable structured family, decoded or not
             else:
-                self.r["states"]["B4_guided"] = {"done": False, "reason": "link state not decoded: " + str(s3.r.get("outcome"))}
+                self.r["states"]["B4_guided"] = {"done": False, "reason": "no repeatable structured packet family in "
+                                                 "the link state: " + str(s3.r.get("outcome"))}
             self.r["outcome"] = {k: (v.get("outcome") if isinstance(v, dict) else None)
                                  for k, v in self.r["states"].items() if k in ("B1_tx_only", "B3_link")}
         except KeyboardInterrupt:

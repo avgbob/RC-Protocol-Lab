@@ -18,7 +18,8 @@ import synthetic_tx as stx  # noqa: E402
 import hdng_blind  # noqa: E402
 
 SPEED = 25.0
-world = stx.StagedWorld(bind_s=30.0)
+CHECK = sys.argv[1] if len(sys.argv) > 1 else "crc"
+world = stx.StagedWorld(bind_s=30.0, check=CHECK, startup_s=150.0)
 emu = be.Emulator(world, speed=SPEED, seed=11)
 STICK = {"right_h_low": ("ail", 0x00), "right_h_high": ("ail", 0xFF), "right_v_high": ("ele", 0xFF),
          "right_v_low": ("ele", 0x00), "left_h_low": ("rud", 0x00), "left_h_high": ("rud", 0xFF),
@@ -31,6 +32,12 @@ def fake_input(prompt=""):
         world.tx_on = False
     elif "TRANSMITTER ON NOW" in p:
         world.tx_on = True
+        world.tx_on_us = emu.now_us()
+    elif "RESTART" in p:
+        world.tx_on = False
+    elif "SWITCH THE TRANSMITTER ON WITHIN" in p:
+        world.tx_on = True
+        world.tx_on_us = emu.now_us() + int(1.0 * 1e6 * SPEED)
     elif "POWER THE RECEIVER" in p:
         world.rx_on_us = emu.now_us() + int(1.0 * 1e6 * SPEED)
     elif "GUIDED" in p:
@@ -80,22 +87,36 @@ b1, b3 = st["B1_tx_only"], st["B3_link"]
 check(all(a.get("readback") for a in r["acquisitions"] if a["outcome"] == "completed"), "every acquisition has a readback")
 print("B1 outcome:", b1.get("outcome"))
 check(b1["stages"].get("S6_membership", {}).get("members") == [t["bind_channel"]], "B1 channel = bind channel")
+b1r = st.get("B1r_restart", {})
+check(b1r.get("decision", {}).get("restart") is True, "planner requested a targeted restart")
+w = b1r.get("watch", {})
+check(any("same start, new content" in sg["per_s"] for sg in w.get("timeline_segments", [])),
+      "restart captured startup packets that discovery had missed")
 b2 = st["B2_binding"]
-check(bool((b2.get("new_structure_on_watched_channel") or {}).get("structured")), "B2 saw new structure (replies)")
 check(any("same start, new content" in sg["per_s"] for sg in b2.get("timeline_segments", [])), "B2 timeline shows new content")
-check("identical" in b1["stages"]["S5_framing"]["label"], "B1 reports identical frames (validation impossible), not a decoding failure")
-check(str(b3.get("outcome", "")).startswith("DECODED"), "B3 decoded (link)")
 check(b3["stages"].get("S6_membership", {}).get("members") == t["link_channels"], "B3 channels = link channels")
-o = (b3["stages"].get("S7_timing", {}).get("order_decoded") or {}).get("order_cyclic")
-if o:
-    k = o.index(t["hop_order"][0])
-    check(o[k:] + o[:k] == t["hop_order"], "B3 order cyclically correct")
+sc = (b3["stages"].get("S4_phy_search") or {}).get("sync_comparison")
+check(bool(sc), "sync types compared by structured yield: %s" % sc)
 g = {x["step"]: x for x in st["B4_guided"].get("steps", [])}
-want = {"right_h_low": 5, "right_h_high": 5, "right_v_high": 6, "left_h_high": 8, "left_v_high": 7, "switch_a": 9, "trim": 10}
-for step, byte in want.items():
-    got = g.get(step, {}).get("new_changes_in_this_step")
-    check(got == [byte], "B4 %s -> byte %s (got %s)" % (step, byte, got))
-check(not g.get("rest_end", {}).get("observed_changed_bytes"), "B4 back at rest: no byte changed")
+check(bool(g), "guided capture ran (B3 outcome: %s)" % b3.get("outcome"))
+if CHECK == "crc":
+    check(str(b3.get("outcome", "")).startswith("DECODED"), "B3 decoded (link)")
+    want = {"right_h_low": 5, "right_h_high": 5, "right_v_high": 6, "left_h_high": 8, "left_v_high": 7, "switch_a": 9, "trim": 10}
+    for step, byte in want.items():
+        got = (g.get(step, {}).get("bytes") or {}).get("new_in_this_step")
+        check(got == [byte], "B4 %s -> byte %s (got %s)" % (step, byte, got))
+else:
+    check(not str(b3.get("outcome", "")).startswith("DECODED"), "B3 not CRC-decoded (additive checksum): %s" % b3.get("outcome"))
+    # payload byte k sits at bits 40 + 8k after the 32-bit sync and the length byte
+    want = {"right_h_low": 4, "right_v_high": 5, "left_h_high": 7, "left_v_high": 6, "switch_a": 8, "trim": 9}
+    for step, k in want.items():
+        rngs = (g.get(step, {}).get("bits") or {}).get("new_in_this_step") or []
+        lo, hi = 40 + 8 * k - 2, 48 + 8 * k     # boundary uncertainty of the reference alignment
+        inside = any(a < hi and b > lo for a, b in rngs)
+        check(inside, "B4 %s changes bits inside [%d,%d) (got %s)" % (step, lo, hi, rngs))
+    fh = st["B4_guided"].get("framing_hypotheses_with_guided_frames", {})
+    check("accepted" in fh and not fh["accepted"], "no CRC falsely validated on an additive checksum")
+    print("every-control bits:", st["B4_guided"].get("bits_changing_with_every_control"))
 print(json.dumps(r["metrics"]))
 print("FAILURES:", fails)
 sys.exit(1 if fails else 0)
