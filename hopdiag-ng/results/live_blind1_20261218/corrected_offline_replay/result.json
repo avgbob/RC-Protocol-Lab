@@ -1,0 +1,2717 @@
+{
+ "format": "hdng-passive/1",
+ "supplied": {
+  "controls": [
+   [
+    "throttle",
+    "oneway"
+   ],
+   [
+    "steering",
+    "centred"
+   ]
+  ],
+  "note": "operator statement of which controls exist; nothing about the link"
+ },
+ "findings": [
+  {
+   "id": "energy_tx_on",
+   "label": "MEASURED",
+   "statement": "energy that appears in phase tx_on: channels [50, 65, 56] (survey 150 ms, -70 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "channel": 50,
+      "rise_db": 25,
+      "busy_gain": 0.1046,
+      "busy_off": 0.003770028275212064,
+      "max_on": -29,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 65,
+      "rise_db": 13,
+      "busy_gain": 0.0132,
+      "busy_off": 0.0,
+      "max_on": -59,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 56,
+      "rise_db": 19,
+      "busy_gain": 0.0066,
+      "busy_off": 0.1523988711194732,
+      "max_on": -44,
+      "quiet_when_off": false,
+      "plateau": null
+     }
+    ],
+    "clear": true
+   },
+   "evidence": [
+    "A001",
+    "A002"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 2
+  },
+  {
+   "id": "airtime_ch50",
+   "label": "MEASURED",
+   "statement": "ch 50 bursts: [1241.6, 72.0, 1323.0] us (largest classes); repetition 5319.7",
+   "value": {
+    "classes": [
+     {
+      "length_us": 1241.6,
+      "count": 234,
+      "share": 0.992
+     },
+     {
+      "length_us": 72.0,
+      "count": 1,
+      "share": 0.004
+     },
+     {
+      "length_us": 1323.0,
+      "count": 1,
+      "share": 0.004
+     }
+    ],
+    "period": {
+     "period_us": 5319.697916666667,
+     "se_us": 3.5083063171189384,
+     "sd_us": 46.542942814068496,
+     "n": 176,
+     "packets_per_dwell": 1.0,
+     "shortest_interval_us": 5135,
+     "start_intervals_off_grid": 59,
+     "within_dwell_us": null
+    },
+    "weaker_population": 54
+   },
+   "evidence": [
+    "A003"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 3
+  },
+  {
+   "id": "rate",
+   "label": "MEASURED",
+   "statement": "250000 bit/s: 137 of 138 captures share a 256-bit constant run",
+   "value": {
+    "rate": 250000,
+    "posterior": {
+     "2M": 0.001,
+     "1M": 0.003,
+     "500k": 0.003,
+     "250k": 0.955,
+     "125k": 0.009,
+     "50k": 0.005,
+     "31k": 0.002,
+     "outside_tested_phys": 0.022
+    },
+    "tests": [
+     {
+      "test": [
+       "pre16",
+       "125k"
+      ],
+      "positive": false,
+      "note": "A004: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0072,
+       "1M": 0.0269,
+       "500k": 0.1155,
+       "250k": 0.2738,
+       "125k": 0.0732,
+       "50k": 0.2065,
+       "31k": 0.104,
+       "outside_tested_phys": 0.1928
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "250k"
+      ],
+      "positive": null,
+      "note": "not executed: corpus gap: 24 recorded frames too short for 32 bytes after this sync (recording window); 276 recorded frames: the requested sync is not inside the recorded window (window starts inside the pattern); a shorter sync can be answered"
+     },
+     {
+      "test": [
+       "pre8",
+       "250k"
+      ],
+      "positive": true,
+      "note": "A006: 138 captures, structured yield 137",
+      "posterior": {
+       "2M": 0.0008,
+       "1M": 0.003,
+       "500k": 0.0129,
+       "250k": 0.9188,
+       "125k": 0.0082,
+       "50k": 0.0231,
+       "31k": 0.0116,
+       "outside_tested_phys": 0.0216
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "50k"
+      ],
+      "positive": false,
+      "note": "A007: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0008,
+       "1M": 0.0031,
+       "500k": 0.0132,
+       "250k": 0.936,
+       "125k": 0.0083,
+       "50k": 0.0048,
+       "31k": 0.0119,
+       "outside_tested_phys": 0.022
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "500k"
+      ],
+      "positive": false,
+      "note": "A008: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0008,
+       "1M": 0.0031,
+       "500k": 0.0027,
+       "250k": 0.9459,
+       "125k": 0.0084,
+       "50k": 0.0049,
+       "31k": 0.012,
+       "outside_tested_phys": 0.0222
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "31k"
+      ],
+      "positive": false,
+      "note": "A009: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0008,
+       "1M": 0.0031,
+       "500k": 0.0027,
+       "250k": 0.955,
+       "125k": 0.0085,
+       "50k": 0.0049,
+       "31k": 0.0025,
+       "outside_tested_phys": 0.0224
+      }
+     }
+    ]
+   },
+   "evidence": [
+    "A006"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 9
+  },
+  {
+   "id": "sync",
+   "label": "DERIVED",
+   "statement": "constant run cdcfcfcfcf338fd5e07bef5a99056c3b1293fb022d951bfb3bfe6c28ee09ff3b; derived 32-bit sync 373f3f3f (self-period 32 bits)",
+   "value": {
+    "sync": "373f3f3f",
+    "constant_prefix_hex": "cdcfcfcfcf338fd5e07bef5a99056c3b1293fb022d951bfb3bfe6c28ee09ff3b",
+    "rotations_in_run": [
+     [
+      1,
+      "6e7e7e7e",
+      3
+     ],
+     [
+      2,
+      "dcfcfcfc",
+      4
+     ],
+     [
+      3,
+      "b9f9f9f9",
+      5
+     ]
+    ]
+   },
+   "evidence": [
+    "A006"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 9
+  },
+  {
+   "id": "framing_tx_on",
+   "label": "UNRESOLVED",
+   "statement": "no validated check in tx_on: the dominant family (162 of 162 captures) decodes cleanly but holds too few distinct frames to validate a check: needs content variation",
+   "value": {
+    "clean_but_unvalidated": [
+     {
+      "offset_bits": 5,
+      "coded_bytes": 6,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 8,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 10,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 12,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     }
+    ],
+    "configs_tried": 111840,
+    "family": 162,
+    "captures": 162,
+    "pooled_frames": 162
+   },
+   "evidence": [
+    "A010"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 10
+  },
+  {
+   "id": "energy_link_rest",
+   "label": "MEASURED",
+   "statement": "energy that appears in phase link_rest: channels [52, 72, 37, 59] (survey 300 ms, -45 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "channel": 52,
+      "rise_db": 23,
+      "busy_gain": 0.3449,
+      "busy_off": 0.0004714757190004715,
+      "max_on": -21,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 72,
+      "rise_db": 16,
+      "busy_gain": 0.0009,
+      "busy_off": 0.0,
+      "max_on": -45,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 37,
+      "rise_db": 17,
+      "busy_gain": 0.0005,
+      "busy_off": 0.0,
+      "max_on": -34,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 59,
+      "rise_db": 15,
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "max_on": -46,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 66,
+      "rise_db": 11,
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "max_on": -51,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 46,
+      "rise_db": 9,
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "max_on": -46,
+      "quiet_when_off": true,
+      "plateau": null
+     }
+    ],
+    "clear": true
+   },
+   "evidence": [
+    "A013",
+    "A014"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 14
+  },
+  {
+   "id": "framing_link",
+   "label": "UNRESOLVED",
+   "statement": "no validated check in link: the dominant family (3 of 545 captures) decodes cleanly but holds too few distinct frames to validate a check: needs content variation",
+   "value": {
+    "clean_but_unvalidated": [
+     {
+      "offset_bits": 5,
+      "coded_bytes": 6,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 2,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 8,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 2,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 10,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 2,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 12,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 2,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     }
+    ],
+    "configs_tried": 111840,
+    "family": 3,
+    "captures": 545,
+    "pooled_frames": 165
+   },
+   "evidence": [
+    "A015"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 15
+  },
+  {
+   "id": "framing",
+   "label": "DERIVED",
+   "statement": "rate-1/2 K=3 conv + 4x4 interleave + PN9 (bit-reversed), 30 coded / 15 plaintext bytes, crc16_0x1021 big, effective init 0x130F; 3 distinct frames valid, P<=1.8e-06",
+   "value": {
+    "family": "ti_fec_pn9_interleaved",
+    "offset_bits": 5,
+    "coded_bytes": 30,
+    "plaintext_bytes": 15,
+    "pn9_bit_reversed": true,
+    "crc": "crc16_0x1021",
+    "crc_poly": "0x1021",
+    "crc_reflected": false,
+    "crc_field": "big",
+    "effective_init": "0x130F",
+    "distinct_frames_valid": 3,
+    "distinct_plaintexts": 3,
+    "distinct_frames": 238,
+    "p_after_bonferroni": 1.8402934074401855e-06,
+    "viterbi_errors_max": 0,
+    "anchor_bits": "111001111110011111100111",
+    "examples": [
+     "205e1afd2834374d51ededed4b2594",
+     "20f617b179048080800020607050c7"
+    ],
+    "fallback_used": false
+   },
+   "evidence": [
+    "A017"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 17
+  },
+  {
+   "id": "sync_reanchored",
+   "label": "DERIVED",
+   "statement": "sync re-anchored to the 32 bits before the block: e7e7e7e7 (was 373f3f3f); rotations also present in the header: ['cfcfcfcf']",
+   "value": {
+    "sync": "e7e7e7e7",
+    "previous": "373f3f3f",
+    "rotations": [
+     [
+      1,
+      "cfcfcfcf",
+      6
+     ]
+    ]
+   },
+   "evidence": [
+    "A015"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 18
+  },
+  {
+   "id": "link_channel",
+   "label": "MEASURED",
+   "statement": "bound link frames decode on ch 52 (76 valid)",
+   "value": {
+    "ch": 52
+   },
+   "evidence": [
+    "A015"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 18
+  },
+  {
+   "id": "frames_tx_on",
+   "label": "DERIVED",
+   "statement": "tx_on on ch 50: 162 valid frames, 1 distinct (pre-specified (configuration validated on another family)); types ['20:15']",
+   "value": {
+    "plaintexts": {
+     "205e1afd2834374d51ededed4b2594": 162
+    },
+    "captures": 162,
+    "valid": 162,
+    "distinct_plaintexts": 1,
+    "distinct_blocks_tested": 2,
+    "p_chance_upper": 3.0517578125e-05,
+    "hypothesis": "pre-specified (configuration validated on another family)"
+   },
+   "evidence": [
+    "A010"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 18
+  },
+  {
+   "id": "frames_startup",
+   "label": "UNRESOLVED",
+   "statement": "startup on ch 50: 0 valid frames, 0 distinct (pre-specified (configuration validated on another family)); types []",
+   "value": {
+    "plaintexts": {},
+    "captures": 0,
+    "valid": 0,
+    "distinct_plaintexts": 0,
+    "distinct_blocks_tested": 1,
+    "p_chance_upper": 1.0,
+    "hypothesis": "pre-specified (configuration validated on another family)"
+   },
+   "evidence": [
+    "A011"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 18
+  },
+  {
+   "id": "advertised_channels",
+   "label": "INFERRED",
+   "statement": "frames sent before binding carry channel-range bytes [40, 52, 55, 77, 81] (bytes 4..8) including the link channel 52; the run's ends may include identity bytes in range (boundary not determined from one identity)",
+   "value": {
+    "table": [
+     40,
+     52,
+     55,
+     77,
+     81
+    ],
+    "bytes": [
+     4,
+     8
+    ]
+   },
+   "evidence": [
+    "A010"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 18
+  },
+  {
+   "id": "membership_link_rest",
+   "label": "MEASURED",
+   "statement": "frames of the link on [52]; roles {}; nothing on []",
+   "value": {
+    "roles": [],
+    "hop_set": [],
+    "per_channel": {
+     "52": 2
+    },
+    "devices": {
+     "devices": [],
+     "pairwise": []
+    }
+   },
+   "evidence": [
+    "A019"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 30
+  },
+  {
+   "id": "sync_shift_artifact",
+   "label": "MEASURED",
+   "statement": "sync cfcfcfcf selects the same frames as e7e7e7e7, 1 bit(s) later (3 of 3 decoded frames): configured words inside a repeated byte are alignment-equivalent",
+   "value": {
+    "configured": "cfcfcfcf",
+    "equivalent": "e7e7e7e7",
+    "shift_bits": 1,
+    "valid_frames": 3
+   },
+   "evidence": [
+    "A031"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 31
+  },
+  {
+   "id": "fields",
+   "label": "INFERRED",
+   "statement": "bytes following each control: {'throttle': [1, 5, 12]}; bytes changing with several controls (checks / mixes): []; ['throttle'] contrasted with rest only (one position answered)",
+   "value": {
+    "assigned": {
+     "throttle": [
+      1,
+      5,
+      12
+     ]
+    },
+    "multi_control_bytes": [],
+    "contrast_tvd": {
+     "1": {
+      "throttle": 1.0
+     },
+     "5": {
+      "throttle": 1.0
+     },
+     "12": {
+      "throttle": 1.0
+     }
+    },
+    "frames_per_step": {
+     "rest": 3,
+     "throttle=half": 73,
+     "throttle=full": 0,
+     "steering=left": 0,
+     "steering=right": 0
+    }
+   },
+   "evidence": [
+    "A032",
+    "A033",
+    "A034",
+    "A035"
+   ],
+   "phase": "link_steering_right",
+   "after_acquisitions": 35
+  },
+  {
+   "id": "timing",
+   "label": "UNRESOLVED",
+   "statement": "too few decoded frames for a period",
+   "value": {
+    "valid": 3
+   },
+   "evidence": [
+    "A036"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 36
+  },
+  {
+   "id": "receiver_emission",
+   "label": "UNRESOLVED",
+   "statement": "receiver-alone phase not answered (no capture of it: corpus gaps / instrument errors on [50, 52, 51, 49, 48, 53, 47, 54, 55])",
+   "value": {
+    "visited": [
+     {
+      "ch": 50,
+      "aid": "A039",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 52,
+      "aid": "A040",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 51,
+      "aid": "A041",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 49,
+      "aid": "A042",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 48,
+      "aid": "A043",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 53,
+      "aid": "A044",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 47,
+      "aid": "A045",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 54,
+      "aid": "A046",
+      "outcome": "corpus_gap"
+     },
+     {
+      "ch": 55,
+      "aid": "A047",
+      "outcome": "corpus_gap"
+     }
+    ]
+   },
+   "evidence": [
+    "A039",
+    "A040",
+    "A041",
+    "A042",
+    "A043",
+    "A044",
+    "A045",
+    "A046",
+    "A047"
+   ],
+   "phase": "rx_only",
+   "after_acquisitions": 47
+  },
+  {
+   "id": "identities",
+   "label": "MEASURED",
+   "statement": "3-byte identity candidates {'link@0': '20f617', 'link@1': 'f617b1', 'link@2': '17b179', 'link@3': 'b17904', 'link@4': '790480', 'link@5': '048080', 'link@10': '206070', 'tx_on@0': '205e1a', 'tx_on@1': '5e1afd', 'tx_on@2': '1afd28', 'tx_on@3': 'fd2834', 'tx_on@7': '4d51ed', 'tx_on@8': '51eded', 'tx_on@10': 'eded4b'}; shared []; relations none",
+   "value": {
+    "candidates": {
+     "link@0": "20f617",
+     "link@1": "f617b1",
+     "link@2": "17b179",
+     "link@3": "b17904",
+     "link@4": "790480",
+     "link@5": "048080",
+     "link@10": "206070",
+     "tx_on@0": "205e1a",
+     "tx_on@1": "5e1afd",
+     "tx_on@2": "1afd28",
+     "tx_on@3": "fd2834",
+     "tx_on@7": "4d51ed",
+     "tx_on@8": "51eded",
+     "tx_on@10": "eded4b"
+    },
+    "shared": [],
+    "relations": [],
+    "note": "a relation seen on one pairing is a hypothesis until a second, independent pairing confirms it"
+   },
+   "evidence": [
+    "A015",
+    "A010"
+   ],
+   "phase": "rx_only",
+   "after_acquisitions": 47
+  },
+  {
+   "id": "link_identity",
+   "label": "MEASURED",
+   "statement": "link frame leading bytes 20f617b179",
+   "value": {
+    "lead_hex": "20f617b179"
+   },
+   "evidence": [
+    "A015"
+   ],
+   "phase": "rx_only",
+   "after_acquisitions": 47
+  }
+ ],
+ "decisions": [
+  {
+   "n": 1,
+   "question": "Q2 airtime",
+   "phase": "tx_on",
+   "choice": "trace ch 50",
+   "reason": "next candidate: quiet when off, most added busy time",
+   "after_acquisitions": 2
+  },
+  {
+   "n": 2,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 125k",
+   "reason": "expected information 0.4878 bits, P(positive) 0.2377",
+   "after_acquisitions": 3
+  },
+  {
+   "n": 3,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 250k",
+   "reason": "expected information 0.4838 bits, P(positive) 0.2336",
+   "after_acquisitions": 4
+  },
+  {
+   "n": 4,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 250k",
+   "reason": "expected information 0.5693 bits, P(positive) 0.2682",
+   "after_acquisitions": 5
+  },
+  {
+   "n": 5,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 50k",
+   "reason": "expected information 0.0783 bits, P(positive) 0.038",
+   "after_acquisitions": 6
+  },
+  {
+   "n": 6,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 500k",
+   "reason": "expected information 0.0466 bits, P(positive) 0.0303",
+   "after_acquisitions": 7
+  },
+  {
+   "n": 7,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 31k",
+   "reason": "expected information 0.0427 bits, P(positive) 0.0293",
+   "after_acquisitions": 8
+  },
+  {
+   "n": 8,
+   "question": "Q5 length",
+   "phase": "tx_on",
+   "choice": "64 bytes",
+   "reason": "burst class 1242 us = 38 bytes at this rate (lower bound: trace threshold); framing captures take 2x, 32..64 bytes",
+   "after_acquisitions": 9
+  },
+  {
+   "n": 9,
+   "question": "Q7 variation",
+   "phase": "tx_on",
+   "choice": "capture the bind on ch 50, armed before the receiver is powered",
+   "reason": "identical frames cannot validate a check; the bind changes the content; a bind can complete in under a second, so the capture runs before and during the operator action",
+   "after_acquisitions": 10
+  },
+  {
+   "n": 10,
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "choice": "close-range survey",
+   "reason": "on/off contrast unclear at -70 dBm (top: ['72:+24dB', '9:+13dB', '52:+35dB']): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it",
+   "after_acquisitions": 12
+  },
+  {
+   "n": 11,
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "choice": "restore normal distance",
+   "reason": "close range was only for the energy survey: demodulation captures are taken at the normal distance (level changes between captures would otherwise be confounded with the link)",
+   "after_acquisitions": 14
+  },
+  {
+   "n": 12,
+   "question": "Q7 variation",
+   "phase": "link_rest",
+   "choice": "link capture on ch 52",
+   "reason": "strongest energy of the bound link (new channel preferred)",
+   "after_acquisitions": 14
+  },
+  {
+   "n": 13,
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "choice": "isolate the dominant family (3 of 545 captures)",
+   "reason": "the capture set is a mixture (sync false matches or other emitters): framing is searched on a structural family, not on the mixture",
+   "after_acquisitions": 15
+  },
+  {
+   "n": 14,
+   "question": "Q7 variation",
+   "phase": "link_rest",
+   "choice": "sweep throttle during a capture",
+   "reason": "frames at rest are identical: a control moved continuously during the capture gives many distinct frames for check validation",
+   "after_acquisitions": 15
+  },
+  {
+   "n": 15,
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "choice": "isolate the dominant family (73 of 1041 captures)",
+   "reason": "the capture set is a mixture (sync false matches or other emitters): framing is searched on a structural family, not on the mixture",
+   "after_acquisitions": 17
+  },
+  {
+   "n": 16,
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "choice": "pooled validation",
+   "reason": "distinct frames of 3 acquisitions taken after the same sync, family-isolated",
+   "after_acquisitions": 17
+  },
+  {
+   "n": 17,
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "choice": "header capture on ch 52",
+   "reason": "the block is known; a capture after the preamble-type sync shows every header bit before it (what the check covers, best sync)",
+   "after_acquisitions": 17
+  },
+  {
+   "n": 18,
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "choice": "derived configuration on [52, 72, 37, 59, 66, 46, 24, 11, 40, 55, 77, 81]",
+   "reason": "which energy candidates and advertised channels [40, 52, 55, 77, 81] carry the same frames, and whether they are hop channels or copies",
+   "after_acquisitions": 18
+  },
+  {
+   "n": 19,
+   "question": "Q4 sync",
+   "phase": "link_rest",
+   "choice": "test rotated sync cfcfcfcf",
+   "reason": "the derived word repeats inside the constant run with a 1-bit rotation: two configured words could select the same frames at different alignments",
+   "after_acquisitions": 30
+  },
+  {
+   "n": 20,
+   "question": "Q10 timing",
+   "phase": "link_rest",
+   "choice": "capture 31 bytes on ch 52",
+   "reason": "shortest capture holding the whole block (instrument model): least busy time, best chance to see a second frame inside a dwell",
+   "after_acquisitions": 35
+  },
+  {
+   "n": 21,
+   "question": "Q11 emitters",
+   "phase": "link_rest",
+   "choice": "receiver-alone phase, search from ch [50, 52]",
+   "reason": "standing question: does the receiver transmit? (no hint yet; start at the link's channels)",
+   "after_acquisitions": 36
+  },
+  {
+   "n": 22,
+   "question": "Q1 energy",
+   "phase": "rx_only",
+   "choice": "close-range survey",
+   "reason": "on/off contrast unclear at -70 dBm (top: []): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it",
+   "after_acquisitions": 37
+  },
+  {
+   "n": 23,
+   "question": "Q1 energy",
+   "phase": "rx_only",
+   "choice": "restore normal distance",
+   "reason": "close range was only for the energy survey: demodulation captures are taken at the normal distance (level changes between captures would otherwise be confounded with the link)",
+   "after_acquisitions": 38
+  },
+  {
+   "n": 24,
+   "question": "Q1 energy",
+   "phase": "rx_only",
+   "choice": "no new energy in phase rx_only",
+   "reason": "surveys gave no candidate",
+   "after_acquisitions": 38
+  }
+ ],
+ "acquisitions": [
+  {
+   "id": "A001",
+   "question": "Q1 energy",
+   "phase": "tx_off",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "baseline: nothing of the operator's switched on (150 ms, -70 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     0
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A002",
+   "question": "Q1 energy",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     1
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A003",
+   "question": "Q2 airtime",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rssitrace",
+    "rate": 1000000,
+    "ch": 50,
+    "ms": 3000,
+    "min_dbm": -70,
+    "gap": 30
+   },
+   "reason": "burst lengths give the bit-rate prior; burst starts the repetition",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "ch 50",
+    "rssitrace 3000 70 30"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     2
+    ]
+   ],
+   "lines": 291,
+   "instrument_s": 3.0
+  },
+  {
+   "id": "A004",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 125000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 125k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 125000 62500 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A005",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 250k",
+   "outcome": "corpus_gap",
+   "note": "24 recorded frames too short for 32 bytes after this sync (recording window); 276 recorded frames: the requested sync is not inside the recorded window (window starts inside the pattern); a shorter sync can be answered",
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A006",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 250k",
+   "outcome": "completed",
+   "note": "1 recorded frames too short for 32 bytes after this sync (recording window)",
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     9
+    ]
+   ],
+   "lines": 138,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A007",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 50000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 50k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 50000 25000 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A008",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 500000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 500k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 500000 250000 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A009",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 31250,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 31k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 31250 15625 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A010",
+   "question": "Q6 framing",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "anchored capture after the derived sync",
+   "outcome": "completed",
+   "note": "3 recorded frames too short for 64 bytes after this sync (recording window)",
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     16
+    ]
+   ],
+   "lines": 162,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A011",
+   "question": "Q7 variation",
+   "phase": "startup",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 20,
+    "min_dbm": -75
+   },
+   "reason": "bind / start-up capture (operator action during the capture)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 20
+  },
+  {
+   "id": "A012",
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     18
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A013",
+   "question": "Q1 energy",
+   "phase": "tx_off",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 300,
+    "min_dbm": -45
+   },
+   "reason": "baseline: nothing of the operator's switched on (300 ms, -45 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     19
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 25.2
+  },
+  {
+   "id": "A014",
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 300,
+    "min_dbm": -45
+   },
+   "reason": "same survey with the operator's device switched on (300 ms, -45 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     20
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 25.2
+  },
+  {
+   "id": "A015",
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "anchored link capture",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     21
+    ]
+   ],
+   "lines": 545,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A016",
+   "question": "Q7 variation",
+   "phase": "link_throttle_sweep",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 8,
+    "min_dbm": -75
+   },
+   "reason": "capture during a control sweep (operator action during the capture)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_throttle_sweep",
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 8
+  },
+  {
+   "id": "A017",
+   "question": "Q7 variation",
+   "phase": "link_throttle_half",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "capture with a control held",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     22
+    ]
+   ],
+   "lines": 496,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A018",
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "aa",
+    "alt": "55",
+    "len": 42,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "header capture",
+   "outcome": "completed",
+   "note": "155 recorded frames too short for 42 bytes after this sync (recording window)",
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync aa 55",
+    "rxraw 42 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     21
+    ]
+   ],
+   "lines": 346,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A019",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     21
+    ]
+   ],
+   "lines": 265,
+   "instrument_s": 2
+  },
+  {
+   "id": "A020",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 72,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 72 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 72",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A021",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 37,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 37 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 37",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A022",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 59,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 59 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 59",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A023",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 66,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 66 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 66",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A024",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 46,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 46 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 46",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A025",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 24,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 24 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 24",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A026",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 11,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 11 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 11",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A027",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 40,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 40 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 40",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A028",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 55,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 55 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 55",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A029",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 77,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 77 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 77",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A030",
+   "question": "Q6 membership",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 81,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 2,
+    "min_dbm": -75
+   },
+   "reason": "membership",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 81 in phase link_rest",
+   "setup": [
+    "preset nrf250k",
+    "ch 81",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 2
+  },
+  {
+   "id": "A031",
+   "question": "Q4 sync",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "cfcfcfcf",
+    "alt": null,
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "alignment-equivalence test",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync cfcfcfcf",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     21
+    ]
+   ],
+   "lines": 393,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A032",
+   "question": "Q9 fields",
+   "phase": "link_throttle_half",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "guided step throttle=half",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     22
+    ]
+   ],
+   "lines": 496,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A033",
+   "question": "Q9 fields",
+   "phase": "link_throttle_full",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "guided step throttle=full",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_throttle_full",
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A034",
+   "question": "Q9 fields",
+   "phase": "link_steering_left",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "guided step steering=left",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_steering_left",
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A035",
+   "question": "Q9 fields",
+   "phase": "link_steering_right",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "guided step steering=right",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_steering_right",
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A036",
+   "question": "Q10 timing",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 31,
+    "seconds": 8,
+    "min_dbm": -75
+   },
+   "reason": "timing capture",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 31 75"
+   ],
+   "served_by": [
+    [
+     "LIVE_BLIND1",
+     21
+    ]
+   ],
+   "lines": 545,
+   "instrument_s": 8
+  },
+  {
+   "id": "A037",
+   "question": "Q1 energy",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "outcome": "corpus_gap",
+   "note": "no recorded energy survey in phase rx_only",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A038",
+   "question": "Q1 energy",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 300,
+    "min_dbm": -45
+   },
+   "reason": "same survey with the operator's device switched on (300 ms, -45 dBm)",
+   "outcome": "corpus_gap",
+   "note": "no recorded energy survey in phase rx_only",
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 25.2
+  },
+  {
+   "id": "A039",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 50 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A040",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 52 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A041",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 51,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 51 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 51",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A042",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 49,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 49 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 49",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A043",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 48,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 48 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 48",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A044",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 53,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 53 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 53",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A045",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 47,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 47 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 47",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A046",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 54,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 54 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 54",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  },
+  {
+   "id": "A047",
+   "question": "Q11 emitters",
+   "phase": "rx_only",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 55,
+    "sync": "e7e7e7e7",
+    "alt": null,
+    "len": 32,
+    "seconds": 3,
+    "min_dbm": -75
+   },
+   "reason": "receiver search (level gradient)",
+   "outcome": "corpus_gap",
+   "note": "no recorded raw capture at 250000 bit/s on ch 55 in phase rx_only",
+   "setup": [
+    "preset nrf250k",
+    "ch 55",
+    "sync e7e7e7e7",
+    "rxraw 32 75"
+   ],
+   "served_by": [],
+   "lines": 0,
+   "instrument_s": 3
+  }
+ ],
+ "phases": [
+  {
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline.",
+   "answered": true,
+   "after_acquisitions": 0
+  },
+  {
+   "phase": "tx_on",
+   "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up.",
+   "answered": true,
+   "after_acquisitions": 1
+  },
+  {
+   "phase": "startup",
+   "prompt": "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on.",
+   "answered": true,
+   "after_acquisitions": 10
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest.",
+   "answered": true,
+   "after_acquisitions": 11
+  },
+  {
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline.",
+   "answered": true,
+   "after_acquisitions": 12
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest.",
+   "answered": true,
+   "after_acquisitions": 13
+  },
+  {
+   "phase": "link_throttle_sweep",
+   "prompt": "Move THROTTLE SLOWLY back and forth over its whole range for the next 10 seconds.",
+   "answered": true,
+   "after_acquisitions": 15
+  },
+  {
+   "phase": "link_throttle_half",
+   "prompt": "Move THROTTLE to HALF and hold it.",
+   "answered": true,
+   "after_acquisitions": 16
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "All controls back to rest.",
+   "answered": true,
+   "after_acquisitions": 17
+  },
+  {
+   "phase": "link_throttle_half",
+   "prompt": "Move THROTTLE to HALF and hold it.",
+   "answered": true,
+   "after_acquisitions": 31
+  },
+  {
+   "phase": "link_throttle_full",
+   "prompt": "Move THROTTLE to FULL and hold it.",
+   "answered": true,
+   "after_acquisitions": 32
+  },
+  {
+   "phase": "link_steering_left",
+   "prompt": "Move STEERING to full LEFT and hold it.",
+   "answered": true,
+   "after_acquisitions": 33
+  },
+  {
+   "phase": "link_steering_right",
+   "prompt": "Move STEERING to full RIGHT and hold it.",
+   "answered": true,
+   "after_acquisitions": 34
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "All controls back to rest.",
+   "answered": true,
+   "after_acquisitions": 35
+  },
+  {
+   "phase": "rx_only",
+   "prompt": "Transmitter OFF. Receiver (aircraft) ON, nothing else changed.",
+   "answered": true,
+   "after_acquisitions": 36
+  }
+ ],
+ "instrument_model": {
+  "instrument": "replay0",
+  "max_raw_bytes_accepted": {
+   "value": 64,
+   "label": "MEASURED"
+  },
+  "settings": [
+   {
+    "setting": "rxraw_len",
+    "value": "31",
+    "ok": true,
+    "evidence": "A036"
+   },
+   {
+    "setting": "rxraw_len",
+    "value": "32",
+    "ok": true,
+    "evidence": "A032"
+   },
+   {
+    "setting": "rxraw_len",
+    "value": "42",
+    "ok": true,
+    "evidence": "A018"
+   },
+   {
+    "setting": "rxraw_len",
+    "value": "64",
+    "ok": true,
+    "evidence": "A017"
+   }
+  ],
+  "rearm": {
+   "assumed_us": 200,
+   "label": "ASSUMED",
+   "upper_bound_us": 1843,
+   "upper_bound_label": "BOUND",
+   "bound_evidence": "A017"
+  },
+  "capture_intervals": [
+   {
+    "rate": 250000,
+    "bytes": 31,
+    "min_interval_us": 4728,
+    "busy_us": 992,
+    "evidence": "A036",
+    "label": "MEASURED"
+   },
+   {
+    "rate": 250000,
+    "bytes": 32,
+    "min_interval_us": 3891,
+    "busy_us": 1024,
+    "evidence": "A032",
+    "label": "MEASURED"
+   },
+   {
+    "rate": 250000,
+    "bytes": 42,
+    "min_interval_us": 4261,
+    "busy_us": 1344,
+    "evidence": "A018",
+    "label": "MEASURED"
+   },
+   {
+    "rate": 250000,
+    "bytes": 64,
+    "min_interval_us": 3891,
+    "busy_us": 2048,
+    "evidence": "A017",
+    "label": "MEASURED"
+   }
+  ],
+  "noise_floor_dbm": {
+   "median_max": -47.0,
+   "label": "MEASURED",
+   "samples": 168
+  },
+  "frame_level_dbm": {
+   "min": -75,
+   "max": -26,
+   "label": "MEASURED"
+  },
+  "offchannel_response": [],
+  "sync_equivalence": [
+   {
+    "sync_a": "e7e7e7e7",
+    "sync_b": "cfcfcfcf",
+    "shift_bits": 1,
+    "evidence": "A031",
+    "label": "MEASURED"
+   }
+  ],
+  "capture_window_limits": [],
+  "clock": {
+   "periods_us": [],
+   "absolute_accuracy": "UNRESOLVED: one instrument, no time reference; a period measured here and on another instrument differ by the two clocks' ppm offsets",
+   "label": null
+  },
+  "blocked": [
+   {
+    "what": "Q3 rate",
+    "why": "24 recorded frames too short for 32 bytes after this sync (recording window); 276 recorded frames: the requested sync is not inside the recorded window (window starts inside the pattern); a shorter sync can be answered",
+    "evidence": "A005"
+   },
+   {
+    "what": "Q7 variation",
+    "why": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_throttle_sweep",
+    "evidence": "A016"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 72 in phase link_rest",
+    "evidence": "A020"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 37 in phase link_rest",
+    "evidence": "A021"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 59 in phase link_rest",
+    "evidence": "A022"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 66 in phase link_rest",
+    "evidence": "A023"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 46 in phase link_rest",
+    "evidence": "A024"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 24 in phase link_rest",
+    "evidence": "A025"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 11 in phase link_rest",
+    "evidence": "A026"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 40 in phase link_rest",
+    "evidence": "A027"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 55 in phase link_rest",
+    "evidence": "A028"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 77 in phase link_rest",
+    "evidence": "A029"
+   },
+   {
+    "what": "Q6 membership",
+    "why": "no recorded raw capture at 250000 bit/s on ch 81 in phase link_rest",
+    "evidence": "A030"
+   },
+   {
+    "what": "Q9 fields",
+    "why": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_throttle_full",
+    "evidence": "A033"
+   },
+   {
+    "what": "Q9 fields",
+    "why": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_steering_left",
+    "evidence": "A034"
+   },
+   {
+    "what": "Q9 fields",
+    "why": "no recorded raw capture at 250000 bit/s on ch 52 in phase link_steering_right",
+    "evidence": "A035"
+   },
+   {
+    "what": "Q1 energy",
+    "why": "no recorded energy survey in phase rx_only",
+    "evidence": "A037"
+   },
+   {
+    "what": "Q1 energy",
+    "why": "no recorded energy survey in phase rx_only",
+    "evidence": "A038"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 50 in phase rx_only",
+    "evidence": "A039"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 52 in phase rx_only",
+    "evidence": "A040"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 51 in phase rx_only",
+    "evidence": "A041"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 49 in phase rx_only",
+    "evidence": "A042"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 48 in phase rx_only",
+    "evidence": "A043"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 53 in phase rx_only",
+    "evidence": "A044"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 47 in phase rx_only",
+    "evidence": "A045"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 54 in phase rx_only",
+    "evidence": "A046"
+   },
+   {
+    "what": "Q11 emitters",
+    "why": "no recorded raw capture at 250000 bit/s on ch 55 in phase rx_only",
+    "evidence": "A047"
+   }
+  ]
+ },
+ "effort": {
+  "acquisitions": 47,
+  "instrument_seconds": 276.0,
+  "operator_actions": 15,
+  "corpus_gaps": 27,
+  "wall_s": 94.1
+ },
+ "replay": {
+  "corpus": "20261218_live_blind1",
+  "operator": [
+   {
+    "engine_phase": "tx_off",
+    "prompt": "Everything OFF (transmitter and receiver). Baseline.",
+    "corpus_phase": "tx_off"
+   },
+   {
+    "engine_phase": "tx_on",
+    "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up.",
+    "corpus_phase": "tx_on"
+   },
+   {
+    "engine_phase": "startup",
+    "prompt": "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on.",
+    "corpus_phase": "startup"
+   },
+   {
+    "engine_phase": "link_rest",
+    "prompt": "Both ON and bound, controls at rest.",
+    "corpus_phase": "link_rest"
+   },
+   {
+    "engine_phase": "tx_off",
+    "prompt": "Everything OFF (transmitter and receiver). Baseline.",
+    "corpus_phase": "tx_off"
+   },
+   {
+    "engine_phase": "tx_off",
+    "prompt": "Place the operator's device within about 30 cm of the instrument (close range).",
+    "corpus_phase": "tx_off"
+   },
+   {
+    "engine_phase": "link_rest",
+    "prompt": "Both ON and bound, controls at rest.",
+    "corpus_phase": "link_rest"
+   },
+   {
+    "engine_phase": "link_rest",
+    "prompt": "Place the operator's device within about 30 cm of the instrument (close range).",
+    "corpus_phase": "link_rest"
+   },
+   {
+    "engine_phase": "link_rest",
+    "prompt": "Return the devices to their NORMAL positions (as for the first survey) before the next captures.",
+    "corpus_phase": "link_rest"
+   },
+   {
+    "engine_phase": "link_throttle_sweep",
+    "prompt": "Move THROTTLE SLOWLY back and forth over its whole range for the next 10 seconds.",
+    "corpus_phase": "link_throttle_sweep"
+   },
+   {
+    "engine_phase": "link_throttle_half",
+    "prompt": "Move THROTTLE to HALF and hold it.",
+    "corpus_phase": "link_throttle_half"
+   },
+   {
+    "engine_phase": "link_rest",
+    "prompt": "All controls back to rest.",
+    "corpus_phase": "link_rest"
+   },
+   {
+    "engine_phase": "link_throttle_half",
+    "prompt": "Move THROTTLE to HALF and hold it.",
+    "corpus_phase": "link_throttle_half"
+   },
+   {
+    "engine_phase": "link_throttle_full",
+    "prompt": "Move THROTTLE to FULL and hold it.",
+    "corpus_phase": "link_throttle_full"
+   },
+   {
+    "engine_phase": "link_steering_left",
+    "prompt": "Move STEERING to full LEFT and hold it.",
+    "corpus_phase": "link_steering_left"
+   },
+   {
+    "engine_phase": "link_steering_right",
+    "prompt": "Move STEERING to full RIGHT and hold it.",
+    "corpus_phase": "link_steering_right"
+   },
+   {
+    "engine_phase": "link_rest",
+    "prompt": "All controls back to rest.",
+    "corpus_phase": "link_rest"
+   },
+   {
+    "engine_phase": "rx_only",
+    "prompt": "Transmitter OFF. Receiver (aircraft) ON, nothing else changed.",
+    "corpus_phase": "rx_only"
+   },
+   {
+    "engine_phase": "rx_only",
+    "prompt": "Place the operator's device within about 30 cm of the instrument (close range).",
+    "corpus_phase": "rx_only"
+   },
+   {
+    "engine_phase": "rx_only",
+    "prompt": "Return the devices to their NORMAL positions (as for the first survey) before the next captures.",
+    "corpus_phase": "rx_only"
+   }
+  ],
+  "segments_used": [
+   "LIVE_BLIND1#16",
+   "LIVE_BLIND1#21",
+   "LIVE_BLIND1#22",
+   "LIVE_BLIND1#9"
+  ]
+ }
+}

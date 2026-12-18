@@ -38,23 +38,23 @@ def link_summary(res):
         v = g("inner_check")["value"]
         s["inner_check"] = {"value": {"crc": v["crc"], "hi": v["hi"], "lo": v["lo"], **(v.get("standard_form") or {})},
                             "label": "DERIVED"}
-    if g("fields"):
+    if g("fields") and "assigned" in g("fields")["value"]:
         s["fields"] = {"value": g("fields")["value"]["assigned"], "label": g("fields")["label"]}
     ch = {}
     for fid, role in (("energy_tx_on", "transmitter alone (bind)"), ("link_channel", "link (operational)"),
                       ("receiver_emission", "receiver alone")):
         f = g(fid)
-        if f:
+        if f and f["label"] != "UNRESOLVED" and (fid == "energy_tx_on" or "ch" in f["value"]):
             c = f["value"]["candidates"][0]["channel"] if fid == "energy_tx_on" else f["value"]["ch"]
             ch[str(c)] = {"role": role, "label": f["label"]}
     if g("offchannel_copies"):
         for c in g("offchannel_copies")["value"]["copies"]:
             ch.setdefault(str(c["channel"]), {"role": "off-channel copy (not an emitter)", "label": "MEASURED"})
     s["channels"] = ch
-    if g("timing"):
+    if g("timing") and "period" in g("timing")["value"]:
         s["link_period_us"] = {"value": round(g("timing")["value"]["period"]["period_us"], 1),
                                "label": "MEASURED (instrument clock)"}
-    if g("receiver_windows"):
+    if g("receiver_windows") and "windows" in g("receiver_windows")["value"]:
         w = g("receiver_windows")["value"]["windows"]
         s["receiver_windows"] = {"value": {"period_us": round(w["window_period"]["period_us"], 1),
                                            "silent_us": w["silent_us_median"]}, "label": "MEASURED"}

@@ -52,7 +52,7 @@
   "operational_id_derivation": {
    "hypothesis": "bytewise addition mod 256 of tx_bind_id and rx_id (22E456 + 63E1E7 = 85C53D)",
    "label": "DERIVED on one pairing (Grok b802bcb/b3fd560; found independently by the HOPDIAG-NG passive engine in the acceptance-corpus replay)",
-   "confirmation": "UNRESOLVED: needs a second, independent pairing (fresh bind with another receiver or a new transmitter ID)",
+   "confirmation": "UNRESOLVED and now in question: the live blind run of 2026-12-18 15:29 decoded TX bind ID 1AFD28 and operational ID 17B179; with receiver ID 63E1E7 the sum would be 7DDE0F (no match). It holds only if that session's receiver ID was FDB451. The receiver ID of that session is needed (results/live_blind1_20261218/AUDIT.md, capture N4)",
    "use": "the configured value is used; the derivation is not applied until confirmed"
   }
  },

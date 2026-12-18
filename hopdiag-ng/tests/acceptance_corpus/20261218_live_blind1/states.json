@@ -1,0 +1,17 @@
+{
+ "format": "hdng-corpus-states/1",
+ "default": "unannotated",
+ "meaning": "phases requested by the engine and confirmed by the operator (its own 'operator: [phase]' markers)",
+ "controls": {
+  "link_rest": {},
+  "link_throttle_half": {
+   "throttle": "half"
+  }
+ },
+ "rules": [
+  {
+   "source": "LIVE_BLIND1",
+   "marker_phase": true
+  }
+ ]
+}

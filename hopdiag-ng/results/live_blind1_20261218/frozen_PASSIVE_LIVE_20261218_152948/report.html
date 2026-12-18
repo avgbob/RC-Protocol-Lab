@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>HOPDIAG-NG passive discovery report</title><style>body{font:14px/1.5 system-ui,Segoe UI,sans-serif;max-width:1200px;margin:auto;padding:16px;color:#1c2230}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}td,th{border-bottom:1px solid #dde1e8;padding:3px 6px;
+text-align:left;vertical-align:top}code,pre{background:#eef1f5;border-radius:4px;font:12px Consolas,monospace}pre{padding:8px;
+overflow:auto}h2{margin-top:28px}.MEASURED{background:#cffafe}.DERIVED{background:#e0e7ff}.INFERRED{background:#fef3c7}
+.UNRESOLVED{background:#fee2e2}.lab{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}
+.REPRODUCED{background:#dcfce7}.PARTIAL{background:#fef9c3}.MISSED,.CONTRADICTED{background:#fee2e2}
+@media(prefers-color-scheme:dark){body{background:#12151b;color:#e4e8ef}code,pre{background:#232a35}td,th{border-color:#2c3340}
+.MEASURED,.DERIVED,.INFERRED,.UNRESOLVED,.REPRODUCED,.PARTIAL,.MISSED,.CONTRADICTED{color:#111}}</style></head><body>
+<h1>HOPDIAG-NG passive discovery report</h1><p>Generated 2026-12-18 15:37:11 by hdng-passive/1. Receive-only.</p>
+<h2>Discovered link</h2><table><tr><th>Item</th><th>Value</th><th>Label</th></tr>
+<tr><td>bit_rate</td><td><code>250000</code></td><td><span class="lab MEASURED">MEASURED</span></td></tr>
+<tr><td>channel 50</td><td>transmitter alone (bind)</td><td><span class="lab MEASURED">MEASURED</span></td></tr>
+</table><h2>Findings</h2><table><tr><th>Finding</th><th>Label</th><th>Statement</th><th>Evidence</th></tr>
+<tr><td>energy_tx_on</td><td><span class="lab MEASURED">MEASURED</span></td><td>energy that appears in phase tx_on: channels [50, 65, 56] (survey 150 ms, -70 dBm)</td><td>A001, A002</td></tr>
+<tr><td>airtime_ch50</td><td><span class="lab MEASURED">MEASURED</span></td><td>ch 50 bursts: [1241.6, 72.0, 1323.0] us (largest classes); repetition 5319.7</td><td>A003</td></tr>
+<tr><td>rate</td><td><span class="lab MEASURED">MEASURED</span></td><td>250000 bit/s: 137 of 138 captures share a 256-bit constant run</td><td>A010</td></tr>
+<tr><td>sync</td><td><span class="lab DERIVED">DERIVED</span></td><td>constant run cdcfcfcfcf338fd5e07bef5a99056c3b1293fb022d951bfb3bfe6c28ee09ff3b; derived 32-bit sync 373f3f3f (self-period 32 bits)</td><td>A010</td></tr>
+<tr><td>energy_link_rest</td><td><span class="lab MEASURED">MEASURED</span></td><td>energy that appears in phase link_rest: channels [52, 72, 37, 59] (survey 300 ms, -45 dBm)</td><td>A020, A021</td></tr>
+<tr><td>framing_link</td><td><span class="lab UNRESOLVED">UNRESOLVED</span></td><td>no validated check in link (400 distinct frames; no clean decode)</td><td>A022</td></tr>
+<tr><td>framing_link_varied</td><td><span class="lab UNRESOLVED">UNRESOLVED</span></td><td>no validated check in link_varied (400 distinct frames; no clean decode)</td><td>A023</td></tr>
+<tr><td>framing_tx_on</td><td><span class="lab UNRESOLVED">UNRESOLVED</span></td><td>no validated check in tx_on (163 distinct frames; decodes cleanly but frames are identical: needs content variation)</td><td>A017</td></tr>
+</table>
+<h2>Instrument model and limitations</h2><pre>{
+ &quot;instrument&quot;: &quot;dongle0&quot;,
+ &quot;max_raw_bytes_accepted&quot;: {
+  &quot;value&quot;: 64,
+  &quot;label&quot;: &quot;MEASURED&quot;
+ },
+ &quot;settings&quot;: [
+  {
+   &quot;setting&quot;: &quot;rxraw_len&quot;,
+   &quot;value&quot;: &quot;32&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;A016&quot;
+  },
+  {
+   &quot;setting&quot;: &quot;rxraw_len&quot;,
+   &quot;value&quot;: &quot;64&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;A023&quot;
+  }
+ ],
+ &quot;rearm&quot;: {
+  &quot;assumed_us&quot;: 200,
+  &quot;label&quot;: &quot;ASSUMED&quot;,
+  &quot;upper_bound_us&quot;: 1509,
+  &quot;upper_bound_label&quot;: &quot;BOUND&quot;,
+  &quot;bound_evidence&quot;: &quot;A016&quot;
+ },
+ &quot;capture_intervals&quot;: [
+  {
+   &quot;rate&quot;: 250000,
+   &quot;bytes&quot;: 32,
+   &quot;min_interval_us&quot;: 5319,
+   &quot;busy_us&quot;: 1024,
+   &quot;evidence&quot;: &quot;A010&quot;,
+   &quot;label&quot;: &quot;MEASURED&quot;
+  },
+  {
+   &quot;rate&quot;: 250000,
+   &quot;bytes&quot;: 64,
+   &quot;min_interval_us&quot;: 3891,
+   &quot;busy_us&quot;: 2048,
+   &quot;evidence&quot;: &quot;A023&quot;,
+   &quot;label&quot;: &quot;MEASURED&quot;
+  },
+  {
+   &quot;rate&quot;: 1000000,
+   &quot;bytes&quot;: 32,
+   &quot;min_interval_us&quot;: 1765,
+   &quot;busy_us&quot;: 256,
+   &quot;evidence&quot;: &quot;A016&quot;,
+   &quot;label&quot;: &quot;MEASURED&quot;
+  },
+  {
+   &quot;rate&quot;: 2000000,
+   &quot;bytes&quot;: 32,
+   &quot;min_interval_us&quot;: 1769,
+   &quot;busy_us&quot;: 128,
+   &quot;evidence&quot;: &quot;A015&quot;,
+   &quot;label&quot;: &quot;MEASURED&quot;
+  }
+ ],
+ &quot;noise_floor_dbm&quot;: {
+  &quot;median_max&quot;: -47.0,
+  &quot;label&quot;: &quot;MEASURED&quot;,
+  &quot;samples&quot;: 168
+ },
+ &quot;frame_level_dbm&quot;: {
+  &quot;min&quot;: -108,
+  &quot;max&quot;: -26,
+  &quot;label&quot;: &quot;MEASURED&quot;
+ },
+ &quot;offchannel_response&quot;: [],
+ &quot;sync_equivalence&quot;: [],
+ &quot;capture_window_limits&quot;: [],
+ &quot;clock&quot;: {
+  &quot;periods_us&quot;: [],
+  &quot;absolute_accuracy&quot;: &quot;UNRESOLVED: one instrument, no time reference; a period measured here and on another instrument differ by the two clocks&#x27; ppm offsets&quot;,
+  &quot;label&quot;: null
+ },
+ &quot;blocked&quot;: []
+}</pre>
+<h2>Decision trail</h2><table><tr><th>#</th><th>Question</th><th>Phase</th><th>Choice</th><th>Reason</th></tr>
+<tr><td>1</td><td>Q2 airtime</td><td>tx_on</td><td>trace ch 50</td><td>next candidate: quiet when off, most added busy time</td></tr>
+<tr><td>2</td><td>Q3 rate</td><td>tx_on</td><td>pre16 at 125k</td><td>expected information 0.4878 bits, P(positive) 0.2377</td></tr>
+<tr><td>3</td><td>Q3 rate</td><td>tx_on</td><td>pre16 at 250k</td><td>expected information 0.4838 bits, P(positive) 0.2336</td></tr>
+<tr><td>4</td><td>Q3 rate</td><td>tx_on</td><td>pre16 at 50k</td><td>expected information 0.4762 bits, P(positive) 0.226</td></tr>
+<tr><td>5</td><td>Q3 rate</td><td>tx_on</td><td>pre16 at 500k</td><td>expected information 0.398 bits, P(positive) 0.1658</td></tr>
+<tr><td>6</td><td>Q3 rate</td><td>tx_on</td><td>pre16 at 31k</td><td>expected information 0.4112 bits, P(positive) 0.1743</td></tr>
+<tr><td>7</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 125k</td><td>expected information 0.4266 bits, P(positive) 0.1738</td></tr>
+<tr><td>8</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 250k</td><td>expected information 0.3965 bits, P(positive) 0.1589</td></tr>
+<tr><td>9</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 50k</td><td>expected information 0.0792 bits, P(positive) 0.0484</td></tr>
+<tr><td>10</td><td>Q3 rate</td><td>tx_on</td><td>pre16 at 1M</td><td>expected information 0.0485 bits, P(positive) 0.0307</td></tr>
+<tr><td>11</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 500k</td><td>expected information 0.0472 bits, P(positive) 0.0406</td></tr>
+<tr><td>12</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 31k</td><td>expected information 0.0432 bits, P(positive) 0.0396</td></tr>
+<tr><td>13</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 2M</td><td>coverage sweep (planner below its information threshold)</td></tr>
+<tr><td>14</td><td>Q3 rate</td><td>tx_on</td><td>pre8 at 1M</td><td>coverage sweep (planner below its information threshold)</td></tr>
+<tr><td>15</td><td>Q5 length</td><td>tx_on</td><td>64 bytes</td><td>burst class 1242 us = 38 bytes at this rate (lower bound: trace threshold); framing captures take 2x, 32..64 bytes</td></tr>
+<tr><td>16</td><td>Q7 variation</td><td>startup</td><td>capture the bind on ch 50</td><td>identical frames cannot validate a check; the bind changes the content</td></tr>
+<tr><td>17</td><td>Q1 energy</td><td>link_rest</td><td>close-range survey</td><td>on/off contrast unclear at -70 dBm (top: [&#x27;72:+24dB&#x27;, &#x27;9:+13dB&#x27;, &#x27;52:+35dB&#x27;]): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it</td></tr>
+<tr><td>18</td><td>Q7 variation</td><td>link_rest</td><td>link capture on ch 52</td><td>strongest energy of the bound link (new channel preferred)</td></tr>
+<tr><td>19</td><td>Q7 variation</td><td>link_rest</td><td>move throttle during a capture</td><td>link frames at rest decode cleanly but are identical: a moving control changes the content so a check can be validated</td></tr>
+</table><h2>Acquisitions</h2><table><tr><th>Id</th><th>Question</th><th>Phase</th><th>Setup</th><th>Outcome</th><th>Lines</th><th>Note</th></tr>
+<tr><td>A001</td><td>Q1 energy</td><td>tx_off</td><td><code>preset nrf1m / chplan 2400000000 1000000 / rssiscan 0 83 150 70</code></td><td>completed</td><td>85</td><td></td></tr>
+<tr><td>A002</td><td>Q1 energy</td><td>tx_on</td><td><code>preset nrf1m / chplan 2400000000 1000000 / rssiscan 0 83 150 70</code></td><td>completed</td><td>85</td><td></td></tr>
+<tr><td>A003</td><td>Q2 airtime</td><td>tx_on</td><td><code>preset nrf1m / ch 50 / rssitrace 3000 70 30</code></td><td>completed</td><td>291</td><td></td></tr>
+<tr><td>A004</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 125000 62500 89 / ch 50 / sync aaaa 5555 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A005</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf250k / ch 50 / sync aaaa 5555 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A006</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 50000 25000 89 / ch 50 / sync aaaa 5555 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A007</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 500000 250000 89 / ch 50 / sync aaaa 5555 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A008</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 31250 15625 89 / ch 50 / sync aaaa 5555 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A009</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 125000 62500 89 / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A010</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf250k / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>138</td><td></td></tr>
+<tr><td>A011</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 50000 25000 89 / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>1</td><td></td></tr>
+<tr><td>A012</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / ch 50 / sync aaaa 5555 / rxraw 32 75</code></td><td>completed</td><td>2</td><td></td></tr>
+<tr><td>A013</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 500000 250000 89 / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A014</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / phy 31250 15625 89 / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A015</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf2m / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>113</td><td></td></tr>
+<tr><td>A016</td><td>Q3 rate</td><td>tx_on</td><td><code>preset nrf1m / ch 50 / sync aa 55 / rxraw 32 75</code></td><td>completed</td><td>28</td><td></td></tr>
+<tr><td>A017</td><td>Q6 framing</td><td>tx_on</td><td><code>preset nrf250k / ch 50 / sync 373f3f3f / rxraw 64 75</code></td><td>completed</td><td>163</td><td></td></tr>
+<tr><td>A018</td><td>Q7 variation</td><td>startup</td><td><code>preset nrf250k / ch 50 / sync 373f3f3f / rxraw 64 75</code></td><td>completed</td><td>0</td><td></td></tr>
+<tr><td>A019</td><td>Q1 energy</td><td>link_rest</td><td><code>preset nrf1m / chplan 2400000000 1000000 / rssiscan 0 83 150 70</code></td><td>completed</td><td>85</td><td></td></tr>
+<tr><td>A020</td><td>Q1 energy</td><td>tx_off</td><td><code>preset nrf1m / chplan 2400000000 1000000 / rssiscan 0 83 300 45</code></td><td>completed</td><td>85</td><td></td></tr>
+<tr><td>A021</td><td>Q1 energy</td><td>link_rest</td><td><code>preset nrf1m / chplan 2400000000 1000000 / rssiscan 0 83 300 45</code></td><td>completed</td><td>85</td><td></td></tr>
+<tr><td>A022</td><td>Q6 framing</td><td>link_rest</td><td><code>preset nrf250k / ch 52 / sync 373f3f3f / rxraw 64 75</code></td><td>completed</td><td>798</td><td></td></tr>
+<tr><td>A023</td><td>Q7 variation</td><td>link_throttle_half</td><td><code>preset nrf250k / ch 52 / sync 373f3f3f / rxraw 64 75</code></td><td>completed</td><td>742</td><td></td></tr>
+</table></body></html>

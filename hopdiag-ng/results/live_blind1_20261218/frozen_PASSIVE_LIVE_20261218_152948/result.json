@@ -1,0 +1,1560 @@
+{
+ "format": "hdng-passive/1",
+ "supplied": {
+  "controls": [
+   [
+    "throttle",
+    "oneway"
+   ],
+   [
+    "steering",
+    "centred"
+   ]
+  ],
+  "note": "operator statement of which controls exist; nothing about the link"
+ },
+ "findings": [
+  {
+   "id": "energy_tx_on",
+   "label": "MEASURED",
+   "statement": "energy that appears in phase tx_on: channels [50, 65, 56] (survey 150 ms, -70 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "channel": 50,
+      "rise_db": 25,
+      "busy_gain": 0.1046,
+      "busy_off": 0.003770028275212064,
+      "max_on": -29,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 65,
+      "rise_db": 13,
+      "busy_gain": 0.0132,
+      "busy_off": 0.0,
+      "max_on": -59,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 56,
+      "rise_db": 19,
+      "busy_gain": 0.0066,
+      "busy_off": 0.1523988711194732,
+      "max_on": -44,
+      "quiet_when_off": false,
+      "plateau": null
+     }
+    ],
+    "clear": true
+   },
+   "evidence": [
+    "A001",
+    "A002"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 2
+  },
+  {
+   "id": "airtime_ch50",
+   "label": "MEASURED",
+   "statement": "ch 50 bursts: [1241.6, 72.0, 1323.0] us (largest classes); repetition 5319.7",
+   "value": {
+    "classes": [
+     {
+      "length_us": 1241.6,
+      "count": 234,
+      "share": 0.992
+     },
+     {
+      "length_us": 72.0,
+      "count": 1,
+      "share": 0.004
+     },
+     {
+      "length_us": 1323.0,
+      "count": 1,
+      "share": 0.004
+     }
+    ],
+    "period": {
+     "period_us": 5319.697916666667,
+     "se_us": 3.5083063171189384,
+     "sd_us": 46.542942814068496,
+     "n": 176,
+     "packets_per_dwell": 1.0,
+     "shortest_interval_us": 5135,
+     "start_intervals_off_grid": 59,
+     "within_dwell_us": null
+    },
+    "weaker_population": 54
+   },
+   "evidence": [
+    "A003"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 3
+  },
+  {
+   "id": "rate",
+   "label": "MEASURED",
+   "statement": "250000 bit/s: 137 of 138 captures share a 256-bit constant run",
+   "value": {
+    "rate": 250000,
+    "posterior": {
+     "2M": 0.0,
+     "1M": 0.0,
+     "500k": 0.001,
+     "250k": 0.888,
+     "125k": 0.004,
+     "50k": 0.002,
+     "31k": 0.001,
+     "outside_tested_phys": 0.102
+    },
+    "tests": [
+     {
+      "test": [
+       "pre16",
+       "125k"
+      ],
+      "positive": false,
+      "note": "A004: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0072,
+       "1M": 0.0269,
+       "500k": 0.1155,
+       "250k": 0.2738,
+       "125k": 0.0732,
+       "50k": 0.2065,
+       "31k": 0.104,
+       "outside_tested_phys": 0.1928
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "250k"
+      ],
+      "positive": false,
+      "note": "A005: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0092,
+       "1M": 0.0344,
+       "500k": 0.1476,
+       "250k": 0.0715,
+       "125k": 0.0937,
+       "50k": 0.264,
+       "31k": 0.133,
+       "outside_tested_phys": 0.2466
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "50k"
+      ],
+      "positive": false,
+      "note": "A006: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0117,
+       "1M": 0.0435,
+       "500k": 0.1869,
+       "250k": 0.0905,
+       "125k": 0.1186,
+       "50k": 0.0682,
+       "31k": 0.1684,
+       "outside_tested_phys": 0.3122
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "500k"
+      ],
+      "positive": false,
+      "note": "A007: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0137,
+       "1M": 0.0512,
+       "500k": 0.0448,
+       "250k": 0.1063,
+       "125k": 0.1393,
+       "50k": 0.0801,
+       "31k": 0.1978,
+       "outside_tested_phys": 0.3668
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "31k"
+      ],
+      "positive": false,
+      "note": "A008: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0163,
+       "1M": 0.0607,
+       "500k": 0.0532,
+       "250k": 0.1261,
+       "125k": 0.1653,
+       "50k": 0.0951,
+       "31k": 0.0479,
+       "outside_tested_phys": 0.4353
+      }
+     },
+     {
+      "test": [
+       "pre8",
+       "125k"
+      ],
+      "positive": false,
+      "note": "A009: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0191,
+       "1M": 0.0713,
+       "500k": 0.0624,
+       "250k": 0.1481,
+       "125k": 0.02,
+       "50k": 0.1117,
+       "31k": 0.0563,
+       "outside_tested_phys": 0.5111
+      }
+     },
+     {
+      "test": [
+       "pre8",
+       "250k"
+      ],
+      "positive": true,
+      "note": "A010: 138 captures, structured yield 137",
+      "posterior": {
+       "2M": 0.0036,
+       "1M": 0.0135,
+       "500k": 0.0118,
+       "250k": 0.8391,
+       "125k": 0.0038,
+       "50k": 0.0211,
+       "31k": 0.0106,
+       "outside_tested_phys": 0.0965
+      }
+     },
+     {
+      "test": [
+       "xn297",
+       "250k"
+      ],
+      "positive": null,
+      "note": "not executed: family test not offered by this engine (generic framing only)"
+     },
+     {
+      "test": [
+       "pre8",
+       "50k"
+      ],
+      "positive": false,
+      "note": "A011: 1 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0037,
+       "1M": 0.0137,
+       "500k": 0.012,
+       "250k": 0.8553,
+       "125k": 0.0039,
+       "50k": 0.0022,
+       "31k": 0.0108,
+       "outside_tested_phys": 0.0984
+      }
+     },
+     {
+      "test": [
+       "pre16",
+       "1M"
+      ],
+      "positive": false,
+      "note": "A012: 2 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0037,
+       "1M": 0.0028,
+       "500k": 0.0122,
+       "250k": 0.8647,
+       "125k": 0.0039,
+       "50k": 0.0022,
+       "31k": 0.0109,
+       "outside_tested_phys": 0.0995
+      }
+     },
+     {
+      "test": [
+       "pre8",
+       "500k"
+      ],
+      "positive": false,
+      "note": "A013: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0038,
+       "1M": 0.0029,
+       "500k": 0.0013,
+       "250k": 0.8743,
+       "125k": 0.0039,
+       "50k": 0.0023,
+       "31k": 0.0111,
+       "outside_tested_phys": 0.1006
+      }
+     },
+     {
+      "test": [
+       "pre8",
+       "31k"
+      ],
+      "positive": false,
+      "note": "A014: 0 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0038,
+       "1M": 0.0029,
+       "500k": 0.0013,
+       "250k": 0.883,
+       "125k": 0.004,
+       "50k": 0.0023,
+       "31k": 0.0012,
+       "outside_tested_phys": 0.1016
+      }
+     },
+     {
+      "test": [
+       "pre8",
+       "2M"
+      ],
+      "positive": false,
+      "note": "A015: 113 captures, structured yield 47",
+      "posterior": {
+       "2M": 0.0004,
+       "1M": 0.0029,
+       "500k": 0.0013,
+       "250k": 0.8861,
+       "125k": 0.004,
+       "50k": 0.0023,
+       "31k": 0.0012,
+       "outside_tested_phys": 0.1019
+      }
+     },
+     {
+      "test": [
+       "pre8",
+       "1M"
+      ],
+      "positive": false,
+      "note": "A016: 28 captures, structured yield None",
+      "posterior": {
+       "2M": 0.0004,
+       "1M": 0.0003,
+       "500k": 0.0013,
+       "250k": 0.8884,
+       "125k": 0.004,
+       "50k": 0.0023,
+       "31k": 0.0012,
+       "outside_tested_phys": 0.1022
+      }
+     }
+    ]
+   },
+   "evidence": [
+    "A010"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 16
+  },
+  {
+   "id": "sync",
+   "label": "DERIVED",
+   "statement": "constant run cdcfcfcfcf338fd5e07bef5a99056c3b1293fb022d951bfb3bfe6c28ee09ff3b; derived 32-bit sync 373f3f3f (self-period 32 bits)",
+   "value": {
+    "sync": "373f3f3f",
+    "constant_prefix_hex": "cdcfcfcfcf338fd5e07bef5a99056c3b1293fb022d951bfb3bfe6c28ee09ff3b",
+    "rotations_in_run": [
+     [
+      1,
+      "6e7e7e7e",
+      3
+     ],
+     [
+      2,
+      "dcfcfcfc",
+      4
+     ],
+     [
+      3,
+      "b9f9f9f9",
+      5
+     ]
+    ]
+   },
+   "evidence": [
+    "A010"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 16
+  },
+  {
+   "id": "framing_tx_on",
+   "label": "UNRESOLVED",
+   "statement": "no validated check in tx_on (163 distinct frames; decodes cleanly but frames are identical: needs content variation)",
+   "value": {
+    "clean_but_unvalidated": [
+     {
+      "offset_bits": 5,
+      "coded_bytes": 6,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 8,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 10,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     },
+     {
+      "offset_bits": 5,
+      "coded_bytes": 12,
+      "pn9_bit_reversed": true,
+      "distinct_plaintexts": 1,
+      "note": "decodes with <= 2 path errors but too few distinct plaintexts to validate a check (identical frames): not a decoding failure"
+     }
+    ],
+    "configs_tried": 111840
+   },
+   "evidence": [
+    "A017"
+   ],
+   "phase": "tx_on",
+   "after_acquisitions": 17
+  },
+  {
+   "id": "energy_link_rest",
+   "label": "MEASURED",
+   "statement": "energy that appears in phase link_rest: channels [52, 72, 37, 59] (survey 300 ms, -45 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "channel": 52,
+      "rise_db": 23,
+      "busy_gain": 0.3449,
+      "busy_off": 0.0004714757190004715,
+      "max_on": -21,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 72,
+      "rise_db": 16,
+      "busy_gain": 0.0009,
+      "busy_off": 0.0,
+      "max_on": -45,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 37,
+      "rise_db": 17,
+      "busy_gain": 0.0005,
+      "busy_off": 0.0,
+      "max_on": -34,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 59,
+      "rise_db": 15,
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "max_on": -46,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 66,
+      "rise_db": 11,
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "max_on": -51,
+      "quiet_when_off": true,
+      "plateau": null
+     },
+     {
+      "channel": 46,
+      "rise_db": 9,
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "max_on": -46,
+      "quiet_when_off": true,
+      "plateau": null
+     }
+    ],
+    "clear": true
+   },
+   "evidence": [
+    "A020",
+    "A021"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 21
+  },
+  {
+   "id": "framing_link",
+   "label": "UNRESOLVED",
+   "statement": "no validated check in link (400 distinct frames; no clean decode)",
+   "value": {
+    "clean_but_unvalidated": [],
+    "configs_tried": 111840
+   },
+   "evidence": [
+    "A022"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 22
+  },
+  {
+   "id": "framing_link_varied",
+   "label": "UNRESOLVED",
+   "statement": "no validated check in link_varied (400 distinct frames; no clean decode)",
+   "value": {
+    "clean_but_unvalidated": [],
+    "configs_tried": 111840
+   },
+   "evidence": [
+    "A023"
+   ],
+   "phase": "link_rest",
+   "after_acquisitions": 23
+  }
+ ],
+ "decisions": [
+  {
+   "n": 1,
+   "question": "Q2 airtime",
+   "phase": "tx_on",
+   "choice": "trace ch 50",
+   "reason": "next candidate: quiet when off, most added busy time",
+   "after_acquisitions": 2
+  },
+  {
+   "n": 2,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 125k",
+   "reason": "expected information 0.4878 bits, P(positive) 0.2377",
+   "after_acquisitions": 3
+  },
+  {
+   "n": 3,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 250k",
+   "reason": "expected information 0.4838 bits, P(positive) 0.2336",
+   "after_acquisitions": 4
+  },
+  {
+   "n": 4,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 50k",
+   "reason": "expected information 0.4762 bits, P(positive) 0.226",
+   "after_acquisitions": 5
+  },
+  {
+   "n": 5,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 500k",
+   "reason": "expected information 0.398 bits, P(positive) 0.1658",
+   "after_acquisitions": 6
+  },
+  {
+   "n": 6,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 31k",
+   "reason": "expected information 0.4112 bits, P(positive) 0.1743",
+   "after_acquisitions": 7
+  },
+  {
+   "n": 7,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 125k",
+   "reason": "expected information 0.4266 bits, P(positive) 0.1738",
+   "after_acquisitions": 8
+  },
+  {
+   "n": 8,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 250k",
+   "reason": "expected information 0.3965 bits, P(positive) 0.1589",
+   "after_acquisitions": 9
+  },
+  {
+   "n": 9,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 50k",
+   "reason": "expected information 0.0792 bits, P(positive) 0.0484",
+   "after_acquisitions": 10
+  },
+  {
+   "n": 10,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre16 at 1M",
+   "reason": "expected information 0.0485 bits, P(positive) 0.0307",
+   "after_acquisitions": 11
+  },
+  {
+   "n": 11,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 500k",
+   "reason": "expected information 0.0472 bits, P(positive) 0.0406",
+   "after_acquisitions": 12
+  },
+  {
+   "n": 12,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 31k",
+   "reason": "expected information 0.0432 bits, P(positive) 0.0396",
+   "after_acquisitions": 13
+  },
+  {
+   "n": 13,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 2M",
+   "reason": "coverage sweep (planner below its information threshold)",
+   "after_acquisitions": 14
+  },
+  {
+   "n": 14,
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "choice": "pre8 at 1M",
+   "reason": "coverage sweep (planner below its information threshold)",
+   "after_acquisitions": 15
+  },
+  {
+   "n": 15,
+   "question": "Q5 length",
+   "phase": "tx_on",
+   "choice": "64 bytes",
+   "reason": "burst class 1242 us = 38 bytes at this rate (lower bound: trace threshold); framing captures take 2x, 32..64 bytes",
+   "after_acquisitions": 16
+  },
+  {
+   "n": 16,
+   "question": "Q7 variation",
+   "phase": "startup",
+   "choice": "capture the bind on ch 50",
+   "reason": "identical frames cannot validate a check; the bind changes the content",
+   "after_acquisitions": 17
+  },
+  {
+   "n": 17,
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "choice": "close-range survey",
+   "reason": "on/off contrast unclear at -70 dBm (top: ['72:+24dB', '9:+13dB', '52:+35dB']): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it",
+   "after_acquisitions": 19
+  },
+  {
+   "n": 18,
+   "question": "Q7 variation",
+   "phase": "link_rest",
+   "choice": "link capture on ch 52",
+   "reason": "strongest energy of the bound link (new channel preferred)",
+   "after_acquisitions": 21
+  },
+  {
+   "n": 19,
+   "question": "Q7 variation",
+   "phase": "link_rest",
+   "choice": "move throttle during a capture",
+   "reason": "link frames at rest decode cleanly but are identical: a moving control changes the content so a check can be validated",
+   "after_acquisitions": 22
+  }
+ ],
+ "acquisitions": [
+  {
+   "id": "A001",
+   "question": "Q1 energy",
+   "phase": "tx_off",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "baseline: nothing of the operator's switched on (150 ms, -70 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A002",
+   "question": "Q1 energy",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A003",
+   "question": "Q2 airtime",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rssitrace",
+    "rate": 1000000,
+    "ch": 50,
+    "ms": 3000,
+    "min_dbm": -70,
+    "gap": 30
+   },
+   "reason": "burst lengths give the bit-rate prior; burst starts the repetition",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "ch 50",
+    "rssitrace 3000 70 30"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 291,
+   "instrument_s": 3.0
+  },
+  {
+   "id": "A004",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 125000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 125k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 125000 62500 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A005",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 250k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A006",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 50000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 50k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 50000 25000 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A007",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 500000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 500k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 500000 250000 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A008",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 31250,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 31k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 31250 15625 89",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A009",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 125000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 125k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 125000 62500 89",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A010",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 250k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 138,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A011",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 50000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 50k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 50000 25000 89",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 1,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A012",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 1000000,
+    "ch": 50,
+    "sync": "aaaa",
+    "alt": "5555",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 1M",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "ch 50",
+    "sync aaaa 5555",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 2,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A013",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 500000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 500k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 500000 250000 89",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A014",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 31250,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 31k",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "phy 31250 15625 89",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A015",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 2000000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 2M",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf2m",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 113,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A016",
+   "question": "Q3 rate",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 1000000,
+    "ch": 50,
+    "sync": "aa",
+    "alt": "55",
+    "len": 32,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "preamble-synchronised capture at 1M",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "ch 50",
+    "sync aa 55",
+    "rxraw 32 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 28,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A017",
+   "question": "Q6 framing",
+   "phase": "tx_on",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "anchored capture after the derived sync",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 163,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A018",
+   "question": "Q7 variation",
+   "phase": "startup",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 50,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 10,
+    "min_dbm": -75
+   },
+   "reason": "bind / start-up capture",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 50",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 0,
+   "instrument_s": 10
+  },
+  {
+   "id": "A019",
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 150,
+    "min_dbm": -70
+   },
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 12.6
+  },
+  {
+   "id": "A020",
+   "question": "Q1 energy",
+   "phase": "tx_off",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 300,
+    "min_dbm": -45
+   },
+   "reason": "baseline: nothing of the operator's switched on (300 ms, -45 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 25.2
+  },
+  {
+   "id": "A021",
+   "question": "Q1 energy",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rssiscan",
+    "rate": 1000000,
+    "first": 0,
+    "last": 83,
+    "ms": 300,
+    "min_dbm": -45
+   },
+   "reason": "same survey with the operator's device switched on (300 ms, -45 dBm)",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf1m",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 85,
+   "instrument_s": 25.2
+  },
+  {
+   "id": "A022",
+   "question": "Q6 framing",
+   "phase": "link_rest",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "anchored link capture",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 798,
+   "instrument_s": 4.0
+  },
+  {
+   "id": "A023",
+   "question": "Q7 variation",
+   "phase": "link_throttle_half",
+   "request": {
+    "kind": "rxraw",
+    "rate": 250000,
+    "ch": 52,
+    "sync": "373f3f3f",
+    "alt": null,
+    "len": 64,
+    "seconds": 4.0,
+    "min_dbm": -75
+   },
+   "reason": "capture with a control moved",
+   "outcome": "completed",
+   "note": null,
+   "setup": [
+    "preset nrf250k",
+    "ch 52",
+    "sync 373f3f3f",
+    "rxraw 64 75"
+   ],
+   "served_by": [
+    [
+     "live",
+     "dongle0"
+    ]
+   ],
+   "lines": 742,
+   "instrument_s": 4.0
+  }
+ ],
+ "phases": [
+  {
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline.",
+   "answered": true,
+   "after_acquisitions": 0
+  },
+  {
+   "phase": "tx_on",
+   "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up.",
+   "answered": true,
+   "after_acquisitions": 1
+  },
+  {
+   "phase": "startup",
+   "prompt": "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on.",
+   "answered": true,
+   "after_acquisitions": 17
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest.",
+   "answered": true,
+   "after_acquisitions": 18
+  },
+  {
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline.",
+   "answered": true,
+   "after_acquisitions": 19
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest.",
+   "answered": true,
+   "after_acquisitions": 20
+  },
+  {
+   "phase": "link_throttle_half",
+   "prompt": "Move THROTTLE to HALF and hold it.",
+   "answered": true,
+   "after_acquisitions": 22
+  },
+  {
+   "phase": "link_rest",
+   "prompt": "All controls back to rest.",
+   "answered": true,
+   "after_acquisitions": 23
+  }
+ ],
+ "instrument_model": {
+  "instrument": "dongle0",
+  "max_raw_bytes_accepted": {
+   "value": 64,
+   "label": "MEASURED"
+  },
+  "settings": [
+   {
+    "setting": "rxraw_len",
+    "value": "32",
+    "ok": true,
+    "evidence": "A016"
+   },
+   {
+    "setting": "rxraw_len",
+    "value": "64",
+    "ok": true,
+    "evidence": "A023"
+   }
+  ],
+  "rearm": {
+   "assumed_us": 200,
+   "label": "ASSUMED",
+   "upper_bound_us": 1509,
+   "upper_bound_label": "BOUND",
+   "bound_evidence": "A016"
+  },
+  "capture_intervals": [
+   {
+    "rate": 250000,
+    "bytes": 32,
+    "min_interval_us": 5319,
+    "busy_us": 1024,
+    "evidence": "A010",
+    "label": "MEASURED"
+   },
+   {
+    "rate": 250000,
+    "bytes": 64,
+    "min_interval_us": 3891,
+    "busy_us": 2048,
+    "evidence": "A023",
+    "label": "MEASURED"
+   },
+   {
+    "rate": 1000000,
+    "bytes": 32,
+    "min_interval_us": 1765,
+    "busy_us": 256,
+    "evidence": "A016",
+    "label": "MEASURED"
+   },
+   {
+    "rate": 2000000,
+    "bytes": 32,
+    "min_interval_us": 1769,
+    "busy_us": 128,
+    "evidence": "A015",
+    "label": "MEASURED"
+   }
+  ],
+  "noise_floor_dbm": {
+   "median_max": -47.0,
+   "label": "MEASURED",
+   "samples": 168
+  },
+  "frame_level_dbm": {
+   "min": -108,
+   "max": -26,
+   "label": "MEASURED"
+  },
+  "offchannel_response": [],
+  "sync_equivalence": [],
+  "capture_window_limits": [],
+  "clock": {
+   "periods_us": [],
+   "absolute_accuracy": "UNRESOLVED: one instrument, no time reference; a period measured here and on another instrument differ by the two clocks' ppm offsets",
+   "label": null
+  },
+  "blocked": []
+ },
+ "effort": {
+  "acquisitions": 23,
+  "instrument_seconds": 165.2,
+  "operator_actions": 8,
+  "corpus_gaps": 0,
+  "wall_s": 443.1
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "format": "hdng-acceptance-corpus/1",
+ "name": "first real blind hardware run of the passive engine (frozen)",
+ "instrument": "Sonoff ZBDongle-P (CC2652P), mpm-v2 bench, unmodified",
+ "receive_only": true,
+ "sources": [
+  {
+   "id": "LIVE_BLIND1",
+   "path": "sources/LIVE_BLIND1_transcript.log.gz",
+   "sha256": "7108bf439042f1039ee9d99fc5d8e331e09ad7129281de4037c039d054b271d4",
+   "bytes": 469099,
+   "provenance": "runs/PASSIVE_LIVE_20261218_152948/transcript_dongle0.log, frozen unchanged (results/live_blind1_20261218/FREEZE.sha256)"
+  }
+ ],
+ "states": "states.json"
+}

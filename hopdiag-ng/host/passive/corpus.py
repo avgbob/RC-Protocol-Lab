@@ -161,6 +161,12 @@ def state_of(states, seg):
     for r in states["rules"]:
         if r["source"] != seg.source:
             continue
+        if r.get("marker_phase"):
+            # a run of this engine: its own operator markers carry the phase it requested ("operator: [phase] ...")
+            m = re.search(r"operator: \[([A-Za-z0-9_]+)\]", seg.marker or "")
+            if m:
+                return m.group(1)
+            continue
         if "marker" in r and not re.search(r["marker"], seg.marker or "", re.I):
             continue
         if "lines" in r and not (r["lines"][0] <= seg.line_from <= r["lines"][1]):

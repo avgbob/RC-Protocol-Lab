@@ -211,6 +211,7 @@ class LiveInstrument:
         self.b = adapter_inst
         self.id = getattr(adapter_inst, "id", "dongle0")
         self.phase = None
+        self.live = True                 # operator actions can happen while a capture runs
 
     def acquire(self, req):
         setup = setup_lines(req)
