@@ -1,0 +1,1101 @@
+"""HOPDIAG-NG passive discovery engine (receive-only, deterministic, no AI at run time).
+
+The engine keeps a list of OPEN QUESTIONS about the unknown link and, at every step, takes the first question (in
+dependency order) that has an acquisition worth making, chooses that acquisition by stated rules or expected
+information gain, runs it, analyses it, and records the decision with its reason. Operator actions (power a
+transmitter, move a control) are requests the engine makes when a question needs a new operating phase.
+
+  Q1 energy        where is RF energy that the operator's action switches on        (rssiscan, phase on vs off)
+  Q2 airtime       burst lengths / repetition on the strongest candidates           (rssitrace)
+  Q3 rate          which bit rate demodulates into bit-synchronous structure        (RatePlanner: information gain)
+  Q4 sync          a long sync word derived from the constant bits; alignment ambiguity of that word (rotations)
+  Q5 length        capture length from the burst airtime and, once known, the coded block (instrument model)
+  Q6 framing       plain CRC search; FEC (conv + interleave + PN9) search with exhaustive fallback; what the check
+                   covers; embedded second check
+  Q7 variation     identical frames cannot validate a check: ask for another operating phase (bind, link, controls)
+  Q8 transfer      a validated configuration is applied to the other phases' frames (pre-specified hypothesis)
+  Q9 fields        guided control steps -> bytes that follow each control
+  Q10 timing       repeat period / frames per dwell with the shortest capture that holds the frame
+  Q11 emitters     receiver-only phase: does the receiver transmit, where, what; off-channel copies
+  Q12 relations    identity bytes of different emitters/phases and simple arithmetic relations between them
+  Q13 consistency  does the RF content agree with what the operator declared
+
+Every conclusion carries a label (MEASURED / DERIVED / INFERRED / UNRESOLVED) and the acquisitions it rests on."""
+from __future__ import annotations
+
+import itertools
+import math
+import os
+import statistics
+import sys
+import time
+from collections import Counter, defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "blindrf"), os.path.join(HERE, "..", "third_party")]
+import analysis as an  # noqa: E402
+import fec_search as fs  # noqa: E402
+import session as bs  # noqa: E402
+from calibration import InstrumentModel  # noqa: E402
+import emitters as EM  # noqa: E402
+from hopdiag_fingerprints.decoders.cc2500_fec import decode_cc2500_fec_interleaved  # noqa: E402  (Grok, reused)
+
+ENGINE_VERSION = "hdng-passive/1"
+RATE_ID = {r["id"]: r["rate"] for r in bs.RATES}
+PRE8 = ("aa", "55")
+PRE16 = ("aaaa", "5555")
+
+# guided control steps (operator statement of which controls exist; used only to choose steps)
+CONTROL_STEPS = {
+    "centred": [("left", "full LEFT"), ("right", "full RIGHT")],
+    "oneway": [("half", "HALF"), ("full", "FULL")],
+}
+
+
+def family_keys(pts, share=0.9):
+    """content-family key per plaintext: the bytes at positions that are constant in >= 90 % of the frames (a
+    counter or a control byte varies; identity and type bytes do not)"""
+    if not pts:
+        return {}
+    n = min(len(p) for p in pts)
+    const = [i for i in range(n) if Counter(p[i] for p in pts).most_common(1)[0][1] >= share * len(pts)]
+    return {p: bytes(p[i] for i in const).hex() + "@" + ",".join(map(str, const)) for p in set(pts)}
+
+
+def bits_of(h):
+    return an.to_bits(bytes.fromhex(h)) if h else []
+
+
+def bhex(bits):
+    return fs._bytes(bits).hex()
+
+
+class Engine:
+    def __init__(self, inst, operator, controls=None, progress=None, budget_acq=120, seconds=4.0):
+        self.inst = inst
+        self.op = operator
+        self.controls = controls or []
+        self.progress_cb = progress or (lambda r: None)
+        self.budget_acq = budget_acq
+        self.secs = seconds
+        self.model = InstrumentModel(getattr(inst, "id", "inst0"))
+        self.acq = []                  # every acquisition: request, outcome, served_by, reason
+        self.decisions = []            # every planner decision: question, choice, reason
+        self.findings = []
+        self.phase = None
+        self.phases_visited = []
+        self.k = {}                    # knowledge accumulated (rate, sync, channels, cell, ...)
+        self.families = {}             # name -> decoded family record
+        self.t0 = time.monotonic()
+        self.instrument_s = 0.0
+
+    # ================================================================== infrastructure
+    def log(self, stage, msg, **kw):
+        rec = {"t_s": round(time.monotonic() - self.t0, 2), "phase": self.phase, "stage": stage, "msg": msg,
+               "acquisitions": len(self.acq), **kw}
+        self.progress_cb(rec)
+
+    def decide(self, q, choice, reason, **kw):
+        self.decisions.append({"n": len(self.decisions) + 1, "question": q, "phase": self.phase, "choice": choice,
+                               "reason": reason, "after_acquisitions": len(self.acq), **kw})
+        self.log(q, "%s -- %s" % (choice, reason))
+
+    def find(self, fid, label, statement, value, evidence, **kw):
+        f = {"id": fid, "label": label, "statement": statement, "value": value, "evidence": evidence,
+             "phase": self.phase, "after_acquisitions": len(self.acq), **kw}
+        self.findings = [x for x in self.findings if x["id"] != fid] + [f]
+        self.log("finding", "%s [%s] %s" % (fid, label, statement))
+        return f
+
+    def set_phase(self, phase, prompt, controls=None):
+        if self.phase == phase:
+            return True
+        self.phase = phase
+        self.inst.phase = phase            # an operator back-end may map it (replay: to the recorded phase)
+        ok = self.op(phase, prompt, controls)
+        self.phases_visited.append({"phase": phase, "prompt": prompt, "answered": bool(ok),
+                                    "after_acquisitions": len(self.acq)})
+        return ok
+
+    def acquire(self, q, req, reason):
+        if len(self.acq) >= self.budget_acq:
+            raise BudgetExhausted()
+        req = dict(req)
+        if req["kind"] == "rxraw":
+            req.setdefault("seconds", self.secs)
+            req.setdefault("min_dbm", -75)
+        res = self.inst.acquire(req)
+        aid = "A%03d" % (len(self.acq) + 1)
+        dur = req.get("seconds") or (req.get("ms", 0) / 1000.0 * ((req.get("last", 0) - req.get("first", 0) + 1)
+                                                                  if req["kind"] == "rssiscan" else 1))
+        self.instrument_s += dur
+        rec = {"id": aid, "question": q, "phase": self.phase, "request": req, "reason": reason,
+               "outcome": res.get("outcome"), "note": res.get("note"), "setup": res.get("setup"),
+               "served_by": res.get("served_by"), "lines": len(res.get("lines", [])), "instrument_s": dur}
+        self.acq.append(rec)
+        if res.get("outcome") == "corpus_gap":
+            self.model.gap(q, res.get("note"), aid)
+        if req["kind"] == "rxraw" and res.get("outcome") == "completed":
+            self.model.setting("rxraw_len", req["len"], True, aid)
+        self.log(q, "%s %s -> %s (%d lines)%s" % (aid, " / ".join(res.get("setup") or []), res.get("outcome"),
+                                                 rec["lines"], (" note: " + res["note"]) if res.get("note") else ""))
+        return aid, res.get("lines", []), res
+
+    def raw(self, q, ch, sync, nbytes, reason, alt=None, rate=None, seconds=None, min_dbm=-75):
+        """rxraw; a corpus gap caused by a long sync is retried once with the sync shortened from the front to
+        24 bits (a live bench answers the long one; the recording cannot)"""
+        if alt is None and sync == self.k.get("sync"):
+            alt = self.k.get("sync_alt")
+        req = {"kind": "rxraw", "rate": rate or self.k["rate"], "ch": ch, "sync": sync, "alt": alt, "len": nbytes,
+               "seconds": seconds or self.secs, "min_dbm": min_dbm}
+        aid, lines, res = self.acquire(q, req, reason)
+        used = sync
+        if res.get("outcome") == "corpus_gap" and len(sync) > 6 and "shorter sync" in (res.get("note") or ""):
+            used = sync[-6:]
+            aid, lines, res = self.acquire(q, dict(req, sync=used, len=nbytes),
+                                           "retry with the last 24 bits of the derived sync (recording window)")
+        n2 = nbytes
+        while res.get("outcome") == "corpus_gap" and "too short" in (res.get("note") or "") and n2 > 32:
+            n2 = max(32, n2 - 8)
+            aid, lines, res = self.acquire(q, dict(req, sync=used, len=n2),
+                                           "retry %d bytes (recording window shorter than requested)" % n2)
+        if n2 != nbytes and res.get("outcome") == "completed":
+            self.model.window(nbytes, n2, aid)
+        caps = an.parse_raw(lines)
+        for c in caps:
+            c["_sync"] = used
+            c["_alt"] = alt
+            c["_aid"] = aid
+        self.model.frame_levels([c.get("rssi") for c in caps])
+        self.model.captures([c["t"] for c in caps if "t" in c], nbytes, req["rate"], aid)
+        return aid, caps, res
+
+    # ================================================================== Q1 / Q2 energy
+    SURVEYS = [  # (dwell ms, threshold dBm, operator instruction): the second is taken only if the first is unclear
+        (150, -70, None),
+        (300, -45, "Place the operator's device within about 30 cm of the instrument (close range)."),
+    ]
+
+    def survey(self, q, reason, ms=150, dbm=-70):
+        aid, lines, res = self.acquire(q, {"kind": "rssiscan", "rate": 1_000_000, "first": 0, "last": 83, "ms": ms,
+                                           "min_dbm": dbm}, reason)
+        return aid, bs.parse_rssiscan(lines), res
+
+    @staticmethod
+    def rank(cands):
+        """a link transmits all the time: added BUSY TIME is the robust statistic; a max-hold rise alone can be one
+        burst of another user (found on the real survey: a single -25 dBm spike on ch 39 outranked the transmitter)"""
+        return sorted(cands, key=lambda c: (not c["quiet_when_off"], -(c["busy_gain"] >= 0.02),
+                                            -c["busy_gain"], -c["rise_db"], c["channel"]))
+
+    @staticmethod
+    def clear(cands):
+        """an unambiguous new emitter: >= 10 dB rise, >= 2 % more busy time, quiet when off"""
+        return bool(cands) and cands[0]["rise_db"] >= 10 and cands[0]["busy_gain"] >= 0.02 and cands[0]["quiet_when_off"]
+
+    def q_energy(self, on_phase, prompt):
+        cands, used = [], None
+        for k, (ms, dbm, extra) in enumerate(self.SURVEYS):
+            key = ("off", ms, dbm)
+            if key not in self.k:
+                self.set_phase("tx_off", "Everything OFF (transmitter and receiver). Baseline.")
+                if extra:
+                    self.op("tx_off", extra, None)
+                aid, off, res = self.survey("Q1 energy", "baseline: nothing of the operator's switched on (%d ms, %d dBm)"
+                                            % (ms, dbm), ms, dbm)
+                self.k[key] = (aid, off)
+                self.model.survey_noise([v["max"] for v in off.values()])
+            self.set_phase(on_phase, prompt)
+            if extra:
+                self.op(on_phase, extra, None)
+            aid, on, res = self.survey("Q1 energy", "same survey with the operator's device switched on (%d ms, %d dBm)"
+                                       % (ms, dbm), ms, dbm)
+            offaid, off = self.k[key]
+            cands = self.rank(bs.ranked_channels(off, on)) if on and off else []
+            self.k.setdefault("surveys", {})[(on_phase, ms, dbm)] = (aid, on)
+            used = (offaid, aid, ms, dbm)
+            if self.clear(cands) or k == len(self.SURVEYS) - 1:
+                break
+            self.decide("Q1 energy", "close-range survey", "on/off contrast unclear at %d dBm (top: %s): Wi-Fi and other "
+                        "users dominate; a closer device and a %d dBm threshold separate it" % (
+                            dbm, ["%d:+%ddB" % (c["channel"], c["rise_db"]) for c in cands[:3]], self.SURVEYS[k + 1][1]))
+        if not cands:
+            self.decide("Q1 energy", "no new energy in phase %s" % on_phase, "surveys gave no candidate")
+            return []
+        top = [c["channel"] for c in cands[:4]]
+        self.find("energy_" + on_phase, "MEASURED" if self.clear(cands) else "INFERRED",
+                  "energy that appears in phase %s: channels %s (survey %d ms, %d dBm)" % (on_phase, top, used[2], used[3]),
+                  {"candidates": cands[:6], "clear": self.clear(cands)}, [used[0], used[1]])
+        return cands
+
+    def q_airtime(self, ch):
+        aid, lines, res = self.acquire("Q2 airtime", {"kind": "rssitrace", "rate": 1_000_000, "ch": ch, "ms": 3000,
+                                                      "min_dbm": -70, "gap": 30},
+                                       "burst lengths give the bit-rate prior; burst starts the repetition")
+        bursts = bs.parse_bursts(lines)
+        if not bursts:
+            return aid, [], None
+        strong, weak = bs.split_levels(bursts)
+        cls = bs.length_classes([b[1] for b in strong])
+        per = an.period_estimate([b[0] for b in strong])
+        self.find("airtime_ch%d" % ch, "MEASURED", "ch %d bursts: %s us (largest classes); repetition %s" % (
+            ch, [c["length_us"] for c in cls[:3]], round(per["period_us"], 1) if per else "n/a"),
+            {"classes": cls[:4], "period": per, "weaker_population": len(weak)}, [aid])
+        return aid, cls, per
+
+    # ================================================================== Q3 rate
+    def q_rate(self, ch, classes):
+        planner = bs.RatePlanner(bs.airtime_prior(classes))
+        self.k["planner"] = planner
+        found = None
+        for step in range(14):
+            c = planner.choose() or planner.coverage_next()
+            if not c:
+                break
+            kind, rid = c["test"]
+            if kind == "xn297" or rid not in RATE_ID:
+                planner.refused(c["test"], "family test not offered by this engine (generic framing only)")
+                continue
+            sync, alt = PRE8 if kind == "pre8" else PRE16
+            self.decide("Q3 rate", "%s at %s" % (kind, rid), "expected information %s bits, P(positive) %s" % (
+                c.get("info_bits"), c.get("p_positive")) if c.get("info_bits") is not None else c.get("reason", ""))
+            aid, caps, res = self.raw("Q3 rate", ch, sync, 32, "preamble-synchronised capture at %s" % rid, alt=alt,
+                                      rate=RATE_ID[rid])
+            if res.get("outcome") == "corpus_gap":
+                planner.refused(c["test"], "corpus gap: " + (res.get("note") or ""))
+                continue
+            if res.get("outcome") != "completed":
+                planner.refused(c["test"], "instrument: " + (res.get("note") or res.get("outcome")))
+                self.model.setting("rate", rid, False, aid)
+                continue
+            st = an.structure(caps)
+            pos = bool(st.get("structured")) and st.get("structured_yield", 0) >= 5
+            planner.observe(c["test"], pos, "%s: %d captures, structured yield %s" % (aid, len(caps), st.get("structured_yield")))
+            if pos and (found is None or st["structured_yield"] > found[2]["structured_yield"]):
+                found = (rid, aid, st, caps)
+            top = max(planner.post.items(), key=lambda kv: kv[1])
+            if found and top[0] == found[0] and top[1] >= 0.95:
+                break
+        if not found:
+            self.find("rate", "UNRESOLVED", "no tested bit rate gave bit-synchronous structure",
+                      {"history": planner.history}, [a["id"] for a in self.acq if a["question"] == "Q3 rate"])
+            return None
+        rid, aid, st, caps = found
+        self.k["rate"] = RATE_ID[rid]
+        self.k["rate_caps"] = caps
+        self.k["rate_sync"] = PRE8 if caps and caps[0].get("_sync") == PRE8[0] else PRE16
+        self.find("rate", "MEASURED", "%d bit/s: %d of %d captures share a %d-bit constant run" % (
+            RATE_ID[rid], st["structured_yield"], st["captures"], st.get("constant_prefix_bits", 0)),
+            {"rate": RATE_ID[rid], "posterior": {k: round(v, 3) for k, v in planner.post.items()},
+             "tests": planner.history}, [aid])
+        return st, caps, aid
+
+    # ================================================================== Q4 sync
+    def q_sync(self, st, aid, ch):
+        const = st.get("constant_prefix") or []
+        cands = an.sync_candidates(const)
+        # the EARLIEST unique, non-preamble, bench-configurable word: a word that starts later may end inside the
+        # data and cut off the first bits of what follows (seen on a held-out simulated transmitter); periodic
+        # self-overlap is handled later by the rotation test
+        ok = [c for c in cands if c["bench_configurable"] and c["unique_in_prefix"] and not c["preamble_like"]]
+        ok.sort(key=lambda c: (-c["bits"], c["start_bit"]))
+        best = ok[0] if ok else None
+        if not best:
+            self.find("sync", "UNRESOLVED", "no unique bench-configurable sync in the constant run", {"candidates": cands}, [aid])
+            return None
+        sync = best["hex_left_aligned"][:best["bits"] // 4]
+        self.k["sync"] = sync
+        self.k["const_hex"] = st.get("constant_prefix_hex")
+        # alignment ambiguity: other windows of the run that equal the chosen word rotated by 1..7 bits
+        pat = [int(x) for x in best["pattern_bits"]]
+        rot = []
+        for s in range(1, 8):
+            for a in range(0, len(const) - len(pat) + 1):
+                w = const[a:a + len(pat)]
+                if w == pat[s:] + pat[:s]:
+                    rot.append((s, bhex(w), a))
+                    break
+        self.find("sync", "DERIVED", "constant run %s; derived %d-bit sync %s (self-period %d bits)" % (
+            st.get("constant_prefix_hex"), best["bits"], sync, best["self_period_bits"]),
+            {"sync": sync, "constant_prefix_hex": st.get("constant_prefix_hex"), "rotations_in_run": rot[:3]}, [aid])
+        self.k["sync_rotations"] = rot
+        return sync
+
+    def q_sync_ambiguity(self, ch, ref_caps, nbytes):
+        """capture with a rotation of the derived sync: the same family, k bits later = alignment equivalence"""
+        rot = self.k.get("sync_rotations") or []
+        if not rot:
+            return
+        s, w, a = rot[0]
+        self.decide("Q4 sync", "test rotated sync %s" % w, "the derived word repeats inside the constant run with a "
+                    "%d-bit rotation: two configured words could select the same frames at different alignments" % s)
+        aid, caps, res = self.raw("Q4 sync", ch, w, nbytes, "alignment-equivalence test")
+        if res.get("outcome") != "completed" or not caps:
+            self.find("sync_ambiguity", "UNRESOLVED", "rotation test not answered (%s)" % (res.get("note") or "no captures"), {}, [aid])
+            return
+        out, st = self.transfer(caps)
+        if not out:
+            self.find("sync_ambiguity", "MEASURED", "rotated sync %s gives no decodable frames" % w, {}, [aid])
+            return
+        # block start relative to the first captured bit: 0 with the re-anchored word; k < 0 = capture starts k bits late
+        offs = Counter(o["data_bits_before"] for o in out)
+        k, n = offs.most_common(1)[0]
+        base = self.k.get("sync_offset_bits", 0)
+        shift = base - k
+        self.model.sync_equiv(self.k["sync"], w, shift, aid)
+        self.find("sync_shift_artifact", "MEASURED", "sync %s selects the same frames as %s, %d bit(s) %s (%d of %d "
+                  "decoded frames): configured words inside a repeated byte are alignment-equivalent" % (
+                      w, self.k["sync"], abs(shift), "later" if shift > 0 else "earlier", n, len(out)),
+                  {"configured": w, "equivalent": self.k["sync"], "shift_bits": shift, "valid_frames": len(out)}, [aid])
+
+    # ================================================================== Q6 framing
+    def fec(self, caps, const_bits, known=None, tag=""):
+        vecs = [an.to_bits(c["data"]) for c in caps if "data" in c]
+        r = fs.search_with_fallback(vecs, const_bits, known_inits=known, deadline_s=240)
+        return r["result"]
+
+    def q_framing(self, name, caps, aid):
+        st = an.structure(caps, anchored=True)
+        const_bits = st.get("constant_prefix_bits", 0)
+        # plain check first (no coding): CRC-8/16 variants, plain / PN9 / inverted, coverage and position searched
+        if st.get("members") and len(st["members"]) >= 3:
+            pr = an.crc_search(st["members"], off_lo=0, off_hi=min(64, max(8, const_bits + 16)))
+            if pr["accepted"]:
+                cell = dict(pr["accepted"][0], kind="plain")
+                self.k["cell"] = cell
+                self.find("framing", "DERIVED", "uncoded frame, %s (%s) init %s over %d bits starting %d bits after the "
+                          "sync; %d of %d distinct frames close, P<=%.1e" % (
+                              cell["crc"], cell["transform"], cell["init"], cell["covered_bits"], cell["start_rel_bits"],
+                              cell["distinct_frames_closing"], cell["distinct_frames"], cell["p_after_bonferroni"]),
+                          {k: v for k, v in cell.items()}, [aid])
+                self.k["len_link_bits"] = cell["frame_end_rel_bits"]
+                return cell
+        # plain check on the preamble-synchronised captures: they hold every bit after the preamble, so a derived
+        # word that happens to end inside the data cannot hide the start of the checked region
+        rc = self.k.get("rate_caps") or []
+        if rc and not self.k.get("plain_tried_on_rate_caps"):
+            self.k["plain_tried_on_rate_caps"] = True
+            st_r = an.structure(rc)
+            if st_r.get("members") and len(st_r["members"]) >= 3:
+                pr = an.crc_search(st_r["members"], off_lo=-3, off_hi=min(96, st_r.get("constant_prefix_bits", 0) + 24))
+                if pr["accepted"]:
+                    c0 = pr["accepted"][0]
+                    m = st_r["members"][0]
+                    s0 = m["_start"] + c0["start_rel_bits"]
+                    n = 32 if s0 >= 32 else 24 if s0 >= 24 else 0
+                    if not n:
+                        # the checked region starts right after the preamble: keep the preamble-type sync and align
+                        # each capture at its preamble end (no longer word fits before the region)
+                        sy, al = self.k.get("rate_sync", PRE8)
+                        old = self.k["sync"]
+                        self.k["sync"], self.k["sync_alt"] = sy, al
+                        cell = dict(c0, kind="plain", align="preamble")
+                        self.k["cell"] = cell
+                        self.find("framing", "DERIVED", "uncoded frame, %s (%s) init %s over %d bits starting %+d bits "
+                                  "from the preamble end; %d of %d distinct frames close, P<=%.1e; the checked region "
+                                  "starts right after the preamble, so captures keep the preamble sync %s/%s (was %s)" % (
+                                      c0["crc"], c0["transform"], c0["init"], c0["covered_bits"], c0["start_rel_bits"],
+                                      c0["distinct_frames_closing"], c0["distinct_frames"], c0["p_after_bonferroni"],
+                                      sy, al, old), dict(cell, found_on="preamble-synchronised captures"),
+                                  [rc[0].get("_aid")])
+                        return cell
+                    if n:
+                        old = self.k["sync"]
+                        self.k["sync"] = bhex(m["_bits"][s0 - n:s0])
+                        cell = dict(c0, kind="plain", start_rel_bits=0,
+                                    frame_end_rel_bits=c0["covered_bits"] + c0["crc_bits"])
+                        self.k["cell"] = cell
+                        self.find("framing", "DERIVED", "uncoded frame, %s (%s) init %s over %d bits; %d of %d distinct "
+                                  "frames close, P<=%.1e; sync re-anchored to the %d bits before the checked region: %s "
+                                  "(was %s)" % (c0["crc"], c0["transform"], c0["init"], c0["covered_bits"],
+                                               c0["distinct_frames_closing"], c0["distinct_frames"],
+                                               c0["p_after_bonferroni"], n, self.k["sync"], old),
+                                  dict(cell, found_on="preamble-synchronised captures"), [rc[0].get("_aid")])
+                        self.k["sync_reanchored_plain"] = True
+                        return cell
+        res = self.fec(caps, const_bits)
+        acc = res.get("accepted") or []
+        if acc:
+            cell = acc[0]
+            pre = bits_of(self.k["sync"]) + an.to_bits(caps[0]["data"])[:cell["offset_bits"]]
+            cell["anchor_bits"] = "".join(map(str, pre[-24:]))
+            self.k["cell"] = cell
+            self.find("framing", "DERIVED", "rate-1/2 K=3 conv + 4x4 interleave + PN9 (%s), %d coded / %d plaintext "
+                      "bytes, %s %s, effective init %s; %d distinct frames valid, P<=%.1e" % (
+                          "bit-reversed" if cell["pn9_bit_reversed"] else "normal", cell["coded_bytes"],
+                          cell["plaintext_bytes"], cell["crc"], cell["crc_field"], cell["effective_init"],
+                          cell["distinct_frames_valid"], cell["p_after_bonferroni"]),
+                      {k: v for k, v in cell.items() if k != "examples"} | {"examples": cell["examples"][:2],
+                                                                           "fallback_used": res.get("fallback_used")}, [aid])
+            return cell
+        clean = res.get("clean_but_unvalidated") or []
+        self.find("framing_" + name, "UNRESOLVED", "no validated check in %s (%d distinct frames; %s)" % (
+            name, res.get("distinct_frames", 0), "decodes cleanly but frames are identical: needs content variation"
+            if clean else "no clean decode"), {"clean_but_unvalidated": clean, "configs_tried": res.get("configs_tried")},
+            [aid])
+        self.k.setdefault("needs_variation", []).append(name)
+        return None
+
+    def reanchor(self, decoded):
+        """With the block located, the header bits before it are known from the capture with the longest header.
+        (a) what the check covers: CRC over the last k header bytes with a standard init = the effective init;
+        (b) the sync is re-anchored to the 32 header bits right before the block (if unique there): the block then
+            starts at the capture's first bit, so the shortest capture holds it; (c) rotations of that word that also
+            occur in the header (alignment-equivalent configured words)."""
+        best = max(decoded, key=lambda o: len(o["pre_bits"]), default=None)
+        if not best:
+            return
+        pre = best["pre_bits"]
+        cell = self.k["cell"]
+        link = fs.prefix_link(cell, pre)
+        if not link and best.get("alt_hex"):
+            # a sync with an alternative: either pattern may have matched; the other one is a hypothesis too
+            alt_pre = bits_of(best["alt_hex"]) + pre[len(bits_of(best["sync_hex"])):]
+            link = fs.prefix_link(cell, alt_pre)
+            if link:
+                pre = alt_pre
+                link["matched_sync"] = best["alt_hex"]
+        cell["prefix_link"] = link
+        if link:
+            k = link["covered_prefix_bytes"]
+            cov = bhex(pre[len(pre) - 8 * k:]) if k else ""
+            self.k["address_hex"] = cov
+            self.find("check_coverage", "DERIVED", "the outer check covers the %d header bytes %s before the block with "
+                      "standard init %s (= effective init %s)" % (k, cov.upper(), link["standard_init"],
+                                                                 cell["effective_init"]),
+                      {"covered_hex": cov, "header_bits_seen": len(pre), **link}, [best.get("aid")])
+        if len(pre) < 32:
+            return
+        w = pre[-32:]
+        occ = sum(1 for j in range(len(pre) - 31) if pre[j:j + 32] == w)
+        trans = sum(w[i] != w[i + 1] for i in range(31)) / 31
+        if len(pre) >= 32 and occ == 1 and trans < 0.95:
+            old = self.k["sync"]
+            self.k["sync"] = bhex(w)
+            self.k["sync_offset_bits"] = 0
+            # the first block bits that every decoded frame shares are as constant as the header
+            heads = [o["block_head"] for o in decoded if len(o["block_head"]) == 64]
+            cbits = []
+            for p in range(64):
+                if heads and all(h[p] == heads[0][p] for h in heads):
+                    cbits.append(heads[0][p])
+                else:
+                    break
+            hdr = pre + cbits
+            rot = []
+            for s_ in range(1, 8):
+                r = w[s_:] + w[:s_]
+                for a in range(0, len(hdr) - 31):
+                    if hdr[a:a + 32] == r:
+                        rot.append((s_, bhex(r), a))
+                        break
+            self.k["sync_rotations"] = rot
+            cell["anchor_bits"] = "".join(map(str, w[-24:]))
+            self.find("sync_reanchored", "DERIVED", "sync re-anchored to the 32 bits before the block: %s (was %s); "
+                      "rotations also present in the header: %s" % (self.k["sync"], old, [r[1] for r in rot]),
+                      {"sync": self.k["sync"], "previous": old, "rotations": rot}, [best.get("aid")])
+
+    @staticmethod
+    def period_runs(times, gap_us=1_000_000):
+        """period per CONTIGUOUS run of arrival times (a new run after a jump > gap or a clock step back: another
+        recording, a device reset); the longest run with an estimate is reported, the others listed"""
+        runs, cur = [], []
+        for t in times:
+            if cur and (t < cur[-1] or t - cur[-1] > gap_us):
+                runs.append(cur)
+                cur = []
+            cur.append(t)
+        if cur:
+            runs.append(cur)
+        ests = [(len(r), an.period_estimate(r)) for r in runs]
+        ests = [(n, e) for n, e in ests if e]
+        if not ests:
+            return None, []
+        ests.sort(key=lambda x: -x[0])
+        return ests[0][1], [{"frames": n, "period_us": round(e["period_us"], 2), "se_us": round(e["se_us"], 2),
+                             "per_dwell": e["packets_per_dwell"]} for n, e in ests]
+
+    def block_capture_bytes(self, cell=None):
+        """shortest capture (bytes after the configured sync) that holds the whole checked frame / coded block"""
+        cell = cell or self.k["cell"]
+        if cell.get("kind") == "plain":
+            return self.model.min_capture_bytes(cell["frame_end_rel_bits"] + (8 if cell.get("align") == "preamble" else 0))
+        return self.model.min_capture_bytes(self.k.get("sync_offset_bits", cell["offset_bits"]) + 8 * cell["coded_bytes"])
+
+    def q_membership(self, cands, nb, extra=()):
+        """the validated configuration on every energy candidate of this phase (and channels the frames themselves
+        advertise): which channels carry the link's frames, and in which role (emitters.analyse_session)"""
+        chans = []
+        for c in [c["channel"] for c in cands[:10]] + list(extra):
+            if c not in chans:
+                chans.append(c)
+        self.decide("Q6 membership", "derived configuration on %s" % chans, "which energy candidates%s carry the same "
+                    "frames, and whether they are hop channels or copies" % (
+                        " and advertised channels %s" % list(extra) if extra else ""))
+        obs, per, allout = [], {}, []
+        for ch in chans:
+            aid, caps, res = self.raw("Q6 membership", ch, self.k["sync"], nb, "membership", seconds=2)
+            if res.get("outcome") != "completed":
+                continue
+            out, st = self.transfer(caps)
+            for o in out:
+                o["ch"] = ch
+            allout += out
+            obs.append({"channel": ch, "raw": len(caps), "duration_s": None, "_out": out})
+            per[ch] = (aid, len(out))
+        fk = family_keys([o["plaintext"] for o in allout])
+        for ob in obs:
+            ob["frames"] = [{"t": o["t"], "rssi": o.get("rssi"), "key": fk[o["plaintext"]], "verr": o["viterbi_errors"]}
+                            for o in ob.pop("_out")]
+        self.k.setdefault("decoded", {})["membership"] = allout
+        if not obs:
+            return None
+        res = EM.analyse_session(obs, min_frames=3)
+        roles = [r for f in res["families"].values() for r in f["roles"]]
+        hop = sorted(r["channel"] for r in roles if r["role"] == "hop_channel")
+        self.find("membership_" + str(self.phase), "MEASURED", "frames of the link on %s; roles %s; nothing on %s" % (
+            sorted(c for c, v in per.items() if v[1]), {r["channel"]: r["role"] for r in roles},
+            sorted(c for c, v in per.items() if not v[1])),
+            {"roles": roles, "hop_set": hop, "per_channel": {str(c): v[1] for c, v in per.items()},
+             "devices": res["devices"]}, [v[0] for v in per.values()])
+        return res
+
+    # ================================================================== Q8 transfer
+    def transfer(self, caps, cell=None):
+        """decode captures with an accepted configuration found elsewhere: the block is located after the anchor
+        (the 24 bits before the block in the validated family) in (configured sync + captured bits)"""
+        cell = cell or self.k["cell"]
+        if cell.get("kind") == "plain":
+            return self.transfer_plain(caps, cell)
+        anchor = [int(x) for x in cell["anchor_bits"]]
+        nb, rev = cell["coded_bytes"], cell["pn9_bit_reversed"]
+        poly, refl, eff = int(cell["crc_poly"], 16), cell["crc_reflected"], int(cell["effective_init"], 16)
+        out, tested = [], set()
+        for c in caps:
+            if "data" not in c:
+                continue
+            bits = bits_of(c.get("_sync", "")) + an.to_bits(c["data"])
+            best = None
+            for i in range(0, min(96, len(bits) - 24)):
+                if bits[i:i + 24] != anchor:
+                    continue
+                j = i + 24
+                if len(bits) - j < 8 * nb:
+                    continue
+                blk = fs._bytes(bits[j:j + 8 * nb])
+                tested.add(blk)
+                fr = decode_cc2500_fec_interleaved(blk, pn9_bit_reversed=rev)
+                if fr is None:
+                    continue
+                pt = bytes(fr.plaintext)
+                rx = (pt[-2] << 8 | pt[-1]) if cell["crc_field"] == "big" else (pt[-1] << 8 | pt[-2])
+                ok = fs._crc(pt[:-2], poly, eff, refl) == rx
+                if ok and (best is None or fr.viterbi_errors < best[1]):
+                    best = (pt, fr.viterbi_errors, bits[:j], j - 4 * len(c.get("_sync", "")), bits[j:j + 64])
+            if best:
+                out.append({**{k: v for k, v in c.items() if not k.startswith("_")}, "plaintext": best[0],
+                            "viterbi_errors": best[1], "aid": c.get("_aid"), "pre_bits": best[2],
+                            "sync_hex": c.get("_sync"), "alt_hex": c.get("_alt"), "data_bits_before": best[3],
+                            "block_head": best[4]})
+        distinct = len({o["plaintext"] for o in out})
+        # chance: each DISTINCT block tested passes a 16-bit check by chance with 2^-16 (identical captures are one
+        # test); h distinct valid plaintexts among T distinct tests: P <= C(T, h) 2^(-16 h)
+        T = max(1, len(tested))
+        try:
+            p = min(1.0, math.comb(T, distinct) * 2.0 ** (-16 * distinct)) if distinct else 1.0
+        except OverflowError:
+            p = 0.0
+        return out, {"captures": len(caps), "valid": len(out), "distinct_plaintexts": distinct, "distinct_blocks_tested": T,
+                     "p_chance_upper": p, "hypothesis": "pre-specified (configuration validated on another family)"}
+
+    def transfer_plain(self, caps, cell):
+        """uncoded frames: captures taken after the same sync (anchored), checked with the accepted CRC cell"""
+        same = [c for c in caps if "data" in c and c.get("_sync") == self.k.get("sync")]
+        fr = []
+        for c in same:
+            c["_bits"] = an.to_bits(c["data"])
+            c["_start"] = an.preamble_end(c["_bits"]) if cell.get("align") == "preamble" else 0
+            for f in an.frames_with(cell, [c]):
+                f["_aid"] = c.get("_aid")
+                fr.append(f)
+        out = []
+        for f in fr:
+            cov = f["covered"]
+            pt = fs._bytes(cov + [0] * ((-len(cov)) % 8))
+            out.append({**{k: v for k, v in f.items() if k != "_aid"}, "plaintext": pt, "viterbi_errors": 0,
+                        "aid": f.get("_aid"), "pre_bits": [],
+                        "sync_hex": self.k.get("sync"), "alt_hex": None, "data_bits_before": cell["start_rel_bits"],
+                        "block_head": []})
+        distinct = len({o["plaintext"] for o in out})
+        T = max(1, len({bytes(c["data"]) for c in same}))
+        try:
+            p = min(1.0, math.comb(T, distinct) * 2.0 ** (-cell["crc_bits"] * distinct)) if distinct else 1.0
+        except OverflowError:
+            p = 0.0
+        return out, {"captures": len(caps), "valid": len(out), "distinct_plaintexts": distinct,
+                     "distinct_blocks_tested": T, "p_chance_upper": p,
+                     "hypothesis": "pre-specified (configuration validated on another capture)"}
+
+    # ================================================================== embedded check search
+    def inner_check(self, pts):
+        """second check inside the plaintext: CRC-16 variants over a contiguous range, result in two bytes
+        (any positions outside the range); init solved per frame (affine), accepted when >= 3 distinct frames agree"""
+        pts = sorted(set(pts))
+        if len(pts) < 4:
+            return None
+        n = min(len(p) for p in pts)
+        pts = [p[:n] for p in pts]
+        varying = [i for i in range(n) if len({p[i] for p in pts}) > 1]     # a check byte varies with the content
+        best = None
+        for hi, lo in itertools.permutations(varying, 2):
+            for a in range(0, n):
+                for b in range(a + 2, n + 1):
+                    if a <= hi < b or a <= lo < b:
+                        continue
+                    for name, poly, refl in fs.CRC_VARIANTS:
+                        inits = Counter()
+                        for p in pts:
+                            i = fs.solve_init(p[a:b], p[hi] << 8 | p[lo], poly, refl)
+                            if i is not None:
+                                inits[i] += 1
+                        if not inits:
+                            continue
+                        init, h = inits.most_common(1)[0]
+                        if h >= 4 and h >= 0.97 * len(pts) and (best is None or (b - a) > best["cover_len"]):
+                            best = {"hi": hi, "lo": lo, "cover": [a, b], "cover_len": b - a, "crc": name,
+                                    "poly": poly, "refl": refl, "effective_init": "0x%04X" % init, "frames": h}
+        if best:
+            # constant leading bytes fold into the init: find the standard form (a later start with a standard init)
+            a, b = best["cover"]
+            for a2 in range(a, b - 1):
+                for std in (0xFFFF, 0x0000):
+                    if sum(fs._crc(p[a2:b], best["poly"], std, best["refl"]) == (p[best["hi"]] << 8 | p[best["lo"]])
+                           for p in pts) >= 0.97 * len(pts):
+                        best["standard_form"] = {"cover": [a2, b], "init": "0x%04X" % std}
+                        break
+                if "standard_form" in best:
+                    break
+        return best
+
+    # ================================================================== Q9 fields
+    def q_fields(self, ch, rest_pts):
+        if not self.controls:
+            self.find("fields", "UNRESOLVED", "no controls declared by the operator: guided steps skipped", {}, [])
+            return
+        nb = self.k["len_link"]
+        per_step = {"rest": rest_pts}
+        evid = []
+        for cname, kind in self.controls:
+            for pos, txt in CONTROL_STEPS.get(kind, []):
+                ctl = {cname: pos}
+                phase = "link_%s_%s" % (cname, pos)
+                self.set_phase(phase, "Move %s to %s and hold it." % (cname.upper(), txt), ctl)
+                aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s" % (cname, pos))
+                evid.append(aid)
+                out, st = self.transfer(caps)
+                per_step["%s=%s" % (cname, pos)] = [o["plaintext"] for o in out if o["plaintext"][:1] == rest_pts[0][:1]] if rest_pts else [o["plaintext"] for o in out]
+        # attribution by CONTRAST BETWEEN THE POSITIONS OF ONE CONTROL (total-variation distance of each byte's value
+        # distribution between e.g. LEFT and RIGHT): robust to a rest reference taken at another time and to frames
+        # of other emitters mixed into a step (both seen on the real corpus)
+        L = min((len(p) for v in per_step.values() for p in v), default=2) - 2
+
+        def tvd(a, b, i):
+            ca, cb = Counter(p[i] for p in a), Counter(p[i] for p in b)
+            na, nb_ = sum(ca.values()) or 1, sum(cb.values()) or 1
+            return 0.5 * sum(abs(ca[k] / na - cb[k] / nb_) for k in set(ca) | set(cb))
+        ctl_steps = defaultdict(list)
+        for k, v in per_step.items():
+            if k != "rest" and v:
+                ctl_steps[k.split("=")[0]].append(v)
+        contrast = {}
+        for i in range(max(0, L)):
+            contrast[i] = {c: round(tvd(v[0], v[1], i), 3) for c, v in ctl_steps.items() if len(v) >= 2}
+        assigned, checks = {}, []
+        for i, d in contrast.items():
+            hi = [c for c, x in d.items() if x >= 0.5]
+            if len(hi) == 1:
+                assigned.setdefault(hi[0], []).append(i)
+            elif len(hi) > 1:
+                checks.append(i)
+        self.find("fields", "MEASURED" if assigned else "UNRESOLVED", "bytes following each control: %s; bytes "
+                  "changing with several controls (checks / mixes): %s" % (assigned, checks),
+                  {"assigned": assigned, "multi_control_bytes": checks,
+                   "contrast_tvd": {str(i): d for i, d in contrast.items() if any(x >= 0.2 for x in d.values())},
+                   "frames_per_step": {k: len(v) for k, v in per_step.items()}}, evid)
+        self.set_phase("link_rest", "All controls back to rest.")
+
+    # ================================================================== Q10 timing
+    def q_timing(self, ch):
+        n = self.block_capture_bytes()
+        self.decide("Q10 timing", "capture %d bytes on ch %d" % (n, ch),
+                    "shortest capture holding the whole block (instrument model): least busy time, best chance to see "
+                    "a second frame inside a dwell")
+        aid, caps, res = self.raw("Q10 timing", ch, self.k["sync"], n, "timing capture", seconds=max(self.secs, 8))
+        out, st = self.transfer(caps)
+        per, runs = self.period_runs([o["t"] for o in out])
+        if not per:
+            self.find("timing", "UNRESOLVED", "too few decoded frames for a period", {"valid": len(out)}, [aid])
+            return
+        self.model.period(per["period_us"], aid)
+        busy = self.model.busy_us(n, self.k["rate"])
+        cls = Counter(round(x / 50) * 50 for x in [b["t"] - a["t"] for a, b in zip(out, out[1:])] if x > 0)
+        self.find("timing", "MEASURED", "ch %d: period %.1f +- %.1f us (instrument clock), %.2f decoded frames per "
+                  "dwell; capture busy %.0f us" % (ch, per["period_us"], per["se_us"], per["packets_per_dwell"], busy),
+                  {"period": per, "runs": runs, "capture_bytes": n, "busy_us": round(busy),
+                   "interval_classes_us": cls.most_common(8),
+                   "rearm": self.model.rearm()}, [aid])
+        if per["packets_per_dwell"] < 1.2:
+            self.find("duplicates", "UNRESOLVED", "no second frame observed inside a dwell with %d-byte captures: either "
+                      "none is sent, or it falls within capture busy %.0f us + re-arm (ASSUMED %d us, unmeasured)" % (
+                          n, busy, 200), {"capture_bytes": n, "busy_us": round(busy)}, [aid])
+
+    # ================================================================== Q11 emitters
+    def second_device_hints(self):
+        """frames of the link's framing whose leading identity bytes match no transmitter family and that arrive
+        much weaker than the transmitter's: a possible second device (planning hint only, INFERRED)"""
+        tx_ids = {bytes(p[:5]) for name in ("tx_on", "startup", "link") for p in (self.families.get(name) or {}).get("plaintexts", {})
+                  if (self.families.get(name) or {}).get("plaintexts", {}).get(p, 0) >= 20}
+        hints = defaultdict(list)
+        for name, recs in self.k.get("decoded", {}).items():
+            levels = [o.get("rssi") for o in recs if o.get("rssi") is not None]
+            top = max(levels) if levels else None
+            for o in recs:
+                if bytes(o["plaintext"][:5]) not in tx_ids and o.get("rssi") is not None and top is not None \
+                        and o["rssi"] <= top - 15:
+                    hints[o["plaintext"][:6].hex()].append((name, o.get("ch"), o["rssi"]))
+        return hints
+
+    def q_receiver(self, near):
+        """Q11: does another device (the receiver) transmit? Seeds: channels where frames of a possible second
+        device were seen; otherwise the link's channels. Search outward from the strongest level of that device until
+        its strongest channel is bracketed (both neighbours +-1 and +-2 visited and weaker or empty)."""
+        mode = getattr(self, "q11_seed_mode", "evidence")
+        hints = self.second_device_hints() if mode == "evidence" else {}
+        if mode == "table" and self.k.get("table"):
+            seeds = list(self.k["table"])
+        elif mode == "link_only":
+            seeds = [near[-1]]
+        else:
+            seeds = sorted({h[1] for v in hints.values() for h in v if h[1] is not None}) or sorted(set(near))
+        self.decide("Q11 emitters", "receiver-alone phase, search from ch %s" % seeds,
+                    ("frames %s were decoded >= 15 dB below the transmitter with identities of no transmitter family "
+                     "(possible second device)" % sorted(hints)) if hints else
+                    "standing question: does the receiver transmit? (no hint yet; start at the link's channels)")
+        self.set_phase("rx_only", "Transmitter OFF. Receiver (aircraft) ON, nothing else changed.")
+        cands = self.q_energy("rx_only", "Transmitter OFF. Receiver (aircraft) ON, nothing else changed.")
+        queue = [c["channel"] for c in cands[:2]] + seeds
+        per, answered, obs, order = {}, [], [], []
+        best = None
+
+        def visit(ch):
+            aid, caps, res = self.raw("Q11 emitters", ch, self.k["sync"], self.k["len_link"],
+                                      "receiver search (level gradient)", seconds=3)
+            order.append({"ch": ch, "aid": aid, "outcome": res.get("outcome")})
+            if res.get("outcome") != "completed":
+                return
+            answered.append(ch)
+            out, st = self.transfer(caps)
+            obs.append({"channel": ch, "raw": len(caps), "duration_s": None, "_out": out, "_aid": aid})
+            if out:
+                per[ch] = {"aid": aid, "out": out, "stat": st,
+                           "rssi": statistics.median([o["rssi"] for o in out if o.get("rssi") is not None])}
+        steps = 0
+        while steps < 14:
+            if queue:
+                ch = queue.pop(0)
+            else:
+                if not per:
+                    nxt = [c for x in seeds for d in (1, -1, 2, -2, 3, -3) for c in [x + d] if 0 <= c <= 83
+                           and c not in [o["ch"] for o in order]]
+                else:
+                    best = max(per, key=lambda c: (per[c]["rssi"], len(per[c]["out"])))
+                    nxt = [best + d for d in (1, -1, 2, -2) if 0 <= best + d <= 83 and best + d not in [o["ch"] for o in order]]
+                if not nxt:
+                    break
+                ch = nxt[0]
+            if ch in [o["ch"] for o in order]:
+                continue
+            visit(ch)
+            steps += 1
+        self.k["q11_order"] = order
+        if not per:
+            self.find("receiver_emission", "MEASURED", "no frames of the link's framing with the receiver alone on %s"
+                      % answered, {"visited": order}, [o["aid"] for o in order])
+            return
+        fk = family_keys([o["plaintext"] for v in per.values() for o in v["out"]])
+        for ob in obs:
+            ob["frames"] = [{"t": o["t"], "rssi": o.get("rssi"), "key": fk[o["plaintext"]], "verr": o["viterbi_errors"]}
+                            for o in ob.pop("_out")]
+        res = EM.analyse_session(obs)
+        self.k["emitters_rx"] = res
+        main = max(per, key=lambda c: (per[c]["rssi"], len(per[c]["out"])))
+        m = per[main]
+        pts = Counter(o["plaintext"] for o in m["out"])
+        # consistency: frames identical to the TRANSMITTER's (same plaintexts) in a phase declared without it
+        txp = set()
+        for name in ("link", "tx_on", "startup", "membership"):
+            outs = self.k.get("decoded", {}).get(name, [])
+            lv = [o["rssi"] for o in outs if o.get("rssi") is not None]
+            if lv:      # the transmitter's own frames: the strong population of each capture (weak ones may be others')
+                txp |= {o["plaintext"] for o in outs if o.get("rssi") is not None and o["rssi"] >= max(lv) - 10}
+        same = sum(n for p, n in pts.items() if p in txp)
+        if txp and same >= 0.5 * sum(pts.values()):
+            self.find("consistency_rx_only", "MEASURED", "phase declared 'transmitter OFF' but %d of %d frames on ch %d "
+                      "are the transmitter's own frames: the declared state does not match the RF content; no receiver "
+                      "emission is concluded" % (same, sum(pts.values()), main), {"ch": main, "same": same},
+                      [m["aid"]])
+            return
+        fam = res["families"].get(fk[pts.most_common(1)[0][0]], {})
+        w = fam.get("windows") or {}
+        tp, _ = self.period_runs([o["t"] for o in m["out"]])
+        self.families["receiver"] = {"ch": main, "plaintexts": pts, "aid": m["aid"]}
+        self.find("receiver_emission", "MEASURED", "the receiver alone transmits on ch %d (%d valid frames, %s dBm, "
+                  "frame interval %.0f us; P(chance) <= %.1e): %s; found at search step %d" % (
+                      main, len(m["out"]), m["rssi"], fam.get("T0_us") or 0, m["stat"]["p_chance_upper"],
+                      pts.most_common(1)[0][0].hex(), [o["ch"] for o in order].index(main) + 1),
+                  {"ch": main, "period": tp, "plaintexts": {k.hex(): v for k, v in pts.most_common(4)},
+                   "rssi_median": m["rssi"], "search_order": order}, [m["aid"]])
+        if w.get("periodic"):
+            self.find("receiver_windows", "MEASURED", "the receiver transmits in windows: every %.3f ms (R %.3f), "
+                      "silent %.1f ms (%.2f frame intervals) between windows" % (
+                          w["window_period"]["period_us"] / 1000, w["window_period"]["R"], w["silent_us_median"] / 1000,
+                          w.get("silent_slots") or 0), {"windows": w}, [m["aid"]])
+        for h in EM.interpretations(res):
+            self.find("interpretation_" + h["family"][:12], "INFERRED", h["statement"], h, [m["aid"]])
+        copies = []
+        for f in res["families"].values():
+            for r in f["roles"]:
+                if r["role"] == "off_channel_copy":
+                    copies.append(r)
+                    if r.get("delta_db") is not None:
+                        self.model.offchannel_copy(r["channel"] - main, r["delta_db"], per.get(r["channel"], {}).get("aid"))
+        silent = [c for c in answered if c not in per]
+        unanswered = [o["ch"] for o in order if o["ch"] not in answered]
+        if copies:
+            self.find("offchannel_copies", "MEASURED", "the same frames also arrive on ch %s (%s dB): off-channel copies "
+                      "of one emission (%s), not further emitters; mechanism UNRESOLVED; nothing on %s; not answered %s"
+                      % ([c["channel"] for c in copies], [c["delta_db"] for c in copies],
+                         "; ".join(sorted({c["why"].split(";")[-1].strip() for c in copies}))[:200], silent, unanswered),
+                      {"strong_ch": main, "copies": copies, "silent": silent, "not_answered": unanswered},
+                      [per[c["channel"]]["aid"] for c in copies if c["channel"] in per])
+        devs = res["devices"]["devices"]
+        self.find("devices_rx_phase", "MEASURED", "%d transmitting device(s) in the receiver-alone phase: %s" % (
+            len(devs), [(d["device"], d["primary_channels"], d["base_intervals_us"]) for d in devs]), res["devices"],
+            [o["aid"] for o in order])
+
+    # ================================================================== Q12 identities / relations
+    def q_relations(self):
+        fams = {k: v for k, v in self.families.items() if v.get("plaintexts")}
+        triples = {}
+        for name, f in fams.items():
+            p = f["plaintexts"].most_common(1)[0][0]
+            for i in range(0, len(p) - 4):
+                t = p[i:i + 3]
+                if len(set(t)) > 1 and 0x00 not in t and 0xFF not in t and max(t) > 83:
+                    triples["%s@%d" % (name, i)] = t
+        rel = []
+        keys = sorted(triples)
+        for a, b, c in itertools.permutations(keys, 3):
+            if a.split("@")[0] == b.split("@")[0] == c.split("@")[0]:
+                continue
+            x, y, z = triples[a], triples[b], triples[c]
+            if a < b and bytes((p + q) & 0xFF for p, q in zip(x, y)) == z:
+                rel.append({"relation": "bytewise sum mod 256", "a": a, "b": b, "c": c, "hex": [x.hex(), y.hex(), z.hex()]})
+            if a < b and bytes(p ^ q for p, q in zip(x, y)) == z:
+                rel.append({"relation": "bytewise xor", "a": a, "b": b, "c": c, "hex": [x.hex(), y.hex(), z.hex()]})
+        shared = []
+        for a, b in itertools.combinations(keys, 2):
+            if a.split("@")[0] != b.split("@")[0] and triples[a] == triples[b]:
+                shared.append({"value": triples[a].hex(), "in": [a, b]})
+        self.find("identities", "DERIVED" if rel else "MEASURED", "3-byte identity candidates %s; shared %s; relations %s" % (
+            {k: v.hex() for k, v in triples.items()}, [s["value"] + " in " + "+".join(s["in"]) for s in shared],
+            [r["relation"] + ": " + "+".join(r["hex"][:2]) + "=" + r["hex"][2] for r in rel] or "none"),
+            {"candidates": {k: v.hex() for k, v in triples.items()}, "shared": shared, "relations": rel,
+             "note": "a relation seen on one pairing is a hypothesis until a second, independent pairing confirms it"},
+            [f["aid"] for f in fams.values()])
+
+    # ================================================================== Q13 consistency
+    def consistency(self, phase, caps_by_ch):
+        link_id = self.k.get("link_id")
+        for ch, (aid, out) in caps_by_ch.items():
+            if not out or not link_id:
+                continue
+            n = sum(1 for o in out if o["plaintext"][:5] == link_id)
+            if n and phase in ("tx_off", "rx_only", "rx_only_declared"):
+                self.find("consistency_%s_ch%d" % (phase, ch), "MEASURED", "phase declared '%s' but %d transmitter link "
+                          "frames were decoded on ch %d: the declared state does not match the RF content" % (phase, n, ch),
+                          {"frames": n}, [aid])
+
+    # ================================================================== the run
+    def run(self):
+        try:
+            self._run()
+        except BudgetExhausted:
+            self.find("budget", "UNRESOLVED", "acquisition budget (%d) exhausted" % self.budget_acq, {}, [])
+        return self.result()
+
+    def _run(self):
+        # ---- transmitter alone
+        cands = self.q_energy("tx_on", "Transmitter ON (receiver OFF). Leave it as it starts up.")
+        if not cands:
+            return
+        r = None
+        for c in cands[:3]:
+            ch0 = c["channel"]
+            self.decide("Q2 airtime", "trace ch %d" % ch0, "next candidate: quiet when off, most added busy time")
+            aid, cls, per = self.q_airtime(ch0)
+            r = self.q_rate(ch0, cls)
+            if r:
+                break
+        if not r:
+            return
+        st, caps, aid = r
+        sync = self.q_sync(st, aid, ch0)
+        if not sync:
+            return
+        # length: longest credible burst class at this rate minus what precedes the sync, capped by the instrument
+        L = max([c["length_us"] for c in (cls or []) if c.get("share", 0) >= 0.1] or [0])
+        frame_bytes = int(L * self.k["rate"] / 8e6) if L else 40
+        # an energy trace sees only the part of a burst above its threshold: the burst length is a LOWER bound.
+        # Framing captures take twice that (the block must be complete), up to 64 bytes; the timing step later
+        # uses the shortest length that holds the block.
+        nb = min(max(32, 2 * frame_bytes), 64)
+        self.k["len_tx"] = nb
+        self.decide("Q5 length", "%d bytes" % nb, "burst class %.0f us = %d bytes at this rate (lower bound: trace "
+                    "threshold); framing captures take 2x, 32..64 bytes" % (L, frame_bytes))
+        aid, caps_tx, res = self.raw("Q6 framing", ch0, sync, nb, "anchored capture after the derived sync")
+        self.k["caps_tx"] = (ch0, aid, caps_tx)
+        cell = self.q_framing("tx_on", caps_tx, aid) if caps_tx else None
+
+        # ---- operating phases that vary the content (bind, link)
+        self.set_phase("startup", "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on.")
+        self.decide("Q7 variation", "capture the bind on ch %d" % ch0, "identical frames cannot validate a check; the "
+                    "bind changes the content" if not cell else "bind frames for transfer decoding")
+        aid, caps_st, res = self.raw("Q7 variation", ch0, sync, nb, "bind / start-up capture", seconds=max(self.secs, 10))
+        self.k["caps_startup"] = (ch0, aid, caps_st)
+        cands_l = self.q_energy("link_rest", "Both ON and bound, controls at rest.")
+        known = {ch0}
+        link_ch = next((c["channel"] for c in cands_l if c["channel"] not in known), cands_l[0]["channel"] if cands_l else ch0)
+        self.decide("Q7 variation", "link capture on ch %d" % link_ch, "strongest energy of the bound link (new channel "
+                    "preferred)")
+        self.k["len_link"] = nb
+        aid, caps_l, res = self.raw("Q6 framing", link_ch, sync, nb, "anchored link capture")
+        if not cell:
+            cell = self.q_framing("link", caps_l, aid)
+        if not cell and self.controls:
+            # identical frames at rest: move a control while capturing (content variation), then search again
+            cname, kind = self.controls[0]
+            pos, txt = CONTROL_STEPS[kind][0]
+            self.decide("Q7 variation", "move %s during a capture" % cname, "link frames at rest decode cleanly but are "
+                        "identical: a moving control changes the content so a check can be validated")
+            self.set_phase("link_%s_%s" % (cname, pos), "Move %s to %s and hold it." % (cname.upper(), txt), {cname: pos})
+            aid2, caps_v, _ = self.raw("Q7 variation", link_ch, sync, nb, "capture with a control moved")
+            self.set_phase("link_rest", "All controls back to rest.")
+            caps_l = caps_l + caps_v
+            cell = self.q_framing("link_varied", caps_l, aid2)
+        if not cell:
+            return
+        self.k["len_link"] = self.block_capture_bytes(cell) + 1
+        if caps_l and all(c.get("_sync") != self.k["sync"] for c in caps_l) and cell.get("kind") == "plain":
+            self.decide("Q6 framing", "re-capture the link on ch %d" % link_ch, "the sync was re-anchored after the "
+                        "link capture; uncoded frames are checked only after the word they were validated with")
+            aid, caps_l, _ = self.raw("Q6 framing", link_ch, self.k["sync"], self.k["len_link"], "link capture, new sync")
+        out_l, st_l = self.transfer(caps_l)
+        out_r, _ = self.transfer(self.k.get("rate_caps") or [])
+        hdr = [o for o in out_r + out_l if len(o["pre_bits"]) >= 64]
+        if not hdr and cell.get("kind") != "plain":
+            sy, al = self.k.get("rate_sync", PRE8)
+            nbh = min(64, (self.k.get("const_bits", 64) + 8 * cell["coded_bytes"]) // 8 + 4)
+            self.decide("Q6 framing", "header capture on ch %d" % link_ch, "the block is known; a capture after the "
+                        "preamble-type sync shows every header bit before it (what the check covers, best sync)")
+            aidh, caps_h, _ = self.raw("Q6 framing", link_ch, sy, nbh, "header capture", alt=al)
+            hdr, _ = self.transfer(caps_h)
+        if cell.get("kind") != "plain":
+            self.reanchor(hdr + out_r + out_l)
+        self.k["len_link"] = self.block_capture_bytes(cell) + 1
+        pts_l = [o["plaintext"] for o in out_l if o.get("aid") == aid] or [o["plaintext"] for o in out_l]
+        self.families["link"] = {"ch": link_ch, "plaintexts": Counter(pts_l), "aid": aid}
+        self.k["link_id"] = Counter(p[:5] for p in pts_l).most_common(1)[0][0] if pts_l else None
+        for o in out_l:
+            o["ch"] = link_ch
+        self.k.setdefault("decoded", {})["link"] = out_l
+        self.find("link_channel", "MEASURED", "bound link frames decode on ch %d (%d valid)" % (link_ch, len(out_l)),
+                  {"ch": link_ch}, [aid])
+        # one frame family: the most common constant identity bytes (other emitters' frames may be mixed in)
+        lead = Counter(o["plaintext"][2:5] for o in out_l).most_common(1)[0][0] if out_l else b""
+        inner = self.inner_check([o["plaintext"][:-2] for o in out_l if o["plaintext"][2:5] == lead])
+        if inner:
+            sf = inner.get("standard_form") or {"cover": inner["cover"], "init": inner["effective_init"] + " (effective)"}
+            self.find("inner_check", "DERIVED", "embedded check: %s over plaintext bytes %d..%d, init %s, stored at bytes "
+                      "%d (hi) and %d (lo); consistent on %d distinct frames" % (
+                          inner["crc"], sf["cover"][0], sf["cover"][1] - 1, sf["init"], inner["hi"], inner["lo"],
+                          inner["frames"]), inner, [aid])
+        # transfer decode of the transmitter-alone and start-up frames
+        for name, key in (("tx_on", "caps_tx"), ("startup", "caps_startup")):
+            ch, a2, cps = self.k[key]
+            if cps and cell.get("kind") == "plain" and all(c.get("_sync") != self.k["sync"] for c in cps):
+                self.find("frames_" + name, "UNRESOLVED", "%s capture on ch %d was taken before the sync was "
+                          "re-anchored; not decoded (not re-acquired)" % (name, ch), {}, [a2])
+                self.families[name] = {"ch": ch, "plaintexts": Counter(), "aid": a2}
+                continue
+            out, stx = self.transfer(cps)
+            for o in out:
+                o["ch"] = ch
+            self.k.setdefault("decoded", {})[name] = out
+            pts = Counter(o["plaintext"] for o in out)
+            self.families[name] = {"ch": ch, "plaintexts": pts, "aid": a2}
+            # independent devices in this capture (content families with independent clocks)
+            ob = [{"channel": ch, "raw": len(cps), "duration_s": None,
+                   "frames": [{"t": o["t"], "rssi": o.get("rssi"), "key": o["plaintext"][:6].hex(), "verr": o["viterbi_errors"]}
+                              for o in out]}]
+            ra = EM.analyse_session(ob, min_frames=20)
+            if len(ra["devices"]["devices"]) > 1:
+                self.find("devices_" + name, "MEASURED", "%s capture on ch %d holds %d independent devices: %s" % (
+                    name, ch, len(ra["devices"]["devices"]),
+                    [(d["families"], d["base_intervals_us"]) for d in ra["devices"]["devices"]]), ra["devices"], [a2])
+            label = "DERIVED" if stx["p_chance_upper"] < 1e-3 else "INFERRED"
+            self.find("frames_" + name, label, "%s on ch %d: %d valid frames, %d distinct (%s); types %s" % (
+                name, ch, stx["valid"], stx["distinct_plaintexts"], stx["hypothesis"],
+                sorted({p[:1].hex() + ":" + str(len(p)) for p in pts})),
+                {"plaintexts": {k.hex(): v for k, v in pts.most_common(6)}, **stx}, [a2])
+        st_types = self.families["startup"]["plaintexts"]
+        tx_types = set(self.families["tx_on"]["plaintexts"])
+        rare = {p: n for p, n in st_types.items() if p not in tx_types and p[:5] != (self.k["link_id"] or b"")}
+        if rare:
+            self.find("startup_rare_frames", "MEASURED", "start-up/bind frames not seen with the transmitter alone: %s" % (
+                {p.hex(): n for p, n in rare.items()}), {"frames": {p.hex(): n for p, n in rare.items()}},
+                [self.families["startup"]["aid"]])
+        # advertised channel table: plaintext bytes that are channel numbers including the link channel
+        for p in list(tx_types)[:3]:
+            for i in range(len(p) - 4):
+                w = list(p[i:i + 4])
+                if all(0 <= x <= 83 for x in w) and link_ch in w and len(set(w)) == 4:
+                    self.find("advertised_channels", "INFERRED", "frames sent before binding carry the channel numbers "
+                              "%s (bytes %d..%d), including the link channel %d" % (w, i, i + 3, link_ch),
+                              {"table": w, "bytes": [i, i + 3]}, [self.families["tx_on"]["aid"]])
+                    self.k["table"] = w
+                    break
+        self.q_membership(cands_l, self.k["len_link"], self.k.get("table") or ())
+        self.q_sync_ambiguity(link_ch, caps_l, self.k["len_link"])
+        self.q_fields(link_ch, pts_l)
+        self.q_timing(link_ch)
+        self.q_receiver(sorted({ch0, link_ch}))
+        self.q_relations()
+        self.find("link_identity", "MEASURED", "link frame leading bytes %s" % (self.k["link_id"] or b"").hex(),
+                  {"lead_hex": (self.k["link_id"] or b"").hex()}, [self.families["link"]["aid"]])
+
+    # ================================================================== result
+    def result(self):
+        return {"format": ENGINE_VERSION, "supplied": {"controls": self.controls,
+                                                        "note": "operator statement of which controls exist; nothing "
+                                                                "about the link"},
+                "findings": self.findings, "decisions": self.decisions, "acquisitions": self.acq,
+                "phases": self.phases_visited, "instrument_model": self.model.to_dict(),
+                "effort": {"acquisitions": len(self.acq), "instrument_seconds": round(self.instrument_s, 1),
+                           "operator_actions": len(self.phases_visited),
+                           "corpus_gaps": sum(1 for a in self.acq if a["outcome"] == "corpus_gap"),
+                           "wall_s": round(time.monotonic() - self.t0, 1)}}
+
+
+class BudgetExhausted(Exception):
+    pass

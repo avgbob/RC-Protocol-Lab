@@ -13,47 +13,301 @@
    "meaning of operational flag bytes pt[9..11]"
   ]
  },
- "phy": {"rate_bps": 250000, "modulation": "2-GFSK", "preamble_hex": "AA", "address_hex": "E6E7E7E7E7",
-         "nrf24_note": "nRF24L01 at 250 kbit/s, 5-byte address E6E7E7E7E7 (MSB 1 -> preamble AA), hardware CRC off, 30-byte static payload = the coded block"},
+ "phy": {
+  "rate_bps": 250000,
+  "modulation": "2-GFSK",
+  "preamble_hex": "AA",
+  "address_hex": "E6E7E7E7E7",
+  "nrf24_note": "nRF24L01 at 250 kbit/s, 5-byte address E6E7E7E7E7 (MSB 1 -> preamble AA), hardware CRC off, 30-byte static payload = the coded block"
+ },
  "framing": {
   "plaintext_bytes": 13,
-  "outer_crc": {"poly": "0x1021", "init": "0xFFFF", "reflected": false, "covers_address": true},
-  "inner_crc": {"poly": "0x8005", "init": "0xFFFF", "reflected": true, "cover_from": 5, "cover_to": 12, "hi_pos": 1, "lo_pos": 12},
-  "fec": {"conv_g0": "0b111", "conv_g1": "0b101", "interleave": "4x4", "pn9_bit_reversed": true}
+  "outer_crc": {
+   "poly": "0x1021",
+   "init": "0xFFFF",
+   "reflected": false,
+   "covers_address": true
+  },
+  "inner_crc": {
+   "poly": "0x8005",
+   "init": "0xFFFF",
+   "reflected": true,
+   "cover_from": 5,
+   "cover_to": 12,
+   "hi_pos": 1,
+   "lo_pos": 12
+  },
+  "fec": {
+   "conv_g0": "0b111",
+   "conv_g1": "0b101",
+   "interleave": "4x4",
+   "pn9_bit_reversed": true
+  }
  },
  "identities": {
   "tx_bind_id_hex": "22E456",
   "rx_id_hex": "63E1E7",
   "operational_id_hex": "85C53D",
-  "operational_id_source": "CONFIGURED (observed value; derivation unresolved)"
+  "operational_id_source": "CONFIGURED (observed value 85C53D)",
+  "operational_id_derivation": {
+   "hypothesis": "bytewise addition mod 256 of tx_bind_id and rx_id (22E456 + 63E1E7 = 85C53D)",
+   "label": "DERIVED on one pairing (Grok b802bcb/b3fd560; found independently by the HOPDIAG-NG passive engine in the acceptance-corpus replay)",
+   "confirmation": "UNRESOLVED: needs a second, independent pairing (fresh bind with another receiver or a new transmitter ID)",
+   "use": "the configured value is used; the derivation is not applied until confirmed"
+  }
  },
  "frames": {
-  "bind_unpaired": {"fields": [[0,"const",32],[2,"id","tx_bind_id",0],[3,"id","tx_bind_id",1],[4,"id","tx_bind_id",2],
-                               [5,"table",0],[6,"table",1],[7,"table",2],[8,"table",3],[9,"const",237],[10,"const",237],[11,"const",237]]},
-  "bind_paired":   {"fields": [[0,"const",32],[2,"id","tx_bind_id",0],[3,"id","tx_bind_id",1],[4,"id","tx_bind_id",2],
-                               [5,"table",0],[6,"table",1],[7,"table",2],[8,"table",3],[9,"id","rx_id",0],[10,"id","rx_id",1],[11,"id","rx_id",2]]},
-  "operational":   {"fields": [[0,"const",32],[2,"id","operational_id",0],[3,"id","operational_id",1],[4,"id","operational_id",2],
-                               [5,"control","throttle"],[6,"const",128],[7,"const",128],[8,"control","steering"],[9,"const",0],[10,"const",32],[11,"const",96]]},
-  "expected_rx_bind_ack": {"note": "sent by the RECEIVER, recognised on receive (outer CRC only; inner field not used)", "inner_crc": false}
+  "bind_unpaired": {
+   "fields": [
+    [
+     0,
+     "const",
+     32
+    ],
+    [
+     2,
+     "id",
+     "tx_bind_id",
+     0
+    ],
+    [
+     3,
+     "id",
+     "tx_bind_id",
+     1
+    ],
+    [
+     4,
+     "id",
+     "tx_bind_id",
+     2
+    ],
+    [
+     5,
+     "table",
+     0
+    ],
+    [
+     6,
+     "table",
+     1
+    ],
+    [
+     7,
+     "table",
+     2
+    ],
+    [
+     8,
+     "table",
+     3
+    ],
+    [
+     9,
+     "const",
+     237
+    ],
+    [
+     10,
+     "const",
+     237
+    ],
+    [
+     11,
+     "const",
+     237
+    ]
+   ]
+  },
+  "bind_paired": {
+   "fields": [
+    [
+     0,
+     "const",
+     32
+    ],
+    [
+     2,
+     "id",
+     "tx_bind_id",
+     0
+    ],
+    [
+     3,
+     "id",
+     "tx_bind_id",
+     1
+    ],
+    [
+     4,
+     "id",
+     "tx_bind_id",
+     2
+    ],
+    [
+     5,
+     "table",
+     0
+    ],
+    [
+     6,
+     "table",
+     1
+    ],
+    [
+     7,
+     "table",
+     2
+    ],
+    [
+     8,
+     "table",
+     3
+    ],
+    [
+     9,
+     "id",
+     "rx_id",
+     0
+    ],
+    [
+     10,
+     "id",
+     "rx_id",
+     1
+    ],
+    [
+     11,
+     "id",
+     "rx_id",
+     2
+    ]
+   ]
+  },
+  "operational": {
+   "fields": [
+    [
+     0,
+     "const",
+     32
+    ],
+    [
+     2,
+     "id",
+     "operational_id",
+     0
+    ],
+    [
+     3,
+     "id",
+     "operational_id",
+     1
+    ],
+    [
+     4,
+     "id",
+     "operational_id",
+     2
+    ],
+    [
+     5,
+     "control",
+     "throttle"
+    ],
+    [
+     6,
+     "const",
+     128
+    ],
+    [
+     7,
+     "const",
+     128
+    ],
+    [
+     8,
+     "control",
+     "steering"
+    ],
+    [
+     9,
+     "const",
+     0
+    ],
+    [
+     10,
+     "const",
+     32
+    ],
+    [
+     11,
+     "const",
+     96
+    ]
+   ]
+  },
+  "expected_rx_bind_ack": {
+   "note": "sent by the RECEIVER, recognised on receive (outer CRC only; inner field not used)",
+   "inner_crc": false
+  }
  },
- "advertised_channel_table": {"values": [52, 55, 77, 81], "unit": "bench channel (2400 + n MHz)",
-   "note": "carried in the bind payload; INDEPENDENT of the operational transmission schedule below"},
+ "advertised_channel_table": {
+  "values": [
+   52,
+   55,
+   77,
+   81
+  ],
+  "unit": "bench channel (2400 + n MHz)",
+  "note": "carried in the bind payload; INDEPENDENT of the operational transmission schedule below"
+ },
  "controls": {
-  "throttle": {"kind": "oneway", "min": 0, "max": 255, "rest": 0, "observed": "min 0..3, half 111..143, full 251..255"},
-  "steering": {"kind": "centred", "min": 12, "centre": 128, "max": 247, "observed": "left 12..16, centre 128, right 233..247",
-               "note": "differential thrust is mixed in the receiver; the transmitter sends steering as one value"}
+  "throttle": {
+   "kind": "oneway",
+   "min": 0,
+   "max": 255,
+   "rest": 0,
+   "observed": "min 0..3, half 111..143, full 251..255"
+  },
+  "steering": {
+   "kind": "centred",
+   "min": 12,
+   "centre": 128,
+   "max": 247,
+   "observed": "left 12..16, centre 128, right 233..247",
+   "note": "differential thrust is mixed in the receiver; the transmitter sends steering as one value"
+  }
  },
  "schedule": {
-  "bind": {"channels": [50], "period_us": 5000, "duplicates": 1, "duplicate_spacing_us": 0, "note": "bind channel / cadence: configurable"},
+  "bind": {
+   "channels": [
+    50
+   ],
+   "period_us": 5000,
+   "duplicates": 1,
+   "duplicate_spacing_us": 0,
+   "note": "bind channel / cadence: configurable"
+  },
   "operational": {
    "mode": "fixed_channel",
-   "channels": [52],
+   "channels": [
+    52
+   ],
    "period_us": 5003,
    "duplicates": 2,
    "duplicate_spacing_us": 1312,
    "note": "leading hypothesis (Grok b3fd560): continuous transmission on CH52. Round-robin hopping is NOT assumed; set mode 'sequence' with an explicit channel list to test alternatives"
   }
  },
- "bench_interlocks": {"throttle_forced_to_rest_unless_init_window": true, "motors_physically_disconnected_required": true,
-                      "transmit_requires_operator_authorization": true}
+ "bench_interlocks": {
+  "throttle_forced_to_rest_unless_init_window": true,
+  "motors_physically_disconnected_required": true,
+  "transmit_requires_operator_authorization": true
+ },
+ "implementation_status": {
+  "protocol_specification": "PRESERVED (this profile; framing, checks, identities, frames, controls, configurable schedule)",
+  "host_encoder": "VERIFIED on host: all 8 reference vectors byte for byte (host/encoding, tests/test_encoding_vectors.py, test_tx_profile.py)",
+  "embedded_transmitter": "OUTSTANDING: not implemented (development stopped; see STATUS.md)",
+  "receiver_acceptance": "OUTSTANDING: no frame generated by HOPDIAG-NG has been transmitted or accepted by the receiver"
+ }
 }

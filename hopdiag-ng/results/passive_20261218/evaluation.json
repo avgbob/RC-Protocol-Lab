@@ -1,0 +1,211 @@
+{
+ "rows": [
+  {
+   "manual": "M01_energy_channel",
+   "statement": "transmitter energy at 2450 MHz (bench ch 50) before binding",
+   "verdict": "REPRODUCED",
+   "detail": "top channel 50",
+   "engine_finding": "energy_tx_on",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 4,
+    "instrument_s": 75.6
+   },
+   "manual_established": "2026-12-18T15:40:03Z",
+   "manual_acquisitions": 14
+  },
+  {
+   "manual": "M02_rate",
+   "statement": "250 kbit/s GFSK (1 Mbit/s, 1 Mbit/s GFSK and 500 kbit/s tests gave noise)",
+   "verdict": "REPRODUCED",
+   "detail": "rate 250000",
+   "engine_finding": "rate",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 18,
+    "instrument_s": 130.6
+   },
+   "manual_established": "2026-12-18T15:49:43Z",
+   "manual_acquisitions": 27
+  },
+  {
+   "manual": "M03_address",
+   "statement": "preamble AA, then the 5-byte address E6E7E7E7E7 before the coded block",
+   "verdict": "REPRODUCED",
+   "detail": "covered e6e7e7e7e7",
+   "engine_finding": "check_coverage",
+   "engine_label": "DERIVED",
+   "engine_effort": {
+    "acquisitions": 37,
+    "instrument_s": 260.4
+   },
+   "manual_established": "2026-12-18T16:20:53Z",
+   "manual_acquisitions": 45
+  },
+  {
+   "manual": "M04_sync_shift_artifact",
+   "statement": "sync cfcfcfcf captures are the same frames as e7e7e7e7 captures, one bit later (cfcfcfcf is e7e7e7e7 rotated by one bit inside the repeated address byte)",
+   "verdict": "REPRODUCED",
+   "detail": "cfcfcfcf vs e7e7e7e7, 1 bit",
+   "engine_finding": "sync_shift_artifact",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 49,
+    "instrument_s": 286.4
+   },
+   "manual_established": "2026-12-18T16:21:08Z",
+   "manual_acquisitions": 46
+  },
+  {
+   "manual": "M05_operational_channel",
+   "statement": "after binding the link operates on bench ch 52",
+   "verdict": "REPRODUCED",
+   "detail": "ch 52",
+   "engine_finding": "link_channel",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 37,
+    "instrument_s": 260.4
+   },
+   "manual_established": "2026-12-18T16:11:16Z",
+   "manual_acquisitions": 37
+  },
+  {
+   "manual": "M06_fec",
+   "statement": "rate-1/2 K=3 convolutional code, 4x4 interleaver, bit-reversed PN9 whitening, CRC-16/CCITT over address + plaintext",
+   "verdict": "REPRODUCED",
+   "detail": "30 B, PN9 rev True, 0x1021, init 0x130F, coverage True",
+   "engine_finding": "framing",
+   "engine_label": "DERIVED",
+   "engine_effort": {
+    "acquisitions": 36,
+    "instrument_s": 256.4
+   },
+   "manual_established": "offline (Grok 7523828, reproduced independently by HOPDIAG-NG fec_search)",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M07_fields",
+   "statement": "throttle at plaintext byte 5, steering at byte 8, ID at bytes 2-4, type 0x20 at byte 0",
+   "verdict": "REPRODUCED",
+   "detail": "assigned {'throttle': [5], 'steering': [8]}",
+   "engine_finding": "fields",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 55,
+    "instrument_s": 310.4
+   },
+   "manual_established": "2026-12-18T16:41:53Z",
+   "manual_acquisitions": 73
+  },
+  {
+   "manual": "M08_period",
+   "statement": "operational frames every ~5.000 ms on ch 52 (dongle clock 4999.7-5000.3 us; XN297Dump clock 5002.6 us)",
+   "verdict": "REPRODUCED",
+   "detail": "period 4998.7 us",
+   "engine_finding": "timing",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 56,
+    "instrument_s": 318.4
+   },
+   "manual_established": "offline (Grok b3fd560; V0 4999.7 +- 0.9 us)",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M09_startup_frames",
+   "statement": "power-on/bind produces a second, rarer bind frame type (bind confirm carrying the receiver ID) besides the unpaired bind beacon",
+   "verdict": "REPRODUCED",
+   "detail": "2 start-up-only frame type(s)",
+   "engine_finding": "startup_rare_frames",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 37,
+    "instrument_s": 260.4
+   },
+   "manual_established": "offline (FEC search with diversity-aware evidence selection)",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M10_rx_beacon",
+   "statement": "with the transmitter off the RECEIVER transmits its own frame (same framing, outer CRC, contains receiver ID 63E1E7) on bench ch 51 about every 6.4 ms",
+   "verdict": "REPRODUCED",
+   "detail": "ch 51, id True, interval 6363.0 us",
+   "engine_finding": "receiver_emission",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 66,
+    "instrument_s": 380.2
+   },
+   "manual_established": "2026-12-18T18:59:28Z",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M11_offchannel_copies",
+   "statement": "the receiver's ch 51 frames are also received 25-33 dB weaker on ch 48, 50, 52 and not on 49, 53: off-channel reception (instrument or emitter spectral property, unresolved) -- not separate emitters",
+   "verdict": "PARTIAL",
+   "detail": "copies [50, 52], silent [49, 53] (manual: copies [48, 50, 52], silent [49, 53])",
+   "engine_finding": "offchannel_copies",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 66,
+    "instrument_s": 380.2
+   },
+   "manual_established": "2026-12-18T19:00:31Z",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M12_capture_length",
+   "statement": "a 32-byte raw capture after the e7e7e7e7 sync is the minimum that holds the whole coded block; 40-byte captures keep the receiver busy too long to observe a duplicate 1312 us later",
+   "verdict": "PARTIAL",
+   "detail": "shortest block-holding capture 31 bytes chosen; duplicate observability stated as UNRESOLVED (the 1312 us spacing is not known to the engine, so the 40-byte claim is not evaluated)",
+   "engine_finding": "timing",
+   "engine_label": "MEASURED",
+   "engine_effort": {
+    "acquisitions": 56,
+    "instrument_s": 318.4
+   },
+   "manual_established": "offline (HOPDIAG-NG verify_ota, commit 84c11f6)",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M13_ids",
+   "statement": "IDs: transmitter bind ID 22E456, receiver ID 63E1E7, operational ID 85C53D = bytewise sum",
+   "verdict": "REPRODUCED",
+   "detail": "4 relation(s)",
+   "engine_finding": "identities",
+   "engine_label": "DERIVED",
+   "engine_effort": {
+    "acquisitions": 66,
+    "instrument_s": 380.2
+   },
+   "manual_established": "offline (Grok b802bcb/b3fd560)",
+   "manual_acquisitions": null
+  },
+  {
+   "manual": "M14_inner_check",
+   "statement": "embedded CRC-16/MODBUS over plaintext bytes 5..11, high byte at 1, low byte at 12 (bind and link frames; absent in the receiver's frame)",
+   "verdict": "REPRODUCED",
+   "detail": "crc16_0x8005_reflected hi 1 lo 12, standard form {'cover': [5, 12], 'init': '0xFFFF'}",
+   "engine_finding": "inner_check",
+   "engine_label": "DERIVED",
+   "engine_effort": {
+    "acquisitions": 37,
+    "instrument_s": 260.4
+   },
+   "manual_established": "offline (Grok b3fd560)",
+   "manual_acquisitions": null
+  }
+ ],
+ "tally": {
+  "REPRODUCED": 12,
+  "PARTIAL": 2
+ },
+ "engine_effort": {
+  "acquisitions": 66,
+  "instrument_seconds": 380.2,
+  "operator_actions": 14,
+  "corpus_gaps": 36,
+  "wall_s": 26.9
+ }
+}

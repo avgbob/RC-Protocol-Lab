@@ -2,6 +2,26 @@
 
 Nothing has been flashed or transmitted by this work.
 
+## Passive discovery engine (added 2026-12-18 afternoon)
+
+See docs/PASSIVE_DISCOVERY.md. Receive-only. The engine chooses its own acquisitions, and an operator GUI is included.
+
+- **Acceptance corpus replay** (results/passive_20261218): 12 of 14 manual findings reproduced, 2 partial.
+- **CH51**: reached at channel step 3 in the blind replay.
+- **Grok 4eb1dee channel-confidence corpus**: 39 of 41 agree, 2 unresolved, 0 contradicted. Every period is derived.
+- **Held-out synthetic scenarios**: 0.96 to 1.00 accuracy.
+- **Unseen simulated transmitters** on the live code path: 2 of 2 pass.
+- **Not yet done**: a previously unseen REAL transmitter (needs the operator's receive-only hardware run).
+
+## Experimental transmitter for the owner's two-motor aircraft
+
+- **Protocol specification**: PRESERVED in profiles/experimental/two_motor_toy_aircraft.json.
+- **Host encoder**: VERIFIED against all 8 reference vectors (host/encoding).
+- **Embedded transmitter implementation**: OUTSTANDING. Development stopped at a platform restriction; no backend code
+  was written.
+- **Receiver acceptance**: OUTSTANDING. No frame produced by HOPDIAG-NG has been transmitted.
+- **Operational-ID derivation** (bytewise sum): DERIVED on one pairing; a second pairing is needed.
+
 The only hardware evidence is two passive captures of the stock F35 transmitter, made by the operator on a ZBDongle-P
 running Raphael's unmodified bench firmware, with the RF configuration supplied.
 

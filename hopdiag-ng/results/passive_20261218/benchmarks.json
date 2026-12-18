@@ -1,0 +1,277 @@
+{
+ "CH51 blind replay": {
+  "runs": [
+   {
+    "seed_mode": "evidence",
+    "ch51_channel_step": 3,
+    "ch51_first_acquisition": "A064",
+    "acquisitions_before_ch51": 63,
+    "instrument_s_before_ch51": 371.2,
+    "reason": "frames ['20cade63e1e7'] were decoded >= 15 dB below the transmitter with identities of no transmitter family (possible second device)",
+    "search": [
+     [
+      50,
+      "corpus_gap"
+     ],
+     [
+      50,
+      "completed"
+     ],
+     [
+      52,
+      "corpus_gap"
+     ],
+     [
+      52,
+      "completed"
+     ],
+     [
+      51,
+      "corpus_gap"
+     ],
+     [
+      51,
+      "completed"
+     ],
+     [
+      53,
+      "completed"
+     ],
+     [
+      49,
+      "completed"
+     ]
+    ]
+   },
+   {
+    "seed_mode": "link_only",
+    "ch51_channel_step": 3,
+    "ch51_first_acquisition": "A063",
+    "acquisitions_before_ch51": 62,
+    "instrument_s_before_ch51": 368.2,
+    "reason": "standing question: does the receiver transmit? (no hint yet; start at the link's channels)",
+    "search": [
+     [
+      52,
+      "corpus_gap"
+     ],
+     [
+      52,
+      "completed"
+     ],
+     [
+      53,
+      "completed"
+     ],
+     [
+      51,
+      "corpus_gap"
+     ],
+     [
+      51,
+      "completed"
+     ],
+     [
+      50,
+      "corpus_gap"
+     ],
+     [
+      50,
+      "completed"
+     ],
+     [
+      49,
+      "completed"
+     ]
+    ]
+   },
+   {
+    "seed_mode": "table",
+    "ch51_channel_step": 6,
+    "ch51_first_acquisition": "A066",
+    "acquisitions_before_ch51": 65,
+    "instrument_s_before_ch51": 377.2,
+    "reason": "standing question: does the receiver transmit? (no hint yet; start at the link's channels)",
+    "search": [
+     [
+      52,
+      "corpus_gap"
+     ],
+     [
+      52,
+      "completed"
+     ],
+     [
+      55,
+      "corpus_gap"
+     ],
+     [
+      77,
+      "corpus_gap"
+     ],
+     [
+      81,
+      "corpus_gap"
+     ],
+     [
+      53,
+      "completed"
+     ],
+     [
+      51,
+      "corpus_gap"
+     ],
+     [
+      51,
+      "completed"
+     ],
+     [
+      50,
+      "corpus_gap"
+     ],
+     [
+      50,
+      "completed"
+     ],
+     [
+      49,
+      "completed"
+     ]
+    ]
+   }
+  ],
+  "manual_path": {
+   "summary": "operator swept ch 48..53 (sync cfcfcfcf, 40-byte captures) with the receiver alone at 18:58:40-19:00:31Z after the fresh-bind and hop-channel analyses; ch 51 was the 4th channel captured (3 h 25 min after the manual session started at 15:34:01Z). The receiver's frames were already present, weak, in the 15:58Z start-up capture",
+   "channel_step": 4,
+   "elapsed_from_session_start_h": 3.41
+  },
+  "limits": [
+   "the replay answers only configurations the operator recorded: a planner choice outside ch 48..53 in the receiver-alone phase would be a corpus gap, so the benchmark confirms choices inside the recorded set and their order, not a search the operator never ran",
+   "the receiver-alone energy survey was never recorded (corpus gap): an energy-first search cannot be evaluated here",
+   "the 32-bit sync was answered with its last 24 bits (the recordings used the one-bit-shifted word); a live run would use the full word"
+  ]
+ },
+ "Channel-confidence corpus (Grok 4eb1dee, 41 observations)": {
+  "raw_observations": 16,
+  "feature_observations": 25,
+  "agree": 39,
+  "unresolved": 2,
+  "contradicted": [],
+  "derived": {
+   "ch51_superframe_us": 109663.8,
+   "ch51_silence_us": 38765,
+   "copy_gating_periods_us": [
+    102397.2,
+    102393.3,
+    102410.7,
+    102382.6
+   ],
+   "superframe_ok": true,
+   "silence_ok": true,
+   "gating_ok": true
+  },
+  "not_agreeing": [
+   {
+    "observation": "cum_seg08_ch81",
+    "basis": "RAW",
+    "grok": "gated_off_channel_bleedthrough",
+    "hdng": "unresolved",
+    "verdict": "unresolved",
+    "why": "10 raw captures, none valid: content cannot be attributed",
+    "derived_gating_period_us": null
+   },
+   {
+    "observation": "cum_seg12_ch55",
+    "basis": "FEATURE",
+    "grok": "gated_off_channel_bleedthrough",
+    "hdng": "unresolved",
+    "verdict": "unresolved",
+    "why": "level -8.0 dB: comparable level needs timing evidence (raw arrivals)",
+    "derived_gating_period_us": null
+   }
+  ]
+ },
+ "Held-out synthetic emitter scenarios (100 draws each)": {
+  "gated_copy": 1.0,
+  "ungated_copy": 1.0,
+  "hopping": 0.98,
+  "intermittent": 1.0,
+  "overlap_two": 1.0,
+  "overlap_one": 1.0,
+  "hop_plus_copies": 0.96,
+  "role_confusion": {
+   "hop_channel -> hop_channel": 895,
+   "hop_channel -> off_channel_copy": 1,
+   "hop_channel -> primary": 1,
+   "hop_channel -> unresolved": 7,
+   "off_channel_copy -> off_channel_copy": 700,
+   "primary -> primary": 500
+  }
+ },
+ "Unseen simulated transmitters (live code path, emulated bench)": [
+  {
+   "world": "gfsk250k",
+   "fails": 0,
+   "truth": {
+    "rate": 250000,
+    "channels": [
+     6,
+     9,
+     15,
+     25,
+     31,
+     38,
+     44,
+     48,
+     52,
+     61,
+     70,
+     77
+    ],
+    "crc": "crc16 poly 0x8005 init 0xFFFF over length+payload"
+   },
+   "found": {
+    "rate": "250000 bit/s: 466 of 2405 captures share a 39-bit constant run",
+    "framing": "uncoded frame, crc16_0x8005 (pn9) init 0xFFFF over 88 bits; 30 of 30 distinct frames close, P<=7.8e-140; sync re-anchored to the 32 bits before the checked region: 9b3c5e21 (was 6cf17887)",
+    "membership": "frames of the link on [9, 25, 31, 38, 44, 48, 52, 61, 70, 77]; roles {48: 'hop_channel', 31: 'hop_channel', 38: 'hop_channel', 44: 'hop_channel', 61: 'hop_channel', 70: 'hop_channel', 25: 'hop_channel', 77: 'hop_channel', 52: 'hop_channel', 9: 'hop_channel'}; nothing on []",
+    "timing": "ch 48: period 108000.0 +- 0.1 us (instrument clock), 1.00 decoded frames per dwell; capture busy 448 us",
+    "receiver": "no frames of the link's framing with the receiver alone on [1, 25, 48, 26, 24, 27, 23, 28, 22, 49, 47, 50, 46, 51]"
+   },
+   "effort": {
+    "acquisitions": 40,
+    "instrument_seconds": 244.2,
+    "operator_actions": 7,
+    "corpus_gaps": 0,
+    "wall_s": 123.7
+   }
+  },
+  {
+   "world": "esb2m",
+   "fails": 0,
+   "truth": {
+    "rate": 2000000,
+    "channels": [
+     17,
+     29,
+     42,
+     66
+    ],
+    "crc": "crc16 ccitt init 0xFFFF over address+PCF+payload (ESB, 9-bit PCF)"
+   },
+   "found": {
+    "rate": "2000000 bit/s: 5017 of 6717 captures share a 47-bit constant run",
+    "framing": "uncoded frame, crc16_0x1021 (plain) init 0xFFFF over 129 bits starting +0 bits from the preamble end; 30 of 30 distinct frames close, P<=9.3e-140; the checked region starts right after the preamble, so captures keep the preamble sync aa/55 (was f65883e0)",
+    "membership": "frames of the link on [17, 29, 42, 66]; roles {29: 'hop_channel', 42: 'hop_channel', 66: 'hop_channel', 17: 'hop_channel'}; nothing on []",
+    "timing": "ch 42: period 20000.0 +- 0.0 us (instrument clock), 2.00 decoded frames per dwell; capture busy 84 us",
+    "receiver": "no frames of the link's framing with the receiver alone on [12, 15, 29, 42, 30, 28, 31, 27, 32, 26, 43, 41, 44, 40]"
+   },
+   "effort": {
+    "acquisitions": 41,
+    "instrument_seconds": 199.8,
+    "operator_actions": 7,
+    "corpus_gaps": 0,
+    "wall_s": 154.4
+   }
+  }
+ ]
+}

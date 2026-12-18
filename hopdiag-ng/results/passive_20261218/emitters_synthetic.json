@@ -1,0 +1,268 @@
+{
+ "draws_per_scenario": 100,
+ "scenarios": {
+  "gated_copy": {
+   "accuracy": 1.0,
+   "parts": {
+    "roles": 1.0,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 0.94
+   },
+   "examples_failed": []
+  },
+  "ungated_copy": {
+   "accuracy": 1.0,
+   "parts": {
+    "roles": 1.0,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 1.0
+   },
+   "examples_failed": []
+  },
+  "hopping": {
+   "accuracy": 0.98,
+   "parts": {
+    "roles": 0.98,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 1.0
+   },
+   "examples_failed": [
+    {
+     "draw": 23,
+     "parts": {
+      "roles": false,
+      "devices": true,
+      "windows": true,
+      "gating_period": true
+     },
+     "truth": {
+      "devices": 1,
+      "pseudo": true
+     },
+     "conf": [
+      [
+       "hop_channel",
+       "unresolved"
+      ],
+      [
+       "hop_channel",
+       "unresolved"
+      ],
+      [
+       "hop_channel",
+       "unresolved"
+      ],
+      [
+       "hop_channel",
+       "primary"
+      ]
+     ]
+    },
+    {
+     "draw": 46,
+     "parts": {
+      "roles": false,
+      "devices": true,
+      "windows": true,
+      "gating_period": true
+     },
+     "truth": {
+      "devices": 1,
+      "pseudo": true
+     },
+     "conf": [
+      [
+       "hop_channel",
+       "unresolved"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ]
+     ]
+    }
+   ]
+  },
+  "intermittent": {
+   "accuracy": 1.0,
+   "parts": {
+    "roles": 1.0,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 1.0
+   },
+   "examples_failed": []
+  },
+  "overlap_two": {
+   "accuracy": 1.0,
+   "parts": {
+    "roles": 1.0,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 1.0
+   },
+   "examples_failed": []
+  },
+  "overlap_one": {
+   "accuracy": 1.0,
+   "parts": {
+    "roles": 1.0,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 1.0
+   },
+   "examples_failed": []
+  },
+  "hop_plus_copies": {
+   "accuracy": 0.96,
+   "parts": {
+    "roles": 0.96,
+    "devices": 1.0,
+    "windows": 1.0,
+    "gating_period": 1.0
+   },
+   "examples_failed": [
+    {
+     "draw": 10,
+     "parts": {
+      "roles": false,
+      "devices": true,
+      "windows": true,
+      "gating_period": true
+     },
+     "truth": {
+      "devices": 1,
+      "pseudo": true
+     },
+     "conf": [
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "unresolved"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "off_channel_copy",
+       "off_channel_copy"
+      ],
+      [
+       "off_channel_copy",
+       "off_channel_copy"
+      ]
+     ]
+    },
+    {
+     "draw": 86,
+     "parts": {
+      "roles": false,
+      "devices": true,
+      "windows": true,
+      "gating_period": true
+     },
+     "truth": {
+      "devices": 1,
+      "pseudo": true
+     },
+     "conf": [
+      [
+       "hop_channel",
+       "unresolved"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "off_channel_copy",
+       "off_channel_copy"
+      ],
+      [
+       "off_channel_copy",
+       "off_channel_copy"
+      ]
+     ]
+    },
+    {
+     "draw": 89,
+     "parts": {
+      "roles": false,
+      "devices": true,
+      "windows": true,
+      "gating_period": true
+     },
+     "truth": {
+      "devices": 1,
+      "pseudo": true
+     },
+     "conf": [
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "hop_channel"
+      ],
+      [
+       "hop_channel",
+       "off_channel_copy"
+      ],
+      [
+       "off_channel_copy",
+       "off_channel_copy"
+      ],
+      [
+       "off_channel_copy",
+       "off_channel_copy"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "confusion": {
+  "hop_channel -> hop_channel": 895,
+  "hop_channel -> off_channel_copy": 1,
+  "hop_channel -> primary": 1,
+  "hop_channel -> unresolved": 7,
+  "off_channel_copy -> off_channel_copy": 700,
+  "primary -> primary": 500
+ }
+}

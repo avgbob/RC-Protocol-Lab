@@ -1,0 +1,781 @@
+{
+  "schema_version": "1.0.0",
+  "document": "Cumulative RF-schedule analysis and preregistered quantitative predictions",
+  "report": "CUMULATIVE_RF_SCHEDULE_AND_PREDICTIONS.md",
+  "decoder_pipeline": "decode_cc2500_fec_interleaved (bit-reversed PN9 dewhitening, 4x4 deinterleave, K=3 (7,5) Viterbi) + outer CRC-16/CCITT 0x1021 over E6E7E7E7E7+pt[0:13] + inner CRC-16/MODBUS 0xA001 over pt[5:12]; cfcfcfcf captures realigned by prepending the swallowed leading '1' bit",
+  "epistemic_labels": [
+    "MEASURED",
+    "DERIVED",
+    "INFERRED",
+    "UNRESOLVED"
+  ],
+  "source_logs": {
+    "457KB_log": {
+      "lines": 3074,
+      "raw_packets": 3005,
+      "relation": "exact line-for-line prefix of the 3.6MB log (L1-L3074); 0 unique lines"
+    },
+    "3.6MB_log": {
+      "lines": 24379,
+      "raw_packets": 24273,
+      "sessions": 1,
+      "duplicate_lines": 0,
+      "backward_timestamp_jumps": 0
+    },
+    "709KB_log": {
+      "lines": 4759,
+      "raw_packets": 4726,
+      "sessions": 1,
+      "lines_shared_with_3.6MB_log": 0,
+      "relation": "disjoint continuation session starting 5.8 s after the 3.6MB log session end"
+    }
+  },
+  "deduplicated_totals": {
+    "rxraw_segments": 17,
+    "raw_packets": 28999,
+    "dual_crc_valid": 25933,
+    "new_raw_packets_beyond_457KB_log": 25994
+  },
+  "rf_conditions_note": "The transmitter was moved at various points during these captures; position and distance were not held constant. Cross-channel RSSI comparisons between sequential segments are therefore confounded.",
+  "segments": [
+    {
+      "segment": 1,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 55,
+      "sync": "e7e7e7e7",
+      "rxraw_len": 40,
+      "squelch_dbm": -35,
+      "start_est": "12:16:57",
+      "end_est": "12:17:36",
+      "duration_s": 38.9,
+      "raw_packets": 0,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 2,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 77,
+      "sync": "e7e7e7e7",
+      "rxraw_len": 40,
+      "squelch_dbm": -35,
+      "start_est": "12:17:37",
+      "end_est": "12:18:11",
+      "duration_s": 34.6,
+      "raw_packets": 0,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 3,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 81,
+      "sync": "e7e7e7e7",
+      "rxraw_len": 40,
+      "squelch_dbm": -35,
+      "start_est": "12:18:12",
+      "end_est": "12:18:34",
+      "duration_s": 21.7,
+      "raw_packets": 0,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 4,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 63,
+      "sync": "e7e7e7e7",
+      "rxraw_len": 40,
+      "squelch_dbm": -35,
+      "start_est": "12:18:35",
+      "end_est": "12:18:56",
+      "duration_s": 20.7,
+      "raw_packets": 0,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 5,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 52,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:19:35",
+      "end_est": "12:19:44",
+      "duration_s": 9.2,
+      "raw_packets": 1724,
+      "dual_crc_valid": 1615,
+      "zero_viterbi_error": 1615,
+      "viterbi_recovered": 0,
+      "viterbi_err_mean_on_recovered": 0,
+      "viterbi_err_max": 0,
+      "rssi_valid_dbm": {
+        "min": -32,
+        "p10": -30.0,
+        "median": -25,
+        "p90": -24.0,
+        "max": -24
+      },
+      "class_A_dup_present": 1615,
+      "class_B_dup_absent": 0,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 0.0,
+      "dt_after_class_A_us": {
+        "n": 1427,
+        "median": 5004,
+        "p10": 4884.6,
+        "p90": 5136.2
+      },
+      "dt_after_class_B_us": null,
+      "distinct_plaintexts": 1
+    },
+    {
+      "segment": 6,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 55,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:19:45",
+      "end_est": "12:20:18",
+      "duration_s": 33.2,
+      "raw_packets": 740,
+      "dual_crc_valid": 553,
+      "zero_viterbi_error": 438,
+      "viterbi_recovered": 115,
+      "viterbi_err_mean_on_recovered": 1.56,
+      "viterbi_err_max": 8,
+      "rssi_valid_dbm": {
+        "min": -68,
+        "p10": -50.0,
+        "median": -50,
+        "p90": -49.0,
+        "max": -47
+      },
+      "class_A_dup_present": 530,
+      "class_B_dup_absent": 23,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 4.2,
+      "dt_after_class_A_us": {
+        "n": 208,
+        "median": 5006.0,
+        "p10": 4821.7,
+        "p90": 5184.3
+      },
+      "dt_after_class_B_us": {
+        "n": 1,
+        "median": 5080,
+        "p10": 5080,
+        "p90": 5080
+      },
+      "distinct_plaintexts": 1
+    },
+    {
+      "segment": 7,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 77,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:20:49",
+      "end_est": "12:20:59",
+      "duration_s": 9.3,
+      "raw_packets": 258,
+      "dual_crc_valid": 206,
+      "zero_viterbi_error": 163,
+      "viterbi_recovered": 43,
+      "viterbi_err_mean_on_recovered": 1.6,
+      "viterbi_err_max": 3,
+      "rssi_valid_dbm": {
+        "min": -70,
+        "p10": -65.0,
+        "median": -65.0,
+        "p90": -64.0,
+        "max": -63
+      },
+      "class_A_dup_present": 198,
+      "class_B_dup_absent": 8,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 3.9,
+      "dt_after_class_A_us": {
+        "n": 88,
+        "median": 5010.0,
+        "p10": 4816.4,
+        "p90": 5179.3
+      },
+      "dt_after_class_B_us": null,
+      "distinct_plaintexts": 1
+    },
+    {
+      "segment": 8,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 81,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:21:20",
+      "end_est": "12:22:21",
+      "duration_s": 61.1,
+      "raw_packets": 10,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 9,
+      "source": "prefix_shared_with_457KB_log",
+      "channel": 63,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:22:41",
+      "end_est": "12:22:55",
+      "duration_s": 13.4,
+      "raw_packets": 273,
+      "dual_crc_valid": 201,
+      "zero_viterbi_error": 162,
+      "viterbi_recovered": 39,
+      "viterbi_err_mean_on_recovered": 1.56,
+      "viterbi_err_max": 3,
+      "rssi_valid_dbm": {
+        "min": -52,
+        "p10": -52,
+        "median": -50,
+        "p90": -49,
+        "max": -48
+      },
+      "class_A_dup_present": 193,
+      "class_B_dup_absent": 8,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 4.0,
+      "dt_after_class_A_us": {
+        "n": 65,
+        "median": 5007,
+        "p10": 4852.8,
+        "p90": 5072.2
+      },
+      "dt_after_class_B_us": {
+        "n": 1,
+        "median": 4852,
+        "p10": 4852,
+        "p90": 4852
+      },
+      "distinct_plaintexts": 1
+    },
+    {
+      "segment": 10,
+      "source": "new_in_3p6MB_log",
+      "channel": 52,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:39:04",
+      "end_est": "12:41:19",
+      "duration_s": 135.0,
+      "raw_packets": 20017,
+      "dual_crc_valid": 18076,
+      "zero_viterbi_error": 17672,
+      "viterbi_recovered": 404,
+      "viterbi_err_mean_on_recovered": 2.0,
+      "viterbi_err_max": 14,
+      "rssi_valid_dbm": {
+        "min": -88,
+        "p10": -63.0,
+        "median": -52.0,
+        "p90": -47.0,
+        "max": -28
+      },
+      "class_A_dup_present": 16405,
+      "class_B_dup_absent": 1671,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 9.2,
+      "dt_after_class_A_us": {
+        "n": 12718,
+        "median": 5003.0,
+        "p10": 4863.0,
+        "p90": 5101.0
+      },
+      "dt_after_class_B_us": {
+        "n": 1467,
+        "median": 5455,
+        "p10": 5388.2,
+        "p90": 5498.4
+      },
+      "distinct_plaintexts": 5
+    },
+    {
+      "segment": 11,
+      "source": "new_in_3p6MB_log",
+      "channel": 55,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:41:53",
+      "end_est": "12:42:07",
+      "duration_s": 13.7,
+      "raw_packets": 0,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 12,
+      "source": "new_in_3p6MB_log",
+      "channel": 55,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:42:40",
+      "end_est": "12:43:53",
+      "duration_s": 73.4,
+      "raw_packets": 873,
+      "dual_crc_valid": 759,
+      "zero_viterbi_error": 546,
+      "viterbi_recovered": 213,
+      "viterbi_err_mean_on_recovered": 1.93,
+      "viterbi_err_max": 10,
+      "rssi_valid_dbm": {
+        "min": -84,
+        "p10": -58.0,
+        "median": -55,
+        "p90": -54.0,
+        "max": -51
+      },
+      "class_A_dup_present": 0,
+      "class_B_dup_absent": 759,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 100.0,
+      "dt_after_class_A_us": null,
+      "dt_after_class_B_us": {
+        "n": 338,
+        "median": 5420.0,
+        "p10": 5283.2,
+        "p90": 5464.3
+      },
+      "distinct_plaintexts": 16
+    },
+    {
+      "segment": 13,
+      "source": "new_in_3p6MB_log",
+      "channel": 63,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:44:22",
+      "end_est": "12:44:53",
+      "duration_s": 31.6,
+      "raw_packets": 378,
+      "dual_crc_valid": 307,
+      "zero_viterbi_error": 199,
+      "viterbi_recovered": 108,
+      "viterbi_err_mean_on_recovered": 2.3,
+      "viterbi_err_max": 9,
+      "rssi_valid_dbm": {
+        "min": -91,
+        "p10": -75.0,
+        "median": -65,
+        "p90": -54.0,
+        "max": -52
+      },
+      "class_A_dup_present": 0,
+      "class_B_dup_absent": 307,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 100.0,
+      "dt_after_class_A_us": null,
+      "dt_after_class_B_us": {
+        "n": 77,
+        "median": 5453,
+        "p10": 5396.8,
+        "p90": 5497.4
+      },
+      "distinct_plaintexts": 2
+    },
+    {
+      "segment": 14,
+      "source": "new_in_709KB_log",
+      "channel": 77,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:45:42",
+      "end_est": "12:46:48",
+      "duration_s": 66.1,
+      "raw_packets": 331,
+      "dual_crc_valid": 251,
+      "zero_viterbi_error": 143,
+      "viterbi_recovered": 108,
+      "viterbi_err_mean_on_recovered": 1.51,
+      "viterbi_err_max": 4,
+      "rssi_valid_dbm": {
+        "min": -87,
+        "p10": -75,
+        "median": -74,
+        "p90": -73,
+        "max": -70
+      },
+      "class_A_dup_present": 231,
+      "class_B_dup_absent": 13,
+      "class_marginal": 7,
+      "class_B_fraction_pct": 5.2,
+      "dt_after_class_A_us": {
+        "n": 72,
+        "median": 5005.0,
+        "p10": 4831.9,
+        "p90": 5090.1
+      },
+      "dt_after_class_B_us": null,
+      "distinct_plaintexts": 1
+    },
+    {
+      "segment": 15,
+      "source": "new_in_709KB_log",
+      "channel": 81,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:47:02",
+      "end_est": "12:47:43",
+      "duration_s": 40.9,
+      "raw_packets": 75,
+      "dual_crc_valid": 60,
+      "zero_viterbi_error": 0,
+      "viterbi_recovered": 60,
+      "viterbi_err_mean_on_recovered": 5.37,
+      "viterbi_err_max": 14,
+      "rssi_valid_dbm": {
+        "min": -82,
+        "p10": -80.0,
+        "median": -79.0,
+        "p90": -76.0,
+        "max": -75
+      },
+      "class_A_dup_present": 8,
+      "class_B_dup_absent": 45,
+      "class_marginal": 7,
+      "class_B_fraction_pct": 75.0,
+      "dt_after_class_A_us": null,
+      "dt_after_class_B_us": null,
+      "distinct_plaintexts": 2
+    },
+    {
+      "segment": 16,
+      "source": "new_in_709KB_log",
+      "channel": 40,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:47:54",
+      "end_est": "12:48:22",
+      "duration_s": 27.9,
+      "raw_packets": 0,
+      "dual_crc_valid": 0
+    },
+    {
+      "segment": 17,
+      "source": "new_in_709KB_log",
+      "channel": 52,
+      "sync": "cfcfcfcf",
+      "rxraw_len": 40,
+      "squelch_dbm": -75,
+      "start_est": "12:48:34",
+      "end_est": "12:48:58",
+      "duration_s": 24.5,
+      "raw_packets": 4320,
+      "dual_crc_valid": 3905,
+      "zero_viterbi_error": 3856,
+      "viterbi_recovered": 49,
+      "viterbi_err_mean_on_recovered": 1.76,
+      "viterbi_err_max": 8,
+      "rssi_valid_dbm": {
+        "min": -77,
+        "p10": -59.0,
+        "median": -47,
+        "p90": -30.0,
+        "max": -28
+      },
+      "class_A_dup_present": 3642,
+      "class_B_dup_absent": 263,
+      "class_marginal": 0,
+      "class_B_fraction_pct": 6.7,
+      "dt_after_class_A_us": {
+        "n": 2887,
+        "median": 5004,
+        "p10": 4852.2,
+        "p90": 5160.8
+      },
+      "dt_after_class_B_us": {
+        "n": 240,
+        "median": 5457.5,
+        "p10": 5410.6,
+        "p90": 5501.0
+      },
+      "distinct_plaintexts": 28
+    }
+  ],
+  "duplicate_classification": {
+    "definition": "Class A = duplicate copy's AA E6 E7 E7 E7 preamble+sync found in the 40-byte capture tail (bytes 28-40, raw or bit-realigned) with <=3 bit errors; class B = best match has >=5 bit errors (duplicate absent); marginal = exactly 4 bit errors.",
+    "correction_note": "An exact-substring test for AA E6 E7 E7 undercounts duplicates when the duplicate preamble byte is bit-corrupted (e.g. 2A/8A instead of AA) while E6 E7 E7 E7 is intact. Corrected class-A fractions: seg14 CH77 231/251 = 92.0% (substring test gave 51.8%); seg5 CH52 1615/1615 = 100%."
+  },
+  "timing_modes_observed": {
+    "mode_A": {
+      "description": "duplicate copy present in tail; interval from this packet to the next ~5,003-5,010 us",
+      "measured_median_dt_us_by_segment": {
+        "seg5_CH52": 5004,
+        "seg6_CH55": 5006.0,
+        "seg7_CH77": 5010.0,
+        "seg9_CH63": 5007,
+        "seg10_CH52": 5003.0,
+        "seg14_CH77": 5005.0,
+        "seg17_CH52": 5004
+      }
+    },
+    "mode_B": {
+      "description": "duplicate copy absent from tail; interval from this packet to the next ~5,420-5,458 us",
+      "measured_median_dt_us_by_segment": {
+        "seg10_CH52": 5455,
+        "seg12_CH55": 5420.0,
+        "seg13_CH63": 5453,
+        "seg17_CH52": 5457.5
+      }
+    },
+    "mode_B_occurrences": {
+      "seg10_initial_run": "first 110 valid packets of seg10 (12:39:22 PM EST, 647.7 ms span, median dt 5,463 us, median RSSI -31 dBm) are class B, followed by ~15 class-B packets and then class A",
+      "seg10_seg17_excursions": "short class-B runs of 1-3 packets (seg10 run lengths: 383x1, 339x2, 124x3, 18x4, 6x5, 2x6)",
+      "seg12_seg13": "100% class B (seg12 CH55 759/759; seg13 CH63 307/307)"
+    },
+    "phase_shift_across_class_B_runs_bounded_by_class_A": {
+      "method": "span from preceding class-A packet to following class-A packet minus (run_len+1)*5003 us",
+      "seg10_median_us_by_run_length": {
+        "1": 440,
+        "2": 897,
+        "3": 1328,
+        "4": 1674,
+        "5": 2303
+      },
+      "seg17_median_us_by_run_length": {
+        "1": 473,
+        "2": 880,
+        "3": 1401,
+        "4": 1584
+      },
+      "control_class_A_two_slot_span_median_us": {
+        "seg10": -4,
+        "seg17": -5
+      },
+      "interpretation": "DERIVED: the ~450 us per class-B packet accumulates as a persistent offset of subsequent packet timestamps relative to the preceding class-A grid. This rules out a pure per-packet timestamp jitter that cancels on the next packet, but does not identify whether the offset originates at the transmitter or in the receiver."
+    },
+    "transition_intervals_us": {
+      "seg10": {
+        "A_to_B_median": 5008,
+        "B_to_A_median": 5454,
+        "isolated_B_span_A_to_B_to_A_median": 10446
+      },
+      "seg17": {
+        "A_to_B_median": 5009,
+        "B_to_A_median": 5461.5,
+        "isolated_B_span_A_to_B_to_A_median": 10479
+      }
+    }
+  },
+  "timing_uncertainty": {
+    "status": "UNRESOLVED",
+    "statement": "The Mode A / Mode B difference is MEASURED in the sniffer's hardware timestamps and capture contents. Whether it reflects an actual transmitter scheduling change is NOT established.",
+    "candidate_transmitter_explanations": [
+      "TX omits the duplicate copy and lengthens the slot by ~420-450 us (e.g. link-state, retry, listen-window or coexistence behaviour)",
+      "TX changes slot period under some condition unrelated to the duplicate"
+    ],
+    "candidate_receiver_artifact_explanations": [
+      "CC2652P sync-word correlator triggering at a different bit/time offset under weaker or interfered signals, shifting the reported timestamp and the 40-byte window",
+      "capture-window placement such that the trailing duplicate falls outside the 40 bytes (note: class-B tails in seg10/seg17 contain non-zero, noise-like bytes, and class-B frames decode at the same bit alignment as class-A frames, which weakens but does not exclude a window-shift explanation)",
+      "FIFO/ISR or timestamping latency that depends on signal level, AGC state or packet acceptance path",
+      "AGC gain-step or re-arm timing interacting with a periodic external 102.400 ms signal",
+      "detection of the trailing duplicate copy instead of the leading copy (a +1,312 us offset would be expected; observed offset is ~+450 us, so this specific variant is not supported, but other copy-selection variants are not excluded)"
+    ],
+    "evidence_linking_mode_B_to_reception_conditions": {
+      "seg10_class_A_rssi_median_dbm": -51,
+      "seg10_class_B_rssi_median_dbm": -63,
+      "seg17_class_A_rssi_median_dbm": -47,
+      "seg17_class_B_rssi_median_dbm": -63,
+      "seg10_viterbi_recovered_fraction": {
+        "class_A": 0.004,
+        "class_B": 0.202
+      },
+      "seg17_viterbi_recovered_fraction": {
+        "class_A": 0.003,
+        "class_B": 0.141
+      },
+      "counterexample": "seg10 initial class-B run at median -31 dBm shows class B also occurs at strong signal",
+      "rssi_step_A_to_B": {
+        "seg10": "median -15 dB; 350/844 within +/-3 dB; 479/844 drop >=10 dB",
+        "seg17": "median -16 dB; 35/133 within +/-3 dB; 94/133 drop >=10 dB"
+      }
+    },
+    "independent_corroboration_required": "A second independent receiver/SDR recording the same transmissions with its own timestamps, or an RF-envelope capture (oscilloscope/power detector/logic analyser on a detector output), is required before attributing Mode B to the transmitter.",
+    "implementation_guidance": "HOPDIAG-NG transmitter work must keep packet period, duplicate enable, duplicate spacing and channel schedule host-configurable. Mode A values (~5,003 us period, duplicate at +1,312 us) are the observed defaults; Mode B (~5,420-5,458 us, no duplicate) must not be treated as a proven transmitter requirement."
+  },
+  "periodicity_102_400ms": {
+    "non_ch52_burst_period_ms_and_rayleigh": {
+      "seg6_CH55": [
+        102.395,
+        0.9915
+      ],
+      "seg7_CH77": [
+        102.395,
+        0.9729
+      ],
+      "seg9_CH63": [
+        102.4,
+        0.9912
+      ],
+      "seg12_CH55": [
+        102.4,
+        0.9821
+      ],
+      "seg13_CH63": [
+        102.405,
+        0.9752
+      ],
+      "seg14_CH77": [
+        102.41,
+        0.9786
+      ],
+      "seg15_CH81": [
+        102.4,
+        0.9783
+      ]
+    },
+    "ch52_class_B_packets_mod_102_400ms": {
+      "seg10": {
+        "n": 1671,
+        "R": 0.629
+      },
+      "seg17": {
+        "n": 263,
+        "R": 0.798
+      }
+    },
+    "ch52_gaps_gt_8ms_mod_102_400ms": {
+      "seg10": {
+        "n": 3890,
+        "R": 0.02
+      },
+      "seg17": {
+        "n": 777,
+        "R": 0.089
+      }
+    },
+    "ch52_class_B_fraction_5s_bins_note": "Class-B fraction on CH52 is 10-18% in 5 s bins where class-A median RSSI is -47..-49 dBm (with class-B median ~-63 dBm), and 1.5-4% in bins where class-A median is -53..-63 dBm; seg17 0-5 s (-30 dBm) 0.4%. The initial seg10 15-20 s bin is 29% due to the initial class-B run at -31 dBm.",
+    "cause": "UNRESOLVED. Candidate causes include a nearby mesh Wi-Fi router (user-reported) or other periodic 2.4 GHz emitter gating sniffer detection, receiver AGC/detection behaviour, and a periodic transmitter-side excursion. No cause is attributed here."
+  },
+  "plaintext_invariance": {
+    "dual_crc_valid": 25933,
+    "distinct_plaintexts": 41,
+    "invariant_fields": {
+      "pt0_header": "20 (25933/25933)",
+      "pt2_4_op_id": "85C53D (25933/25933)",
+      "pt6_7_aux": "8080",
+      "pt8_steering": "128 (25933/25933)",
+      "pt9_11_flags": "002060 (25933/25933)"
+    },
+    "throttle_pt5_counts": {
+      "0": 708,
+      "1": 24796,
+      "3": 12,
+      "7": 56,
+      "17": 256,
+      "other_values_total": 105
+    },
+    "note": "No channel index or hop counter differs between channels; throttle variation reflects stick position."
+  },
+  "hypothesis_assessment": {
+    "equal_power_round_robin_hopping_52_55_77_81": "Not supported (DERIVED): CH52 shows continuous 5 ms slot reception with no periodic 102.4 ms dropouts (gap R 0.02-0.09); off-table CH63 behaves like in-table CH55; CH81 valid frames all required Viterbi correction; off-table CH40 and -35 dBm squelch windows recorded 0 packets.",
+    "continuous_primary_channel_CH52": "Consistent with the bulk of CH52 energy (INFERRED), confounded by transmitter movement.",
+    "periodic_102_400ms_reception_on_non_primary_channels": "MEASURED; cause UNRESOLVED.",
+    "mode_A_mode_B_origin": "UNRESOLVED."
+  },
+  "controlled_measurement_plan": {
+    "priority_1": {
+      "name": "Fixed-geometry mesh-router ON / OFF / ON (A-B-A)",
+      "geometry": "Clamp TX and sniffer motionless; position so CH52 reads -45 to -50 dBm; keep aircraft RX state constant (record whether ON/bound or OFF; if OFF, also check CH50).",
+      "per_state_sequence": "CH52 (20 s) -> CH55 (15 s) -> CH63 (15 s, off-table) -> CH77 (15 s) -> CH81 (15 s) -> CH40 (15 s, off-table) -> CH52 (20 s), sync cfcfcfcf, rxraw 40 75",
+      "states": [
+        "router ON (baseline)",
+        "router OFF (power removed, wait >=30 s)",
+        "router ON (restored, wait >=60 s)"
+      ],
+      "estimated_duration_min": 7
+    },
+    "priority_2": {
+      "name": "Aircraft RX-state test with bind-fallback check",
+      "procedure": "Same fixed geometry, router state fixed. RX ON/bound: CH52 15 s. Power RX OFF: CH52 15 s; if CH52 falls silent or changes, immediately capture CH50 10 s; then CH52 10 s. Power RX ON again and allow rebind: CH50 5 s then CH52 15 s.",
+      "outcomes_separated": [
+        "TX remains on CH52 with RX off",
+        "TX reverts to CH50 bind/startup state with RX off",
+        "TX silent or moves to another channel with RX off"
+      ]
+    },
+    "priority_3": {
+      "name": "Independent timing corroboration",
+      "procedure": "Record CH52 simultaneously with a second independent receiver/SDR (or RF envelope detector) for >=30 s, fixed geometry, and compare inter-packet intervals and duplicate presence packet-by-packet."
+    }
+  },
+  "preregistered_predictions": [
+    {
+      "mechanism": "M1_ambient_102_400ms_router_or_beacon_gating_plus_frontend_bleedthrough",
+      "router_ON": {
+        "non_ch52_burst_period_ms": [
+          102.3,
+          102.5
+        ],
+        "non_ch52_burst_rayleigh_R_min": 0.85,
+        "CH55_valid_rate_per_s_min": 5,
+        "CH63_over_CH55_valid_rate_ratio": [
+          0.3,
+          3.0
+        ],
+        "CH40_dual_crc_valid_max": 2,
+        "CH52_gap_gt_8ms_rayleigh_R_max": 0.25
+      },
+      "router_OFF": {
+        "non_ch52_valid_rate_fraction_of_router_ON_max": 0.2,
+        "non_ch52_burst_rayleigh_R_max_if_any_remain": 0.5,
+        "CH52_class_B_periodic_102_400ms_R_max": 0.3,
+        "CH52_slot_period_unchanged_us": [
+          4990,
+          5020
+        ]
+      },
+      "router_ON_restored": {
+        "returns_to_router_ON_criteria": true
+      }
+    },
+    {
+      "mechanism": "M2_receiver_timestamp_sync_detection_AGC_artifact_without_external_periodic_emitter",
+      "router_OFF": {
+        "note": "If 102.400 ms periodicity on non-CH52 channels or CH52 class-B periodicity persists with the router OFF (R >= 0.70) and returns identically, M1-router is not the cause; a receiver-internal or other-emitter or TX-side periodic cause remains."
+      },
+      "independent_receiver": {
+        "mode_B_agreement": "If a second receiver shows class-A timing (~5,003 us, duplicate present) for packets the CC2652P reports as class B, Mode B is a CC2652P capture/timestamp artifact."
+      },
+      "signal_level_dependence": "If class-B fraction changes monotonically with added attenuation while TX state is unchanged, a receiver detection/AGC artifact is supported."
+    },
+    {
+      "mechanism": "M3_actual_TX_hopping_or_periodic_TX_side_102_400ms_excursion",
+      "predictions": {
+        "router_OFF_non_ch52_bursts_persist": "valid rate >= 50% of router ON and burst R >= 0.70",
+        "off_table_CH63_and_CH40": "dual-CRC valid rate <= 10% of the weakest in-table secondary channel (CH55/CH77/CH81) at fixed geometry",
+        "CH52_periodic_dropouts": "gaps > 8 ms on CH52 phase-locked at 102.400 ms with R >= 0.50, or periodic absences matching secondary-channel bursts",
+        "channel_specific_payload": "any channel-dependent plaintext field"
+      }
+    },
+    {
+      "mechanism": "M4_aircraft_RX_ACK_or_link_state_driven_mode_B_or_bind_fallback",
+      "RX_ON_bound": {
+        "CH52_class_B_fraction_pct": "baseline measured in priority 1"
+      },
+      "RX_OFF_TX_stays_CH52": {
+        "prediction": "if Mode B is RX-ACK driven, CH52 class-B fraction changes by >= 10 percentage points or Mode B disappears vs RX ON; CH50 bind-format frames absent"
+      },
+      "RX_OFF_TX_reverts_to_bind": {
+        "prediction": "CH52 valid rate falls to < 5% of RX-ON rate and CH50 shows bind/startup beacons (pt[2..4] = 22 E4 56 or paired form, hop table bytes)"
+      },
+      "RX_ON_again": {
+        "prediction": "operational CH52 traffic resumes after rebind; class-B fraction returns to RX-ON baseline within +/-5 percentage points"
+      }
+    }
+  ],
+  "implementation_vectors_policy": "validation/implementation_test_vectors.json is intentionally unmodified by this analysis."
+}

@@ -1,0 +1,270 @@
+{
+ "benchmark": "blind replay, CH51 receiver emission",
+ "runs": [
+  {
+   "seed_mode": "evidence",
+   "decision": {
+    "n": 25,
+    "question": "Q11 emitters",
+    "phase": "link_rest",
+    "choice": "receiver-alone phase, search from ch [50, 52]",
+    "reason": "frames ['20cade63e1e7'] were decoded >= 15 dB below the transmitter with identities of no transmitter family (possible second device)",
+    "after_acquisitions": 56
+   },
+   "search": [
+    {
+     "id": "A059",
+     "ch": 50,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A060",
+     "ch": 50,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 38
+    },
+    {
+     "id": "A061",
+     "ch": 52,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A062",
+     "ch": 52,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 36
+    },
+    {
+     "id": "A063",
+     "ch": 51,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A064",
+     "ch": 51,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 286
+    },
+    {
+     "id": "A065",
+     "ch": 53,
+     "sync": "e7e7e7e7",
+     "outcome": "completed",
+     "lines": 0
+    },
+    {
+     "id": "A066",
+     "ch": 49,
+     "sync": "e7e7e7e7",
+     "outcome": "completed",
+     "lines": 0
+    }
+   ],
+   "ch51_first_acquisition": "A064",
+   "ch51_channel_step": 3,
+   "acquisitions_before_ch51": 63,
+   "instrument_s_before_ch51": 371.2,
+   "receiver_ch": 51,
+   "statement": "the receiver alone transmits on ch 51 (286 valid frames, -31.0 dBm, frame interval 6363 us; P(chance) <= 1.5e-05): 20cade63e1e7d30000000000003ea0; found at search step 3",
+   "windows": "the receiver transmits in windows: every 109.607 ms (R 0.993), silent 38.8 ms (6.09 frame intervals) between windows",
+   "copies": "the same frames also arrive on ch [50, 52] ([-31.0, -31.0] dB): off-channel copies of one emission (reception gated by a periodic process of 102.320 ms that the primary does not show; reception gated by a periodic process of 102.655 ms that the primary does not show), not further emitters; mechanism UNRESOLVED; nothing on [53, 49]; not answered []",
+   "gaps_in_search": 3
+  },
+  {
+   "seed_mode": "link_only",
+   "decision": {
+    "n": 25,
+    "question": "Q11 emitters",
+    "phase": "link_rest",
+    "choice": "receiver-alone phase, search from ch [52]",
+    "reason": "standing question: does the receiver transmit? (no hint yet; start at the link's channels)",
+    "after_acquisitions": 56
+   },
+   "search": [
+    {
+     "id": "A059",
+     "ch": 52,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A060",
+     "ch": 52,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 36
+    },
+    {
+     "id": "A061",
+     "ch": 53,
+     "sync": "e7e7e7e7",
+     "outcome": "completed",
+     "lines": 0
+    },
+    {
+     "id": "A062",
+     "ch": 51,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A063",
+     "ch": 51,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 286
+    },
+    {
+     "id": "A064",
+     "ch": 50,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A065",
+     "ch": 50,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 38
+    },
+    {
+     "id": "A066",
+     "ch": 49,
+     "sync": "e7e7e7e7",
+     "outcome": "completed",
+     "lines": 0
+    }
+   ],
+   "ch51_first_acquisition": "A063",
+   "ch51_channel_step": 3,
+   "acquisitions_before_ch51": 62,
+   "instrument_s_before_ch51": 368.2,
+   "receiver_ch": 51,
+   "statement": "the receiver alone transmits on ch 51 (286 valid frames, -31.0 dBm, frame interval 6363 us; P(chance) <= 1.5e-05): 20cade63e1e7d30000000000003ea0; found at search step 3",
+   "windows": "the receiver transmits in windows: every 109.607 ms (R 0.993), silent 38.8 ms (6.09 frame intervals) between windows",
+   "copies": "the same frames also arrive on ch [52, 50] ([-31.0, -31.0] dB): off-channel copies of one emission (reception gated by a periodic process of 102.320 ms that the primary does not show; reception gated by a periodic process of 102.655 ms that the primary does not show), not further emitters; mechanism UNRESOLVED; nothing on [53, 49]; not answered []",
+   "gaps_in_search": 3
+  },
+  {
+   "seed_mode": "table",
+   "decision": {
+    "n": 25,
+    "question": "Q11 emitters",
+    "phase": "link_rest",
+    "choice": "receiver-alone phase, search from ch [52, 55, 77, 81]",
+    "reason": "standing question: does the receiver transmit? (no hint yet; start at the link's channels)",
+    "after_acquisitions": 56
+   },
+   "search": [
+    {
+     "id": "A059",
+     "ch": 52,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A060",
+     "ch": 52,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 36
+    },
+    {
+     "id": "A061",
+     "ch": 55,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A062",
+     "ch": 77,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A063",
+     "ch": 81,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A064",
+     "ch": 53,
+     "sync": "e7e7e7e7",
+     "outcome": "completed",
+     "lines": 0
+    },
+    {
+     "id": "A065",
+     "ch": 51,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A066",
+     "ch": 51,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 286
+    },
+    {
+     "id": "A067",
+     "ch": 50,
+     "sync": "e7e7e7e7",
+     "outcome": "corpus_gap",
+     "lines": 0
+    },
+    {
+     "id": "A068",
+     "ch": 50,
+     "sync": "e7e7e7",
+     "outcome": "completed",
+     "lines": 38
+    },
+    {
+     "id": "A069",
+     "ch": 49,
+     "sync": "e7e7e7e7",
+     "outcome": "completed",
+     "lines": 0
+    }
+   ],
+   "ch51_first_acquisition": "A066",
+   "ch51_channel_step": 6,
+   "acquisitions_before_ch51": 65,
+   "instrument_s_before_ch51": 377.2,
+   "receiver_ch": 51,
+   "statement": "the receiver alone transmits on ch 51 (286 valid frames, -31.0 dBm, frame interval 6363 us; P(chance) <= 1.5e-05): 20cade63e1e7d30000000000003ea0; found at search step 6",
+   "windows": "the receiver transmits in windows: every 109.607 ms (R 0.993), silent 38.8 ms (6.09 frame intervals) between windows",
+   "copies": "the same frames also arrive on ch [52, 50] ([-31.0, -31.0] dB): off-channel copies of one emission (reception gated by a periodic process of 102.320 ms that the primary does not show; reception gated by a periodic process of 102.655 ms that the primary does not show), not further emitters; mechanism UNRESOLVED; nothing on [53, 49]; not answered [55, 77, 81]",
+   "gaps_in_search": 6
+  }
+ ],
+ "manual_path": {
+  "summary": "operator swept ch 48..53 (sync cfcfcfcf, 40-byte captures) with the receiver alone at 18:58:40-19:00:31Z after the fresh-bind and hop-channel analyses; ch 51 was the 4th channel captured (3 h 25 min after the manual session started at 15:34:01Z). The receiver's frames were already present, weak, in the 15:58Z start-up capture",
+  "channel_step": 4,
+  "elapsed_from_session_start_h": 3.41
+ },
+ "limits": [
+  "the replay answers only configurations the operator recorded: a planner choice outside ch 48..53 in the receiver-alone phase would be a corpus gap, so the benchmark confirms choices inside the recorded set and their order, not a search the operator never ran",
+  "the receiver-alone energy survey was never recorded (corpus gap): an energy-first search cannot be evaluated here",
+  "the 32-bit sync was answered with its last 24 bits (the recordings used the one-bit-shifted word); a live run would use the full word"
+ ]
+}

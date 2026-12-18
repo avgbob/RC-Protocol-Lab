@@ -1,0 +1,209 @@
+{
+ "format": "hdng-manual-findings/1",
+ "meaning": "What the MANUAL investigation (operator + Grok + Claude, 2026-12-18) established, with the evidence and when. Used ONLY to score an automated run after it has finished; the engine never reads this file.",
+ "manual_clock": {
+  "session_start_utc": "2026-12-18T15:34:01Z",
+  "note": "elapsed = time from the start of the manual AUTO_SCAN_01 session to the capture that established the finding; offline analysis time is listed separately where it dominated"
+ },
+ "findings": [
+  {
+   "id": "M01_energy_channel",
+   "kind": "channel",
+   "value": {
+    "ch": 50
+   },
+   "phase": "tx_on",
+   "statement": "transmitter energy at 2450 MHz (bench ch 50) before binding",
+   "established": "2026-12-18T15:40:03Z",
+   "evidence": "AUTO_SCAN_01 rssiscan 47-53 + rssitrace ch50 on/off/on",
+   "manual_acquisitions": 14
+  },
+  {
+   "id": "M02_rate",
+   "kind": "rate",
+   "value": {
+    "rate": 250000
+   },
+   "phase": "tx_on",
+   "statement": "250 kbit/s GFSK (1 Mbit/s, 1 Mbit/s GFSK and 500 kbit/s tests gave noise)",
+   "established": "2026-12-18T15:49:43Z",
+   "evidence": "AUTO_SCAN_01 PHY TEST 250K",
+   "manual_acquisitions": 27
+  },
+  {
+   "id": "M03_address",
+   "kind": "constant",
+   "value": {
+    "onair_hex": "aaaae6e7e7e7e7"
+   },
+   "statement": "preamble AA, then the 5-byte address E6E7E7E7E7 before the coded block",
+   "established": "2026-12-18T16:20:53Z",
+   "evidence": "derived from aa-sync captures; e7e7e7e7 sync configured",
+   "manual_acquisitions": 45
+  },
+  {
+   "id": "M04_sync_shift_artifact",
+   "kind": "artifact",
+   "value": {
+    "configured": "cfcfcfcf",
+    "equivalent": "e7e7e7e7",
+    "shift_bits": 1
+   },
+   "statement": "sync cfcfcfcf captures are the same frames as e7e7e7e7 captures, one bit later (cfcfcfcf is e7e7e7e7 rotated by one bit inside the repeated address byte)",
+   "established": "2026-12-18T16:21:08Z",
+   "evidence": "AUTO_SCAN_01 alternating e7/cf captures",
+   "manual_acquisitions": 46
+  },
+  {
+   "id": "M05_operational_channel",
+   "kind": "channel",
+   "value": {
+    "ch": 52
+   },
+   "phase": "link",
+   "statement": "after binding the link operates on bench ch 52",
+   "established": "2026-12-18T16:11:16Z",
+   "evidence": "POST BIND FREQUENCY SURVEY",
+   "manual_acquisitions": 37
+  },
+  {
+   "id": "M06_fec",
+   "kind": "framing",
+   "value": {
+    "coded_bytes": 30,
+    "plaintext_bytes": 15,
+    "conv": "K=3 (7,5)",
+    "interleave": "4x4",
+    "pn9_bit_reversed": true,
+    "crc_poly": "0x1021",
+    "crc_reflected": false,
+    "effective_init": "0x130F",
+    "crc_covers": "address E6E7E7E7E7 with init FFFF"
+   },
+   "statement": "rate-1/2 K=3 convolutional code, 4x4 interleaver, bit-reversed PN9 whitening, CRC-16/CCITT over address + plaintext",
+   "established": "offline (Grok 7523828, reproduced independently by HOPDIAG-NG fec_search)",
+   "evidence": "AUTO_SCAN_01 link captures",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M07_fields",
+   "kind": "fields",
+   "value": {
+    "throttle_byte": 5,
+    "steering_byte": 8,
+    "frame_type_byte": 0,
+    "id_bytes": [
+     2,
+     3,
+     4
+    ]
+   },
+   "statement": "throttle at plaintext byte 5, steering at byte 8, ID at bytes 2-4, type 0x20 at byte 0",
+   "established": "2026-12-18T16:41:53Z",
+   "evidence": "guided T0/T50/T100 x LEFT/CENTER/RIGHT series",
+   "manual_acquisitions": 73
+  },
+  {
+   "id": "M08_period",
+   "kind": "timing",
+   "value": {
+    "period_us": 5000,
+    "tolerance_us": 10
+   },
+   "statement": "operational frames every ~5.000 ms on ch 52 (dongle clock 4999.7-5000.3 us; XN297Dump clock 5002.6 us)",
+   "established": "offline (Grok b3fd560; V0 4999.7 +- 0.9 us)",
+   "evidence": "link captures",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M09_startup_frames",
+   "kind": "rare_frames",
+   "value": {
+    "phase": "startup",
+    "min_distinct_types": 2
+   },
+   "statement": "power-on/bind produces a second, rarer bind frame type (bind confirm carrying the receiver ID) besides the unpaired bind beacon",
+   "established": "offline (FEC search with diversity-aware evidence selection)",
+   "evidence": "AUTO_SCAN_01 STARTUP capture",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M10_rx_beacon",
+   "kind": "second_emitter",
+   "value": {
+    "ch": 51,
+    "id_hex": "63e1e7",
+    "period_us": 6400,
+    "tolerance_us": 200
+   },
+   "statement": "with the transmitter off the RECEIVER transmits its own frame (same framing, outer CRC, contains receiver ID 63E1E7) on bench ch 51 about every 6.4 ms",
+   "established": "2026-12-18T18:59:28Z",
+   "evidence": "RX_BEACON sweep ch48-53",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M11_offchannel_copies",
+   "kind": "artifact",
+   "value": {
+    "strong_ch": 51,
+    "weak_chs": [
+     48,
+     50,
+     52
+    ],
+    "silent_chs": [
+     49,
+     53
+    ]
+   },
+   "statement": "the receiver's ch 51 frames are also received 25-33 dB weaker on ch 48, 50, 52 and not on 49, 53: off-channel reception (instrument or emitter spectral property, unresolved) -- not separate emitters",
+   "established": "2026-12-18T19:00:31Z",
+   "evidence": "RX_BEACON sweep",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M12_capture_length",
+   "kind": "instrument_limit",
+   "value": {
+    "min_capture_bytes_e7_sync": 32,
+    "duplicate_observable_at_40": false
+   },
+   "statement": "a 32-byte raw capture after the e7e7e7e7 sync is the minimum that holds the whole coded block; 40-byte captures keep the receiver busy too long to observe a duplicate 1312 us later",
+   "established": "offline (HOPDIAG-NG verify_ota, commit 84c11f6)",
+   "evidence": "profile + capture timing",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M13_ids",
+   "kind": "identity",
+   "value": {
+    "tx_bind_id": "22e456",
+    "rx_id": "63e1e7",
+    "operational_id": "85c53d",
+    "relation": "bytewise addition mod 256 (DERIVED, one pair)"
+   },
+   "statement": "IDs: transmitter bind ID 22E456, receiver ID 63E1E7, operational ID 85C53D = bytewise sum",
+   "established": "offline (Grok b802bcb/b3fd560)",
+   "evidence": "bind + link captures",
+   "manual_acquisitions": null
+  },
+  {
+   "id": "M14_inner_check",
+   "kind": "framing",
+   "value": {
+    "crc": "crc16_0x8005_reflected",
+    "cover": [
+     5,
+     12
+    ],
+    "init": "0xFFFF",
+    "hi": 1,
+    "lo": 12
+   },
+   "statement": "embedded CRC-16/MODBUS over plaintext bytes 5..11, high byte at 1, low byte at 12 (bind and link frames; absent in the receiver's frame)",
+   "established": "offline (Grok b3fd560)",
+   "evidence": "link captures",
+   "manual_acquisitions": null
+  }
+ ]
+}

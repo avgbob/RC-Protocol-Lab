@@ -1,0 +1,183 @@
+{
+ "format": "hdng-corpus-states/1",
+ "default": "unannotated",
+ "meaning": "what the OPERATOR declared (log markers / procedure), never protocol content. Phases: tx_off, tx_on (transmitter alone), startup (power-on + bind in progress), link_* (bound link, control positions), rx_only (receiver alone), rx_only_declared (marker said so; not verified).",
+ "controls": {
+  "link_rest": {},
+  "link_steer_left": {
+   "steering": "left"
+  },
+  "link_steer_right": {
+   "steering": "right"
+  },
+  "link_thr_half": {
+   "throttle": "half"
+  },
+  "link_thr_half_left": {
+   "throttle": "half",
+   "steering": "left"
+  },
+  "link_thr_half_right": {
+   "throttle": "half",
+   "steering": "right"
+  },
+  "link_thr_full": {
+   "throttle": "full"
+  },
+  "link_thr_full_left": {
+   "throttle": "full",
+   "steering": "left"
+  },
+  "link_thr_full_right": {
+   "throttle": "full",
+   "steering": "right"
+  }
+ },
+ "rules": [
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "TX OFF RX ON",
+   "state": "rx_only_declared",
+   "note": "operator marker; see consistency check"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "TX OFF baseline|TX OFF candidate|Candidate sync TX OFF|Close-range TX OFF|Extended packet capture TX OFF",
+   "state": "tx_off"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "^STARTUP",
+   "state": "startup",
+   "note": "operator powers the transmitter, then the receiver, during this capture (bind)"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "POST BIND|CONTROLS CENTERED|^center$|AIL CENTER|^BASELINE$|THR MIN|T0 CENTER",
+   "state": "link_rest"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "AILERON FULL LEFT|AIL LEFT|T0 LEFT",
+   "state": "link_steer_left"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "full r|AIL RIGHT|T0 RIGHT",
+   "state": "link_steer_right"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "THR HALF|T50 CENTER",
+   "state": "link_thr_half"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "T50 LEFT",
+   "state": "link_thr_half_left"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "T50 RIGHT",
+   "state": "link_thr_half_right"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "THR FULL|T100 CENTER",
+   "state": "link_thr_full"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "T100 LEFT",
+   "state": "link_thr_full_left"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "T100 RIGHT",
+   "state": "link_thr_full_right"
+  },
+  {
+   "source": "AUTO_SCAN_01",
+   "marker": "TX ON|Unknown TX raw|Strong signal|PHY TEST|Extended packet capture TX ON",
+   "state": "tx_on"
+  },
+  {
+   "source": "HOP_CHANNEL_VALIDATION",
+   "marker": ".*",
+   "state": "link_rest",
+   "note": "bound link, controls at rest (hop-channel validation)"
+  },
+  {
+   "source": "RX_BEACON_01_CH48",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_02_CH49",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_03_CH50",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_04_CH51",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_05_CH52",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_06_CH53",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_07_CH50",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "RX_BEACON_FINAL_STOP",
+   "marker": ".*",
+   "state": "rx_only",
+   "note": "receiver powered, transmitter off"
+  },
+  {
+   "source": "V0_rxraw32_run1",
+   "marker": ".*",
+   "state": "link_rest",
+   "note": "stock transmitter bound, controls at rest (V0 procedure)"
+  },
+  {
+   "source": "V0_rxraw32_run2",
+   "marker": ".*",
+   "state": "link_rest",
+   "note": "stock transmitter bound, controls at rest (V0 procedure)"
+  },
+  {
+   "source": "V0_rxraw40_run1",
+   "marker": ".*",
+   "state": "link_rest",
+   "note": "stock transmitter bound, controls at rest (V0 procedure)"
+  },
+  {
+   "source": "V0_rxraw40_run2",
+   "marker": ".*",
+   "state": "link_rest",
+   "note": "stock transmitter bound, controls at rest (V0 procedure)"
+  }
+ ]
+}

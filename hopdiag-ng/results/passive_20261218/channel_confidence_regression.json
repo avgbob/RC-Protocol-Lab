@@ -1,0 +1,399 @@
+{
+ "corpus": "Grok 4eb1dee channel_confidence_corpus.json (41 observations)",
+ "rows": [
+  {
+   "observation": "cum_seg01_ch55",
+   "basis": "RAW",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no valid frame (0 raw captures)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg02_ch77",
+   "basis": "RAW",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no valid frame (0 raw captures)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg03_ch81",
+   "basis": "RAW",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no valid frame (0 raw captures)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg04_ch63",
+   "basis": "RAW",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no valid frame (0 raw captures)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg05_ch52",
+   "basis": "RAW",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg06_ch55",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-25 dB below the primary; reception gated by a periodic process of 102.396 ms that the primary does not show",
+   "derived_gating_period_us": 102396.1
+  },
+  {
+   "observation": "cum_seg07_ch77",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-40 dB below the primary; reception gated by a periodic process of 102.371 ms that the primary does not show",
+   "derived_gating_period_us": 102371.5
+  },
+  {
+   "observation": "cum_seg08_ch81",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "unresolved",
+   "verdict": "unresolved",
+   "why": "10 raw captures, none valid: content cannot be attributed",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg09_ch63",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-25 dB below the primary; reception gated by a periodic process of 102.395 ms that the primary does not show",
+   "derived_gating_period_us": 102395.5
+  },
+  {
+   "observation": "cum_seg10_ch52",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg11_ch55",
+   "basis": "FEATURE",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no capture",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg12_ch55",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "unresolved",
+   "verdict": "unresolved",
+   "why": "level -8.0 dB: comparable level needs timing evidence (raw arrivals)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg13_ch63",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-18 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg14_ch77",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-27 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg15_ch81",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-32 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg16_ch40",
+   "basis": "FEATURE",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no capture",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "cum_seg17_ch52",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg01_ch50_bind_paired",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg01_ch50_bind_ack_rx",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-33 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg02_ch50_bind_paired",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg02_ch50_bind_ack_rx",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-33 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg03_ch52_op",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg04_ch55_op_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-26 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg05_ch77_op_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-38 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg06_ch81_op_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-46 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg07_ch52_op",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg08_ch52_bind_ack_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-30 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg09_ch55_bind_ack_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-33 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg10_ch77_bind_ack_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-42 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg11_ch81_bind_ack_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-43 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg12_ch63_bind_ack_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-36 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg13_ch52_bind_ack_bleed",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-30 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg14_ch50_bind_paired",
+   "basis": "FEATURE",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "strongest channel of its family in the session",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "fb_seg14_ch50_bind_ack_rx",
+   "basis": "FEATURE",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-30 dB below the family's strongest channel",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "ch51_sweep_seg01_ch48",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-26 dB below the primary; arrivals every 102.397 ms, not a whole number of the primary's 6.367 ms intervals: reception gated by an external periodic process",
+   "derived_gating_period_us": 102397.2
+  },
+  {
+   "observation": "ch51_sweep_seg02_ch49",
+   "basis": "RAW",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no valid frame (0 raw captures)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "ch51_sweep_seg03_ch50",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-31 dB below the primary; reception gated by a periodic process of 102.393 ms that the primary does not show",
+   "derived_gating_period_us": 102393.3
+  },
+  {
+   "observation": "ch51_sweep_seg04_ch51",
+   "basis": "RAW",
+   "grok": "true_tx_continuous",
+   "hdng": "primary",
+   "verdict": "agree",
+   "why": "",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "ch51_sweep_seg05_ch52",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-31 dB below the primary; reception gated by a periodic process of 102.411 ms that the primary does not show",
+   "derived_gating_period_us": 102410.7
+  },
+  {
+   "observation": "ch51_sweep_seg06_ch53",
+   "basis": "RAW",
+   "grok": "zero_packet_control",
+   "hdng": "empty",
+   "verdict": "agree",
+   "why": "no valid frame (0 raw captures)",
+   "derived_gating_period_us": null
+  },
+  {
+   "observation": "ch51_sweep_seg07_ch50",
+   "basis": "RAW",
+   "grok": "gated_off_channel_bleedthrough",
+   "hdng": "off_channel_copy",
+   "verdict": "agree",
+   "why": "-31 dB below the primary; reception gated by a periodic process of 102.393 ms that the primary does not show",
+   "derived_gating_period_us": 102393.3
+  }
+ ],
+ "raw_observations": 16,
+ "feature_observations": 25,
+ "agree": 39,
+ "unresolved": 2,
+ "contradicted": [],
+ "derived": {
+  "ch51_superframe_us": 109663.8,
+  "ch51_silence_us": 38765,
+  "copy_gating_periods_us": [
+   102397.2,
+   102393.3,
+   102410.7,
+   102382.6
+  ],
+  "superframe_ok": true,
+  "silence_ok": true,
+  "gating_ok": true
+ },
+ "interpretations": [
+  {
+   "family": "20cade63e1e7d30000000000003ea0",
+   "label": "INFERRED",
+   "statement": "the emitter of this family is silent 38.8 ms of every 109.664 ms window period; the silence may be time spent receiving (listening) or on another channel -- not observed directly"
+  }
+ ]
+}
