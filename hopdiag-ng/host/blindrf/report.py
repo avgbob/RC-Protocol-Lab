@@ -1,0 +1,148 @@
+"""Text summary and freezing of a blind run. No known-protocol matching happens here: comparison with any known
+system is a separate, later step against the frozen files."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import stat
+
+
+def _f(v, nd=1):
+    return "-" if v is None else (("%." + str(nd) + "f") % v if isinstance(v, float) else str(v))
+
+
+def to_text(r):
+    st = r["stages"]
+    L = ["-" * 72, "HOPDIAG-NG BLIND DISCOVERY (transmitter-agnostic, receive-only)",
+         "Supplied: %s" % r["supplied"],
+         "Instruments: %s" % ", ".join("%s (%s)" % (i["id"], " ".join("%s=%s" % kv for kv in i["info"].items()
+                                                                       if kv[0] in ("dev", "sniffer"))) for i in r["instruments"]),
+         "Outcome: %s" % r.get("outcome", "stopped before completion"), ""]
+    s1 = st.get("S1_survey")
+    if s1:
+        L.append("S1 energy (TX off -> on, 1 MHz grid): %d candidate channel(s): %s" % (
+            len(s1["candidates"]), ", ".join("%d(+%ddB)" % (c["channel"], c["rise_db"]) for c in s1["candidates"][:20])))
+    s2 = st.get("S2_traces")
+    if s2:
+        L.append("S2 bursts: confirmed %s; energy only (no repeated bursts): %s" % (s2["confirmed"], s2["energy_only_not_confirmed"]))
+        L.append("   burst length median %s us; repeat period from energy %s" % (
+            _f(s2["burst_us_median_all"]),
+            "%s us (se %s)" % (_f(s2["repeat_period_energy"]["period_us"]), _f(s2["repeat_period_energy"]["se_us"], 2))
+            if s2.get("repeat_period_energy") else "-"))
+        oe = s2.get("order_energy")
+        if oe:
+            L.append("   order from energy: %s %s" % (oe["label"], oe.get("order_cyclic") or ""))
+        weak = {c: v["weaker_bursts"] for c, v in s2["per_channel"].items() if v.get("weaker_bursts")}
+        if weak:
+            c, w = next(iter(weak.items()))
+            L.append("   weaker second population on %d channel(s), e.g. ch %s: %d bursts at %s dBm, %s us after a "
+                     "primary burst (not decoded)" % (len(weak), c, w["count"], _f(w["level_dbm_median"]),
+                                                    _f(w["delay_after_primary_us_median"])))
+    s3 = st.get("S3_bandwidth")
+    if s3:
+        L.append("S3 occupied width (-10 dB, coarse): %s MHz around %s MHz [%s]" % (
+            _f(s3.get("width_10db_mhz"), 2), _f(s3.get("centre_mhz"), 3), s3.get("label")))
+    s4 = st.get("S4_phy_search")
+    if s4:
+        L.append("S4 PHY search (planner, %d test(s)):" % len(s4["tests"]))
+        for t in s4["tests"]:
+            L.append("   %-6s %-5s ch %-3s %4s captures -> %s" % (
+                t["test"][0], t["test"][1], t["channel"], t["captures"],
+                ("device refused: %s" % t.get("error")) if t["device"] != "completed" else
+                ("POSITIVE" if t.get("positive") else "negative")))
+        post = sorted(s4["posterior"].items(), key=lambda kv: -kv[1])[:4]
+        L.append("   posterior: %s" % ", ".join("%s %.3f" % kv for kv in post))
+    s5 = st.get("S5_framing")
+    if s5:
+        L.append("S5 framing: %s" % s5["label"])
+        L.append("   rate %s (acquired with %s on ch %s)" % (s5["rate_hypothesis"], s5["acquired_with"], s5["channel"]))
+        if "address" in s5:
+            L.append("   XN297 address %s enhanced=%s scrambled=%s, %d frames (chance level %s)" % (
+                s5["address"], s5["enhanced"], s5["scrambled"], s5["frames"], s5["chance_level_frames"]))
+        if "constant_prefix_hex" in s5:
+            L.append("   constant bits after the preamble: %d (%s...)" % (s5["constant_prefix_bits"], s5["constant_prefix_hex"]))
+            p = s5["periodicity"]
+            L.append("   repeating-code test: %s (by lag %s)" % ("SPREADING SUSPECTED, period %s" % p["period_bits"]
+                                                                 if p["spread_spectrum_suspected"] else "no", p["by_lag"]))
+        if s5.get("crc_search"):
+            cs = s5["crc_search"]
+            L.append("   CRC search: %d distinct frames, %d configurations tried, alpha %s" % (
+                cs["distinct_frames"], cs["cells_tried"], cs["alpha"]))
+        if s5.get("cell"):
+            c = s5["cell"]
+            L.append("   accepted: %s init %s, %s, coverage from bit %+d for %d bits, %d/%d distinct frames close "
+                     "(chance %.2g, p after correction %.2g)%s" % (
+                         c["crc"], c["init"], c["transform"], c["start_rel_bits"], c["covered_bits"],
+                         c["distinct_frames_closing"], c["distinct_frames"], c["expected_by_chance"],
+                         c["p_after_bonferroni"],
+                         "; equivalent: %s" % c["equivalent_configurations"] if c["equivalent_configurations"] else ""))
+        fi = s5.get("family_interpretation") or {}
+        if fi.get("tested"):
+            L.append("   family test XN297: %s" % ("consistent: address %s enhanced=%s scrambled=%s, %d frames (chance %s)" % (
+                fi["address"], fi["enhanced"], fi["scrambled"], fi["frames"], fi["chance_level_frames"])
+                if fi["positive"] else "negative"))
+        if s5.get("other_frame_types"):
+            L.append("   " + s5["other_frame_types"])
+    s6 = st.get("S6_membership")
+    if s6:
+        L.append("S6 channels carrying the frames: %s [%s]" % (s6["members"], s6["label"]))
+    s7 = st.get("S7_timing")
+    if s7:
+        p = s7.get("repeat_period_decoded")
+        L.append("S7 repeat period (decoded): %s" % ("%s us, se %s us, %d channel(s)" % (
+            _f(p["period_us"], 2), _f(p["se_us"], 3), p["channels"]) if p else "-"))
+        if s7.get("slot_us_if_one_dwell_per_tour"):
+            L.append("   slot if each channel is visited once per period: %s us" % s7["slot_us_if_one_dwell_per_tour"])
+        o = s7.get("order_decoded")
+        if o:
+            L.append("   order: %s %s" % (o["label"], o.get("order_cyclic") or ""))
+    s8 = st.get("S8_fields")
+    if s8 and s8.get("bytes"):
+        L.append("S8 bytes of %d CRC-valid frames (from the start of the covered bits):" % s8["frames"])
+        L.append("   " + " ".join("%d:%s" % (b["byte"], {"constant": "C", "counter_like": "N", "discrete": "D",
+                                                          "varying": "V"}[b["kind"]]) for b in s8["bytes"]))
+        L.append("   (C constant, N counter-like, D few values, V varying); length-field candidates: %s" %
+                 s8["length_field_candidates"])
+    L.append("")
+    L.append("Next (deterministic planner / missing capabilities):")
+    for n in st.get("S9_next", []):
+        L.append("   - %s%s" % (n["acquisition"], " [needs: %s]" % n["capability_needed"] if n.get("capability_needed")
+                                 else " (%s)" % n["how"] if n.get("how") else ""))
+    L.append("-" * 72)
+    return "\n".join(L)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 16), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def freeze(folder, exclude=("FREEZE.txt",)):
+    """SHA-256 of every file in the run folder, written to FREEZE.txt; files then made read-only. Later comparison
+    with known systems must cite these hashes and must not rewrite these files."""
+    rows = []
+    for root, _, files in os.walk(folder):
+        for n in sorted(files):
+            if n in exclude:
+                continue
+            p = os.path.join(root, n)
+            rows.append("%s  %s" % (sha256(p), os.path.relpath(p, folder).replace(os.sep, "/")))
+    fp = os.path.join(folder, "FREEZE.txt")
+    with open(fp, "x", encoding="utf-8") as f:
+        f.write("Blind result frozen before any model-specific research or algorithm change.\n")
+        f.write("Verify: every hash below must still match.\n\n")
+        f.write("\n".join(rows) + "\n")
+    for root, _, files in os.walk(folder):
+        for n in files:
+            p = os.path.join(root, n)
+            os.chmod(p, stat.S_IREAD | stat.S_IRGRP | stat.S_IROTH)
+    return fp, len(rows)
+
+
+def dump(path, obj):
+    with open(path, "x", encoding="utf-8") as f:
+        json.dump(obj, f, indent=1, default=lambda o: list(o) if isinstance(o, (set, tuple)) else str(o))

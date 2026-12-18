@@ -93,8 +93,11 @@ class World:
         d = abs(f[1] - ch)
         return f[5] - 12 * d if d <= 3 else -127
 
+    def rate_of(self, f):
+        return 1000000                            # XN297 world: 1 Mbit/s
+
     def airtime_us(self, f):
-        return 8 * len(self.air_bits(f))          # 1 Mbit/s
+        return int(8 * len(self.air_bits(f)) * 1e6 / self.rate_of(f))
 
 
 def find_bits(hay: bytes, needle: bytes):
@@ -131,7 +134,8 @@ class Emulator:
         self.stop_flag = threading.Event()
         self.job = None
         self.lock = threading.Lock()
-        self.cfg = {"preset": "nrf1m", "rate": 1000000, "sync": None, "xn": None, "xaddr": None, "ch": 0, "rx": None}
+        self.cfg = {"preset": "nrf1m", "rate": 1000000, "sync": None, "xn": None, "xaddr": None, "ch": 0, "rx": None,
+                    "plan": (2400000, 1000)}
         self.t0 = time.monotonic()
         self.counters = {"tx": 0, "rx": 0, "err": 0}
         threading.Thread(target=self._serve, daemon=True).start()
@@ -178,7 +182,10 @@ class Emulator:
         elif c == "phy":
             cf.update(preset="phy", rate=int(a[0])); self.out("@ok phy")
         elif c == "sync":
-            cf.update(sync=bytes.fromhex("".join(a[:1])), xn=None); self.out("@ok sync=%s" % a[0])
+            sw = [bytes.fromhex(x) for x in a[:2]]
+            if any(len(x) != len(sw[0]) or not 1 <= len(x) <= 4 for x in sw):
+                self.out("@err sync: 1 to 4 bytes, alt of the same length"); return
+            cf.update(sync=sw, xn=None); self.out("@ok sync=%s" % " ".join(a[:2]))
         elif c == "xn":
             cf.update(xn={"crc": a[0] == "1", "scr": a[1] == "1", "r250": a[2] == "1",
                           "enh": len(a) > 4 and a[4] == "1"}, rate=250000 if a[2] == "1" else 1000000)
@@ -188,7 +195,9 @@ class Emulator:
         elif c == "ch":
             with self.lock:
                 cf["ch"] = int(a[0])
-            self.out("@ok ch=%d freq=%d" % (cf["ch"], 2400000 + 1000 * cf["ch"]))
+            self.out("@ok ch=%d freq=%d" % (cf["ch"], cf["plan"][0] + cf["plan"][1] * cf["ch"]))
+        elif c == "chplan":
+            cf["plan"] = (int(a[0]) // 1000, int(a[1]) // 1000); self.out("@ok chplan")
         elif c == "stop":
             with self.lock:
                 self.job = None
@@ -212,9 +221,21 @@ class Emulator:
         else:
             self.out("@ok")
 
+    def off_of(self, ch):
+        """receiver frequency of channel `ch` in the current plan, as MHz above 2400"""
+        base, sp = self.cfg["plan"]
+        return (base + sp * ch - 2400000) / 1000.0
+
+    def _on_ch(self, f):
+        return abs(f[1] - self.off_of(self.cfg["ch"])) <= 0.15 + self.w.rate_of(f) / 4e6
+
+    def _rate_ok(self, f):
+        r = self.w.rate_of(f)
+        return abs(self.cfg["rate"] - r) <= 0.02 * r
+
     def _decodable(self, f):
         cf = self.cfg
-        return cf["rate"] == 1000000 and f[1] == cf["ch"]          # world frames are 1 Mbit/s
+        return f[2] is not None and self._rate_ok(f) and self._on_ch(f)     # framed rx: XN297 frames only
 
     def _start_rx(self, maxlen):
         cf = self.cfg
@@ -251,19 +272,20 @@ class Emulator:
             if t1 - state["t"] < 2000:
                 return
             for f in self.w.frames_between(state["t"], t1):
-                if f[1] != cf["ch"] or (cs_dbm and f[5] < -cs_dbm):
+                if not self._on_ch(f) or (cs_dbm and f[5] < -cs_dbm):
                     continue
-                if cf["rate"] != 1000000:
+                if not self._rate_ok(f):
                     continue                                   # wrong bit rate: no sync on these bits
                 air = self.w.air_bits(f)
-                pos = find_bits(air, sync)
-                if pos is None:
+                ps = [p for p in (find_bits(air, sw) for sw in sync) if p is not None]
+                if not ps:
                     continue
+                pos = min(ps)
                 self.out("@raw %d %d %s rssi=%d" % ((f[0] + pos) & 0xFFFFFFFF, cf["ch"],
                                                     bits_after(air, pos, n, self.rnd).hex(), f[5]))
             # false syncs on noise: about 2^-bits per bit time, capped
             span = t1 - state["t"]
-            exp = min(20.0, span * (2.0 ** -(8 * len(sync))) * (0.05 if cs_dbm else 1.0))
+            exp = min(20.0, span * len(sync) * (2.0 ** -(8 * len(sync[0]))) * (0.05 if cs_dbm else 1.0))
             for _ in range(int(exp) + (1 if self.rnd.random() < exp - int(exp) else 0)):
                 self.out("@raw %d %d %s rssi=%d" % ((state["t"] + self.rnd.randrange(max(1, span))) & 0xFFFFFFFF, cf["ch"],
                                                     bytes(self.rnd.getrandbits(8) for _ in range(n)).hex(), -95))
@@ -284,27 +306,28 @@ class Emulator:
             busy, mx = 0, -110
             hits = set()
             for f in fr:
-                lv = self.w.level(f, ch)
+                lv = self.w.level(f, self.off_of(ch))
                 if lv >= -dbm:
                     for k in range((f[0] - t0) // 128, (f[0] - t0 + self.w.airtime_us(f)) // 128 + 1):
                         hits.add(k)
                     mx = max(mx, lv)
-            nb, nlv = self._noise_busy(ch)
+            nb, nlv = self._noise_busy(round(self.off_of(ch)))
             if nb:
                 extra = int(win * nb * (0.5 + self.rnd.random()))
                 hits |= set(self.rnd.sample(range(win), min(win, extra)))
                 mx = max(mx, nlv + self.rnd.randint(-4, 4))
             busy = len([h for h in hits if 0 <= h < win])
-            self.out("@rssi %d %d busy=%d/%d max=%d" % (ch, 2400 + ch, busy, win, mx))
+            self.out("@rssi %d %d busy=%d/%d max=%d" % (ch, int(2400 + self.off_of(ch)), busy, win, mx))
             time.sleep(ms / 1000 / self.speed)
         self.out("@end rssiscan")
 
     def _rssitrace(self, ms, dbm, gap):
         t0 = self.now_us()
         self.out("@ok rssitrace t0=%d" % (t0 & 0xFFFFFFFF))
-        fr = [f for f in self.w.frames_between(t0, t0 + ms * 1000) if self.w.level(f, self.cfg["ch"]) >= -dbm]
+        off = self.off_of(self.cfg["ch"])
+        fr = [f for f in self.w.frames_between(t0, t0 + ms * 1000) if self.w.level(f, off) >= -dbm]
         for f in fr:
-            self.out("@burst %d %d max=%d" % (f[0] - t0, self.w.airtime_us(f) + 6, self.w.level(f, self.cfg["ch"])))
+            self.out("@burst %d %d max=%d" % (f[0] - t0, self.w.airtime_us(f) + 6, self.w.level(f, off)))
         time.sleep(ms / 1000 / self.speed)
         self.out("@end rssitrace bursts=%d lost=0 open=0 samples=%d sample_us=13" % (len(fr), ms * 77))
 

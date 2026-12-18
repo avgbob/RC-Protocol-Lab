@@ -1,0 +1,863 @@
+"""Transmitter-agnostic blind discovery with unmodified mpm-v2 bench instruments (receive-only).
+
+Nothing about the target is supplied: no manufacturer, chip, protocol family, address, bit rate, packet length or
+channels. Every acquisition and its outcome, including refusals by the device, failed configurations, energy-only
+channels and captures without structure, is recorded.
+
+Stages
+  S1 survey      rssiscan, transmitter off then on (Raphael's Sanwa method)            FREQUENCY DETECTION (energy)
+  S2 traces      rssitrace on each candidate: bursts, levels, intervals                 MEASURED energy timing
+  S3 bandwidth   narrow-filter rssiscan on a 250 kHz grid around the strongest channel MEASURED (coarse)
+  S4 PHY search  raw capture after a preamble-type sync word at each candidate bit rate, chosen one at a time by an
+                 information-gain planner over bit-rate hypotheses (prior from burst airtime and bandwidth)
+  S5 framing     host-side: constant bits (sync / address candidates), spreading test, CRC search with
+                 false-positive control; the XN297 family test is one hypothesis among others
+  S6 membership  the configuration that worked, on every energy candidate (several instruments in parallel)
+  S7 timing      repeat period and channel order from decoded frames and, independently, from energy bursts
+  S8 fields      per-byte behaviour of CRC-validated frames
+  S9 next        what to acquire next (planner) and which capabilities are missing
+"""
+from __future__ import annotations
+
+import math
+import statistics
+import threading
+import time
+from collections import Counter, defaultdict
+
+import analysis as an
+
+try:                                   # family test for XN297 links (scrambled: invisible to the generic CRC search)
+    import xn297_discovery as xd
+except Exception:                      # pragma: no cover
+    xd = None
+
+# bit-rate hypotheses the bench can demodulate (2-GFSK/2-FSK). Deviation for custom PHYs: modulation index 0.5.
+RATES = [
+    {"id": "2M", "rate": 2_000_000, "phy": ["preset nrf2mble"]},
+    {"id": "1M", "rate": 1_000_000, "phy": ["preset nrf1m"]},
+    {"id": "500k", "rate": 500_000, "phy": ["preset nrf1m", "phy 500000 250000 97"]},
+    {"id": "250k", "rate": 250_000, "phy": ["preset nrf250k"]},
+    {"id": "125k", "rate": 125_000, "phy": ["preset nrf1m", "phy 125000 62500 89"]},
+    {"id": "50k", "rate": 50_000, "phy": ["preset nrf1m", "phy 50000 25000 85"]},
+    {"id": "31k", "rate": 31_250, "phy": ["preset nrf1m", "phy 31250 20000 85"]},
+]
+OTHER = "outside_tested_phys"     # DSSS without preamble, OOK/ASK, rates or modulations not in the list, ...
+SYNCS = {"pre16": "sync aaaa 5555", "pre8": "sync aa 55"}
+PLAN_1M = "chplan 2400000000 1000000"
+WRAP = 1 << 32
+
+
+class Unwrap:
+    """device microsecond counters (32 bit) -> monotonic per instrument"""
+
+    def __init__(self):
+        self.base, self.last = 0, None
+
+    def __call__(self, t):
+        if self.last is not None and t + self.base < self.last - WRAP // 2:
+            self.base += WRAP
+        v = t + self.base
+        self.last = max(self.last or v, v)
+        return v
+
+
+# ----------------------------------------------------------------------------- planner
+class RatePlanner:
+    """Deterministic: picks the acquisition with the largest expected information gain (bits) per second about the
+    bit-rate hypotheses, updates the posterior with each outcome. Likelihoods are stated, not learned:
+      pre16 at rate r positive: 0.80 if the link is at r (needs >= 2 preamble bytes), 0.02 otherwise
+      pre8  at rate r positive: 0.90 if at r (1 byte preamble suffices; more noise captures), 0.03 otherwise
+      xn297 at r (1M, 250k):    0.30 if at r (share of such links using XN297 framing, assumed), 0.005 otherwise
+    Repeated or related tests are treated as independent (an approximation, stated in the report)."""
+
+    LIK = {"pre16": (0.80, 0.02), "pre8": (0.90, 0.03), "xn297": (0.30, 0.005)}
+    COST = {"pre16": 1.0, "pre8": 1.3, "xn297": 1.0}
+
+    def __init__(self, prior, other=0.15, max_tries=1):
+        z = sum(prior.values()) or 1.0
+        self.post = {k: (1 - other) * v / z for k, v in prior.items()}
+        self.post[OTHER] = other
+        self.tries = Counter()
+        self.max_tries = max_tries
+        self.unavailable = set()
+        self.history = []
+
+    @staticmethod
+    def _H(p):
+        return -sum(x * math.log2(x) for x in p.values() if x > 0)
+
+    def _lik(self, test, h):
+        kind, r = test
+        hit, fa = self.LIK[kind]
+        return hit if h == r else fa
+
+    def _update(self, test, positive):
+        new = {h: p * (self._lik(test, h) if positive else 1 - self._lik(test, h)) for h, p in self.post.items()}
+        z = sum(new.values()) or 1.0
+        return {h: v / z for h, v in new.items()}
+
+    def candidates(self):
+        out = []
+        for r in RATES:
+            for kind in ("pre16", "pre8") + (("xn297",) if r["id"] in ("1M", "250k") else ()):
+                t = (kind, r["id"])
+                if self.tries[t] >= self.max_tries or t in self.unavailable:
+                    continue
+                pp = sum(p * self._lik(t, h) for h, p in self.post.items())
+                ig = self._H(self.post) - (pp * self._H(self._update(t, True)) + (1 - pp) * self._H(self._update(t, False)))
+                out.append({"test": t, "p_positive": round(pp, 4), "info_bits": round(ig, 4),
+                            "per_cost": round(ig / self.COST[kind], 4)})
+        out.sort(key=lambda c: (-c["per_cost"], c["test"][1], c["test"][0]))
+        return out
+
+    def choose(self, min_bits=0.02):
+        c = self.candidates()
+        return c[0] if c and c[0]["info_bits"] >= min_bits else None
+
+    def observe(self, test, positive, note=""):
+        self.tries[test] += 1
+        self.post = self._update(test, positive)
+        self.history.append({"test": test, "positive": positive, "note": note,
+                             "posterior": {k: round(v, 4) for k, v in self.post.items()}})
+
+    def refused(self, test, why):
+        self.unavailable.add(test)
+        self.history.append({"test": test, "positive": None, "note": "not executed: " + why})
+
+    def uncertainty(self):
+        top = sorted(self.post.items(), key=lambda kv: -kv[1])[:3]
+        return {"entropy_bits": round(self._H(self.post), 2), "top": [(k, round(v, 3)) for k, v in top]}
+
+
+def airtime_prior(burst_us, bw_mhz=None):
+    """weight of each bit rate from the burst duration (bytes implied, RC links: ~6..60 bytes on air) and, when
+    measured, the occupied bandwidth (GFSK: about 1.5 x the bit rate + filter and grid resolution)"""
+    pri = {}
+    for r in RATES:
+        w = 1.0
+        if burst_us:
+            nbytes = burst_us * r["rate"] / 8e6
+            w = 0.0 if nbytes < 3 or nbytes > 400 else math.exp(-(math.log(nbytes / 20.0)) ** 2 / (2 * 0.9 ** 2))
+        if bw_mhz is not None:
+            exp = 1.5 * r["rate"] / 1e6 + 0.4
+            sd = max(0.35, 0.3 * exp)
+            w *= math.exp(-((bw_mhz - exp) / sd) ** 2 / 2)
+        pri[r["id"]] = w
+    if sum(pri.values()) == 0:
+        pri = {r["id"]: 1.0 for r in RATES}
+    return pri
+
+
+# ----------------------------------------------------------------------------- helpers (pure)
+def ranked_channels(off, on, min_rise_db=6, min_gain=0.005):
+    out = []
+    lvl = {c: v["max"] for c, v in on.items()}
+    for c, v in on.items():
+        o = off.get(c, {"busy": 0.0, "max": -110})
+        rise, gain = v["max"] - o["max"], v["busy"] - o["busy"]
+        if not (rise >= min_rise_db or (gain >= min_gain and v["max"] <= -100)):
+            continue
+        if not all(lvl[c] >= lvl.get(c + d, -127) for d in (-2, -1, 1, 2)):
+            continue
+        out.append({"channel": c, "rise_db": rise, "busy_gain": round(gain, 4), "busy_off": o["busy"],
+                    "max_on": v["max"], "quiet_when_off": o["busy"] <= 0.01})
+    # a signal wider than the 1 MHz grid gives a plateau of equal local maxima: keep its centre, list the rest
+    out.sort(key=lambda x: x["channel"])
+    merged, i = [], 0
+    while i < len(out):
+        j = i
+        while j + 1 < len(out) and out[j + 1]["channel"] - out[j]["channel"] <= 2 and \
+                abs(out[j + 1]["max_on"] - out[i]["max_on"]) <= 3:
+            j += 1
+        grp = out[i:j + 1]
+        c = dict(grp[len(grp) // 2])
+        c["plateau"] = [g["channel"] for g in grp] if len(grp) > 1 else None
+        merged.append(c)
+        i = j + 1
+    merged.sort(key=lambda x: (not x["quiet_when_off"], -x["rise_db"], -x["busy_gain"], x["channel"]))
+    return merged
+
+
+def parse_rssiscan(lines):
+    res = {}
+    for l in lines:
+        p = l.split()
+        if len(p) >= 4 and p[0] == "@rssi":
+            kv = dict(x.split("=", 1) for x in p[3:] if "=" in x)
+            b = kv.get("busy", "0/0").split("/")
+            if int(b[1]):
+                res[int(p[1])] = {"busy": int(b[0]) / int(b[1]), "max": int(kv.get("max", -110))}
+    return res
+
+
+def parse_bursts(lines):
+    out = []
+    for l in lines:
+        p = l.split()
+        if len(p) >= 3 and p[0] == "@burst":
+            kv = dict(x.split("=", 1) for x in p[3:] if "=" in x)
+            out.append((int(p[1]), int(p[2]), int(kv.get("max", -127))))
+    return out
+
+
+def split_levels(bursts):
+    """primary transmitter bursts vs a weaker population (e.g. replies from a receiver): split at the largest gap
+    in burst levels if it is >= 10 dB"""
+    if not bursts:
+        return [], []
+    lv = sorted({b[2] for b in bursts})
+    gaps = [(b - a, b) for a, b in zip(lv, lv[1:])]
+    if gaps and max(gaps)[0] >= 10:
+        thr = max(gaps)[1]
+        return [b for b in bursts if b[2] >= thr], [b for b in bursts if b[2] < thr]
+    return bursts, []
+
+
+def order_from_phases(per_ch_times, T, se_T, label_basis):
+    """Channel order from the phase of each channel's dwells modulo the repeat period T, all times on ONE clock.
+    Phase uncertainty grows with the time elapsed since the reference: n_tours x se_T, plus the phase scatter.
+    The order is INFERRED only if every adjacent pair of phases is separated by more than 3 sigma of both; never
+    'discovered': no instrument observed two channels at once."""
+    if not per_ch_times or len(per_ch_times) < 2 or not T:
+        return {"label": "UNRESOLVED", "reason": "fewer than two channels with timing, or no period"}
+    t_ref = min(min(v) for v in per_ch_times.values() if v)
+    ph, sig = {}, {}
+    for ch, ts in per_ch_times.items():
+        if not ts:
+            continue
+        ts = sorted(ts)
+        starts = [ts[0]] + [b for a, b in zip(ts, ts[1:]) if b - a > 0.5 * T]
+        vals = [((x - t_ref) % T) for x in starts[:60]]
+        # circular median around the first value
+        c0 = vals[0]
+        rel = sorted(((v - c0 + T / 2) % T) - T / 2 for v in vals)
+        med = (c0 + rel[len(rel) // 2]) % T
+        mad = statistics.median(abs(r - rel[len(rel) // 2]) for r in rel) if len(rel) > 1 else 0.0
+        n_tours = (statistics.median(starts) - t_ref) / T
+        ph[ch] = med
+        sig[ch] = (n_tours * se_T) + 1.4826 * mad
+    seq = sorted(ph, key=lambda c: ph[c])
+    gaps = []
+    for a, b in zip(seq, seq[1:] + seq[:1]):
+        d = (ph[b] - ph[a]) % T
+        gaps.append({"from": a, "to": b, "gap_us": round(d, 1), "sigma_us": round(max(sig[a], sig[b]), 1)})
+    ok = all(g["gap_us"] > 3 * g["sigma_us"] for g in gaps)
+    return {"label": ("INFERRED (%s, one instrument clock; channels were not observed simultaneously)" % label_basis)
+            if ok else "UNRESOLVED (phase uncertainty too large: %s)" % label_basis,
+            "order_cyclic": seq if ok else None, "phase_us": {c: round(ph[c], 1) for c in seq},
+            "phase_sigma_us": {c: round(sig[c], 1) for c in seq}, "adjacent_gaps": gaps,
+            "period_us": round(T, 3), "period_se_us": round(se_T, 3)}
+
+
+def combine_periods(ests):
+    ests = [e for e in ests if e]
+    if not ests:
+        return None
+    # channels may report multiples of the tour (missed dwells): use the smallest, divide the others
+    base = min(e["period_us"] for e in ests)
+    w = []
+    for e in ests:
+        k = round(e["period_us"] / base)
+        if k >= 1 and abs(e["period_us"] / k - base) < 0.03 * base:
+            se = max(e["se_us"], 0.05) / k
+            w.append((e["period_us"] / k, se))
+    if not w:
+        return None
+    iw = [1 / s ** 2 for _, s in w]
+    m = sum(v * x for (v, _), x in zip(w, iw)) / sum(iw)
+    return {"period_us": m, "se_us": (1 / sum(iw)) ** 0.5, "channels": len(w)}
+
+
+# ----------------------------------------------------------------------------- session
+class BlindSession:
+    def __init__(self, instruments, operator, progress=print, budget_s=600.0, prior_state=None):
+        self.inst = instruments
+        self.op = operator
+        self.progress_cb = progress
+        self.budget = budget_s
+        self.prior_state = prior_state
+        self.r = {"format": "hdng-blind/1", "supplied": "nothing (no manufacturer, model, chip, protocol, address, rate, "
+                  "length or channels)", "acquisitions": [], "stages": {}, "progress": []}
+        self.lines = {}             # acquisition id -> verbatim lines
+        self.unwrap = {i.id: Unwrap() for i in instruments}
+        self.valid_frames = 0
+        self.planner = None
+
+    # -- infrastructure
+    def progress(self, stage, msg, **kw):
+        el = round(time.monotonic() - self.t0, 1)
+        rec = {"t_s": el, "stage": stage, "msg": msg, "valid_frames": self.valid_frames,
+               "acquisitions": len(self.r["acquisitions"])}
+        if self.planner:
+            rec["uncertainty"] = self.planner.uncertainty()
+        rec.update(kw)
+        self.r["progress"].append(rec)
+        self.progress_cb(rec)
+
+    def acquire(self, inst, stage, setup, seconds, until=None, purpose=""):
+        """runs one passive acquisition; every outcome (including device refusals) is recorded"""
+        aid = "A%03d" % (len(self.r["acquisitions"]) + 1)
+        rec = {"id": aid, "stage": stage, "instrument": inst.id, "setup": list(setup), "purpose": purpose,
+               "start_s": round(time.monotonic() - self.t0, 2)}
+        lines, resp = [], None
+        try:
+            try:
+                inst.cmd("stop")
+            except Exception:
+                pass
+            time.sleep(0.05)
+            while True:
+                try:
+                    inst.b.events.get_nowait()
+                except Exception:
+                    break
+            inst.mark("blind %s %s %s" % (aid, stage, purpose))
+            for l in setup[:-1]:
+                inst.cmd(l)
+            resp = inst.cmd(setup[-1])
+            inst.setup = list(setup)                   # re-applied by the adapter after a device reset
+            for ev in inst.events(seconds):
+                lines.append(ev.line)
+                if until and ev.line.startswith(until):
+                    break
+            rec["outcome"] = "completed"
+        except Exception as e:                        # the device refused a command, or the link failed
+            rec["outcome"] = "device_error"
+            rec["error"] = str(e)
+        finally:
+            try:
+                inst.cmd("stop")
+            except Exception:
+                pass
+        rec.update(response=resp, lines=len(lines), duration_s=round(time.monotonic() - self.t0 - rec["start_s"], 2),
+                   resets=sum(1 for l in lines if l.startswith("!reset") or "bench ready" in l))
+        self.lines[aid] = lines
+        self.r["acquisitions"].append(rec)
+        return aid, lines, resp, rec
+
+    def over_budget(self):
+        return time.monotonic() - self.t0 > self.budget
+
+    # -- S1
+    def s1_survey(self):
+        i = self.inst[0]
+        scan = ["preset nrf1m", PLAN_1M, "rssiscan 0 83 150 85"]
+        self.op("Switch the transmitter OFF (leave everything else as it is). The band is surveyed without it.")
+        _, l_off, _, _ = self.acquire(i, "S1", scan, 60, "@end rssiscan", "survey, transmitter off")
+        self.op("Switch the transmitter ON and leave it in the state you want to study. Do not touch the controls.")
+        _, l_on, _, _ = self.acquire(i, "S1", scan, 60, "@end rssiscan", "survey, transmitter on")
+        off, on = parse_rssiscan(l_off), parse_rssiscan(l_on)
+        cands = ranked_channels(off, on)
+        self.r["stages"]["S1_survey"] = {"label": "FREQUENCY DETECTION (energy only; not packets)", "off": off, "on": on,
+                                         "candidates": cands, "channels_scanned": len(on), "grid": "1 MHz, 2400-2483 MHz"}
+        self.progress("S1 survey", "%d channels rose with the transmitter on" % len(cands),
+                      candidates=[c["channel"] for c in cands])
+        return cands
+
+    # -- S2
+    def s2_traces(self, cands, ms=1300):
+        out, abs_times = {}, {}
+        for k, c in enumerate(cands[:32]):
+            ch = c["channel"]
+            aid, lines, resp, _ = self.acquire(self.inst[0], "S2", ["preset nrf1m", PLAN_1M, "ch %d" % ch,
+                                                                     "rssitrace %d 70" % ms], 10, "@end rssitrace",
+                                               "energy bursts ch %d" % ch)
+            b = parse_bursts(lines)
+            prim, weak = split_levels(b)
+            t0 = None
+            if resp:
+                kv = dict(x.split("=", 1) for x in resp.split() if "=" in x)
+                t0 = int(kv["t0"]) if "t0" in kv else None
+            info = {"acquisition": aid, "bursts": len(b), "primary": len(prim), "weaker": len(weak)}
+            if len(prim) >= 3:
+                lens = [x[1] for x in prim]
+                info.update(length_us_median=statistics.median(lens),
+                            length_us_values=Counter(lens).most_common(4),
+                            level_dbm_median=statistics.median(x[2] for x in prim))
+                if t0 is not None:
+                    u = self.unwrap[self.inst[0].id](t0)
+                    abs_times[ch] = [u + x[0] for x in prim]
+                    pe = an.period_estimate(abs_times[ch])
+                    info["repeat"] = pe
+            if weak and prim:
+                dl = []
+                for w in weak:
+                    before = [p for p in prim if p[0] < w[0]]
+                    if before:
+                        dl.append(w[0] - before[-1][0])
+                if dl:
+                    info["weaker_bursts"] = {"count": len(weak), "level_dbm_median": statistics.median(x[2] for x in weak),
+                                             "delay_after_primary_us_median": statistics.median(dl),
+                                             "note": "a second, weaker emitter answering on the same channel (e.g. a "
+                                                     "receiver's replies) is one explanation; not decoded"}
+            out[ch] = info
+            self.progress("S2 traces", "ch %d: %d bursts (%d primary)" % (ch, len(b), len(prim)),
+                          traced=k + 1, of=min(32, len(cands)))
+        confirmed = [c["channel"] for c in cands[:32] if out.get(c["channel"], {}).get("primary", 0) >= 3]
+        energy_only = [c["channel"] for c in cands if c["channel"] not in confirmed]
+        allb = [x for ch in confirmed for x in [out[ch].get("length_us_median")] if x]
+        per = combine_periods([out[ch].get("repeat") for ch in confirmed])
+        st = {"label": "MEASURED (energy bursts, not packets)", "per_channel": out, "confirmed": confirmed,
+              "energy_only_not_confirmed": energy_only, "burst_us_median_all": statistics.median(allb) if allb else None,
+              "repeat_period_energy": per}
+        if per and len(confirmed) >= 2:
+            st["order_energy"] = order_from_phases({c: abs_times.get(c, []) for c in confirmed}, per["period_us"],
+                                                   per["se_us"], "energy bursts")
+        self.r["stages"]["S2_traces"] = st
+        self._energy_times = abs_times
+        return confirmed
+
+    def s1b_resurvey(self, confirmed, dwell_ms=150):
+        """A survey dwell shorter than the transmitter's revisit period can miss channels (or see only a neighbour's
+        leakage). When the energy repeat period exceeds the dwell, survey again (transmitter still on) with a dwell
+        of 1.5 periods, and trace the channels that appear only then."""
+        st = self.r["stages"]["S2_traces"]
+        per = st.get("repeat_period_energy")
+        if not per or per["period_us"] / 1000.0 <= 0.8 * dwell_ms:
+            st["resurvey"] = {"done": False, "reason": "repeat period within the survey dwell"}
+            return confirmed
+        ms = int(min(1000, 1.5 * per["period_us"] / 1000.0))
+        _, lines, _, _ = self.acquire(self.inst[0], "S1b", ["preset nrf1m", PLAN_1M, "rssiscan 0 83 %d 85" % ms],
+                                      84 * ms / 1000.0 + 30, "@end rssiscan", "survey again, dwell %d ms" % ms)
+        on2 = parse_rssiscan(lines)
+        s1 = self.r["stages"]["S1_survey"]
+        cands2 = ranked_channels(s1["off"], on2)
+        known = {c["channel"] for c in s1["candidates"]}
+        new = [c for c in cands2 if c["channel"] not in known]
+        s1["resurvey"] = {"dwell_ms": ms, "on": on2, "candidates": cands2, "new_channels": [c["channel"] for c in new]}
+        self.progress("S1b resurvey", "dwell %d ms (repeat period %.0f us): %d new channel(s) %s" % (
+            ms, per["period_us"], len(new), [c["channel"] for c in new]))
+        if new:
+            s1["candidates"] = s1["candidates"] + new
+            old_per, old_times = dict(st["per_channel"]), dict(self._energy_times)
+            st2 = self.s2_traces(new)
+            st2_dict = self.r["stages"]["S2_traces"]
+            st2_dict["per_channel"] = {**old_per, **st2_dict["per_channel"]}
+            self._energy_times = {**old_times, **self._energy_times}
+            confirmed = confirmed + st2
+            # recompute the combined energy statistics over all confirmed channels
+            st2_dict["confirmed"] = confirmed
+            st2_dict["energy_only_not_confirmed"] = [c["channel"] for c in s1["candidates"] if c["channel"] not in confirmed]
+            allb = [st2_dict["per_channel"][c].get("length_us_median") for c in confirmed]
+            allb = [x for x in allb if x]
+            st2_dict["burst_us_median_all"] = statistics.median(allb) if allb else None
+            p2 = combine_periods([st2_dict["per_channel"][c].get("repeat") for c in confirmed])
+            st2_dict["repeat_period_energy"] = p2
+            if p2 and len(confirmed) >= 2:
+                st2_dict["order_energy"] = order_from_phases({c: self._energy_times.get(c, []) for c in confirmed},
+                                                             p2["period_us"], p2["se_us"], "energy bursts")
+            st2_dict["resurvey"] = {"done": True, "dwell_ms": ms}
+        else:
+            st["resurvey"] = {"done": True, "dwell_ms": ms, "new_channels": []}
+        return confirmed
+
+    # -- S3
+    def s3_bandwidth(self, ch):
+        per = self.r["stages"]["S2_traces"]["per_channel"].get(ch, {}).get("repeat") or {}
+        ms = int(min(400, max(100, 2.5 * per.get("period_us", 40000) / 1000)))
+        base = (2400 + ch - 3) * 1_000_000
+        setup = ["preset nrf1m", "phy 250000 60000 85", "chplan %d 250000" % base, "rssiscan 0 24 %d 95" % ms]
+        aid, lines, _, rec = self.acquire(self.inst[0], "S3", setup, 60, "@end rssiscan", "occupied bandwidth ch %d" % ch)
+        sc = parse_rssiscan(lines)
+        res = {"acquisition": aid, "channel": ch, "grid_khz": 250, "filter": "rx_bw code 85 (175 kHz)",
+               "levels": {round(2400 + ch - 3 + 0.25 * k, 2): v["max"] for k, v in sorted(sc.items())}}
+        if sc:
+            pk = max(v["max"] for v in sc.values())
+            kpk = max(sc, key=lambda k: sc[k]["max"])
+            lo = hi = kpk
+            while lo - 1 in sc and sc[lo - 1]["max"] >= pk - 10:
+                lo -= 1
+            while hi + 1 in sc and sc[hi + 1]["max"] >= pk - 10:
+                hi += 1
+            res.update(peak_dbm=pk, width_10db_mhz=round((hi - lo + 1) * 0.25, 2),
+                       centre_mhz=round(2400 + ch - 3 + 0.25 * (lo + hi) / 2, 3),
+                       label="MEASURED (coarse: 250 kHz grid, 175 kHz filter, peak hold)")
+        else:
+            res["label"] = "NOT MEASURED (%s)" % rec.get("error", "no readings")
+        self.r["stages"]["S3_bandwidth"] = res
+        self.progress("S3 bandwidth", "ch %d: -10 dB width %s MHz" % (ch, res.get("width_10db_mhz")))
+        return res.get("width_10db_mhz")
+
+    # -- S4
+    def _rate(self, rid):
+        return next(r for r in RATES if r["id"] == rid)
+
+    def _raw_setup(self, rid, kind, ch, nbytes):
+        r = self._rate(rid)
+        if kind == "xn297":
+            phy = ["preset nrf1m"] if rid == "1M" else ["preset xn250k"]
+            return phy + [PLAN_1M, "sync 0c710f55", "ch %d" % ch, "rxraw 48"]
+        return r["phy"] + [PLAN_1M, SYNCS[kind], "ch %d" % ch, "rxraw %d" % nbytes]
+
+    def run_test(self, test, ch, burst_us, pps, scale=1.0):
+        kind, rid = test
+        r = self._rate(rid)
+        nbytes = int(min(255, max(12, math.ceil((burst_us or 500) * r["rate"] / 8e6) + 3)))
+        secs = scale * min(10.0, max(2.5, 25.0 / max(pps, 0.1)))
+        setup = self._raw_setup(rid, kind, ch, nbytes)
+        aid, lines, _, rec = self.acquire(self.inst[0], "S4", setup, secs, None, "%s @ %s ch %d" % (kind, rid, ch))
+        caps = an.parse_raw(lines)
+        res = {"acquisition": aid, "test": list(test), "channel": ch, "capture_bytes": nbytes, "captures": len(caps),
+               "device": rec["outcome"]}
+        if rec["outcome"] != "completed":
+            res["error"] = rec.get("error")
+            return res, None, caps
+        if kind == "xn297":
+            recs = [(c["line"], c["t"], c["ch"], c["data"]) for c in caps if "data" in c]
+            d = xd.discover(recs, min_frames=3) if xd else {"addresses": [], "captures": len(recs),
+                                                             "captures_with_valid_frame": 0}
+            disc = [a for a in d["addresses"] if a["status"] == "discovered"]
+            res.update(xn297={"captures": d["captures"], "with_crc_valid_frame": d["captures_with_valid_frame"],
+                              "addresses": d["addresses"][:6]}, positive=bool(disc))
+            return res, (disc or None), caps
+        st = an.structure(caps)
+        res.update(structure={k: v for k, v in st.items() if k not in ("members", "constant_prefix")},
+                   positive=bool(st["structured"]))
+        return res, (st if st["structured"] else None), caps
+
+    def s4_phy(self, confirmed):
+        tr = self.r["stages"]["S2_traces"]
+        burst = tr["burst_us_median_all"]
+        bw = self.r["stages"].get("S3_bandwidth", {}).get("width_10db_mhz")
+        prior = airtime_prior(burst, bw)
+        self.planner = RatePlanner(prior, max_tries=1 if not self.prior_state else 2)
+        if self.prior_state:
+            for h in self.prior_state.get("planner_history", []):
+                if h.get("positive") is not None:
+                    self.planner.observe(tuple(h["test"]), h["positive"], "from the parent run")
+                elif h.get("note", "").startswith("not executed"):
+                    pass
+        # busiest confirmed channels first
+        per = tr["per_channel"]
+        order = sorted(confirmed, key=lambda c: -per[c].get("primary", 0))
+        cen = self.r["stages"].get("S3_bandwidth", {}).get("centre_mhz")
+        if cen is not None:                      # the measured centre beats the 1 MHz survey grid
+            c3 = int(round(cen - 2400))
+            order = [c3] + [c for c in order if c != c3]
+        tests, found = [], None
+        self._s4_stop = "planner: no remaining test with >= 0.02 bits expected information"
+        self.progress("S4 PHY search", "prior from burst %s us%s" % (burst, ", bandwidth %s MHz" % bw if bw else ""),
+                      prior={k: round(v, 3) for k, v in self.planner.post.items()})
+        while True:
+            if self.over_budget():
+                self._s4_stop = "time budget exhausted"
+                break
+            choice = self.planner.choose()
+            if not choice:
+                break
+            t = tuple(choice["test"])
+            k = self.planner.tries[t]
+            ch = order[min(k, len(order) - 1)]
+            pps = per[ch].get("primary", 3) / 1.3
+            res, hit, caps = self.run_test(t, ch, burst, pps, scale=1.0 + k)
+            res["planner_choice"] = choice
+            tests.append(res)
+            if res["device"] != "completed":
+                self.planner.refused(t, res.get("error") or "device error")
+                self.progress("S4 PHY search", "%s at %s: device refused (%s)" % (t[0], t[1], res.get("error")),
+                              candidates_tested=len(tests))
+                continue
+            self.planner.observe(t, res["positive"], res["acquisition"])
+            self.progress("S4 PHY search", "%s at %s ch %d: %d captures, %s" % (
+                t[0], t[1], ch, res["captures"],
+                "STRUCTURE (%d in the dominant cluster)" % len(hit["members"]) if hit and t[0] != "xn297" else
+                "XN297 frames with valid CRC" if hit else "no structure"), candidates_tested=len(tests))
+            if hit:
+                found = {"test": t, "channel": ch, "hit": hit, "caps": caps, "result": res}
+                break
+        self.r["stages"]["S4_phy_search"] = {
+            "label": "MEASURED per test; rate posterior is a model output (likelihoods stated in the planner)",
+            "prior": {k: round(v, 4) for k, v in prior.items()}, "tests": tests,
+            "planner_history": [dict(h, test=list(h["test"])) for h in self.planner.history],
+            "posterior": {k: round(v, 4) for k, v in self.planner.post.items()},
+            "remaining_candidates": self.planner.candidates()[:8], "stopped_because": None if found else self._s4_stop}
+        return found
+
+    # -- S5
+    def s5_framing(self, found):
+        t, hit = found["test"], found["hit"]
+        res = {"rate_hypothesis": t[1], "acquired_with": t[0], "channel": found["channel"]}
+        if t[0] == "xn297":
+            main = max(hit, key=lambda a: a["frames"])
+            res.update(family="XN297 framing (CRC-16 checked by the XN297 decoder)", address=main["address"],
+                       enhanced=main["enhanced"], scrambled=main["scrambled"], frames=main["frames"],
+                       chance_level_frames=main["chance_level_frames"], label="DECODED (CRC valid)",
+                       alternatives=[a for a in hit if a is not main])
+            self.valid_frames += main["frames"]
+            self.r["stages"]["S5_framing"] = res
+            return res
+        st = hit
+        res.update(constant_prefix_bits=st["constant_prefix_bits"], constant_prefix_hex=st["constant_prefix_hex"],
+                   constant_prefix_note="bits right after the preamble that every frame of the dominant cluster "
+                                        "shares: a sync word / address candidate. Bit alignment to byte boundaries "
+                                        "is not known (the preamble/sync boundary is ambiguous by up to a few bits)",
+                   periodicity=st["periodicity"], clusters_ge3=st["clusters_ge3"])
+        if st["periodicity"]["spread_spectrum_suspected"]:
+            res.update(label="STRUCTURE, NOT DECODED: repeating chip code (period %s bits at this rate)" %
+                       st["periodicity"]["period_bits"])
+            self.r["stages"]["S5_framing"] = res
+            return res
+        self.progress("S5 framing", "CRC search over %d distinct frames" % len(st["members"]))
+        cs = an.crc_search(st["members"])
+        res["crc_search"] = {k: v for k, v in cs.items() if k != "accepted"}
+        res["crc_accepted"] = cs["accepted"][:4]
+        if cs["accepted"]:
+            cell = cs["accepted"][0]
+            fr = an.frames_with(cell, found["caps"])
+            self.valid_frames += len(fr)
+            res.update(cell=cell, frames_valid=len(fr), label="DECODED (CRC-validated framing)")
+            if cs["accepted"][1:]:
+                res["other_frame_types"] = "%d further CRC configuration(s) accepted (other lengths / frame types)" % (
+                    len(cs["accepted"]) - 1)
+            res["family_interpretation"] = self._xn297_interpretation(t, found)
+        else:
+            res["label"] = "STRUCTURE, NOT DECODED (no standard CRC closes the frames beyond chance)"
+            # scrambled framings (XN297) hide from the generic search: test that family at the same rate, if it has
+            # not been tested yet (one more hypothesis, decided by its own CRC, not assumed)
+            xt = ("xn297", t[1])
+            if t[1] in ("1M", "250k") and self.planner and self.planner.tries[xt] == 0:
+                per = self.r["stages"]["S2_traces"]["per_channel"][found["channel"]]
+                r2, hit2, caps2 = self.run_test(xt, found["channel"], self.r["stages"]["S2_traces"]["burst_us_median_all"],
+                                                per.get("primary", 3) / 1.3)
+                r2["planner_choice"] = "framing follow-up after an undecoded structure"
+                self.r["stages"]["S4_phy_search"]["tests"].append(r2)
+                if r2["device"] == "completed":
+                    self.planner.observe(xt, r2["positive"], r2["acquisition"])
+                res["xn297_followup"] = {"acquisition": r2["acquisition"], "positive": r2.get("positive")}
+                self.progress("S5 framing", "XN297 family test at %s: %s" % (t[1], "frames with valid CRC" if hit2 else "negative"))
+                if hit2:
+                    generic = res
+                    res = self.s5_framing({"test": xt, "channel": found["channel"], "hit": hit2, "caps": caps2})
+                    res["generic_structure_before"] = {k: v for k, v in generic.items() if k != "crc_accepted"}
+                    found.update(test=xt, hit=hit2, caps=caps2)
+                    return res
+        self.r["stages"]["S5_framing"] = res
+        self.progress("S5 framing", res["label"])
+        return res
+
+    def _xn297_interpretation(self, t, found):
+        """after a generic CRC-validated decode at 1M/250k: test the XN297 family as an interpretation (its
+        scrambling and final XOR are constant offsets a generic CRC absorbs, so the generic decode can succeed on such
+        links without giving the descrambled address). Its outcome adds information; it never replaces the generic
+        result."""
+        if t[1] not in ("1M", "250k") or (self.planner and self.planner.tries[("xn297", t[1])]):
+            return {"tested": False}
+        per = self.r["stages"]["S2_traces"]["per_channel"][found["channel"]]
+        r2, hit2, _ = self.run_test(("xn297", t[1]), found["channel"], self.r["stages"]["S2_traces"]["burst_us_median_all"],
+                                    per.get("primary", 3) / 1.3)
+        r2["planner_choice"] = "family interpretation after a generic decode"
+        self.r["stages"]["S4_phy_search"]["tests"].append(r2)
+        if r2["device"] == "completed" and self.planner:
+            self.planner.observe(("xn297", t[1]), r2["positive"], r2["acquisition"])
+        out = {"tested": True, "acquisition": r2["acquisition"], "family": "XN297", "positive": bool(hit2)}
+        if hit2:
+            m = max(hit2, key=lambda a: a["frames"])
+            out.update(address=m["address"], enhanced=m["enhanced"], scrambled=m["scrambled"], frames=m["frames"],
+                       chance_level_frames=m["chance_level_frames"])
+        self.progress("S5 framing", "family test XN297 at %s: %s" % (t[1], "consistent (address %s)" % out.get("address")
+                                                                     if hit2 else "negative"))
+        return out
+
+    # -- S6 / S7 / S8
+    def s6_membership(self, found, framing, confirmed, secs=4.0):
+        t = found["test"]
+        res, lock = {}, threading.Lock()
+        cell = framing.get("cell")
+        key_hex = None
+        if t[0] != "xn297":
+            key_hex = found["hit"]["top_clusters"][0]["key_hex"]
+        burst = self.r["stages"]["S2_traces"]["burst_us_median_all"]
+        per = self.r["stages"]["S2_traces"]["per_channel"]
+
+        def work(inst, chans):
+            for ch in chans:
+                if t[0] == "xn297":
+                    a = framing
+                    setup = ["xn 1 %d %d 0 %d" % (a["scrambled"], t[1] == "250k", a["enhanced"]), PLAN_1M,
+                             "xaddr " + a["address"], "ch %d" % ch, "rx 32"]
+                else:
+                    r = self._rate(t[1])
+                    nbytes = int(min(255, max(12, math.ceil((burst or 500) * r["rate"] / 8e6) + 3)))
+                    setup = self._raw_setup(t[1], t[0], ch, nbytes)
+                pps = per.get(ch, {}).get("primary", 3) / 1.3
+                aid, lines, _, rec = self.acquire(inst, "S6", setup, max(secs, min(10.0, 12.0 / max(pps, 0.1))), None,
+                                                  "membership ch %d" % ch)
+                info = {"acquisition": aid, "instrument": inst.id, "device": rec["outcome"]}
+                times = []
+                if t[0] == "xn297":
+                    ok = [l for l in lines if l.startswith("@rx") and "crc=ok" in l]
+                    info.update(crc_valid=len(ok), crc_invalid=sum(1 for l in lines if l.startswith("@rx") and "crc=bad" in l))
+                    times = [int(l.split()[1]) for l in ok]
+                    frames = [{"t": int(l.split()[1]), "covered": an.to_bits(bytes.fromhex(l.split()[3]))} for l in ok]
+                else:
+                    caps = an.parse_raw(lines)
+                    st = an.structure(caps)
+                    match = [c for c in caps if "_bits" in c and
+                             an.bits_hex(c["_bits"][c["_start"]:c["_start"] + an.KEY_BITS]) == key_hex]
+                    info.update(captures=len(caps), structured_matches=len(match))
+                    frames = an.frames_with(cell, caps) if cell else []
+                    info["crc_valid"] = len(frames) if cell else None
+                    times = [f["t"] for f in frames] if cell else [c["t"] for c in match]
+                u = self.unwrap[inst.id]
+                info["_times"] = [u(x) for x in times]
+                info["_frames"] = frames
+                with lock:
+                    res[ch] = info
+                    self.valid_frames += len(frames) if (cell or t[0] == "xn297") else 0
+                self.progress("S6 membership", "ch %d: %s" % (ch, "%d CRC-valid" % info["crc_valid"]
+                              if info.get("crc_valid") is not None else "%d structured" % info["structured_matches"]),
+                              done=len(res), of=len(confirmed))
+        n = len(self.inst)
+        chans = list(confirmed)
+        th = [threading.Thread(target=work, args=(self.inst[k], chans[k::n])) for k in range(n)]
+        for x in th:
+            x.start()
+        for x in th:
+            x.join()
+        evidence = "crc_valid" if (cell or t[0] == "xn297") else "structured_matches"
+        need = 2 if evidence == "crc_valid" else 3
+        members = sorted(ch for ch, v in res.items() if (v.get(evidence) or 0) >= need)
+        self.r["stages"]["S6_membership"] = {
+            "label": "DECODED per channel (CRC valid)" if evidence == "crc_valid" else
+                     "STRUCTURE per channel (bit pattern match, no CRC)",
+            "members": members, "evidence": evidence, "threshold": need,
+            "per_channel": {ch: {k: v for k, v in r.items() if not k.startswith("_")} for ch, r in sorted(res.items())},
+            "not_tested": "channels without an energy rise were not tested: absence there is not evidence"}
+        return members, res
+
+    def s7_timing(self, members, res):
+        out = {}
+        same_inst = len({res[c]["instrument"] for c in members}) == 1
+        pe = {c: an.period_estimate(res[c]["_times"]) for c in members}
+        per = combine_periods(list(pe.values()))
+        out["per_channel_repeat"] = pe
+        out["repeat_period_decoded"] = per
+        if per and len(members) >= 2:
+            if same_inst:
+                out["order_decoded"] = order_from_phases({c: res[c]["_times"] for c in members}, per["period_us"],
+                                                         per["se_us"], "decoded frame times")
+            else:
+                out["order_decoded"] = {"label": "UNRESOLVED: channels measured by different instruments; no clock "
+                                                 "alignment between them is implemented"}
+            out["slot_us_if_one_dwell_per_tour"] = round(per["period_us"] / len(members), 2)
+        within = [p["within_dwell_us"] for p in pe.values() if p and p.get("within_dwell_us")]
+        if within:
+            out["within_dwell_spacing_us_median"] = statistics.median(within)
+        self.r["stages"]["S7_timing"] = out
+        return out
+
+    def s8_fields(self, members, res, framing):
+        frames = [f for c in members for f in res[c]["_frames"]]
+        out = {"frames": len(frames)}
+        if frames:
+            out["bytes"] = an.byte_fields(frames)
+            n = len(out["bytes"])
+            out["length_field_candidates"] = [b["byte"] for b in out["bytes"] if b["kind"] == "constant" and
+                                              int(b["most_common"][0], 16) in (n - b["byte"] - 1, n - b["byte"] + 1,
+                                                                               n - b["byte"] - 1 + 2)]
+            out["note"] = ("bytes counted from the start of the CRC-covered bits (XN297: the payload). Field meaning "
+                           "is not inferred here: controls need a guided capture with markers")
+        self.r["stages"]["S8_fields"] = out
+        return out
+
+    # -- S9
+    def next_steps(self):
+        st = self.r["stages"]
+        recs = []
+        dec = st.get("S5_framing", {}).get("label", "")
+        if "S4_phy_search" in st and not st.get("S5_framing"):
+            for c in st["S4_phy_search"]["remaining_candidates"][:3]:
+                recs.append({"acquisition": "%s at %s" % tuple(c["test"]), "expected_info_bits": c["info_bits"],
+                             "how": "run again with --extend <this run folder> (more time per test, another channel)"})
+            recs.append({"acquisition": "bit rate / deviation / sync measured directly",
+                         "capability_needed": "an SDR capture (mpm-v2 tools/bench/sdr.py with an ESP32-S3 running "
+                                              "esp-sdr) - not available on the dongle alone"})
+            if st.get("S2_traces", {}).get("burst_us_median_all") and (st["S4_phy_search"]["posterior"].get(OTHER, 0) > 0.5):
+                recs.append({"acquisition": "preamble-less capture with carrier sense and 1-byte sync pairs "
+                                            "(Raphael's Sanwa/WirelessUSB method, `rxraw <len> <dbm>`)",
+                             "capability_needed": "host-side despreading / code search for an unknown chip code "
+                                                  "(not implemented in HOPDIAG-NG)"})
+        if "repeating chip code" in dec:
+            recs.append({"acquisition": "despreading", "capability_needed": "DSSS chip-code recovery and despreading "
+                         "on the host for captures at this chip rate (mpm-v2 fhrx covers only 64-chip WirelessUSB codes "
+                         "it is given or can search)"})
+        if "NOT DECODED" in dec and "chip code" not in dec:
+            recs.append({"acquisition": "longer captures of more distinct frames (move the controls slowly)",
+                         "how": "--extend <this run folder>"})
+            recs.append({"acquisition": "frame check beyond standard CRCs", "capability_needed":
+                         "CRC reverse engineering (unknown polynomial / final XOR from frame differences), FEC "
+                         "(Hamming, convolutional), Manchester or other line codes: host decoders not implemented"})
+        if dec.startswith("DECODED"):
+            recs.append({"acquisition": "guided control capture with markers (one control at a time)",
+                         "how": "host/mpmv2_tools/mpm_bench_capture.py with the configuration reported here, "
+                                "markers '!<control> <position>'"})
+            recs.append({"acquisition": "power-cycle / bind capture on the most active channel",
+                         "how": "operator steps; same configuration"})
+            o = st.get("S7_timing", {}).get("order_decoded", {})
+            if not o.get("order_cyclic"):
+                recs.append({"acquisition": "channel order with simultaneous observation",
+                             "capability_needed": "two or more dongles with a clock-alignment fit (not implemented)"})
+        st["S9_next"] = recs
+        return recs
+
+    # -- run
+    def run(self):
+        self.t0 = time.monotonic()
+        self.r["started_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self.r["instruments"] = [{"id": i.id, "info": i.info} for i in self.inst]
+        try:
+            if self.prior_state:
+                ps = self.prior_state["stages"]
+                ik = lambda d: {int(k): v for k, v in d.items()}           # JSON turned channel keys into text
+                for key in ("off", "on"):
+                    ps["S1_survey"][key] = ik(ps["S1_survey"][key])
+                ps["S2_traces"]["per_channel"] = ik(ps["S2_traces"]["per_channel"])
+                self._energy_times = {}
+                self.r["stages"]["S1_survey"] = self.prior_state["stages"]["S1_survey"]
+                self.r["stages"]["S2_traces"] = self.prior_state["stages"]["S2_traces"]
+                if "S3_bandwidth" in self.prior_state["stages"]:
+                    self.r["stages"]["S3_bandwidth"] = self.prior_state["stages"]["S3_bandwidth"]
+                self.r["extends"] = self.prior_state.get("run_id")
+                self.op("Extension run: put the transmitter back in the SAME state as in the parent run, then continue.")
+                confirmed = self.r["stages"]["S2_traces"]["confirmed"]
+            else:
+                cands = self.s1_survey()
+                errs = [a for a in self.r["acquisitions"] if a["stage"] == "S1" and a["outcome"] != "completed"]
+                if errs:
+                    self.r["outcome"] = "INSTRUMENT ERROR during the survey: %s" % errs[0].get("error")
+                    return self.r
+                if not cands:
+                    self.r["outcome"] = "NO ENERGY RISE with the transmitter on (nothing detected in 2400-2483 MHz)"
+                    return self.r
+                confirmed = self.s2_traces(cands)
+                confirmed = self.s1b_resurvey(confirmed)
+                if not confirmed:
+                    self.r["outcome"] = "ENERGY ONLY: survey rise but no repeated bursts on any candidate"
+                    return self.r
+                strongest = max(confirmed, key=lambda c: self.r["stages"]["S2_traces"]["per_channel"][c]
+                                .get("level_dbm_median", -127))
+                self.s3_bandwidth(strongest)
+            found = self.s4_phy(confirmed)
+            if not found:
+                self.r["outcome"] = ("INCOMPLETE: time budget exhausted before the PHY search finished (RF observed)"
+                                     if self._s4_stop == "time budget exhausted" else
+                                     "RF OBSERVED, NOT DEMODULATED with the tested bench PHYs")
+                return self.r
+            framing = self.s5_framing(found)
+            if "repeating chip code" in framing["label"]:
+                self.r["outcome"] = "SPREAD SPECTRUM SUSPECTED: structure found, data not recovered"
+                return self.r
+            plate = {c["channel"]: c.get("plateau") or [] for c in self.r["stages"]["S1_survey"]["candidates"]}
+            test_chs = sorted(set(confirmed) | {x for c in confirmed for x in plate.get(c, [])} | {found["channel"]})
+            members, res = self.s6_membership(found, framing, test_chs)
+            self.s7_timing(members, res)
+            if framing["label"].startswith("DECODED"):
+                self.s8_fields(members, res, framing)
+            self.r["outcome"] = ("DECODED: framing recovered and CRC-validated" if framing["label"].startswith("DECODED")
+                                 else "DEMODULATED, NOT DECODED: bit structure found, frame check unknown")
+            return self.r
+        finally:
+            self.next_steps()
+            self.r["elapsed_s"] = round(time.monotonic() - self.t0, 1)
+            self.progress("done", self.r.get("outcome", "stopped"))
