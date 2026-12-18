@@ -51,8 +51,8 @@
   "operational_id_source": "CONFIGURED (observed value 85C53D)",
   "operational_id_derivation": {
    "hypothesis": "bytewise addition mod 256 of tx_bind_id and rx_id (22E456 + 63E1E7 = 85C53D)",
-   "label": "DERIVED on one pairing (Grok b802bcb/b3fd560; found independently by the HOPDIAG-NG passive engine in the acceptance-corpus replay)",
-   "confirmation": "UNTESTED beyond one pairing. The live blind run of 2026-12-18 15:29 used a third aircraft and transmitter (operator statement); its receiver ID was not captured, so that run neither supports nor contradicts the relation. A test needs a pairing whose TX bind ID, RX ID and operational ID are all observed.",
+   "label": "DERIVED on two independent pairings",
+   "confirmation": "CONFIRMED on a second, independent pairing (third aircraft and transmitter): TX bind ID 1AFD28 (live blind run 15:29) + RX ID FDB451 (RX3_SOLO capture 16:15) = 17B179, the operational ID observed in that run. The required RX ID was predicted (AUDIT.md) before the receiver was captured. Pairings: 22E456+63E1E7=85C53D, 1AFD28+FDB451=17B179. Still a derivation from observations, not a specification; the configured value remains in use.",
    "use": "the configured value is used; the derivation is not applied until confirmed"
   },
   "observed_ids": {
@@ -63,7 +63,8 @@
     "14:46 sweep (paired with aircraft A)": "43446B",
     "15:29 live run (third aircraft and transmitter)": "1AFD28"
    },
-   "note": "which physical transmitter produced 22E456 and 43446B is not recorded here; whether a transmitter's bind ID changes across restarts is UNTESTED (it needs the same transmitter captured across power cycles)"
+   "note": "which physical transmitter produced 22E456 and 43446B is not recorded here; whether a transmitter's bind ID changes across restarts is UNTESTED (it needs the same transmitter captured across power cycles)",
+   "aircraft_3_rx_id": "FDB451 (live blind run's aircraft; RX3_SOLO)"
   }
  },
  "frames": {

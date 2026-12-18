@@ -53,6 +53,11 @@ pair = b["devices"]["pairwise"][0] if b["devices"]["pairwise"] else {}
 check(len(b["devices"]["devices"]) == 2 and pair.get("same_base_interval") and not pair.get("same_clock"),
       "both aircraft: 2 devices, same base interval, not phase-locked (R %.3f / %.3f)" % (pair.get("R_b_on_a") or 0,
                                                                                       pair.get("R_a_on_b") or 0))
+r3 = out["rx_only_3"]
+id3 = {k[6:12] for k in r3["families"]}
+check(id3 == {"fdb451"} and len(r3["devices"]["devices"]) == 1, "third aircraft alone: one device, identity %s" % sorted(id3))
+op = bytes((a + b) & 255 for a, b in zip(bytes.fromhex("1afd28"), bytes.fromhex(sorted(id3)[0]))).hex()
+check(op == "17b179", "live run pairing: 1AFD28 + %s = %s (observed operational ID 17B179)" % (sorted(id3)[0].upper(), op.upper()))
 sw = out["sweep_144641"]
 roles = [(r["channel"], r["role"]) for f in sw["families"].values() for r in f["roles"]]
 check(not any(r == "hop_channel" for _, r in roles), "repeated captures of ch 50 merged (no self-hop): %s" % roles)

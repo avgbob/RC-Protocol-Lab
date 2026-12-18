@@ -186,6 +186,9 @@ not aircraft A (63E1E7) or B (7825AB). Its receiver ID was not captured, so the 
 and stays untested beyond it. (An earlier version of this section compared this run against aircraft A's ID; that
 comparison does not apply and is withdrawn.)
 
+**Update (16:15).** The receiver-alone capture of this run's aircraft (RX3_SOLO) shows RX ID FDB451. With it,
+1AFD28 + FDB451 = 17B179: the relation holds on this second, independent pairing. See RX_IDENTITY_FINDINGS.md.
+
 ## Minimum additional passive captures
 
 Four captures, about 60 s of instrument time in all. All are receive-only, with the transmitter at its normal
@@ -196,4 +199,4 @@ distance. Run them in this order:
 | N1 | transmitter on, receiver OFF; start the capture, then power the receiver about 5 s in | ch 50, sync `e7e7e7e7`, `rxraw 32 75`, 25 s | bind handshake, paired-bind frame with the RX ID, the receiver's frames during the bind |
 | N2 | bound link, controls at rest | ch 52, sync `aa 55`, `rxraw 64 75`, 8 s | header bits (what the check covers), and the header of the weaker signal 1.3–1.8 ms after each frame |
 | N3 | bound link; sweep THROTTLE slowly over its range, then STEERING | ch 52, sync `e7e7e7e7`, `rxraw 32 75`, 20 s | many distinct frames (inner check, both control bytes) and dense timing (period, frames per dwell) |
-| N4 | transmitter OFF, this run's (third) receiver on | ch 51, then 50 and 52, sync `e7e7e7e7`, `rxraw 32 75`, 6 s each | receiver emission, its ID (tests 1AFD28 + RX ID = 17B179), superframe, off-channel copies |
+| N4 (done: RX3_SOLO, ch 51) | transmitter OFF, this run's (third) receiver on | ch 51, then 50 and 52, sync `e7e7e7e7`, `rxraw 32 75`, 6 s each | receiver emission, its ID (tests 1AFD28 + RX ID = 17B179), superframe, off-channel copies |

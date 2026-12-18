@@ -58,3 +58,27 @@ are retracted below.*
 - **What would test it:** one pairing where the TX bind ID, the RX ID and the operational ID are all observed. For the
   third aircraft, that means a receiver-alone capture on ch 51, or the bind capture N1 (the paired-bind frame carries the
   RX ID), plus the live run's own link frames (operational ID 17B179).
+
+## Third aircraft alone (RX3_SOLO, 2026-12-18 16:15 EST)
+
+The source is `sources/RX3_SOLO.log.gz`, SHA-256 `f7dfb3f3…5dd8e9d7`. It holds the live blind run's aircraft alone, with
+the transmitter off, on ch 51 with sync cfcfcfcf and 40-byte captures.
+
+- **Frames:** 322 of 323 captures are valid. All are one frame, `20CADEFDB451AA0000000000009826`; 321 decoded with 0 path
+  errors.
+- **Receiver ID: FDB451.** Byte 6 is AA here, against D3 for aircraft A and F0 for aircraft B.
+- **Timing:** a frame every 6.39 ms. Windows repeat at about 110.3 ms with about 39.0 ms of silence. The window period
+  has R 0.83 from only 35 windows in 3.5 s, so it is less precise than the A/B values.
+
+**Identity relation, second pairing.** This run's TX bind ID 1AFD28 plus RX ID FDB451 gives 17B179 bytewise, which is
+exactly the operational ID observed in the live run. The audit had stated that FDB451 was the required receiver ID
+before this capture existed. A chance match of a pre-stated 24-bit value has probability 2^-24 ≈ 6·10⁻⁸.
+
+The relation is now **DERIVED on two independent pairings**:
+
+| TX bind ID | RX ID | Operational ID |
+|---|---|---|
+| 22E456 | 63E1E7 | 85C53D |
+| 1AFD28 | FDB451 | 17B179 |
+
+It remains a derivation from observations, not a specification. The profile keeps using configured values.

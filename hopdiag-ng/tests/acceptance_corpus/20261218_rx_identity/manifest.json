@@ -142,6 +142,13 @@
    "sha256": "5d20028a3f11a30d0ff766324295021deb7e9bd0da233668541e9143acd62792",
    "bytes": 216228,
    "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX3_SOLO",
+   "path": "sources/RX3_SOLO.log.gz",
+   "sha256": "f7dfb3f3c3de817a80dfff24b5c3d3fa159c6e71dfaff0a6193d16265dd8e9d7",
+   "bytes": 50588,
+   "provenance": "operator capture 2026-12-18 16:15 EST: the live blind run's third aircraft alone (transmitter off), ch 51"
   }
  ],
  "states": "states.json"

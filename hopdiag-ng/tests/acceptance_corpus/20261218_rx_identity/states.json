@@ -102,6 +102,11 @@
    "source": "RX_ID_ISOLATION_150504_06_B_RESTART",
    "marker": ".*",
    "state": "rx_only_B"
+  },
+  {
+   "source": "RX3_SOLO",
+   "marker": ".*",
+   "state": "rx_only_3"
   }
  ]
 }
