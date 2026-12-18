@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "protocol_status": "KNOWN_PHY_UNKNOWN_PROTOCOL (undisclosed 2-prop differential-thrust aircraft)",
   "phy_specification": {
-    "bitrate_kbps": 250.0,
+    "bitrate_kbps": 250,
     "modulation": "2-GFSK",
     "preamble_hex": "AA",
     "sync_5b_hex": "E6E7E7E7E7",
@@ -171,5 +171,26 @@
       "full_on_air_36b_hex": "AAE6E7E7E7E799C79DB1EB8BD0C2B2F2227C42E126D0F1D5BC93D0F07B7DF79B274D4007",
       "exact_byte_for_byte_match_in_real_164213_log": true
     }
-  ]
+  ],
+  "rf_schedule_measurements": {
+    "source_capture": "HOP_CHANNEL_VALIDATION(1).log",
+    "active_primary_channel_mhz": 2452,
+    "active_primary_channel_index": 52,
+    "advertised_candidate_channels": [
+      52,
+      55,
+      77,
+      81
+    ],
+    "slot_period_us": 5002.64,
+    "slot_rate_hz": 199.89,
+    "duplicate_transmission_enabled": true,
+    "duplicate_start_to_start_us": 1312,
+    "duplicate_pa_off_gap_bytes": 5,
+    "duplicate_pa_off_gap_us": 160,
+    "observed_leakage_artifact_period_us": 102395,
+    "observed_leakage_artifact_wifi_tu": 99.995,
+    "schedule_status": "CONTINUOUS_PRIMARY_CH52_OBSERVED_KEEP_HOST_CONFIGURABLE",
+    "cross_channel_plaintext_hex": "20F685C53D0180808000206025DF8F"
+  }
 }

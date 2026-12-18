@@ -74,5 +74,25 @@ class TestImplementationVectors(unittest.TestCase):
         self.assertNotEqual(cc2500_hw_wire, expected_wire)
 
 
+    def test_rf_schedule_measurements_and_hop_channel_validation(self) -> None:
+        sched = self.data["rf_schedule_measurements"]
+        self.assertEqual(sched["active_primary_channel_index"], 52)
+        self.assertEqual(sched["advertised_candidate_channels"], [52, 55, 77, 81])
+        self.assertAlmostEqual(sched["slot_period_us"], 5002.64, delta=10.0)
+        self.assertEqual(sched["duplicate_start_to_start_us"], 1312)
+        self.assertAlmostEqual(sched["observed_leakage_artifact_wifi_tu"], 100.0, delta=0.05)
+
+        hop_path = Path(__file__).resolve().parents[1] / "validation" / "hop_channel_validation_results.json"
+        hop = json.loads(hop_path.read_text(encoding="utf-8"))
+        w75 = hop["squelch_threshold_comparison"]["rxraw_40_75_neg75dbm_windows"]
+        self.assertEqual(w75["CH52"]["dual_crc_valid"], 1614)
+        self.assertEqual(w75["CH52"]["viterbi_err_0"], 1614)
+        self.assertEqual(w75["CH55"]["dual_crc_valid"], 551)
+        self.assertEqual(w75["CH63"]["dual_crc_valid"], 201)
+        self.assertEqual(w75["CH77"]["dual_crc_valid"], 205)
+        self.assertEqual(w75["CH81"]["dual_crc_valid"], 0)
+        for ch in ("CH52", "CH55", "CH63", "CH77"):
+            self.assertEqual(w75[ch]["distinct_plaintexts"], [sched["cross_channel_plaintext_hex"]])
+
 if __name__ == "__main__":
     unittest.main()

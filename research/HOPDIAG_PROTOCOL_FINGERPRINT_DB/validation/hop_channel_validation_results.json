@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "capture_id": "HOP_CHANNEL_VALIDATION(1)",
+  "session_deduplication": {
+    "total_lines": 3074,
+    "sessions_detected": 1,
+    "duplicate_sessions_removed": 0,
+    "backward_timestamp_jumps": 0,
+    "duration_s": 358.94,
+    "total_raw_packets": 3005
+  },
+  "squelch_threshold_comparison": {
+    "rxraw_40_35_neg35dbm_windows": {
+      "CH55": {
+        "raw_packets": 0,
+        "duration_s": 39.0
+      },
+      "CH77": {
+        "raw_packets": 0,
+        "duration_s": 34.6
+      },
+      "CH81": {
+        "raw_packets": 0,
+        "duration_s": 21.7
+      },
+      "CH63": {
+        "raw_packets": 0,
+        "duration_s": 20.8
+      }
+    },
+    "rxraw_40_75_neg75dbm_windows": {
+      "CH52": {
+        "raw_packets": 1723,
+        "dual_crc_valid": 1614,
+        "viterbi_err_0": 1614,
+        "viterbi_err_ge_1": 0,
+        "median_rssi_dbm": -25,
+        "rssi_range_dbm": [
+          -32,
+          -24
+        ],
+        "delta_vs_ch52_db": 0,
+        "slot_period_us": 5002.64,
+        "slot_std_us": 104.78,
+        "back_to_back_duplicate_spacing_us": 1312,
+        "back_to_back_rate_pct": 99.44,
+        "distinct_plaintexts": [
+          "20F685C53D0180808000206025DF8F"
+        ],
+        "verdict": "MEASURED_ACTIVE_PRIMARY_CHANNEL"
+      },
+      "CH55": {
+        "raw_packets": 738,
+        "dual_crc_valid": 551,
+        "viterbi_err_0": 436,
+        "viterbi_err_ge_1": 115,
+        "median_rssi_dbm": -50,
+        "rssi_range_dbm": [
+          -68,
+          -47
+        ],
+        "delta_vs_ch52_db": -25,
+        "burst_period_us": 102395.5,
+        "burst_period_wifi_tu": 99.9956,
+        "distinct_plaintexts": [
+          "20F685C53D0180808000206025DF8F"
+        ],
+        "verdict": "RF_LEAKAGE_PLUS_102_4MS_WIFI_BEACON_ARTIFACT"
+      },
+      "CH63": {
+        "raw_packets": 272,
+        "dual_crc_valid": 201,
+        "viterbi_err_0": 162,
+        "viterbi_err_ge_1": 39,
+        "median_rssi_dbm": -50,
+        "rssi_range_dbm": [
+          -52,
+          -48
+        ],
+        "delta_vs_ch52_db": -25,
+        "burst_period_us": 102399.0,
+        "burst_period_wifi_tu": 99.9991,
+        "distinct_plaintexts": [
+          "20F685C53D0180808000206025DF8F"
+        ],
+        "verdict": "RF_LEAKAGE_PLUS_102_4MS_WIFI_BEACON_ARTIFACT"
+      },
+      "CH77": {
+        "raw_packets": 257,
+        "dual_crc_valid": 205,
+        "viterbi_err_0": 162,
+        "viterbi_err_ge_1": 43,
+        "median_rssi_dbm": -65,
+        "rssi_range_dbm": [
+          -70,
+          -63
+        ],
+        "delta_vs_ch52_db": -40,
+        "burst_period_us": 102390.2,
+        "burst_period_wifi_tu": 99.9904,
+        "distinct_plaintexts": [
+          "20F685C53D0180808000206025DF8F"
+        ],
+        "verdict": "RF_LEAKAGE_PLUS_102_4MS_WIFI_BEACON_ARTIFACT"
+      },
+      "CH81": {
+        "raw_packets": 10,
+        "dual_crc_valid": 0,
+        "viterbi_err_0": 0,
+        "viterbi_err_ge_1": 0,
+        "median_rssi_dbm": null,
+        "corrupted_ch52_leakage_lines": [
+          2789,
+          2792
+        ],
+        "verdict": "BELOW_NEG75DBM_SQUELCH_WITH_2_CORRUPTED_CH52_LEAKAGE_FRAMES"
+      }
+    }
+  },
+  "reconciliation_with_advertised_table_52_55_77_81": {
+    "ch52_continuous_single_channel_operation": true,
+    "measured_ch52_slot_period_us": 5002.64,
+    "measured_ch52_slot_rate_hz": 199.89,
+    "measured_duplicate_pair_spacing_us": 1312,
+    "measured_102_4ms_artifact_period_us": 102395.0,
+    "measured_102_4ms_artifact_wifi_tu": 99.995,
+    "interpretation": "During this operational session, the transmitter operated continuously on CH52 (2452 MHz, -25 dBm) at 5.004 ms (199.8 Hz) with a back-to-back duplicate transmission 1,312 us later (41 B at 250 kbps) and 0% hopping away from CH52. The 25-40 dB weaker packets on CH55 (-50 dBm), CH63 (-50 dBm, not in [52,55,77,81]), CH77 (-65 dBm), and 2 corrupted frames on CH81 (-69 dBm) are RF leakage of CH52 un-squelched every 102.400 ms (exact 100.00 TU 802.11 Wi-Fi beacon interval, non-commensurate with the TX's 5.004 ms clock: 102.400/5.004 = 20.46 slots). The advertised table [52,55,77,81] represents fallback/AFH candidate channels (active primary CH52) rather than continuous 4-channel round-robin hopping."
+  }
+}
