@@ -44,10 +44,20 @@ Rules (unchanged from Phase 1 brief):
   The window needs a motors-disconnected confirmation, throttle at minimum, a 51/255 cap and 15 s.
 - `HDNG_TRANSPARENT_TEST` exists for host regression only, and a firmware build fails on it (`#error`).
 
-**Amendment:** the engine no longer specifies its own radio semantics. `hd_rf_t` is a thin binding to the
-`XN297_*` calls that the production SGF22 driver already makes. The same engine source therefore runs on the IRX4
-and, later and only with Raphael's agreement, as an MPM-port protocol on CC26xx. Other chips (CC2500, A7105,
-CYRF6936) follow the same rule: bind to the MPM chip API, which mpm-v2 emulates.
+**Correction (09:40 approval): the engine is protocol-independent.** It never calls chip functions. Every radio
+action is a generic op (`RFSETUP`, `ADDRTX`, `ADDRRX`, `RFCH`, `MODE`, `ISRX`, `RXREAD`, …) that goes through `hd_rf_t`, a
+capability-described backend: a family id (SIM_RAW, XN297, NRF24, CC2500, A7105, CYRF6936) plus capability bits
+(TX, RX, TX_COMPLETE, RESEND, VARIANT1, WAKE, RSSI, ACK_PAYLOAD). A profile declares the family and capabilities it
+needs, and decoding refuses a profile the backend cannot serve (`HD_E_FAMILY`, `HD_E_CAPS`).
+
+- `firmware/hd_rf_xn297_mpm.h` is the first backend. It maps the generic ops onto the MULTI-Module `XN297_*` calls, so
+  the bit-level behaviour on the IRX4 is the production driver's.
+- Other chips get their own backend header. Nothing in `hdng.c` changes.
+- Raphael's bench firmware is not an engine backend. It is a **host instrument** reached through
+  `host/instruments/mpmv2_bench_adapter.py`, and the engine never depends on it.
+
+Sharing `XN297_*` between the production driver and this backend is a convenience for the first backend. It is not
+the abstraction.
 
 ## 3. Instrument layer (host; `host/instruments/`)
 
@@ -142,3 +152,18 @@ are merged by clock map. Missed observations are recorded as missed, never as no
 - GUI wizards, with desired, observed, inferred and confirmed kept distinct.
 - The planner interface.
 - Preservation of every 3.4.1 function (parity matrix to follow with the slice).
+
+## 7. Discovery and AUTO DISCOVER (host)
+
+These layers are kept apart, and none of them sits in a firmware RF path:
+
+| Layer | Code | Role |
+|---|---|---|
+| Acquisition | `host/instruments/*`, `host/mpmv2_tools/mpm_bench_capture.py` | Passive commands to instruments. Verbatim transcripts with markers |
+| Blind framing recovery | `host/xn297probe/` (C via ctypes, pure-Python fallback) | Every XN297 address-length / mode / scramble hypothesis on raw bits. Only CRC-valid frames are accepted, with a chance-level filter |
+| Mathematical discovery | `host/third_party/hopdiag_discovery` (Grok, unmodified at 404a7ff) | Clustering, fields, sequences, timing, identity, checksum, hypothesis planners |
+| Pipeline | `host/hdpipeline/session.py` (15 stages), `auto.py` (AUTO) | Orchestration. Every finding is labelled MEASURED / DERIVED / INFERRED / SUPPLIED / UNRESOLVED |
+| Signatures and reports | `host/autodiscover/` | Versioned signature DB, match levels, XN297Dump-style text, JSON, CSV |
+| Presentation | `gui/` | One self-contained HTML page: AUTO dashboard, guided capture and session stages |
+
+See `AUTO_DISCOVER.md`.

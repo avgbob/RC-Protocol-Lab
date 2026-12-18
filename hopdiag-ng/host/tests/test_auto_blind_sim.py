@@ -91,6 +91,15 @@ else:
     check([a["address"] for a in d.get("addresses", [])] == ["c7953cbba5"], "bind address recovered from the bits")
 print("elapsed %.1f s wall (emulator x25), instruments %d" % (elapsed, n))
 os.makedirs(os.path.join(H, "..", "..", "build"), exist_ok=True)
+sys.path.insert(0, os.path.join(H, ".."))
+from autodiscover import report as rp  # noqa: E402
+rep = rp.build(res, ["%s (emulated mpm-v2 bench, SIMULATION)" % i.id for i in insts])
+print(rep["text"])
+check(any(m["signature"] == "SGF22/F35" and m["level"] in ("exact_known", "consistent_known_incomplete", "related_variant") for m in rep["multiprotocol_matches"][:2]),
+      "MultiProtocol signature: SGF22/F35 among the top matches (prioritisation, not proof)")
+json.dump(rep, open(os.path.join(H, "..", "..", "build", "auto_report_%s_%d.json" % (scenario, n)), "w"), indent=1, default=str)
+open(os.path.join(H, "..", "..", "build", "auto_report_%s_%d.txt" % (scenario, n)), "w").write(rep["text"] + "\n")
+res.pop("_member_lines", None)
 json.dump(res, open(os.path.join(H, "..", "..", "build", "auto_sim_%s_%d.json" % (scenario, n)), "w"), indent=1, default=str)
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

@@ -151,7 +151,7 @@ class Session:
         on = parse_rssiscan(self._collect(i, scan, 60, "@end rssiscan"))
         cand = ranked_channels(off, on)
         self.result["steps"]["A_survey"] = {"label": "FREQUENCY DETECTION (energy, not packets)", "candidates": cand,
-                                            "channels_scanned": len(on)}
+                                            "channels_scanned": len(on), "off": off, "on": on}
         return cand
 
     def step_b_timing(self, cands, preset="nrf1m", ms=1300, dbm=70):
@@ -186,6 +186,7 @@ class Session:
                           "addresses": disc})
             if disc:
                 found = {"family": fam, "addresses": disc, "channel": busiest}
+                self.result.setdefault("metrics", {})["time_to_first_valid_packet_s"] = round(time.monotonic() - self._t0, 1)
                 break
         amb = [t for t in tried if t.get("tested") and t.get("addresses")]
         self.result["steps"]["C_framing"] = {"label": "DECODING (sync matched and frame CRC valid)", "tried": tried,
@@ -262,7 +263,7 @@ class Session:
         return per, order
 
     def run(self):
-        t0 = time.monotonic()
+        t0 = self._t0 = time.monotonic()
         cands = self.step_a_survey()
         if not cands:
             self.result["outcome"] = "no transmitter activity detected"
@@ -278,6 +279,14 @@ class Session:
                                             "addresses": found["addresses"], "family": found["family"]["name"]}
         members, res = self.step_e_membership(found, cands)
         self.step_f_structure(members, res)
+        self.result["_member_lines"] = {ch: res[ch]["lines"] for ch in members}
+        # a single active channel carrying one repeated payload is a beacon: bind candidate (INFERRED)
+        if len(members) == 1:
+            recs = [r for r in ca.parse("\n".join(res[members[0]]["lines"])) if r.valid]
+            top = Counter(r.data.hex() for r in recs).most_common(1)
+            if top and top[0][1] >= 0.9 * len(recs):
+                self.result.update(bind_seen=True, bind_channel=members[0], bind_payloads=[top[0][0]])
         self.result["outcome"] = "decoded"
         self.result["elapsed_s"] = round(time.monotonic() - t0, 1)
+        self.result.setdefault("metrics", {})["time_to_summary_s"] = self.result["elapsed_s"]
         return self.result

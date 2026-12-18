@@ -1,16 +1,65 @@
 # HOPDIAG-NG status (2026-12-18)
 
-Nothing here has run on hardware. Nothing has been flashed or transmitted.
+Nothing has been flashed or transmitted by this work.
 
-| Item | State |
-|---|---|
-| Inventory of 3.4.1 and research branch | done (previous session) |
-| mpm-v2 / Sonoff source audit | done: `docs/MPMV2_SONOFF_AUDIT.md` |
-| Architecture (multi-instrument amendment) | done: `docs/ARCHITECTURE.md` |
-| Hardware validation plan (Sonoff) | written, not run: `docs/HW_VALIDATION_PLAN_SONOFF.md` |
-| mpm-v2 bench adapter | prototype. Covers the transmit guard, host timestamps, reset handling and the version gate. Tested offline: the guard, the parser, and a pty-played bench through upstream's own `mpm_bench.py`. Never tested on a device |
-| Clock map | fitted on synthetic data only (23.5 ppm, ±1.5 µs jitter, 3 outliers rejected). Not tested on real captures |
-| F35 observation plans | identity → flight address and hops; identical to the production `F35_set_hops()` on 3000 random identities through the oracle |
-| Engine core (`firmware/hdng.h/.c`) | written; compiles warning-free as C99 and C++11. **No functional test yet** |
-| Profile compiler (`host/hdprof.py`) | written. **No profile compiled yet**; the schema file it references is not written yet |
-| F35 / SGF22 profiles, simulator regression, target size/timing, GUI | **paused**: RF backend binding (MPM `XN297_*` API) to be confirmed |
+The only hardware evidence is two passive captures of the stock F35 transmitter, made by the operator on a ZBDongle-P
+running Raphael's unmodified bench firmware, with the RF configuration supplied.
+
+## Implemented
+
+- Protocol-independent engine `firmware/hdng.c`: bounded VM, generic radio ops, capability-described backends, motor
+  gate.
+- XN297 backend (`hd_rf_xn297_mpm.h`).
+- Profile compiler and schema. Profiles: F35 V13, SGF22 F22, SGF22 J20.
+- Planner interface (`schema/experiment-interface-1.schema.json`, `host/planner_interface.py`).
+- mpm-v2 bench adapter, capture logger with markers (`mpm_bench_capture.py`) and capture analysis.
+- Blind XN297 recovery: C plus a pure-Python fallback.
+- Grok engine vendored unmodified. 15-stage pipeline. AUTO DISCOVER (`hdng_auto.py`) with signature DB, text / JSON /
+  CSV / zip exports.
+- Dashboard / guided-capture page (`gui/`).
+
+## Simulated (passes)
+
+- Engine vs production driver:
+  - 276/276 identical event streams;
+  - 7/7 negative controls detected;
+  - motor gate held;
+  - 300k-mutation profile fuzz clean.
+- One engine binary runs three profiles loaded at run time (no rebuild).
+- Target (Cortex-M3, -Os):
+
+  | Item | Size |
+  |---|---|
+  | engine code | 4844 B |
+  | profile index RAM | 436 B |
+  | context RAM | 576 B |
+  | profile F35 | 791 B |
+  | profile F22 | 669 B |
+  | stack, F35 | 208 B |
+  | stack, F22 | 140 B |
+
+  Worst callback is 23–78 µs at 72 MHz (estimated from instruction counts). Delay sequences match the driver.
+- Blind AUTO discovery of the F35 on the emulated bench (1 and 2 dongles, flight and bind). See `docs/AUTO_DISCOVER.md`.
+- Operator CLI end to end with all exports.
+
+## Hardware-verified
+
+- The ZBDongle-P with the bench firmware receives a real stock enhanced-XN297 F35 transmitter with the RF configuration
+  supplied (bind ch 28, flight ch 27, replies at 489 µs).
+- Offline analysis of the flight capture recognises aileron 0x01–0xFF, independent of the three mode states, without
+  F35-specific code.
+
+## Proposed / not yet done
+
+- Engine on the IRX4.
+- Blind AUTO on the real transmitter (campaign stages A–G in `docs/PASSIVE_VALIDATION_CAMPAIGN.md`).
+- Bind→flight transition capture.
+- Non-XN297 host decoders.
+- Clock map for multi-dongle order.
+- Active experiments (need authorisation, a TX-capable instrument and the interlocks).
+
+## Pending from the operator
+
+- Bind capture raw file.
+- SHA-256 of the flashed sniffer image.
+- Checkpoint 5 (RX 50 rebind on production V13).

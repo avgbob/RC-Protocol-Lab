@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ctypes wrapper of xn297_probe.c + mpm-v2 frame.c (built on first use from the pinned checkout $MPMV2_DIR)."""
-import ctypes, os, subprocess
+import ctypes, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -28,10 +29,22 @@ def _lib():
 _L = None
 
 
+BACKEND = None
+
+
 def probe(air: bytes, max_out=8):
-    """-> list of dicts (address as given to XN297_SetTXAddr, mode, payload); only CRC-valid hypotheses"""
-    global _L
-    _L = _L or _lib()
+    """-> list of dicts (address as given to XN297_SetTXAddr, mode, payload); only CRC-valid hypotheses.
+    Backend: mpm-v2 frame.c compiled on first use; where no C compiler or no checkout is available (a Windows
+    operator PC), the pure-Python port xn297_py (equivalence-tested against frame.c)."""
+    global _L, BACKEND
+    if BACKEND is None:
+        try:
+            _L = _lib(); BACKEND = "frame.c"
+        except (Exception, SystemExit):
+            BACKEND = "python"
+    if BACKEND == "python":
+        import xn297_py
+        return xn297_py.probe(bytes(air), max_out)
     out = (Match * max_out)()
     n = _L.xp_probe(bytes(air), len(air), out, max_out)
     return [{"addr": bytes(m.addr[:m.addr_len]).hex(), "addr_len": m.addr_len, "enhanced": bool(m.enhanced),
