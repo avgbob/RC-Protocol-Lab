@@ -2,6 +2,8 @@
 
 **Status:** final consolidation. The physical investigation is closed, and no further experiments or firmware were produced for this report.
 
+**Editorial clarification:** The binding and suppression-test wording was corrected after consolidation to distinguish telemetry acquisition from throttle activation and telemetry interruption from unmeasured servo interruption. No underlying observations or analyses were changed.
+
 **Scope:** one SAYZON (Park10) F35 aircraft receiver, an IRX4 Plus 4-in-1 module (STM32F103 + nRF24L01 running XN297 emulation), and a Q X7 radio. Motors were physically disconnected for every bench session.
 
 **Companion files:**
@@ -24,7 +26,7 @@ The question started with dropouts on the F35 when it was flown with MultiProtoc
 - **TX1, 08 00 92:** 24-39-55-71, ascending.
 - **TX2, 08 00 B1:** 12-57-42-27, descending.
 
-Pascal proposed a direct test of whether traversal order matters to the receiver. Suppress all but one channel, so the receiver must find the single remaining channel. If the receiver expects a particular traversal, the time it takes to re-find the kept channel should depend on where that channel sits in its expected sequence. The literal expectation behind the proposal was that the correct order would give no interruption.
+Pascal proposed a direct test of whether traversal order matters to the receiver. Suppress all but one channel, so the receiver must find the single remaining channel. If the receiver expects a particular traversal, the time it takes to re-find the kept channel should depend on where that channel sits in its expected sequence. Pascal proposed observing servo motion: a correctly ordered traversal might avoid a visible control interruption. The retain-one experiment instead measures telemetry recovery, which is a different observable.
 
 The investigation turned that proposal into a controlled bench method, the "retain-one" test, and then asked two questions:
 - What order does this receiver use to recover after it loses its channel?
@@ -92,7 +94,7 @@ All six branch from V11 `7c1116f9`. Production firmware, V11, V12 (`a7cf8418`) a
   - Mode P payload variation: no detectable payload effect within about 3–4 pp.
   - Radio-position handling test: lifting the radio raised replies; sticks did not.
   - Weak-channel decomposition: 78,209 kept windows. Physical frequency explains reply-rate differences (15–21 and 49 weak).
-- **Binding.** A new identity needs an aircraft power cycle, a fresh bind and a throttle step before telemetry appears; an ACK alone is not enough. Every row test verified telemetry before and after its throttle step, and every responding block already replied before the step.
+- **Binding and activation.** A new identity requires successful acquisition; a bind ACK alone is not enough to establish it. Telemetry was observed before throttle initialization in every responding row-test block. The throttle step is associated with control-surface activation, not a prerequisite for telemetry. Every row test recorded telemetry separately before and after the step.
 - **Preregistration.** Declarations in `records/hdbridge/declarations/` were written before the data they govern. Amendments and corrigenda are kept, and nothing was overwritten.
 
 ## 5. From parity to the four-permutation selector
@@ -234,7 +236,7 @@ Sorting the row is the safer translation. The table-position form depends on the
 
 - **Recovery is internal and fixed.**
   - It runs one fixed directed cycle per identity and does not follow the transmitted order.
-  - Cutting to one channel always produces a short dropout of about 0–4 tours, even with the stock order. Pascal's proposal, as literally stated ("no interruption with the correct order"), is contradicted.
+  - Cutting to one channel can produce a short telemetry interruption of about 0–4 tours, even with the stock order. This rejects a zero-telemetry-interruption interpretation, not Pascal's original servo-motion prediction. Control-output interruptions were not measured.
   - Latency grows about one tour per cycle step.
   - The receiver answers only on the channel it is listening on (mode X).
 - **Blackouts: invalid earlier tests.**
@@ -266,7 +268,7 @@ On Dec 9 the identity-validation firmware (DIY fork `f192b162`, RX03 slot) used 
 
 ## 13. Cross-family evidence (summary; details in `cross_family/`)
 
-Grok's census is on branch `research/upstream-mod4-census-20261217` at `2658208a43c9ade6544f681473116c510c2a702b`. I referenced it and did not modify it.
+The original census was referenced at historical commit `2658208a43c9ade6544f681473116c510c2a702b` on `research/upstream-mod4-census-20261217`. After repository sanitization/reconstruction, the publicly accessible copy is [UPSTREAM_MOD4_CENSUS](https://github.com/avgbob/RC-Protocol-Lab/tree/main/research/UPSTREAM_MOD4_CENSUS). The historical identifier is retained for provenance, not as a current branch link.
 
 | Category | Cases |
 |---|---|
@@ -283,7 +285,7 @@ All of this is retrospective corroboration. The two XN297Dump AUTO-mode defects 
 
 | Finding | Disposition |
 |---|---|
-| "Correct order → no interruption" (literal reading of the proposal) | contradicted (§11) |
+| Correct order → no telemetry interruption | contradicted (§11); the original servo-motion prediction remains untested |
 | Recovery follows the transmitted traversal | contradicted |
 | Row-fixed or global cycle | contradicted (same-row pairs differ) |
 | Sum parity predicts direction (declared) | not supported (97 unresolved); quotient-plus-parity retired |
