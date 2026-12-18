@@ -25,7 +25,16 @@ from .cc2500_a7105_cyrf import (
     encode_cc2500,
     encode_cyrf6936_8dr,
 )
-from .checksums import crc8, crc16, crc16_update_bits, fletcher16, neg_sum8, nibble_sum8, sum8, xor8
+from .cc2500_fec import (
+    Cc2500FecDecodedFrame,
+    conv_encode_k3,
+    decode_cc2500_fec_interleaved,
+    deinterleave_4x4,
+    encode_cc2500_fec_interleaved,
+    interleave_4x4,
+    viterbi_decode_k3,
+)
+from .checksums import crc8, crc16, crc16_reflected, crc16_update_bits, fletcher16, neg_sum8, nibble_sum8, sum8, xor8
 from .hs6200 import HS6200_SCRAMBLE, Hs6200DecodedFrame, decode_hs6200, encode_hs6200
 from .lt8900 import Lt8900DecodedFrame, decode_lt8900, encode_lt8900
 from .nrf24 import Nrf24DecodedFrame, decode_nrf24_esb, decode_nrf24_sb, encode_nrf24_esb, encode_nrf24_sb
@@ -66,6 +75,14 @@ __all__ = [
     "shift_left_bits_padded",
     "crc8",
     "crc16",
+    "crc16_reflected",
+    "Cc2500FecDecodedFrame",
+    "interleave_4x4",
+    "deinterleave_4x4",
+    "conv_encode_k3",
+    "viterbi_decode_k3",
+    "encode_cc2500_fec_interleaved",
+    "decode_cc2500_fec_interleaved",
     "crc16_update_bits",
     "sum8",
     "neg_sum8",

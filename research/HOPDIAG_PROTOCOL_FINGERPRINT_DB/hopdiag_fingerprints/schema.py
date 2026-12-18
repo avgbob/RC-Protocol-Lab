@@ -97,6 +97,12 @@ class UnknownCaptureObservation:
     detected_framing: Optional[str] = None
     detected_scrambling: Optional[str] = None
     detected_crc: Optional[str] = None
+    detected_fec: Optional[str] = None
+    single_structured_packet: Optional[bool] = None
+    observed_burst_repeat_count: Optional[int] = None
+    sync_word_strips_preamble: bool = False
+    unstripped_preamble_710f55_present: Optional[bool] = None
+    decoder_rejected_families: List[str] = field(default_factory=list)
     raw_packets_hex: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
 

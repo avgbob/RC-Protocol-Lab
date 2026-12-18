@@ -86,3 +86,21 @@ def fletcher16(data: bytes) -> int:
         s1 = (s1 + b) % 255
         s2 = (s2 + s1) % 255
     return (s2 << 8) | s1
+
+
+def crc16_reflected(
+    data: bytes,
+    poly: int = 0xA001,
+    init: int = 0xFFFF,
+    xorout: int = 0x0000,
+) -> int:
+    """LSB-first reflected CRC-16 (e.g. CRC-16/IBM / CRC-16/MODBUS with poly=0xA001)."""
+    crc = init & 0xFFFF
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            if crc & 1:
+                crc = (crc >> 1) ^ poly
+            else:
+                crc >>= 1
+    return (crc ^ xorout) & 0xFFFF

@@ -226,10 +226,15 @@ def _evaluate_protocol(proto: Dict[str, Any], obs: UnknownCaptureObservation) ->
                 supporting.append(
                     f"stable raw length {obs.stable_raw_bytes_min}-{obs.stable_raw_bytes_max} B matches single-frame envelope for payload {proto_lens} B"
                 )
-            elif burst_n >= 2 and (single_min * 2 <= obs.stable_raw_bytes_max <= single_max * burst_n + 6):
+            elif (
+                burst_n >= 2
+                and obs.single_structured_packet is not True
+                and (obs.observed_burst_repeat_count is None or obs.observed_burst_repeat_count >= 2)
+                and (single_min * 2 <= obs.stable_raw_bytes_max <= single_max * burst_n + 6)
+            ):
                 score += 1.0
                 supporting.append(
-                    f"stable raw length {obs.stable_raw_bytes_min}-{obs.stable_raw_bytes_max} B compatible with {burst_n}x back-to-back burst of {proto_lens} B payload"
+                    f"stable raw length {obs.stable_raw_bytes_min}-{obs.stable_raw_bytes_max} B compatible with {burst_n}x back-to-back burst of {proto_lens} B payload (unverified sub-frame repetition)"
                 )
             else:
                 contradicting.append(
@@ -264,6 +269,25 @@ def _evaluate_protocol(proto: Dict[str, Any], obs: UnknownCaptureObservation) ->
             supporting.append(f"scrambling {obs.detected_scrambling} matches {algs}")
         else:
             contradicting.append(f"scrambling {obs.detected_scrambling} != {algs}")
+
+    if obs.detected_fec:
+        max_evaluated += 2.5
+        # Upstream MultiProtocol currently does not implement CC2500 K=3 FEC + 4x4 interleaving on any protocol
+        fec_hints = " ".join(str(x) for x in (phy.get("fec") or [])) + " " + " ".join(emu)
+        if obs.detected_fec.upper() in fec_hints.upper():
+            score += 2.5
+            supporting.append(f"FEC {obs.detected_fec} matches protocol PHY")
+        else:
+            contradicting.append(f"observed FEC ({obs.detected_fec}) absent from protocol PHY/framing")
+
+    if obs.decoder_rejected_families and emu:
+        rej = [r.upper() for r in obs.decoder_rejected_families]
+        emu_up = [e.upper() for e in emu]
+        if all(any(r in e or e in r for r in rej) for e in emu_up):
+            max_evaluated += 3.0
+            contradicting.append(
+                f"raw-packet decoder rejected all protocol framing families {emu} (0 CRC-valid decodes)"
+            )
 
     # 8. Multi-region change on single control movement (informational / structural)
     if obs.changing_regions_on_single_control is not None and obs.changing_regions_on_single_control >= 2:
@@ -339,6 +363,12 @@ def _rank_framing_candidates(obs: UnknownCaptureObservation) -> List[Dict[str, A
             "description": "HS6200 (1 Mbps GFSK, addr + 2 guard bytes + 9-bit PCF + HS6200_scramble + CRC-16)",
         },
         {
+            "family": "FEC_INTERLEAVED_WHITENED_GFSK",
+            "bitrates": [250.0, 500.0, 38.4, 76.8, 100.0],
+            "typical_sync_hint": "E6E7E7E7E7",
+            "description": "TI CC2500/CC1101-style rate-1/2 K=3 FEC + 4x4 bit interleaving + PN9 whitening + CRC-16",
+        },
+        {
             "family": "CC2500_NATIVE",
             "bitrates": [250.0, 500.0, 38.4, 70.0, 76.8, 100.0],
             "typical_sync_hint": "D391",
@@ -385,11 +415,26 @@ def _rank_framing_candidates(obs: UnknownCaptureObservation) -> List[Dict[str, A
             mis.append("bitrate not measured")
 
         if fam["family"] == "XN297_OR_XN297L" and obs_prefix:
-            if any(b"\x71\x0f\x55" in v.data for v in views):
+            if any(b"\x71\x0f\x55" in v.data for v in views) or obs.unstripped_preamble_710f55_present is True:
                 sc += 3.0
                 sup.append("observed prefix contains XN297 preamble 71 0F 55")
+            elif obs.sync_word_strips_preamble and obs.unstripped_preamble_710f55_present is None:
+                mis.append("configured sync word strips earlier preamble bits; XN297 preamble 71 0F 55 indeterminate without unstripped capture")
             else:
-                con.append("observed raw prefix does not contain XN297 preamble 71 0F 55 in any bit alignment")
+                con.append("unstripped raw prefix does not contain XN297 preamble 71 0F 55 in any bit alignment")
+
+        if fam["family"] == "FEC_INTERLEAVED_WHITENED_GFSK":
+            if obs.detected_fec:
+                sc += 5.0
+                sup.append(f"confirmed FEC/interleaved decoding ({obs.detected_fec}) with verified CRC")
+            if obs.detected_scrambling and "PN9" in obs.detected_scrambling.upper():
+                sc += 2.0
+                sup.append(f"confirmed whitening ({obs.detected_scrambling})")
+
+        if obs.decoder_rejected_families:
+            fam_u = fam["family"].upper()
+            if any(r.upper() in fam_u or fam_u in r.upper() for r in obs.decoder_rejected_families):
+                con.append(f"raw-packet decoder for {fam['family']} returned 0 CRC-valid frames on real high-RSSI packets")
 
         if fam["family"] in ("SSV7241_DPL_XOR", "NRF24_ESB_NATIVE"):
             has_e7 = (alt_pat == b"\xE7") or any(v.data.count(0xE7) >= 3 for v in views)
