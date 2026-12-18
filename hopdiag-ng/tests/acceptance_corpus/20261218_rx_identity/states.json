@@ -1,0 +1,107 @@
+{
+ "format": "hdng-corpus-states/1",
+ "default": "unannotated",
+ "meaning": "labels from the operator's file names only",
+ "rules": [
+  {
+   "source": "RX_BEACON_144641_01_CH48",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_144641_02_CH49",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_144641_03_CH50",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_144641_04_CH51",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_144641_05_CH52",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_144641_06_CH53",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_144641_07_CH50",
+   "marker": ".*",
+   "state": "sweep_144641"
+  },
+  {
+   "source": "RX_BEACON_145955_01_CH48",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_BEACON_145955_02_CH49",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_BEACON_145955_03_CH50",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_BEACON_145955_04_CH51",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_BEACON_145955_05_CH52",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_BEACON_145955_06_CH53",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_BEACON_145955_07_CH50",
+   "marker": ".*",
+   "state": "sweep_145955"
+  },
+  {
+   "source": "RX_ID_ISOLATION_150504_01_BASELINE",
+   "marker": ".*",
+   "state": "baseline"
+  },
+  {
+   "source": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A",
+   "marker": ".*",
+   "state": "rx_only_A"
+  },
+  {
+   "source": "RX_ID_ISOLATION_150504_03_AIRCRAFT_B",
+   "marker": ".*",
+   "state": "rx_only_B"
+  },
+  {
+   "source": "RX_ID_ISOLATION_150504_04_BOTH_AIRCRAFT",
+   "marker": ".*",
+   "state": "rx_only_both"
+  },
+  {
+   "source": "RX_ID_ISOLATION_150504_05_A_RESTART",
+   "marker": ".*",
+   "state": "rx_only_A"
+  },
+  {
+   "source": "RX_ID_ISOLATION_150504_06_B_RESTART",
+   "marker": ".*",
+   "state": "rx_only_B"
+  }
+ ]
+}

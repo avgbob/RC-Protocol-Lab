@@ -204,6 +204,25 @@ def analyse_session(observations, min_frames=5):
     """observations of ONE session (one geometry). Returns per-family channel roles, devices and empty channels."""
     per_fam = defaultdict(list)
     empty = []
+    # repeated captures of the SAME channel in one session are one observation of that channel (not two channels)
+    merged = {}
+    for o in observations:
+        m = merged.setdefault(o["channel"], {"channel": o["channel"], "raw": 0, "duration_s": None, "frames": [],
+                                             "repeats": 0})
+        m["raw"] += o.get("raw", 0)
+        fr = o["frames"]
+        if m["frames"] and fr:
+            lo, hi = min(f["t"] for f in fr), max(f["t"] for f in m["frames"])
+            if lo <= hi:
+                # the repeat's clock range overlaps the earlier capture (separate sessions / counter restarts): keep it
+                # as a separate contiguous run instead of interleaving two unrelated time bases
+                d = hi - lo + 2_000_000
+                fr = [dict(f, t=f["t"] + d) for f in fr]
+        m["frames"] += fr
+        m["repeats"] += 1
+    for m in merged.values():
+        m["frames"].sort(key=lambda f: f["t"])
+    observations = list(merged.values())
     for o in observations:
         keys = Counter(f["key"] for f in o["frames"])
         if not keys:

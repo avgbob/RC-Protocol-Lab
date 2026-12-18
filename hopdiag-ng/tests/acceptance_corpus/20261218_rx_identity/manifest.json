@@ -1,0 +1,148 @@
+{
+ "format": "hdng-acceptance-corpus/1",
+ "name": "receiver identity captures: two aircraft (A, B), receiver-alone sweeps",
+ "receive_only": true,
+ "sources": [
+  {
+   "id": "RX_BEACON_144641_01_CH48",
+   "path": "sources/RX_BEACON_144641_01_CH48.log.gz",
+   "sha256": "fef43be95a2e35b4863f9929dff1d0e4b93bce738ec28655e8819e40577b7c00",
+   "bytes": 28256,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_144641_02_CH49",
+   "path": "sources/RX_BEACON_144641_02_CH49.log.gz",
+   "sha256": "ded6cb41d9fed4b66657cf2fa81d4e50bc687f927ea46e2d3e8bffcaa64877ca",
+   "bytes": 34141,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_144641_03_CH50",
+   "path": "sources/RX_BEACON_144641_03_CH50.log.gz",
+   "sha256": "e37b800d103a64ddfa4c6d5f94338a1963ec0ffbdf9217324bca8309f3d62ecb",
+   "bytes": 381719,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_144641_04_CH51",
+   "path": "sources/RX_BEACON_144641_04_CH51.log.gz",
+   "sha256": "e2757851650f723425b2144b838bcaa2e8d8690672d2fb0926361f9d22b32ba5",
+   "bytes": 258674,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_144641_05_CH52",
+   "path": "sources/RX_BEACON_144641_05_CH52.log.gz",
+   "sha256": "04419c1c4be2762f0556b6443f0aa348f21a55498c1244941e35c1ca63dc189b",
+   "bytes": 25972,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_144641_06_CH53",
+   "path": "sources/RX_BEACON_144641_06_CH53.log.gz",
+   "sha256": "70b253a1a868bdf37e012709410f4520c4bcf2df57d28f1c30404d719beef8a5",
+   "bytes": 48605,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_144641_07_CH50",
+   "path": "sources/RX_BEACON_144641_07_CH50.log.gz",
+   "sha256": "0a89052de9caae4383154bca3572a39065039693e806f4f98b55ac8df53afe46",
+   "bytes": 374614,
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_01_CH48",
+   "path": "sources/RX_BEACON_145955_01_CH48.log.gz",
+   "sha256": "31bd752ec5a220765ebc76b5abb816ce933f802d1023ec853bfd551071641d21",
+   "bytes": 844,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_02_CH49",
+   "path": "sources/RX_BEACON_145955_02_CH49.log.gz",
+   "sha256": "2bd0fba05803826af568c92a54b2f6ae02f89076241aff6906121a687e285b6f",
+   "bytes": 875,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_03_CH50",
+   "path": "sources/RX_BEACON_145955_03_CH50.log.gz",
+   "sha256": "7da8c04838ddb503a777bc4f756770fa30cd0dfd5827da69adbbfd9481a8746f",
+   "bytes": 29945,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_04_CH51",
+   "path": "sources/RX_BEACON_145955_04_CH51.log.gz",
+   "sha256": "8c3a77a15386500ed90fe4f11c89b50a0f61e34fb265a6141712014dc42f30e5",
+   "bytes": 366340,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_05_CH52",
+   "path": "sources/RX_BEACON_145955_05_CH52.log.gz",
+   "sha256": "50eb6dff72f55f2a85b532b847aa7e4ca49d512a262795b160ac563279972350",
+   "bytes": 1147,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_06_CH53",
+   "path": "sources/RX_BEACON_145955_06_CH53.log.gz",
+   "sha256": "5444aef940f72c4fb9d9e793f1650aa7de858980b835b5376d91889208278f58",
+   "bytes": 875,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_BEACON_145955_07_CH50",
+   "path": "sources/RX_BEACON_145955_07_CH50.log.gz",
+   "sha256": "987fd45b2ea03f552c89019cf2807daaeca96cf940b1468396f063e18201c010",
+   "bytes": 22491,
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_ID_ISOLATION_150504_01_BASELINE",
+   "path": "sources/RX_ID_ISOLATION_150504_01_BASELINE.log.gz",
+   "sha256": "5ed74735836c848d4bcd2a2f0e60dee9fa2b9358f41f9cd9fcb26ccb2c657e0d",
+   "bytes": 844,
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A",
+   "path": "sources/RX_ID_ISOLATION_150504_02_AIRCRAFT_A.log.gz",
+   "sha256": "6a1a7b6bbc29e993f35df74c972566c4c65b7b52aa9af3c55fc1b3c076b2df5c",
+   "bytes": 203156,
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_ID_ISOLATION_150504_03_AIRCRAFT_B",
+   "path": "sources/RX_ID_ISOLATION_150504_03_AIRCRAFT_B.log.gz",
+   "sha256": "ac1a8879b4fac0733a70755acdfcd7d429c2e53b06b311e6e54b41b451ca74b0",
+   "bytes": 211516,
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_ID_ISOLATION_150504_04_BOTH_AIRCRAFT",
+   "path": "sources/RX_ID_ISOLATION_150504_04_BOTH_AIRCRAFT.log.gz",
+   "sha256": "943e47174439ab7d4a3b037ae5da6eed814875793311226f5289c972cb8d2d25",
+   "bytes": 350292,
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_ID_ISOLATION_150504_05_A_RESTART",
+   "path": "sources/RX_ID_ISOLATION_150504_05_A_RESTART.log.gz",
+   "sha256": "07918e32a1ddfebb613a489d4601483f711c39758765c2e77aad82493a072925",
+   "bytes": 204676,
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "id": "RX_ID_ISOLATION_150504_06_B_RESTART",
+   "path": "sources/RX_ID_ISOLATION_150504_06_B_RESTART.log.gz",
+   "sha256": "5d20028a3f11a30d0ff766324295021deb7e9bd0da233668541e9143acd62792",
+   "bytes": 216228,
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  }
+ ],
+ "states": "states.json"
+}
