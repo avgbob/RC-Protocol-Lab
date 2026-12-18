@@ -1,0 +1,257 @@
+{
+ "format": "handoff-sources/1",
+ "sources": [
+  {
+   "corpus": "20261218",
+   "id": "AUTO_SCAN_01",
+   "path": "tests/acceptance_corpus/20261218/sources/AUTO_SCAN_01.log.gz",
+   "sha256_content": "9a1cddc122a8b9830fe4b2ff1748f973316a521ea6b4bd6770221814136693ef",
+   "provenance": "operator manual AUTO_SCAN series 2026-12-18 15:34-16:42Z, mpm-v2 bench on ZBDongle-P (COM7); sealed SHA-256 9a1cddc1..."
+  },
+  {
+   "corpus": "20261218",
+   "id": "HOP_CHANNEL_VALIDATION",
+   "path": "tests/acceptance_corpus/20261218/sources/HOP_CHANNEL_VALIDATION.log.gz",
+   "sha256_content": "e8aebbbdab3561e9f88e5ebe1b4c63ad588082e09cd950b88e0e5b11c64844ad",
+   "provenance": "operator hop-channel validation 17:16-17:23Z; sealed SHA-256 e8aebbbd..."
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_01_CH48",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_01_CH48.log.gz",
+   "sha256_content": "d4b9f1ad687eba1ef5bfbcc28d266ff72d7ee16354cc865ea177e3f539411613",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_02_CH49",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_02_CH49.log.gz",
+   "sha256_content": "92d9cb3aaed7643267011accfdebccd566a799b09943f7e2aa43896a9b9a99b6",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_03_CH50",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_03_CH50.log.gz",
+   "sha256_content": "f17060be768b20a059de69528dbf4f75fccaab3a424996ae3597370fa61954de",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_04_CH51",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_04_CH51.log.gz",
+   "sha256_content": "ca856dfab9dc9e77937ba76606786b50d505f707f5fdad3f61edec9783743675",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_05_CH52",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_05_CH52.log.gz",
+   "sha256_content": "75f22c4940d2093dfc6d40c05f11d4c25e1e4db2b6d0521cb07f9a68df445409",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_06_CH53",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_06_CH53.log.gz",
+   "sha256_content": "17cc5dd3c97067b0ec07b09e06f8d5bb408c4a47cf291143cc7648ea306aabcf",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_07_CH50",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_07_CH50.log.gz",
+   "sha256_content": "3b2047a863ee72c0aadf4ca65e777bdb746a9092b710d15d8fd6679a4d3a9b77",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "RX_BEACON_FINAL_STOP",
+   "path": "tests/acceptance_corpus/20261218/sources/RX_BEACON_FINAL_STOP.log.gz",
+   "sha256_content": "73b92fa53887278a1006f0b0584245541311e390c19f602f0b9879a41439dff9",
+   "provenance": "operator receiver-beacon channel sweep 18:58-19:00Z (folder RX_BEACON_20261218-135839)"
+  },
+  {
+   "corpus": "20261218",
+   "id": "V0_rxraw32_run1",
+   "path": "tests/acceptance_corpus/20261218/sources/V0_rxraw32_run1.log.gz",
+   "sha256_content": "ecdf9bf044b1580da2a80cead02a26ba57402062eb2c04b03977137f63e80bd9",
+   "provenance": "V0 receive-only calibration (HDNG_V0 procedure), stock transmitter, run1 short / run2 long"
+  },
+  {
+   "corpus": "20261218",
+   "id": "V0_rxraw32_run2",
+   "path": "tests/acceptance_corpus/20261218/sources/V0_rxraw32_run2.log.gz",
+   "sha256_content": "16d2429004fa158bfa635d797fda9c3f25b03532421dcd4f06298232ee6038ed",
+   "provenance": "V0 receive-only calibration (HDNG_V0 procedure), stock transmitter, run1 short / run2 long"
+  },
+  {
+   "corpus": "20261218",
+   "id": "V0_rxraw40_run1",
+   "path": "tests/acceptance_corpus/20261218/sources/V0_rxraw40_run1.log.gz",
+   "sha256_content": "a40003d2fdeb106b579ff5a102c85034b1e96d75fb0d73003004272215e96944",
+   "provenance": "V0 receive-only calibration (HDNG_V0 procedure), stock transmitter, run1 short / run2 long"
+  },
+  {
+   "corpus": "20261218",
+   "id": "V0_rxraw40_run2",
+   "path": "tests/acceptance_corpus/20261218/sources/V0_rxraw40_run2.log.gz",
+   "sha256_content": "1a32b020d4baa2f3898a8eacc0d86c4a55163600a7e7904d3069288662db5469",
+   "provenance": "V0 receive-only calibration (HDNG_V0 procedure), stock transmitter, run1 short / run2 long"
+  },
+  {
+   "corpus": "20261218_live_blind1",
+   "id": "LIVE_BLIND1",
+   "path": "tests/acceptance_corpus/20261218_live_blind1/sources/LIVE_BLIND1_transcript.log.gz",
+   "sha256_content": "7108bf439042f1039ee9d99fc5d8e331e09ad7129281de4037c039d054b271d4",
+   "provenance": "runs/PASSIVE_LIVE_20261218_152948/transcript_dongle0.log, frozen unchanged (results/live_blind1_20261218/FREEZE.sha256)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_01_CH48",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_01_CH48.log.gz",
+   "sha256_content": "fef43be95a2e35b4863f9929dff1d0e4b93bce738ec28655e8819e40577b7c00",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_02_CH49",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_02_CH49.log.gz",
+   "sha256_content": "ded6cb41d9fed4b66657cf2fa81d4e50bc687f927ea46e2d3e8bffcaa64877ca",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_03_CH50",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_03_CH50.log.gz",
+   "sha256_content": "e37b800d103a64ddfa4c6d5f94338a1963ec0ffbdf9217324bca8309f3d62ecb",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_04_CH51",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_04_CH51.log.gz",
+   "sha256_content": "e2757851650f723425b2144b838bcaa2e8d8690672d2fb0926361f9d22b32ba5",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_05_CH52",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_05_CH52.log.gz",
+   "sha256_content": "04419c1c4be2762f0556b6443f0aa348f21a55498c1244941e35c1ca63dc189b",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_06_CH53",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_06_CH53.log.gz",
+   "sha256_content": "70b253a1a868bdf37e012709410f4520c4bcf2df57d28f1c30404d719beef8a5",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_144641_07_CH50",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_144641_07_CH50.log.gz",
+   "sha256_content": "0a89052de9caae4383154bca3572a39065039693e806f4f98b55ac8df53afe46",
+   "provenance": "f35bridge/RX_BEACON_144641 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_01_CH48",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_01_CH48.log.gz",
+   "sha256_content": "31bd752ec5a220765ebc76b5abb816ce933f802d1023ec853bfd551071641d21",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_02_CH49",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_02_CH49.log.gz",
+   "sha256_content": "2bd0fba05803826af568c92a54b2f6ae02f89076241aff6906121a687e285b6f",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_03_CH50",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_03_CH50.log.gz",
+   "sha256_content": "7da8c04838ddb503a777bc4f756770fa30cd0dfd5827da69adbbfd9481a8746f",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_04_CH51",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_04_CH51.log.gz",
+   "sha256_content": "8c3a77a15386500ed90fe4f11c89b50a0f61e34fb265a6141712014dc42f30e5",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_05_CH52",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_05_CH52.log.gz",
+   "sha256_content": "50eb6dff72f55f2a85b532b847aa7e4ca49d512a262795b160ac563279972350",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_06_CH53",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_06_CH53.log.gz",
+   "sha256_content": "5444aef940f72c4fb9d9e793f1650aa7de858980b835b5376d91889208278f58",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_BEACON_145955_07_CH50",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_BEACON_145955_07_CH50.log.gz",
+   "sha256_content": "987fd45b2ea03f552c89019cf2807daaeca96cf940b1468396f063e18201c010",
+   "provenance": "f35bridge/RX_BEACON_145955 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_ID_ISOLATION_150504_01_BASELINE",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_01_BASELINE.log.gz",
+   "sha256_content": "5ed74735836c848d4bcd2a2f0e60dee9fa2b9358f41f9cd9fcb26ccb2c657e0d",
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_02_AIRCRAFT_A.log.gz",
+   "sha256_content": "6a1a7b6bbc29e993f35df74c972566c4c65b7b52aa9af3c55fc1b3c076b2df5c",
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_ID_ISOLATION_150504_03_AIRCRAFT_B",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_03_AIRCRAFT_B.log.gz",
+   "sha256_content": "ac1a8879b4fac0733a70755acdfcd7d429c2e53b06b311e6e54b41b451ca74b0",
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_ID_ISOLATION_150504_04_BOTH_AIRCRAFT",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_04_BOTH_AIRCRAFT.log.gz",
+   "sha256_content": "943e47174439ab7d4a3b037ae5da6eed814875793311226f5289c972cb8d2d25",
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_ID_ISOLATION_150504_05_A_RESTART",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_05_A_RESTART.log.gz",
+   "sha256_content": "07918e32a1ddfebb613a489d4601483f711c39758765c2e77aad82493a072925",
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX_ID_ISOLATION_150504_06_B_RESTART",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_06_B_RESTART.log.gz",
+   "sha256_content": "5d20028a3f11a30d0ff766324295021deb7e9bd0da233668541e9143acd62792",
+   "provenance": "f35bridge/RX_ID_ISOLATION_150504 (operator capture, 2026-12-18 14:46-15:05 EST)"
+  },
+  {
+   "corpus": "20261218_rx_identity",
+   "id": "RX3_SOLO",
+   "path": "tests/acceptance_corpus/20261218_rx_identity/sources/RX3_SOLO.log.gz",
+   "sha256_content": "f7dfb3f3c3de817a80dfff24b5c3d3fa159c6e71dfaff0a6193d16265dd8e9d7",
+   "provenance": "operator capture 2026-12-18 16:15 EST: the live blind run's third aircraft alone (transmitter off), ch 51"
+  }
+ ]
+}

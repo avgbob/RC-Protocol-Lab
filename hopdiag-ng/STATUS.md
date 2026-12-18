@@ -20,7 +20,10 @@ See docs/PASSIVE_DISCOVERY.md. Receive-only. The engine chooses its own acquisit
 - **Embedded transmitter implementation**: OUTSTANDING. Development stopped at a platform restriction; no backend code
   was written.
 - **Receiver acceptance**: OUTSTANDING. No frame produced by HOPDIAG-NG has been transmitted.
-- **Operational-ID derivation** (bytewise sum): DERIVED on one pairing; a second pairing is needed.
+- **Operational-ID derivation** (bytewise sum): CONFIRMED on two independent pairings (85C53D, 17B179; RX3 FDB451 predicted
+  before capture).
+- **Engineering handoff package**: handoff/two_motor_toy_aircraft_20261218/HANDOFF.md (specification, vectors,
+  reference codec and 20 tests, timing, provenance; confirmed / inferred / unresolved). Contains no transmitter firmware.
 
 The only hardware evidence is two passive captures of the stock F35 transmitter, made by the operator on a ZBDongle-P
 running Raphael's unmodified bench firmware, with the RF configuration supplied.

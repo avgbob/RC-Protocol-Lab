@@ -1,0 +1,222 @@
+{
+ "format": "handoff-reference-vectors/1",
+ "meaning": "plaintext -> coded block -> on-air bytes. CONFIRMED = byte-identical frame captured over the air (count and capture segments given); coded_30b_hex of the added vectors is the captured block itself.",
+ "vectors": [
+  {
+   "name": "bind_beacon_unpaired_ch50",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "205E22E45634374D51EDEDED4B1169",
+   "coded_30b_hex": "99C7EAF048F1BE1B36D7958949FD8116CA8DFD9DFF36147704FFCBBA6819",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7EAF048F1BE1B36D7958949FD8116CA8DFD9DFF36147704FFCBBA6819",
+   "observed_count": 1543,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#29 (ch 50, sync aa, 'rxraw 48 35')",
+    "20261218/AUTO_SCAN_01#33 (ch 50, sync aa, 'rxraw 48 60')",
+    "20261218/AUTO_SCAN_01#48 (ch 50, sync aa, 'rxraw 48 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "bind_beacon_paired_ch50",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "207222E45634374D5163E1E7AE21F6",
+   "coded_30b_hex": "99C7AFA348F1BE1B36D7958949FD8116CA8D031E5425364776D10D14B6ED",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7AFA348F1BE1B36D7958949FD8116CA8D031E5425364776D10D14B6ED",
+   "observed_count": 1080,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#33 (ch 50, sync aa, 'rxraw 48 60')",
+    "20261218/AUTO_SCAN_01#48 (ch 50, sync aa, 'rxraw 48 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "bind_ack_rx_ch50",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "20CADE63E1E7D30000000000003EA0",
+   "coded_30b_hex": "99C71625A18873A9B5CB202ABB4AE2D82ABEB41BB6B05DF1E69A9760DFEC",
+   "on_air_36b_hex": "AAE6E7E7E7E799C71625A18873A9B5CB202ABB4AE2D82ABEB41BB6B05DF1E69A9760DFEC",
+   "observed_count": 9855,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#33 (ch 50, sync aa, 'rxraw 48 60')",
+    "20261218/AUTO_SCAN_01#48 (ch 50, sync aa, 'rxraw 48 35')",
+    "20261218/RX_BEACON_01_CH48#0 (ch 48, sync cfcfcfcf, 'rxraw 40 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "op_neutral_baseline_ch52",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "203685C53D0080808000206035FD8C",
+   "coded_30b_hex": "99C7FF5CE303D0C2B2F2CB14C26926D0E63EB41BD0F07B7DB09E8AA59237",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7FF5CE303D0C2B2F2CB14C26926D0E63EB41BD0F07B7DB09E8AA59237",
+   "observed_count": 5414,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#38 (ch 52, sync aa, 'rxraw 48 35')",
+    "20261218/AUTO_SCAN_01#39 (ch 52, sync aa, 'rxraw 48 35')",
+    "20261218/AUTO_SCAN_01#40 (ch 52, sync aa, 'rxraw 48 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "op_neutral_t0_ch52",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "20F685C53D0180808000206025DF8F",
+   "coded_30b_hex": "99C77310E303D0C2B2F2CB0542E126D0E63EB41BD0F07B7D90F8FDF50B36",
+   "on_air_36b_hex": "AAE6E7E7E7E799C77310E303D0C2B2F2CB0542E126D0E63EB41BD0F07B7D90F8FDF50B36",
+   "observed_count": 12278,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#46 (ch 52, sync e7e7e7e7, 'rxraw 40 35')",
+    "20261218/AUTO_SCAN_01#47 (ch 52, sync cfcfcfcf, 'rxraw 40 35')",
+    "20261218/AUTO_SCAN_01#54 (ch 52, sync cfcfcfcf, 'rxraw 32 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "op_thr_half_center_ch52",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "203185C53D7B808080002060FEFB43",
+   "coded_30b_hex": "99C7FE6EEB8BD0C2B2F2EFDFCAE126D0E63EB41BD0F07B7D1EF3830EA469",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7FE6EEB8BD0C2B2F2EFDFCAE126D0E63EB41BD0F07B7D1EF3830EA469",
+   "observed_count": 397,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#61 (ch 52, sync cfcfcfcf, 'rxraw 32 35')",
+    "20261218/AUTO_SCAN_01#67 (ch 52, sync cfcfcfcf, 'rxraw 32 35')",
+    "20261218/AUTO_SCAN_01#69 (ch 52, sync cfcfcfcf, 'rxraw 32 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "op_thr_full_left_ch52",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "202D85C53DFD80800F00206033E8ED",
+   "coded_30b_hex": "99C7FD1BEB8BD0C2B2F2227C42E126D018ACBC93D0F07B7DB1BD32E13422",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7FD1BEB8BD0C2B2F2227C42E126D018ACBC93D0F07B7DB1BD32E13422",
+   "observed_count": 209,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#71 (ch 52, sync cfcfcfcf, 'rxraw 32 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "op_thr_full_right_ch52",
+   "origin": "Grok vector set (implementation_test_vectors.json, sha256 f97d0a22898fd263e0406dec98b9622583c9dafd51d36997857af524fce52d1d)",
+   "plaintext_15b_hex": "207D85C53DFD8080F30020600380D3",
+   "coded_30b_hex": "99C79DB1EB8BD0C2B2F2227C42E126D0F1D5BC93D0F07B7DF79B274D4007",
+   "on_air_36b_hex": "AAE6E7E7E7E799C79DB1EB8BD0C2B2F2227C42E126D0F1D5BC93D0F07B7DF79B274D4007",
+   "observed_count": 341,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#72 (ch 52, sync cfcfcfcf, 'rxraw 32 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "tx3_bind_unpaired_ch50",
+   "origin": "decoded from captures (this package)",
+   "description": "third transmitter unpaired bind beacon (TX ID 1AFD28, table 52/55/77/81)",
+   "plaintext_15b_hex": "205E1AFD2834374D51EDEDED4B2594",
+   "coded_30b_hex": "99C7EAF03DF7AD4C82B61D8949FD8116CA8DFD9DFF36147704FF9DAF8171",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7EAF03DF7AD4C82B61D8949FD8116CA8DFD9DFF36147704FF9DAF8171",
+   "observed_count": 163,
+   "example_sources": [
+    "20261218_live_blind1/LIVE_BLIND1#16 (ch 50, sync 373f3f3f, 'rxraw 64 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "tx3_op_rx3_ch52_a",
+   "origin": "decoded from captures (this package)",
+   "description": "third pairing operational frame (OP_ID 17B179)",
+   "plaintext_15b_hex": "20F617B179048080800020607050C7",
+   "coded_30b_hex": "99C773101EF54E1BE20DDB27C26926D0E63EB41BD0F07B7DE07083EF7052",
+   "on_air_36b_hex": "AAE6E7E7E7E799C773101EF54E1BE20DDB27C26926D0E63EB41BD0F07B7DE07083EF7052",
+   "observed_count": 3,
+   "example_sources": [
+    "20261218_live_blind1/LIVE_BLIND1#21 (ch 52, sync 373f3f3f, 'rxraw 64 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "tx3_op_rx3_ch52_b",
+   "origin": "decoded from captures (this package)",
+   "description": "third pairing operational frame, throttle 0x59",
+   "plaintext_15b_hex": "203317B17959808080002060FCE483",
+   "coded_30b_hex": "99C7EF7E9E7D4E1BE20D988F42E126D0E63EB41BD0F07B7D0FE3197A20AD",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7EF7E9E7D4E1BE20D988F42E126D0E63EB41BD0F07B7D0FE3197A20AD",
+   "observed_count": 74,
+   "example_sources": [
+    "20261218_live_blind1/LIVE_BLIND1#22 (ch 52, sync 373f3f3f, 'rxraw 64 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "tx2_bind_paired_rxA",
+   "origin": "decoded from captures (this package)",
+   "description": "second transmitter paired bind beacon carrying receiver A ID (table 51/54/76/80)",
+   "plaintext_15b_hex": "205F43446B33364C5063E1E7E57296",
+   "coded_30b_hex": "99C7EAE1EEE4945353F314334164018F4A14839654253647143C743798E9",
+   "on_air_36b_hex": "AAE6E7E7E7E799C7EAE1EEE4945353F314334164018F4A14839654253647143C743798E9",
+   "observed_count": 5255,
+   "example_sources": [
+    "20261218_rx_identity/RX_BEACON_144641_02_CH49#0 (ch 49, sync cfcfcfcf, 'rxraw 40 75')",
+    "20261218_rx_identity/RX_BEACON_144641_03_CH50#0 (ch 50, sync cfcfcfcf, 'rxraw 40 75')",
+    "20261218_rx_identity/RX_BEACON_144641_04_CH51#0 (ch 51, sync cfcfcfcf, 'rxraw 40 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "rx_B_frame",
+   "origin": "decoded from captures (this package)",
+   "description": "receiver frame, aircraft B (7825AB)",
+   "plaintext_15b_hex": "20CADE7825ABF00000000000007C25",
+   "coded_30b_hex": "99C71625A18871EE213C43F5CC0BEA502ABEB41BB6B05DF1E69AC6BC8B4E",
+   "on_air_36b_hex": "AAE6E7E7E7E799C71625A18871EE213C43F5CC0BEA502ABEB41BB6B05DF1E69AC6BC8B4E",
+   "observed_count": 4934,
+   "example_sources": [
+    "20261218_rx_identity/RX_BEACON_145955_03_CH50#0 (ch 50, sync cfcfcfcf, 'rxraw 40 75')",
+    "20261218_rx_identity/RX_BEACON_145955_04_CH51#0 (ch 51, sync cfcfcfcf, 'rxraw 40 75')",
+    "20261218_rx_identity/RX_BEACON_145955_07_CH50#0 (ch 50, sync cfcfcfcf, 'rxraw 40 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "rx3_frame",
+   "origin": "decoded from captures (this package)",
+   "description": "receiver frame, third aircraft (FDB451); predicted before capture",
+   "plaintext_15b_hex": "20CADEFDB451AA0000000000009826",
+   "coded_30b_hex": "99C71625A188AD4C4D432B27069162502ABEB41BB6B05DF1E69A3C839A4F",
+   "on_air_36b_hex": "AAE6E7E7E7E799C71625A188AD4C4D432B27069162502ABEB41BB6B05DF1E69A3C839A4F",
+   "observed_count": 322,
+   "example_sources": [
+    "20261218_rx_identity/RX3_SOLO#0 (ch 51, sync cfcfcfcf, 'rxraw 40 75')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "tx1_op_tail_20A0",
+   "origin": "decoded from captures (this package)",
+   "description": "operational frame with pt[11]=A0 (non-invariant tail)",
+   "plaintext_15b_hex": "206685C53D038080800020A006CF8D",
+   "coded_30b_hex": "99C79FF6E303D0C2B2F2DA15CAE126D0E63EB41BD0F0F731E7B9D51B1A26",
+   "on_air_36b_hex": "AAE6E7E7E7E799C79FF6E303D0C2B2F2DA15CAE126D0E63EB41BD0F0F731E7B9D51B1A26",
+   "observed_count": 225,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#46 (ch 52, sync e7e7e7e7, 'rxraw 40 35')",
+    "20261218/AUTO_SCAN_01#47 (ch 52, sync cfcfcfcf, 'rxraw 40 35')"
+   ],
+   "label": "CONFIRMED"
+  },
+  {
+   "name": "tx1_op_tail_1F60",
+   "origin": "decoded from captures (this package)",
+   "description": "operational frame with pt[10]=1F (non-invariant tail)",
+   "plaintext_15b_hex": "20C785C53D1D808080001F60E9585D",
+   "coded_30b_hex": "99C73527638BD0C2B2F2C87042E126D0E63EB41BA4C473F53FA73047BE84",
+   "on_air_36b_hex": "AAE6E7E7E7E799C73527638BD0C2B2F2C87042E126D0E63EB41BA4C473F53FA73047BE84",
+   "observed_count": 98,
+   "example_sources": [
+    "20261218/AUTO_SCAN_01#46 (ch 52, sync e7e7e7e7, 'rxraw 40 35')"
+   ],
+   "label": "CONFIRMED"
+  }
+ ]
+}

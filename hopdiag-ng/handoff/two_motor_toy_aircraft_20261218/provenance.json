@@ -1,0 +1,483 @@
+{
+ "format": "handoff-provenance/1",
+ "meaning": "every claim in HANDOFF.md -> its captures (ids from evidence/sources.json, with SHA-256), segments and the test that checks it",
+ "claims": [
+  {
+   "id": "2.1_phy",
+   "status": "CONFIRMED",
+   "statement": "250 kbit/s 2-FSK/GFSK; other rates (1 Mbit/s, 500 kbit/s) gave noise",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "note": "PHY TEST 250K block; manual finding M02"
+    }
+   ]
+  },
+  {
+   "id": "2.1_address",
+   "status": "CONFIRMED",
+   "statement": "preamble AA then address E6 E7 E7 E7 E7 before the coded block",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "note": "aa-sync captures; manual finding M03"
+    },
+    {
+     "test": "tests/test_handoff.py::Codec.test_c1_reference_vectors_encode"
+    }
+   ]
+  },
+  {
+   "id": "2.1_sync_alias",
+   "status": "CONFIRMED",
+   "statement": "sync cfcfcfcf is the e7e7e7e7 alignment shifted by one bit (receiver configuration artefact, not a second address)",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "note": "manual finding M04; segments 45/47 (cfcfcfcf) and 46 (e7e7e7e7) decode the same frames"
+    }
+   ]
+  },
+  {
+   "id": "2.2_block",
+   "status": "CONFIRMED",
+   "statement": "30-byte block = 15-byte plaintext, K=3 (7,5) rate-1/2 code, 4x4 interleaver, PN9 x^9+x^5+1 seed 1FF bit-reversed",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01"
+    },
+    {
+     "capture": "RX3_SOLO"
+    },
+    {
+     "test": "tests/test_handoff.py::Codec.test_c3_every_captured_frame_reencodes_byte_identical"
+    },
+    {
+     "test": "tests/test_handoff.py::Codec.test_c5_cross_implementation_agreement"
+    }
+   ]
+  },
+  {
+   "id": "3.1_outer_crc",
+   "status": "CONFIRMED",
+   "statement": "CRC-16/CCITT-FALSE (0x1021, init FFFF) over address + pt[0:13], big-endian at pt[13:15]; all 448 distinct captured frames",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01"
+    },
+    {
+     "capture": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A"
+    },
+    {
+     "capture": "RX3_SOLO"
+    },
+    {
+     "test": "tests/test_handoff.py::Checks.test_k1_outer_crc_all_frames"
+    }
+   ]
+  },
+  {
+   "id": "3.2_inner_crc",
+   "status": "CONFIRMED",
+   "statement": "CRC-16/MODBUS over pt[5:12], high byte pt[1], low byte pt[12], on every transmitter frame (bind and operational, three transmitters)",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01"
+    },
+    {
+     "capture": "LIVE_BLIND1",
+     "segment": "#16,#21,#22"
+    },
+    {
+     "capture": "RX_BEACON_144641_03_CH50"
+    },
+    {
+     "test": "tests/test_handoff.py::Checks.test_k3_inner_modbus_on_every_transmitter_frame"
+    }
+   ]
+  },
+  {
+   "id": "3.3_rx_check",
+   "status": "CONFIRMED",
+   "statement": "receiver frames: pt[6] = sum(pt[1:6]) mod 256, pt[7:13] zero, no inner CRC; three receivers",
+   "evidence": [
+    {
+     "capture": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A"
+    },
+    {
+     "capture": "RX_ID_ISOLATION_150504_03_AIRCRAFT_B"
+    },
+    {
+     "capture": "RX3_SOLO"
+    },
+    {
+     "test": "tests/test_handoff.py::Checks.test_k4_receiver_additive_check"
+    }
+   ]
+  },
+  {
+   "id": "2.4_bind_layout",
+   "status": "CONFIRMED",
+   "statement": "bind: pt[2:5] transmitter ID, pt[5:9] channel table, pt[9:12] EDEDED (unpaired) or receiver ID (paired)",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "segment": "#29,#33,#48"
+    },
+    {
+     "capture": "RX_BEACON_144641_03_CH50"
+    },
+    {
+     "capture": "LIVE_BLIND1",
+     "segment": "#16"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r4_receiver_id_independent_of_transmitter"
+    }
+   ]
+  },
+  {
+   "id": "2.4_op_layout",
+   "status": "CONFIRMED",
+   "statement": "operational: pt[2:5] operational ID, pt[5] throttle, pt[6]=pt[7]=80, pt[8] steering, pt[9:12] 002060 in >98% of frames",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "segment": "#38-#73"
+    },
+    {
+     "capture": "V0_rxraw32_run2"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r6_operational_constant_bytes"
+    }
+   ]
+  },
+  {
+   "id": "2.4_op_semantics",
+   "status": "INFERRED",
+   "statement": "pt[5] = throttle (0x00..0xFD), pt[8] = steering/differential (0x0F left .. 0x80 centre .. 0xF3 right); from operator stick states, not from motor measurement",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "note": "operator stick markers; Grok vectors op_thr_*"
+    }
+   ]
+  },
+  {
+   "id": "2.4_op_tail_variants",
+   "status": "UNRESOLVED",
+   "statement": "pt[10]=1F and pt[11]=A0 occur in runs of seconds during AUTO_SCAN_01 segment 46 (cause not recorded; trim or mode button suspected)",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "segment": "#46,#47"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r6_operational_constant_bytes"
+    }
+   ]
+  },
+  {
+   "id": "2.4_rx_layout",
+   "status": "CONFIRMED",
+   "statement": "receiver frame: 20 CA DE RXID[3] check 00x6 CRC",
+   "evidence": [
+    {
+     "capture": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A"
+    },
+    {
+     "capture": "RX3_SOLO"
+    }
+   ]
+  },
+  {
+   "id": "4.1_opid_sum",
+   "status": "CONFIRMED",
+   "statement": "operational ID = transmitter ID + receiver ID, bytewise mod 256 (two independent pairings; 24-bit add with carry and XOR refuted)",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "note": "22E456 + 63E1E7 = 85C53D"
+    },
+    {
+     "capture": "LIVE_BLIND1",
+     "segment": "#16,#22",
+     "note": "TX 1AFD28, OP 17B179"
+    },
+    {
+     "capture": "RX3_SOLO",
+     "note": "RX FDB451"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r1_operational_id_bytewise_sum"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r2_competing_models_refuted"
+    }
+   ]
+  },
+  {
+   "id": "4.1_opid_general",
+   "status": "INFERRED",
+   "statement": "the bytewise-sum rule holds for every pairing (two pairings tested; TX2 pairings untested)",
+   "evidence": [
+    {
+     "test": "tests/test_handoff.py::Predictions.test_p2_open_predictions_are_untested"
+    }
+   ]
+  },
+  {
+   "id": "4.2_rx_id_persistent",
+   "status": "CONFIRMED",
+   "statement": "receiver ID is fixed per aircraft: unchanged across aircraft restart (A, B) and identical when paired to two different transmitters (A with TX1 and TX2)",
+   "evidence": [
+    {
+     "capture": "RX_ID_ISOLATION_150504_05_A_RESTART"
+    },
+    {
+     "capture": "RX_ID_ISOLATION_150504_06_B_RESTART"
+    },
+    {
+     "capture": "RX_BEACON_144641_03_CH50"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r4_receiver_id_independent_of_transmitter"
+    }
+   ]
+  },
+  {
+   "id": "4.2_tx_id_restart",
+   "status": "UNRESOLVED",
+   "statement": "whether a transmitter ID changes across transmitter power cycles (never tested with the same transmitter)",
+   "evidence": [
+    {
+     "document": "results/live_blind1_20261218/RX_IDENTITY_FINDINGS.md",
+     "note": "retraction"
+    }
+   ]
+  },
+  {
+   "id": "4.3_channel_table",
+   "status": "CONFIRMED",
+   "statement": "advertised tables 52/55/77/81 (TX1, TX3) and 51/54/76/80 (TX2); offsets 0/3/25/29 identical",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01"
+    },
+    {
+     "capture": "RX_BEACON_144641_03_CH50"
+    },
+    {
+     "capture": "LIVE_BLIND1",
+     "segment": "#16"
+    },
+    {
+     "test": "tests/test_handoff.py::Relations.test_r5_channel_tables_same_offsets"
+    }
+   ]
+  },
+  {
+   "id": "4.3_channel_derivation",
+   "status": "UNRESOLVED",
+   "statement": "how the base channel (51 vs 52) is chosen from the transmitter ID",
+   "evidence": [
+    {
+     "document": "HANDOFF.md",
+     "note": "section 7"
+    }
+   ]
+  },
+  {
+   "id": "6_bind_channel",
+   "status": "CONFIRMED",
+   "statement": "transmitter bind beacons on ch50, receiver frames strongest on ch51",
+   "evidence": [
+    {
+     "capture": "AUTO_SCAN_01",
+     "segment": "#29,#33"
+    },
+    {
+     "capture": "RX_BEACON_04_CH51"
+    },
+    {
+     "capture": "RX_BEACON_144641_04_CH51"
+    }
+   ]
+  },
+  {
+   "id": "6_op_channel",
+   "status": "CONFIRMED",
+   "statement": "operational frames on ch52 (TX1, TX3); also seen on 55, 77 (and 63) in hop validation",
+   "evidence": [
+    {
+     "capture": "HOP_CHANNEL_VALIDATION",
+     "segment": "#4-#8"
+    }
+   ]
+  },
+  {
+   "id": "6_hopping",
+   "status": "UNRESOLVED",
+   "statement": "whether operational frames hop over the advertised table or sit on ch52 with other channels seen by leakage/occasional use",
+   "evidence": [
+    {
+     "capture": "HOP_CHANNEL_VALIDATION"
+    },
+    {
+     "document": "HANDOFF.md",
+     "note": "section 7"
+    }
+   ]
+  },
+  {
+   "id": "6_op_period",
+   "status": "CONFIRMED",
+   "statement": "operational frames every 5.00 ms (dongle clock); missing slots at integer multiples are receiver re-arm losses",
+   "evidence": [
+    {
+     "capture": "V0_rxraw32_run2"
+    },
+    {
+     "capture": "V0_rxraw40_run2"
+    },
+    {
+     "capture": "HOP_CHANNEL_VALIDATION",
+     "segment": "#4"
+    },
+    {
+     "file": "evidence/timing.json"
+    }
+   ]
+  },
+  {
+   "id": "6_bind_period",
+   "status": "CONFIRMED",
+   "statement": "TX2 paired bind every 5.34 ms; TX1 alternates unpaired/paired, each every 10.64 ms",
+   "evidence": [
+    {
+     "capture": "RX_BEACON_144641_03_CH50"
+    },
+    {
+     "capture": "AUTO_SCAN_01",
+     "segment": "#33,#48"
+    },
+    {
+     "file": "evidence/timing.json"
+    }
+   ]
+  },
+  {
+   "id": "6_rx_windows",
+   "status": "CONFIRMED",
+   "statement": "receiver frames every 6.39 ms in windows; window period 109.66-109.73 ms, silence 38.77-38.82 ms (aircraft A, B, steady state)",
+   "evidence": [
+    {
+     "capture": "RX_BEACON_04_CH51"
+    },
+    {
+     "capture": "RX_BEACON_144641_04_CH51"
+    },
+    {
+     "capture": "RX_ID_ISOLATION_150504_02_AIRCRAFT_A"
+    },
+    {
+     "file": "evidence/timing.json"
+    }
+   ]
+  },
+  {
+   "id": "6_rx_listen",
+   "status": "INFERRED",
+   "statement": "the receiver listens for the transmitter during the ~38.8 ms silences",
+   "evidence": [
+    {
+     "document": "HANDOFF.md",
+     "note": "section 6; no capture can observe listening directly"
+    }
+   ]
+  },
+  {
+   "id": "6_rx3_startup",
+   "status": "CONFIRMED",
+   "statement": "RX3 window period 110.25 ms over the whole capture is confounded by its power-on during the capture (operator statement)",
+   "evidence": [
+    {
+     "capture": "RX3_SOLO"
+    },
+    {
+     "document": "results/live_blind1_20261218/RX_IDENTITY_FINDINGS.md",
+     "note": "late power-on note"
+    }
+   ]
+  },
+  {
+   "id": "6_offchannel",
+   "status": "CONFIRMED",
+   "statement": "copies of the same frames on neighbouring channels 26-31 dB down (receiver-side leakage), not separate emitters",
+   "evidence": [
+    {
+     "capture": "RX_BEACON_03_CH50"
+    },
+    {
+     "capture": "RX_BEACON_05_CH52"
+    },
+    {
+     "capture": "RX_BEACON_144641_02_CH49"
+    }
+   ]
+  },
+  {
+   "id": "5_P1_rx3_id",
+   "status": "CONFIRMED",
+   "statement": "PREDICTION before capture: RX3 ID = 17B179 - 1AFD28 = FDB451; observed FDB451",
+   "evidence": [
+    {
+     "capture": "RX3_SOLO"
+    },
+    {
+     "document": "results/live_blind1_20261218/AUDIT.md",
+     "note": "line 186, first committed in bb651fd (2026-12-18 16:00 EST), before RX3_SOLO (16:15 EST)"
+    },
+    {
+     "test": "tests/test_handoff.py::Predictions.test_p1_rx3_frozen_prediction"
+    }
+   ]
+  },
+  {
+   "id": "5_P2_rx3_frame",
+   "status": "CONFIRMED",
+   "statement": "PREDICTION frozen by Grok (bundle 9902f33b...): RX3 check byte AA and the full 30-byte coded frame; observed byte-identical",
+   "evidence": [
+    {
+     "capture": "RX3_SOLO"
+    },
+    {
+     "test": "tests/test_handoff.py::Predictions.test_p1_rx3_frozen_prediction"
+    }
+   ]
+  },
+  {
+   "id": "5_P5_tx2_rxA",
+   "status": "UNRESOLVED",
+   "statement": "PREDICTION open: TX2 (43446B) with aircraft A operates as A62552",
+   "evidence": [
+    {
+     "document": "vendored Grok validation tx2_rx2_beacon_verification.json",
+     "note": "frozen"
+    }
+   ]
+  },
+  {
+   "id": "5_P6_tx2_rxB",
+   "status": "UNRESOLVED",
+   "statement": "PREDICTION open: TX2 with aircraft B operates as BB6916",
+   "evidence": [
+    {
+     "document": "vendored Grok validation rx_id_isolation_verification.json",
+     "note": "frozen"
+    }
+   ]
+  }
+ ]
+}
