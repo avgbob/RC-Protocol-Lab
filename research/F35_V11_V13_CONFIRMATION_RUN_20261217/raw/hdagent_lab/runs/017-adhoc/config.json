@@ -1,0 +1,16 @@
+{
+ "name": "adhoc",
+ "config": {
+  "mode": "S",
+  "ident": "92",
+  "comp": 2,
+  "order": 2,
+  "rounds": 2
+ },
+ "purpose": "manual ad-hoc (exploratory)",
+ "role": "exploratory",
+ "separates": [],
+ "decision_rule": null,
+ "max_minutes": 2.0,
+ "started": "2026-12-18T04:20:48.003135"
+}

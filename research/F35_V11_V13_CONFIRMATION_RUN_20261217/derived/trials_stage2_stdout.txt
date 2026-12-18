@@ -1,0 +1,3 @@
+valid blackout trials 48 excluded {} censored 0
+session status Counter({'RUN': 24})
+per label {'A': 16, 'T': 16, 'N': 16} scheduled per label {'A': 16, 'T': 16, 'N': 16}

@@ -1,0 +1,10 @@
+test,firmware,rx_number,identity,start_time,bind_ok,bind_seconds,telemetry_A1A2,all_surfaces_correct,interruptions_count,longest_interruption_s,telemetry_dropouts,notes
+1 bind+control own identity,V13 production AETR (3276faf4),n0=50 (measured),2F 00 6A (measured; NOT 2F 00 3D as the template assumed),2026-12-17 23:30,yes,not timed (normal),yes,yes (after activation throttle blip),0,0,0,"OPERATOR OBSERVATION, bench only, motors disconnected. Selector 1: V13 sends DESC 21-68-52-36 (V11 sends 21-52-36-68). Pre-registered check S1.1 PASS"
+4 row check,V13 production AETR (3276faf4),n0+1=51,2F 00 6B (measured),2026-12-17 23:38,yes,not timed (normal),yes,yes (after blip),0,0,0,"OPERATOR OBSERVATION. Selector 2, ASC 24-39-55-71; about 20 s of sticks. S1.2 PASS"
+4 row check,V13 production AETR (3276faf4),n0+2=52,2F 00 6C (measured),2026-12-17 23:40,yes,not timed (normal),yes,yes (after blip),0,0,0,"OPERATOR OBSERVATION. Selector 3, REV 12-57-27-42; about 20 s of sticks. S1.3 PASS"
+4 row check,V13 production AETR (3276faf4),n0+3=53,2F 00 6D (measured with HOPDIAG only),,NOT RUN,,,,,,,"Selector 0 (TABLE, identical in V11 and V13); outside the pre-registered Stage 1"
+4 row check,V13 production AETR (3276faf4),n0+4=54,not measured,,NOT RUN,,,,,,,outside the pre-registered Stage 1
+5 radio off 5 s,V13 production AETR (3276faf4),n0+2=52 (pre-registration moved the reconnect tests to the selector-3 identity),2F 00 6C,2026-12-17 23:41,n/a,n/a,yes,yes,0,0,0,"OPERATOR OBSERVATION. Link back instantly without rebind; surfaces needed the activation throttle blip again. S1.4b PASS"
+6 aircraft battery off 5 s,V13 production AETR (3276faf4),n0+2=52,2F 00 6C,2026-12-17 23:41,n/a,n/a,yes,yes,0,0,0,"OPERATOR OBSERVATION. Reconnected without rebind in about 1 s; activation blip given (required after a power cycle). S1.4a PASS"
+7 modes/trims/throws,V13 production AETR (3276faf4),,,,NOT RUN,,,,,,,"CH5 three positions exercised in S1.1 only; CH6 AUX, trims and throws were not separately checked"
+8 comparison runs (V11/V13 5 min),,,,,NOT RUN,,,,,,,Removed by the revised plan (subjective comparison)

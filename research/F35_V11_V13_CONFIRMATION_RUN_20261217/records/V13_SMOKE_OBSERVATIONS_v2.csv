@@ -1,0 +1,6 @@
+check,rx_number,identity_measured_S1_0,selector,v13_order,local_time,bind_ok,bind_seconds,blip_given,telemetry_A1A2,surfaces_ok_after_blip,interruptions,reconnect_seconds,blip_needed_after_reconnect,result,notes
+S1.1,50,2F 00 6A,1,DESC,2026-12-17 23:30,yes,not timed (operator: all good),yes,yes,yes,none,n/a,n/a,PASS,"operator: all good, no failures, twitches or dropouts; ~30 s sticks + CH5"
+S1.2,51,2F 00 6B,2,ASC,2026-12-17 23:38,yes,not timed (operator: same as S1.1),yes,yes,yes,none,n/a,n/a,PASS,operator: totally fine
+S1.3,52,2F 00 6C,3,REV,2026-12-17 23:40,yes,not timed (operator: same),yes,yes,yes,none,n/a,n/a,PASS,operator: same as S1.1/S1.2
+S1.4a,52,2F 00 6C,3,REV,2026-12-17 23:41,no rebind needed,n/a,yes (required after power cycle),yes,yes,none,about 1,yes (expected),PASS,aircraft battery out 5 s; reconnected without bind
+S1.4b,52,2F 00 6C,3,REV,2026-12-17 23:41,no rebind needed,n/a,yes,yes,yes,none,instant,yes (observation: throttle initialization needed after radio-only power loss),PASS,radio off 5 s; link came back instantly; surfaces needed the throttle initialization

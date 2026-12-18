@@ -1,0 +1,6 @@
+# Firmware images used in the 17 Dec 2026 confirmation run (SHA-256 verified on the bench PC copies before each flash)
+b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19  HOPDIAG341_USB.bin   (S1.0 identity map, Stage 2; log reports "hopdiag 3.4.1-usb")
+3276faf48a9f87918a648f5951cc55c4db91ed282872b92d1c497f0f5565ab34  F35_V13_AETR.bin     (Stage 1; production V13, commit 6a9cb5a7; also the final module image)
+c47958a66827f7354a88a8c58f958809302f42d0460d2cdb738d9bc67eafa14d  F35_V11_AETR_reference.bin (fallback restore image; not flashed, since Stage 1 passed)
+# Before the run the module held the r6 calibration build (see research/F35_TIMING_CALIBRATION_20261217).
+# Module images cannot be read back from the production firmware; identity is inferred from the verified file the operator flashed.

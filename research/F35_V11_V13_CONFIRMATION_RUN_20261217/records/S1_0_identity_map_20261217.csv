@@ -1,0 +1,5 @@
+rx_number,identity,sum_hex,row,selector,v13_order,v13_channels,v11_channels,H_record_time_utc,stage1_role
+50,2F 00 6A,99,3,1,DESC,21-68-52-36,21-52-36-68,2026-12-18T04:07:33,S1.1 (sel 1) and n0
+51,2F 00 6B,9A,4,2,ASC,24-39-55-71,24-55-39-71,2026-12-18T04:08:50,S1.2 (sel 2)
+52,2F 00 6C,9B,0,3,REV,12-57-27-42,12-42-27-57,2026-12-18T04:09:26,S1.3 + S1.4 (sel 3)
+53,2F 00 6D,9C,1,0,TABLE,15-45-30-61,15-45-30-61,2026-12-18T04:09:51,not used (V11 = V13)
