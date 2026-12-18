@@ -1,0 +1,9 @@
+reference,identity,v13_order,step_balanced_mean_diff_ms,step_balanced_median_diff_ms,per_step_mean_diff
+cut start (Grok),08 00 B1,DESC,43.1,12.6,"{""1"": 6.8, ""2"": -1.9, ""3"": 124.3}"
+cut start (Grok),08 00 8E,ASC,32.3,16.5,"{""1"": 6.0, ""2"": 45.3, ""3"": 45.7}"
+cut start (Grok),08 00 92,ASC,10.8,18.5,"{""1"": 15.9, ""2"": 11.9, ""3"": 4.6}"
+cut start (Grok),09 00 91,ASC,11.7,18.5,"{""1"": -24.8, ""2"": 46.3, ""3"": 13.6}"
+last anchor packet,08 00 B1,DESC,43.9,16.5,"{""1"": 8.2, ""2"": -3.9, ""3"": 127.5}"
+last anchor packet,08 00 8E,ASC,33.9,16.5,"{""1"": 10.6, ""2"": 49.3, ""3"": 41.7}"
+last anchor packet,08 00 92,ASC,10.8,13.2,"{""1"": 13.2, ""2"": 7.9, ""3"": 11.2}"
+last anchor packet,09 00 91,ASC,11.7,21.2,"{""1"": -20.2, ""2"": 51.3, ""3"": 4.0}"

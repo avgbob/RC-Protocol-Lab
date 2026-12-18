@@ -1,0 +1,14 @@
+test,firmware,rx_number,identity,start_time,bind_ok,bind_seconds,telemetry_A1A2,all_surfaces_correct,interruptions_count,longest_interruption_s,telemetry_dropouts,notes
+1 bind+control own identity,V13,n0=,2F 00 3D,,,,,,,,,
+4 row check,V13,n0+1=,2F 00 3E,,,,,,,,,60 s sticks
+4 row check,V13,n0+2=,2F 00 3F,,,,,,,,,60 s sticks
+4 row check,V13,n0+3=,2F 00 40,,,,,,,,,60 s sticks
+4 row check,V13,n0+4=,2F 00 41,,,,,,,,,60 s sticks
+5 radio off 5 s,V13,n0+1=,2F 00 3E,,n/a,n/a,,,,,,recovery time without rebind:
+6 aircraft battery off 5 s,V13,n0+1=,2F 00 3E,,n/a,n/a,,,,,,reconnected without rebind?
+7 modes/trims/throws,V13,n0=,2F 00 3D,,n/a,n/a,,,,,,CH5 3 positions; CH6 AUX; full throws; trims
+7 modes/trims/throws,V13,n0+2=,2F 00 3F,,n/a,n/a,,,,,,CH5 3 positions; CH6 AUX; full throws; trims
+8 comparison run 1 (5 min),V11,n0+1=,2F 00 3E,,,,,,,,,
+8 comparison run 2 (5 min),V13,n0+1=,2F 00 3E,,,,,,,,,
+8 comparison run 3 (5 min),V11,n0+1=,2F 00 3E,,,,,,,,,
+8 comparison run 4 (5 min),V13,n0+1=,2F 00 3E,,,,,,,,,
