@@ -1,0 +1,1 @@
+Lines 36..1767 (+ preceding commands) of HOP_CHANNEL_VALIDATION.log (manual, sha256 e8aebbbdab3561e9f88e5ebe1b4c63ad588082e09cd950b88e0e5b11c64844ad): the stock transmitter's CH52 dwell, used to validate the receive-only OTA checker on real frames.
