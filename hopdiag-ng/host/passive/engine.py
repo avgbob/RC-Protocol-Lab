@@ -38,6 +38,7 @@ import fec_search as fs  # noqa: E402
 import session as bs  # noqa: E402
 from calibration import InstrumentModel  # noqa: E402
 import emitters as EM  # noqa: E402
+import byte_roles  # noqa: E402
 from hopdiag_fingerprints.decoders.cc2500_fec import decode_cc2500_fec_interleaved  # noqa: E402  (Grok, reused)
 
 ENGINE_VERSION = "hdng-passive/1"
@@ -819,6 +820,7 @@ class Engine:
             return
         nb = self.k["len_link"]
         per_step = {"rest": rest_pts}
+        timed = []                      # (t, plaintext) over all guided steps, for byte roles
         evid = []
         for cname, kind in self.controls:
             for pos, txt in CONTROL_STEPS.get(kind, []):
@@ -828,6 +830,7 @@ class Engine:
                 aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s" % (cname, pos))
                 evid.append(aid)
                 out, st = self.transfer(caps)
+                timed += [(o["t"], o["plaintext"]) for o in out if "t" in o and o["plaintext"][:1] == (rest_pts[0][:1] if rest_pts else o["plaintext"][:1])]
                 per_step["%s=%s" % (cname, pos)] = [o["plaintext"] for o in out if o["plaintext"][:1] == rest_pts[0][:1]] if rest_pts else [o["plaintext"] for o in out]
         # attribution by CONTRAST BETWEEN THE POSITIONS OF ONE CONTROL (total-variation distance of each byte's value
         # distribution between e.g. LEFT and RIGHT): robust to a rest reference taken at another time and to frames
@@ -863,6 +866,13 @@ class Engine:
                   {"assigned": assigned, "multi_control_bytes": checks,
                    "contrast_tvd": {str(i): d for i, d in contrast.items() if any(x >= 0.2 for x in d.values())},
                    "frames_per_step": {k: len(v) for k, v in per_step.items()}}, evid)
+        # byte roles over the whole guided sequence: constant / state / dominant-with-episodic-variants / variable
+        if len(timed) >= 30:
+            roles = byte_roles.classify(timed)
+            flagged = {i: r for i, r in roles.items() if r["role"] in ("state", "dominant")}
+            self.find("byte_roles", "MEASURED" if flagged else "INFERRED",
+                      byte_roles.summary(roles) + ("" if flagged else " (no held-state bytes seen during this sequence)"),
+                      {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, evid)
         self.set_phase("link_rest", "All controls back to rest.")
 
     # ================================================================== Q10 timing

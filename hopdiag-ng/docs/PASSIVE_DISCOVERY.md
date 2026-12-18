@@ -43,7 +43,7 @@ Each run writes a folder `runs/PASSIVE_<mode>_<time>/` containing:
 | Q7 | Variation | Identical frames cannot validate a check, so the engine asks for the bind, then the link, then a moved control. |
 | Q8 | Transfer | A validated configuration is applied to the other phases as a pre-specified hypothesis. Chance bound: C(T,h)·2^-16h over distinct blocks. |
 | Q6b | Membership | The validated configuration on every energy candidate and on every advertised channel. Each channel gets a role from `emitters.py`. |
-| Q9 | Fields | Guided steps. Bytes are attributed by the **contrast between the positions of one control** (total-variation distance). |
+| Q9 | Fields | Guided steps. Bytes are attributed by the **contrast between the positions of one control** (total-variation distance). Byte roles over the whole guided sequence (`byte_roles.py`): constant / **state** (few values held in runs) / dominant with **episodic** or sporadic variants / variable. All thresholds are relative to the observed frames. |
 | Q10 | Timing | Period per contiguous run of arrivals; frames per dwell; duplicate observability. |
 | Q11 | Other emitters | Receiver-alone phase. The search starts at the channels where weak frames with a foreign identity were seen, and moves outward until the strongest channel is bracketed. |
 | Q12 | Identities | 3-byte identity candidates across families; shared values; bytewise sum / xor relations. Labelled DERIVED from one pairing. |
