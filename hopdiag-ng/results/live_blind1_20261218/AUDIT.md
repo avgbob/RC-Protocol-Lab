@@ -180,13 +180,11 @@ family (3 of 545 captures) decodes cleanly but holds too few distinct frames to 
 | receiver emission, receiver ID | receiver-alone phase not captured |
 | the weaker signal 1.3–1.8 ms after each link frame | content after the 32-bit word is random; its own header was never captured |
 
-**Identity relation, now UNRESOLVED.** The bytewise-sum hypothesis predicts *operational ID = TX bind ID + RX ID*.
-For this session that is 1AFD28 + RX ID = 17B179:
-- If the receiver is the same one as before (63E1E7), the sum predicts 7DDE0F, which does **not** match 17B179.
-- The relation would hold only if the receiver ID were FDB451.
-
-The RX ID of this session is needed to decide. The profile keeps the configured value and the hypothesis stays
-unconfirmed.
+**Identity relation: UNTESTED by this run.** The operator states that this run used a third aircraft and transmitter,
+not aircraft A (63E1E7) or B (7825AB). Its receiver ID was not captured, so the bytewise-sum hypothesis
+(*operational ID = TX bind ID + RX ID*) can be neither supported nor contradicted here. It held on one earlier pairing
+and stays untested beyond it. (An earlier version of this section compared this run against aircraft A's ID; that
+comparison does not apply and is withdrawn.)
 
 ## Minimum additional passive captures
 
@@ -198,4 +196,4 @@ distance. Run them in this order:
 | N1 | transmitter on, receiver OFF; start the capture, then power the receiver about 5 s in | ch 50, sync `e7e7e7e7`, `rxraw 32 75`, 25 s | bind handshake, paired-bind frame with the RX ID, the receiver's frames during the bind |
 | N2 | bound link, controls at rest | ch 52, sync `aa 55`, `rxraw 64 75`, 8 s | header bits (what the check covers), and the header of the weaker signal 1.3–1.8 ms after each frame |
 | N3 | bound link; sweep THROTTLE slowly over its range, then STEERING | ch 52, sync `e7e7e7e7`, `rxraw 32 75`, 20 s | many distinct frames (inner check, both control bytes) and dense timing (period, frames per dwell) |
-| N4 | transmitter OFF, receiver on | ch 51, then 50 and 52, sync `e7e7e7e7`, `rxraw 32 75`, 6 s each | receiver emission, its ID (tests 1AFD28 + RX ID = 17B179), superframe, off-channel copies |
+| N4 | transmitter OFF, this run's (third) receiver on | ch 51, then 50 and 52, sync `e7e7e7e7`, `rxraw 32 75`, 6 s each | receiver emission, its ID (tests 1AFD28 + RX ID = 17B179), superframe, off-channel copies |

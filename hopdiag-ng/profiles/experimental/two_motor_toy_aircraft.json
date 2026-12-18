@@ -52,18 +52,18 @@
   "operational_id_derivation": {
    "hypothesis": "bytewise addition mod 256 of tx_bind_id and rx_id (22E456 + 63E1E7 = 85C53D)",
    "label": "DERIVED on one pairing (Grok b802bcb/b3fd560; found independently by the HOPDIAG-NG passive engine in the acceptance-corpus replay)",
-   "confirmation": "CONTRADICTED by a second pairing if the live blind run (2026-12-18 15:29) used aircraft A or B: TX bind ID 1AFD28, operational ID 17B179; aircraft A (RX 63E1E7) gives 7DDE0F, aircraft B (RX 7825AB) gives 9222D3 (sum), and no bytewise xor/difference matches either. Which aircraft that run used was not captured. The configured value is used; no derivation is applied.",
+   "confirmation": "UNTESTED beyond one pairing. The live blind run of 2026-12-18 15:29 used a third aircraft and transmitter (operator statement); its receiver ID was not captured, so that run neither supports nor contradicts the relation. A test needs a pairing whose TX bind ID, RX ID and operational ID are all observed.",
    "use": "the configured value is used; the derivation is not applied until confirmed"
   },
   "observed_ids": {
-   "aircraft_A_rx_id": "63E1E7 (persistent across a restart)",
-   "aircraft_B_rx_id": "7825AB (persistent across a restart)",
+   "aircraft_A_rx_id": "63E1E7 (same after a restart)",
+   "aircraft_B_rx_id": "7825AB (same after a restart)",
    "tx_bind_ids_seen": {
     "15:58 session": "22E456",
-    "14:46 sweep": "43446B",
-    "15:29 live run": "1AFD28"
+    "14:46 sweep (paired with aircraft A)": "43446B",
+    "15:29 live run (third aircraft and transmitter)": "1AFD28"
    },
-   "note": "the transmitter's bind ID changed between power-ups; advertised channel bytes were 52,55,77,81 (15:58, 15:29) and 51,54,76,80 (14:46)"
+   "note": "which physical transmitter produced 22E456 and 43446B is not recorded here; whether a transmitter's bind ID changes across restarts is UNTESTED (it needs the same transmitter captured across power cycles)"
   }
  },
  "frames": {

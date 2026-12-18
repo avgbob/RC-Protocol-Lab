@@ -41,13 +41,20 @@ The 14:46 sweep also caught transmitter bind frames on ch 50 (−34 dBm), with c
 
 ## Consequences
 
-- **Receiver IDs:** aircraft A is 63E1E7 and aircraft B is 7825AB. Each is fixed across a restart.
-- **Transmitter bind ID changes between power-ups:** 22E456 (15:58), 43446B (14:46), 1AFD28 (live run, 15:29). The
-  advertised channel bytes changed too.
-- **Bytewise-sum ID relation:** it held for one pairing (22E456 + 63E1E7 = 85C53D). It fails for the live run with
-  either aircraft: with A the sum is 7DDE0F, with B 9222D3, but the operational ID was 17B179. XOR and difference do not
-  match either. Unless the live run used a third receiver, the relation is **contradicted**. The live run did not
-  capture which aircraft it used.
-- **Still open:** the live run's aircraft and its bind handshake. Capture N1 in `LIVE_BLIND1_FOLLOWUP_CAPTURES.txt`
-  (bind armed before powering the receiver) records the paired-bind frame, which carries the receiver ID. With it, the
-  ID relation can be tested on a new pairing with a known receiver.
+*Corrected 2026-12-18 16:12. The operator states that the live blind run (15:29) used a **third** aircraft and
+transmitter, not A or B. An earlier version of this section claimed two things that the data does not support; both
+are retracted below.*
+
+- **Receiver IDs:** aircraft A is 63E1E7 and aircraft B is 7825AB. Each is fixed across a restart (MEASURED).
+- **Transmitter bind IDs observed:** 22E456 (15:58), 43446B (14:46, paired with A) and 1AFD28 (live run, third
+  transmitter). **Retracted:** the claim that a transmitter's bind ID changes between power-ups. The captures do not
+  record which physical transmitter produced 22E456 and 43446B. Whether one transmitter keeps its ID across restarts is
+  **UNTESTED**; testing it needs the same transmitter captured across power cycles.
+- **Advertised channel bytes** were 52, 55, 77, 81 at 15:58 and in the live run, and 51, 54, 76, 80 at 14:46 (MEASURED).
+  Whether this depends on the transmitter or on the session is untested.
+- **Bytewise-sum ID relation (TX bind ID + RX ID = operational ID):** **Retracted:** the "contradicted"
+  classification. The live run's receiver ID was never captured, so that run neither supports nor contradicts the
+  relation. It held on one pairing (22E456 + 63E1E7 = 85C53D) and remains **UNTESTED** beyond it.
+- **What would test it:** one pairing where the TX bind ID, the RX ID and the operational ID are all observed. For the
+  third aircraft, that means a receiver-alone capture on ch 51, or the bind capture N1 (the paired-bind frame carries the
+  RX ID), plus the live run's own link frames (operational ID 17B179).

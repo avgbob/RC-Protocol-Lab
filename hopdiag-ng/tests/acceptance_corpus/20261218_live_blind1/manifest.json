@@ -12,5 +12,6 @@
    "provenance": "runs/PASSIVE_LIVE_20261218_152948/transcript_dongle0.log, frozen unchanged (results/live_blind1_20261218/FREEZE.sha256)"
   }
  ],
- "states": "states.json"
+ "states": "states.json",
+ "devices": "third aircraft and transmitter, not aircraft A (63E1E7) or B (7825AB) (operator statement, 2026-12-18 16:12)"
 }
