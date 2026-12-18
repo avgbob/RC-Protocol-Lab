@@ -82,3 +82,21 @@ The relation is now **DERIVED on two independent pairings**:
 | 1AFD28 | FDB451 | 17B179 |
 
 It remains a derivation from observations, not a specification. The profile keeps using configured values.
+
+**Note on the RX3_SOLO capture (operator, 16:18): the aircraft was switched on after the capture started.**
+
+- The first valid frame arrives 11.5 s after the capture started. That bounds the power-on time; without a marker it
+  cannot be placed more precisely.
+- The level rose from about −63 to −28 dBm over roughly 2 s, consistent with the aircraft being moved after it was
+  switched on. It is not a measure of transmit power.
+- The frame interval is the same from the first frame (6.39 ms).
+- Window structure:
+
+  | Seconds after the first frame | Window period | Silence |
+  |---|---|---|
+  | 0–1.2 | irregular (best fit 55 ms) | 39 ms |
+  | 1.2–3.6 | 111.2–111.8 ms | 39–45 ms |
+
+  The 110.3 ms whole-capture figure mixes this start-up second with steady state. A steady-state value needs a longer
+  capture started well after power-on.
+- **Unaffected:** the receiver ID FDB451, the frame content and the identity pairing.
