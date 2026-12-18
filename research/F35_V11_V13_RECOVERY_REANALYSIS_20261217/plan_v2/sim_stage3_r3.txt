@@ -1,0 +1,4 @@
+blocks 8 rounds 3 sessions 24 minutes about 14.3
+M40 first-opportunity mean latency: TABLE 51.6 ms, ASC (V13) 67.5 ms
+A-T est mean 13.6 sd 5.7 {'DIFFERENT': 82, 'INCONCLUSIVE': 68}
+N-A est mean -0.3 sd 4.8 {'INCONCLUSIVE': 119, 'EQUIVALENT': 29, 'DIFFERENT': 2}

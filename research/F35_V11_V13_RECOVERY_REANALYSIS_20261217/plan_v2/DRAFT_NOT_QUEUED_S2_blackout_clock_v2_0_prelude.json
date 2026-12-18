@@ -1,0 +1,19 @@
+{
+ "id": "S2_blackout_clock_v2_0_prelude",
+ "commands": [
+  "say STAGE 2 PRELUDE. Motors PHYSICALLY DISCONNECTED, radio throttle at minimum. The window will ask for the aircraft power cycle and YES (proven HOPDIAG bind).",
+  "ping",
+  "status",
+  "bindid 92",
+  "status",
+  "set mode LIVE",
+  "set ident 92",
+  "set comp 1",
+  "start",
+  "wait 20",
+  "stop",
+  "set comp 0",
+  "status",
+  "say Prelude done. Claude checks the LIVE replies before Stage 2 runs. Do not touch anything."
+ ]
+}

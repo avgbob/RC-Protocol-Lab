@@ -1,0 +1,13 @@
+true cell-standardised A-T (ms): -5.31
+late/censored share 0.0
+truth (46.0, 36.0) rounds 2 gaps 8,40,96,164 sims 150
+model decision (all trials) Counter({'M40': 148, 'INCONCLUSIVE': 2})
+model decision (V13-traversal sessions A+N only) Counter({'M40': 126, 'INCONCLUSIVE': 21, 'NOT_M40:H_T42_D32': 3})
+true (T0, D) inside the 95% profile region: 0.98
+T0 95% CI width median 3.5 ms, D 95% CI width median 2.0 ms
+transfer A-T exact-hit share: mean diff -0.043, P(p<0.05) 0.00
+mean blackout trials per (label, anchor): {('A', 24): 4.4, ('A', 39): 4.4, ('A', 55): 3.6, ('A', 71): 3.6, ('N', 24): 4.3, ('N', 39): 3.8, ('N', 55): 3.6, ('N', 71): 4.3, ('T', 24): 5.2, ('T', 39): 3.2, ('T', 55): 4.1, ('T', 71): 3.5}
+A-T cells with both arms: median 8 (min 8); 90% CI width median 15.5 ms
+N-A cells with both arms: median 8 (min 8); 90% CI width median 13.8 ms
+A-T mean est -6.25 ms sd 3.38 | P(equivalent) 0.05 P(different) 0.18
+N-A mean est 0.20 ms sd 3.82 | P(equivalent) 0.34 P(different) 0.04
