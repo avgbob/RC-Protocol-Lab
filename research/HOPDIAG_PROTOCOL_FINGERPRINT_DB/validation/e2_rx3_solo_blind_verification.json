@@ -1,0 +1,259 @@
+{
+  "schema_version": "1.0.0",
+  "amendment_id": "AMENDMENT_20261218_E2_RX3_SOLO_BLIND_SCORING",
+  "generated_utc": "2026-12-18T21:20:00Z",
+  "supersedes_next_experiment_of": "AMENDMENT_20261218_TX3_OPID_AND_FROZEN_RX3",
+  "frozen_prediction_reference": {
+    "commit_sha": "4f392f92d61016d91fb866ace8caf12dab0f002c",
+    "bundle_file": "validation/tx3_opid_and_frozen_rx3_prediction.json",
+    "prediction_bundle_sha256_expected": "9902f33b593209fa49bfba7d228eb579fc31300d9b8c94597cb52c5d677bf0a1",
+    "prediction_bundle_sha256_verified": "9902f33b593209fa49bfba7d228eb579fc31300d9b8c94597cb52c5d677bf0a1",
+    "sha256_match": true
+  },
+  "capture_log_metadata": {
+    "bytes": 50588,
+    "sha256_utf8": "f7dfb3f3c3de817a80dfff24b5c3d3fa159c6e71dfaff0a6193d16265dd8e9d7",
+    "channel": 51,
+    "preset": "nrf250k",
+    "sync_configured": "cfcfcfcf",
+    "sync_alignment_note": "sync=cfcfcfcf locks 1 bit into the E7-aligned coded payload (last bit of cfcfcfcf is MSB=1 of coded byte 0 = 0x99); prepending bit 1 and right-shifting 1 bit recovers exact E6E7E7E7E7-aligned 30-byte coded frames.",
+    "rxraw_len_bytes": 40,
+    "rssi_min_threshold_dbm": -75,
+    "pre_poweron_quiet_seconds": 11.543,
+    "active_capture_span_seconds": 3.479443,
+    "first_packet_utc": "2026-12-18T21:16:06.855816Z",
+    "last_packet_utc": "2026-12-18T21:16:10.328457Z"
+  },
+  "decode_summary": {
+    "total_raw_packets": 323,
+    "outer_crc_valid": 322,
+    "outer_crc_valid_pct": 99.69,
+    "zero_viterbi_errors": 321,
+    "viterbi_recovered": 1,
+    "invalid_packets": 1,
+    "invalid_packet_details": [
+      {
+        "packet_index": 45,
+        "rssi_dbm": -57,
+        "viterbi_errors": 22,
+        "prefix_matches_rx3_first_10_coded_bytes": true
+      }
+    ],
+    "inner_modbus_valid": 0,
+    "duplicate_tails": 0,
+    "unique_valid_plaintexts": {
+      "20CADEFDB451AA0000000000009826": 322
+    },
+    "verified_rx3_vector": {
+      "rx3_id_hex": "FDB451",
+      "byte6_checksum_hex": "AA",
+      "byte6_formula_sum_pt1_to_5_hex": "AA",
+      "byte6_formula_independent_pass": true,
+      "outer_crc16_ccitt_hex": "9826",
+      "plaintext_15b_hex": "20CADEFDB451AA0000000000009826",
+      "coded_30b_e7_aligned_hex": "99C71625A188AD4C4D432B27069162502ABEB41BB6B05DF1E69A3C839A4F",
+      "exact_30b_air_frame_matches": 321,
+      "cc2500_reencode_bit_exact": true
+    }
+  },
+  "blind_scorecard": {
+    "headline_result": "PASS",
+    "winning_model": "bytewise_add_mod256",
+    "primary_criteria": {
+      "rx3_id_FDB451": "PASS",
+      "byte6_checksum_0xAA": "PASS",
+      "byte6_formula_independent": "PASS",
+      "outer_crc16_ccitt_0x9826": "PASS",
+      "plaintext_15b_exact": "PASS",
+      "coded_30b_e7_aligned_240bit_exact": "PASS"
+    },
+    "random_24bit_id_match_probability": 5.960464477539063e-08,
+    "random_32bit_id_plus_byte6_match_probability": 2.3283064365386963e-10,
+    "all_model_scores": {
+      "bytewise_add_mod256": {
+        "predicted_rx3_id_hex": "FDB451",
+        "predicted_byte6_hex": "AA",
+        "predicted_outer_ccitt_hex": "9826",
+        "rx3_id_pass": true,
+        "byte6_pass": true,
+        "outer_ccitt_pass": true,
+        "plaintext_15b_pass": true,
+        "coded_30b_e7_aligned_pass": true,
+        "overall_result": "PASS"
+      },
+      "carry24_big_endian": {
+        "predicted_rx3_id_hex": "FCB451",
+        "predicted_byte6_hex": "A9",
+        "predicted_outer_ccitt_hex": "2FE1",
+        "rx3_id_pass": false,
+        "byte6_pass": false,
+        "outer_ccitt_pass": false,
+        "plaintext_15b_pass": false,
+        "coded_30b_e7_aligned_pass": false,
+        "overall_result": "FAIL"
+      },
+      "carry24_little_endian": {
+        "predicted_rx3_id_hex": "FDB350",
+        "predicted_byte6_hex": "A8",
+        "predicted_outer_ccitt_hex": "0EBD",
+        "rx3_id_pass": false,
+        "byte6_pass": false,
+        "outer_ccitt_pass": false,
+        "plaintext_15b_pass": false,
+        "coded_30b_e7_aligned_pass": false,
+        "overall_result": "FAIL"
+      },
+      "bytewise_xor": {
+        "predicted_rx3_id_hex": "0D4C51",
+        "predicted_byte6_hex": "52",
+        "predicted_outer_ccitt_hex": "2230",
+        "rx3_id_pass": false,
+        "byte6_pass": false,
+        "outer_ccitt_pass": false,
+        "plaintext_15b_pass": false,
+        "coded_30b_e7_aligned_pass": false,
+        "overall_result": "FAIL"
+      },
+      "rx_only_identity": {
+        "predicted_rx3_id_hex": "17B179",
+        "predicted_byte6_hex": "E9",
+        "predicted_outer_ccitt_hex": "B4D4",
+        "rx3_id_pass": false,
+        "byte6_pass": false,
+        "outer_ccitt_pass": false,
+        "plaintext_15b_pass": false,
+        "coded_30b_e7_aligned_pass": false,
+        "overall_result": "FAIL"
+      }
+    }
+  },
+  "rssi_and_timing": {
+    "rssi_dbm": {
+      "min": -68,
+      "p10": -63.0,
+      "median": -38.5,
+      "p90": -28.0,
+      "max": -27
+    },
+    "short_dt_us": {
+      "count": 246,
+      "median": 6410.5,
+      "mean": 6468.0,
+      "min": 6323,
+      "max": 6676
+    },
+    "silent_gap_us": {
+      "count": 31,
+      "median": 39008,
+      "mean": 40627.8,
+      "min": 26016,
+      "max": 45479
+    },
+    "superframe_17slot_us": {
+      "count": 28,
+      "total_intervals": 32,
+      "median": 110154.0,
+      "mean": 110140.2,
+      "rayleigh_r_burst_starts": 0.9201,
+      "rayleigh_r_all_packets_at_sf": 0.3663
+    },
+    "generalized_rayleigh_20_to_500ms": {
+      "r_max": 0.3673,
+      "t_max_ms": 110.294,
+      "r_at_102_4ms": 0.0218
+    },
+    "oscillator_ppm_comparison": {
+      "vs_aircraft_a_rx1_63E1E7": {
+        "short_dt_ppm": 3365.2,
+        "silent_gap_ppm": 4972.3,
+        "superframe_ppm": 3973.8
+      },
+      "vs_aircraft_b_rx2_7825AB": {
+        "short_dt_ppm": 4151.0,
+        "silent_gap_ppm": 5801.5,
+        "superframe_ppm": 4738.5
+      }
+    }
+  },
+  "verified_device_registry": {
+    "transmitters": {
+      "TX1": {
+        "tx_id_hex": "22E456",
+        "hop_table": [
+          52,
+          55,
+          77,
+          81
+        ]
+      },
+      "TX2": {
+        "tx_id_hex": "43446B",
+        "hop_table": [
+          51,
+          54,
+          76,
+          80
+        ]
+      },
+      "TX3": {
+        "tx_id_hex": "1AFD28",
+        "hop_table": [
+          52,
+          55,
+          77,
+          81
+        ]
+      }
+    },
+    "receivers": {
+      "RX1_Aircraft_A": {
+        "rx_id_hex": "63E1E7",
+        "byte6_hex": "D3",
+        "byte6_formula_ok": true
+      },
+      "RX2_Aircraft_B": {
+        "rx_id_hex": "7825AB",
+        "byte6_hex": "F0",
+        "byte6_formula_ok": true
+      },
+      "RX3_Aircraft_C": {
+        "rx_id_hex": "FDB451",
+        "byte6_hex": "AA",
+        "byte6_formula_ok": true
+      }
+    },
+    "verified_op_id_pairs": {
+      "Unit1_TX1_RX1": {
+        "tx_id_hex": "22E456",
+        "rx_id_hex": "63E1E7",
+        "op_id_hex": "85C53D",
+        "bytewise_add_exact": true
+      },
+      "Unit3_TX3_RX3": {
+        "tx_id_hex": "1AFD28",
+        "rx_id_hex": "FDB451",
+        "op_id_hex": "17B179",
+        "bytewise_add_exact": true
+      }
+    }
+  },
+  "entropy_summary": {
+    "original_prior_entropy_bits": 11.3148,
+    "amendment4_posterior_entropy_bits": 2.3782,
+    "percent_resolved": 79.0,
+    "falsified_hypotheses_count": 12,
+    "total_hypotheses_count": 31,
+    "next_highest_value_experiment": "E6_TX2_RESTART",
+    "next_experiment_eig_bits": 1.2259,
+    "next_experiment_eig_per_min": 1.2259,
+    "second_highest_experiment": "E7_PAIR_TX2_RX2",
+    "second_experiment_eig_bits": 0.7791,
+    "second_experiment_eig_per_min": 0.3116
+  },
+  "held_out_status": {
+    "rx3_inspected": true,
+    "rx3_blind_score": "PASS",
+    "tx4_rx4_inspected": false,
+    "predictions_frozen_for_tx4_rx4": false
+  }
+}
