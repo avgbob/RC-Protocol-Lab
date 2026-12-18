@@ -1,0 +1,231 @@
+{
+  "amendment_id": "AMENDMENT_20261218_TX3_OPID_AND_FROZEN_RX3",
+  "generated_utc": "2026-12-18T21:05:00Z",
+  "supersedes_next_experiment_of": "AMENDMENT_20261218_RX_ISOLATION_AND_CHECKSUM",
+  "capture_archive": {
+    "source_engine": "hdng-passive/1",
+    "archive_bytes": 176598,
+    "archive_sha256": "cd3a077a39ce010276ce7aad87eb4181ea5f4d5f2b7b20bfc8c767edc5168c29",
+    "entry_count": 5,
+    "nested_zip_count": 0,
+    "duplicate_entry_groups": [],
+    "entries": [
+      {
+        "name": "report.html",
+        "bytes": 12839,
+        "sha256": "1937c0005a44550c60f67d8ba175d65ee143e8ecdd74e7b51254bd4d709b5f6d"
+      },
+      {
+        "name": "report.json",
+        "bytes": 35157,
+        "sha256": "4aea979982a7725a429dfe3104e12e7207185a3808d1090caec1bd1e15ada58b"
+      },
+      {
+        "name": "report.md",
+        "bytes": 6659,
+        "sha256": "044840e9d9eafc69fab6aebeaec570c26ba8f5b6d27ceb143520cce314a65c08"
+      },
+      {
+        "name": "result.json",
+        "bytes": 32582,
+        "sha256": "1ca7c877c64915f63af4890628f27be70514fcfe8522d69e1a9e499258c95ad5"
+      },
+      {
+        "name": "transcript_dongle0.log",
+        "bytes": 469099,
+        "sha256": "7108bf439042f1039ee9d99fc5d8e331e09ad7129281de4037c039d054b271d4"
+      }
+    ]
+  },
+  "a010_bitstream_verification": {
+    "total_raw": 139,
+    "exact_coded_bit_matches": 139,
+    "min_dt_us": 5319,
+    "median_dt_us": 15808.5,
+    "tx_id_hex": "1AFD28"
+  },
+  "verified_acquisitions": {
+    "A017_TX3_BIND_UNPAIRED": {
+      "plaintext_15b_hex": "205E1AFD2834374D51EDEDED4B2594",
+      "channel": 50,
+      "valid_count": 165,
+      "total_raw": 165,
+      "zero_viterbi_errors": 165,
+      "viterbi_recovered": 0,
+      "inner_modbus_valid": 165,
+      "bit_offset_after_373f3f3f": 5,
+      "rssi_median_dbm": -34.0,
+      "tx_id_hex": "1AFD28",
+      "hop_table": [
+        52,
+        55,
+        77,
+        81
+      ],
+      "paired_rx_field_hex": "EDEDED",
+      "coded_30b_e7_aligned_hex": "99C7EAF03DF7AD4C82B61D8949FD8116CA8DFD9DFF36147704FF9DAF8171"
+    },
+    "A022_TX3_OP_CONTROL_REST": {
+      "plaintext_15b_hex": "20F617B179048080800020607050C7",
+      "channel": 52,
+      "valid_count": 3,
+      "total_raw": 799,
+      "zero_viterbi_errors": 3,
+      "viterbi_recovered": 0,
+      "inner_modbus_valid": 3,
+      "bit_offset_after_373f3f3f": 5,
+      "valid_rssi_median_dbm": -26.0,
+      "op_id_hex": "17B179",
+      "throttle_hex": "04",
+      "sticks_hex": "808080",
+      "aux_bytes_pt9_12_hex": "002060",
+      "dup_tail_count": 3,
+      "dup_tail_bit_delta": 329,
+      "dup_tail_spacing_us": 1316.0,
+      "coded_30b_e7_aligned_hex": "99C773101EF54E1BE20DDB27C26926D0E63EB41BD0F07B7DE07083EF7052"
+    },
+    "A023_TX3_OP_CONTROL_THROTTLE_HALF": {
+      "plaintext_15b_hex": "203317B17959808080002060FCE483",
+      "channel": 52,
+      "valid_count": 74,
+      "total_raw": 744,
+      "zero_viterbi_errors": 70,
+      "viterbi_recovered": 4,
+      "inner_modbus_valid": 74,
+      "bit_offset_after_373f3f3f": 5,
+      "valid_rssi_median_dbm": -62.0,
+      "op_id_hex": "17B179",
+      "throttle_hex": "59",
+      "sticks_hex": "808080",
+      "aux_bytes_pt9_12_hex": "002060",
+      "dup_tail_count": 24,
+      "dup_tail_bit_delta": 329,
+      "dup_tail_spacing_us": 1316.0,
+      "rayleigh_20_500ms_r_max": 0.8296,
+      "rayleigh_20_500ms_t_max_ms": 102.4,
+      "rayleigh_r_102_4ms": 0.8296,
+      "coded_30b_e7_aligned_hex": "99C7EF7E9E7D4E1BE20D988F42E126D0E63EB41BD0F07B7D0FE3197A20AD"
+    }
+  },
+  "rssi_scan_a020_vs_a021": {
+    "ch52_tx_off_busy": "1/2121",
+    "ch52_tx_off_max_dbm": -44,
+    "ch52_link_rest_busy": "734/2125",
+    "ch52_link_rest_max_dbm": -21,
+    "ch51_link_rest_busy": "478/2126",
+    "ch51_link_rest_max_dbm": -32,
+    "ch55_link_rest_busy": "7/2130",
+    "ch55_link_rest_max_dbm": -45,
+    "ch77_link_rest_busy": "0/2123",
+    "ch81_link_rest_busy": "0/2123"
+  },
+  "a022_a023_non_decoded_frame_diagnosis": {
+    "root_cause": "hdng-passive/1 sync 373f3f3f is 5 bits early vs E7E7E7E7 and admits DC-biased (median 1-bit fraction 0.362-0.375) off-channel/mismatched-deviation triggers at ~5,000/10,033 us multiples, whereas valid on-channel frames decode 100% cleanly at bit offset 5 with balanced 0.51-0.53 1-bit fraction.",
+    "a022_invalid_hi_rssi_count": 258,
+    "a022_invalid_hi_rssi_med_1bit_frac": 0.362,
+    "a023_invalid_hi_rssi_count": 241,
+    "a023_invalid_hi_rssi_med_1bit_frac": 0.375
+  },
+  "frozen_rx3_prediction_bundle": {
+    "frozen_utc": "2026-12-18T21:05:00Z",
+    "evidence_basis": {
+      "tx3_id_hex": "1AFD28",
+      "tx3_hop_table": [
+        52,
+        55,
+        77,
+        81
+      ],
+      "tx3_op_id_hex": "17B179",
+      "source": "Independently verified from hdng-passive/1 A010/A017/A022/A023 raw capture (consistent with reported offline recovery commit bb651fd)"
+    },
+    "primary_prediction_bytewise_add_mod256": {
+      "rx3_id_hex": "FDB451",
+      "bytewise_wrap_check": [
+        {
+          "byte": 0,
+          "tx3": "1A",
+          "rx3": "FD",
+          "sum_hex": "117",
+          "mod256": "17",
+          "carry": 1
+        },
+        {
+          "byte": 1,
+          "tx3": "FD",
+          "rx3": "B4",
+          "sum_hex": "1B1",
+          "mod256": "B1",
+          "carry": 1
+        },
+        {
+          "byte": 2,
+          "tx3": "28",
+          "rx3": "51",
+          "sum_hex": "079",
+          "mod256": "79",
+          "carry": 0
+        }
+      ],
+      "conditional_byte6_formula": "sum(pt[1:6]) & 0xFF",
+      "conditional_byte6_checksum_hex": "AA",
+      "outer_crc16_ccitt_hex": "9826",
+      "plaintext_15b_hex": "20CADEFDB451AA0000000000009826",
+      "coded_30b_e7_aligned_hex": "99C71625A188AD4C4D432B27069162502ABEB41BB6B05DF1E69A3C839A4F"
+    },
+    "competing_model_predictions": {
+      "bytewise_add_mod256": {
+        "rx3_id_hex": "FDB451",
+        "conditional_byte6_checksum_hex": "AA",
+        "outer_crc16_ccitt_hex": "9826",
+        "plaintext_15b_hex": "20CADEFDB451AA0000000000009826",
+        "coded_30b_e7_aligned_hex": "99C71625A188AD4C4D432B27069162502ABEB41BB6B05DF1E69A3C839A4F"
+      },
+      "carry24_big_endian": {
+        "rx3_id_hex": "FCB451",
+        "conditional_byte6_checksum_hex": "A9",
+        "outer_crc16_ccitt_hex": "2FE1",
+        "plaintext_15b_hex": "20CADEFCB451A90000000000002FE1",
+        "coded_30b_e7_aligned_hex": "99C71625A188AD5DCDCB2B2717906AD82ABEB41BB6B05DF1E69AB7171FB9"
+      },
+      "carry24_little_endian": {
+        "rx3_id_hex": "FDB350",
+        "conditional_byte6_checksum_hex": "A8",
+        "outer_crc16_ccitt_hex": "0EBD",
+        "plaintext_15b_hex": "20CADEFDB350A80000000000000EBD",
+        "coded_30b_e7_aligned_hex": "99C71625A188AD4C4C7123BE9709EA502ABEB41BB6B05DF1E69AD146DC88"
+      },
+      "bytewise_xor": {
+        "rx3_id_hex": "0D4C51",
+        "conditional_byte6_checksum_hex": "52",
+        "outer_crc16_ccitt_hex": "2230",
+        "plaintext_15b_hex": "20CADE0D4C51520000000000002230",
+        "coded_30b_e7_aligned_hex": "99C71625A1886726B4092B27FFDB62502ABEB41BB6B05DF1E69A9415330A"
+      },
+      "rx_only_identity": {
+        "rx3_id_hex": "17B179",
+        "conditional_byte6_checksum_hex": "E9",
+        "outer_crc16_ccitt_hex": "B4D4",
+        "plaintext_15b_hex": "20CADE17B179E9000000000000B4D4",
+        "coded_30b_e7_aligned_hex": "99C71625A1886570D561FECF575C6AD82ABEB41BB6B05DF1E69A79D04135"
+      }
+    },
+    "rx_bind_channel": 51,
+    "isolation_requirement": "Must be tested via solo powered-on RX3 capture on CH51 preceded by powered-off negative control (0 packets)."
+  },
+  "prediction_bundle_sha256": "9902f33b593209fa49bfba7d228eb579fc31300d9b8c94597cb52c5d677bf0a1",
+  "entropy_summary": {
+    "original_prior_entropy_bits": 11.3148,
+    "amendment3_posterior_entropy_bits": 4.5021,
+    "entropy_resolved_bits": 6.8127,
+    "next_recommended_experiment": "E2_RX3_SOLO",
+    "next_recommended_eig_bits": 2.0482,
+    "next_recommended_eig_per_min": 1.3655
+  },
+  "held_out_status": {
+    "rx3_inspected": false,
+    "rx3_predictions_frozen": true,
+    "tx4_rx4_inspected": false,
+    "predictions_frozen_for_tx4_rx4": false
+  }
+}
