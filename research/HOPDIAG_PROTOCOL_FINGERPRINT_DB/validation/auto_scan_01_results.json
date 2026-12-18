@@ -1,0 +1,1882 @@
+{
+  "all_250kbps_upstream_protocols": [
+    {
+      "emulated_chipset": [
+        "NRF24_SB"
+      ],
+      "freqs_mhz": [
+        2403
+      ],
+      "packet_lengths_bytes": [
+        20
+      ],
+      "periods_us": [
+        1000,
+        2000,
+        5000,
+        10000,
+        22520
+      ],
+      "protocol_macro": "PROTO_ASSAN",
+      "protocol_name": "Assan",
+      "source_file": "Multiprotocol/ASSAN_nrf24l01.ino",
+      "static_addresses": [
+        "808080B8",
+        "808080B8"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF250K_EMU"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        12
+      ],
+      "periods_us": [
+        6000
+      ],
+      "protocol_macro": "PROTO_BLUEFLY",
+      "protocol_name": "BlueFly",
+      "source_file": "Multiprotocol/Bluefly_ccnrf.ino",
+      "static_addresses": [
+        "32AA454578"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2402,
+        2440
+      ],
+      "packet_lengths_bytes": [
+        7
+      ],
+      "periods_us": [
+        850,
+        9350,
+        10200
+      ],
+      "protocol_macro": "PROTO_BUMBLEB",
+      "protocol_name": "BumbleB",
+      "source_file": "Multiprotocol/BUMBLEB_ccnrf.ino",
+      "static_addresses": [
+        "5555555555"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_ESB"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        4
+      ],
+      "periods_us": [
+        3000
+      ],
+      "protocol_macro": "PROTO_CABELL",
+      "protocol_name": "Cabell",
+      "source_file": "Multiprotocol/CABELL_nrf224l01.ino",
+      "static_addresses": []
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_ESB"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        32
+      ],
+      "periods_us": [
+        500,
+        10000
+      ],
+      "protocol_macro": "PROTO_CFLIE",
+      "protocol_name": "CFlie",
+      "source_file": "Multiprotocol/CFlie_nrf24l01.ino",
+      "static_addresses": []
+    },
+    {
+      "emulated_chipset": [
+        "NRF250K_EMU"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        40
+      ],
+      "periods_us": [
+        10000,
+        30000,
+        57000
+      ],
+      "protocol_macro": "PROTO_ESKY150V2",
+      "protocol_name": "EskyV2",
+      "source_file": "Multiprotocol/ESky150v2_cc2500.ino",
+      "static_addresses": [
+        "73737463"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "SSV7241"
+      ],
+      "freqs_mhz": [
+        2407,
+        2438,
+        2439,
+        2452,
+        2467,
+        2473,
+        2477
+      ],
+      "packet_lengths_bytes": [
+        8
+      ],
+      "periods_us": [
+        2000
+      ],
+      "protocol_macro": "PROTO_FQ777",
+      "protocol_name": "FQ777",
+      "source_file": "Multiprotocol/FQ777_nrf24l01.ino",
+      "static_addresses": [
+        "E7E7E7E767"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_ESB"
+      ],
+      "freqs_mhz": [
+        2423
+      ],
+      "packet_lengths_bytes": [
+        15
+      ],
+      "periods_us": [
+        300,
+        1500
+      ],
+      "protocol_macro": "PROTO_FY326",
+      "protocol_name": "FY326",
+      "source_file": "Multiprotocol/FY326_nrf24l01.ino",
+      "static_addresses": [
+        "155923C629",
+        "155923C629"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2405,
+        2406,
+        2414,
+        2422,
+        2437,
+        2438,
+        2454
+      ],
+      "packet_lengths_bytes": [
+        6,
+        15
+      ],
+      "periods_us": [
+        3500,
+        5110
+      ],
+      "protocol_macro": "PROTO_GD00X",
+      "protocol_name": "GD00x",
+      "source_file": "Multiprotocol/GD00X_ccnrf.ino",
+      "static_addresses": [
+        "CCCCCCCCCC",
+        "47444B4E78"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_SB"
+      ],
+      "freqs_mhz": [
+        2481
+      ],
+      "packet_lengths_bytes": [
+        10
+      ],
+      "periods_us": [
+        1000,
+        10000
+      ],
+      "protocol_macro": "PROTO_HISKY",
+      "protocol_name": "Hisky",
+      "source_file": "Multiprotocol/Hisky_nrf24l01.ino",
+      "static_addresses": [
+        "1223234578"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2432,
+        2435,
+        2446,
+        2448,
+        2449,
+        2451,
+        2468,
+        2471
+      ],
+      "packet_lengths_bytes": [
+        4
+      ],
+      "periods_us": [
+        3000
+      ],
+      "protocol_macro": "PROTO_KF606",
+      "protocol_name": "KF606",
+      "source_file": "Multiprotocol/KF606_ccnrf.ino",
+      "static_addresses": [
+        "E7E7E7E7E7"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_SB"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        11
+      ],
+      "periods_us": [
+        1000,
+        2000,
+        19000,
+        20000
+      ],
+      "protocol_macro": "PROTO_LOLI",
+      "protocol_name": "LOLI",
+      "source_file": "Multiprotocol/LOLI_nrf24l01.ino",
+      "static_addresses": [
+        "4C4F564521",
+        "4C4F564521"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2410,
+        2446,
+        2447,
+        2450,
+        2451,
+        2452,
+        2453,
+        2454,
+        2456,
+        2457,
+        2458,
+        2459
+      ],
+      "packet_lengths_bytes": [
+        16
+      ],
+      "periods_us": [
+        4000
+      ],
+      "protocol_macro": "PROTO_MJXQ",
+      "protocol_name": "MJXq",
+      "source_file": "Multiprotocol/MJXQ_ccnrf.ino",
+      "static_addresses": []
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2451,
+        2452,
+        2453,
+        2454,
+        2455,
+        2456,
+        2457,
+        2458,
+        2459,
+        2460,
+        2461,
+        2462
+      ],
+      "packet_lengths_bytes": [
+        16
+      ],
+      "periods_us": [
+        1350,
+        2650,
+        4000
+      ],
+      "protocol_macro": "PROTO_MOFLY",
+      "protocol_name": "MoFly",
+      "source_file": "Multiprotocol/XK_ccnrf.ino",
+      "static_addresses": [
+        "6894A6D5C3"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        9
+      ],
+      "periods_us": [
+        500,
+        1038,
+        1338,
+        2460,
+        2625,
+        3125,
+        3400,
+        3450,
+        8727,
+        10265
+      ],
+      "protocol_macro": "PROTO_MT99XX",
+      "protocol_name": "MT99XX",
+      "source_file": "Multiprotocol/MT99xx_ccnrf.ino",
+      "static_addresses": [
+        "CCCCCCCCCC"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        9
+      ],
+      "periods_us": [
+        500,
+        1038,
+        1338,
+        2460,
+        2625,
+        3125,
+        3400,
+        3450,
+        8727,
+        10265
+      ],
+      "protocol_macro": "PROTO_MT99XX2",
+      "protocol_name": "MT99XX2",
+      "source_file": "Multiprotocol/MT99xx_ccnrf.ino",
+      "static_addresses": [
+        "CCCCCCCCCC"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_SB"
+      ],
+      "freqs_mhz": [
+        2408,
+        2442
+      ],
+      "packet_lengths_bytes": [
+        13,
+        16
+      ],
+      "periods_us": [
+        2000,
+        8333,
+        10333
+      ],
+      "protocol_macro": "PROTO_NCC1701",
+      "protocol_name": "NCC1701",
+      "source_file": "Multiprotocol/NCC1701_nrf24l01.ino",
+      "static_addresses": [
+        "E7E7C7D767",
+        "E7E7C7D767"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297L_ENHANCED"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        16
+      ],
+      "periods_us": [
+        850,
+        4150,
+        5000
+      ],
+      "protocol_macro": "PROTO_OMP",
+      "protocol_name": "OMP",
+      "source_file": "Multiprotocol/OMP_ccnrf.ino",
+      "static_addresses": [
+        "464C504244"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2420
+      ],
+      "packet_lengths_bytes": [],
+      "periods_us": [],
+      "protocol_macro": "PROTO_Q303",
+      "protocol_name": "Q303",
+      "source_file": "Multiprotocol/Q303_ccnrf.ino",
+      "static_addresses": [
+        "CCCCCCCCCC"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297L_ENHANCED"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        12
+      ],
+      "periods_us": [
+        7336
+      ],
+      "protocol_macro": "PROTO_Q90C",
+      "protocol_name": "Q90C",
+      "source_file": "Multiprotocol/Q90C_ccnrf.ino",
+      "static_addresses": [
+        "4F43548181"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF250K_EMU"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [],
+      "periods_us": [
+        1000,
+        1643,
+        2042,
+        2112,
+        4111,
+        6507,
+        12730,
+        14357,
+        15357,
+        18000,
+        19000
+      ],
+      "protocol_macro": "PROTO_SLT",
+      "protocol_name": "SLT",
+      "source_file": "Multiprotocol/SLT_ccnrf.ino",
+      "static_addresses": [
+        "7EB863A9"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_SB"
+      ],
+      "freqs_mhz": [
+        2408,
+        2410,
+        2418,
+        2420,
+        2421,
+        2424,
+        2425,
+        2426,
+        2427,
+        2428,
+        2429,
+        2430
+      ],
+      "packet_lengths_bytes": [
+        15,
+        16
+      ],
+      "periods_us": [
+        4000,
+        12000
+      ],
+      "protocol_macro": "PROTO_SYMAX",
+      "protocol_name": "SymaX",
+      "source_file": "Multiprotocol/Symax_nrf24l01.ino",
+      "static_addresses": []
+    },
+    {
+      "emulated_chipset": [
+        "XN297L_ENHANCED"
+      ],
+      "freqs_mhz": [
+        2445,
+        2452,
+        2459,
+        2467
+      ],
+      "packet_lengths_bytes": [],
+      "periods_us": [
+        1500,
+        5000,
+        14500,
+        21000
+      ],
+      "protocol_macro": "PROTO_UDIRC",
+      "protocol_name": "UDIRC",
+      "source_file": "Multiprotocol/UDIRC_ccnrf.ino",
+      "static_addresses": [
+        "0103050709"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "NRF24_SB"
+      ],
+      "freqs_mhz": [
+        2416,
+        2417,
+        2418,
+        2420,
+        2422,
+        2423,
+        2424,
+        2425,
+        2426,
+        2427,
+        2428,
+        2429
+      ],
+      "packet_lengths_bytes": [
+        16
+      ],
+      "periods_us": [
+        4000
+      ],
+      "protocol_macro": "PROTO_V2X2",
+      "protocol_name": "V2x2",
+      "source_file": "Multiprotocol/V2X2_nrf24l01.ino",
+      "static_addresses": [
+        "6688686868",
+        "6688686868",
+        "C959D26534"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297L_ENHANCED"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        16
+      ],
+      "periods_us": [
+        3300,
+        5000
+      ],
+      "protocol_macro": "PROTO_V911S",
+      "protocol_name": "V911S",
+      "source_file": "Multiprotocol/V911S_ccnrf.ino",
+      "static_addresses": [
+        "4B4E424E44",
+        "5850424E44"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        9
+      ],
+      "periods_us": [
+        2594
+      ],
+      "protocol_macro": "PROTO_WL91X",
+      "protocol_name": "WL91x",
+      "source_file": "Multiprotocol/WL91X_ccnrf.ino",
+      "static_addresses": [
+        "46147B08"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [
+        2451,
+        2452,
+        2453,
+        2454,
+        2455,
+        2456,
+        2457,
+        2458,
+        2459,
+        2460,
+        2461,
+        2462
+      ],
+      "packet_lengths_bytes": [
+        16
+      ],
+      "periods_us": [
+        1350,
+        2650,
+        4000
+      ],
+      "protocol_macro": "PROTO_XK",
+      "protocol_name": "XK",
+      "source_file": "Multiprotocol/XK_ccnrf.ino",
+      "static_addresses": [
+        "6894A6D5C3"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        9
+      ],
+      "periods_us": [
+        1000,
+        3911,
+        4911,
+        5000
+      ],
+      "protocol_macro": "PROTO_XK2",
+      "protocol_name": "XK2",
+      "source_file": "Multiprotocol/XK2_ccnrf.ino",
+      "static_addresses": [
+        "CCCCCCCCCC"
+      ]
+    },
+    {
+      "emulated_chipset": [
+        "XN297L_ENHANCED"
+      ],
+      "freqs_mhz": [],
+      "packet_lengths_bytes": [
+        32
+      ],
+      "periods_us": [
+        100,
+        10000
+      ],
+      "protocol_macro": "PROTO_XN297DUMP",
+      "protocol_name": "XN297DP",
+      "source_file": "Multiprotocol/XN297Dump_nrf24l01.ino",
+      "static_addresses": [
+        "550F71"
+      ]
+    }
+  ],
+  "all_250kbps_upstream_protocols_count": 29,
+  "epistemic_ledger": [
+    {
+      "statement": "Startup RF activity observed at 2450 MHz (ch 50) and operational activity at 2452 MHz (ch 52).",
+      "status": "MEASURED"
+    },
+    {
+      "statement": "Structured captures obtained at 250 kbps with ~5 ms operational period, ~34-35 stable raw bytes, repeatable return-to-center packets, multiple separated aileron-changing regions, and disappearance on TX power-off.",
+      "status": "MEASURED"
+    },
+    {
+      "statement": "Raw prefix CD CF CF CF CF is bit-identical to 66 E7 E7 E7 E7 (or E6 E7 E7 E7 E7) shifted left by 1 bit; 0xCF rotated right by 1 bit is exactly 0xE7 (11001111 -> 11100111).",
+      "status": "DERIVED"
+    },
+    {
+      "statement": "66 E7 E7 E7 E7 differs from FQ777/XBM-37 on-air bind address 67 E7 E7 E7 E7 (register order E7 E7 E7 E7 67) by exactly 1 bit (LSB of byte 0: 0x66 vs 0x67).",
+      "status": "DERIVED"
+    },
+    {
+      "statement": "In upstream FQ777_nrf24l01.ino, FQ777/XBM-37 uses 250 kbps, 2000 us callback period, 3x consecutive 12-byte packed NRF24L01 writes (36 bytes total per burst!), and hop channels {77, 67, 39, 7} (FQ777) or {73, 52, 38, 7} (XBM-37) \u2014 note 2452 MHz (ch 52 = 0x34) is literally hop_ch[XBM37][1]!",
+      "status": "DERIVED"
+    },
+    {
+      "statement": "Possible SSV7241 / BK2425 / NRF24L01-250k family relationship (e.g. an XBM-37/FQ777-related or SSV7241-derived protocol, or a 250 kbps NRF24/BK2425 protocol sharing the default 0xE7 address prefix).",
+      "status": "INFERRED"
+    },
+    {
+      "statement": "Contradictions/gaps preventing an exact FQ777/XBM-37 match: (a) 2450 MHz (ch 50) is NOT in FQ777 {77,67,39,7} or XBM-37 {73,52,38,7}; (b) 5 ms operational timing differs from FQ777's 2 ms callback (unless monitoring 1 of 4 channels every 8 ms or a modified 5 ms variant); (c) 66 E7 E7 E7 E7 vs 67 E7 E7 E7 E7 has a 1-bit difference; (d) raw AUTO_SCAN_01(1..10).log files were not present in the repository or box filesystem, so SSV7241 CRC-16 (init 0x3C18) and ssv_xor[] could not yet be verified against actual captured payload bytes.",
+      "status": "UNRESOLVED"
+    }
+  ],
+  "prefix_bit_alignment_analysis": {
+    "all_32_alignment_views": [
+      {
+        "bit_reversed": false,
+        "hex": "CDCFCFCFCF",
+        "inverted": false,
+        "length": 5,
+        "shift": 0
+      },
+      {
+        "bit_reversed": true,
+        "hex": "B3F3F3F3F3",
+        "inverted": false,
+        "length": 5,
+        "shift": 0
+      },
+      {
+        "bit_reversed": false,
+        "hex": "9B9F9F9F",
+        "inverted": false,
+        "length": 4,
+        "shift": 1
+      },
+      {
+        "bit_reversed": true,
+        "hex": "D9F9F9F9",
+        "inverted": false,
+        "length": 4,
+        "shift": 1
+      },
+      {
+        "bit_reversed": false,
+        "hex": "373F3F3F",
+        "inverted": false,
+        "length": 4,
+        "shift": 2
+      },
+      {
+        "bit_reversed": true,
+        "hex": "ECFCFCFC",
+        "inverted": false,
+        "length": 4,
+        "shift": 2
+      },
+      {
+        "bit_reversed": false,
+        "hex": "6E7E7E7E",
+        "inverted": false,
+        "length": 4,
+        "shift": 3
+      },
+      {
+        "bit_reversed": true,
+        "hex": "767E7E7E",
+        "inverted": false,
+        "length": 4,
+        "shift": 3
+      },
+      {
+        "bit_reversed": false,
+        "hex": "DCFCFCFC",
+        "inverted": false,
+        "length": 4,
+        "shift": 4
+      },
+      {
+        "bit_reversed": true,
+        "hex": "3B3F3F3F",
+        "inverted": false,
+        "length": 4,
+        "shift": 4
+      },
+      {
+        "bit_reversed": false,
+        "hex": "B9F9F9F9",
+        "inverted": false,
+        "length": 4,
+        "shift": 5
+      },
+      {
+        "bit_reversed": true,
+        "hex": "9D9F9F9F",
+        "inverted": false,
+        "length": 4,
+        "shift": 5
+      },
+      {
+        "bit_reversed": false,
+        "hex": "73F3F3F3",
+        "inverted": false,
+        "length": 4,
+        "shift": 6
+      },
+      {
+        "bit_reversed": true,
+        "hex": "CECFCFCF",
+        "inverted": false,
+        "length": 4,
+        "shift": 6
+      },
+      {
+        "bit_reversed": false,
+        "hex": "E7E7E7E7",
+        "inverted": false,
+        "length": 4,
+        "shift": 7
+      },
+      {
+        "bit_reversed": true,
+        "hex": "E7E7E7E7",
+        "inverted": false,
+        "length": 4,
+        "shift": 7
+      },
+      {
+        "bit_reversed": false,
+        "hex": "3230303030",
+        "inverted": true,
+        "length": 5,
+        "shift": 0
+      },
+      {
+        "bit_reversed": true,
+        "hex": "4C0C0C0C0C",
+        "inverted": true,
+        "length": 5,
+        "shift": 0
+      },
+      {
+        "bit_reversed": false,
+        "hex": "64606060",
+        "inverted": true,
+        "length": 4,
+        "shift": 1
+      },
+      {
+        "bit_reversed": true,
+        "hex": "26060606",
+        "inverted": true,
+        "length": 4,
+        "shift": 1
+      },
+      {
+        "bit_reversed": false,
+        "hex": "C8C0C0C0",
+        "inverted": true,
+        "length": 4,
+        "shift": 2
+      },
+      {
+        "bit_reversed": true,
+        "hex": "13030303",
+        "inverted": true,
+        "length": 4,
+        "shift": 2
+      },
+      {
+        "bit_reversed": false,
+        "hex": "91818181",
+        "inverted": true,
+        "length": 4,
+        "shift": 3
+      },
+      {
+        "bit_reversed": true,
+        "hex": "89818181",
+        "inverted": true,
+        "length": 4,
+        "shift": 3
+      },
+      {
+        "bit_reversed": false,
+        "hex": "23030303",
+        "inverted": true,
+        "length": 4,
+        "shift": 4
+      },
+      {
+        "bit_reversed": true,
+        "hex": "C4C0C0C0",
+        "inverted": true,
+        "length": 4,
+        "shift": 4
+      },
+      {
+        "bit_reversed": false,
+        "hex": "46060606",
+        "inverted": true,
+        "length": 4,
+        "shift": 5
+      },
+      {
+        "bit_reversed": true,
+        "hex": "62606060",
+        "inverted": true,
+        "length": 4,
+        "shift": 5
+      },
+      {
+        "bit_reversed": false,
+        "hex": "8C0C0C0C",
+        "inverted": true,
+        "length": 4,
+        "shift": 6
+      },
+      {
+        "bit_reversed": true,
+        "hex": "31303030",
+        "inverted": true,
+        "length": 4,
+        "shift": 6
+      },
+      {
+        "bit_reversed": false,
+        "hex": "18181818",
+        "inverted": true,
+        "length": 4,
+        "shift": 7
+      },
+      {
+        "bit_reversed": true,
+        "hex": "18181818",
+        "inverted": true,
+        "length": 4,
+        "shift": 7
+      }
+    ],
+    "bit_run_lengths": [
+      2,
+      2,
+      2,
+      1,
+      3,
+      2,
+      6,
+      2,
+      6,
+      2,
+      6,
+      2,
+      4
+    ],
+    "fq777_bind_addr_air_hex": "67E7E7E7E7",
+    "fq777_bind_addr_reg_hex": "E7E7E7E767",
+    "hamming_dist_prepend0_vs_fq777_air": 1,
+    "input_bits": "1100110111001111110011111100111111001111",
+    "input_hex": "CDCFCFCFCF",
+    "prepend_0_shift_right_1_hex": "66E7E7E7E7",
+    "prepend_1_shift_right_1_hex": "E6E7E7E7E7",
+    "repeating_alignments": [
+      {
+        "aligned_hex": "CDCFCFCFCF",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "CF",
+        "run_length": 4,
+        "shift": 0,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "B3F3F3F3F3",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "F3",
+        "run_length": 4,
+        "shift": 0,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "9B9F9F9F",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "9F",
+        "run_length": 3,
+        "shift": 1,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "D9F9F9F9",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "F9",
+        "run_length": 3,
+        "shift": 1,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "373F3F3F",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "3F",
+        "run_length": 3,
+        "shift": 2,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "ECFCFCFC",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "FC",
+        "run_length": 3,
+        "shift": 2,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "6E7E7E7E",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "7E",
+        "run_length": 3,
+        "shift": 3,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "767E7E7E",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "7E",
+        "run_length": 3,
+        "shift": 3,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "DCFCFCFC",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "FC",
+        "run_length": 3,
+        "shift": 4,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "3B3F3F3F",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "3F",
+        "run_length": 3,
+        "shift": 4,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "B9F9F9F9",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "F9",
+        "run_length": 3,
+        "shift": 5,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "9D9F9F9F",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "9F",
+        "run_length": 3,
+        "shift": 5,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "73F3F3F3",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "F3",
+        "run_length": 3,
+        "shift": 6,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "CECFCFCF",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "CF",
+        "run_length": 3,
+        "shift": 6,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "E7E7E7E7",
+        "bit_reversed": false,
+        "inverted": false,
+        "repeating_byte_hex": "E7",
+        "run_length": 4,
+        "shift": 7,
+        "start_offset": 0
+      },
+      {
+        "aligned_hex": "E7E7E7E7",
+        "bit_reversed": true,
+        "inverted": false,
+        "repeating_byte_hex": "E7",
+        "run_length": 4,
+        "shift": 7,
+        "start_offset": 0
+      },
+      {
+        "aligned_hex": "3230303030",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "30",
+        "run_length": 4,
+        "shift": 0,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "4C0C0C0C0C",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "0C",
+        "run_length": 4,
+        "shift": 0,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "64606060",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "60",
+        "run_length": 3,
+        "shift": 1,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "26060606",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "06",
+        "run_length": 3,
+        "shift": 1,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "C8C0C0C0",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "C0",
+        "run_length": 3,
+        "shift": 2,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "13030303",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "03",
+        "run_length": 3,
+        "shift": 2,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "91818181",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "81",
+        "run_length": 3,
+        "shift": 3,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "89818181",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "81",
+        "run_length": 3,
+        "shift": 3,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "23030303",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "03",
+        "run_length": 3,
+        "shift": 4,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "C4C0C0C0",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "C0",
+        "run_length": 3,
+        "shift": 4,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "46060606",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "06",
+        "run_length": 3,
+        "shift": 5,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "62606060",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "60",
+        "run_length": 3,
+        "shift": 5,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "8C0C0C0C",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "0C",
+        "run_length": 3,
+        "shift": 6,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "31303030",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "30",
+        "run_length": 3,
+        "shift": 6,
+        "start_offset": 1
+      },
+      {
+        "aligned_hex": "18181818",
+        "bit_reversed": false,
+        "inverted": true,
+        "repeating_byte_hex": "18",
+        "run_length": 4,
+        "shift": 7,
+        "start_offset": 0
+      },
+      {
+        "aligned_hex": "18181818",
+        "bit_reversed": true,
+        "inverted": true,
+        "repeating_byte_hex": "18",
+        "run_length": 4,
+        "shift": 7,
+        "start_offset": 0
+      }
+    ]
+  },
+  "raw_log_ingestion": {
+    "files_found": [],
+    "parsed_packets_hex": [],
+    "raw_logs_present": false
+  },
+  "similarity_report": {
+    "capture_id": "AUTO_SCAN_01_CUMULATIVE_1_TO_10",
+    "classification": "KNOWN_FAMILY_VARIANT",
+    "classification_reason": "Top protocol PROTO_FQ777 shares key RF/framing traits (support=0.7222, contradictions=0), but unverified or differing parameters prevent claiming an exact protocol match.",
+    "database_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+    "database_schema_version": "1.0.0",
+    "next_distinguishing_acquisition": {
+      "action": "CAPTURE_FULL_RAW_BITSTREAM_CENTER_AND_SINGLE_AXIS_STEP",
+      "estimated_cost": {
+        "operator_actions": 2,
+        "power_cycles": 1
+      },
+      "priority": "HIGHEST",
+      "rationale": "No full raw packet hex payloads are present yet. Capturing >=10 back-to-back raw bitstreams at 250 kbps (and a 500 kbps / 125 kbps control check) on both startup and operational channels with sticks centered and with a single isolated aileron step will simultaneously resolve: (1) true symbol rate vs oversampling, (2) exact frame length and burst repetition, (3) SSV7241/NRF24-ESB/NRF24-SB/proprietary CRC verification, and (4) exact changing bit masks.",
+      "separates": [
+        "NRF24_ESB_NATIVE",
+        "SSV7241_DPL_XOR",
+        "PROPRIETARY_OR_RATE_MISMATCH_GFSK",
+        "CC2500_NATIVE"
+      ]
+    },
+    "ranked_framing_encoding_candidates": [
+      {
+        "contradictory_observations": [],
+        "description": "Native NRF24L01 / BK2425 Enhanced ShockBurst (1B preamble + 3-5B addr + 9-bit PCF + payload + CRC-8/16)",
+        "family": "NRF24_ESB_NATIVE",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": 5.0,
+        "supporting_observations": [
+          "supports observed bitrate 250 kbps",
+          "repeating 0xE7 pattern in bit-shifted alignment matches NRF24/BK2425/SSV7241 default/bind address byte 0xE7",
+          "multiple changing byte regions consistent with control byte + checksum/CRC (or burst repeat)"
+        ]
+      },
+      {
+        "contradictory_observations": [],
+        "description": "SSV7241 250 kbps NRF24-compatible 9-bit PCF + 30B ssv_xor[] + CRC-16 (init 0x3C18)",
+        "family": "SSV7241_DPL_XOR",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": 5.0,
+        "supporting_observations": [
+          "supports observed bitrate 250 kbps",
+          "repeating 0xE7 pattern in bit-shifted alignment matches NRF24/BK2425/SSV7241 default/bind address byte 0xE7",
+          "multiple changing byte regions consistent with control byte + checksum/CRC (or burst repeat)"
+        ]
+      },
+      {
+        "contradictory_observations": [],
+        "description": "Unknown/proprietary GFSK framing or 2x-oversampled / Manchester / non-standard 250 kbps PHY",
+        "family": "PROPRIETARY_OR_RATE_MISMATCH_GFSK",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": 4.0,
+        "supporting_observations": [
+          "supports observed bitrate 250 kbps",
+          "stable raw length 34-35 B exceeds single NRF24 32B FIFO payload (could be full on-air frame, 2x oversampled 125 kbps, or repeated burst)"
+        ]
+      },
+      {
+        "contradictory_observations": [],
+        "description": "CC2500 native FSK/GFSK (sync word + optional TI PN9 whitening + CRC-16 0x8005)",
+        "family": "CC2500_NATIVE",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": 2.0,
+        "supporting_observations": [
+          "supports observed bitrate 250 kbps"
+        ]
+      },
+      {
+        "contradictory_observations": [],
+        "description": "Native NRF24L01 / BK2425 ShockBurst (fixed payload length, no 9-bit PCF, CRC-8/16)",
+        "family": "NRF24_SB_NATIVE",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": 2.0,
+        "supporting_observations": [
+          "supports observed bitrate 250 kbps"
+        ]
+      },
+      {
+        "contradictory_observations": [
+          "observed raw prefix does not contain XN297 preamble 71 0F 55 in any bit alignment"
+        ],
+        "description": "XN297/XN297L (3B preamble 71 0F 55 + bit-reversed scrambled addr/payload + CRC-16)",
+        "family": "XN297_OR_XN297L",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": 0.5,
+        "supporting_observations": [
+          "supports observed bitrate 250 kbps"
+        ]
+      },
+      {
+        "contradictory_observations": [
+          "typical bitrates [500.0] kbps exclude 250 kbps"
+        ],
+        "description": "A7105 500 kbps GFSK (4-byte ID code + optional whitening + CRC-16)",
+        "family": "A7105_NATIVE",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": -1.5,
+        "supporting_observations": []
+      },
+      {
+        "contradictory_observations": [
+          "typical bitrates [1000.0] kbps exclude 250 kbps"
+        ],
+        "description": "CYRF6936 1 Mbps DSSS 8DR/DDR PN chip codes + CRC-16",
+        "family": "CYRF6936_DSSS",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": -1.5,
+        "supporting_observations": []
+      },
+      {
+        "contradictory_observations": [
+          "typical bitrates [1000.0] kbps exclude 250 kbps"
+        ],
+        "description": "HS6200 (1 Mbps GFSK, addr + 2 guard bytes + 9-bit PCF + HS6200_scramble + CRC-16)",
+        "family": "HS6200_FAMILY",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": -1.5,
+        "supporting_observations": []
+      },
+      {
+        "contradictory_observations": [
+          "typical bitrates [1000.0] kbps exclude 250 kbps"
+        ],
+        "description": "LT8900/LT8910/LT8920 (1 Mbps GFSK, preamble + bit-reversed sync + 4-18b trailer + CRC-16)",
+        "family": "LT8900_FAMILY",
+        "missing_evidence": [
+          "full raw packet hex bytes not provided for CRC verification"
+        ],
+        "score": -1.5,
+        "supporting_observations": []
+      }
+    ],
+    "ranked_protocol_candidates": [
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "SSV7241"
+        ],
+        "missing_count": 2,
+        "missing_evidence": [
+          "capture modulation not explicitly measured",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['SSV7241']",
+          "predicted whitening/scrambling: ['SSV7241_XOR_TABLE_30B']",
+          "predicted CRC/checksum: ['APP_SUM8_CHECKSUM', 'SOFTWARE_CRC', 'SSV7241_CRC16_CCITT_INIT_0x3C18']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_FQ777",
+        "protocol_name": "FQ777",
+        "rank_score": 0.5417,
+        "rf_chipset": "NRF24L01",
+        "source_file": "Multiprotocol/FQ777_nrf24l01.ino",
+        "subtypes": [
+          "124",
+          "XBM37"
+        ],
+        "support_count": 6,
+        "support_ratio": 0.7222,
+        "supporting_observations": [
+          "bitrate 250 kbps matches [250.0]",
+          "observed frequencies [2452] MHz present in protocol channel set",
+          "operational period 5000 us is a 2x-4x multiple of base period [2000] us (possible single-channel dwell view)",
+          "prefix aligned (shift=7, rev=False, inv=False, reg_order) matches static addr E7E7E7E767",
+          "stable raw length 34-35 B compatible with 3x back-to-back burst of [8] B payload",
+          "multiple (2) changing regions on single control move consistent with control + checksum/CRC and/or repeated frame"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "CC2500_NATIVE"
+        ],
+        "missing_count": 4,
+        "missing_evidence": [
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['CC2500_NATIVE']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_SCANNER",
+        "protocol_name": "Scanner",
+        "rank_score": 0.4,
+        "rf_chipset": "CC2500",
+        "source_file": "Multiprotocol/Scanner_cc2500.ino",
+        "subtypes": [],
+        "support_count": 2,
+        "support_ratio": 0.7273,
+        "supporting_observations": [
+          "bitrate 250 kbps matches [249.94]",
+          "operational period 5000 us is a 2x-4x multiple of base period [1000] us (possible single-channel dwell view)"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "CC2500_NATIVE"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['CC2500_NATIVE']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_CORONA",
+        "protocol_name": "Corona",
+        "rank_score": 0.3571,
+        "rf_chipset": "CC2500",
+        "source_file": "Multiprotocol/Corona_cc2500.ino",
+        "subtypes": [
+          "V1",
+          "V2",
+          "FD V3"
+        ],
+        "support_count": 1,
+        "support_ratio": 1.0,
+        "supporting_observations": [
+          "operational period 5000 us matches [5000] us"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "CC2500_NATIVE"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['CC2500_NATIVE']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_FRSKYX",
+        "protocol_name": "FrSky X",
+        "rank_score": 0.3571,
+        "rf_chipset": "CC2500",
+        "source_file": "Multiprotocol/FrSkyX_cc2500.ino",
+        "subtypes": [
+          "--->",
+          "--->",
+          "LBT(EU)",
+          "LBT 8ch",
+          "Cloned",
+          "Clo 8ch"
+        ],
+        "support_count": 1,
+        "support_ratio": 1.0,
+        "supporting_observations": [
+          "operational period 5000 us matches [4200, 5200] us"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "CC2500_NATIVE"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['CC2500_NATIVE']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_FRSKYX2",
+        "protocol_name": "FrSkyX2",
+        "rank_score": 0.3571,
+        "rf_chipset": "CC2500",
+        "source_file": "Multiprotocol/FrSkyX_cc2500.ino",
+        "subtypes": [
+          "--->",
+          "--->",
+          "LBT(EU)",
+          "LBT 8ch",
+          "Cloned",
+          "Clo 8ch"
+        ],
+        "support_count": 1,
+        "support_ratio": 1.0,
+        "supporting_observations": [
+          "operational period 5000 us matches [4200, 5200] us"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "CC2500_NATIVE"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['CC2500_NATIVE']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_HOTT",
+        "protocol_name": "HoTT",
+        "rank_score": 0.3333,
+        "rf_chipset": "CC2500",
+        "source_file": "Multiprotocol/HOTT_cc2500.ino",
+        "subtypes": [
+          "Sync",
+          "No_Sync"
+        ],
+        "support_count": 2,
+        "support_ratio": 0.6667,
+        "supporting_observations": [
+          "operational period 5000 us is a 2x-4x multiple of base period [1000, 1095, 2000] us (possible single-channel dwell view)",
+          "stable raw length 34-35 B matches single-frame envelope for payload [22, 50] B"
+        ]
+      },
+      {
+        "contradiction_count": 1,
+        "contradictory_observations": [
+          "observed frequencies [2450] MHz absent from protocol static channel set [2445, 2452, 2459, 2467]"
+        ],
+        "emulated_chipset": [
+          "XN297L_ENHANCED"
+        ],
+        "missing_count": 3,
+        "missing_evidence": [
+          "capture modulation not explicitly measured",
+          "raw prefix did not match static bind address (protocol also uses runtime flight addresses)",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['XN297L_ENHANCED']",
+          "predicted whitening/scrambling: ['XN297_LFSR_X7_X3_1_SEED_0x71']",
+          "predicted CRC/checksum: ['XN297_CRC16_CCITT_0x1021']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_UDIRC",
+        "protocol_name": "UDIRC",
+        "rank_score": 0.2719,
+        "rf_chipset": "NRF24L01_OR_CC2500",
+        "source_file": "Multiprotocol/UDIRC_ccnrf.ino",
+        "subtypes": [],
+        "support_count": 4,
+        "support_ratio": 0.587,
+        "supporting_observations": [
+          "bitrate 250 kbps matches [250.0]",
+          "observed frequencies [2452] MHz present in protocol channel set",
+          "operational period 5000 us matches [5000] us",
+          "multiple (2) changing regions on single control move consistent with control + checksum/CRC and/or repeated frame"
+        ]
+      },
+      {
+        "contradiction_count": 1,
+        "contradictory_observations": [
+          "stable raw length 34-35 B inconsistent with payload lengths [4] B (single frame ~10-16 B)"
+        ],
+        "emulated_chipset": [
+          "NRF24_ESB"
+        ],
+        "missing_count": 4,
+        "missing_evidence": [
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['NRF24_ESB']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['APP_SUM8_CHECKSUM']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_CABELL",
+        "protocol_name": "Cabell",
+        "rank_score": 0.1833,
+        "rf_chipset": "NRF24L01",
+        "source_file": "Multiprotocol/CABELL_nrf224l01.ino",
+        "subtypes": [
+          "V3",
+          "V3 Telm",
+          "-",
+          "-",
+          "-",
+          "-",
+          "F-Safe",
+          "Unbind"
+        ],
+        "support_count": 3,
+        "support_ratio": 0.5333,
+        "supporting_observations": [
+          "bitrate 250 kbps matches [250.0]",
+          "operational period 5000 us is a 2x-4x multiple of base period [3000] us (possible single-channel dwell view)",
+          "multiple (2) changing regions on single control move consistent with control + checksum/CRC and/or repeated frame"
+        ]
+      },
+      {
+        "contradiction_count": 1,
+        "contradictory_observations": [
+          "stable raw length 34-35 B inconsistent with payload lengths [20] B (single frame ~26-32 B)"
+        ],
+        "emulated_chipset": [
+          "NRF24_SB"
+        ],
+        "missing_count": 4,
+        "missing_evidence": [
+          "capture modulation not explicitly measured",
+          "observed freqs [2450, 2452] MHz not in static subset, but protocol derives channels per TX ID",
+          "raw prefix did not match static bind address (protocol also uses runtime flight addresses)",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['NRF24_SB']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_ASSAN",
+        "protocol_name": "Assan",
+        "rank_score": 0.1556,
+        "rf_chipset": "NRF24L01",
+        "source_file": "Multiprotocol/ASSAN_nrf24l01.ino",
+        "subtypes": [],
+        "support_count": 2,
+        "support_ratio": 0.4074,
+        "supporting_observations": [
+          "bitrate 250 kbps matches [250.0, 1000.0]",
+          "operational period 5000 us matches [5000] us"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "SX1276_LORA"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation LORA_FSK",
+          "predicted emulated chipset/framing: ['SX1276_LORA']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['SOFTWARE_CRC']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_FRSKY_R9",
+        "protocol_name": "FrSkyR9",
+        "rank_score": 0.1429,
+        "rf_chipset": "SX1276",
+        "source_file": "Multiprotocol/FrSkyR9_sx1276.ino",
+        "subtypes": [
+          "915MHz",
+          "868MHz",
+          "915 8ch",
+          "868 8ch",
+          "FCC",
+          "--",
+          "FCC 8ch",
+          "-- 8ch"
+        ],
+        "support_count": 2,
+        "support_ratio": 0.4,
+        "supporting_observations": [
+          "operational period 5000 us is a 2x-4x multiple of base period [1000] us (possible single-channel dwell view)",
+          "multiple (2) changing regions on single control move consistent with control + checksum/CRC and/or repeated frame"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "SX1276_LORA"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation LORA_FSK",
+          "predicted emulated chipset/framing: ['SX1276_LORA']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['SOFTWARE_CRC']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_FRSKY_R9",
+        "protocol_name": "FrSkyR9",
+        "rank_score": 0.1429,
+        "rf_chipset": "SX1276",
+        "source_file": "Multiprotocol/FrSkyR9_sx1276.ino",
+        "subtypes": [
+          "915MHz",
+          "868MHz",
+          "915 8ch",
+          "868 8ch",
+          "FCC",
+          "--",
+          "FCC 8ch",
+          "-- 8ch"
+        ],
+        "support_count": 2,
+        "support_ratio": 0.4,
+        "supporting_observations": [
+          "operational period 5000 us is a 2x-4x multiple of base period [1000] us (possible single-channel dwell view)",
+          "multiple (2) changing regions on single control move consistent with control + checksum/CRC and/or repeated frame"
+        ]
+      },
+      {
+        "contradiction_count": 0,
+        "contradictory_observations": [],
+        "emulated_chipset": [
+          "CC2500_NATIVE"
+        ],
+        "missing_count": 5,
+        "missing_evidence": [
+          "protocol bitrate unknown in database",
+          "capture modulation not explicitly measured",
+          "protocol frequency table is runtime-derived or not statically tabulated",
+          "protocol has no static address table in database",
+          "exact framing/CRC not yet verified on decoded frames"
+        ],
+        "predicted_unmeasured_characteristics": [
+          "expected modulation GFSK",
+          "predicted emulated chipset/framing: ['CC2500_NATIVE']",
+          "predicted whitening/scrambling: ['NONE_DETECTED']",
+          "predicted CRC/checksum: ['NONE_OR_HW_DEFAULT']"
+        ],
+        "protocol_id": null,
+        "protocol_macro": "PROTO_FRSKYD",
+        "protocol_name": "FrSky D",
+        "rank_score": 0.1429,
+        "rf_chipset": "CC2500",
+        "source_file": "Multiprotocol/FrSkyD_cc2500.ino",
+        "subtypes": [
+          "D8",
+          "Cloned"
+        ],
+        "support_count": 1,
+        "support_ratio": 0.4,
+        "supporting_observations": [
+          "operational period 5000 us is a 2x-4x multiple of base period [1300] us (possible single-channel dwell view)"
+        ]
+      }
+    ]
+  }
+}
