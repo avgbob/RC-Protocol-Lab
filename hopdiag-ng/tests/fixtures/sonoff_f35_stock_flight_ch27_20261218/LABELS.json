@@ -1,0 +1,3 @@
+{"requested": ["change_flight_mode", "move_aileron_lr"],
+ "basis": "operator's description of the session (flight-mode and aileron capture); no per-segment markers in this transcript, so requests apply to the whole capture",
+ "segments": []}

@@ -72,8 +72,16 @@ static bool XN297_IsRX()
 static uint8_t XN297_ReadEnhancedPayload(uint8_t *m, uint8_t len)
 {	const uint32_t k = m_replies++;
 	if(SC.sub == 5)
-	{	if(m_binding) return 0;                      // empty ack to A0
-		m[0] = (uint8_t)((0x81 + 16 * (k % 8)) ^ ((k / 60) & 1)); return 1; }   // battery bit changes rarely
+	{	if(m_binding) {
+#ifdef MODEL_LOG_REPLIES
+			ev("RXR", m, 0, -1);
+#endif
+			return 0; }                              // empty ack to A0
+		m[0] = (uint8_t)((0x81 + 16 * (k % 8)) ^ ((k / 60) & 1));   // battery bit changes rarely
+#ifdef MODEL_LOG_REPLIES
+		ev("RXR", m, 1, -1);
+#endif
+		return 1; }
 	// legacy: 3-byte telemetry {id2, id3, low battery}; every 7th with a wrong identity, every 11th 2 bytes long
 	if(k % 11 == 10) { m[0] = m_id2; m[1] = m_id3; return len >= 2 ? 2 : len; }
 	m[0] = k % 7 == 6 ? (uint8_t)(m_id2 ^ 0x5A) : m_id2; m[1] = m_id3; m[2] = (uint8_t)((k / 3) & 1);

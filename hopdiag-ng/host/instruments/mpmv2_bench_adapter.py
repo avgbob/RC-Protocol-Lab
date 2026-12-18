@@ -128,6 +128,16 @@ class Mpmv2Bench:
         self.active = True
         self._log(Event(time.monotonic_ns(), "note", "active run authorised", None, {"run": run_id, "ack": operator_ack}))
 
+    def mark(self, text: str):
+        """Operator/automatic marker: written to the event log and the raw transcript, never sent to the device
+        (same record type 'M' as mpm_bench_capture.py)."""
+        self._log(Event(time.monotonic_ns(), "marker", text, None, {"text": text}))
+        tf = getattr(self.b, "transcript_file", None)
+        if tf:
+            from datetime import datetime, timezone
+            tf.write("%s %d M %s\n" % (datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"), time.monotonic_ns(), text))
+            tf.flush()
+
     def end_active(self):
         self.active = False
 
@@ -285,8 +295,10 @@ def open_bench(port: str, transcript=None):
 
         def _t(self, direction, raw: bytes):
             if self.transcript_file:     # every byte line as received / sent, with host time: the raw evidence
-                self.transcript_file.write("%d %s %s\n" % (time.monotonic_ns(), direction,
-                                                            raw.decode(errors="backslashreplace").rstrip("\r")))
+                from datetime import datetime, timezone
+                self.transcript_file.write("%s %d %s %s\n" % (
+                    datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"), time.monotonic_ns(), direction,
+                    raw.decode(errors="backslashreplace").rstrip("\r")))
                 self.transcript_file.flush()
 
         def cmd(self, line, timeout=2.0):
@@ -300,7 +312,7 @@ def open_bench(port: str, transcript=None):
                     buf += self.ser.read(256)
                 except (serial.SerialException, OSError) as e:
                     self.events.put("!disconnect %s" % e)        # the port went away: capture invalid from here
-                    self._t("!", ("disconnect %s" % e).encode())
+                    self._t("#", ("serial error, capture ends: %s" % e).encode())
                     break
                 while b"\n" in buf:
                     raw, buf = buf.split(b"\n", 1)

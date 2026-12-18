@@ -45,6 +45,9 @@ def discover(raw_records, min_frames: int = 3) -> dict:
             h["payload_lengths"].add(len(m["payload"]) // 2)
             if m["pid"] is not None:
                 h["pids"].add(m["pid"])
+    # chance level: a 16-bit CRC passes by accident with p = 2^-16 per hypothesis tried. Per capture the probe tries
+    # 6 enhanced hypotheses and 192 standard ones (3 address lengths x 2 scrambling x 32 lengths)
+    chance = {True: total * 6 / 65536.0, False: total * 192 / 65536.0}
     # standard mode: among nested hypotheses (same air bytes, different splits) keep the longest constant address
     out = []
     for (addr, enh, scr), h in hyp.items():
@@ -53,10 +56,13 @@ def discover(raw_records, min_frames: int = 3) -> dict:
         nested = [a for (a, e, s), hh in hyp.items() if not e and not enh and s == scr and a != addr
                   and (a.endswith(addr) or addr.endswith(a)) and hh["frames"] >= min_frames]
         longer_constant = [a for a in nested if len(a) > len(addr) and a.endswith(addr)]
+        below = h["frames"] <= max(3.0, 5.0 * chance[enh])
         out.append({"address": addr, "enhanced": enh, "scrambled": scr, "frames": h["frames"],
+                    "chance_level_frames": round(chance[enh], 2),
                     "channels": sorted(h["channels"]), "payload_lengths": sorted(h["payload_lengths"]),
                     "pids_seen": sorted(h["pids"]), "evidence_lines": h["lines"],
-                    "status": ("discovered" if (enh or not longer_constant) else "subsumed by a longer constant address"),
+                    "status": ("below chance level (CRC coincidences expected)" if below else
+                               "discovered" if (enh or not longer_constant) else "subsumed by a longer constant address"),
                     "ambiguous_with": nested if not enh else []})
     out.sort(key=lambda x: (-x["frames"], x["address"]))
     return {"captures": total, "captures_with_valid_frame": valid, "addresses": out,
