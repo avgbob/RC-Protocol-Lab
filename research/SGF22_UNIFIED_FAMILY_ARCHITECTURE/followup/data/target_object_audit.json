@@ -1,0 +1,334 @@
+{
+  "stm32_cortex_m3_os": {
+    "arch_a_existing": {
+      "text": 2064,
+      "rodata": 60,
+      "data": 0,
+      "bss": 8,
+      "rom_total": 2124,
+      "ram_static": 8,
+      "max_fn_stack_bytes": 32,
+      "stack_by_fn": {
+        "F35_start_flight": 16,
+        "SGF22_RF_init": 8,
+        "F35_send_bind": 8,
+        "archA_init": 32,
+        "archA_callback": 32
+      },
+      "init_insns": 126,
+      "callback_insns": 523,
+      "total_insns": 739,
+      "total_branches": 50,
+      "callback_branches": 43,
+      "functions": {
+        "F35_start_flight": {
+          "insns": 37,
+          "branches": 0
+        },
+        "SGF22_RF_init": {
+          "insns": 19,
+          "branches": 1
+        },
+        "F35_send_bind": {
+          "insns": 34,
+          "branches": 2
+        },
+        "archA_init": {
+          "insns": 126,
+          "branches": 4
+        },
+        "archA_callback": {
+          "insns": 523,
+          "branches": 43
+        }
+      }
+    },
+    "arch_b_shared_helpers": {
+      "text": 2018,
+      "rodata": 69,
+      "data": 0,
+      "bss": 7,
+      "rom_total": 2087,
+      "ram_static": 7,
+      "max_fn_stack_bytes": 32,
+      "stack_by_fn": {
+        "sgf22_telem_reset": 0,
+        "sgf22_telem_update": 16,
+        "f35_enter_flight": 16,
+        "sgf22_rf_init_common": 16,
+        "f35_tx_bind": 8,
+        "sgf22_pack_trea": 8,
+        "sgf22_telem_tick": 0,
+        "archB_init": 24,
+        "archB_callback": 32
+      },
+      "init_insns": 116,
+      "callback_insns": 429,
+      "total_insns": 717,
+      "total_branches": 54,
+      "callback_branches": 37,
+      "functions": {
+        "sgf22_telem_reset": {
+          "insns": 17,
+          "branches": 0
+        },
+        "sgf22_telem_update": {
+          "insns": 34,
+          "branches": 6
+        },
+        "f35_enter_flight": {
+          "insns": 24,
+          "branches": 1
+        },
+        "sgf22_rf_init_common": {
+          "insns": 19,
+          "branches": 1
+        },
+        "f35_tx_bind": {
+          "insns": 29,
+          "branches": 2
+        },
+        "sgf22_pack_trea": {
+          "insns": 15,
+          "branches": 0
+        },
+        "sgf22_telem_tick": {
+          "insns": 34,
+          "branches": 3
+        },
+        "archB_init": {
+          "insns": 116,
+          "branches": 4
+        },
+        "archB_callback": {
+          "insns": 429,
+          "branches": 37
+        }
+      }
+    },
+    "arch_c_profile_engine": {
+      "text": 2022,
+      "rodata": 190,
+      "data": 0,
+      "bss": 12,
+      "rom_total": 2212,
+      "ram_static": 12,
+      "max_fn_stack_bytes": 24,
+      "stack_by_fn": {
+        "eng_telem_reset": 0,
+        "eng_telem_push": 16,
+        "eng_start_flight": 16,
+        "eng_tx_a0a1": 8,
+        "eng_pack_trea": 8,
+        "eng_build_and_tx_data": 24,
+        "archC_init": 24,
+        "archC_callback": 24
+      },
+      "init_insns": 139,
+      "callback_insns": 281,
+      "total_insns": 755,
+      "total_branches": 63,
+      "callback_branches": 32,
+      "functions": {
+        "eng_telem_reset": {
+          "insns": 17,
+          "branches": 0
+        },
+        "eng_telem_push": {
+          "insns": 34,
+          "branches": 6
+        },
+        "eng_start_flight": {
+          "insns": 36,
+          "branches": 1
+        },
+        "eng_tx_a0a1": {
+          "insns": 29,
+          "branches": 2
+        },
+        "eng_pack_trea": {
+          "insns": 15,
+          "branches": 0
+        },
+        "eng_build_and_tx_data": {
+          "insns": 204,
+          "branches": 13
+        },
+        "archC_init": {
+          "insns": 139,
+          "branches": 9
+        },
+        "archC_callback": {
+          "insns": 281,
+          "branches": 32
+        }
+      }
+    }
+  },
+  "avr_atmega328p_os": {
+    "arch_a_existing": {
+      "text": 2312,
+      "rodata": 60,
+      "data": 0,
+      "bss": 8,
+      "rom_total": 2372,
+      "ram_static": 8,
+      "max_fn_stack_bytes": 10,
+      "stack_by_fn": {
+        "F35_start_flight": 2,
+        "SGF22_RF_init": 2,
+        "F35_send_bind": 2,
+        "archA_init": 10,
+        "archA_callback": 3
+      },
+      "init_insns": 185,
+      "callback_insns": 611,
+      "total_insns": 875,
+      "total_branches": 157,
+      "callback_branches": 140,
+      "functions": {
+        "F35_start_flight": {
+          "insns": 28,
+          "branches": 0
+        },
+        "SGF22_RF_init": {
+          "insns": 18,
+          "branches": 1
+        },
+        "F35_send_bind": {
+          "insns": 33,
+          "branches": 4
+        },
+        "archA_init": {
+          "insns": 185,
+          "branches": 12
+        },
+        "archA_callback": {
+          "insns": 611,
+          "branches": 140
+        }
+      }
+    },
+    "arch_b_shared_helpers": {
+      "text": 2156,
+      "rodata": 69,
+      "data": 0,
+      "bss": 7,
+      "rom_total": 2225,
+      "ram_static": 7,
+      "max_fn_stack_bytes": 4,
+      "stack_by_fn": {
+        "sgf22_telem_reset": 2,
+        "sgf22_telem_update": 2,
+        "f35_enter_flight": 2,
+        "sgf22_rf_init_common": 3,
+        "f35_tx_bind": 2,
+        "sgf22_pack_trea": 4,
+        "sgf22_telem_tick": 2,
+        "archB_init": 4,
+        "archB_callback": 3
+      },
+      "init_insns": 145,
+      "callback_insns": 518,
+      "total_insns": 838,
+      "total_branches": 147,
+      "callback_branches": 111,
+      "functions": {
+        "sgf22_telem_reset": {
+          "insns": 13,
+          "branches": 0
+        },
+        "sgf22_telem_update": {
+          "insns": 31,
+          "branches": 10
+        },
+        "f35_enter_flight": {
+          "insns": 17,
+          "branches": 1
+        },
+        "sgf22_rf_init_common": {
+          "insns": 21,
+          "branches": 1
+        },
+        "f35_tx_bind": {
+          "insns": 38,
+          "branches": 6
+        },
+        "sgf22_pack_trea": {
+          "insns": 18,
+          "branches": 0
+        },
+        "sgf22_telem_tick": {
+          "insns": 37,
+          "branches": 7
+        },
+        "archB_init": {
+          "insns": 145,
+          "branches": 11
+        },
+        "archB_callback": {
+          "insns": 518,
+          "branches": 111
+        }
+      }
+    },
+    "arch_c_profile_engine": {
+      "text": 2418,
+      "rodata": 184,
+      "data": 0,
+      "bss": 10,
+      "rom_total": 2602,
+      "ram_static": 10,
+      "max_fn_stack_bytes": 8,
+      "stack_by_fn": {
+        "eng_telem_reset": 2,
+        "eng_telem_push": 2,
+        "eng_start_flight": 2,
+        "eng_tx_a0a1": 2,
+        "eng_pack_trea": 4,
+        "eng_build_and_tx_data": 2,
+        "archC_init": 8,
+        "archC_callback": 4
+      },
+      "init_insns": 195,
+      "callback_insns": 348,
+      "total_insns": 928,
+      "total_branches": 167,
+      "callback_branches": 73,
+      "functions": {
+        "eng_telem_reset": {
+          "insns": 13,
+          "branches": 0
+        },
+        "eng_telem_push": {
+          "insns": 31,
+          "branches": 10
+        },
+        "eng_start_flight": {
+          "insns": 31,
+          "branches": 4
+        },
+        "eng_tx_a0a1": {
+          "insns": 38,
+          "branches": 6
+        },
+        "eng_pack_trea": {
+          "insns": 18,
+          "branches": 0
+        },
+        "eng_build_and_tx_data": {
+          "insns": 254,
+          "branches": 55
+        },
+        "archC_init": {
+          "insns": 195,
+          "branches": 19
+        },
+        "archC_callback": {
+          "insns": 348,
+          "branches": 73
+        }
+      }
+    }
+  }
+}

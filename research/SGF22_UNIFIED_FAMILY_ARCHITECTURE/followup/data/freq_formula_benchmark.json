@@ -1,0 +1,118 @@
+{
+  "stm32_cortex_m3_os": {
+    "F0_rom_lut_20b": {
+      "text": 16,
+      "rodata": 20,
+      "data": 0,
+      "rom_total": 36,
+      "insns": 5
+    },
+    "F1_pascal_piecewise": {
+      "text": 48,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 48,
+      "insns": 22
+    },
+    "F2_shared_band_offsets": {
+      "text": 46,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 46,
+      "insns": 20
+    },
+    "F3_increment_carry_loop": {
+      "text": 46,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 46,
+      "insns": 20
+    },
+    "F4_bitmask_correction": {
+      "text": 54,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 54,
+      "insns": 21
+    },
+    "F5_bitwise_branchless": {
+      "text": 50,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 50,
+      "insns": 23
+    },
+    "F6_rounding_mixed": {
+      "text": 54,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 54,
+      "insns": 23
+    },
+    "F7_compact_row_delta_lut": {
+      "text": 44,
+      "rodata": 15,
+      "data": 0,
+      "rom_total": 59,
+      "insns": 15
+    }
+  },
+  "avr_atmega328p_os": {
+    "F0_rom_lut_20b": {
+      "text": 26,
+      "rodata": 20,
+      "data": 0,
+      "rom_total": 46,
+      "insns": 13
+    },
+    "F1_pascal_piecewise": {
+      "text": 48,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 48,
+      "insns": 24
+    },
+    "F2_shared_band_offsets": {
+      "text": 50,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 50,
+      "insns": 25
+    },
+    "F3_increment_carry_loop": {
+      "text": 50,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 50,
+      "insns": 25
+    },
+    "F4_bitmask_correction": {
+      "text": 72,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 72,
+      "insns": 36
+    },
+    "F5_bitwise_branchless": {
+      "text": 54,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 54,
+      "insns": 27
+    },
+    "F6_rounding_mixed": {
+      "text": 70,
+      "rodata": 0,
+      "data": 0,
+      "rom_total": 70,
+      "insns": 34
+    },
+    "F7_compact_row_delta_lut": {
+      "text": 46,
+      "rodata": 15,
+      "data": 0,
+      "rom_total": 61,
+      "insns": 23
+    }
+  }
+}
