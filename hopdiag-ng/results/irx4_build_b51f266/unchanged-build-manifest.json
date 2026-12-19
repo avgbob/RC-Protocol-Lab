@@ -1,0 +1,24 @@
+{
+  "format": "hdng-offline-irx4-build/1",
+  "source_sha256": {
+    "irx4_rx.ino": "14f0f41701c2469aadcdd02e8ba4a7cc6a341a81593f10a17ff8ce7e9addd7a8",
+    "hdrx.c": "f9903171c19ccfcdb8adc9c02a6acb4134fbe37a98f3eae59991284aaf9578df",
+    "hdrx.h": "f329bab591c68bdc93b5d0f8d3b13c02c38c17295dc63102acfe0493855fec54"
+  },
+  "command": [
+    "arduino-cli",
+    "compile",
+    "--verbose",
+    "--fqbn",
+    "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
+    "--build-path",
+    "C:\\Users\\yofac\\AppData\\Local\\Temp\\hdng-rx-build-b51f266\\build\\build",
+    "--build-property",
+    "recipe.hooks.objcopy.postobjcopy.01.pattern.windows=cmd /c exit 0",
+    "C:\\Users\\yofac\\AppData\\Local\\Temp\\hdng-rx-build-b51f266\\build\\irx4_rx\\irx4_rx.ino"
+  ],
+  "returncode": 1,
+  "hardware_validated": false,
+  "flash_authorized": false,
+  "intermediate_image": null
+}
