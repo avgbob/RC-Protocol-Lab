@@ -1,0 +1,17 @@
+{
+ "fixture_set": "clamp_multiplier_insufficiency",
+ "provenance": "emulator/simulated",
+ "variants": {
+  "current": "hyp.rank() as implemented",
+  "clamp": "DEF-22 fix only: chance = min(1, (n/84)^k)",
+  "antigravity_patch": "DEF-02 + DEF-22 fixes as specified: exact-length sync match (suffix -> neutral), min(1, .) clamp, and the candidate-period count m applied as a Bonferroni factor: m * chance <= 0.02",
+  "recommended": "open-set, dependence-aware evidence rule (section 6 of the assessment)"
+ },
+ "planner_variants": {
+  "naive": "RatePlanner posterior as implemented",
+  "clamp_095": "min(p, 0.95) applied to every posterior entry",
+  "multiplier_090": "0.9 * p (residual mass to the open alternative)",
+  "temperature_2": "p^(1/2) renormalised",
+  "block_dependence": "recommended: one likelihood ratio per rate block (all tests of one rate read the same structure: comonotone model, largest single-test LR)"
+ }
+}

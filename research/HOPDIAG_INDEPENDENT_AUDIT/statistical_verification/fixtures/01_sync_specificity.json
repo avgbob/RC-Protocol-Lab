@@ -1,0 +1,152 @@
+{
+ "fixture_set": "sync_specificity",
+ "provenance": "emulator/simulated (hand-built observation dictionaries in hyp.observation() format)",
+ "cases": [
+  {
+   "id": "S1_suffix_adversarial",
+   "note": "32-bit observed word whose last 16 bits equal Skyartc's 16-bit sync; the 16 prefix bits are neither CC2500 preamble nor a sync repeat",
+   "truth": "OPEN_SET",
+   "obs": {
+    "sync_word": {
+     "values": [
+      "dead7d7d"
+     ],
+     "from": "capture"
+    },
+    "rf_chip": {
+     "values": [
+      "CC2500"
+     ],
+     "from": "capture"
+    }
+   }
+  },
+  {
+   "id": "S2_preamble_plus_sync_full",
+   "note": "what a CC2500 16-bit-sync link re-anchored to 32 bits looks like: preamble 0xAAAA then 0x7D7D, with payload and measured period",
+   "truth": "Skyartc",
+   "obs": {
+    "sync_word": {
+     "values": [
+      "aaaa7d7d"
+     ],
+     "from": "capture"
+    },
+    "rf_chip": {
+     "values": [
+      "CC2500"
+     ],
+     "from": "capture"
+    },
+    "payload_bytes": {
+     "values": [
+      12
+     ],
+     "from": "capture"
+    },
+    "packet_period_us": {
+     "values": [
+      3000
+     ],
+     "from": "capture"
+    }
+   }
+  },
+  {
+   "id": "S3_sync_repeated_30of32",
+   "note": "CC2500 SYNC_MODE 30/32 (sync word sent twice)",
+   "truth": "Skyartc",
+   "obs": {
+    "sync_word": {
+     "values": [
+      "7d7d7d7d"
+     ],
+     "from": "capture"
+    },
+    "rf_chip": {
+     "values": [
+      "CC2500"
+     ],
+     "from": "capture"
+    },
+    "payload_bytes": {
+     "values": [
+      12
+     ],
+     "from": "capture"
+    },
+    "packet_period_us": {
+     "values": [
+      3000
+     ],
+     "from": "capture"
+    }
+   }
+  },
+  {
+   "id": "S4_hott_sync_and_chip_only",
+   "note": "16-bit aperiodic sync plus chip only: two features, one of them coarse",
+   "truth": "HoTT",
+   "obs": {
+    "sync_word": {
+     "values": [
+      "aaaa2c6e"
+     ],
+     "from": "capture"
+    },
+    "rf_chip": {
+     "values": [
+      "CC2500"
+     ],
+     "from": "capture"
+    }
+   }
+  },
+  {
+   "id": "S5_exact_16bit",
+   "note": "engine 'sync' finding of exactly 16 bits",
+   "truth": "Skyartc",
+   "obs": {
+    "sync_word": {
+     "values": [
+      "7d7d"
+     ],
+     "from": "capture"
+    },
+    "rf_chip": {
+     "values": [
+      "CC2500"
+     ],
+     "from": "capture"
+    }
+   }
+  },
+  {
+   "id": "S6_short_observed_vs_long_db",
+   "note": "observed 16-bit tail of JOYSWAY's 32-bit word: compare returns neutral (asymmetric with S1)",
+   "truth": "JOYSWAY",
+   "obs": {
+    "sync_word": {
+     "values": [
+      "c52a"
+     ],
+     "from": "capture"
+    }
+   }
+  }
+ ],
+ "monte_carlo": {
+  "id": "S7_random_32bit_sync_noise",
+  "draws": 400000,
+  "seed": 20261219,
+  "obs_template": {
+   "rf_chip": {
+    "values": [
+     "CC2500"
+    ],
+    "from": "capture"
+   }
+  },
+  "note": "uniform random 32-bit sync words + CC2500 chip; truth OPEN_SET"
+ }
+}

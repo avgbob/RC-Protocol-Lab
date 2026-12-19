@@ -1,0 +1,87 @@
+{
+ "fixture_set": "open_set",
+ "provenance": "emulator/simulated (observations generated from each database entry's own CONFIRMED_CONSTANT predictions)",
+ "leave_one_out": {
+  "profiles": [
+   "full_capture",
+   "dump_tool"
+  ],
+  "note": "closed-set: the entry is in the DB; open-set: the same observation with the entry removed from the DB (it becomes an unlisted protocol)"
+ },
+ "cases": [
+  {
+   "id": "O1_unknown_partial_overlap",
+   "truth": "OPEN_SET",
+   "channel_scan": "all_84",
+   "note": "unlisted XN297 1M device: 16-byte payload, measured 4000 us period, 4 hop channels, XN297 CRC",
+   "obs": {
+    "payload_bytes": {
+     "values": [
+      16
+     ],
+     "from": "capture"
+    },
+    "bitrate": {
+     "values": [
+      1000000
+     ],
+     "from": "capture"
+    },
+    "framing_family": {
+     "values": [
+      "XN297"
+     ],
+     "from": "capture"
+    },
+    "check": {
+     "values": [
+      "crc16_0x1021"
+     ],
+     "from": "capture"
+    },
+    "packet_period_us": {
+     "values": [
+      4000
+     ],
+     "from": "capture"
+    },
+    "channels": {
+     "values": [
+      2405,
+      2431,
+      2457,
+      2479
+     ],
+     "from": "capture"
+    }
+   }
+  },
+  {
+   "id": "O2_noise_empty",
+   "truth": "OPEN_SET",
+   "obs": {}
+  },
+  {
+   "id": "O3_noise_coarse_only",
+   "truth": "OPEN_SET",
+   "obs": {
+    "bitrate": {
+     "values": [
+      250000
+     ],
+     "from": "tool"
+    },
+    "framing_family": {
+     "values": [
+      "XN297"
+     ],
+     "from": "tool"
+    }
+   }
+  }
+ ],
+ "twin_search": {
+  "id": "O4_twin_ties",
+  "note": "pairs of DB entries whose generated full_capture observations are identical: both must be reported as a tie group, never one named alone"
+ }
+}

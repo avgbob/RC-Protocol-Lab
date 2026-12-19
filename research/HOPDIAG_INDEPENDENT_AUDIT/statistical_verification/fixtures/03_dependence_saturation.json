@@ -1,0 +1,107 @@
+{
+ "fixture_set": "dependence_saturation",
+ "provenance": "emulator/simulated (synthetic dump records through flow.blind -> hyp.observation -> hyp.rank)",
+ "repeat_cycle": {
+  "id": "D1_repeat_hop_cycle",
+  "repeats": [
+   1,
+   2,
+   5,
+   20
+  ],
+  "dwell_packets": 4,
+  "channels": [
+   14,
+   24
+  ],
+  "period_us": 3250,
+  "payload_len": 6,
+  "bitrate": 1000000,
+  "note": "synthetic unlisted transmitter (random 6-byte payloads, no frame check) that shares FX's two channels and one of its periods: one deterministic hop cycle (4 packets on ch 14, then 4 on ch 24, 3250 us apart) repeated; after the first cycle the repeats carry no new information, so any decision change is a repetition artefact",
+  "truth": "OPEN_SET"
+ },
+ "duplicate_timestamps": [
+  {
+   "id": "D2a_all_identical_t",
+   "records": 12,
+   "t_us": "same",
+   "note": "Antigravity QA-FLOW-DT-ZERO case"
+  },
+  {
+   "id": "D2b_duplicated_records_hide_period",
+   "real_packets": 12,
+   "dup_factor": 8,
+   "period_us": 4000,
+   "note": "each real packet reported 8 times with the same timestamp: zero intervals dilute the 15 % recurrence rule"
+  },
+  {
+   "id": "D2c_duplicates_pass_min_frames",
+   "real_packets": 4,
+   "dup_factor": 2,
+   "period_us": 4000,
+   "note": "4 real packets, each printed twice: 8 frames pass MIN_FRAMES = 8"
+  },
+  {
+   "id": "D2d_out_of_order_wrap",
+   "note": "one timestamp earlier than its predecessor: (b-a) & 0xFFFFFFFF gives ~4.29e9 us"
+  }
+ ],
+ "double_count": {
+  "id": "D3_payload_frame_double_count",
+  "truth": "Skyartc",
+  "obs": {
+   "payload_bytes": {
+    "values": [
+     12
+    ],
+    "from": "capture"
+   },
+   "frame_bytes": {
+    "values": [
+     12
+    ],
+    "from": "capture"
+   },
+   "packet_period_us": {
+    "values": [
+     3000
+    ],
+    "from": "capture"
+   }
+  },
+  "note": "payload_bytes and frame_bytes are both predicted from the same database field packet_timing.packet_lengths_bytes"
+ },
+ "planner": {
+  "id": "D4_rate_planner",
+  "scenarios": [
+   {
+    "id": "R1_true_250k",
+    "truth": "250k",
+    "structured_yield": {
+     "250k": 20
+    }
+   },
+   {
+    "id": "R2_out_of_set_alias_500k",
+    "truth": "outside_tested_phys",
+    "structured_yield": {
+     "500k": 6
+    },
+    "note": "a structured non-link source (or an alias) gives >= 5 structured captures at one tested rate; the transmitter is outside the tested PHYs"
+   },
+   {
+    "id": "R3_out_of_set_alias_500k_repeat",
+    "truth": "outside_tested_phys",
+    "structured_yield": {
+     "500k": 6
+    },
+    "max_tries": 2
+   },
+   {
+    "id": "R4_noise_only",
+    "truth": "outside_tested_phys",
+    "structured_yield": {}
+   }
+  ]
+ }
+}

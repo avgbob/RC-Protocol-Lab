@@ -1,0 +1,156 @@
+{
+ "fixture_set": "period_multiplicity",
+ "provenance": "emulator/simulated",
+ "cases": [
+  {
+   "id": "P1_fx_probe_dumptool",
+   "note": "Antigravity DEF-02 item 2 probe: 6-byte XN297 dump on 2414/2424 with a tool interval at one of FX's 10 periods; channels are the dump tool's dwell channels",
+   "truth": "OPEN_SET",
+   "channel_scan": "tool_fixed",
+   "obs": {
+    "payload_bytes": {
+     "values": [
+      6
+     ],
+     "from": "capture"
+    },
+    "channels": {
+     "values": [
+      2414,
+      2424
+     ],
+     "from": "capture"
+    },
+    "packet_period_us": {
+     "values": [
+      3250
+     ],
+     "from": "tool-interval"
+    },
+    "bitrate": {
+     "values": [
+      1000000
+     ],
+     "from": "tool"
+    },
+    "framing_family": {
+     "values": [
+      "XN297"
+     ],
+     "from": "tool"
+    }
+   }
+  },
+  {
+   "id": "P1b_fx_probe_other_period",
+   "truth": "OPEN_SET",
+   "channel_scan": "tool_fixed",
+   "obs": {
+    "payload_bytes": {
+     "values": [
+      6
+     ],
+     "from": "capture"
+    },
+    "channels": {
+     "values": [
+      2414,
+      2424
+     ],
+     "from": "capture"
+    },
+    "packet_period_us": {
+     "values": [
+      10000
+     ],
+     "from": "tool-interval"
+    },
+    "bitrate": {
+     "values": [
+      1000000
+     ],
+     "from": "tool"
+    },
+    "framing_family": {
+     "values": [
+      "XN297"
+     ],
+     "from": "tool"
+    }
+   }
+  },
+  {
+   "id": "P1c_fx_probe_no_interval",
+   "truth": "OPEN_SET",
+   "channel_scan": "tool_fixed",
+   "obs": {
+    "payload_bytes": {
+     "values": [
+      6
+     ],
+     "from": "capture"
+    },
+    "channels": {
+     "values": [
+      2414,
+      2424
+     ],
+     "from": "capture"
+    },
+    "bitrate": {
+     "values": [
+      1000000
+     ],
+     "from": "tool"
+    },
+    "framing_family": {
+     "values": [
+      "XN297"
+     ],
+     "from": "tool"
+    }
+   }
+  }
+ ],
+ "harmonic_sweep": {
+  "id": "P2_harmonic_alias",
+  "multipliers": [
+   0.5,
+   1,
+   2,
+   3
+  ],
+  "note": "for every DB protocol with a period table, the tool interval is k*T for its first period T; count other protocols that gain period support"
+ },
+ "grid": {
+  "id": "P3_dense_grid",
+  "lo_us": 300,
+  "hi_us": 30000,
+  "points": 600,
+  "note": "log-spaced intervals; fraction of the range in which at least one / at least j DB protocols get period support"
+ },
+ "flow_aperiodic": {
+  "id": "P4_jittered_aperiodic_dump",
+  "seed": 7,
+  "packets": 120,
+  "mean_us": 4000,
+  "payload_len": 6,
+  "channels": [
+   14,
+   24
+  ],
+  "note": "exponential inter-arrival times run through flow.blind(); tool-interval candidate and naming recorded"
+ },
+ "monte_carlo": {
+  "id": "P5_random_dump_noise",
+  "draws": 1500,
+  "seed": 424242,
+  "note": "payload length uniform 3..32, two distinct channels uniform from 0..83 (tool dwell), tool interval log-uniform 300..30000 us, bitrate 1M tool, framing XN297 tool; truth OPEN_SET"
+ },
+ "monte_carlo_structured": {
+  "id": "P5b_operator_tuned_dump",
+  "draws": 1500,
+  "seed": 515151,
+  "note": "as P5, but the two dwell channels are two channels of a randomly chosen DB channel table (the operator tuned the dump tool to a listed protocol's channels); the transmitter itself is unlisted; truth OPEN_SET"
+ }
+}
