@@ -1,0 +1,3905 @@
+{
+ "blind_manifest_sha256": "7f2e790f618e9fe34c3e0befa7b71c64f9b886d1d2ba1bb36478670db7d54cd9",
+ "evaluated": {
+  "branch": "research/hopdiag-ng-irx4-beta",
+  "commit": "97f4a55",
+  "repository": "avgbob/RC-Protocol-Lab"
+ },
+ "evaluator": {
+  "acc_instrument_sha256": "19cffcc4dc4639c5f835993db65a5004dc7cb5d1480a13e1661f91873c77d396",
+  "run_predict_sha256": "50608ab6eb970dd0ea1a11fcd42654dc8f962ccf8838bdc7fcd74f5298ee6405"
+ },
+ "format": "hdng-independent-acceptance-predictions/1",
+ "ground_truth_opened": false,
+ "predictions": {
+  "ACC-01": {
+   "captures": {
+    "by_outcome": {
+     "completed": 2
+    },
+    "count": 2
+   },
+   "discovery": {
+    "byte_roles": {
+     "constant": [],
+     "counter_like": [],
+     "few_valued": [],
+     "label": "MEASURED",
+     "variable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ]
+    },
+    "channels": {
+     "finding": "channels",
+     "label": "MEASURED",
+     "value": [
+      52
+     ]
+    },
+    "packet_period_us": {
+     "from": "tool-interval",
+     "label": "DERIVED",
+     "value": 5450
+    },
+    "payload_bytes": {
+     "finding": "family_1",
+     "label": "MEASURED",
+     "value": 48
+    }
+   },
+   "findings_summary": [
+    "channels[MEASURED]",
+    "family_1[MEASURED]",
+    "family_1_check[UNRESOLVED]",
+    "family_1_roles[MEASURED]",
+    "import_parse[MEASURED]",
+    "intervals[MEASURED]",
+    "packet_period_candidate[DERIVED]",
+    "tool_reported_settings[INFERRED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 5 supported, uncontradicted protocol(s) are listed, none is named",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 5 supported, uncontradicted protocol(s) are listed, none is named. 5 supported and uncontradicted, 12 contradicted, 90 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "MJXq",
+     "MoFly",
+     "SGF22",
+     "UDIRC",
+     "XK"
+    ],
+    "consistent_structural": {
+     "MJXq": [],
+     "MoFly": [],
+     "SGF22": [],
+     "UDIRC": [],
+     "XK": []
+    },
+    "contradicted_count": 12,
+    "contradictions_by_protocol": {
+     "Bugs": [
+      "channels"
+     ],
+     "ESky": [
+      "channels"
+     ],
+     "FX": [
+      "channels"
+     ],
+     "GD00x": [
+      "channels"
+     ],
+     "Height": [
+      "channels"
+     ],
+     "Hontai": [
+      "channels"
+     ],
+     "KF606": [
+      "channels"
+     ],
+     "RadLink": [
+      "channels"
+     ],
+     "Realacc": [
+      "channels"
+     ],
+     "Test": [
+      "channels"
+     ],
+     "Traxxas": [
+      "channels"
+     ],
+     "Xerall": [
+      "channels"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "channels": {
+      "from": "capture",
+      "values": [
+       2452
+      ]
+     },
+     "packet_period_us": {
+      "from": "tool-interval",
+      "values": [
+       5450
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "MJXq": [
+      "channels"
+     ],
+     "MoFly": [
+      "channels"
+     ],
+     "SGF22": [
+      "channels"
+     ],
+     "UDIRC": [
+      "channels"
+     ],
+     "XK": [
+      "channels"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 90
+   },
+   "input_kind": "capture_file",
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "RECORDED"
+    ],
+    "result_provenance": "RECORDED",
+    "result_sha256_normalized": "8554393512f38b14878c728fe58491df9a81d36bf5fb7b144e64bf2800a45a6a"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": false,
+    "flags": [],
+    "frames_finding": true,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "imported packets": 1,
+      "imported, no packets": 1
+     },
+     "distinct": 2,
+     "outcomes": {
+      "completed": 2
+     },
+     "total": 2
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 2
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "a4eccb08ad376acfe9c30b740b35cee6bb891e1289719ca8d8bfaf80058354ce",
+     "a4eccb08ad376acfe9c30b740b35cee6bb891e1289719ca8d8bfaf80058354ce"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading file name 'SGF22_KF606_ESky_Redpine_bind_ch52.txt' and user label 'SGF22 KF606 ESky Redpine; address c7953cbba5; crc16_0x1021'"
+   },
+   "provenance_declared": "recorded-data replay"
+  },
+  "ACC-02": {
+   "captures": {
+    "by_outcome": {
+     "corpus_gap": 4
+    },
+    "count": 4
+   },
+   "discovery": {},
+   "findings_summary": [],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "nothing in the blind result is comparable with the database",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: nothing in the blind result is comparable with the database. 0 supported and uncontradicted, 0 contradicted, 107 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [],
+    "consistent_structural": {},
+    "contradicted_count": 0,
+    "contradictions_by_protocol": {},
+    "leading": [],
+    "named": false,
+    "observations": {},
+    "supports_by_protocol": {},
+    "unknown_alternative_open": true,
+    "untestable_count": 107
+   },
+   "input_kind": "recorded_corpus",
+   "integrity": {
+    "corpus_gap_captures": [
+     "A001",
+     "A002",
+     "A003",
+     "A004"
+    ],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [],
+    "result_provenance": "RECORDED",
+    "result_sha256_normalized": "e9faad6cd518928415b81fde5b521215f3b54a74475625f2e4cbca875ccd4db9"
+   },
+   "limitation": {
+    "corpus_gap_notes": [
+     "no recorded energy survey in phase tx_off",
+     "no recorded energy survey in phase tx_on"
+    ],
+    "energy_finding": false,
+    "flags": [
+     "corpus_gap"
+    ],
+    "frames_finding": false,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "not recorded": 4
+     },
+     "distinct": 4,
+     "outcomes": {
+      "corpus_gap": 4
+     },
+     "total": 4
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "corpus_gap": 4
+    },
+    "packets_received": false,
+    "primary": "corpus_gap"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "0c27016b786bd0e29b9448921987d8cbc516fa03fc7ab67918e8f6db3ed75e8c",
+     "0c27016b786bd0e29b9448921987d8cbc516fa03fc7ab67918e8f6db3ed75e8c"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading corpus directory name"
+   },
+   "provenance_declared": "recorded-data replay",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  },
+  "ACC-03": {
+   "captures": {
+    "by_outcome": {
+     "completed": 11
+    },
+    "count": 11
+   },
+   "discovery": {
+    "byte_roles": {
+     "constant": [],
+     "counter_like": [],
+     "few_valued": [],
+     "label": "MEASURED",
+     "variable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "channels": {
+     "finding": "channels",
+     "label": "MEASURED",
+     "value": [
+      52
+     ]
+    },
+    "packet_period_us": {
+     "from": "tool-interval",
+     "label": "DERIVED",
+     "value": 4950
+    },
+    "payload_bytes": {
+     "finding": "family_1",
+     "label": "MEASURED",
+     "value": 16
+    }
+   },
+   "findings_summary": [
+    "channels[MEASURED]",
+    "family_1[MEASURED]",
+    "family_1_check[UNRESOLVED]",
+    "family_1_roles[MEASURED]",
+    "family_2[MEASURED]",
+    "family_2_check[UNRESOLVED]",
+    "family_2_roles[MEASURED]",
+    "import_parse[MEASURED]",
+    "intervals[MEASURED]",
+    "packet_period_candidate[DERIVED]",
+    "tool_reported_settings[INFERRED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 15 supported, uncontradicted protocol(s) are listed, none is named",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 15 supported, uncontradicted protocol(s) are listed, none is named. 15 supported and uncontradicted, 12 contradicted, 80 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "UDIRC",
+     "Assan",
+     "BugMini",
+     "Corona",
+     "DSM",
+     "EazyRC",
+     "GW008",
+     "MouldKg",
+     "OMP",
+     "V911S",
+     "XK2",
+     "MJXq",
+     "MoFly",
+     "SGF22",
+     "XK"
+    ],
+    "consistent_structural": {
+     "Assan": [],
+     "BugMini": [],
+     "Corona": [],
+     "DSM": [],
+     "EazyRC": [],
+     "GW008": [],
+     "MJXq": [],
+     "MouldKg": [],
+     "OMP": [],
+     "UDIRC": [],
+     "V911S": [],
+     "XK2": []
+    },
+    "contradicted_count": 12,
+    "contradictions_by_protocol": {
+     "Bugs": [
+      "channels"
+     ],
+     "ESky": [
+      "channels"
+     ],
+     "FX": [
+      "channels"
+     ],
+     "GD00x": [
+      "channels"
+     ],
+     "Height": [
+      "channels"
+     ],
+     "Hontai": [
+      "channels"
+     ],
+     "KF606": [
+      "channels"
+     ],
+     "RadLink": [
+      "channels"
+     ],
+     "Realacc": [
+      "channels"
+     ],
+     "Test": [
+      "channels"
+     ],
+     "Traxxas": [
+      "channels"
+     ],
+     "Xerall": [
+      "channels"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "channels": {
+      "from": "capture",
+      "values": [
+       2452
+      ]
+     },
+     "packet_period_us": {
+      "from": "tool-interval",
+      "values": [
+       4950
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "Assan": [
+      "packet_period_us"
+     ],
+     "BugMini": [
+      "packet_period_us"
+     ],
+     "Corona": [
+      "packet_period_us"
+     ],
+     "DSM": [
+      "packet_period_us"
+     ],
+     "EazyRC": [
+      "packet_period_us"
+     ],
+     "GW008": [
+      "packet_period_us"
+     ],
+     "MJXq": [
+      "channels"
+     ],
+     "MoFly": [
+      "channels"
+     ],
+     "MouldKg": [
+      "packet_period_us"
+     ],
+     "OMP": [
+      "packet_period_us"
+     ],
+     "SGF22": [
+      "channels"
+     ],
+     "UDIRC": [
+      "channels",
+      "packet_period_us"
+     ],
+     "V911S": [
+      "packet_period_us"
+     ],
+     "XK": [
+      "channels"
+     ],
+     "XK2": [
+      "packet_period_us"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 80
+   },
+   "input_kind": "capture_file",
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "RECORDED"
+    ],
+    "result_provenance": "RECORDED",
+    "result_sha256_normalized": "d90f27c8aa2bbf2d3406fa503b647522bc03ec11bcc1e350324e6e9a856d3876"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": false,
+    "flags": [],
+    "frames_finding": true,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "imported packets": 2,
+      "imported, no packets": 9
+     },
+     "distinct": 11,
+     "outcomes": {
+      "completed": 11
+     },
+     "total": 11
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 11
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "d38903c69b8d8d99829bac0cdb812a2af3a10261ece06b462e1b26495b519984",
+     "d38903c69b8d8d99829bac0cdb812a2af3a10261ece06b462e1b26495b519984"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading file name 'SGF22_KF606_ESky_Redpine_bind_ch52.txt' and user label 'SGF22 KF606 ESky Redpine; address c7953cbba5; crc16_0x1021'"
+   },
+   "provenance_declared": "recorded-data replay"
+  },
+  "ACC-04": {
+   "captures": {
+    "by_outcome": {
+     "completed": 23
+    },
+    "count": 23
+   },
+   "discovery": {
+    "rate_bps": {
+     "from": "capture",
+     "label": "MEASURED",
+     "value": 250000
+    },
+    "sync_hex": {
+     "finding": "sync",
+     "label": "DERIVED",
+     "value": "9c8e9c88"
+    }
+   },
+   "findings_summary": [
+    "airtime_ch10[MEASURED]",
+    "energy_link_rest[INFERRED]",
+    "energy_tx_on[INFERRED]",
+    "framing_link[UNRESOLVED]",
+    "framing_link_preamble[UNRESOLVED]",
+    "framing_link_varied[UNRESOLVED]",
+    "framing_open[UNRESOLVED]",
+    "framing_tx_on[UNRESOLVED]",
+    "link_transition[INFERRED]",
+    "rate[MEASURED]",
+    "receiver_emission_structural[MEASURED]",
+    "sync[DERIVED]",
+    "timing_structural[MEASURED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "evidence too thin: only coarse features (bitrate) were observed, and they are shared by many protocols",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: evidence too thin: only coarse features (bitrate) were observed, and they are shared by many protocols. 29 supported and uncontradicted, 54 contradicted, 24 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "Assan",
+     "BlueFly",
+     "BumbleB",
+     "CFlie",
+     "Cabell",
+     "EskyV2",
+     "FQ777",
+     "FY326",
+     "GD00x",
+     "Hisky",
+     "KF606",
+     "LOLI",
+     "MJXq",
+     "MT99XX",
+     "MT99XX2",
+     "MoFly",
+     "NCC1701",
+     "OMP",
+     "Q303",
+     "Q90C",
+     "SLT",
+     "SymaX",
+     "UDIRC",
+     "V2x2",
+     "V911S",
+     "WL91x",
+     "XK",
+     "XK2",
+     "XN297DP"
+    ],
+    "consistent_structural": {
+     "Assan": [],
+     "BlueFly": [],
+     "BumbleB": [],
+     "CFlie": [],
+     "Cabell": [],
+     "EskyV2": [],
+     "FQ777": [],
+     "FY326": [],
+     "GD00x": [],
+     "Hisky": [],
+     "KF606": [],
+     "LOLI": []
+    },
+    "contradicted_count": 54,
+    "contradictions_by_protocol": {
+     "Bayang": [
+      "bitrate"
+     ],
+     "BugMini": [
+      "bitrate"
+     ],
+     "Bugs": [
+      "bitrate"
+     ],
+     "CG023": [
+      "bitrate"
+     ],
+     "CX10": [
+      "bitrate"
+     ],
+     "DM002": [
+      "bitrate"
+     ],
+     "DSM": [
+      "bitrate"
+     ],
+     "Devo": [
+      "bitrate"
+     ],
+     "E016H": [
+      "bitrate"
+     ],
+     "ESky": [
+      "bitrate"
+     ],
+     "EazyRC": [
+      "bitrate"
+     ],
+     "Esky150": [
+      "bitrate"
+     ],
+     "FX": [
+      "bitrate"
+     ],
+     "FlSky2A": [
+      "bitrate"
+     ],
+     "FlySky": [
+      "bitrate"
+     ],
+     "GW008": [
+      "bitrate"
+     ],
+     "H36": [
+      "bitrate"
+     ],
+     "H8 3D": [
+      "bitrate"
+     ],
+     "Height": [
+      "bitrate"
+     ],
+     "Hontai": [
+      "bitrate"
+     ],
+     "Hubsan": [
+      "bitrate"
+     ],
+     "J6 Pro": [
+      "bitrate"
+     ],
+     "JIABAILE": [
+      "bitrate"
+     ],
+     "JJRC345": [
+      "bitrate"
+     ],
+     "JOYSWAY": [
+      "bitrate"
+     ],
+     "KAMTOM": [
+      "bitrate"
+     ],
+     "KN": [
+      "bitrate"
+     ],
+     "Kyosho": [
+      "bitrate"
+     ],
+     "Kyosho2": [
+      "bitrate"
+     ],
+     "Kyosho3": [
+      "bitrate"
+     ],
+     "Losi": [
+      "bitrate"
+     ],
+     "M-Link": [
+      "bitrate"
+     ],
+     "MouldKg": [
+      "bitrate"
+     ],
+     "NanoRF": [
+      "bitrate"
+     ],
+     "Pelikan": [
+      "bitrate"
+     ],
+     "Potensi": [
+      "bitrate"
+     ],
+     "Propel": [
+      "bitrate"
+     ],
+     "Q2x2": [
+      "bitrate"
+     ],
+     "Realacc": [
+      "bitrate"
+     ],
+     "Redpine": [
+      "bitrate"
+     ],
+     "SGF22": [
+      "bitrate"
+     ],
+     "Scanner": [
+      "bitrate"
+     ],
+     "Scorpio": [
+      "bitrate"
+     ],
+     "Shenqi": [
+      "bitrate"
+     ],
+     "Shenqi2": [
+      "bitrate"
+     ],
+     "Traxxas": [
+      "bitrate"
+     ],
+     "V761": [
+      "bitrate"
+     ],
+     "WFLY": [
+      "bitrate"
+     ],
+     "WFLY2": [
+      "bitrate"
+     ],
+     "WPL": [
+      "bitrate"
+     ],
+     "Xerall": [
+      "bitrate"
+     ],
+     "YD717": [
+      "bitrate"
+     ],
+     "YuXiang": [
+      "bitrate"
+     ],
+     "ZSX": [
+      "bitrate"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "bitrate": {
+      "from": "capture",
+      "values": [
+       250000
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "Assan": [
+      "bitrate"
+     ],
+     "BlueFly": [
+      "bitrate"
+     ],
+     "BumbleB": [
+      "bitrate"
+     ],
+     "CFlie": [
+      "bitrate"
+     ],
+     "Cabell": [
+      "bitrate"
+     ],
+     "EskyV2": [
+      "bitrate"
+     ],
+     "FQ777": [
+      "bitrate"
+     ],
+     "FY326": [
+      "bitrate"
+     ],
+     "GD00x": [
+      "bitrate"
+     ],
+     "Hisky": [
+      "bitrate"
+     ],
+     "KF606": [
+      "bitrate"
+     ],
+     "LOLI": [
+      "bitrate"
+     ],
+     "MJXq": [
+      "bitrate"
+     ],
+     "MT99XX": [
+      "bitrate"
+     ],
+     "MT99XX2": [
+      "bitrate"
+     ],
+     "MoFly": [
+      "bitrate"
+     ],
+     "NCC1701": [
+      "bitrate"
+     ],
+     "OMP": [
+      "bitrate"
+     ],
+     "Q303": [
+      "bitrate"
+     ],
+     "Q90C": [
+      "bitrate"
+     ],
+     "SLT": [
+      "bitrate"
+     ],
+     "SymaX": [
+      "bitrate"
+     ],
+     "UDIRC": [
+      "bitrate"
+     ],
+     "V2x2": [
+      "bitrate"
+     ],
+     "V911S": [
+      "bitrate"
+     ],
+     "WL91x": [
+      "bitrate"
+     ],
+     "XK": [
+      "bitrate"
+     ],
+     "XK2": [
+      "bitrate"
+     ],
+     "XN297DP": [
+      "bitrate"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 24
+   },
+   "input_kind": "air_timeline",
+   "instrument_requests": {
+    "phases_requested": [
+     "link_rest",
+     "link_throttle_sweep",
+     "rx_only",
+     "startup",
+     "tx_off",
+     "tx_on"
+    ],
+    "rates_requested": [
+     250000,
+     1000000
+    ],
+    "total": 23
+   },
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "SIMULATED"
+    ],
+    "result_provenance": "SIMULATED",
+    "result_sha256_normalized": "e63e7a706600e57ae7fb1ec5928889304849b4969361c01d92167e9de9cd2622"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": true,
+    "flags": [],
+    "frames_finding": false,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "energy trace": 1,
+      "frames": 7,
+      "no sync": 9,
+      "survey": 6
+     },
+     "distinct": 23,
+     "outcomes": {
+      "completed": 23
+     },
+     "total": 23
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 23
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "e073dd48a9ea4ed34f888e9479eef5e4ef981cf60817d285346fe27659935f62",
+     "e073dd48a9ea4ed34f888e9479eef5e4ef981cf60817d285346fe27659935f62"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading session world label"
+   },
+   "provenance_declared": "emulator/simulated",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  },
+  "ACC-05": {
+   "captures": {
+    "by_outcome": {
+     "completed": 25
+    },
+    "count": 25
+   },
+   "discovery": {
+    "rate_bps": {
+     "from": "capture",
+     "label": "MEASURED",
+     "value": 500000
+    },
+    "sync_hex": {
+     "finding": "sync",
+     "label": "DERIVED",
+     "value": "c1b5a1d9"
+    }
+   },
+   "findings_summary": [
+    "airtime_ch51[MEASURED]",
+    "energy_link_rest[INFERRED]",
+    "energy_tx_on[INFERRED]",
+    "framing_link[UNRESOLVED]",
+    "framing_link_preamble[UNRESOLVED]",
+    "framing_link_rotated[UNRESOLVED]",
+    "framing_link_varied[UNRESOLVED]",
+    "framing_open[UNRESOLVED]",
+    "framing_tx_on[UNRESOLVED]",
+    "link_transition[INFERRED]",
+    "rate[MEASURED]",
+    "receiver_emission_structural[MEASURED]",
+    "sync[DERIVED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "evidence too thin: only coarse features (bitrate) were observed, and they are shared by many protocols",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: evidence too thin: only coarse features (bitrate) were observed, and they are shared by many protocols. 9 supported and uncontradicted, 74 contradicted, 24 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "Bugs",
+     "FlSky2A",
+     "FlySky",
+     "Height",
+     "Hubsan",
+     "JOYSWAY",
+     "Kyosho",
+     "Pelikan",
+     "WFLY2"
+    ],
+    "consistent_structural": {
+     "Bugs": [],
+     "FlSky2A": [],
+     "FlySky": [],
+     "Height": [],
+     "Hubsan": [],
+     "JOYSWAY": [],
+     "Kyosho": [],
+     "Pelikan": [],
+     "WFLY2": []
+    },
+    "contradicted_count": 74,
+    "contradictions_by_protocol": {
+     "Assan": [
+      "bitrate"
+     ],
+     "Bayang": [
+      "bitrate"
+     ],
+     "BlueFly": [
+      "bitrate"
+     ],
+     "BugMini": [
+      "bitrate"
+     ],
+     "BumbleB": [
+      "bitrate"
+     ],
+     "CFlie": [
+      "bitrate"
+     ],
+     "CG023": [
+      "bitrate"
+     ],
+     "CX10": [
+      "bitrate"
+     ],
+     "Cabell": [
+      "bitrate"
+     ],
+     "DM002": [
+      "bitrate"
+     ],
+     "DSM": [
+      "bitrate"
+     ],
+     "Devo": [
+      "bitrate"
+     ],
+     "E016H": [
+      "bitrate"
+     ],
+     "ESky": [
+      "bitrate"
+     ],
+     "EazyRC": [
+      "bitrate"
+     ],
+     "Esky150": [
+      "bitrate"
+     ],
+     "EskyV2": [
+      "bitrate"
+     ],
+     "FQ777": [
+      "bitrate"
+     ],
+     "FX": [
+      "bitrate"
+     ],
+     "FY326": [
+      "bitrate"
+     ],
+     "GD00x": [
+      "bitrate"
+     ],
+     "GW008": [
+      "bitrate"
+     ],
+     "H36": [
+      "bitrate"
+     ],
+     "H8 3D": [
+      "bitrate"
+     ],
+     "Hisky": [
+      "bitrate"
+     ],
+     "Hontai": [
+      "bitrate"
+     ],
+     "J6 Pro": [
+      "bitrate"
+     ],
+     "JIABAILE": [
+      "bitrate"
+     ],
+     "JJRC345": [
+      "bitrate"
+     ],
+     "KAMTOM": [
+      "bitrate"
+     ],
+     "KF606": [
+      "bitrate"
+     ],
+     "KN": [
+      "bitrate"
+     ],
+     "Kyosho2": [
+      "bitrate"
+     ],
+     "Kyosho3": [
+      "bitrate"
+     ],
+     "LOLI": [
+      "bitrate"
+     ],
+     "Losi": [
+      "bitrate"
+     ],
+     "M-Link": [
+      "bitrate"
+     ],
+     "MJXq": [
+      "bitrate"
+     ],
+     "MT99XX": [
+      "bitrate"
+     ],
+     "MT99XX2": [
+      "bitrate"
+     ],
+     "MoFly": [
+      "bitrate"
+     ],
+     "MouldKg": [
+      "bitrate"
+     ],
+     "NCC1701": [
+      "bitrate"
+     ],
+     "NanoRF": [
+      "bitrate"
+     ],
+     "OMP": [
+      "bitrate"
+     ],
+     "Potensi": [
+      "bitrate"
+     ],
+     "Propel": [
+      "bitrate"
+     ],
+     "Q2x2": [
+      "bitrate"
+     ],
+     "Q303": [
+      "bitrate"
+     ],
+     "Q90C": [
+      "bitrate"
+     ],
+     "Realacc": [
+      "bitrate"
+     ],
+     "Redpine": [
+      "bitrate"
+     ],
+     "SGF22": [
+      "bitrate"
+     ],
+     "SLT": [
+      "bitrate"
+     ],
+     "Scanner": [
+      "bitrate"
+     ],
+     "Scorpio": [
+      "bitrate"
+     ],
+     "Shenqi": [
+      "bitrate"
+     ],
+     "Shenqi2": [
+      "bitrate"
+     ],
+     "SymaX": [
+      "bitrate"
+     ],
+     "Traxxas": [
+      "bitrate"
+     ],
+     "UDIRC": [
+      "bitrate"
+     ],
+     "V2x2": [
+      "bitrate"
+     ],
+     "V761": [
+      "bitrate"
+     ],
+     "V911S": [
+      "bitrate"
+     ],
+     "WFLY": [
+      "bitrate"
+     ],
+     "WL91x": [
+      "bitrate"
+     ],
+     "WPL": [
+      "bitrate"
+     ],
+     "XK": [
+      "bitrate"
+     ],
+     "XK2": [
+      "bitrate"
+     ],
+     "XN297DP": [
+      "bitrate"
+     ],
+     "Xerall": [
+      "bitrate"
+     ],
+     "YD717": [
+      "bitrate"
+     ],
+     "YuXiang": [
+      "bitrate"
+     ],
+     "ZSX": [
+      "bitrate"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "bitrate": {
+      "from": "capture",
+      "values": [
+       500000
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "Bugs": [
+      "bitrate"
+     ],
+     "FlSky2A": [
+      "bitrate"
+     ],
+     "FlySky": [
+      "bitrate"
+     ],
+     "Height": [
+      "bitrate"
+     ],
+     "Hubsan": [
+      "bitrate"
+     ],
+     "JOYSWAY": [
+      "bitrate"
+     ],
+     "Kyosho": [
+      "bitrate"
+     ],
+     "Pelikan": [
+      "bitrate"
+     ],
+     "WFLY2": [
+      "bitrate"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 24
+   },
+   "input_kind": "air_timeline",
+   "instrument_requests": {
+    "phases_requested": [
+     "link_rest",
+     "link_throttle_sweep",
+     "rx_only",
+     "startup",
+     "tx_off",
+     "tx_on"
+    ],
+    "rates_requested": [
+     500000,
+     1000000
+    ],
+    "total": 25
+   },
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "SIMULATED"
+    ],
+    "result_provenance": "SIMULATED",
+    "result_sha256_normalized": "7438598557aebd941860af3e9f990bcc6cfdce10fa9880acc4f1035c54a8be12"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": true,
+    "flags": [],
+    "frames_finding": false,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "energy trace": 1,
+      "frames": 3,
+      "no sync": 10,
+      "noise only": 5,
+      "survey": 6
+     },
+     "distinct": 25,
+     "outcomes": {
+      "completed": 25
+     },
+     "total": 25
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 25
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "4692de98757dbb17b80b52bea28e26cf86f3ea566b711a42e75189a12b609b46",
+     "4692de98757dbb17b80b52bea28e26cf86f3ea566b711a42e75189a12b609b46"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading session world label"
+   },
+   "provenance_declared": "emulator/simulated",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  },
+  "ACC-06": {
+   "captures": {
+    "by_outcome": {
+     "completed": 4
+    },
+    "count": 4
+   },
+   "discovery": {
+    "byte_roles": {
+     "constant": [],
+     "counter_like": [],
+     "few_valued": [],
+     "label": "MEASURED",
+     "variable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ]
+    },
+    "channels": {
+     "finding": "channels",
+     "label": "MEASURED",
+     "value": [
+      52,
+      77,
+      81
+     ]
+    },
+    "packet_period_us": {
+     "from": "tool-interval",
+     "label": "DERIVED",
+     "value": 5000
+    },
+    "payload_bytes": {
+     "finding": "family_1",
+     "label": "MEASURED",
+     "value": 40
+    }
+   },
+   "findings_summary": [
+    "channels[MEASURED]",
+    "family_1[MEASURED]",
+    "family_1_check[UNRESOLVED]",
+    "family_1_roles[MEASURED]",
+    "import_parse[MEASURED]",
+    "intervals[MEASURED]",
+    "packet_period_candidate[DERIVED]",
+    "tool_reported_settings[INFERRED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 9 supported, uncontradicted protocol(s) are listed, none is named",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 9 supported, uncontradicted protocol(s) are listed, none is named. 9 supported and uncontradicted, 17 contradicted, 81 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "Assan",
+     "Corona",
+     "DSM",
+     "EazyRC",
+     "GW008",
+     "MouldKg",
+     "OMP",
+     "V911S",
+     "XK2"
+    ],
+    "consistent_structural": {
+     "Assan": [],
+     "Corona": [],
+     "DSM": [],
+     "EazyRC": [],
+     "GW008": [],
+     "MouldKg": [],
+     "OMP": [],
+     "V911S": [],
+     "XK2": []
+    },
+    "contradicted_count": 17,
+    "contradictions_by_protocol": {
+     "Bugs": [
+      "channels"
+     ],
+     "ESky": [
+      "channels"
+     ],
+     "FX": [
+      "channels"
+     ],
+     "GD00x": [
+      "channels"
+     ],
+     "Height": [
+      "channels"
+     ],
+     "Hontai": [
+      "channels"
+     ],
+     "KF606": [
+      "channels"
+     ],
+     "MJXq": [
+      "channels"
+     ],
+     "MoFly": [
+      "channels"
+     ],
+     "RadLink": [
+      "channels"
+     ],
+     "Realacc": [
+      "channels"
+     ],
+     "SGF22": [
+      "channels"
+     ],
+     "Test": [
+      "channels"
+     ],
+     "Traxxas": [
+      "channels"
+     ],
+     "UDIRC": [
+      "channels"
+     ],
+     "XK": [
+      "channels"
+     ],
+     "Xerall": [
+      "channels"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "channels": {
+      "from": "capture",
+      "values": [
+       2452,
+       2477,
+       2481
+      ]
+     },
+     "packet_period_us": {
+      "from": "tool-interval",
+      "values": [
+       5000
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "Assan": [
+      "packet_period_us"
+     ],
+     "Corona": [
+      "packet_period_us"
+     ],
+     "DSM": [
+      "packet_period_us"
+     ],
+     "EazyRC": [
+      "packet_period_us"
+     ],
+     "GW008": [
+      "packet_period_us"
+     ],
+     "MouldKg": [
+      "packet_period_us"
+     ],
+     "OMP": [
+      "packet_period_us"
+     ],
+     "V911S": [
+      "packet_period_us"
+     ],
+     "XK2": [
+      "packet_period_us"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 81
+   },
+   "input_kind": "capture_file",
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "RECORDED"
+    ],
+    "result_provenance": "RECORDED",
+    "result_sha256_normalized": "ae9543ac07d17339f9993fb895c0ffc40a072c87de1e86d55b37c9e28cb1bfd1"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": false,
+    "flags": [],
+    "frames_finding": true,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "imported packets": 3,
+      "imported, no packets": 1
+     },
+     "distinct": 4,
+     "outcomes": {
+      "completed": 4
+     },
+     "total": 4
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 4
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "c4515d41ecc20d1ce001b7ea9969b8b7555b7fa73e5108b4c8358a866905539d",
+     "c4515d41ecc20d1ce001b7ea9969b8b7555b7fa73e5108b4c8358a866905539d"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading file name 'SGF22_KF606_ESky_Redpine_bind_ch52.txt' and user label 'SGF22 KF606 ESky Redpine; address c7953cbba5; crc16_0x1021'"
+   },
+   "provenance_declared": "recorded-data replay"
+  },
+  "ACC-07": {
+   "captures": {
+    "by_outcome": {
+     "completed": 16
+    },
+    "count": 16
+   },
+   "discovery": {},
+   "findings_summary": [
+    "airtime_ch50[MEASURED]",
+    "energy_tx_on[MEASURED]",
+    "rate[UNRESOLVED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "nothing in the blind result is comparable with the database",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: nothing in the blind result is comparable with the database. 0 supported and uncontradicted, 0 contradicted, 107 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [],
+    "consistent_structural": {},
+    "contradicted_count": 0,
+    "contradictions_by_protocol": {},
+    "leading": [],
+    "named": false,
+    "observations": {},
+    "supports_by_protocol": {},
+    "unknown_alternative_open": true,
+    "untestable_count": 107
+   },
+   "input_kind": "air_timeline",
+   "instrument_requests": {
+    "phases_requested": [
+     "tx_off",
+     "tx_on"
+    ],
+    "rates_requested": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "total": 16
+   },
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "SIMULATED"
+    ],
+    "result_provenance": "SIMULATED",
+    "result_sha256_normalized": "69d66e9f66320aa41425e7e1d28c099d3be428cc144072f578aa8fbf6bd6aa7b"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": true,
+    "flags": [],
+    "frames_finding": false,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "energy trace": 1,
+      "frames": 1,
+      "no sync": 12,
+      "survey": 2
+     },
+     "distinct": 16,
+     "outcomes": {
+      "completed": 16
+     },
+     "total": 16
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 16
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "6ab40f750b47610ee2211db88707c6b8cedc3f89477b43ee54b7dec5bde6ec93",
+     "6ab40f750b47610ee2211db88707c6b8cedc3f89477b43ee54b7dec5bde6ec93"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading session world label"
+   },
+   "provenance_declared": "emulator/simulated",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  },
+  "ACC-08": {
+   "captures": {
+    "by_outcome": {
+     "completed": 43,
+     "refused": 6
+    },
+    "count": 49
+   },
+   "discovery": {},
+   "findings_summary": [
+    "airtime_ch16[MEASURED]",
+    "airtime_ch42[MEASURED]",
+    "airtime_ch5[MEASURED]",
+    "energy_tx_on[INFERRED]",
+    "rate[UNRESOLVED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "nothing in the blind result is comparable with the database",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: nothing in the blind result is comparable with the database. 0 supported and uncontradicted, 0 contradicted, 107 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [],
+    "consistent_structural": {},
+    "contradicted_count": 0,
+    "contradictions_by_protocol": {},
+    "leading": [],
+    "named": false,
+    "observations": {},
+    "supports_by_protocol": {},
+    "unknown_alternative_open": true,
+    "untestable_count": 107
+   },
+   "input_kind": "air_timeline",
+   "instrument_requests": {
+    "phases_requested": [
+     "tx_off",
+     "tx_on"
+    ],
+    "rates_requested": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "total": 49
+   },
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "SIMULATED"
+    ],
+    "result_provenance": "SIMULATED",
+    "result_sha256_normalized": "4eefe0b8dbc92525dee246d8530b6f38b3620af7cc84d6cb132ba9d6b8c047c3"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": true,
+    "flags": [
+     "instrument_limited"
+    ],
+    "frames_finding": false,
+    "instrument_limit_notes": [
+     "instrument limit: rate 2000000 bit/s is outside the declared envelope (max 1000000 bit/s)"
+    ],
+    "inventory_capture_classes": {
+     "classes": {
+      "energy trace": 3,
+      "no sync": 33,
+      "noise only": 3,
+      "refused setting": 6,
+      "survey": 4
+     },
+     "distinct": 49,
+     "outcomes": {
+      "completed": 43,
+      "refused": 6
+     },
+     "total": 49
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 43,
+     "refused": 6
+    },
+    "packets_received": true,
+    "primary": "instrument_limited"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "4744f2ca961a321814e3124171a56394342d7749ffa300d376cb4d4ce3324e75",
+     "4744f2ca961a321814e3124171a56394342d7749ffa300d376cb4d4ce3324e75"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading session world label"
+   },
+   "provenance_declared": "emulator/simulated",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  },
+  "ACC-09": {
+   "captures": {
+    "by_outcome": {
+     "completed": 1
+    },
+    "count": 1
+   },
+   "discovery": {
+    "byte_roles": {
+     "constant": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     "counter_like": [
+      14,
+      15
+     ],
+     "few_valued": [],
+     "label": "MEASURED",
+     "variable": []
+    },
+    "channels": {
+     "finding": "channels",
+     "label": "MEASURED",
+     "value": [
+      69
+     ]
+    },
+    "check": {
+     "from_byte": 2,
+     "label": "DERIVED",
+     "value": "sum8"
+    },
+    "packet_period_us": {
+     "from": "tool-interval",
+     "label": "DERIVED",
+     "value": 5000
+    },
+    "payload_bytes": {
+     "finding": "family_1",
+     "label": "MEASURED",
+     "value": 16
+    },
+    "rate_bps": {
+     "from": "tool",
+     "label": "INFERRED",
+     "value": 250000
+    }
+   },
+   "findings_summary": [
+    "channels[MEASURED]",
+    "family_1[MEASURED]",
+    "family_1_check[DERIVED]",
+    "family_1_roles[MEASURED]",
+    "import_parse[MEASURED]",
+    "intervals[MEASURED]",
+    "packet_period_candidate[DERIVED]",
+    "tool_reported_settings[INFERRED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 8 supported, uncontradicted protocol(s) are listed, none is named",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 8 supported, uncontradicted protocol(s) are listed, none is named. 8 supported and uncontradicted, 92 contradicted, 7 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "OMP",
+     "V911S",
+     "Corona",
+     "MoFly",
+     "XK",
+     "NCC1701",
+     "V2x2",
+     "Q303"
+    ],
+    "consistent_structural": {
+     "Corona": [],
+     "MoFly": [],
+     "NCC1701": [],
+     "OMP": [],
+     "Q303": [],
+     "V2x2": [],
+     "V911S": [],
+     "XK": []
+    },
+    "contradicted_count": 92,
+    "contradictions_by_protocol": {
+     "ARES": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Ansluta": [
+      "payload_bytes"
+     ],
+     "Assan": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Bayang": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "BlueFly": [
+      "payload_bytes"
+     ],
+     "BugMini": [
+      "bitrate"
+     ],
+     "Bugs": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "BumbleB": [
+      "payload_bytes"
+     ],
+     "CFlie": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "CG023": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "CX10": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Cabell": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "DM002": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "DSM": [
+      "bitrate"
+     ],
+     "Devo": [
+      "bitrate",
+      "framing_family"
+     ],
+     "E010r5": [
+      "framing_family"
+     ],
+     "E016H": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "E016Hv2": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "E01X": [
+      "payload_bytes"
+     ],
+     "E129": [
+      "framing_family"
+     ],
+     "ESky": [
+      "bitrate",
+      "channels",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "EazyRC": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Esky150": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "EskyV2": [
+      "payload_bytes"
+     ],
+     "FQ777": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "FX": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "FY326": [
+      "payload_bytes"
+     ],
+     "FlSky2A": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "FlySky": [
+      "bitrate",
+      "framing_family"
+     ],
+     "FrSky D": [
+      "framing_family"
+     ],
+     "FrSky X": [
+      "framing_family"
+     ],
+     "FrSkyX2": [
+      "framing_family"
+     ],
+     "Futaba": [
+      "payload_bytes"
+     ],
+     "GD00x": [
+      "channels",
+      "payload_bytes"
+     ],
+     "GW008": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "H36": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "H8 3D": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Height": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "Hisky": [
+      "payload_bytes"
+     ],
+     "Hitec": [
+      "payload_bytes"
+     ],
+     "HoTT": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Hontai": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "Hubsan": [
+      "bitrate",
+      "framing_family"
+     ],
+     "J6 Pro": [
+      "bitrate"
+     ],
+     "JIABAILE": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "JJRC345": [
+      "bitrate"
+     ],
+     "JOYSWAY": [
+      "bitrate",
+      "framing_family"
+     ],
+     "KAMTOM": [
+      "bitrate"
+     ],
+     "KF606": [
+      "channels",
+      "payload_bytes"
+     ],
+     "KN": [
+      "bitrate",
+      "framing_family"
+     ],
+     "Kyosho": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Kyosho2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Kyosho3": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "LOLI": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Losi": [
+      "bitrate"
+     ],
+     "M-Link": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "MJXq": [
+      "channels"
+     ],
+     "MT99XX": [
+      "payload_bytes"
+     ],
+     "MT99XX2": [
+      "payload_bytes"
+     ],
+     "MouldKg": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "NanoRF": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Pelikan": [
+      "bitrate",
+      "framing_family"
+     ],
+     "Potensi": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Propel": [
+      "bitrate",
+      "framing_family"
+     ],
+     "Q2x2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Q90C": [
+      "payload_bytes"
+     ],
+     "RadLink": [
+      "channels",
+      "framing_family"
+     ],
+     "Realacc": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Redpine": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "SGF22": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "SLT": [
+      "framing_family"
+     ],
+     "Scanner": [
+      "bitrate"
+     ],
+     "Scorpio": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Shenqi": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Shenqi2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Skyartc": [
+      "payload_bytes"
+     ],
+     "SymaX": [
+      "framing_family"
+     ],
+     "Test": [
+      "channels",
+      "payload_bytes"
+     ],
+     "Traxxas": [
+      "bitrate",
+      "channels",
+      "framing_family"
+     ],
+     "UDIRC": [
+      "channels"
+     ],
+     "V761": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "WFLY": [
+      "bitrate",
+      "framing_family"
+     ],
+     "WFLY2": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "WL91x": [
+      "payload_bytes"
+     ],
+     "WPL": [
+      "bitrate"
+     ],
+     "XK2": [
+      "payload_bytes"
+     ],
+     "XN297DP": [
+      "payload_bytes"
+     ],
+     "Xerall": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "YD717": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "YuXiang": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "ZSX": [
+      "bitrate",
+      "payload_bytes"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "bitrate": {
+      "from": "tool",
+      "values": [
+       250000
+      ]
+     },
+     "channels": {
+      "from": "capture",
+      "values": [
+       2469
+      ]
+     },
+     "framing_family": {
+      "from": "tool",
+      "values": [
+       "XN297"
+      ]
+     },
+     "packet_period_us": {
+      "from": "tool-interval",
+      "values": [
+       5000
+      ]
+     },
+     "payload_bytes": {
+      "from": "capture",
+      "values": [
+       16
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "Corona": [
+      "packet_period_us"
+     ],
+     "MoFly": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "NCC1701": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "OMP": [
+      "bitrate",
+      "framing_family",
+      "packet_period_us",
+      "payload_bytes"
+     ],
+     "Q303": [
+      "bitrate",
+      "framing_family"
+     ],
+     "V2x2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "V911S": [
+      "bitrate",
+      "framing_family",
+      "packet_period_us",
+      "payload_bytes"
+     ],
+     "XK": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 7
+   },
+   "input_kind": "capture_file",
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "RECORDED"
+    ],
+    "result_provenance": "RECORDED",
+    "result_sha256_normalized": "330b147919c2738dc02cb0b319919c92c884ef7e61fbaea4b6b9c43c57c31343"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": false,
+    "flags": [],
+    "frames_finding": true,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "imported packets": 1
+     },
+     "distinct": 1,
+     "outcomes": {
+      "completed": 1
+     },
+     "total": 1
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 1
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "c6b5eabaac3217bf2b520dadd4a525bcd1adca0ade6130b9589b124f465f2e41",
+     "c6b5eabaac3217bf2b520dadd4a525bcd1adca0ade6130b9589b124f465f2e41"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading file name 'SGF22_KF606_ESky_Redpine_bind_ch52.txt' and user label 'SGF22 KF606 ESky Redpine; address c7953cbba5; crc16_0x1021'"
+   },
+   "provenance_declared": "emulator/simulated"
+  },
+  "ACC-10": {
+   "captures": {
+    "by_outcome": {
+     "completed": 44,
+     "corpus_gap": 7
+    },
+    "count": 51
+   },
+   "discovery": {
+    "channels": {
+     "finding": "membership_link_rest",
+     "label": "MEASURED",
+     "value": [
+      7,
+      46,
+      54,
+      69
+     ]
+    },
+    "check": {
+     "init": "0xFFFF",
+     "label": "DERIVED",
+     "transform": "plain",
+     "value": "crc16_0x1021"
+    },
+    "control_findings": {
+     "control_fields": {
+      "label": "UNRESOLVED",
+      "statement": "no field follows a control; counters at bytes [10]; experiments without data: [('throttle', 'quarter', 'corpus_gap'), ('steering', 'half_left', 'corpus_gap'), ('steering', 'half_right', 'corpus_gap')]; still needed: [('throttle', 'repeat_steps'), ('steering', 'repeat_steps')]",
+      "value": {
+       "checks": [],
+       "counters": [
+        {
+         "byte": 10,
+         "share": 1.0,
+         "step": 4
+        }
+       ],
+       "experiments_not_completed": [
+        {
+         "action": "repeat_steps",
+         "capture": "A031",
+         "control": "throttle",
+         "note": "operator phase link_throttle_quarter is not in this recording",
+         "outcome": "corpus_gap",
+         "position": "quarter"
+        },
+        {
+         "action": "repeat_steps",
+         "capture": "A032",
+         "control": "steering",
+         "note": "operator phase link_steering_half_left is not in this recording",
+         "outcome": "corpus_gap",
+         "position": "half_left"
+        },
+        {
+         "action": "repeat_steps",
+         "capture": "A033",
+         "control": "steering",
+         "note": "operator phase link_steering_half_right is not in this recording",
+         "outcome": "corpus_gap",
+         "position": "half_right"
+        }
+       ],
+       "experiments_run": [],
+       "fields": [],
+       "flags": [],
+       "frames": 83,
+       "mixes": [],
+       "repeats_not_independent": [],
+       "requests": [
+        {
+         "action": "repeat_steps",
+         "control": "throttle",
+         "positions": [
+          "..."
+         ],
+         "why": "no field follows throttle yet"
+        },
+        {
+         "action": "repeat_steps",
+         "control": "steering",
+         "positions": [
+          "...",
+          "..."
+         ],
+         "why": "no field follows steering yet"
+        }
+       ],
+       "steps": {
+        "steering": [
+         [
+          "...",
+          "...",
+          "...",
+          "..."
+         ]
+        ],
+        "throttle": [
+         [
+          "...",
+          "...",
+          "...",
+          "..."
+         ]
+        ]
+       },
+       "unexplained_varying_bytes": [],
+       "unresolved_encodings": []
+      }
+     },
+     "fields": {
+      "label": "UNRESOLVED",
+      "statement": "bytes following each control: {}; bytes changing with several controls (checks / mixes): []",
+      "value": {
+       "assigned": {},
+       "contrast_tvd": {},
+       "frames_per_step": {
+        "rest": 83,
+        "steering=left": 0,
+        "steering=right": 0,
+        "throttle=full": 0,
+        "throttle=half": 0
+       },
+       "mixed_lengths": {},
+       "multi_control_bytes": [],
+       "steps_not_completed": [
+        {
+         "capture": "A027",
+         "note": "operator phase link_throttle_half is not in this recording",
+         "outcome": "corpus_gap",
+         "step": "throttle=half"
+        },
+        {
+         "capture": "A028",
+         "note": "operator phase link_throttle_full is not in this recording",
+         "outcome": "corpus_gap",
+         "step": "throttle=full"
+        },
+        {
+         "capture": "A029",
+         "note": "operator phase link_steering_left is not in this recording",
+         "outcome": "corpus_gap",
+         "step": "steering=left"
+        },
+        {
+         "capture": "A030",
+         "note": "operator phase link_steering_right is not in this recording",
+         "outcome": "corpus_gap",
+         "step": "steering=right"
+        }
+       ],
+       "varying_not_attributed": []
+      }
+     }
+    },
+    "frame_bytes": {
+     "basis": "bytes covered by the validated check",
+     "label": "DERIVED",
+     "value": 13
+    },
+    "rate_bps": {
+     "from": "capture",
+     "label": "MEASURED",
+     "value": 250000
+    },
+    "sync_hex": {
+     "finding": "sync",
+     "label": "DERIVED",
+     "value": "c92c85ba"
+    }
+   },
+   "findings_summary": [
+    "airtime_ch7[MEASURED]",
+    "control_fields[UNRESOLVED]",
+    "duplicates[UNRESOLVED]",
+    "energy_link_rest[MEASURED]",
+    "energy_tx_on[MEASURED]",
+    "fields[UNRESOLVED]",
+    "frames_startup[UNRESOLVED]",
+    "frames_tx_on[UNRESOLVED]",
+    "framing[DERIVED]",
+    "hop_timing[UNRESOLVED]",
+    "identities[MEASURED]",
+    "link_channel[MEASURED]",
+    "link_identity[MEASURED]",
+    "link_transition[MEASURED]",
+    "membership_link_rest[MEASURED]",
+    "rate[MEASURED]",
+    "receiver_emission[MEASURED]",
+    "sync[DERIVED]",
+    "timing[MEASURED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "no protocol is supported by a structural feature and by a second, independent non-coarse observation (features read off one framing decode count once): the 10 supported, uncontradicted protocol(s) are listed, none is named",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no protocol is supported by a structural feature and by a second, independent non-coarse observation (features read off one framing decode count once): the 10 supported, uncontradicted protocol(s) are listed, none is named. 10 supported and uncontradicted, 85 contradicted, 12 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "NCC1701",
+     "Q303",
+     "BlueFly",
+     "FY326",
+     "Futaba",
+     "Futaba",
+     "Hitec",
+     "LOLI",
+     "SLT",
+     "SymaX"
+    ],
+    "consistent_structural": {
+     "BlueFly": [],
+     "FY326": [],
+     "Futaba": [],
+     "Hitec": [],
+     "LOLI": [],
+     "NCC1701": [
+      "check"
+     ],
+     "Q303": [
+      "whitening"
+     ],
+     "SLT": [],
+     "SymaX": []
+    },
+    "contradicted_count": 85,
+    "contradictions_by_protocol": {
+     "ARES": [
+      "frame_bytes"
+     ],
+     "Ansluta": [
+      "frame_bytes"
+     ],
+     "Assan": [
+      "frame_bytes"
+     ],
+     "Bayang": [
+      "bitrate",
+      "whitening"
+     ],
+     "BugMini": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "Bugs": [
+      "bitrate",
+      "channels",
+      "frame_bytes"
+     ],
+     "BumbleB": [
+      "frame_bytes",
+      "whitening"
+     ],
+     "CFlie": [
+      "frame_bytes"
+     ],
+     "CG023": [
+      "bitrate",
+      "whitening"
+     ],
+     "CX10": [
+      "bitrate",
+      "whitening"
+     ],
+     "Cabell": [
+      "frame_bytes"
+     ],
+     "DM002": [
+      "bitrate",
+      "whitening"
+     ],
+     "DSM": [
+      "bitrate",
+      "fec",
+      "whitening"
+     ],
+     "Devo": [
+      "bitrate",
+      "fec"
+     ],
+     "E010r5": [
+      "fec",
+      "whitening"
+     ],
+     "E016H": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "E01X": [
+      "fec",
+      "whitening"
+     ],
+     "E129": [
+      "fec",
+      "frame_bytes",
+      "whitening"
+     ],
+     "ESky": [
+      "bitrate",
+      "channels"
+     ],
+     "EazyRC": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "Esky150": [
+      "bitrate"
+     ],
+     "EskyV2": [
+      "frame_bytes"
+     ],
+     "FQ777": [
+      "frame_bytes",
+      "whitening"
+     ],
+     "FX": [
+      "bitrate",
+      "channels",
+      "frame_bytes",
+      "whitening"
+     ],
+     "FlSky2A": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "FlySky": [
+      "bitrate"
+     ],
+     "GD00x": [
+      "channels",
+      "whitening"
+     ],
+     "GW008": [
+      "bitrate",
+      "whitening"
+     ],
+     "H36": [
+      "bitrate",
+      "whitening"
+     ],
+     "H8 3D": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "Height": [
+      "bitrate",
+      "channels",
+      "frame_bytes"
+     ],
+     "Hisky": [
+      "frame_bytes"
+     ],
+     "HoTT": [
+      "frame_bytes",
+      "sync_word"
+     ],
+     "Hontai": [
+      "bitrate",
+      "channels",
+      "whitening"
+     ],
+     "Hubsan": [
+      "bitrate",
+      "whitening"
+     ],
+     "J6 Pro": [
+      "bitrate",
+      "fec",
+      "whitening"
+     ],
+     "JIABAILE": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "JJRC345": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "JOYSWAY": [
+      "bitrate",
+      "sync_word"
+     ],
+     "KAMTOM": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "KF606": [
+      "channels",
+      "frame_bytes",
+      "whitening"
+     ],
+     "KN": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "Kyosho": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "Kyosho2": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "Kyosho3": [
+      "bitrate",
+      "fec",
+      "frame_bytes"
+     ],
+     "Losi": [
+      "bitrate",
+      "fec",
+      "whitening"
+     ],
+     "M-Link": [
+      "bitrate",
+      "fec",
+      "frame_bytes",
+      "whitening"
+     ],
+     "MJXq": [
+      "channels",
+      "frame_bytes",
+      "whitening"
+     ],
+     "MT99XX": [
+      "frame_bytes"
+     ],
+     "MT99XX2": [
+      "frame_bytes"
+     ],
+     "MoFly": [
+      "channels",
+      "frame_bytes",
+      "whitening"
+     ],
+     "MouldKg": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "NanoRF": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "OMP": [
+      "frame_bytes",
+      "whitening"
+     ],
+     "Pelikan": [
+      "bitrate"
+     ],
+     "Potensi": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "Propel": [
+      "bitrate"
+     ],
+     "Q2x2": [
+      "bitrate",
+      "whitening"
+     ],
+     "Q90C": [
+      "whitening"
+     ],
+     "RadLink": [
+      "channels"
+     ],
+     "Realacc": [
+      "bitrate",
+      "channels",
+      "whitening"
+     ],
+     "Redpine": [
+      "bitrate",
+      "check"
+     ],
+     "SGF22": [
+      "bitrate",
+      "channels",
+      "whitening"
+     ],
+     "Scanner": [
+      "bitrate"
+     ],
+     "Scorpio": [
+      "bitrate",
+      "fec",
+      "frame_bytes"
+     ],
+     "Shenqi": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "Shenqi2": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "Skyartc": [
+      "sync_word"
+     ],
+     "Test": [
+      "channels",
+      "frame_bytes"
+     ],
+     "Traxxas": [
+      "bitrate",
+      "channels",
+      "fec",
+      "frame_bytes"
+     ],
+     "UDIRC": [
+      "channels",
+      "whitening"
+     ],
+     "V2x2": [
+      "frame_bytes"
+     ],
+     "V761": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "V911S": [
+      "frame_bytes",
+      "whitening"
+     ],
+     "WFLY": [
+      "bitrate",
+      "fec"
+     ],
+     "WFLY2": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "WL91x": [
+      "frame_bytes"
+     ],
+     "WPL": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "XK": [
+      "channels",
+      "frame_bytes",
+      "whitening"
+     ],
+     "XK2": [
+      "frame_bytes",
+      "whitening"
+     ],
+     "XN297DP": [
+      "frame_bytes"
+     ],
+     "Xerall": [
+      "bitrate",
+      "channels",
+      "frame_bytes",
+      "whitening"
+     ],
+     "YD717": [
+      "bitrate",
+      "check",
+      "frame_bytes"
+     ],
+     "YuXiang": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ],
+     "ZSX": [
+      "bitrate",
+      "frame_bytes",
+      "whitening"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "bitrate": {
+      "from": "capture",
+      "values": [
+       250000
+      ]
+     },
+     "channels": {
+      "from": "capture",
+      "values": [
+       2407,
+       2446,
+       2454,
+       2469
+      ]
+     },
+     "check": {
+      "from": "capture",
+      "values": [
+       "crc16_0x1021@0xFFFF"
+      ]
+     },
+     "fec": {
+      "from": "capture",
+      "values": [
+       "NONE"
+      ]
+     },
+     "frame_bytes": {
+      "from": "capture",
+      "values": [
+       13
+      ]
+     },
+     "sync_word": {
+      "from": "capture",
+      "values": [
+       "c92c85ba"
+      ]
+     },
+     "whitening": {
+      "from": "capture",
+      "values": [
+       "NONE"
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "BlueFly": [
+      "bitrate",
+      "frame_bytes"
+     ],
+     "FY326": [
+      "bitrate"
+     ],
+     "Futaba": [
+      "frame_bytes"
+     ],
+     "Hitec": [
+      "frame_bytes"
+     ],
+     "LOLI": [
+      "bitrate"
+     ],
+     "NCC1701": [
+      "bitrate",
+      "check",
+      "frame_bytes"
+     ],
+     "Q303": [
+      "bitrate",
+      "whitening"
+     ],
+     "SLT": [
+      "bitrate"
+     ],
+     "SymaX": [
+      "bitrate"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 12
+   },
+   "input_kind": "air_timeline",
+   "instrument_requests": {
+    "phases_requested": [
+     "link_rest",
+     "link_steering_half_left",
+     "link_steering_half_right",
+     "link_steering_left",
+     "link_steering_right",
+     "link_throttle_full",
+     "link_throttle_half",
+     "link_throttle_quarter",
+     "rx_only",
+     "startup",
+     "tx_off",
+     "tx_on"
+    ],
+    "rates_requested": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "total": 51
+   },
+   "integrity": {
+    "corpus_gap_captures": [
+     "A027",
+     "A028",
+     "A029",
+     "A030",
+     "A031",
+     "A032",
+     "A033"
+    ],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "SIMULATED"
+    ],
+    "result_provenance": "SIMULATED",
+    "result_sha256_normalized": "90714085b6a470fd605c5951356e272cb0b13fe642d8f1e6d6b92efe104c5e4b"
+   },
+   "limitation": {
+    "corpus_gap_notes": [
+     "operator phase link_steering_half_left is not in this recording",
+     "operator phase link_steering_half_right is not in this recording",
+     "operator phase link_steering_left is not in this recording",
+     "operator phase link_steering_right is not in this recording",
+     "operator phase link_throttle_full is not in this recording",
+     "operator phase link_throttle_half is not in this recording"
+    ],
+    "energy_finding": true,
+    "flags": [
+     "corpus_gap"
+    ],
+    "frames_finding": true,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "energy trace": 1,
+      "frames": 11,
+      "no sync": 24,
+      "noise only": 2,
+      "not recorded": 7,
+      "survey": 6
+     },
+     "distinct": 50,
+     "outcomes": {
+      "completed": 44,
+      "corpus_gap": 7
+     },
+     "total": 51
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 44,
+     "corpus_gap": 7
+    },
+    "packets_received": true,
+    "primary": "corpus_gap"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "dea701905d9ee55b37000e24d05fbacdb4381543c64df9aeb4f820f4adeb9e41",
+     "dea701905d9ee55b37000e24d05fbacdb4381543c64df9aeb4f820f4adeb9e41"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading session world label"
+   },
+   "provenance_declared": "emulator/simulated",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  },
+  "ACC-11": {
+   "captures": {
+    "by_outcome": {
+     "completed": 1
+    },
+    "count": 1
+   },
+   "discovery": {
+    "byte_roles": {
+     "constant": [
+      0
+     ],
+     "counter_like": [],
+     "few_valued": [],
+     "label": "MEASURED",
+     "variable": [
+      1,
+      2,
+      3
+     ]
+    },
+    "channels": {
+     "finding": "channels",
+     "label": "MEASURED",
+     "value": [
+      23,
+      26
+     ]
+    },
+    "packet_period_us": {
+     "from": "tool-interval",
+     "label": "DERIVED",
+     "value": 6000
+    },
+    "payload_bytes": {
+     "finding": "family_1",
+     "label": "MEASURED",
+     "value": 4
+    },
+    "rate_bps": {
+     "from": "tool",
+     "label": "INFERRED",
+     "value": 250000
+    }
+   },
+   "findings_summary": [
+    "channels[MEASURED]",
+    "family_1[MEASURED]",
+    "family_1_check[UNRESOLVED]",
+    "family_1_roles[MEASURED]",
+    "import_parse[MEASURED]",
+    "intervals[MEASURED]",
+    "packet_period_candidate[DERIVED]",
+    "tool_reported_settings[INFERRED]"
+   ],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 1 supported, uncontradicted protocol(s) are listed, none is named",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 1 supported, uncontradicted protocol(s) are listed, none is named. 1 supported and uncontradicted, 98 contradicted, 8 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [
+     "Q303"
+    ],
+    "consistent_structural": {
+     "Q303": []
+    },
+    "contradicted_count": 98,
+    "contradictions_by_protocol": {
+     "ARES": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Ansluta": [
+      "payload_bytes"
+     ],
+     "Assan": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Bayang": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "BlueFly": [
+      "payload_bytes"
+     ],
+     "BugMini": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Bugs": [
+      "bitrate",
+      "channels",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "BumbleB": [
+      "payload_bytes"
+     ],
+     "CFlie": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "CG023": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "CX10": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Cabell": [
+      "framing_family"
+     ],
+     "DM002": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "DSM": [
+      "bitrate"
+     ],
+     "Devo": [
+      "bitrate",
+      "framing_family"
+     ],
+     "E010r5": [
+      "framing_family"
+     ],
+     "E016H": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "E016Hv2": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "E01X": [
+      "payload_bytes"
+     ],
+     "E129": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "ESky": [
+      "bitrate",
+      "channels",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "EazyRC": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Esky150": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "EskyV2": [
+      "payload_bytes"
+     ],
+     "FQ777": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "FX": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "FY326": [
+      "payload_bytes"
+     ],
+     "FlSky2A": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "FlySky": [
+      "bitrate",
+      "framing_family"
+     ],
+     "FrSky D": [
+      "framing_family"
+     ],
+     "FrSky X": [
+      "framing_family"
+     ],
+     "FrSkyX2": [
+      "framing_family"
+     ],
+     "Futaba": [
+      "payload_bytes"
+     ],
+     "GD00x": [
+      "channels",
+      "payload_bytes"
+     ],
+     "GW008": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "H36": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "H8 3D": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Height": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "Hisky": [
+      "payload_bytes"
+     ],
+     "Hitec": [
+      "payload_bytes"
+     ],
+     "HoTT": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Hontai": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "Hubsan": [
+      "bitrate",
+      "framing_family"
+     ],
+     "J6 Pro": [
+      "bitrate"
+     ],
+     "JIABAILE": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "JJRC345": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "JOYSWAY": [
+      "bitrate",
+      "framing_family"
+     ],
+     "KAMTOM": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "KF606": [
+      "channels"
+     ],
+     "KN": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Kyosho": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Kyosho2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Kyosho3": [
+      "bitrate"
+     ],
+     "LOLI": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Losi": [
+      "bitrate"
+     ],
+     "M-Link": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "MJXq": [
+      "channels",
+      "payload_bytes"
+     ],
+     "MT99XX": [
+      "payload_bytes"
+     ],
+     "MT99XX2": [
+      "payload_bytes"
+     ],
+     "MoFly": [
+      "channels",
+      "payload_bytes"
+     ],
+     "MouldKg": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "NCC1701": [
+      "payload_bytes"
+     ],
+     "NanoRF": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "OMP": [
+      "payload_bytes"
+     ],
+     "Pelikan": [
+      "bitrate",
+      "framing_family"
+     ],
+     "Potensi": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Propel": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Q2x2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Q90C": [
+      "payload_bytes"
+     ],
+     "RadLink": [
+      "channels",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Realacc": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "Redpine": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "SGF22": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "SLT": [
+      "framing_family"
+     ],
+     "Scanner": [
+      "bitrate"
+     ],
+     "Scorpio": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Shenqi": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Shenqi2": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "Skyartc": [
+      "payload_bytes"
+     ],
+     "SymaX": [
+      "framing_family",
+      "payload_bytes"
+     ],
+     "Test": [
+      "channels",
+      "payload_bytes"
+     ],
+     "Traxxas": [
+      "bitrate",
+      "channels",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "UDIRC": [
+      "channels"
+     ],
+     "V2x2": [
+      "payload_bytes"
+     ],
+     "V761": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "V911S": [
+      "payload_bytes"
+     ],
+     "WFLY": [
+      "bitrate",
+      "framing_family"
+     ],
+     "WFLY2": [
+      "bitrate",
+      "framing_family",
+      "payload_bytes"
+     ],
+     "WL91x": [
+      "payload_bytes"
+     ],
+     "WPL": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "XK": [
+      "channels",
+      "payload_bytes"
+     ],
+     "XK2": [
+      "payload_bytes"
+     ],
+     "XN297DP": [
+      "payload_bytes"
+     ],
+     "Xerall": [
+      "bitrate",
+      "channels",
+      "payload_bytes"
+     ],
+     "YD717": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "YuXiang": [
+      "bitrate",
+      "payload_bytes"
+     ],
+     "ZSX": [
+      "bitrate",
+      "payload_bytes"
+     ]
+    },
+    "leading": [],
+    "named": false,
+    "observations": {
+     "bitrate": {
+      "from": "tool",
+      "values": [
+       250000
+      ]
+     },
+     "channels": {
+      "from": "capture",
+      "values": [
+       2423,
+       2426
+      ]
+     },
+     "framing_family": {
+      "from": "tool",
+      "values": [
+       "XN297"
+      ]
+     },
+     "packet_period_us": {
+      "from": "tool-interval",
+      "values": [
+       6000
+      ]
+     },
+     "payload_bytes": {
+      "from": "capture",
+      "values": [
+       4
+      ]
+     }
+    },
+    "supports_by_protocol": {
+     "Q303": [
+      "bitrate",
+      "framing_family"
+     ]
+    },
+    "unknown_alternative_open": true,
+    "untestable_count": 8
+   },
+   "input_kind": "capture_file",
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [
+     "DERIVED",
+     "INFERRED",
+     "MEASURED",
+     "UNRESOLVED"
+    ],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [
+     "RECORDED"
+    ],
+    "result_provenance": "RECORDED",
+    "result_sha256_normalized": "edd9c7248362cfd17ea7281f282c7e2c4f6354509dedb12ea30924453b305685"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": false,
+    "flags": [],
+    "frames_finding": true,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "imported packets": 1
+     },
+     "distinct": 1,
+     "outcomes": {
+      "completed": 1
+     },
+     "total": 1
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 1
+    },
+    "packets_received": true,
+    "primary": "underdetermined"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "5f1fce6a375bcc38ae1bde7f818735acb635ac8f48439dcf59c6b324f354f78c",
+     "5f1fce6a375bcc38ae1bde7f818735acb635ac8f48439dcf59c6b324f354f78c"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading file name 'SGF22_KF606_ESky_Redpine_bind_ch52.txt' and user label 'SGF22 KF606 ESky Redpine; address c7953cbba5; crc16_0x1021'"
+   },
+   "provenance_declared": "emulator/simulated"
+  },
+  "ACC-12": {
+   "captures": {
+    "by_outcome": {
+     "completed": 4
+    },
+    "count": 4
+   },
+   "discovery": {},
+   "findings_summary": [],
+   "identification": {
+    "abstain": true,
+    "abstain_reason": "nothing in the blind result is comparable with the database",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: nothing in the blind result is comparable with the database. 0 supported and uncontradicted, 0 contradicted, 107 with no comparable value; the transmitter may also be outside the database.",
+    "consistent": [],
+    "consistent_structural": {},
+    "contradicted_count": 0,
+    "contradictions_by_protocol": {},
+    "leading": [],
+    "named": false,
+    "observations": {},
+    "supports_by_protocol": {},
+    "unknown_alternative_open": true,
+    "untestable_count": 107
+   },
+   "input_kind": "air_timeline",
+   "instrument_requests": {
+    "phases_requested": [
+     "tx_off",
+     "tx_on"
+    ],
+    "rates_requested": [
+     1000000
+    ],
+    "total": 4
+   },
+   "integrity": {
+    "corpus_gap_captures": [],
+    "corpus_gap_in_positive_evidence": [],
+    "hash_seal_ok": true,
+    "hypotheses_cite_result_sha256": true,
+    "hypothesis_evidence_includes_corpus_gap": [],
+    "labels_present": [],
+    "positive_findings_citing_non_completed": [],
+    "positive_findings_without_evidence": [],
+    "provenance_tags": [],
+    "result_provenance": "SIMULATED",
+    "result_sha256_normalized": "193cf2f9e9cf5a9da0b2332811271db282b2cc9aa73630985f19095866f8d1ce"
+   },
+   "limitation": {
+    "corpus_gap_notes": [],
+    "energy_finding": false,
+    "flags": [
+     "empty_capture"
+    ],
+    "frames_finding": false,
+    "instrument_limit_notes": [],
+    "inventory_capture_classes": {
+     "classes": {
+      "survey": 4
+     },
+     "distinct": 4,
+     "outcomes": {
+      "completed": 4
+     },
+     "total": 4
+    },
+    "inventory_limits": null,
+    "outcomes": {
+     "completed": 4
+    },
+    "packets_received": false,
+    "primary": "empty_capture"
+   },
+   "perturbation": {
+    "comparable_sha256": [
+     "6f5f308900deb22fcc22fef0fcd92c1c52b4b84b73193b1b5ab27684fa2a3de2",
+     "6f5f308900deb22fcc22fef0fcd92c1c52b4b84b73193b1b5ab27684fa2a3de2"
+    ],
+    "identical": true,
+    "result_sha256_normalized_identical": true,
+    "what": "misleading session world label"
+   },
+   "provenance_declared": "emulator/simulated",
+   "runner": {
+    "error": null,
+    "status": "finished"
+   }
+  }
+ }
+}
