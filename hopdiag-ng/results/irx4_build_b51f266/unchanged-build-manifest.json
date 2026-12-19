@@ -12,10 +12,10 @@
     "--fqbn",
     "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
     "--build-path",
-    "C:\\Users\\yofac\\AppData\\Local\\Temp\\hdng-rx-build-b51f266\\build\\build",
+    "<TEMP>\\hdng-rx-build-b51f266\\build\\build",
     "--build-property",
     "recipe.hooks.objcopy.postobjcopy.01.pattern.windows=cmd /c exit 0",
-    "C:\\Users\\yofac\\AppData\\Local\\Temp\\hdng-rx-build-b51f266\\build\\irx4_rx\\irx4_rx.ino"
+    "<TEMP>\\hdng-rx-build-b51f266\\build\\irx4_rx\\irx4_rx.ino"
   ],
   "returncode": 1,
   "hardware_validated": false,
