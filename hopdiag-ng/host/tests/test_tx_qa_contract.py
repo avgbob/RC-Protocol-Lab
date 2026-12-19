@@ -31,3 +31,13 @@ except bridge.Rejected:
 else:
     raise AssertionError("missing abstention reason accepted")
 print("PASS: canonical comparisons, all-abstained reassessment, reason validation")
+
+ancestor = SimpleNamespace(meta=lambda: {"settings": {"followup_of": "grandparent"}})
+child = SimpleNamespace(coll=SimpleNamespace(session=lambda sid: ancestor))
+try:
+    spec.evidence_index(child, {"session": {"followup_of": "parent"}})
+except bridge.Rejected as exc:
+    assert "lineage support" in str(exc)
+else:
+    raise AssertionError("unsupported ancestry accepted")
+print("PASS: chained ancestry fails closed pending RX lineage contract")

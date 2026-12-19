@@ -105,3 +105,25 @@ capture mapping. Claude owns recursive stored replay and collection lineage.
 
 DEF-16 shares the template predicates between compilation and diagnostic
 assessment, retaining each independently observed contradictory property.
+
+### QA checkpoint be33e85
+
+The unmodified independent suite from antigravity f92af56 ran against the TX
+checkout with 16 passed and 22 failed checks. QA-REG-PAYLOAD-REPLAY-HASH,
+QA-REASSESS-KEEPS-ABSTENTIONS, QA-TX-MULTI-CONFLICT and
+QA-WIN-RUNNER-COVERAGE passed. QA-REPLAY-BOOL-INT-PARITY still fails its
+Python equality expectation; assessment now uses the same helper as replay,
+with separate behavioral tests proving True differs from 1 and 2 equals 2.0.
+Other failing checks remain in the RX, collection, planner and GUI ownership
+areas. This run used the TX baseline through ecc2d40; newer RX fixes at
+39f38ea and a45ef7d were fetched and read but have not been merged here.
+
+Focused compiler, schema, all-abstained service reassessment and follow-up
+improvement tests passed. Multi-conflict behavioral coverage asserts rate,
+framing and timing contradictions simultaneously and all corresponding
+missing-evidence requests. Historical replay and assessment tests passed
+with the existing fixture bytes. The prior no-Git packaged acceptance at
+5c7520c remains the portability checkpoint; no fixture digest was regenerated.
+CLI tests now report usage for missing VM/build paths, and schema tests explain
+the pinned requirements when jsonschema is absent. Full simulation continues
+to require the documented existing MSVC VM and pinned MPM-v2 codec build.
