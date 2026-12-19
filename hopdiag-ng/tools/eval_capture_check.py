@@ -8,7 +8,8 @@ mislabeled copies evaluated against that context, and recordings of OTHER transm
 transmitter) that a validator tuned to the F35 could wrongly reject. Expected verdicts were written from what each file
 holds (README_CAPTURE_INDEX.md, the file contents) and the degradation applied, before the run. The P-51 is not used.
 
-"useful" = valid or instrument-limited without a required repeat; "rejected" = a repeat is required."""
+"useful" = valid or instrument-limited without a required repeat; "rejected" = a repeat is required; "undetermined" is
+counted apart (abstention)."""
 import json
 import os
 import re
@@ -87,6 +88,47 @@ def garble(t, every=8):
     return "\n".join(l[: len(l) // 3] + "#~" if i % every == 0 and l.startswith("RX") else l for i, l in enumerate(L)) + "\n"
 
 
+ENH_ADDR = re.compile(r"A= 55 08 00 92 14 ")
+
+
+def readdress(t, addr="9a 3c 51 e7 22", flip=0x5a):
+    """SYNTHETIC other emitter: F35 enhanced lines with another address and every payload byte XOR flip"""
+    def fix(m):
+        b = m.group(2).split()
+        return m.group(1) + " " + " ".join("%02X" % (int(x, 16) ^ flip) for x in b)
+    return PAY.sub(fix, ENH_ADDR.sub("A= %s " % addr.upper(), t))
+
+
+def recode_channel(t, ch):
+    return re.sub(r"(?m)^(RX:\s*\d+us C=)\d+", lambda m: m.group(1) + str(ch), t)
+
+
+def interleave(a, b, every=1):
+    A, B = a.splitlines(), b.splitlines()
+    out, j = [], 0
+    for i, l in enumerate(A):
+        out.append(l)
+        if i % every == every - 1 and j < len(B):
+            out.append(B[j]); j += 1
+    return "\n".join(out) + "\n"
+
+
+def only_channel(t, ch, keep_other=0):
+    L = [l for l in t.splitlines() if ("RX on channel: %d," % ch) in l or not l.startswith("RX on channel")]
+    return "\n".join(L) + "\n"
+
+
+def first_records(t, n):
+    L, k = [], 0
+    for l in t.splitlines():
+        if l.startswith("RX on channel") or l.startswith("RX:"):
+            if k >= n:
+                continue
+            k += 1
+        L.append(l)
+    return "\n".join(L) + "\n"
+
+
 def cases():
     """[(session, id, step, control, text, expected, why, accept_into_context)]"""
     c = []
@@ -118,6 +160,33 @@ def cases():
           (S, "tx_alone_aircraft_on", "tx_alone", None, f35("20261002-150133"), "contradictory", "bound link frames in the transmitter-alone step", False),
           (S, "rest_cut_mid_line", "link_rest", None, cut_mid_line(rest, 0.6), "instrument-limited",
            "stopped mid-line but still thousands of packets: only the fixed channel limits it", False)]
+    # identity: several emitters, ambiguous attribution, identity changes (SYNTHETIC mixtures of real lines)
+    still = f35("20261002-033809")
+    other_far = "".join(recode_channel(readdress(head(rest, 40)), c) for c in (30, 40, 50))
+    c += [(S, "regression_033809", "link_rest", None, still, "instrument-limited",
+           "PERMANENT REGRESSION: the target is on one channel; other identities' channels must not count", False),
+          (S, "regression_foreign_channels", "link_rest", None, interleave(rest, other_far, 25), "instrument-limited",
+           "target on one channel, another emitter on three: still one channel for the target", False),
+          (S, "multi_emitter_session_target", "link_rest", None, interleave(rest, readdress(f35("20261003-141518"))), "instrument-limited",
+           "half the frames from a moving foreign emitter: the session's transmitter is judged alone", False),
+          (S, "control_foreign_moves", "control", "aileron", interleave(still, readdress(thr)), "insufficient",
+           "the target did not move; only a foreign emitter's bytes moved", False),
+          (S, "bind_interleaved", "bind", None, interleave(lines_part(f35("20261002-035844"), 0, 0.6), rest), "undetermined",
+           "two identities interleaved throughout: no separable change", False),
+          (S, "bind_reversed", "bind", None, head(rest, 400) + lines_part(f35("20261002-035844"), 0.5, 1.0), "contradictory",
+           "the link identity first, then the transmitter's search identity: aircraft switched off", False),
+          (S, "tx_alone_aircraft_switched_on", "tx_alone", None, lines_part(f35("20261002-035844"), 0, 0.5) + head(rest, 600), "contradictory",
+           "the session's link identity appears in the transmitter-alone step", False),
+          (S, "rx_alone_foreign_only", "rx_alone", None, readdress(head(rest, 300)), "valid",
+           "another device's packets with the transmitter off: not the transmitter (could be the aircraft)", False)]
+    c += [("ident-nc", "two_emitters_no_context", "link_rest", None, interleave(rest, readdress(rest)), "undetermined",
+           "two emitters in equal share and no session yet: abstain", False),
+          ("ident-nc", "tx_alone_identity_change", "tx_alone", None, lines_part(f35("20261002-035844"), 0, 0.5) + head(rest, 500), "undetermined",
+           "a change of identity during the transmitter-alone step, nothing known yet: abstain", False),
+          ("ident-auto", "regression_auto_foreign_channels", "link_rest", None,
+           only_channel(fam("655_31069818_Dump.5.-.only.TX.powered.on.txt"), 12) + "XN297 dump, address length=5, bitrate=250K\n" +
+           "\n".join(l for l in first_records(open(TX1, encoding="utf-8", errors="replace").read(), 8).splitlines() if l.startswith("RX on")) + "\n",
+           "insufficient", "AUTO output: target on one channel, another identity on several: too few channels for the target", False)]
     # other transmitters: an unfamiliar protocol must not be rejected
     T = "SGF22-family"
     c += [(T, "tx_alone", "tx_alone", None, fam("655_31069818_Dump.5.-.only.TX.powered.on.txt"), "valid", "only TX powered on", True),
@@ -136,7 +205,7 @@ def run():
         r = CC.check(text, step, control=ctl, context=ctx.get(sess, []))
         if keep and r["verdict"] in ("valid", "instrument-limited"):
             ctx.setdefault(sess, []).append(r)
-        useful_exp = exp in ("valid", "instrument-limited")
+        useful_exp = exp in ("valid", "instrument-limited", "undetermined")
         rows.append({"session": sess, "case": cid, "step": step, "control": ctl, "expected": exp, "verdict": r["verdict"],
                      "match": r["verdict"] == exp, "expected_useful": useful_exp, "accepted": not r["repeat"],
                      "instruction": r["instruction"], "reasons": r["reasons"], "why": why, "packets": r["summary"].get("packets")})
