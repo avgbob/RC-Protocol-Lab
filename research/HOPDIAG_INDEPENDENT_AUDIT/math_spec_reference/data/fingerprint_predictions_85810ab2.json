@@ -1,0 +1,3532 @@
+{
+ "format": "hdng-math-spec-db-extract/1",
+ "protocol_count": 107,
+ "protocols": [
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "UNKNOWN",
+   "families": [],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Config",
+   "predictions": {
+    "packet_period_us": [
+     10000
+    ],
+    "rf_chip": "NONE_UTILITY"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Multi_Config.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "ARES",
+   "predictions": {
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     2000,
+     6670
+    ],
+    "payload_bytes": [
+     17
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Ares_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Assan",
+   "predictions": {
+    "bind_channels_mhz": [
+     2403
+    ],
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "framing_family": "NRF24_SB",
+    "packet_period_us": [
+     1000,
+     2000,
+     5000,
+     10000,
+     22520
+    ],
+    "payload_bytes": [
+     20
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/ASSAN_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Bayang",
+   "predictions": {
+    "bind_channels_mhz": [
+     2400,
+     2410
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     600,
+     1000,
+     2000,
+     3400
+    ],
+    "payload_bytes": [
+     15
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Bayang_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF250K_EMU",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "BlueFly",
+   "predictions": {
+    "bind_channels_mhz": [
+     2481
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "packet_period_us": [
+     6000
+    ],
+    "payload_bytes": [
+     12
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Bluefly_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "BumbleB",
+   "predictions": {
+    "bind_channels_mhz": [
+     2442
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     850,
+     9350,
+     10200
+    ],
+    "payload_bytes": [
+     7
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/BUMBLEB_ccnrf.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "STATIC_TABLE_CYCLIC",
+   "name": "Bugs",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "channels_mhz": [
+     2410,
+     2411,
+     2415,
+     2417,
+     2423,
+     2425,
+     2429,
+     2430,
+     2433,
+     2435,
+     2437,
+     2439,
+     2441,
+     2442,
+     2445,
+     2453,
+     2458,
+     2459,
+     2461,
+     2465,
+     2468,
+     2469,
+     2472,
+     2475,
+     2477,
+     2478,
+     2481,
+     2489,
+     2493,
+     2497,
+     2499
+    ],
+    "framing_family": "A7105_NATIVE",
+    "packet_period_us": [
+     6100
+    ],
+    "payload_bytes": [
+     22
+    ],
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Bugs_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "BugMini",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "APP_XOR8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     2000,
+     4840,
+     6840
+    ],
+    "payload_bytes": [
+     16,
+     24
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/BUGSMINI_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Cabell",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "framing_family": "NRF24_ESB",
+    "packet_period_us": [
+     3000
+    ],
+    "payload_bytes": [
+     4
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/CABELL_nrf224l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "CFlie",
+   "predictions": {
+    "bitrate_bps": [
+     250000,
+     1000000,
+     2000000
+    ],
+    "framing_family": "NRF24_ESB",
+    "packet_period_us": [
+     500,
+     10000
+    ],
+    "payload_bytes": [
+     32
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/CFlie_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "CG023",
+   "predictions": {
+    "bind_channels_mhz": [
+     2445
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     4100,
+     8200
+    ],
+    "payload_bytes": [
+     15
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/CG023_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Corona",
+   "predictions": {
+    "packet_period_us": [
+     5000
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Corona_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "CX10",
+   "predictions": {
+    "bind_channels_mhz": [
+     2402
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     1316,
+     6000
+    ],
+    "payload_bytes": [
+     15,
+     19,
+     21
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/CX10_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Devo",
+   "predictions": {
+    "bind_channels_mhz": [
+     2401
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "framing_family": "CYRF6936_NATIVE",
+    "packet_period_us": [
+     900,
+     1200,
+     1300
+    ],
+    "rf_chip": "CYRF6936"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Devo_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "DM002",
+   "predictions": {
+    "bind_channels_mhz": [
+     2439
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     6100
+    ],
+    "payload_bytes": [
+     12
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/DM002_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "DSM",
+   "predictions": {
+    "bind_channels_mhz": [
+     2401,
+     2413
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "packet_period_us": [
+     600,
+     1950,
+     2000,
+     2060,
+     4440,
+     5040,
+     7000,
+     8450,
+     9940,
+     10000,
+     10540,
+     11000,
+     16040
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "CYRF6936_DSSS_PN_CODE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/DSM_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "RF2500",
+   "families": [
+    "other_rf2500"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "E010r5",
+   "predictions": {
+    "fec": [
+     "CYRF_DSSS_SPREADING",
+     "RF2500_4X_REDUNDANT_FEC"
+    ],
+    "framing_family": "RF2500",
+    "packet_period_us": [
+     1183,
+     3400
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "RF2500_SCRAMBLE_TABLE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/E010R5_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "E016H",
+   "predictions": {
+    "bind_channels_mhz": [
+     2480
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     4080
+    ],
+    "payload_bytes": [
+     10
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/E016H_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "E016Hv2",
+   "predictions": {
+    "bind_channels_mhz": [
+     2405
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC"
+    ],
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     10000
+    ],
+    "payload_bytes": [
+     11
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/E016HV2_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "HS6200",
+   "families": [
+    "other_hs6200"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "E01X",
+   "predictions": {
+    "bind_channels_mhz": [
+     2460
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "packet_period_us": [
+     4525,
+     9000
+    ],
+    "payload_bytes": [
+     9,
+     10,
+     15
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "HS6200_SCRAMBLE_TABLE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/E01X_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "RF2500",
+   "families": [
+    "other_rf2500"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "E129",
+   "predictions": {
+    "bind_channels_mhz": [
+     2445
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING",
+     "RF2500_4X_REDUNDANT_FEC"
+    ],
+    "framing_family": "RF2500",
+    "packet_period_us": [
+     1260,
+     3940,
+     4240
+    ],
+    "payload_bytes": [
+     16,
+     19
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "RF2500_SCRAMBLE_TABLE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/E129_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "EazyRC",
+   "predictions": {
+    "bind_channels_mhz": [
+     2418
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     1000,
+     5000,
+     10000
+    ],
+    "payload_bytes": [
+     10
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/EazyRC_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "ESky",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2406,
+     2418,
+     2441,
+     2450
+    ],
+    "framing_family": "NRF24_SB",
+    "packet_period_us": [
+     1190,
+     3333,
+     4830,
+     5000,
+     20300
+    ],
+    "payload_bytes": [
+     13
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/ESky_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Esky150",
+   "predictions": {
+    "bitrate_bps": [
+     2000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "packet_period_us": [
+     2000,
+     4800
+    ],
+    "payload_bytes": [
+     15
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/ESky150_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF250K_EMU",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "EskyV2",
+   "predictions": {
+    "bind_channels_mhz": [
+     2400
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "packet_period_us": [
+     10000,
+     30000,
+     57000
+    ],
+    "payload_bytes": [
+     40
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/ESky150v2_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "FlySky",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "framing_family": "A7105_NATIVE",
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FlySky_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "FlSky2A",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "framing_family": "A7105_NATIVE",
+    "packet_period_us": [
+     1700,
+     2150,
+     3850
+    ],
+    "payload_bytes": [
+     37,
+     38
+    ],
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/AFHDS2A_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "SSV7241",
+   "families": [
+    "other_ssv7241"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "FQ777",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "SOFTWARE_CRC",
+     "SSV7241_CRC16_CCITT_INIT_0x3C18"
+    ],
+    "fec": [
+     "PACKET_BURST_REPEAT_3X"
+    ],
+    "framing_family": "SSV7241",
+    "packet_period_us": [
+     2000
+    ],
+    "payload_bytes": [
+     8
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "SSV7241_XOR_TABLE_30B"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FQ777_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "FrSky D",
+   "predictions": {
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     1300,
+     9000,
+     9200
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyD_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "FrSky V",
+   "predictions": {
+    "check_mechanisms": [
+     "SOFTWARE_CRC"
+    ],
+    "packet_period_us": [
+     9006,
+     53460
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyV_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "FrSky X",
+   "predictions": {
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     400,
+     3400,
+     4000,
+     4200,
+     5200,
+     9000
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyX_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "FrSkyX2",
+   "predictions": {
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     400,
+     3400,
+     4000,
+     4200,
+     5200,
+     9000
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyX_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": null,
+   "families": [],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": null,
+   "name": "FrSkyA",
+   "predictions": {
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Multi_Protos.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "FrSky L",
+   "predictions": {
+    "packet_period_us": [
+     537,
+     1984,
+     2623,
+     2936
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyL_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "SX1276_LORA",
+   "families": [
+    "other_sx1276_lora"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "FrSkyR9",
+   "predictions": {
+    "check_mechanisms": [
+     "SOFTWARE_CRC"
+    ],
+    "packet_period_us": [
+     460,
+     1000,
+     7400,
+     11140,
+     19540
+    ],
+    "rf_chip": "SX1276"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyR9_sx1276.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "SX1276_LORA",
+   "families": [
+    "other_sx1276_lora"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "FrSkyR9",
+   "predictions": {
+    "check_mechanisms": [
+     "SOFTWARE_CRC"
+    ],
+    "packet_period_us": [
+     460,
+     1000,
+     7400,
+     11140,
+     19540
+    ],
+    "rf_chip": "SX1276"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FrSkyR9_sx1276.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Futaba",
+   "predictions": {
+    "packet_period_us": [
+     6800
+    ],
+    "payload_bytes": [
+     13
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Futaba_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Futaba",
+   "predictions": {
+    "packet_period_us": [
+     1625,
+     2000,
+     3175,
+     6800
+    ],
+    "payload_bytes": [
+     13
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Futaba_cc2500.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "FX",
+   "predictions": {
+    "bind_channels_mhz": [
+     2418,
+     2440,
+     2451,
+     2477
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2414,
+     2424
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     500,
+     1600,
+     3250,
+     3285,
+     4500,
+     8124,
+     10000,
+     10270,
+     12194,
+     14066
+    ],
+    "payload_bytes": [
+     3,
+     6,
+     7,
+     8
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FX_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "FY326",
+   "predictions": {
+    "bind_channels_mhz": [
+     2423
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "packet_period_us": [
+     300,
+     1500
+    ],
+    "payload_bytes": [
+     15
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/FY326_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "GD00x",
+   "predictions": {
+    "bind_channels_mhz": [
+     2402,
+     2467
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "channels_mhz": [
+     2405,
+     2406,
+     2414,
+     2422,
+     2437,
+     2438,
+     2454
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     3500,
+     5110
+    ],
+    "payload_bytes": [
+     6,
+     15
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/GD00X_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "GW008",
+   "predictions": {
+    "bind_channels_mhz": [
+     2402
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     850,
+     2400,
+     5000
+    ],
+    "payload_bytes": [
+     15
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/GW008_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "H36",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     1830,
+     3085,
+     10285,
+     10500
+    ],
+    "payload_bytes": [
+     13
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/H36_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "H8 3D",
+   "predictions": {
+    "bind_channels_mhz": [
+     2473
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     1800,
+     3100,
+     9340
+    ],
+    "payload_bytes": [
+     20
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/H8_3D_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Height",
+   "predictions": {
+    "bind_channels_mhz": [
+     2424
+    ],
+    "bitrate_bps": [
+     500000
+    ],
+    "channels_mhz": [
+     2424,
+     2504
+    ],
+    "packet_period_us": [
+     1500,
+     22700
+    ],
+    "payload_bytes": [
+     24
+    ],
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Height_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Hisky",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "packet_period_us": [
+     1000,
+     10000
+    ],
+    "payload_bytes": [
+     10
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Hisky_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Hitec",
+   "predictions": {
+    "bind_channels_mhz": [
+     2414
+    ],
+    "packet_period_us": [
+     462,
+     2000,
+     2736,
+     4636,
+     6458,
+     22500
+    ],
+    "payload_bytes": [
+     13
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Hitec_cc2500.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Hontai",
+   "predictions": {
+    "bind_channels_mhz": [
+     2400,
+     2420
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2405,
+     2425,
+     2440
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     8085,
+     10000,
+     13500
+    ],
+    "payload_bytes": [
+     10,
+     12
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Hontai_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "HoTT",
+   "predictions": {
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     1000,
+     1095,
+     2000,
+     3880,
+     4025,
+     10000
+    ],
+    "payload_bytes": [
+     22,
+     50
+    ],
+    "rf_chip": "CC2500",
+    "sync_type": "CC2500_SYNC_WORD",
+    "sync_word_hex": "2c6e"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/HOTT_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Hubsan",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "framing_family": "A7105_NATIVE",
+    "packet_period_us": [
+     500,
+     3000,
+     4500,
+     15000,
+     28000
+    ],
+    "rf_chip": "A7105",
+    "whitening": [
+     "A7105_HARDWARE_WHITENING"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Hubsan_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Ansluta",
+   "predictions": {
+    "packet_period_us": [
+     65535
+    ],
+    "payload_bytes": [
+     8
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/IKEA_Ansluta_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "J6 Pro",
+   "predictions": {
+    "bind_channels_mhz": [
+     2403
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "packet_period_us": [
+     500,
+     2000,
+     3000,
+     3550,
+     4600,
+     13900,
+     30000
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "CYRF6936_DSSS_PN_CODE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/J6Pro_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "JIABAILE",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "APP_XOR8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     2408,
+     8205,
+     12700
+    ],
+    "payload_bytes": [
+     7,
+     8
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/JIABAILE_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "JJRC345",
+   "predictions": {
+    "bind_channels_mhz": [
+     2405,
+     2440
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     7450
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/JJRC345_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "JOYSWAY",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "framing_family": "A7105_NATIVE",
+    "packet_period_us": [
+     6000
+    ],
+    "rf_chip": "A7105",
+    "sync_type": "A7105_4BYTE_ID_CODE",
+    "sync_word_hex": "5475c52a"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Joysway_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "KAMTOM",
+   "predictions": {
+    "bind_channels_mhz": [
+     2440
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     650,
+     2935,
+     3585
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Kamtom_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "TX_ID_DERIVED",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "KF606",
+   "predictions": {
+    "bind_channels_mhz": [
+     2407
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "channels_mhz": [
+     2432,
+     2435,
+     2446,
+     2448,
+     2449,
+     2451,
+     2468,
+     2471
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     3000
+    ],
+    "payload_bytes": [
+     4
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/KF606_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "KN",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "framing_family": "NRF24_ESB",
+    "packet_period_us": [
+     1000,
+     1200,
+     2000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/KN_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Kyosho",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "payload_bytes": [
+     1
+    ],
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Kyosho_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Kyosho2",
+   "predictions": {
+    "bind_channels_mhz": [
+     2480
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "packet_period_us": [
+     1120,
+     1600
+    ],
+    "payload_bytes": [
+     28
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Kyosho2_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "SINGLE_CHANNEL",
+   "name": "Kyosho3",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "payload_bytes": [
+     4,
+     9
+    ],
+    "rf_chip": "CYRF6936"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Kyosho3_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "LOLI",
+   "predictions": {
+    "bind_channels_mhz": [
+     2433
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "framing_family": "NRF24_SB",
+    "packet_period_us": [
+     1000,
+     2000,
+     19000,
+     20000
+    ],
+    "payload_bytes": [
+     11
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/LOLI_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Losi",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC"
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "CYRF6936_DSSS_PN_CODE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Losi_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "MJXq",
+   "predictions": {
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "channels_mhz": [
+     2410,
+     2446,
+     2447,
+     2450,
+     2451,
+     2452,
+     2453,
+     2454,
+     2456,
+     2457,
+     2458,
+     2459,
+     2460,
+     2462,
+     2463,
+     2465,
+     2466,
+     2467,
+     2470
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     4000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/MJXQ_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "M-Link",
+   "predictions": {
+    "bind_channels_mhz": [
+     2401
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC"
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "framing_family": "CYRF6936_NATIVE",
+    "packet_period_us": [
+     1000,
+     4470,
+     4611,
+     4700,
+     5634,
+     5991,
+     6000,
+     6039,
+     9882,
+     18136,
+     22720,
+     24012,
+     28712
+    ],
+    "payload_bytes": [
+     8
+    ],
+    "rf_chip": "CYRF6936",
+    "whitening": [
+     "CYRF6936_DSSS_PN_CODE"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/MLINK_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "MoFly",
+   "predictions": {
+    "bind_channels_mhz": [
+     2408
+    ],
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "channels_mhz": [
+     2451,
+     2452,
+     2453,
+     2454,
+     2455,
+     2456,
+     2457,
+     2458,
+     2459,
+     2460,
+     2461,
+     2462,
+     2463,
+     2464,
+     2465,
+     2466,
+     2467,
+     2468,
+     2469,
+     2470,
+     2471,
+     2472,
+     2473,
+     2474,
+     2475,
+     2476,
+     2477,
+     2478
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     1350,
+     2650,
+     4000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/XK_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "MouldKg",
+   "predictions": {
+    "bind_channels_mhz": [
+     2411,
+     2476
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     600,
+     1250,
+     5000,
+     11400,
+     12000
+    ],
+    "payload_bytes": [
+     5,
+     7,
+     10
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/MouldKg_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled",
+    "xn297_unscrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "MT99XX",
+   "predictions": {
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     500,
+     1038,
+     1338,
+     2460,
+     2625,
+     3125,
+     3400,
+     3450,
+     8727,
+     10265
+    ],
+    "payload_bytes": [
+     9
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71",
+     "XN297_UNSCRAMBLED"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/MT99xx_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled",
+    "xn297_unscrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "MT99XX2",
+   "predictions": {
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     500,
+     1038,
+     1338,
+     2460,
+     2625,
+     3125,
+     3400,
+     3450,
+     8727,
+     10265
+    ],
+    "payload_bytes": [
+     9
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71",
+     "XN297_UNSCRAMBLED"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/MT99xx_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "NCC1701",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "NRF24_HW_CRC16_CCITT",
+     "SOFTWARE_CRC"
+    ],
+    "packet_period_us": [
+     2000,
+     8333,
+     10333
+    ],
+    "payload_bytes": [
+     13,
+     16
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/NCC1701_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "OMP",
+   "predictions": {
+    "bind_channels_mhz": [
+     2435
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     850,
+     4150,
+     5000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/OMP_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Pelikan",
+   "predictions": {
+    "bind_channels_mhz": [
+     2460
+    ],
+    "bitrate_bps": [
+     500000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "framing_family": "A7105_NATIVE",
+    "packet_period_us": [
+     942,
+     7980,
+     10000,
+     15069,
+     16116,
+     18000
+    ],
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Pelikan_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Potensi",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     4100
+    ],
+    "payload_bytes": [
+     10
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/POTENSIC_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Propel",
+   "predictions": {
+    "bind_channels_mhz": [
+     2435
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "framing_family": "NRF24_ESB",
+    "packet_period_us": [
+     1500,
+     10000
+    ],
+    "payload_bytes": [
+     14,
+     16
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Propel_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Q2x2",
+   "predictions": {
+    "bind_channels_mhz": [
+     2402
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     1316,
+     6000
+    ],
+    "payload_bytes": [
+     15,
+     19,
+     21
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/CX10_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled",
+    "xn297_unscrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Q303",
+   "predictions": {
+    "bind_channels_mhz": [
+     2402
+    ],
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71",
+     "XN297_UNSCRAMBLED"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Q303_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Q90C",
+   "predictions": {
+    "bind_channels_mhz": [
+     2451
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     7336
+    ],
+    "payload_bytes": [
+     12
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Q90C_ccnrf.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "RadLink",
+   "predictions": {
+    "channels_mhz": [
+     2400,
+     2403,
+     2499,
+     2511
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "framing_family": "CC2500_NATIVE",
+    "packet_period_us": [
+     2000,
+     14460,
+     19900
+    ],
+    "payload_bytes": [
+     15,
+     16,
+     33,
+     34
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/RadioLink_cc2500.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Realacc",
+   "predictions": {
+    "bind_channels_mhz": [
+     2402,
+     2480
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2456,
+     2460,
+     2463,
+     2465,
+     2466,
+     2469,
+     2474,
+     2485,
+     2489,
+     2490,
+     2498
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     2268,
+     5426,
+     10000,
+     16279
+    ],
+    "payload_bytes": [
+     6,
+     10,
+     12,
+     13
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/REALACC_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Redpine",
+   "predictions": {
+    "bitrate_bps": [
+     249940
+    ],
+    "check_mechanisms": [
+     "CC2500_HW_CRC16_0x8005"
+    ],
+    "packet_period_us": [
+     4000
+    ],
+    "payload_bytes": [
+     11
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Redpine_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Scanner",
+   "predictions": {
+    "bitrate_bps": [
+     249940
+    ],
+    "packet_period_us": [
+     1000
+    ],
+    "rf_chip": "CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Scanner_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "Scorpio",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "packet_period_us": [
+     12000
+    ],
+    "payload_bytes": [
+     8,
+     10
+    ],
+    "rf_chip": "CYRF6936"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Scorpio_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "STATIC_TABLE",
+   "name": "SGF22",
+   "predictions": {
+    "bind_channels_mhz": [
+     2410,
+     2428,
+     2448,
+     2478
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2410,
+     2412,
+     2415,
+     2418,
+     2421,
+     2424,
+     2427,
+     2428,
+     2430,
+     2433,
+     2436,
+     2439,
+     2442,
+     2445,
+     2448,
+     2449,
+     2452,
+     2455,
+     2457,
+     2461,
+     2465,
+     2468,
+     2471,
+     2478
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     1550
+    ],
+    "payload_bytes": [
+     12
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/SGF22_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "LT8900",
+   "families": [
+    "other_lt8900"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Shenqi",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "framing_family": "LT8900",
+    "payload_bytes": [
+     3
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/SHENQI_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Shenqi2",
+   "predictions": {
+    "bind_channels_mhz": [
+     2444
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     650,
+     2052,
+     7560,
+     8210
+    ],
+    "payload_bytes": [
+     8
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/SHENQI2_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CC2500_NATIVE",
+   "families": [
+    "cc2500_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Skyartc",
+   "predictions": {
+    "packet_period_us": [
+     3000
+    ],
+    "payload_bytes": [
+     12,
+     20
+    ],
+    "rf_chip": "CC2500",
+    "sync_type": "CC2500_SYNC_WORD",
+    "sync_word_hex": "7d7d"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Skyartec_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF250K_EMU",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "SLT",
+   "predictions": {
+    "bind_channels_mhz": [
+     2480
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "framing_family": "NRF250K_EMU",
+    "packet_period_us": [
+     1000,
+     1643,
+     2042,
+     2112,
+     4111,
+     6507,
+     12730,
+     14357,
+     15357,
+     18000,
+     19000
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/SLT_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "SymaX",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "APP_XOR8_CHECKSUM"
+    ],
+    "framing_family": "NRF24_SB",
+    "packet_period_us": [
+     4000,
+     12000
+    ],
+    "payload_bytes": [
+     15,
+     16
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Symax_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "Traxxas",
+   "predictions": {
+    "bind_channels_mhz": [
+     2404,
+     2443
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2405,
+     2411
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "framing_family": "CYRF6936_NATIVE",
+    "packet_period_us": [
+     500,
+     700,
+     1000,
+     2500,
+     7000,
+     7100,
+     10000,
+     12800
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "CYRF6936"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/TRAXXAS_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "UDIRC",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "channels_mhz": [
+     2445,
+     2452,
+     2459,
+     2467
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     1500,
+     5000,
+     14500,
+     21000
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/UDIRC_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "V2x2",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "packet_period_us": [
+     4000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/V2X2_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "V761",
+   "predictions": {
+    "bind_channels_mhz": [
+     2440,
+     2442
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     450,
+     7060,
+     14088,
+     14120,
+     15730
+    ],
+    "payload_bytes": [
+     3,
+     8
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/V761_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "V911S",
+   "predictions": {
+    "bind_channels_mhz": [
+     2435
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     3300,
+     5000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/V911S_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "CYRF6936_NATIVE",
+   "families": [
+    "cyrf6936_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "WFLY",
+   "predictions": {
+    "bind_channels_mhz": [
+     2409
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM"
+    ],
+    "fec": [
+     "CYRF_DSSS_SPREADING"
+    ],
+    "framing_family": "CYRF6936_NATIVE",
+    "packet_period_us": [
+     200,
+     700,
+     1000,
+     2500,
+     10000
+    ],
+    "rf_chip": "CYRF6936"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/WFLY_cyrf6936.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "A7105_NATIVE",
+   "families": [
+    "a7105_packet"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "WFLY2",
+   "predictions": {
+    "bitrate_bps": [
+     500000
+    ],
+    "framing_family": "A7105_NATIVE",
+    "packet_period_us": [
+     800,
+     1300,
+     1500,
+     3600
+    ],
+    "payload_bytes": [
+     32
+    ],
+    "rf_chip": "A7105"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/WFLY2_a7105.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": null,
+   "families": [],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": null,
+   "name": "Walkera",
+   "predictions": {
+    "rf_chip": "CYRF6936"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Multi_Protos.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_unscrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "WL91x",
+   "predictions": {
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     2594
+    ],
+    "payload_bytes": [
+     9
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_UNSCRAMBLED"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/WL91X_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "WPL",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/WPL_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Xerall",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "channels_mhz": [
+     2446,
+     2451,
+     2456,
+     2461
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     300,
+     600,
+     1600,
+     2500
+    ],
+    "payload_bytes": [
+     10
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/XERALL_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "XK",
+   "predictions": {
+    "bind_channels_mhz": [
+     2408
+    ],
+    "bitrate_bps": [
+     250000,
+     1000000
+    ],
+    "channels_mhz": [
+     2451,
+     2452,
+     2453,
+     2454,
+     2455,
+     2456,
+     2457,
+     2458,
+     2459,
+     2460,
+     2461,
+     2462,
+     2463,
+     2464,
+     2465,
+     2466,
+     2467,
+     2468,
+     2469,
+     2470,
+     2471,
+     2472,
+     2473,
+     2474,
+     2475,
+     2476,
+     2477,
+     2478
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     1350,
+     2650,
+     4000
+    ],
+    "payload_bytes": [
+     16
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/XK_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "XK2",
+   "predictions": {
+    "bind_channels_mhz": [
+     2469,
+     2471
+    ],
+    "bitrate_bps": [
+     250000
+    ],
+    "check_mechanisms": [
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     1000,
+     3911,
+     4911,
+     5000
+    ],
+    "payload_bytes": [
+     9
+    ],
+    "rf_chip": "NRF24L01_OR_CC2500",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/XK2_ccnrf.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297L_ENHANCED",
+   "families": [
+    "xn297_scrambled",
+    "xn297_unscrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "XN297DP",
+   "predictions": {
+    "bitrate_bps": [
+     250000,
+     1000000,
+     2000000
+    ],
+    "check_mechanisms": [
+     "NRF24_HW_CRC16_CCITT",
+     "SOFTWARE_CRC",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297L_ENHANCED",
+    "packet_period_us": [
+     100,
+     10000
+    ],
+    "payload_bytes": [
+     32
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71",
+     "XN297_UNSCRAMBLED"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/XN297Dump_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_ESB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "SINGLE_CHANNEL",
+   "name": "YD717",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "NRF24_HW_CRC8"
+    ],
+    "packet_period_us": [
+     8000
+    ],
+    "payload_bytes": [
+     8,
+     9
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/YD717_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "RUNTIME_GENERATED",
+   "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+   "name": "YuXiang",
+   "predictions": {
+    "bind_channels_mhz": [
+     2448
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "APP_SUM8_CHECKSUM",
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "framing_family": "XN297",
+    "packet_period_us": [
+     1000,
+     11422,
+     12422
+    ],
+    "payload_bytes": [
+     9
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/Yuxiang_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "XN297",
+   "families": [
+    "xn297_scrambled"
+   ],
+   "hop_status": "UNKNOWN",
+   "hopping_algorithm": "UNKNOWN",
+   "name": "ZSX",
+   "predictions": {
+    "bind_channels_mhz": [
+     2407
+    ],
+    "bitrate_bps": [
+     1000000
+    ],
+    "check_mechanisms": [
+     "XN297_CRC16_CCITT_0x1021"
+    ],
+    "packet_period_us": [
+     10093
+    ],
+    "payload_bytes": [
+     6
+    ],
+    "rf_chip": "NRF24L01",
+    "whitening": [
+     "XN297_LFSR_X7_X3_1_SEED_0x71"
+    ]
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/ZSX_nrf24l01.ino"
+  },
+  {
+   "channel_table_class": "PARTIAL_EXAMPLE",
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+   "name": "Test",
+   "predictions": {
+    "channels_mhz": [
+     2400,
+     2440,
+     2480
+    ],
+    "packet_period_us": [
+     5000,
+     10000
+    ],
+    "payload_bytes": [
+     10
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/TEST_cc2500.ino"
+  },
+  {
+   "channel_table_class": null,
+   "emulated_chipset": "NRF24_SB",
+   "families": [
+    "plain_nrf24_shockburst"
+   ],
+   "hop_status": "CONFIRMED_CONSTANT",
+   "hopping_algorithm": "SINGLE_CHANNEL",
+   "name": "NanoRF",
+   "predictions": {
+    "bitrate_bps": [
+     1000000
+    ],
+    "packet_period_us": [
+     40000
+    ],
+    "payload_bytes": [
+     7
+    ],
+    "rf_chip": "NRF24L01"
+   },
+   "protocol_id": null,
+   "source_file": "Multiprotocol/NanoRF_nrf24l01.ino"
+  }
+ ],
+ "rule": "CONFIRMED_CONSTANT values only; families from emulated_chipset (+ XN297 whitening mode)",
+ "source_audited_table_class": {
+  "KF606": {
+   "citation": "Multiprotocol/KF606_ccnrf.ino L87-L89 @ 85810ab2: hopping_frequency[0]=(rx_tx_addr[0]&0x3F)+9; hopping_frequency[1]=hopping_frequency[0]+3 (listed channels are FORCE_KF606_ORIGINAL_ID examples)",
+   "class": "TX_ID_DERIVED"
+  }
+ },
+ "source_db_sha256": "085886bca655d9c86f84b5f9fc44e5ac734f6e38affa56d63f9e85e1baa8fd69",
+ "upstream_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+ "upstream_repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+}

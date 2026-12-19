@@ -1,0 +1,148 @@
+{
+ "counts": {
+  "PASS": 42
+ },
+ "deterministic": true,
+ "format": "hdng-math-spec-reference-results/1",
+ "provenance": "emulator/simulated (synthetic records and frames; Set 1 failure modes re-constructed synthetically from published parameters; no fixture file read; no hardware validation)",
+ "python": "3.13",
+ "run1": {
+  "tests": {
+   "test_math_spec_reference.A1PeriodInference.test_01_duplicates_do_not_reach_min_frames": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_02_zero_dt_burst_is_a_duplicate": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_03_wrap_guard_accepts_genuine_wrap": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_04_backward_jump_is_never_a_4294963296_interval": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_05_lattice_recovers_period_with_misses_jitter_drift": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_06_largest_lattice_not_a_subharmonic": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_07_random_intervals_are_unresolved": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_08_set1_acc10_revisit_is_not_packet_period": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_09_set1_acc11_two_channel_harmonic_is_compatible": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_10_period_null_coverage_counts_every_period_and_factor": "PASS",
+   "test_math_spec_reference.A1PeriodInference.test_11_incompatible_only_within_the_honest_L_set": "PASS",
+   "test_math_spec_reference.A2FamilyStage.test_12_exact_identity_from_emulated_frames": "PASS",
+   "test_math_spec_reference.A2FamilyStage.test_13_plain_nrf24_crc_is_never_xn297": "PASS",
+   "test_math_spec_reference.A2FamilyStage.test_14_no_whitening_is_not_xn297_evidence": "PASS",
+   "test_math_spec_reference.A2FamilyStage.test_15_polynomial_only_is_family_ambiguous": "PASS",
+   "test_math_spec_reference.A2FamilyStage.test_16_ti_fec_or_pn9_is_cc2500": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_17_q303_cannot_win_by_survivorship": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_18_missing_db_value_is_zero_bans": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_19_redpine_bitrate_tolerance": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_20_set1_acc04_redpine_excluded_for_the_right_reason": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_21_hott_reanchored_sync_supports_and_names": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_22_dead7d7d_is_a_suffix_collision_not_skyartc": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_23_sync_effective_bits_and_repeated_sync": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_24_kf606_per_txid_channels_not_contradicted": "PASS",
+   "test_math_spec_reference.A2OpenSetScoring.test_25_leave_one_out_open_set_has_no_false_names": "PASS",
+   "test_math_spec_reference.A3EvidenceDependence.test_26_coupled_features_are_not_double_counted": "PASS",
+   "test_math_spec_reference.A3EvidenceDependence.test_27_repeated_identical_cycles_add_no_identity_evidence": "PASS",
+   "test_math_spec_reference.A3EvidenceDependence.test_28_threshold_formula_and_tie_group": "PASS",
+   "test_math_spec_reference.A3EvidenceDependence.test_29_clamps_and_multipliers_do_not_change_decisions": "PASS",
+   "test_math_spec_reference.A3EvidenceDependence.test_30_finite_sample_bounds": "PASS",
+   "test_math_spec_reference.A3EvidenceDependence.test_31_probability_contract": "PASS",
+   "test_math_spec_reference.A4ExperimentSelection.test_32_worked_example_discriminating_probe_beats_redundant_repeat": "PASS",
+   "test_math_spec_reference.A4ExperimentSelection.test_33_capability_filter_and_instrument_limited_stop": "PASS",
+   "test_math_spec_reference.A4ExperimentSelection.test_34_offline_corpus_gap_stop": "PASS",
+   "test_math_spec_reference.A4ExperimentSelection.test_35_revisit_factor_probe_resolves_harmonic_ambiguity": "PASS",
+   "test_math_spec_reference.A4ExperimentSelection.test_36_indistinguishable_candidates_stop_honestly": "PASS",
+   "test_math_spec_reference.A4ExperimentSelection.test_37_repeated_observation_never_collapses_belief": "PASS",
+   "test_math_spec_reference.A5EpistemicState.test_38_corpus_gap_is_never_an_experiment_with_zero_frames": "PASS",
+   "test_math_spec_reference.A5EpistemicState.test_39_measured_needs_a_completed_capture": "PASS",
+   "test_math_spec_reference.A5EpistemicState.test_40_importer_defaults_to_unverified_provenance": "PASS",
+   "test_math_spec_reference.A5EpistemicState.test_41_primary_limitations_gate_naming": "PASS",
+   "test_math_spec_reference.A5EpistemicState.test_42_axes_cannot_be_conflated_and_L_gates_measured_period": "PASS"
+  },
+  "vectors": {
+   "a1_acc10": {
+    "L_resolved": [
+     4
+    ],
+    "L_set_size": 61,
+    "t_obs": 24000.306
+   },
+   "a1_fx_coverage": {
+    "tight_p0": 0.002326,
+    "wide_p0": 0.691798
+   },
+   "a1_lattice_6000": {
+    "interval": [
+     5998.41,
+     6002.24
+    ],
+    "missed": 121,
+    "n_cycles": 297,
+    "period_us": 6000.325,
+    "significance_bans": 323.635
+   },
+   "a2_hott": {
+    "blocks": {
+     "LENGTH_BLOCK": 1.6128,
+     "PHY_FRAMING_BLOCK": 0.7866,
+     "SYNC_BLOCK": 3.0,
+     "TIMING_CHANNEL_BLOCK": 0.736
+    },
+    "e": 6.1354,
+    "tau0": 5.0212
+   },
+   "a2_leave_one_out": {
+    "entries": 107,
+    "false_id_cp95_upper": 0.0339,
+    "false_names_open_set": 0,
+    "named_closed_set": 2,
+    "names": [
+     "HoTT",
+     "JOYSWAY"
+    ]
+   },
+   "a2_operating_curve_nominal_per_pattern": {
+    "alpha=0.01,M=1": {
+     "false_names_open_set": 0,
+     "named_closed_set": 8
+    },
+    "alpha=0.05,M=1": {
+     "false_names_open_set": 1,
+     "named_closed_set": 22
+    },
+    "alpha=0.1,M=1": {
+     "false_names_open_set": 1,
+     "named_closed_set": 31
+    }
+   },
+   "a2_q303_sole_survivor_bans": 0.8451,
+   "a3_bounds": {
+    "cp_0_106": [
+     0.0,
+     0.034202
+    ],
+    "wilson_72_106": [
+     0.585462,
+     0.760491
+    ]
+   },
+   "a4_worked_example": {
+    "eig": {
+     "channel_activity(channel=10)": 0.138554,
+     "rate_probe(rate_bps=1000000,channel=10)": 0.087148,
+     "rate_probe(rate_bps=250000,channel=10)": 0.0
+    },
+    "entropy_bits": 1.341893,
+    "q_after_rate": {
+     "A": 0.457516,
+     "B": 0.457516,
+     "C": 0.000934,
+     "H0_NOT_IN_DATABASE": 0.084034
+    }
+   }
+  }
+ },
+ "run1_sha256": "eea57c6904a0cb4c458f46d4e0b5caef86bac6160a84d0109831785e2b956774",
+ "run2_sha256": "eea57c6904a0cb4c458f46d4e0b5caef86bac6160a84d0109831785e2b956774",
+ "source_sha256": {
+  "data/fingerprint_predictions_85810ab2.json": "def50977845fbf7fdb68faf542a05a079c6c503c9baba875d086d663f87801ce",
+  "eig_planner.py": "b71e18e01483e313ac8040b0496424b8799c4d18851d1b68db15cb6b15635b4c",
+  "epistemic_state.py": "6f1c4dee286020cbededd7491d867edecb2da84b7874cc084832b6bc7548920f",
+  "hierarchical_open_set.py": "7cef182bfee2f63431d7a3a4a1201e3b9b3e9fa009ab12977a75d2378aef92d9",
+  "period_inference.py": "8ef469881b02eaa6b725a4eb8099b7f4896b891cf9d3abeeb83994e4bbe0dca6",
+  "test_math_spec_reference.py": "ab19a56e131103ec0dc288f734a61ba18612565962a2f127bfddb5224bbb739f"
+ },
+ "test_count": 42
+}
