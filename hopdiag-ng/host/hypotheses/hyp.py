@@ -67,6 +67,7 @@ COARSE = {"bitrate", "framing_family", "rf_chip", "frame_bytes"}   # frame_bytes
 # protocols share a length, and a few observed channels fit any large table. A protocol is NAMED only with a structural
 # support (hypotheses/3); otherwise the uncontradicted ones are listed, ranked, never named.
 STRUCTURAL = {"check", "whitening", "fec", "sync_word", "packet_period_us", "bind_channels"}
+CHANCE_MAX = 0.02
 ALL_FEATURES = ("bitrate", "framing_family", "rf_chip", "payload_bytes", "frame_bytes", "check", "whitening", "fec", "sync_word",
                 "channels", "packet_period_us", "bind_channels")
 
@@ -145,6 +146,11 @@ def observation(result, channel_base_mhz=2400):
             put("framing_family", ["XN297"], "tool", rep["evidence"], "the dump tool prints only frames that passed its XN297 check; it does not tell XN297 from XN297L or the enhanced form")
     if "rate" in F and isinstance(F["rate"]["value"], dict) and F["rate"]["value"].get("rate"):
         put("bitrate", [F["rate"]["value"]["rate"]], "capture", F["rate"]["evidence"])
+    pc = F.get("packet_period_candidate")
+    if pc and pc["value"].get("period_us"):
+        put("packet_period_us", [pc["value"]["period_us"]], "tool-interval", pc["evidence"],
+            "shortest recurring interval between packets the dump tool received; a match with a cited period supports, a "
+            "mismatch is neutral (the tool's reception shapes the intervals)")
     ht = F.get("hop_timing")
     if ht and ht["value"].get("packet_period_us"):
         put("packet_period_us", [round(ht["value"]["packet_period_us"])], "capture", ht["evidence"], "packet period from the transmitter-alone burst repetition")
@@ -215,6 +221,8 @@ def _compare(feature, obs, pred):
         return "support" if all(any(_near(a, b, 0.6) for b in pv) for a in ov) else "contradiction"
     if feature == "bind_channels":       # a transmitter alone need not be in bind mode: a mismatch is not a contradiction
         return "support" if any(_near(a, b, 0.6) for a in ov for b in pv) else None
+    if feature == "packet_period_us" and obs.get("from") == "tool-interval":
+        return "support" if any(abs(a - b) <= 0.03 * b for a in ov for b in pv) else None
     if feature == "packet_period_us":
         return "support" if any(abs(a - b) <= 0.03 * b for a in ov for b in pv) else "contradiction"
     if feature == "framing_family":
@@ -294,6 +302,20 @@ def rank(obs):
     contra.sort(key=lambda c: (len(c["contradictions"]), -len(c["supports"]), c["protocol"]))
     for c in cons:
         c["structural_supports"] = [x["feature"] for x in c["supports"] if x["feature"] in STRUCTURAL]
+        # a structural support that the dump TOOL observed (an interval between packets it received) is weaker than one
+        # measured on the capture: it counts only when an independent channel-table match corroborates it, and that
+        # match must be improbable by chance (all k observed channels inside a table of n of the 84 channels:
+        # (n/84)^k <= CHANCE_MAX)
+        tool_only = [x for x in c["supports"] if x["feature"] in STRUCTURAL and x.get("observed_from") == "tool-interval"]
+        if tool_only and len(tool_only) == len(c["structural_supports"]):
+            ch = next((x for x in c["supports"] if x["feature"] == "channels"), None)
+            chance = (len(ch["source_says"]) / 84.0) ** len(ch["observed"]) if ch else 1.0
+            c["corroboration"] = {"channels_support": bool(ch), "chance_of_channel_match": round(chance, 5), "max": CHANCE_MAX}
+            if chance > CHANCE_MAX:
+                c["structural_supports"] = []
+                c["structural_not_counted"] = ("the only structural support (%s) was observed by the dump tool and no improbable "
+                                               "channel-table match corroborates it (chance %.3g > %g)" % (
+                                                   ", ".join(x["feature"] for x in tool_only), chance, CHANCE_MAX))
     eligible = [c for c in cons if len(c["supports"]) >= 2 and c["distinctive_supports"] and c["structural_supports"]]
     lead = [c for c in eligible if key(c)[:3] == key(eligible[0])[:3]] if eligible else []
     distinct_obs = [k for k in obs if k not in COARSE]
@@ -319,13 +341,15 @@ def rank(obs):
                                 if not cons else
                                 "an open alternative beside the named candidate(s)" if lead else "an open alternative; no database protocol is named")}
     top = (len(lead[0]["supports"]), len(lead[0]["distinctive_supports"])) if lead else (0, 0)
-    return {"format": "hdng-hypotheses/3",
+    return {"format": "hdng-hypotheses/4",
             "database": {k: db()["metadata"].get(k) for k in ("upstream_repository", "upstream_commit", "protocol_count")},
             "observations": obs, "leading": [c["protocol"] for c in lead], "named": bool(lead),
             "consistent": cons, "contradicted": contra, "untestable": [{"protocol": c["protocol"], "not_comparable": c["not_comparable"]} for c in untestable],
             "unknown_alternative": unknown,
             "naming_rule": "a protocol is named only if it is uncontradicted and supported on at least two features, one of them "
-                           "structural (%s); payload length and channels alone never name a protocol" % ", ".join(sorted(STRUCTURAL)),
+                           "structural (%s); payload length and channels alone never name a protocol; a structural support "
+                           "observed only by a dump tool (packet intervals) counts only with a channel-table match whose chance "
+                           "is at most %g" % (", ".join(sorted(STRUCTURAL)), CHANCE_MAX),
             "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of "
                                     "transmitters. " + ("%d protocol(s) named as leading candidate(s), supported on %d feature(s) (%d distinctive); "
                                                         % (len(lead), top[0], top[1]) if lead else "No protocol named: %s. " % why)

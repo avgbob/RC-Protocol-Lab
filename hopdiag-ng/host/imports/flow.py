@@ -154,6 +154,17 @@ def blind(norm, cap_of_seg):
         find("intervals", "MEASURED", "intervals between received packets (us: count): %s. These are intervals between packets the tool received, "
              "not the transmitter's packet period: missed packets and channel changes lengthen them" % ", ".join("%d: %d" % t for t in top),
              {"classes_us": top, "n": len(dts)}, allcaps)
+        # a candidate packet period: the SHORTEST interval class that recurs often (consecutive packets the tool
+        # received back to back). Missed packets only lengthen intervals, so the shortest frequent one is the best
+        # bound; it is still a tool-observed interval, not a measured transmitter period
+        rec = [(d, n) for d, n in sorted(cls.items()) if 300 <= d <= 30000 and n >= MIN_FRAMES and n >= 0.15 * len(dts)]
+        if rec:
+            d, n = rec[0]
+            mult = [d2 for d2, n2 in cls.items() if d2 > d and n2 >= 2 and any(abs(d2 - k * d) <= 0.03 * k * d for k in range(2, 9))]
+            find("packet_period_candidate", "DERIVED", "shortest recurring interval between received packets: %d us (%d of %d intervals%s). "
+                 "Read as the transmitter's packet period only as a candidate: the tool's own reception and channel changes "
+                 "shape these intervals" % (d, n, len(dts), "; multiples of it also occur: %s" % sorted(mult)[:4] if mult else ""),
+                 {"period_us": d, "count": n, "of": len(dts), "multiples_seen": sorted(mult)[:8]}, allcaps)
     return {"format": ENGINE, "findings": F, "decisions": [], "acquisitions": []}
 
 

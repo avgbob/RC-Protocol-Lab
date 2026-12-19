@@ -71,9 +71,14 @@ print("     in-family dumps with >= 30 packets: %d; SGF22 among the leading cand
 for k, v in lead.items():
     if "SGF22" not in v:
         print("     MISS  %s -> leading %s" % (k, v[:6]))
-check(len(hit) >= 4 and not any(x[3]["named"] for x in big), "SGF22 listed first for the in-family dumps from the bytes alone (%d of %d), and never named on payload length and channels" % (len(hit), len(big)))
+named_ok = [x for x in big if x[3]["named"] and x[3]["leading"] == ["SGF22"]]
+check(len(hit) >= 4 and len(named_ok) >= 4 and all(x[3]["leading"] in ([], ["SGF22"]) for x in big),
+      "in-family dumps: SGF22 listed first in %d of %d and named in %d (period corroborated by the channel table); nothing else named"
+      % (len(hit), len(big), len(named_ok)))
 out = [x for x in rows if "/out_of_family_stock/" in x[0]["path"]]
 fp = [os.path.basename(x[0]["path"])[:24] for x in out if x[3]["leading"] == ["SGF22"]]
+own_named = [x[3]["leading"] for x in rows if "user_own_f35" in x[0]["path"] and x[3]["named"]]
+check(not own_named, "the operator's F35 dumps (form not in the database) are not named as any protocol (%s)" % own_named)
 check(not fp, "no out-of-family dump gets SGF22 as its only leading candidate (false positives: %s)" % fp)
 own = [x for x in rows if "user_own_f35" in x[0]["path"]]
 print("     the operator's own F35 dumps: leading %s. The F35 form is not in the database commit, so these are FALSE LEADS that the layer"
@@ -129,8 +134,8 @@ check(load(s, "label_comparison.json")["comparison"][0]["verdict"].startswith("u
 h = big[0][3]
 ne = h["next_experiment"]
 # hypotheses/2: a single named candidate is still tested against the not-in-database alternative
-check(not h["named"] and (ne["abstain"] or ne["alternative"] and ne["choice"]["if_none_match"]),
-      "nothing named: the experiment (if any) separates the listed candidates and the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
+check(ne["abstain"] or ne["alternative"] and ne["choice"]["if_none_match"],
+      "the experiment (if any) is chosen against the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
 amb = next(x for x in out if len(x[3]["consistent"]) >= 3)
 ne = amb[3]["next_experiment"]
 check(not ne["abstain"] and ne["choice"]["separates"] and len(ne["choice"]["predictions"]) >= 2 and ne["choice"]["expected_survivors"] < len(ne["candidates"])

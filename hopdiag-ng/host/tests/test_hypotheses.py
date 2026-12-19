@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hypothesis layer (hdng-hypotheses/3) regression tests.
+"""Hypothesis layer (hdng-hypotheses/4) regression tests.
 
 Cases
   1. one-feature overlap: a shared 250 kbit/s rate alone never names a protocol (the S06 / Q303 defect)
@@ -81,7 +81,7 @@ s = c.new_session("sim", {"kind": "sim", "world": "demo250k"}, {"seconds": 4.0})
 r = RN.Runner(s, "sim", controls=[("throttle", "oneway"), ("steering", "centred")], seconds=4.0, world="demo250k", auto_operator=True)
 r.run()
 h = s.load("hypotheses.json")
-check(r.status == "finished" and h["format"] == "hdng-hypotheses/3" and not h["named"] and "Q303" in [x["protocol"] for x in h["contradicted"]],
+check(r.status == "finished" and h["format"] == "hdng-hypotheses/4" and not h["named"] and "Q303" in [x["protocol"] for x in h["contradicted"]],
       "demo250k now: nothing named, Q303 contradicted (%s)" % h["abstain_reason"])
 # 9 ------------------------------------------------------------------ simulator provenance
 meta = s.meta()
@@ -138,15 +138,22 @@ if dump:
     import flow  # noqa: E402
     si = flow.import_dump(c, dump[0])
     h = si.load("hypotheses.json")
-    # hypotheses/3: payload length and channels never name a protocol; the true protocol must be listed first and the
-    # next experiment must seek a structural feature
-    check(not h["named"] and h["consistent"][0]["protocol"] == "SGF22" and "structural" in h["abstain_reason"],
-          "real SGF22-family dump (RECORDED, payload level): not named on payload length and channels; SGF22 listed first of %d (%s)" % (
-              len(h["consistent"]), [x["feature"] for x in find(h, "SGF22")["supports"]]))
+    # hypotheses/4: the dump tool's shortest recurring packet interval (1550 us) is a structural support only because an
+    # improbable channel-table match corroborates it; then SGF22 is named, the not-in-database alternative stays open
+    sg = find(h, "SGF22")
+    check(h["named"] and h["leading"] == ["SGF22"] and "packet_period_us" in sg["structural_supports"]
+          and sg["corroboration"]["chance_of_channel_match"] <= 0.02 and h["unknown_alternative"]["status"] == "always open",
+          "real SGF22-family dump (RECORDED, payload level): SGF22 named on its packet period corroborated by its channel table "
+          "(chance %s); the not-in-database alternative stays open (%s)" % (sg["corroboration"]["chance_of_channel_match"],
+                                                                           [x["feature"] for x in sg["supports"]]))
     ne = h["next_experiment"]
-    import hyp as _h  # noqa: E402
-    check(not ne["abstain"] and any(_h.STRUCTURAL & {t.get("experiment")} for t in [ne["choice"]]) and ne["choice"]["if_none_match"],
-          "the next experiment seeks structural evidence and keeps the not-in-database alternative (%s)" % ne["choice"]["experiment"])
+    check(ne["abstain"] or ne["choice"]["if_none_match"],
+          "a named candidate is still tested against the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
+    # the same rule must NOT name on a tool-observed period without that corroboration
+    O2 = lambda v, frm="tool-interval": {"values": v, "from": frm, "evidence": ["x"], "note": None}
+    rk = hyp.rank({"payload_bytes": O2([9], "capture"), "bitrate": O2([250000], "tool"), "packet_period_us": O2([3950])})
+    check(not rk["named"], "a dump-tool interval alone (no channel corroboration) names nothing (would have named %s)" % [
+        x["protocol"] for x in rk["consistent"][:2]])
 else:
     print("SKIP real positive: research folder not present (package without the research tree)")
 syn = {"bitrate": O([250000]), "framing_family": O(["XN297"]), "check": O(["crc16_0x1021"]), "bind_channels": O([2402])}

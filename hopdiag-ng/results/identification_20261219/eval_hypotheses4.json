@@ -1,0 +1,649 @@
+{
+ "sets": {
+  "lab_dec13_excerpt": [
+   {
+    "set": "lab_dec13_excerpt",
+    "item": "hopdiag-ng/corpus/recovered_dec13/dec13_134425_head60.txt",
+    "truth": "unknown-protocol",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   }
+  ],
+  "hdng_fixtures_other": [
+   {
+    "set": "hdng_fixtures_other",
+    "item": "ixtures/historical_xn297dump/1103_19653584_su35_planeoff.txt",
+    "truth": "unknown-protocol",
+    "verdict": "abstained",
+    "detail": "12 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 12,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "hdng_fixtures_other",
+    "item": "ixtures/historical_xn297dump/1120_3115263599_Pencilvestr.txt",
+    "truth": "unknown-protocol",
+    "verdict": "abstained",
+    "detail": "12 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 12,
+    "structural_observed": []
+   },
+   {
+    "set": "hdng_fixtures_other",
+    "item": "/historical_xn297dump/542_hexwell_GiornoMessed_AUTO_dump.txt",
+    "truth": "unknown-protocol",
+    "verdict": "abstained",
+    "detail": "8 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 8,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "hdng_fixtures_other",
+    "item": "-ng/tests/fixtures/historical_xn297dump/801_10367910_J20.log",
+    "truth": "unknown-protocol",
+    "verdict": "abstained",
+    "detail": "8 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 8,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   }
+  ],
+  "upstream_recovered": [
+   {
+    "set": "upstream_recovered",
+    "item": "RY_CAPTURES/in_family_stock/1097_19523986_TX+airplane+VV.txt",
+    "truth": "SGF22",
+    "verdict": "correct",
+    "detail": "named ['SGF22']",
+    "named": [
+     "SGF22"
+    ],
+    "uncontradicted": 9,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "RY_CAPTURES/in_family_stock/1097_19524056_J20TX+Plane+6v.txt",
+    "truth": "SGF22",
+    "verdict": "correct",
+    "detail": "named ['SGF22']",
+    "named": [
+     "SGF22"
+    ],
+    "uncontradicted": 9,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "y_stock/655_31052922_Dump.3.-.all.controls.moved.once.Id.txt",
+    "truth": "SGF22",
+    "verdict": "correct",
+    "detail": "named ['SGF22']",
+    "named": [
+     "SGF22"
+    ],
+    "uncontradicted": 9,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "in_family_stock/655_31069818_Dump.5.-.only.TX.powered.on.txt",
+    "truth": "SGF22",
+    "verdict": "correct",
+    "detail": "named ['SGF22']",
+    "named": [
+     "SGF22"
+    ],
+    "uncontradicted": 9,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "amily_stock/655_5293004645_wiilover22_inline_T28_attempt.txt",
+    "truth": "SGF22",
+    "verdict": "abstained",
+    "detail": "SGF22 contradicted",
+    "named": [],
+    "uncontradicted": 58,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "ERED_PRIMARY_CAPTURES/in_family_stock/944_15003015_new.3.txt",
+    "truth": "SGF22",
+    "verdict": "abstained",
+    "detail": "SGF22 contradicted",
+    "named": [],
+    "uncontradicted": 8,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "MARY_CAPTURES/out_of_family_stock/1057_body_pascallanger.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "33 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 33,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "MARY_CAPTURES/out_of_family_stock/1062_body_pascallanger.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "6 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 6,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "CAPTURES/out_of_family_stock/1120_3115296657_Pencilvestr.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "12 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 12,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "CAPTURES/out_of_family_stock/1120_3115301119_Pencilvestr.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "12 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 12,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "CAPTURES/out_of_family_stock/1120_3122177968_Pencilvestr.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "12 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 12,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "CAPTURES/out_of_family_stock/1120_3124470371_Pencilvestr.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "12 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 12,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "RIMARY_CAPTURES/out_of_family_stock/1149_25318069_BM26-1.txt",
+    "truth": "not-SGF22",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": []
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "nts/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovered",
+    "item": "nts/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   }
+  ],
+  "upstream_recovery_archive_members": [
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-024638).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-025214).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-025351).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "11 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 11,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-025723).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-030108).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-031200).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-031635).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-031720).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-032019).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-032319).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-032529).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-032825).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-032949).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "18 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 18,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-033809).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "24 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 24,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-034930).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-035508).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-035844).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-040544).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-040813).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "17 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 17,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-144955).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "11 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 11,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-145444).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-150133).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-150643).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-151336).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-152421).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "11 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 11,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-153710).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261002-154150).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261003-135525).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261003-141227).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261003-141518).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   },
+   {
+    "set": "upstream_recovery_archive_members",
+    "item": "02-03.zip::original_uploads/Pasted text(20261003-143145).txt",
+    "truth": "not-in-database",
+    "verdict": "abstained",
+    "detail": "10 uncontradicted listed",
+    "named": [],
+    "uncontradicted": 10,
+    "structural_observed": [
+     "packet_period_us"
+    ]
+   }
+  ],
+  "sessions": [
+   {
+    "set": "sessions",
+    "item": "S06 demo250k (SIMULATED)",
+    "truth": "not-in-database",
+    "named": [],
+    "uncontradicted": 1,
+    "verdict": "abstained",
+    "detail": "1 uncontradicted listed"
+   }
+  ]
+ },
+ "rule": "a protocol is named only if it is uncontradicted and supported on at least two features, one of them structural (bind_channels, check, fec, packet_period_us, sync_word, whitening); payload length and channels alone never name a protocol; a structural support observed only by a dump tool (packet intervals) counts only with a channel-table match whose chance is at most 0.02",
+ "summary": {
+  "lab_dec13_excerpt": {
+   "abstained": 1
+  },
+  "hdng_fixtures_other": {
+   "abstained": 4
+  },
+  "upstream_recovered": {
+   "correct": 4,
+   "abstained": 11
+  },
+  "upstream_recovery_archive_members": {
+   "abstained": 31
+  },
+  "sessions": {
+   "abstained": 1
+  },
+  "ALL": {
+   "abstained": 48,
+   "correct": 4
+  }
+ },
+ "note": "Corpus-wide naming evaluation, hdng-hypotheses/4. NOT independent held-out evidence: the corroboration rule (CHANCE_MAX 0.02) was set after seeing that a dump-tool interval alone named XK2/V761 on the F35 archive. Truth labels are the census grouping and archive/attachment labels (unverified for F35)."
+}
