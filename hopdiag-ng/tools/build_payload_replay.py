@@ -1,5 +1,4 @@
 """Build deterministic payload replay fixtures without consulting protocol names or labels."""
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -36,41 +35,59 @@ def scenarios(norm):
                'drop_every_fourth': [e for i, e in enumerate(events, 1) if i % 4]}
 
 
-def archived_members(manifest):
-    """Read the preserved issue #1196 ZIP in place; verify its member ledger."""
+def freeze_fixture(norm, bounded=False):
+    """Freeze bytes-only analysis before attaching source names or label metadata."""
+    blind = flow.blind(norm, {s['seg']: str(s['seg']) for s in norm['segments']})
+    if bounded:
+        observed = next(scenarios(norm), None)
+        if observed:
+            observed['events'] = observed['events'][:64]
+            observed['drop_every_fourth'] = [e for i, e in enumerate(observed['events'], 1) if i % 4]
+        arrivals = [observed] if observed else []
+    else:
+        arrivals = list(scenarios(norm))
+    return {'sources': [], 'parsed': norm['quality']['parsed'], 'malformed': norm['quality']['malformed'],
+            'records_sha256': digest(norm['records']), 'blind_sha256': digest(blind), 'scenarios': arrivals}
+
+
+def archived_members(manifest, fixtures):
+    """Use manifest member identities; read the ZIP without extracting or modifying it."""
     item = next(i for i in manifest['items'] if i['path'].endswith('SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip'))
     members = []
-    with zipfile.ZipFile(ROOT / item['path']) as archive:
-        ledger = dict((name, sha) for sha, name in (line.split('  ', 1) for line in archive.read('SHA256SUMS.txt').decode().splitlines() if line.strip()))
-        inventory = {row['filename']: row for row in csv.DictReader(archive.read('capture_inventory.csv').decode().splitlines())}
-        for name, sha in sorted(ledger.items()):
+    archive_path = ROOT / item['path']
+    assert hashlib.sha256(archive_path.read_bytes()).hexdigest() == item['sha256']
+    with zipfile.ZipFile(archive_path, 'r') as archive:
+        entries = [i for i in manifest['items'] if i['source'].get('archive_path') == item['path']]
+        assert {i['source']['member'] for i in entries} == set(archive.namelist())
+        for entry in entries:
+            name = entry['source']['member']
             data = archive.read(name)
-            assert hashlib.sha256(data).hexdigest() == sha, name
-            row = inventory[Path(name).name]
-            assert int(row['size_bytes']) == len(data) and row['sha256'] == sha
-            entry = {'member': name, 'sha256': sha, 'bytes': len(data), 'source_class': row['classification'],
-                     'level': None, 'format': 'unsupported or non-capture'}
-            if row['classification'] != 'analysis or embedded notes':
-                text = data.decode('utf-8', errors='replace')
-                parser, _ = formats.detect(text)
-                if parser:
-                    norm = parser.parse(text)
-                    blind = flow.blind(norm, {s['seg']: str(s['seg']) for s in norm['segments']})
-                    observed = next(scenarios(norm), None)
-                    if observed:
-                        observed['events'] = observed['events'][:64]
-                        observed['drop_every_fourth'] = [e for i, e in enumerate(observed['events'], 1) if i % 4]
-                    entry.update(level=norm['level'], format=norm['format'], quality=norm['quality'],
-                                 records_sha256=digest(norm['records']), blind_sha256=digest(blind), scenario=observed)
-            members.append(entry)
+            sha = hashlib.sha256(data).hexdigest()
+            assert sha == entry['sha256'], name
+            member = {'member': name, 'sha256': sha, 'bytes': len(data), 'source_class': entry['source_class'],
+                      'level': entry['evidence_level'], 'format': entry['format'], 'duplicate_of': entry['duplicate_of'],
+                      'new_to_payload_corpus': entry['new_to_payload_corpus'], 'manifest_path': entry['path']}
+            if entry['is_capture']:
+                parser, _ = formats.detect(data.decode('utf-8', errors='replace'))
+                norm = parser.parse(data.decode('utf-8', errors='replace'))
+                assert norm['quality'] == entry['content'], name
+                if sha in fixtures:
+                    assert entry['duplicate_of'] and digest(norm['records']) == fixtures[sha]['records_sha256']
+                else:
+                    assert entry['new_to_payload_corpus']
+                    fixtures[sha] = freeze_fixture(norm, bounded=True)
+                fixtures[sha]['sources'].append(entry['path'])
+                member['fixture_sha256'] = sha
+            members.append(member)
     return {'path': item['path'], 'sha256': item['sha256'], 'source': item['source'], 'members': members}
 
 
-def build():
-    manifest = json.loads((ROOT / 'hopdiag-ng/corpus/REAL_CAPTURE_MANIFEST.json').read_text())
+def build(manifest=None):
+    if manifest is None:
+        manifest = json.loads((ROOT / 'hopdiag-ng/corpus/REAL_CAPTURE_MANIFEST.json').read_text())
     fixtures = {}
     for item in manifest['items']:
-        if item['evidence_level'] != 'decoded-payload':
+        if item['evidence_level'] != 'decoded-payload' or 'archive_path' in item['source']:
             continue
         path = ROOT / item['path']
         data = path.read_bytes()
@@ -80,14 +97,14 @@ def build():
         text = data.decode('utf-8', errors='replace')
         parser, _ = formats.detect(text)
         norm = parser.parse(text)
-        blind = flow.blind(norm, {s['seg']: str(s['seg']) for s in norm['segments']})
-        entry = fixtures.setdefault(item['sha256'], {'sources': [], 'parsed': norm['quality']['parsed'],
-            'malformed': norm['quality']['malformed'], 'records_sha256': digest(norm['records']),
-            'blind_sha256': digest(blind), 'scenarios': list(scenarios(norm))})
+        if item['sha256'] not in fixtures:
+            fixtures[item['sha256']] = freeze_fixture(norm)
+        entry = fixtures[item['sha256']]
         entry['sources'].append(item['path'])
+    archive = archived_members(manifest, fixtures)
     return {'format': 'observed-payload-replay/1', 'provenance': 'RECORDED payload arrivals; drop variants SIMULATED',
             'limitations': 'Observed tool arrivals only; no RF sync, whitening, FEC, hardware reception, true hop order or control mapping validation.',
-            'fixtures': fixtures, 'archive': archived_members(manifest)}
+            'fixtures': fixtures, 'archive': archive}
 
 
 if __name__ == '__main__':

@@ -40,7 +40,7 @@ def load(s, name):
 m = json.load(open(os.path.join(R, "hopdiag-ng", "corpus", "REAL_CAPTURE_MANIFEST.json"), encoding="utf-8"))
 dumps = {}
 for i in m["items"]:
-    if "xn297dump text" in i["format"] and i["group"] != "lab_dec13_excerpt":
+    if "xn297dump text" in i["format"] and i["group"] in ("upstream_recovered", "hdng_fixtures_other"):
         dumps.setdefault(i["sha256"], i)
 T = tempfile.mkdtemp(prefix="hdng_imp_")
 c = ST.Store(T).create("real dumps")

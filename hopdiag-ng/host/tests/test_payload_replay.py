@@ -10,19 +10,19 @@ from build_payload_replay import build
 expected = json.loads((ROOT / 'hopdiag-ng/corpus/PAYLOAD_REPLAY.json').read_text())
 assert build() == expected
 fixtures = expected['fixtures'].values()
-assert len(fixtures) == 20
-assert sum(f['parsed'] for f in fixtures) == 31407
-assert sum(f['malformed'] for f in fixtures) == 1
-assert sum(len(f['sources']) for f in fixtures) == 24
+assert len(fixtures) == 51
+assert sum(f['parsed'] for f in fixtures) == 143307
+assert sum(f['malformed'] for f in fixtures) == 2
+assert sum(len(f['sources']) for f in fixtures) == 56
 scenarios = [s for f in fixtures for s in f['scenarios']]
-assert len(scenarios) == 149
+assert len(scenarios) == 180
 for scenario in scenarios:
     events = scenario['events']
     assert scenario['level'] == 'payload'
     assert len(events) >= 8 and events[0]['at_us'] == 0
     assert all(a['at_us'] <= b['at_us'] and a['line'] < b['line'] for a, b in zip(events, events[1:]))
     assert scenario['drop_every_fourth'] == [event for i, event in enumerate(events, 1) if i % 4]
-print('Frozen replay verified: 20 unique dumps, 31407 records, 149 observed arrival scenarios and 149 loss variants')
+print('Frozen replay verified: 51 unique dumps, 143307 records, 180 observed arrival scenarios and 180 loss variants')
 
 # The lab corpus has independently sealed decompressed transcript hashes and operator states.
 sys.path.insert(0, str(ROOT / 'hopdiag-ng/host/passive'))
@@ -44,13 +44,60 @@ assert any(r['data'] == '' for r in norm['records'])
 assert all(r['dt_us'] is None for r in norm['records'] if r['line'] - 1 in {e['line'] for e in norm['rejected']})
 
 archive = expected['archive']['members']
-assert len(archive) == 35
-assert sum('quality' in m for m in archive) == 32
-assert sum(m.get('quality', {}).get('parsed', 0) for m in archive) == 112173
-assert sum(m.get('quality', {}).get('malformed', 0) for m in archive) == 1
-assert sum(bool(m.get('scenario')) for m in archive) == 32
+manifest = json.loads((ROOT / 'hopdiag-ng/corpus/REAL_CAPTURE_MANIFEST.json').read_text())
+items = {item['path']: item for item in manifest['items']}
+assert len(archive) == 38
+assert sum('fixture_sha256' in m for m in archive) == 32
+new = [m for m in archive if m['new_to_payload_corpus']]
+assert len(new) == 31
+assert sum(expected['fixtures'][m['fixture_sha256']]['parsed'] for m in new) == 111900
+assert sum(expected['fixtures'][m['fixture_sha256']]['malformed'] for m in new) == 1
 for member in archive:
-    if scenario := member.get('scenario'):
-        assert 8 <= len(scenario['events']) <= 64
-        assert scenario['drop_every_fourth'] == [e for i, e in enumerate(scenario['events'], 1) if i % 4]
-print('Recovery ZIP: 35 original member hashes verified, 32 parsed, 3 unsupported or notes')
+    item = items[member['manifest_path']]
+    assert item['sha256'] == member['sha256'] and item['source']['member'] == member['member']
+    assert item['source']['archive_sha256'] == expected['archive']['sha256']
+    if 'fixture_sha256' in member:
+        fixture = expected['fixtures'][member['fixture_sha256']]
+        assert item['path'] in fixture['sources']
+        assert item['unverified_labels'] and item['source']['ledger_verified']
+        assert item['evidence_level'] == 'decoded-payload'
+        if member['new_to_payload_corpus']:
+            assert len(fixture['scenarios']) == 1
+            assert 8 <= len(fixture['scenarios'][0]['events']) <= 64
+        else:
+            assert member['duplicate_of'] and all(path in fixture['sources'] for path in member['duplicate_of'])
+duplicates = [m for m in archive if m['duplicate_of']]
+assert len(duplicates) == 1 and duplicates[0]['member'] == 'original_uploads/Pasted text(20261002-023406).txt'
+assert duplicates[0]['sha256'] == 'ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8'
+# Compare the exact repository blob, independent of Windows checkout conversion.
+import subprocess
+import zipfile
+with zipfile.ZipFile(ROOT / expected['archive']['path'], 'r') as zipped:
+    duplicate_bytes = zipped.read(duplicates[0]['member'])
+assert subprocess.check_output(['git', 'show', 'HEAD:' + duplicates[0]['duplicate_of'][0]], cwd=ROOT) == duplicate_bytes
+print('Recovery ZIP: 38 member hashes verified, 31 new payload fixtures, one exact alias, six non-payload members')
+
+# Changing the unverified protocol labels cannot change frozen blind analysis,
+# normalized record hashes, or arrival/loss fixtures for any archive member.
+for item in manifest['items']:
+    if 'archive_path' in item['source']:
+        item['unverified_labels'] = ['Bayang', 'arbitrary-user-label']
+assert build(manifest) == expected
+print('Archive blind freeze and replay are invariant under changed labels')
+
+# A command-only session is not an acquisition or an empty RF observation.
+import gzip
+from corpus import parse_log
+stop = next(item for item in manifest['items'] if item['path'].endswith('RX_BEACON_FINAL_STOP.log.gz'))
+stop_path = ROOT / stop['path']
+assert hashlib.sha256(stop_path.read_bytes()).hexdigest() == stop['sha256']
+raw = gzip.decompress(stop_path.read_bytes())
+acceptance = json.loads((stop_path.parent.parent / 'manifest.json').read_text())
+sealed = next(s for s in acceptance['sources'] if s['id'] == 'RX_BEACON_FINAL_STOP')
+assert hashlib.sha256(raw).hexdigest() == sealed['sha256'] == stop['content']['decompressed_sha256']
+assert len(raw) == sealed['bytes'] == stop['content']['decompressed_bytes'] == 332
+assert stop['content']['commands'] == ['stop'] and stop['content']['acknowledgements'] == ['@ok stop tx=0 rx=0 err=0']
+assert stop['content']['acquisition_segments'] == stop['content']['radio_measurements'] == 0
+assert not stop['is_capture'] and stop['evidence_level'] == 'instrument-control-only'
+assert parse_log(str(stop_path)) == []
+print('Stop-only transcript verified: one command, one acknowledgement, zero acquisition segments')

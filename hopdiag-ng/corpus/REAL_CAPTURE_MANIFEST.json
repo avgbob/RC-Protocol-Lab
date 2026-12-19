@@ -2,8 +2,8 @@
  "format": "hdng-real-capture-manifest/1",
  "repository": "avgbob/rc-protocol-lab",
  "note": "inventory of real material in this repository. 'development' groups were used while building the engine and cannot support a held-out claim. DIY-Multiprotocol-TX-Module (pinned a4c78ca) contains no capture logs: only Multiprotocol/XN297Dump_nrf24l01.ino and docs/Advanced_XN297Ldump.md.",
- "hash_basis": "Repository bytes; LF-index text normalized for Windows checkout CRLF conversion.",
- "generated_at_commit_parent": "8806a59695058b7fb8a26e1322d6e16daa1da45a",
+ "hash_basis": "Repository bytes; LF-index text normalized for Windows checkout CRLF conversion. ZIP member hashes cover exact uncompressed member bytes; :: separates container and member.",
+ "generated_at_commit_parent": "f426d6226e2593cf0160a4890d339d8d1aeca709",
  "groups": {
   "lab_dec13_excerpt": {
    "files": 2,
@@ -32,7 +32,7 @@
     "json (hdng-acceptance-corpus/1)": 1,
     "json (hdng-manual-findings/1)": 1,
     "gzip of: bench transcript (utc, clock, direction, text)": 13,
-    "gzip of: text (format not identified)": 1,
+    "gzip of: instrument stop-only transcript": 1,
     "json (hdng-corpus-states/1)": 1
    }
   },
@@ -127,7 +127,7 @@
     "source code text (not a capture)": 6,
     "xn297dump text (parser: host/imports/formats.py xn297dump-text)": 17,
     "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)": 2,
-    "zip archive (members inventoried in PAYLOAD_REPLAY.json)": 1
+    "zip archive (members inventoried in this manifest)": 1
    }
   },
   "upstream_xn297dump_audit": {
@@ -137,6 +137,17 @@
    "formats": {
     "csv": 2,
     "json (no schema field)": 1
+   }
+  },
+  "upstream_recovery_archive_members": {
+   "files": 38,
+   "captures": 32,
+   "split": "development",
+   "formats": {
+    "archive metadata": 3,
+    "unsupported or non-capture": 3,
+    "xn297dump text (parser: host/imports/formats.py xn297dump-text)": 1,
+    "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)": 31
    }
   }
  },
@@ -657,10 +668,26 @@
   {
    "path": "hopdiag-ng/tests/acceptance_corpus/20261218/sources/RX_BEACON_FINAL_STOP.log.gz",
    "sha256": "1dd3128b3bbfb796654339bbe118b50bc1bab97c747b3f26ff61aea723465226",
-   "evidence_level": "unclassified",
+   "evidence_level": "instrument-control-only",
    "bytes": 230,
-   "format": "gzip of: text (format not identified)",
-   "content": {},
+   "format": "gzip of: instrument stop-only transcript",
+   "content": {
+    "lines": 4,
+    "commands": [
+     "stop"
+    ],
+    "acknowledgements": [
+     "@ok stop tx=0 rx=0 err=0"
+    ],
+    "acquisition_segments": 0,
+    "raw": 0,
+    "rssi": 0,
+    "burst": 0,
+    "packet_records": 0,
+    "radio_measurements": 0,
+    "decompressed_sha256": "73b92fa53887278a1006f0b0584245541311e390c19f602f0b9879a41439dff9",
+    "decompressed_bytes": 332
+   },
    "group": "kf8xx_20261218_acceptance",
    "context": "two-motor toy aircraft link, operator captures of 18 Dec 2026 with the ZBDongle-P (mpm-v2 bench firmware)",
    "provenance": "documented in the corpus manifest.json",
@@ -13403,8 +13430,14 @@
    "sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
    "evidence_level": "unclassified",
    "bytes": 372093,
-   "format": "zip archive (members inventoried in PAYLOAD_REPLAY.json)",
-   "content": {},
+   "format": "zip archive (members inventoried in this manifest)",
+   "content": {
+    "members": 38,
+    "original_uploads": 35,
+    "parseable_members": 32,
+    "new_parseable_members": 31,
+    "duplicate_members": 1
+   },
    "group": "upstream_recovered",
    "context": "material recovered from the upstream MultiProtocol project's public history (issues, contributor code, dumps)",
    "provenance": "see research/UPSTREAM_MOD4_CENSUS/provenance and RAW_CAPTURE_SHA256SUMS.txt",
@@ -13559,6 +13592,1560 @@
     "upstream_url": null
    },
    "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::README_CAPTURE_INDEX.md",
+   "sha256": "262d446c7375d86bbe4f1c88a6568b94822c6b9a4c87a7ad62ed99ea18b89347",
+   "bytes": 5702,
+   "format": "archive metadata",
+   "content": {},
+   "evidence_level": "unclassified",
+   "is_capture": false,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: archive documentation or ledger",
+   "provenance": "original archive member; archive supporting metadata",
+   "unverified_labels": [],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "README_CAPTURE_INDEX.md",
+    "member_sha256": "262d446c7375d86bbe4f1c88a6568b94822c6b9a4c87a7ad62ed99ea18b89347",
+    "ledger_verified": false
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "archive documentation or ledger",
+   "duplicate_of": [],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::SHA256SUMS.txt",
+   "sha256": "60a656ddaad3564bcede91f60264c096f356f8bf5c9d596a415d936bdbe64807",
+   "bytes": 4063,
+   "format": "archive metadata",
+   "content": {},
+   "evidence_level": "unclassified",
+   "is_capture": false,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: archive documentation or ledger",
+   "provenance": "original archive member; archive supporting metadata",
+   "unverified_labels": [],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "SHA256SUMS.txt",
+    "member_sha256": "60a656ddaad3564bcede91f60264c096f356f8bf5c9d596a415d936bdbe64807",
+    "ledger_verified": false
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "archive documentation or ledger",
+   "duplicate_of": [],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::capture_inventory.csv",
+   "sha256": "30a556045258fd30ba27e0304266e642a6218063065a3e5afea264b246cab0ec",
+   "bytes": 5071,
+   "format": "archive metadata",
+   "content": {},
+   "evidence_level": "unclassified",
+   "is_capture": false,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: archive documentation or ledger",
+   "provenance": "original archive member; archive supporting metadata",
+   "unverified_labels": [],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "capture_inventory.csv",
+    "member_sha256": "30a556045258fd30ba27e0304266e642a6218063065a3e5afea264b246cab0ec",
+    "ledger_verified": false
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "archive documentation or ledger",
+   "duplicate_of": [],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted markdown(20261003-142209).md",
+   "sha256": "3b3bee5b416db026e00a5432c58a9c91126b584985b4a793008c480244974db6",
+   "bytes": 301614,
+   "format": "unsupported or non-capture",
+   "content": {},
+   "evidence_level": "unclassified",
+   "is_capture": false,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: analysis or embedded notes",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted markdown(20261003-142209).md",
+    "member_sha256": "3b3bee5b416db026e00a5432c58a9c91126b584985b4a793008c480244974db6",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "analysis or embedded notes",
+   "duplicate_of": [],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-023406).txt",
+   "sha256": "ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8",
+   "bytes": 42730,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
+   "content": {
+    "lines": 1084,
+    "record_lines": 273,
+    "parsed": 273,
+    "malformed": 0,
+    "other": 762,
+    "timing": "interval to the previously received packet, as printed by the dump tool (no absolute time)",
+    "level": "absent",
+    "notes": [
+     "the tool's own channel-order table is present (7 rows)"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: scan/config",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-023406).txt",
+    "member_sha256": "ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "scan/config",
+   "duplicate_of": [
+    "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt"
+   ],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-023650).txt",
+   "sha256": "b2ca0c177a95d27393f8fbbbb815373d850a3dfaa8f7d9836819a1d117b0ce49",
+   "bytes": 60660,
+   "format": "unsupported or non-capture",
+   "content": {},
+   "evidence_level": "unclassified",
+   "is_capture": false,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: analysis or embedded notes",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-023650).txt",
+    "member_sha256": "b2ca0c177a95d27393f8fbbbb815373d850a3dfaa8f7d9836819a1d117b0ce49",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "analysis or embedded notes",
+   "duplicate_of": [],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-024638).txt",
+   "sha256": "0571345a981dcb34469bc59d64ff673acbf30105dca48b71468d50d7effc336a",
+   "bytes": 87854,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1010,
+    "record_lines": 1010,
+    "parsed": 1010,
+    "malformed": 0,
+    "rejected": 0,
+    "other": 0,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-024638).txt",
+    "member_sha256": "0571345a981dcb34469bc59d64ff673acbf30105dca48b71468d50d7effc336a",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-025214).txt",
+   "sha256": "c3080bd964f2e7ee8085e4a530c4391e127ac05ac31192605ea76b5e78517efd",
+   "bytes": 88136,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1014,
+    "record_lines": 1012,
+    "parsed": 1012,
+    "malformed": 0,
+    "rejected": 1,
+    "other": 1,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-025214).txt",
+    "member_sha256": "c3080bd964f2e7ee8085e4a530c4391e127ac05ac31192605ea76b5e78517efd",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-025351).txt",
+   "sha256": "785b949d567d0a076391a91d0b7eaaa6bcb39210c01bf973efaee14958a6cdd7",
+   "bytes": 89128,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1049,
+    "record_lines": 1042,
+    "parsed": 1042,
+    "malformed": 0,
+    "rejected": 5,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-025351).txt",
+    "member_sha256": "785b949d567d0a076391a91d0b7eaaa6bcb39210c01bf973efaee14958a6cdd7",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-025723).txt",
+   "sha256": "9e7e7c712f4aeb68e11ec8bbd5edf19e763467b037938a6f518a308a8150874c",
+   "bytes": 41335,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 479,
+    "record_lines": 474,
+    "parsed": 474,
+    "malformed": 0,
+    "rejected": 3,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-025723).txt",
+    "member_sha256": "9e7e7c712f4aeb68e11ec8bbd5edf19e763467b037938a6f518a308a8150874c",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-030108).txt",
+   "sha256": "eb4c2debe675cb8fc2d8375168bd64370445ffd24e0143fdafaac51b241af590",
+   "bytes": 84535,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1077,
+    "record_lines": 951,
+    "parsed": 951,
+    "malformed": 0,
+    "rejected": 125,
+    "other": 1,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-030108).txt",
+    "member_sha256": "eb4c2debe675cb8fc2d8375168bd64370445ffd24e0143fdafaac51b241af590",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-031200).txt",
+   "sha256": "dc40689df12a7283073b84b47276f419f38ac0e292420a3e007110bf178dd11f",
+   "bytes": 88571,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1028,
+    "record_lines": 1022,
+    "parsed": 1022,
+    "malformed": 0,
+    "rejected": 4,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-031200).txt",
+    "member_sha256": "dc40689df12a7283073b84b47276f419f38ac0e292420a3e007110bf178dd11f",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-031635).txt",
+   "sha256": "f6ef22dfe07087ae33354610d667d0464c90a8e3fa8f164d6af64937b8bc2c1b",
+   "bytes": 548311,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 6348,
+    "record_lines": 6337,
+    "parsed": 6337,
+    "malformed": 0,
+    "rejected": 9,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-031635).txt",
+    "member_sha256": "f6ef22dfe07087ae33354610d667d0464c90a8e3fa8f164d6af64937b8bc2c1b",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-031720).txt",
+   "sha256": "0d0f4627b0023f506b2caf9630e2eea8b08e9f8f61aa154e6fec36f44c183aa3",
+   "bytes": 803318,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 9299,
+    "record_lines": 9283,
+    "parsed": 9283,
+    "malformed": 0,
+    "rejected": 14,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-031720).txt",
+    "member_sha256": "0d0f4627b0023f506b2caf9630e2eea8b08e9f8f61aa154e6fec36f44c183aa3",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-032019).txt",
+   "sha256": "564745a6cad284443748a16edc7c8421a42e84cecad4b2c854e0fb871096ae56",
+   "bytes": 330080,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 3814,
+    "record_lines": 3810,
+    "parsed": 3810,
+    "malformed": 0,
+    "rejected": 1,
+    "other": 3,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-032019).txt",
+    "member_sha256": "564745a6cad284443748a16edc7c8421a42e84cecad4b2c854e0fb871096ae56",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-032319).txt",
+   "sha256": "b9911e65de290684fe54e461876adc223f843ca0e72e68e38d8611af8244951e",
+   "bytes": 372250,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 4302,
+    "record_lines": 4298,
+    "parsed": 4298,
+    "malformed": 0,
+    "rejected": 2,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-032319).txt",
+    "member_sha256": "b9911e65de290684fe54e461876adc223f843ca0e72e68e38d8611af8244951e",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-032529).txt",
+   "sha256": "4c635acc4ed1c0b1b18eba9fe581e10852c3ed7f83a831214116a7a0f4ca39f6",
+   "bytes": 179593,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 2081,
+    "record_lines": 2075,
+    "parsed": 2075,
+    "malformed": 0,
+    "rejected": 4,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-032529).txt",
+    "member_sha256": "4c635acc4ed1c0b1b18eba9fe581e10852c3ed7f83a831214116a7a0f4ca39f6",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-032825).txt",
+   "sha256": "2955b83684da39631edfd74d44416c0354865e6341dbaec3759d2d9bb0674c89",
+   "bytes": 444920,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 5149,
+    "record_lines": 5143,
+    "parsed": 5143,
+    "malformed": 0,
+    "rejected": 4,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-032825).txt",
+    "member_sha256": "2955b83684da39631edfd74d44416c0354865e6341dbaec3759d2d9bb0674c89",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-032949).txt",
+   "sha256": "80052fbbab91921893ffd049b83add896d53f677c795d4a5cbf365a62e80d5fd",
+   "bytes": 232161,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 2689,
+    "record_lines": 2685,
+    "parsed": 2685,
+    "malformed": 0,
+    "rejected": 2,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-032949).txt",
+    "member_sha256": "80052fbbab91921893ffd049b83add896d53f677c795d4a5cbf365a62e80d5fd",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-033809).txt",
+   "sha256": "638848ef79e470fbf8a71955858432ae88cd297c863debfc0e5a4dbc09874dbe",
+   "bytes": 89125,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1098,
+    "record_lines": 997,
+    "parsed": 997,
+    "malformed": 0,
+    "rejected": 6,
+    "other": 70,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-033809).txt",
+    "member_sha256": "638848ef79e470fbf8a71955858432ae88cd297c863debfc0e5a4dbc09874dbe",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-034930).txt",
+   "sha256": "69c87ce47ceea9661be2657c1fdf925e85f9551200af170a2a46519a55c5a245",
+   "bytes": 84493,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1055,
+    "record_lines": 971,
+    "parsed": 971,
+    "malformed": 0,
+    "rejected": 83,
+    "other": 1,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-034930).txt",
+    "member_sha256": "69c87ce47ceea9661be2657c1fdf925e85f9551200af170a2a46519a55c5a245",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-035508).txt",
+   "sha256": "9a7b402df4e4ba7793f31a90a60def61747dc7a61f3e9ed5e7f06289c569a4f1",
+   "bytes": 163152,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1950,
+    "record_lines": 1900,
+    "parsed": 1900,
+    "malformed": 0,
+    "rejected": 48,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-035508).txt",
+    "member_sha256": "9a7b402df4e4ba7793f31a90a60def61747dc7a61f3e9ed5e7f06289c569a4f1",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-035844).txt",
+   "sha256": "f52d224cd9d21dc58930e142a19f47f195fee1cf640c3d720adeacf5ffd291d5",
+   "bytes": 84946,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1012,
+    "record_lines": 1011,
+    "parsed": 1011,
+    "malformed": 0,
+    "rejected": 0,
+    "other": 1,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-035844).txt",
+    "member_sha256": "f52d224cd9d21dc58930e142a19f47f195fee1cf640c3d720adeacf5ffd291d5",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-040544).txt",
+   "sha256": "107a09219c2b675b880d9940dce151bb6bee2889727f59cb9bf20474a4c2744d",
+   "bytes": 86603,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 1028,
+    "record_lines": 995,
+    "parsed": 995,
+    "malformed": 0,
+    "rejected": 31,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-040544).txt",
+    "member_sha256": "107a09219c2b675b880d9940dce151bb6bee2889727f59cb9bf20474a4c2744d",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-040813).txt",
+   "sha256": "8278f741149ac3d43c4f373d78015a439b9ca181221c7c83b43bbb36883f1d08",
+   "bytes": 757549,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 9020,
+    "record_lines": 8866,
+    "parsed": 8866,
+    "malformed": 0,
+    "rejected": 152,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-040813).txt",
+    "member_sha256": "8278f741149ac3d43c4f373d78015a439b9ca181221c7c83b43bbb36883f1d08",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-144955).txt",
+   "sha256": "9d1c177c857c479934a319bab27c824f38d9655d9b465fbb398a428fcc47efe3",
+   "bytes": 257228,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 2966,
+    "record_lines": 2962,
+    "parsed": 2962,
+    "malformed": 0,
+    "rejected": 2,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-144955).txt",
+    "member_sha256": "9d1c177c857c479934a319bab27c824f38d9655d9b465fbb398a428fcc47efe3",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-145444).txt",
+   "sha256": "8b179bc27e4b01fe48346d4afde552a8eda4c06a8b5b43f8ecb5a08b5803d478",
+   "bytes": 292078,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 3367,
+    "record_lines": 3352,
+    "parsed": 3352,
+    "malformed": 0,
+    "rejected": 13,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-145444).txt",
+    "member_sha256": "8b179bc27e4b01fe48346d4afde552a8eda4c06a8b5b43f8ecb5a08b5803d478",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-150133).txt",
+   "sha256": "2d4630c6fdeb325a609c980a4ace4196a23cc5ec9589cadf66e5ef159a3047bd",
+   "bytes": 330721,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 3806,
+    "record_lines": 3799,
+    "parsed": 3799,
+    "malformed": 0,
+    "rejected": 6,
+    "other": 1,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-150133).txt",
+    "member_sha256": "2d4630c6fdeb325a609c980a4ace4196a23cc5ec9589cadf66e5ef159a3047bd",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-150643).txt",
+   "sha256": "6d5fccf5a9ba398b0580057ef14621d9e60816b363fee72659046ba19e8dcde4",
+   "bytes": 465614,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 5358,
+    "record_lines": 5349,
+    "parsed": 5348,
+    "malformed": 1,
+    "rejected": 7,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-150643).txt",
+    "member_sha256": "6d5fccf5a9ba398b0580057ef14621d9e60816b363fee72659046ba19e8dcde4",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-151336).txt",
+   "sha256": "6302b16978244d3cd4239c08a6bbc1be65b8a6e06a94f691c8da3daf0b5414c7",
+   "bytes": 475692,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 5469,
+    "record_lines": 5464,
+    "parsed": 5464,
+    "malformed": 0,
+    "rejected": 3,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-151336).txt",
+    "member_sha256": "6302b16978244d3cd4239c08a6bbc1be65b8a6e06a94f691c8da3daf0b5414c7",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-152421).txt",
+   "sha256": "b8a967a63f81b4397b7127a5b20796c9a27aa68a5de205cc1960fe298e8aece7",
+   "bytes": 754201,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 8695,
+    "record_lines": 8681,
+    "parsed": 8681,
+    "malformed": 0,
+    "rejected": 13,
+    "other": 1,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-152421).txt",
+    "member_sha256": "b8a967a63f81b4397b7127a5b20796c9a27aa68a5de205cc1960fe298e8aece7",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-153710).txt",
+   "sha256": "71e69de37b422fb8110c644787d785ff1e8c568a4dabb8988edd7695df37caaa",
+   "bytes": 617833,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 7102,
+    "record_lines": 7098,
+    "parsed": 7098,
+    "malformed": 0,
+    "rejected": 2,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-153710).txt",
+    "member_sha256": "71e69de37b422fb8110c644787d785ff1e8c568a4dabb8988edd7695df37caaa",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261002-154150).txt",
+   "sha256": "7eb10f528196a498f0ce62233db19abb5696254be1ee8e2738361530245d5434",
+   "bytes": 329656,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 3791,
+    "record_lines": 3786,
+    "parsed": 3786,
+    "malformed": 0,
+    "rejected": 3,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261002-154150).txt",
+    "member_sha256": "7eb10f528196a498f0ce62233db19abb5696254be1ee8e2738361530245d5434",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261003-135525).txt",
+   "sha256": "5130044bdbdc0f3b5a7bb063f4b8db4a17a8ea1241192170a1e90e69a33dd363",
+   "bytes": 456587,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 5291,
+    "record_lines": 5224,
+    "parsed": 5224,
+    "malformed": 0,
+    "rejected": 63,
+    "other": 4,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261003-135525).txt",
+    "member_sha256": "5130044bdbdc0f3b5a7bb063f4b8db4a17a8ea1241192170a1e90e69a33dd363",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261003-140813).txt",
+   "sha256": "2f8ee9c4d1e87f1f74f5aca697856f6b57563fb64910a97f9babc2d1e7eaf902",
+   "bytes": 20797,
+   "format": "unsupported or non-capture",
+   "content": {},
+   "evidence_level": "unclassified",
+   "is_capture": false,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: scan/config",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261003-140813).txt",
+    "member_sha256": "2f8ee9c4d1e87f1f74f5aca697856f6b57563fb64910a97f9babc2d1e7eaf902",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "scan/config",
+   "duplicate_of": [],
+   "new_to_payload_corpus": false
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261003-141227).txt",
+   "sha256": "39871c344b371382c58bd9fe8c4c017df1e4f7c1dd42f5809a80b95d1d9a64ea",
+   "bytes": 301585,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 3469,
+    "record_lines": 3463,
+    "parsed": 3463,
+    "malformed": 0,
+    "rejected": 4,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261003-141227).txt",
+    "member_sha256": "39871c344b371382c58bd9fe8c4c017df1e4f7c1dd42f5809a80b95d1d9a64ea",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261003-141518).txt",
+   "sha256": "6dffd7f391be050f89fcac85a1c519728db4d0a881b322f93112ebff1da4f927",
+   "bytes": 351906,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 4047,
+    "record_lines": 4042,
+    "parsed": 4042,
+    "malformed": 0,
+    "rejected": 2,
+    "other": 3,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261003-141518).txt",
+    "member_sha256": "6dffd7f391be050f89fcac85a1c519728db4d0a881b322f93112ebff1da4f927",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
+  },
+  {
+   "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip::original_uploads/Pasted text(20261003-143145).txt",
+   "sha256": "de6ba3460ee690ade2a6f4069caf1aea42f11b398374d6e7d8519c57a1e9d009",
+   "bytes": 417925,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 4806,
+    "record_lines": 4799,
+    "parsed": 4799,
+    "malformed": 0,
+    "rejected": 5,
+    "other": 2,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "evidence_level": "decoded-payload",
+   "is_capture": true,
+   "group": "upstream_recovery_archive_members",
+   "split": "development",
+   "context": "issue #1196 recovery ZIP; source classification: raw-RX-capture",
+   "provenance": "original archive member; SHA256SUMS.txt and capture_inventory.csv verified",
+   "unverified_labels": [
+    "f35",
+    "xn297"
+   ],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "upstream_url": "https://github.com/user-attachments/files/33471553/SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1196_33471553_SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip",
+    "archive_sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
+    "member": "original_uploads/Pasted text(20261003-143145).txt",
+    "member_sha256": "de6ba3460ee690ade2a6f4069caf1aea42f11b398374d6e7d8519c57a1e9d009",
+    "ledger_verified": true
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder",
+   "source_class": "raw-RX-capture",
+   "duplicate_of": [],
+   "new_to_payload_corpus": true
   }
  ]
 }
