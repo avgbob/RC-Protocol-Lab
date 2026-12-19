@@ -1,4 +1,18 @@
-# HOPDIAG-NG status (2026-12-18)
+# HOPDIAG-NG status (2026-12-19)
+
+## IRX4-only beta candidate (added 2026-12-19): HOPDIAG-NG Collections 0.1.0-beta
+
+Receive-only, offline, collection-based application with the IRX4 Plus as the only capture instrument. See
+`docs/beta/BETA_STATUS.md` (criteria, evidence, known issues), `docs/beta/USER_GUIDE.md`,
+`docs/beta/CAPABILITIES_AND_LIMITS.md` and `docs/beta/HARDWARE_VALIDATION_CHECKLIST.md`.
+
+- **Simulation-verified:** application workflow, collections, IRX4 firmware core against chip models, engine on
+  simulated transmitters.
+- **Historical-capture-verified:** the 18 Dec corpus replays inside a collection with the known findings.
+- **Build-verified:** `firmware/irx4_rx` (25,016 bytes, reproducible).
+- **Hardware-verified:** nothing on the IRX4 path. No firmware was flashed; nothing was transmitted.
+
+## Earlier status (2026-12-18)
 
 Nothing has been flashed or transmitted by this work.
 

@@ -327,7 +327,7 @@ class Runner(threading.Thread):
         eng = self.engine
         cur = self.current
         last = eng.decisions[-1] if eng and eng.decisions else None
-        return {"status": self.status, "error": self.error, "mode": self.mode, "collection": self.session.coll.id,
+        return {"status": self.status, "pause_requested": self._pause.is_set(), "error": self.error, "mode": self.mode, "collection": self.session.coll.id,
                 "session": self.session.id, "elapsed_s": round(time.time() - self.started, 1), "captures": self.captures,
                 "stored_replayed": self._rec.stored.i if getattr(self, "_rec", None) and self._rec.stored else 0,
                 "prompt": self.prompt, "recovery": self.recovery, "identity": self.identity,

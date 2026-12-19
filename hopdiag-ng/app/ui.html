@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOPDIAG-NG Collections</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#18202c;--mut:#566074;--line:#d9dde5;--acc:#1d4ed8;--acc-ink:#fff;--ok:#0f6b3c;--okbg:#dff5e8;--warn:#8a4b00;--warnbg:#fdecc8;--bad:#9b1c1c;--badbg:#fde2e2;--meas:#cdeff5;--deriv:#dfe4ff;--infer:#fdeebb;--unres:#fbdcdc;--chip:#eceff4;--focus:#f59e0b}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181e27;--ink:#e6eaf1;--mut:#9aa5b8;--line:#2b3442;--acc:#7aa2ff;--acc-ink:#0b1220;--ok:#7be0a6;--okbg:#123524;--warn:#ffd58a;--warnbg:#3a2b0c;--bad:#ffb0b0;--badbg:#3d1515;--meas:#0f3a43;--deriv:#232b5c;--infer:#4a3b0a;--unres:#4a1c1c;--chip:#222a36}}
+*{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:8px;z-index:9}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:1.05rem;margin:0}header nav{display:flex;gap:14px;margin-left:8px}header nav a{text-decoration:none;font-weight:600}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.b-rx{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}.b-off{background:var(--chip);color:var(--mut)}.b-run{background:var(--warnbg);color:var(--warn)}
+.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}.b-ok{background:var(--okbg);color:var(--ok)}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}h2{font-size:1.3rem;margin:.2rem 0 .6rem}h3{font-size:1.02rem;margin:0 0 .4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.sp{flex:1}.mut{color:var(--mut)}.small{font-size:.88rem}
+button,.btn{font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.sec{background:transparent;color:var(--acc)}button.dang{border-color:var(--bad);background:transparent;color:var(--bad)}button:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+label{font-weight:600;display:block;margin:8px 0 3px}label.in{display:flex;gap:8px;font-weight:400;align-items:flex-start;margin:6px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.85rem;color:var(--mut)}
+.lab{font-size:.72rem;font-weight:800;padding:2px 6px;border-radius:5px;letter-spacing:.03em;color:var(--ink)}
+.MEASURED{background:var(--meas)}.DERIVED{background:var(--deriv)}.INFERRED{background:var(--infer)}.UNRESOLVED{background:var(--unres)}
+.tile{background:var(--chip);border-radius:10px;padding:10px 12px}.tile b{font-size:1.5rem;display:block;line-height:1.2}
+.prompt{border:2px solid var(--acc);border-radius:12px;padding:16px;background:var(--card);font-size:1.12rem;margin-bottom:14px}
+.banner{border-left:5px solid var(--ok);background:var(--okbg);color:var(--ink);padding:10px 14px;border-radius:8px;margin-bottom:14px}
+.note{border-left:5px solid var(--warn);background:var(--warnbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+.err{border-left:5px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+code,pre{font:.85rem/1.4 Consolas,ui-monospace,monospace}pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-all}
+.ev{font:inherit;font-size:.8rem;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-weight:600;margin:1px}
+details>summary{cursor:pointer;font-weight:700;padding:4px 0}ol.steps{padding-left:1.2rem;margin:.3rem 0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:880px;width:94vw;padding:16px}dialog::backdrop{background:rgba(0,0,0,.45)}
+svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <h1>HOPDIAG-NG Collections</h1>
+ <span class="badge b-rx" title="This application can only configure a receiver and read captured data. It has no transmit, bind or replay function.">RECEIVE-ONLY</span>
+ <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
+ <nav aria-label="Main"><a href="#/">Collections</a><a href="#/caps">What the module can do</a></nav>
+ <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
+ <span class="mut small">__VERSION__ · not hardware-validated</span>
+</header>
+<main id="main" tabindex="-1"></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<script>
+"use strict";
+const TOKEN="__TOKEN__";const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,method="GET",body){const r=await fetch("/api/"+path,{method,headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({error:"bad answer"}));if(!r.ok)throw new Error(j.error||r.statusText);return j;}
+function fail(e){const d=document.createElement("div");d.className="err";d.setAttribute("role","alert");d.textContent=e.message||String(e);main.prepend(d);d.scrollIntoView({block:"nearest"});}
+const act=fn=>async ev=>{if(ev)ev.preventDefault();try{await fn(ev);}catch(e){fail(e);}};
+const lab=l=>`<span class="lab ${esc(l)}">${esc(l)}</span>`;
+const fmtT=s=>{s=Math.round(s);return (s>=60?Math.floor(s/60)+" min ":"")+(s%60)+" s";};
+function go(h){location.hash=h;}
+window.addEventListener("hashchange",route);
+async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
+ $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
+ try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="run")await runView();
+  else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
+ main.focus({preventScroll:true});}
+/* ---------------------------------------------------------------- home */
+async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
+ const list=collections.filter(c=>showArch||!c.archived);
+ main.innerHTML=`<div class="banner" role="note"><b>Receive-only.</b> This application listens. It cannot transmit, bind, replay or control a model. The only radio source in an investigation is the transmitter you are studying.</div>
+ <div class="row"><h2>Collections</h2><span class="sp"></span><label class="in small"><input type="checkbox" id="arch" ${showArch?"checked":""}> Show archived</label></div>
+ ${list.length?`<div class="grid g2">${list.map(c=>`<article class="card"><div class="row"><h3><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></h3>${c.archived?'<span class="badge b-off">archived</span>':""}</div>
+  <p class="mut small">${esc(c.description||"No description")}</p><p class="small">${c.sessions} session${c.sessions===1?"":"s"} · created ${esc(c.created.slice(0,10))}</p></article>`).join("")}</div>`
+ :`<div class="card empty"><h3>No collections yet</h3><p>A collection holds one investigation: its setup, the guided capture sessions, the raw captures (never changed afterwards), your notes, the analyses and the exports.</p>
+  <p><button id="try">Try it with a simulated transmitter</button></p><p class="small">No hardware is needed for the simulation.</p></div>`}
+ <form class="card" id="newc"><h3>New collection</h3><label for="nn">Name</label><input type="text" id="nn" required maxlength="80" size="40" placeholder="for example: red toy plane transmitter">
+  <label for="nd">Description (optional)</label><input type="text" id="nd" maxlength="300" size="70">
+  <p><button>Create collection</button></p><p class="mut small">Stored in <code>${esc(ST.root)}</code></p></form>`;
+ $("#arch").onchange=e=>{sessionStorage.setItem("arch",e.target.checked?"1":"0");route();};
+ $("#newc").onsubmit=act(async()=>{const c=await api("collections","POST",{name:$("#nn").value,description:$("#nd").value});go("#/c/"+c.id);});
+ if($("#try"))$("#try").onclick=act(async()=>{const c=await api("collections","POST",{name:"Simulated transmitter (demo)",description:"Hardware-free walk-through",controls:[["throttle","oneway"],["steering","centred"]]});sessionStorage.setItem("wizard","sim");go("#/c/"+c.id);});}
+/* ---------------------------------------------------------------- capabilities */
+function caps(){const C=ST.capabilities;main.innerHTML=`<h2>What the module can and cannot do</h2>
+ <div class="note" role="note"><b>Not hardware-validated.</b> The capture firmware for the module has been compiled and simulated, not yet run on a real module. Each line below says where its evidence comes from.</div>
+ <div class="card"><p>${esc(C.instrument)}</p><table><thead><tr><th scope="col">Chip</th><th scope="col">Status</th><th scope="col">Tunes</th><th scope="col">Bit rates</th><th scope="col">Raw capture</th><th scope="col">Blind capture</th><th scope="col">Level</th></tr></thead><tbody>
+ ${Object.values(C.chips).map(c=>`<tr><th scope="row">${esc(c.name)}</th><td>${esc(c.status)}</td><td>${esc(c.tune)}</td><td>${esc(Array.isArray(c.rates)?c.rates.map(r=>r/1000+" k").join(", "):c.rates)}</td><td>${esc(c.raw_capture)}</td><td>${esc(c.blind_capture)}</td><td>${esc(c.level)}</td></tr>`).join("")}</tbody></table></div>
+ <div class="grid g2">${Object.entries(C.envelope).map(([k,v])=>`<div class="card"><h3>${esc({blind_discovery:"Blind discovery",assisted_capture:"Capture with a known or assumed sync",energy_only:"Energy and timing only",outside:"Outside this beta"}[k]||k)}</h3><p>${esc(v)}</p></div>`).join("")}</div>
+ <div class="card"><h3>Commands the application can send to the module</h3><p class="small">Anything else is refused before it reaches the serial port.</p><p>${ST.allowlist.map(a=>`<code class="ev">${esc(a)}</code>`).join(" ")}</p></div>`;}
+/* ---------------------------------------------------------------- collection */
+async function collView(id){const c=await api("collections/"+id);const ctl=c.controls||[];
+ main.innerHTML=`<p class="small"><a href="#/">Collections</a> / ${esc(c.name)}</p>
+ <div class="row"><h2>${esc(c.name)}</h2>${c.archived?'<span class="badge b-off">archived</span>':""}<span class="sp"></span>
+  <button class="sec" id="ren">Rename</button><button class="sec" id="ver">Check capture hashes</button><button class="sec" id="exp">Export (zip)</button><button class="sec" id="arc">${c.archived?"Restore":"Archive"}</button></div>
+ <div id="msg" aria-live="polite"></div>
+ <div class="grid g2"><form class="card" id="setup"><h3>Setup</h3><label for="de">What is being investigated</label><textarea id="de" rows="2" cols="50" maxlength="600">${esc(c.description||"")}</textarea>
+  <fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600">Controls on the transmitter</legend><p class="mut small">Only used to choose the guided steps ("hold throttle at full"). It is never used to decode.</p>
+  <div id="ctl"></div><button type="button" class="sec" id="addc">Add a control</button></fieldset><p><button>Save setup</button></p></form>
+ <div class="card"><h3>Sessions</h3>${c.sessions.length?`<table><thead><tr><th scope="col">Session</th><th scope="col">Instrument</th><th scope="col">Status</th><th scope="col">Captures</th></tr></thead><tbody>
+  ${c.sessions.map(s=>`<tr><td><a href="#/c/${esc(c.id)}/s/${esc(s.id)}">${esc(s.id)}</a></td><td>${esc(modeName(s.mode))}</td><td>${statusBadge(s.status)}</td><td>${s.captures}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">No sessions yet. A session is one guided run of captures.</p>'}
+  <p><button id="news" ${ST.running?"disabled":""}>New capture session</button> ${ST.running?'<span class="small mut">A session is running.</span>':""}</p>
+  ${c.exports.length?`<p class="small mut">Exports in <code>${esc(c.path)}</code>: ${c.exports.map(esc).join(", ")}</p>`:""}</div></div><div id="wiz"></div>`;
+ const box=$("#ctl");const addRow=(n="",k="oneway")=>{const d=document.createElement("div");d.className="row";d.innerHTML=`<input type="text" aria-label="Control name" value="${esc(n)}" maxlength="20" pattern="[a-z0-9]+" placeholder="throttle"><select aria-label="Kind of control"><option value="oneway" ${k==="oneway"?"selected":""}>one-way (rest at one end)</option><option value="centred" ${k==="centred"?"selected":""}>self-centring</option></select><button type="button" class="sec">Remove</button>`;d.querySelector("button").onclick=()=>d.remove();box.append(d);};
+ ctl.forEach(x=>addRow(x[0],x[1]));$("#addc").onclick=()=>addRow();
+ $("#setup").onsubmit=act(async()=>{const cs=[...box.children].map(d=>[d.querySelector("input").value.trim().toLowerCase(),d.querySelector("select").value]).filter(x=>x[0]);await api(`collections/${id}/setup`,"POST",{description:$("#de").value,controls:cs});$("#msg").innerHTML='<div class="banner">Setup saved.</div>';});
+ $("#ren").onclick=act(async()=>{const n=prompt("New name for this collection",c.name);if(n){await api(`collections/${id}/rename`,"POST",{name:n});route();}});
+ $("#arc").onclick=act(async()=>{await api(`collections/${id}/archive`,"POST",{archived:!c.archived});route();});
+ $("#ver").onclick=act(async()=>{const v=await api(`collections/${id}/verify`,"POST",{});$("#msg").innerHTML=v.ok?`<div class="banner">All ${v.captures} captures match their recorded hashes.</div>`:`<div class="err" role="alert">Changed: ${esc(v.altered.join(", ")||"none")}. Missing: ${esc(v.missing.join(", ")||"none")}.</div>`;});
+ $("#exp").onclick=act(async()=>{const e=await api(`collections/${id}/export`,"POST",{});$("#msg").innerHTML=`<div class="banner">Exported <code>${esc(e.file)}</code> to <code>${esc(e.folder)}</code>. It stays on this computer until you copy it somewhere.</div>`;});
+ $("#news").onclick=()=>wizard(c);if(sessionStorage.getItem("wizard")){const m=sessionStorage.getItem("wizard");sessionStorage.removeItem("wizard");wizard(c,m);}}
+const modeName=m=>({sim:"Simulation",irx4:"IRX4 module",replay:"Recorded corpus",stored:"Stored captures"}[m]||m);
+const statusBadge=s=>`<span class="badge ${({finished:"b-ok",running:"b-run",stopped:"b-warn",interrupted:"b-bad",created:"b-off"})[s]||"b-off"}">${esc(s)}</span>`;
+/* ---------------------------------------------------------------- new session wizard */
+function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
+ w.innerHTML=`<form class="card" id="wf"><h3>New capture session</h3>
+ <fieldset style="border:0;padding:0"><legend style="font-weight:700">1. Where do the captures come from?</legend>
+  <label class="in"><input type="radio" name="mode" value="sim" ${pre!=="irx4"?"checked":""}> <span><b>Simulation</b>: a simulated transmitter and a simulated module. No hardware. Shows the whole workflow.</span></label>
+  <div class="sub" data-m="sim"><label for="world">Simulated transmitter</label><select id="world">${Object.entries(ST.sim_worlds).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("")}</select></div>
+  <label class="in"><input type="radio" name="mode" value="irx4"> <span><b>IRX4 module</b> on a USB port, with the receive-only capture firmware. <span class="badge b-warn">not hardware-validated</span></span></label>
+  <div class="sub" data-m="irx4" hidden>
+   <ol class="steps"><li>Connect the module's own USB socket to this computer. It does not need to be in a radio.</li><li>The module's light flashes twice every two seconds when the receive-only firmware runs.</li><li>Put the transmitter you are studying about one metre from the module's antenna. Leave it switched off until you are asked.</li></ol>
+   <div class="row"><label for="port" style="margin:0">Serial port</label><select id="port"></select><button type="button" class="sec" id="scan">Look for ports</button><button type="button" class="sec" id="probe">Test this port</button></div><div id="probeout" aria-live="polite"></div>
+   <p style="font-weight:700;margin:10px 0 2px">Receive-only checklist (all three are needed)</p>
+   <label class="in"><input type="checkbox" id="k_firmware"> The module runs the HOPDIAG-NG receive-only firmware (double flash), not its normal flying firmware.</label>
+   <label class="in"><input type="checkbox" id="k_no_model"> No model on my radio is set to use this module. (With this firmware the radio shows no module.)</label>
+   <label class="in"><input type="checkbox" id="k_props"> Propellers are removed from any aircraft that the studied transmitter could control, or it stays unpowered until asked.</label></div>
+  ${corp.length?`<label class="in"><input type="radio" name="mode" value="replay"> <span><b>Recorded corpus</b>: replays captures of an earlier investigation (made with another instrument).</span></label>
+  <div class="sub" data-m="replay" hidden><label for="corpus">Corpus</label><select id="corpus">${corp.map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>`:""}
+ </fieldset>
+ <label for="secs">2. Seconds per capture</label><input type="number" id="secs" min="1" max="20" value="4" style="width:6rem"> <span class="mut small">Longer captures see rarer frames; the session takes longer.</span>
+ <p class="small mut">3. During the session the application asks you for each physical step (switch the transmitter on, move a control) and waits for you.</p>
+ <p><button>Start session</button> <button type="button" class="sec" id="wc">Cancel</button></p></form>`;
+ const subs=()=>{const m=w.querySelector("input[name=mode]:checked").value;w.querySelectorAll(".sub").forEach(d=>d.hidden=d.dataset.m!==m);if(m==="irx4"&&!$("#port").options.length)scan();};
+ w.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=subs);if(pre==="irx4"){w.querySelector("input[value=irx4]").checked=true;}subs();
+ async function scan(){try{const p=await api("ports");$("#port").innerHTML=p.ports.map(x=>`<option value="${esc(x.port)}">${esc(x.port)} ${esc(x.description)}${x.likely?" (likely the module)":""}</option>`).join("");
+  $("#probeout").innerHTML=!p.pyserial?'<div class="note">The serial library is not installed. Run <code>py -m pip install pyserial</code> once, then start the application again.</div>':p.ports.length?"":'<div class="note">No serial port found. Connect the module by USB and choose "Look for ports".</div>';}catch(e){fail(e);}}
+ $("#scan").onclick=scan;
+ $("#probe").onclick=act(async()=>{const r=await api("probe","POST",{port:$("#port").value});$("#probeout").innerHTML=r.ok?`<div class="banner"><b>Receive-only firmware found</b> (version ${esc(r.identity.fw)}). Radio chips answering: ${Object.entries(r.identity.chips).map(([k,v])=>esc(k)+(v?" yes":" NO")).join(", ")}.</div>`:`<div class="err" role="alert">${esc(r.message)}</div>`;});
+ $("#wc").onclick=()=>w.innerHTML="";
+ $("#wf").onsubmit=act(async()=>{const m=w.querySelector("input[name=mode]:checked").value;const b={mode:m,seconds:+$("#secs").value};
+  if(m==="sim")b.world=$("#world").value;if(m==="replay")b.corpus=$("#corpus").value;
+  if(m==="irx4"){b.port=$("#port").value;b.checks={firmware:$("#k_firmware").checked,no_model:$("#k_no_model").checked,props:$("#k_props").checked};}
+  await api(`collections/${c.id}/sessions`,"POST",b);go("#/run");});
+ w.scrollIntoView({behavior:"smooth"});w.querySelector("input").focus();}
+/* ---------------------------------------------------------------- running session */
+let lastPrompt="";
+async function runView(){main.innerHTML=`<div id="rv"></div>`;lastPrompt="";await drawRun();timer=setInterval(()=>drawRun().catch(()=>{}),900);}
+function reqText(r){if(!r)return "idle";const q=r.request;const hz=q.rate?(q.rate>=1e6?q.rate/1e6+" Mbit/s":q.rate/1000+" kbit/s"):"";
+ if(q.kind==="rssiscan")return `Energy survey, ${2400+q.first} to ${2400+q.last} MHz, ${q.ms} ms per channel, threshold ${q.min_dbm} dBm`;
+ if(q.kind==="rssitrace")return `Energy trace on ${2400+q.ch} MHz for ${q.ms} ms, threshold ${q.min_dbm} dBm`;
+ return `Raw capture on ${2400+q.ch} MHz (channel ${q.ch}), ${hz}, sync ${q.sync}${q.alt?" or "+q.alt:""}, ${q.len} bytes, ${q.seconds} s`;}
+async function drawRun(){const st=await api("state");const r=st.running||st.last;const el=$("#rv");if(!el)return;$("#runlink").hidden=!st.running;
+ if(!r){el.innerHTML='<div class="card empty"><h3>No session is running</h3><p><a href="#/">Open a collection</a> to start one.</p></div>';return;}
+ const done=["finished","stopped","error"].includes(r.status);
+ const head=`<p class="small"><a href="#/c/${esc(r.collection)}">Collection</a> / session ${esc(r.session)}</p>
+ <div class="row"><h2>Capture session</h2>${statusBadge(r.status.replace("_"," "))}<span class="badge b-rx">receive-only</span><span class="badge b-off">${esc(modeName(r.mode))}${r.identity&&r.identity.simulated?" (simulated module)":""}</span><span class="sp"></span>
+  ${done?`<a class="btn" href="#/c/${esc(r.collection)}/s/${esc(r.session)}">View results</a>`:`<button class="sec" id="pz">${r.pause_requested?"Continue":"Pause"}</button>${r.pause_requested&&r.status!=="paused"?'<span class="small mut">pausing after this step</span>':""}<button class="dang" id="stp">Stop and keep results</button>`}</div>`;
+ const pk=r.prompt?r.prompt.text:r.recovery?"R"+r.recovery.text:"";
+ const prompt=r.prompt?`<div class="prompt" role="alertdialog" aria-live="assertive" aria-label="Operator action"><b>Your turn.</b> ${esc(r.prompt.text)}<br><span class="small mut">The capture continues when you choose Done. Skip if this step is not possible with your transmitter.</span><br><br><button id="pd">Done</button> <button class="sec" id="ps">Skip this step</button></div>`
+  :r.recovery?`<div class="prompt" role="alertdialog" aria-live="assertive" style="border-color:var(--bad)"><b>Module not answering.</b> ${esc(r.recovery.text)}<br><span class="small mut">${esc(r.recovery.note||"")}</span><br><br><button id="pr">Retry</button> <button class="sec" id="stp2">Stop and keep results</button></div>`:"";
+ const nx=r.next?`<div class="card"><h3>Next best capture</h3><p><b>${esc(r.next.choice)}</b></p><p class="small"><span class="mut">Question:</span> ${esc(r.next.question)}<br><span class="mut">Why this one:</span> ${esc(r.next.reason)}</p></div>`:"";
+ el.innerHTML=head+(r.error?`<div class="err" role="alert"><b>Stopped with an error.</b> ${esc(r.error)}<br><span class="small">Everything captured before the error is kept. You can resume the session from its results page.</span></div>`:"")+
+ `<div id="pbox">${prompt}</div><div class="grid g3"><div class="tile"><span class="small mut">Elapsed</span><b>${fmtT(r.elapsed_s)}</b></div><div class="tile"><span class="small mut">Captures stored</span><b>${r.captures}</b><span class="small mut">budget ${r.budget.used} of ${r.budget.max}${r.stored_replayed?`, ${r.stored_replayed} from stored`:""}</span></div><div class="tile"><span class="small mut">Operator state</span><b style="font-size:1.05rem">${esc(r.phase||"not started")}</b></div></div>
+ <div class="card" style="margin-top:14px"><h3>Module is doing now</h3><p aria-live="polite">${esc(reqText(r.current))}${r.current?` <span class="mut small">(${fmtT(r.current.running_s)})</span>`:""}</p></div>
+ <div class="grid g2">${nx}<div class="card"><h3>Findings so far</h3>${r.findings.length?`<table><tbody>${r.findings.slice(-12).reverse().map(f=>`<tr><td>${lab(f.label)}</td><td>${esc(f.statement)}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">Nothing yet.</p>'}</div></div>
+ <details class="card"><summary>Activity log</summary><table><tbody>${r.progress.slice().reverse().map(p=>`<tr><td class="mut small">${esc(p.stage||"")}</td><td class="small">${esc(p.msg||"")}</td></tr>`).join("")}</tbody></table></details>`;
+ const A=a=>act(async()=>{await api("session/"+a[0],"POST",a[1]||{});drawRun();});
+ if($("#pz"))$("#pz").onclick=A([r.pause_requested?"resume":"pause"]);if($("#stp"))$("#stp").onclick=A(["stop"]);if($("#stp2"))$("#stp2").onclick=A(["stop"]);
+ if($("#pd")){$("#pd").onclick=A(["answer",{answer:"done"}]);$("#ps").onclick=A(["answer",{answer:"skip"}]);}if($("#pr"))$("#pr").onclick=A(["answer",{answer:"retry"}]);
+ if(pk!==lastPrompt){lastPrompt=pk;const b=$("#pd")||$("#pr");if(b)b.focus();}
+ if(done&&timer){clearInterval(timer);timer=null;}}
+/* ---------------------------------------------------------------- session results */
+function spectrum(surveys){if(!surveys.length)return '<p class="mut">No energy survey in this session.</p>';
+ const off=surveys.filter(s=>s.phase==="tx_off").pop(),on=surveys.filter(s=>s.phase!=="tx_off"&&s.phase!=="rx_only")[0]||surveys[0];
+ const W=860,H=190,L=38,B=24,x=c=>L+c*(W-L-6)/86,y=v=>8+(Math.min(-20,Math.max(-105,v))+20)/-85*(H-B-8);
+ const bars=(s,cls)=>s?s.points.map(p=>`<rect x="${x(p[0]).toFixed(1)}" y="${y(p[1]).toFixed(1)}" width="${((W-L-6)/86-2).toFixed(1)}" height="${(H-B-y(p[1])).toFixed(1)}" rx="2" class="${cls}"><title>${2400+p[0]} MHz (channel ${p[0]}): strongest ${p[1]} dBm, busy ${p[2]/10} %</title></rect>`).join(""):"";
+ return `<figure style="margin:0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Strongest signal level per channel, transmitter off and on" style="width:100%;height:auto">
+ <style>.off{fill:var(--line)}.on{fill:var(--acc);opacity:.85}</style>
+ ${[-100,-80,-60,-40].map(v=>`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="4" y="${y(v)+4}">${v}</text>`).join("")}
+ ${[0,10,20,30,40,50,60,70,80].map(c=>`<text x="${x(c)}" y="${H-6}">${2400+c}</text>`).join("")}${bars(on,"on")}${bars(off,"off")}</svg>
+ <figcaption class="small mut"><span style="display:inline-block;width:10px;height:10px;background:var(--acc);border-radius:2px"></span> ${esc(on?on.phase:"")} (capture ${esc(on?on.capture:"")}) &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--line);border-radius:2px"></span> everything off${off?` (capture ${esc(off.capture)})`:" (not surveyed)"} &nbsp; dBm against MHz. Hover a bar for values.</figcaption></figure>
+ <details><summary class="small">Survey values as a table</summary><table><thead><tr><th scope="col">Capture</th><th scope="col">State</th><th scope="col">Chip</th><th scope="col">Five strongest channels (MHz: dBm)</th></tr></thead><tbody>${surveys.map(s=>`<tr><td>${evb(s.capture)}</td><td>${esc(s.phase)}</td><td>${esc(s.chip||"")}</td><td>${s.points.slice().sort((a,b)=>b[1]-a[1]).slice(0,5).map(p=>`${2400+p[0]}: ${p[1]}`).join(", ")}</td></tr>`).join("")}</tbody></table></details>`;}
+const evb=a=>`<button class="ev" data-cap="${esc(a)}" aria-label="Open capture ${esc(a)}">${esc(a)}</button>`;
+async function sessionView(cid,sid){const v=await api(`collections/${cid}/sessions/${sid}`);const inv=v.inventory,m=v.meta;
+ const canResume=["stopped","interrupted"].includes(m.status)&&(m.mode==="sim"||m.mode==="irx4")&&!ST.running;
+ const item=i=>`<tr><td>${lab(i.label)}</td><td><b>${esc(i.id)}</b><br>${esc(i.statement)}${i.chance!==undefined?`<br><span class="small mut">chance bound ${Number(i.chance).toExponential(1)}</span>`:""}<br>${(i.evidence||[]).map(evb).join("")}${(i.evidence||[]).length?"":'<span class="small mut">no capture attached</span>'}</td></tr>`;
+ const cmp=v.comparison;let cmpRows="";if(cmp&&cmp.report){const R=cmp.report;const arr=R.ranked||R.matches||R.results||R.top||R.candidates||[];cmpRows=Array.isArray(arr)&&arr.length?`<table><thead><tr><th scope="col">Known protocol or family</th><th scope="col">Similarity</th><th scope="col">Contradictions</th></tr></thead><tbody>${arr.slice(0,8).map(x=>`<tr><td>${esc(x.protocol||x.name||x.id||"")}</td><td>${esc(x.score??x.similarity??"")}</td><td>${esc((x.contradictions||x.conflicts||[]).length)}</td></tr>`).join("")}</tbody></table>`:`<pre>${esc(JSON.stringify(R,null,1).slice(0,3000))}</pre>`;}
+ main.innerHTML=`<p class="small"><a href="#/">Collections</a> / <a href="#/c/${esc(cid)}">collection</a> / ${esc(sid)}</p>
+ <div class="row"><h2>Session ${esc(sid)}</h2>${statusBadge(m.status)}<span class="badge b-off">${esc(modeName(m.mode))}</span><span class="badge ${m.mode==="irx4"?"b-warn":"b-off"}">${m.mode==="sim"?"simulation-verified only":m.mode==="replay"?"historical captures":"hardware path not validated"}</span><span class="sp"></span>
+  ${v.report_html?`<a class="btn sec" style="background:transparent;color:var(--acc)" target="_blank" rel="noopener" href="/report?c=${esc(cid)}&s=${esc(sid)}">Open full report</a>`:""}
+  <button class="sec" id="rea" ${ST.running?"disabled":""}>Re-analyse from stored captures</button>${canResume?'<button id="res">Resume session</button>':""}</div><div id="msg" aria-live="polite"></div>
+ ${m.error?`<div class="err">Interrupted: ${esc(m.error)}</div>`:""}${inv&&inv.note?`<div class="note">${esc(inv.note)}</div>`:""}
+ ${inv?`<div class="grid g3">${["MEASURED","DERIVED","INFERRED","UNRESOLVED"].map(l=>`<div class="tile">${lab(l)}<b>${inv.labels[l]||0}</b><span class="small mut">${({MEASURED:"read directly from captures",DERIVED:"computed from measured values",INFERRED:"plausible, not proven",UNRESOLVED:"still open"})[l]}</span></div>`).join("")}
+  <div class="tile"><span class="small mut">Captures</span><b>${inv.captures.total}</b><span class="small mut">${inv.captures.distinct} distinct · ${Object.entries(inv.captures.classes).map(([k,n])=>`${n} ${esc(k)}`).join(", ")}</span></div></div>
+ <div class="card" style="margin-top:14px"><h3>Channel activity</h3>${spectrum(v.surveys)}</div>
+ ${v.next&&v.next.items.length?`<div class="card"><h3>Next best capture</h3><div class="grid g2">${v.next.items.slice(0,4).map(n=>`<div class="tile"><b style="font-size:1.02rem">${esc(n.title)}</b><p class="small">${esc(n.action)}</p><p class="small"><span class="mut">You do:</span> ${esc(n.operator||"nothing")}<br><span class="mut">Takes about:</span> ${n.seconds?fmtT(n.seconds):"-"}<br><span class="mut">Reduces uncertainty about:</span> ${esc(n.reduces)}${n.information_bits_upper?` (at most ${n.information_bits_upper} bits: ${n.alternatives} alternatives)`:""}<br><span class="mut">What would change the analysis:</span> ${esc(n.would_change)}</p></div>`).join("")}</div><p class="small mut">${esc(v.next.method)}</p></div>`:""}
+ ${Object.values(inv.sections).filter(s=>s.items.length).map(s=>`<section class="card"><h3>${esc(s.title)}</h3><table><tbody>${s.items.map(item).join("")}</tbody></table></section>`).join("")}
+ ${inv.unresolved.length?`<section class="card"><h3>Still unresolved</h3><table><tbody>${inv.unresolved.map(item).join("")}</tbody></table></section>`:""}
+ <section class="card"><h3>Instrument limits met in this session</h3>${inv.instrument.not_completed.length?`<table><thead><tr><th scope="col">Capture</th><th scope="col">Outcome</th><th scope="col">Reason</th></tr></thead><tbody>${inv.instrument.not_completed.map(r=>`<tr><td>${evb(r.capture)}</td><td>${esc(r.outcome)}</td><td>${esc(r.note||"")}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">Every requested capture completed.</p>'}<p class="small mut">Chips used: ${Object.entries(inv.instrument.chips_used).map(([k,n])=>`${esc(k)} (${n})`).join(", ")||"none"}</p></section>`
+ :'<div class="card empty"><h3>No analysis yet</h3><p>This session has captures but no finished analysis. Choose "Re-analyse from stored captures".</p></div>'}
+ <details class="card"><summary>Similarity to known protocols (comparison only, never a confirmation)</summary>${cmp?`<div class="note">${esc(cmp.label)}</div>${cmpRows}<p class="small mut">Compared against the frozen blind result ${esc((cmp.result_sha256||"").slice(0,16))}… Status: ${esc(cmp.status)}</p>`:'<p class="mut">Not computed.</p>'}</details>
+ <details class="card"><summary>All captures (${v.captures.length})</summary><table><thead><tr><th scope="col">Capture</th><th scope="col">Kind</th><th scope="col">State</th><th scope="col">Outcome</th><th scope="col">Lines</th><th scope="col">SHA-256 of the raw lines</th></tr></thead><tbody>${v.captures.map(e=>`<tr><td>${evb(e.id)}</td><td>${esc(e.kind||"")}</td><td>${esc(e.phase||"")}</td><td>${esc(e.outcome||"")}${e.duplicate_of?` <span class="badge b-off">same as ${esc(e.duplicate_of)}</span>`:""}</td><td>${e.n_lines}</td><td><code>${esc(e.lines_sha256.slice(0,24))}…</code></td></tr>`).join("")}</tbody></table></details>
+ <details class="card"><summary>Planner decisions (${v.decisions.length})</summary><table><tbody>${v.decisions.map(d=>`<tr><td>${d.n}</td><td><b>${esc(d.question)}</b>: ${esc(d.choice)}<br><span class="small mut">${esc(d.reason)}</span></td></tr>`).join("")}</tbody></table></details>
+ <section class="card"><h3>Notes</h3>${v.annotations.length?`<ul>${v.annotations.map(a=>`<li>${esc(a.text)} <span class="small mut">${esc(a.utc)}${a.capture?" · "+esc(a.capture):""}</span></li>`).join("")}</ul>`:'<p class="mut small">Notes are kept beside the captures and never change them.</p>'}
+  <form id="nf" class="row"><label for="nt" class="skip">Note</label><input type="text" id="nt" size="60" maxlength="400" placeholder="Add a note (for example what you did during a step)" required><label for="nc" class="skip">Capture</label><input type="text" id="nc" size="6" placeholder="A012" pattern="A[0-9]{3,5}"><button class="sec">Add note</button></form></section>`;
+ main.querySelectorAll("[data-cap]").forEach(b=>b.onclick=act(()=>capDialog(cid,sid,b.dataset.cap)));
+ $("#nf").onsubmit=act(async()=>{await api(`collections/${cid}/sessions/${sid}/annotations`,"POST",{text:$("#nt").value,capture:$("#nc").value||null});route();});
+ $("#rea").onclick=act(async()=>{$("#msg").innerHTML='<div class="note">Re-analysing from the stored captures…</div>';const r=await api(`collections/${cid}/sessions/${sid}/reanalyse`,"POST",{});if(r.error)throw new Error(r.error);route();});
+ if($("#res"))$("#res").onclick=act(async()=>{const b={};if(m.mode==="irx4"){if(!confirm("Resume on the module?\n\nConfirm: receive-only firmware is running (double flash), no radio model uses this module, propellers removed or aircraft unpowered."))return;b.checks={firmware:true,no_model:true,props:true};b.port=m.settings.port;}
+  await api(`collections/${cid}/sessions/${sid}/resume`,"POST",b);go("#/run");});}
+async function capDialog(cid,sid,aid){const c=await api(`collections/${cid}/sessions/${sid}/captures/${aid}`);const d=$("#dlg");const r=c.record;
+ d.innerHTML=`<div class="row"><h3 id="dlgt">Capture ${esc(aid)}</h3><span class="badge b-off">${esc(c.class)}</span><span class="sp"></span><button class="sec" id="dc">Close</button></div>
+ <table><tbody><tr><th scope="row">Request</th><td><code>${esc(JSON.stringify(r.request))}</code></td></tr><tr><th scope="row">Operator state</th><td>${esc(r.phase||"")}</td></tr>
+ <tr><th scope="row">Outcome</th><td>${esc(r.outcome)}${r.note?" · "+esc(r.note):""}</td></tr><tr><th scope="row">Chip and method</th><td>${esc(r.chip||"-")} · ${esc(r.path||"-")}</td></tr>
+ <tr><th scope="row">Commands sent</th><td><code>${esc((r.setup||[]).join("  |  "))}</code></td></tr><tr><th scope="row">Taken (UTC)</th><td>${esc(r.utc)}</td></tr>
+ <tr><th scope="row">SHA-256</th><td><code>${esc(c.index.lines_sha256)}</code> (raw lines)<br><code>${esc(c.index.record_sha256)}</code> (record)</td></tr></tbody></table>
+ <p class="small mut">Raw lines as received (${c.total_lines} in total${c.total_lines>c.lines.length?", first "+c.lines.length+" shown":""}). This file is never changed.</p><pre tabindex="0">${esc(c.lines.join("\n"))||"(no lines)"}</pre>`;
+ d.showModal();$("#dc").onclick=()=>d.close();$("#dc").focus();}
+setInterval(async()=>{if(timer)return;try{const s=await api("state");$("#runlink").hidden=!s.running;}catch(e){}},4000);
+route();
+</script></body></html>

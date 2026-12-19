@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""HOPDIAG-NG Collections: local, offline, receive-only discovery application.
+
+  py app\\hdng_app.py                    start and open the browser page (http://127.0.0.1:8765)
+  py app\\hdng_app.py --root D:\\rc       keep collections somewhere else
+  py app\\hdng_app.py --self-test        hardware-free check of the whole workflow, then exit
+
+The server listens on 127.0.0.1 only, makes no outgoing connection, and has no upload, account or telemetry code.
+It cannot transmit: the only instrument commands it can send are the receive commands in host/irx4/link.py."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import secrets
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4")]
+import derive as AN  # noqa: E402
+import link as L  # noqa: E402
+import runner as RN  # noqa: E402
+import store as ST  # noqa: E402
+
+VERSION = "0.1.0-beta"
+TOKEN = secrets.token_hex(16)
+LOCK = threading.Lock()
+APP = {"store": None, "runner": None, "corpora": {}}
+CAPS = json.load(open(os.path.join(ROOT, "host", "irx4", "caps", "irx4-plus-hdng-rx.json"), encoding="utf-8"))
+CHECKS = ["firmware", "no_model", "props"]
+
+
+def default_root():
+    docs = os.path.join(os.path.expanduser("~"), "Documents")
+    return os.path.join(docs if os.path.isdir(docs) else os.path.expanduser("~"), "HOPDIAG-NG Collections")
+
+
+def find_corpora():
+    d = os.path.join(ROOT, "tests", "acceptance_corpus")
+    out = {}
+    if os.path.isdir(d):
+        for n in sorted(os.listdir(d)):
+            if os.path.isfile(os.path.join(d, n, "manifest.json")) and os.path.isfile(os.path.join(d, n, "states.json")):
+                out[n] = os.path.join(d, n)
+    return out
+
+
+class ApiError(Exception):
+    def __init__(self, msg, code=400):
+        super().__init__(msg)
+        self.code = code
+
+
+def running():
+    r = APP["runner"]
+    return r if r is not None and r.is_alive() else None
+
+
+def session_view(s):
+    m = s.meta()
+    idx = s.index()
+    out = {"meta": m, "captures": idx, "annotations": s.annotations(), "operator": s.operator_log(), "analyses": s.analyses(),
+           "inventory": s.load("inventory.json"), "next": s.load("next.json"), "comparison": s.load("comparison.json"),
+           "report_html": bool(s.latest_analysis() and os.path.isfile(os.path.join(s.latest_analysis(), "report.html")))}
+    res = s.load("result.json") or {}
+    out["findings"] = [{"id": f["id"], "label": f["label"], "statement": f["statement"], "evidence": f.get("evidence"), "phase": f.get("phase")}
+                       for f in res.get("findings", [])]
+    out["decisions"] = res.get("decisions", [])
+    out["session_info"] = res.get("session")
+    surveys = []
+    for e in idx:
+        if e.get("kind") == "rssiscan" and e.get("n_lines"):
+            rec, lines = s.capture(e["id"])
+            pts = []
+            for l in lines:
+                p = l.split()
+                if len(p) >= 5 and p[0] == "@rssi":
+                    kv = dict(x.split("=", 1) for x in p[3:] if "=" in x)
+                    try:
+                        b = kv.get("busy", "0/1").split("/")
+                        pts.append([int(p[1]), int(kv.get("max", -120)), round(1000 * int(b[0]) / max(1, int(b[1])))])
+                    except ValueError:
+                        pass
+            surveys.append({"capture": e["id"], "phase": e.get("phase"), "threshold": rec["request"].get("min_dbm"),
+                            "chip": rec.get("chip"), "points": pts})
+    out["surveys"] = surveys
+    return out
+
+
+def api(method, path, q, body):
+    st = APP["store"]
+    p = [x for x in path.split("/") if x][1:]            # after /api
+    if p == ["state"]:
+        r = running()
+        return {"version": VERSION, "receive_only": True, "hardware_validated": CAPS["hardware_validated"], "root": st.root,
+                "running": r.state() if r else None, "last": APP["runner"].state() if APP["runner"] and not r else None,
+                "sim_worlds": RN.SIM_WORLDS, "corpora": sorted(APP["corpora"]), "capabilities": CAPS, "checks": CHECKS,
+                "allowlist": sorted(L.ALLOWED)}
+    if p == ["ports"]:
+        return {"ports": L.list_ports(), "pyserial": _has_serial()}
+    if p == ["probe"] and method == "POST":
+        if running():
+            raise ApiError("a session is running: stop it before testing a port")
+        try:
+            lk = L.Link(L.SerialTransport(body["port"]))
+            try:
+                ident = lk.verify()
+            finally:
+                lk.close()
+            return {"ok": True, "identity": ident}
+        except L.NotReceiveOnly as e:
+            return {"ok": False, "reason": "not_receive_only", "message": str(e)}
+        except L.NoResponse:
+            return {"ok": False, "reason": "no_response", "message": "Nothing answered on this port. Is it the module, and is the receive-only firmware on it?"}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "reason": "error", "message": "%s: %s" % (type(e).__name__, e)}
+    if p == ["collections"]:
+        if method == "POST":
+            c = st.create(body.get("name", ""), body.get("description", ""), body.get("controls") or [])
+            return c.meta()
+        return {"collections": st.list()}
+    if len(p) >= 2 and p[0] == "collections":
+        c = st.open(p[1])
+        if len(p) == 2:
+            m = c.meta()
+            m["sessions"] = [dict(s.meta(), captures=len(s.index()), analyses=len(s.analyses())) for s in c.sessions()]
+            m["exports"] = sorted(os.listdir(os.path.join(c.dir, "exports")))
+            m["path"] = c.dir
+            return m
+        if method == "POST" and p[2] == "rename":
+            return c.rename(body.get("name", ""))
+        if method == "POST" and p[2] == "setup":
+            return c.describe(body.get("description"), body.get("controls"))
+        if method == "POST" and p[2] == "archive":
+            return c.archive(bool(body.get("archived", True)))
+        if method == "POST" and p[2] == "verify":
+            return c.verify()
+        if method == "POST" and p[2] == "export":
+            return {"file": os.path.basename(c.export()), "folder": os.path.join(c.dir, "exports")}
+        if p[2] == "sessions" and len(p) == 3 and method == "POST":
+            return start_session(c, body)
+        if p[2] == "sessions" and len(p) >= 4:
+            s = c.session(p[3])
+            if len(p) == 4:
+                return session_view(s)
+            if p[4] == "captures" and len(p) == 6:
+                rec, lines = s.capture(p[5])
+                e = next(x for x in s.index() if x["id"] == p[5])
+                return {"record": rec, "index": e, "lines": lines[:400], "total_lines": len(lines),
+                        "class": AN.capture_class(rec, lines)}
+            if method == "POST" and p[4] == "annotations":
+                return s.annotate(body.get("text", ""), body.get("capture"), body.get("finding"))
+            if method == "POST" and p[4] == "reanalyse":
+                if running():
+                    raise ApiError("a session is running")
+                ctl = [tuple(x) for x in c.meta().get("controls") or []]
+                r = RN.reanalyse(s, controls=ctl, seconds=float(s.meta().get("settings", {}).get("seconds", 4.0)))
+                return {"status": r.status, "error": r.error}
+            if method == "POST" and p[4] == "resume":
+                return start_session(c, dict(s.meta().get("settings", {}), **body, resume=s.id))
+    if p and p[0] == "session" and method == "POST":
+        r = running()
+        if not r:
+            raise ApiError("no session is running", 409)
+        act = p[1] if len(p) > 1 else ""
+        if act == "answer":
+            r.answer(body.get("answer") if body.get("answer") in ("done", "skip", "retry") else "done")
+        elif act == "pause":
+            r.pause()
+        elif act == "resume":
+            r.unpause()
+        elif act == "stop":
+            r.stop()
+        else:
+            raise ApiError("unknown action", 404)
+        return {"ok": True}
+    raise ApiError("not found", 404)
+
+
+def _has_serial():
+    try:
+        import serial  # noqa: F401, PLC0415
+        return True
+    except ImportError:
+        return False
+
+
+def start_session(c, body):
+    with LOCK:
+        if running():
+            raise ApiError("another session is running: one instrument, one session at a time", 409)
+        mode = body.get("mode")
+        if mode not in ("sim", "irx4", "replay"):
+            raise ApiError("mode must be sim, irx4 or replay")
+        ctl = [tuple(x) for x in (c.meta().get("controls") or [])]
+        seconds = min(20.0, max(1.0, float(body.get("seconds", 4.0))))
+        kw = {"controls": ctl, "seconds": seconds, "budget": int(body.get("budget", 120)), "auto_operator": bool(body.get("auto_operator"))}
+        inst = {"kind": mode}
+        if mode == "sim":
+            if body.get("world") not in RN.SIM_WORLDS:
+                raise ApiError("choose a simulated transmitter")
+            kw["world"] = inst["world"] = body["world"]
+        elif mode == "replay":
+            if body.get("corpus") not in APP["corpora"]:
+                raise ApiError("choose a recorded corpus")
+            kw["corpus"] = APP["corpora"][body["corpus"]]
+            inst["corpus"] = body["corpus"]
+        else:
+            missing = [k for k in CHECKS if not (body.get("checks") or {}).get(k)]
+            if missing:
+                raise ApiError("confirm every item of the receive-only checklist first (%s)" % ", ".join(missing))
+            if not body.get("port") or not re.fullmatch(r"[A-Za-z0-9/._-]+", body["port"]):
+                raise ApiError("choose the module's serial port")
+            kw["port"] = inst["port"] = body["port"]
+            kw["experimental"] = bool(body.get("experimental"))
+            inst["checks_confirmed"] = CHECKS
+        if body.get("resume"):
+            s = c.session(body["resume"])
+            if s.meta()["mode"] != mode:
+                raise ApiError("a session is resumed on the kind of instrument it was started with (%s)" % s.meta()["mode"])
+            kw["resume"] = True
+        else:
+            s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst}})
+        r = RN.Runner(s, mode, **kw)
+        APP["runner"] = r
+        r.start()
+        return {"collection": c.id, "session": s.id}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "HOPDIAG-NG"
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, body, ctype="application/json"):
+        b = body if isinstance(body, bytes) else body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:")
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _local(self):
+        host = (self.headers.get("Host") or "").split(":")[0]
+        return host in ("127.0.0.1", "localhost")
+
+    def _handle(self, method):
+        if not self._local():
+            return self._send(403, "local use only", "text/plain")
+        u = urlparse(self.path)
+        try:
+            if u.path == "/" and method == "GET":
+                page = open(os.path.join(HERE, "ui.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN).replace("__VERSION__", VERSION)
+                return self._send(200, page, "text/html; charset=utf-8")
+            if u.path == "/favicon.ico":
+                return self._send(204, b"", "image/x-icon")
+            if u.path == "/report" and method == "GET":
+                q = parse_qs(u.query)
+                s = APP["store"].open(q["c"][0]).session(q["s"][0])
+                f = os.path.join(s.latest_analysis() or "", "report.html")
+                if not os.path.isfile(f):
+                    return self._send(404, "no report", "text/plain")
+                return self._send(200, open(f, "rb").read(), "text/html; charset=utf-8")
+            if not u.path.startswith("/api/"):
+                return self._send(404, "not found", "text/plain")
+            if self.headers.get("X-HDNG-Token") != TOKEN:
+                return self._send(403, json.dumps({"error": "open the application page again (token)"}))
+            body = {}
+            if method == "POST":
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > 1 << 20:
+                    raise ApiError("request too large", 413)
+                raw = self.rfile.read(n)
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+                if not isinstance(body, dict):
+                    raise ApiError("bad request")
+            return self._send(200, json.dumps(api(method, u.path, parse_qs(u.query), body), default=str))
+        except ApiError as e:
+            return self._send(e.code, json.dumps({"error": str(e)}))
+        except (KeyError, StopIteration) as e:
+            return self._send(404, json.dumps({"error": "not found: %s" % e}))
+        except (ValueError, FileExistsError) as e:
+            return self._send(400, json.dumps({"error": str(e)}))
+        except Exception as e:  # noqa: BLE001
+            return self._send(500, json.dumps({"error": "%s: %s" % (type(e).__name__, e)}))
+
+    def do_GET(self):
+        self._handle("GET")
+
+    def do_POST(self):
+        self._handle("POST")
+
+
+def self_test(root):
+    """the complete workflow without hardware: collection, simulated session, analysis, verify, export"""
+    APP["store"] = ST.Store(root)
+    c = APP["store"].create("Self-test (simulated transmitter)", "created by --self-test", [["throttle", "oneway"], ["steering", "centred"]])
+    out = start_session(c, {"mode": "sim", "world": "demo250k", "seconds": 2, "auto_operator": True})
+    APP["runner"].join(900)
+    s = c.session(out["session"])
+    v = session_view(s)
+    ver = c.verify()
+    z = c.export()
+    ok = APP["runner"].status == "finished" and ver["ok"] and any(f["id"] == "rate" for f in v["findings"])
+    print("self-test: session %s, %d captures, %d findings, hashes %s, export %s" % (
+        APP["runner"].status, len(v["captures"]), len(v["findings"]), "ok" if ver["ok"] else "BAD", os.path.basename(z)))
+    print("SELF-TEST " + ("PASSED" if ok else "FAILED: %s" % APP["runner"].error))
+    return 0 if ok else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description="HOPDIAG-NG Collections (local, offline, receive-only)")
+    ap.add_argument("--root", default=os.environ.get("HDNG_COLLECTIONS") or default_root())
+    ap.add_argument("--http-port", type=int, default=8765)
+    ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args()
+    APP["corpora"] = find_corpora()
+    if a.self_test:
+        import tempfile  # noqa: PLC0415
+        sys.exit(self_test(tempfile.mkdtemp(prefix="hdng_selftest_")))
+    APP["store"] = ST.Store(a.root)
+    srv = ThreadingHTTPServer(("127.0.0.1", a.http_port), Handler)
+    url = "http://127.0.0.1:%d/" % a.http_port
+    print("HOPDIAG-NG Collections %s  (receive-only, offline)\n  page:        %s\n  collections: %s\n  Ctrl+C stops the application." % (
+        VERSION, url, APP["store"].root), flush=True)
+    if not a.no_browser:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        r = running()
+        if r:
+            r.stop()
+            r.join(20)
+        print("stopped")
+
+
+if __name__ == "__main__":
+    main()

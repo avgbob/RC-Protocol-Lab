@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""The application in a real browser, without hardware: first run, simulated session with operator prompts, pause,
+results dashboard, evidence trail, notes, keyboard use. Needs Playwright with a Chromium/Chrome browser; skipped
+otherwise.   test_app_gui.py [--shots DIR]"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+H = os.path.dirname(os.path.abspath(__file__))
+R = os.path.join(H, "..", "..")
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    print("SKIPPED: playwright not installed")
+    sys.exit(0)
+shots = sys.argv[sys.argv.index("--shots") + 1] if "--shots" in sys.argv else None
+if shots:
+    os.makedirs(shots, exist_ok=True)
+fails = 0
+
+
+def check(ok, what):
+    global fails
+    print(("ok   " if ok else "FAIL ") + what)
+    fails += not ok
+
+
+root = tempfile.mkdtemp(prefix="hdng_gui_")
+PORT = 8791
+srv = subprocess.Popen([sys.executable, os.path.join(R, "app", "hdng_app.py"), "--root", root, "--http-port", str(PORT), "--no-browser"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+time.sleep(1.2)
+errors = []
+try:
+    with sync_playwright() as p:
+        try:
+            br = p.chromium.launch(channel="chrome")
+        except Exception:  # noqa: BLE001
+            br = p.chromium.launch()
+        pg = br.new_page(viewport={"width": 1280, "height": 900})
+        pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        ext = []
+        pg.on("request", lambda r: ext.append(r.url) if not r.url.startswith("http://127.0.0.1:%d/" % PORT) else None)
+        pg.on("dialog", lambda d: d.accept())
+        pg.goto("http://127.0.0.1:%d/" % PORT)
+        pg.wait_for_selector("text=No collections yet")
+        check(pg.locator("header >> text=RECEIVE-ONLY").is_visible(), "first run: receive-only state shown at start")
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "01_first_run.png"))
+        pg.click("#try")
+        pg.wait_for_selector("#wf")
+        check(pg.locator("#ctl input").count() == 2, "demo collection opens with its two declared controls and the session wizard")
+        # the IRX4 option enforces the checklist
+        pg.check("input[value=irx4]")
+        pg.wait_for_selector("#k_firmware")
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "02_wizard_irx4.png"), full_page=True)
+        pg.evaluate("document.querySelector('#port').innerHTML='<option value=\"COM99\">COM99</option>'")
+        pg.click("#wf button:not([type=button])")
+        pg.wait_for_selector(".err")
+        check("checklist" in pg.locator(".err").first.inner_text(), "IRX4 session refused until the receive-only checklist is confirmed")
+        pg.check("input[value=sim]")
+        pg.fill("#secs", "2")
+        pg.click("#wf button:not([type=button])")
+        pg.wait_for_selector("text=Capture session")
+        prompts, paused, shot_run = 0, False, False
+        t0 = time.time()
+        while time.time() - t0 < 240:
+            if pg.locator("text=View results").count():
+                break
+            if pg.locator("#pd").count():
+                txt = pg.locator(".prompt").inner_text()
+                if prompts == 1 and shots:
+                    pg.screenshot(path=os.path.join(shots, "03_operator_prompt.png"), full_page=True)
+                if prompts == 2:
+                    check(pg.evaluate("document.activeElement && document.activeElement.id") == "pd", "the prompt's Done button has keyboard focus")
+                    pg.keyboard.press("Enter")
+                else:
+                    pg.click("#pd")
+                prompts += 1
+                time.sleep(0.4)
+                continue
+            if prompts >= 3 and not paused and pg.locator("#pz").count():
+                pg.click("#pz")
+                t1 = time.time()
+                while time.time() - t1 < 30 and not pg.locator(".badge:has-text('paused')").count():
+                    if pg.locator("#pd").count():          # a prompt came first: the pause takes effect before the next capture
+                        pg.click("#pd")
+                        prompts += 1
+                    time.sleep(0.2)
+                paused = True
+                n0 = pg.locator(".tile b").nth(1).inner_text()
+                time.sleep(1.5)
+                check(pg.locator(".badge:has-text('paused')").count() == 1 and pg.locator(".tile b").nth(1).inner_text() == n0,
+                      "Pause holds the session between captures")
+                if shots:
+                    pg.screenshot(path=os.path.join(shots, "04_paused.png"), full_page=True)
+                pg.click("#pz")
+            time.sleep(0.25)
+        check(pg.locator("text=View results").count() == 1 and prompts >= 6, "simulated session ran to the end with %d operator prompts" % prompts)
+        pg.click("text=View results")
+        pg.wait_for_selector("text=Channel activity")
+        body = pg.inner_text("main")
+        check("250000 bit/s" in body and "throttle" in body and "Next best capture" in body, "results: rate, control fields and next-best-capture card")
+        check(pg.locator("svg rect.on").count() > 40, "results: channel activity chart drawn from the stored surveys")
+        check("simulation-verified only" in body and "never a confirmation" in body, "results: verification level and comparison caveat shown")
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "05_results.png"), full_page=True)
+        pg.locator("section .ev").first.click()
+        pg.wait_for_selector("dialog[open]")
+        d = pg.inner_text("dialog")
+        check("SHA-256" in d and "Raw lines as received" in d, "evidence trail: a finding opens its capture with hashes and raw lines")
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "06_capture.png"))
+        pg.keyboard.press("Escape")
+        pg.fill("#nt", "held the throttle a little above half")
+        pg.fill("#nc", "A012")
+        pg.click("#nf button")
+        pg.wait_for_selector("text=held the throttle a little above half")
+        check(True, "a note is added to the session")
+        pg.click("#rea")
+        pg.wait_for_selector("text=Channel activity", timeout=120000)
+        time.sleep(1.0)
+        check("250000 bit/s" in pg.inner_text("main"), "re-analysis from stored captures shows the same rate")
+        pg.goto("http://127.0.0.1:%d/#/caps" % PORT)
+        pg.wait_for_selector("text=What the module can and cannot do")
+        rows = pg.locator("main table").first.locator("tbody tr").count()
+        check(rows == 4 and "Not hardware-validated" in pg.inner_text("main"), "capability page lists the four chips with the validation status (%d rows)" % rows)
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "07_capabilities.png"), full_page=True)
+        pg.goto("http://127.0.0.1:%d/#/" % PORT)
+        pg.wait_for_selector("article.card")
+        pg.click("article.card a")
+        pg.wait_for_selector("#ver")
+        pg.click("#ver")
+        pg.wait_for_selector("text=match their recorded hashes")
+        pg.click("#exp")
+        pg.wait_for_selector("text=Exported")
+        check(True, "hash check and export from the collection page")
+        check(not ext, "the page made no request to another host (%s)" % ext[:2])
+        errors = [e for e in errors if "400 (Bad Request)" not in e]      # the refused IRX4 start above is expected
+        check(not errors, "no script errors in the browser (%s)" % errors[:2])
+        # the API refuses requests without the page token and from other host names
+        import urllib.request
+        try:
+            urllib.request.urlopen("http://127.0.0.1:%d/api/state" % PORT)
+            check(False, "API without token refused")
+        except Exception as e:  # noqa: BLE001
+            check("403" in str(e), "API without the page token is refused")
+        br.close()
+finally:
+    srv.terminate()
+    shutil.rmtree(root, ignore_errors=True)
+print("FAILURES: %d" % fails)
+sys.exit(1 if fails else 0)

@@ -54,7 +54,6 @@ def _find(hay, needle, limit):
 
 class Irx4Instrument:
     live = True
-    family_sync = True      # can run a capture on a chip-family preamble used as the sync (e.g. XN297 71 0F 55)
 
     def __init__(self, link, inst_id="irx4-0", experimental=False):
         self.l = link

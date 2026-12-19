@@ -129,11 +129,11 @@ def next_captures(res, inv):
             ["no energy finding"])
     if "rate" not in F or F["rate"]["label"] == "UNRESOLVED":
         if "24 bits" in limits or "receives" in limits:
-            add(2, "Fast link: capture with a chip-family preamble as the sync", "nRF24L01 capture at 1 Mbit/s with the XN297 preamble 71 0F 55 as a 24-bit sync on the strongest channel",
+            add(2, "Fast link: capture with a chip-family preamble as the sync (planned; not in this beta)", "nRF24L01 capture at 1 Mbit/s with the XN297 preamble 71 0F 55 as a 24-bit sync on the strongest channel",
                 "Transmitter on, same position.", 20, "whether the link is an XN297-family link at 1 Mbit/s", 3,
                 "Frames with a common structure confirm the family and the rate; none leaves nRF24-native, 2 Mbit/s or a non-GFSK modulation, which this module cannot capture blind.",
                 ["rate unresolved", "instrument limit at 1 or 2 Mbit/s"])
-            add(3, "Supply an address if one is known from another source", "nRF24L01 capture with an operator-supplied 3 to 5 byte address",
+            add(3, "Supply an address if one is known from another source (planned; not in this beta)", "nRF24L01 capture with an operator-supplied 3 to 5 byte address",
                 "Enter the address in the session setup (it is recorded as SUPPLIED, never as discovered).", 20,
                 "content of a 1 or 2 Mbit/s link", 2, "Frames received on the supplied address are preserved raw and analysed offline.",
                 ["instrument limit: the nRF24L01 needs a sync of at least 24 bits"])

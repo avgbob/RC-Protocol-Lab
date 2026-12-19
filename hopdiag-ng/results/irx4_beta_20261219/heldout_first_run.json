@@ -1,0 +1,107 @@
+[
+ {
+  "world": "H1 250k, 4 hops, PN9, CRC 0x8005",
+  "inside_envelope": true,
+  "correct": [
+   "rate",
+   "check crc16_0x8005/pn9",
+   "link channels [30, 44, 60, 76] of [30, 44, 60, 76]",
+   "energy on true channels [30, 40, 44, 60, 72, 76]",
+   "control bytes {'throttle': [6], 'steering': [7]}"
+  ],
+  "wrong": [],
+  "unresolved": [],
+  "decisions": 11,
+  "all_decisions_have_reasons": true,
+  "acquisitions": 30,
+  "instrument_limit_stated": false
+ },
+ {
+  "world": "H2 125k, 8 hops, no whitening, CCITT",
+  "inside_envelope": true,
+  "correct": [
+   "rate",
+   "check crc16_0x1021/plain",
+   "link channels [29, 41, 49, 57, 76] of [29, 41, 46, 48, 49, 51, 57, 76]",
+   "energy on true channels [29, 41, 49, 53, 57, 65, 76]",
+   "control bytes {'throttle': [6], 'steering': [7]}"
+  ],
+  "wrong": [],
+  "unresolved": [],
+  "decisions": 11,
+  "all_decisions_have_reasons": true,
+  "acquisitions": 31,
+  "instrument_limit_stated": false
+ },
+ {
+  "world": "H3 500k, single channel, PN9",
+  "inside_envelope": true,
+  "correct": [
+   "rate",
+   "check crc16_0x8005/pn9",
+   "link channels [67] of [67]",
+   "energy on true channels [27, 67, 71]"
+  ],
+  "wrong": [
+   "control bytes {'throttle': [6]}"
+  ],
+  "unresolved": [],
+  "decisions": 12,
+  "all_decisions_have_reasons": true,
+  "acquisitions": 27,
+  "instrument_limit_stated": false
+ },
+ {
+  "world": "H4 250k, bind and link use different sync words",
+  "inside_envelope": true,
+  "correct": [
+   "rate",
+   "check crc16_0x8005/pn9",
+   "energy on true channels [24, 38, 39, 47, 56, 72, 75]"
+  ],
+  "wrong": [],
+  "unresolved": [
+   "link channels (decoded)",
+   "control bytes"
+  ],
+  "decisions": 13,
+  "all_decisions_have_reasons": true,
+  "acquisitions": 32,
+  "instrument_limit_stated": false
+ },
+ {
+  "world": "H5 1 Mbit/s (outside the blind envelope)",
+  "inside_envelope": false,
+  "correct": [
+   "energy on true channels [56]"
+  ],
+  "wrong": [],
+  "unresolved": [
+   "rate",
+   "check",
+   "link channels (decoded)",
+   "control bytes"
+  ],
+  "decisions": 42,
+  "all_decisions_have_reasons": true,
+  "acquisitions": 44,
+  "instrument_limit_stated": true
+ },
+ {
+  "world": "H6 undemodulable bursts (outside the envelope)",
+  "inside_envelope": false,
+  "correct": [],
+  "wrong": [],
+  "unresolved": [
+   "rate",
+   "check",
+   "link channels (decoded)",
+   "energy on true channels []",
+   "control bytes"
+  ],
+  "decisions": 43,
+  "all_decisions_have_reasons": true,
+  "acquisitions": 45,
+  "instrument_limit_stated": true
+ }
+]

@@ -1,0 +1,22 @@
+0 265s test_blind_staged_sim FAILURES: 0
+0 5s test_byte_roles OK
+0 1s test_capture_analysis FAILURES: 0
+0 0s test_channel_confidence FAILURES: 0
+0 5s test_channel_confidence_corpus PASS
+0 167s test_emitters_synthetic PASS []
+0 0s test_encoding_vectors FAILURES: 0
+0 317s test_fec_corpus FAILURES: 0
+0 0s test_hw_fixtures FAILURES: 0
+0 1s test_hw_forensics FAILURES: 0
+0 0s test_instruments FAILURES: 0
+0 140s test_live_blind1_replay PASS 0
+0 5s test_mpm_bench_capture FAILURES: 0
+0 5s test_mpmv2_pty FAILURES: 0
+0 136s test_passive_unseen_sim PASS 0
+0 15s test_rx_identity PASS 0
+0 0s test_tx_profile FAILURES: 0
+0 2s test_verify_ota FAILURES: 0
+0 27s test_xn297_py cases 4000, with frames 3200, differences 0
+0 171s test_passive_unseen_sim(esb2m)
+0 replay 
+replay acceptance corpus 20261218: {'REPRODUCED': 12, 'PARTIAL': 2}
