@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.2.0-candidate: status (2026-12-19)
+# HOPDIAG-NG Collections 0.2.1-candidate: status (2026-12-19)
 
 **This is a reviewable pre-hardware candidate, not a beta.** Nothing on the IRX4 path has run on a module. No
 firmware was flashed and nothing was transmitted. It becomes a beta when the hardware checklist passes.
@@ -28,6 +28,39 @@ Levels: **sim** simulation · **hist** historical captures · **build** compiled
    250 kbit/s when the blind engine finds a rate but no framing. Address/payload split reported as candidates.
 6. **Application:** import of an export (checksums verified, never overwrites), byte-by-byte comparison of two
    captures, radio-family coverage table.
+
+## Changes in 0.2.1 (defects found in the operator's simulated report S02)
+
+1. **Steering byte lost, counter byte taken for a control.** Frames of another length mixed into a guided step cut
+   the comparison short; a counter byte differs between any two captures. Now: the frame type that closes most
+   captures is tried first, the field comparison uses the most common length and says what it left out, and a byte
+   is only assigned to a control when the two held positions sit at clearly different values (medians apart by at
+   least half of the wider spread). A first version of this rule required one steady value per position; it passed
+   every simulated case and failed on the real 18 Dec corpus, where a hand on a stick jitters. The real corpus
+   decided the rule.
+2. **A hop channel beside another was never tested.** Channels next to a candidate and about as strong are now
+   tested; every channel that rose with the link and was not tested is listed.
+3. **"Period" was the revisit time of one channel.** Now three separate values: revisit time (measured), packet
+   period (burst repetition from the energy trace), hop tour slots and channels found, with unaccounted slots stated.
+4. **Provenance.** Every finding of a simulated session is labelled SIMULATED, a replay RECORDED, a module session
+   LIVE-UNVALIDATED; the evidence label stays underneath. Applies to the report, inventory and page.
+5. The application runs with a fixed hash seed: two runs on the same captures choose the same channel.
+
+Regression: `test_report_defects.py` (41 checks). The operator's own stored captures are untouched; a corrected
+analysis is obtained with "Re-analyse from stored captures" (it can only use what was captured: the sixth hop channel
+of session S02 was never captured and stays unknown there).
+
+## Requested and NOT started
+
+Received 19 Dec, not begun: (a) real MultiProtocol / RC-Protocol-Lab captures as a first-class corpus with a
+manifest; (b) label-agnostic import of capture dumps; (c) a hypothesis layer with discriminating experiment
+selection; (d) CYRF6936 start-code search. First inventory: the MultiProtocol repository contains no capture logs
+(only the XN297Dump source and its document); the lab repository holds about 100 real capture files (test fixtures,
+the 18 Dec corpus, F35 timing data, the recovered upstream captures with their checksum list).
+
+**A7105 direct mode: blocked by board routing (from the driver source, schematic not inspected).** `Pins.h` defines
+only a chip-select for the A7105 on the STM32 board, and `A7105_SetTxRxMode` drives both of the chip's GIO pins as
+the transmit/receive switch of the RF front end, so neither can carry demodulated data to the MCU.
 
 ## Test results that include misses
 

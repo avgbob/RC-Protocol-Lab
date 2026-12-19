@@ -53,7 +53,7 @@ def inventory(res, session):
     unresolved = []
     for f in res.get("findings", []):
         ev = [a for a in (f.get("evidence") or []) if isinstance(a, str)]
-        item = {"id": f["id"], "label": f["label"], "statement": f["statement"], "phase": f.get("phase"),
+        item = {"id": f["id"], "label": f["label"], "provenance": f.get("provenance"), "statement": f["statement"], "phase": f.get("phase"),
                 "evidence": ev, "evidence_missing": [a for a in ev if a not in by_id]}
         v = f.get("value") if isinstance(f.get("value"), dict) else {}
         for k in ("p_chance_upper", "p_after_bonferroni", "p"):
@@ -186,8 +186,35 @@ def next_captures(res, inv):
 
 
 # ---------------------------------------------------------------------- write the derived files
+PROVENANCE = {"sim": ("SIMULATED", "Every value comes from a simulated transmitter and a simulated module. Nothing here was received by "
+                              "hardware. The label under it says what kind of evidence it would be on real captures."),
+              "replay": ("RECORDED", "Replay of captures recorded earlier with another instrument; not captured by the IRX4."),
+              "irx4": ("LIVE-UNVALIDATED", "Captured by the IRX4 module with firmware that has not been validated on hardware.")}
+
+
+def provenance(session):
+    return PROVENANCE.get(session.meta().get("mode"), ("UNKNOWN", "origin of the captures not recorded"))
+
+
+def _stamp_labels(o, tag):
+    """in a report structure: every evidence label gets the provenance in front, e.g. 'SIMULATED · MEASURED'"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == "label" and isinstance(v, str) and not v.startswith(tag):
+                o[k] = "%s · %s" % (tag, v)
+            else:
+                _stamp_labels(v, tag)
+    elif isinstance(o, list):
+        for v in o:
+            _stamp_labels(v, tag)
+
+
 def finish(session, res, note=None):
     n, d = session.new_analysis()
+    tag, why = provenance(session)
+    res["provenance"] = {"tag": tag, "meaning": why}
+    for f in res.get("findings", []):
+        f["provenance"] = tag                 # the engine's evidence label stays in f["label"], underneath
     _dump(os.path.join(d, "result.json"), res)
     res = json.load(open(os.path.join(d, "result.json"), encoding="utf-8"))
     h = hashlib.sha256(open(os.path.join(d, "result.json"), "rb").read()).hexdigest()
@@ -196,9 +223,12 @@ def finish(session, res, note=None):
     inv["result_sha256"], inv["note"] = h, note
     _dump(os.path.join(d, "inventory.json"), inv)
     _dump(os.path.join(d, "next.json"), next_captures(res, inv))
+    inv["provenance"] = {"tag": tag, "meaning": why}
+    _dump(os.path.join(d, "inventory.json"), inv)
     try:
-        RP.write(RP.build(res, None, title="HOPDIAG-NG collection report: %s / %s" % (session.coll.meta()["name"], session.id)),
-                 os.path.join(d, "report"))
+        rep = RP.build(res, None, title="%s: HOPDIAG-NG collection report: %s / %s. %s" % (tag, session.coll.meta()["name"], session.id, why))
+        _stamp_labels(rep, tag)
+        RP.write(rep, os.path.join(d, "report"))
     except Exception as e:  # noqa: BLE001  (a report failure must not lose the result)
         _dump(os.path.join(d, "report_error.json"), {"error": repr(e)})
     return n, d

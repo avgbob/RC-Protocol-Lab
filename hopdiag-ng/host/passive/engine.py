@@ -595,9 +595,24 @@ class Engine:
         for c in [c["channel"] for c in cands[:10]] + list(extra):
             if c not in chans:
                 chans.append(c)
+        # the candidate list keeps one channel per local maximum, so a hop channel next to another one (within 2 MHz)
+        # is hidden behind its neighbour. Channels beside a candidate that are about as strong (within 6 dB) cannot be
+        # leakage of it and are tested too; every other channel that rose with the link is reported as not tested.
+        sv = [(k, v) for k, v in (self.k.get("surveys") or {}).items() if k[0] == self.phase]
+        on = sv[-1][1][1] if sv else {}
+        off = self.k.get(("off", sv[-1][0][1], sv[-1][0][2]), (None, {}))[1] if sv else {}
+        near = []
+        for c in list(chans):
+            for d in (-2, -1, 1, 2):
+                n_ = c + d
+                if n_ in on and c in on and n_ not in chans and n_ not in near and on[n_]["max"] >= on[c]["max"] - 6:
+                    near.append(n_)
+        chans += near[:12]
+        rose = sorted(c for c, v in on.items() if v["max"] - off.get(c, {"max": -110})["max"] >= 6)
         self.decide("Q6 membership", "derived configuration on %s" % chans, "which energy candidates%s carry the same "
                     "frames, and whether they are hop channels or copies" % (
-                        " and advertised channels %s" % list(extra) if extra else ""))
+                        " and advertised channels %s" % list(extra) if extra else "") + (
+                        "; %s added: beside a candidate and about as strong" % near[:12] if near else ""))
         obs, per, allout = [], {}, []
         for ch in chans:
             aid, caps, res = self.raw("Q6 membership", ch, self.k["sync"], nb, "membership", seconds=2)
@@ -619,10 +634,13 @@ class Engine:
         res = EM.analyse_session(obs, min_frames=3)
         roles = [r for f in res["families"].values() for r in f["roles"]]
         hop = sorted(r["channel"] for r in roles if r["role"] == "hop_channel")
-        self.find("membership_" + str(self.phase), "MEASURED", "frames of the link on %s; roles %s; nothing on %s" % (
+        untested = [c for c in rose if c not in per]
+        self.find("membership_" + str(self.phase), "MEASURED", "frames of the link on %s; roles %s; nothing on %s; channels whose "
+                  "level rose with the link but were NOT tested: %s" % (
             sorted(c for c, v in per.items() if v[1]), {r["channel"]: r["role"] for r in roles},
-            sorted(c for c, v in per.items() if not v[1])),
+            sorted(c for c, v in per.items() if not v[1]), untested or "none"),
             {"roles": roles, "hop_set": hop, "per_channel": {str(c): v[1] for c, v in per.items()},
+             "tested": sorted(per), "added_beside_candidates": near[:12], "rose_not_tested": untested,
              "devices": res["devices"]}, [v[0] for v in per.values()])
         return res
 
@@ -750,6 +768,8 @@ class Engine:
         return out, {"captures": len(caps), "valid": len(out), "distinct_plaintexts": distinct, "distinct_blocks_tested": T,
                      "p_chance_upper": p, "hypothesis": "pre-specified (configuration validated on another family)"}
 
+    ORDER_FRAME_TYPES = True      # tests switch this off to put frames of two lengths into the guided steps
+
     def transfer_plain(self, caps, cell):
         """uncoded frames: captures taken after the same sync (anchored), checked with the accepted CRC cell"""
         same = [c for c in caps if "data" in c and c.get("_sync") == self.k.get("sync")]
@@ -757,6 +777,14 @@ class Engine:
         main = cell is self.k.get("cell")
         for rnd in (0, 1):
             cells = [cell] + (self.k.get("cell_variants", []) if main else [])
+            if len(cells) > 1 and rnd == 0 and self.ORDER_FRAME_TYPES:
+                # several frame types: a capture can close a shorter form by accident; the form that closes most
+                # captures of this batch is tried first
+                for c in same:
+                    c["_bits"] = an.to_bits(c["data"])
+                    c["_start"] = an.preamble_end(c["_bits"]) if cell.get("align") == "preamble" else 0
+                score = [sum(1 for c in same if an.frames_with(cl, [c])) for cl in cells]
+                cells = [cl for _, _, cl in sorted(zip([-x for x in score], range(len(cells)), cells), key=lambda t: t[:2])]
             unmatched = []
             for c in (same if rnd == 0 else todo):
                 c["_bits"] = an.to_bits(c["data"])
@@ -895,6 +923,30 @@ class Engine:
             ca, cb = Counter(p[i] for p in a), Counter(p[i] for p in b)
             na, nb_ = sum(ca.values()) or 1, sum(cb.values()) or 1
             return 0.5 * sum(abs(ca[k] / na - cb[k] / nb_) for k in set(ca) | set(cb))
+        # frames of another length can be mixed into a step (another frame type, or a chance closure of a shorter
+        # form): the comparison uses the frames of the most common length only, and says how many it left out
+        lens = Counter(len(p) for v in per_step.values() for p in v)
+        mixed = {}
+        if len(lens) > 1:
+            keep_len = lens.most_common(1)[0][0]
+            mixed = {"kept_length": keep_len, "left_out": {str(k): n for k, n in lens.items() if k != keep_len}}
+            per_step = {k: [p for p in v if len(p) == keep_len] for k, v in per_step.items()}
+            L = keep_len - (0 if self.k["cell"].get("kind") == "plain" else 2)
+
+        def separate(a, b, i):
+            """do the two held positions sit at different values? A hand on a stick jitters and a step can include the
+            movement into position (both seen on the real corpus), so each position is a cluster with a tail, not one
+            value; a counter or check byte is spread over the whole range in both. Separate = the medians differ by at
+            least half of the wider interquartile range."""
+            st = []
+            for src in (a, b):
+                v = sorted(p[i] for p in src)
+                if not v:
+                    return False
+                n = len(v) - 1
+                st.append((v[n // 2], v[(3 * n) // 4] - v[n // 4]))
+            d = abs(st[0][0] - st[1][0])
+            return d > 0 and d >= 0.5 * max(st[0][1], st[1][1])
         ctl_steps = defaultdict(list)
         for k, v in per_step.items():
             if k != "rest" and v:
@@ -906,18 +958,32 @@ class Engine:
             contrast[i] = {c: round(tvd(v[0], v[1], i), 3) for c, v in ctl_steps.items() if len(v) >= 2}
             # a control with ONE answered position is contrasted with rest (weaker: rest may be from another time)
             contrast[i].update({c: round(tvd(ctl_steps[c][0], rest, i), 3) for c in single})
-        assigned, checks = {}, []
+        assigned, checks, unsteady = {}, [], []
         for i, d in contrast.items():
             hi = [c for c, x in d.items() if x >= 0.5]
+            # a byte that follows a HELD control sits in a different value range in each position. A counter or sequence
+            # byte also differs between two captures (other values at another time) but fills the same range in both.
+            if len(hi) == 1:
+                c = hi[0]
+                pair = ctl_steps[c][:2] if len(ctl_steps[c]) >= 2 else [ctl_steps[c][0], rest]
+                if not separate(pair[0], pair[1], i):
+                    unsteady.append(i)
+                    hi = []
             if len(hi) == 1:
                 assigned.setdefault(hi[0], []).append(i)
             elif len(hi) > 1:
                 checks.append(i)
         label = "UNRESOLVED" if not assigned else "INFERRED" if any(c in single for c in assigned) else "MEASURED"
         self.find("fields", label, "bytes following each control: %s; bytes changing with several controls (checks / "
-                  "mixes): %s%s" % (assigned, checks, "; %s contrasted with rest only (one position answered)" % single
-                                     if single else ""),
-                  {"assigned": assigned, "multi_control_bytes": checks,
+                  "mixes): %s%s%s%s" % (assigned, checks, "; %s contrasted with rest only (one position answered)" % single
+                                         if single else "",
+                                         "; bytes %s differ between two captures but are spread over the same values in both (counter-like): not attributed" % unsteady
+                                         if unsteady else "",
+                                         "; %d frames of another length left out" % sum(mixed["left_out"].values()) if mixed else ""),
+                  {"assigned": assigned, "multi_control_bytes": checks, "varying_not_attributed": unsteady, "mixed_lengths": mixed,
+                   "rule": "a byte is assigned to a control when its value distribution differs between two held positions "
+                           "(total variation >= 0.5) and the medians of the two positions differ by at least half of the wider "
+                           "interquartile range; bytes that change with more than one control are listed as checks/mixes",
                    "contrast_tvd": {str(i): d for i, d in contrast.items() if any(x >= 0.2 for x in d.values())},
                    "frames_per_step": {k: len(v) for k, v in per_step.items()}}, evid)
         # byte roles over the whole guided sequence: constant / state / dominant-with-episodic-variants / variable
@@ -944,15 +1010,52 @@ class Engine:
         self.model.period(per["period_us"], aid)
         busy = self.model.busy_us(n, self.k["rate"])
         cls = Counter(round(x / 50) * 50 for x in [b["t"] - a["t"] for a, b in zip(out, out[1:])] if x > 0)
-        self.find("timing", "MEASURED", "ch %d: period %.1f +- %.1f us (instrument clock), %.2f decoded frames per "
+        self.find("timing", "MEASURED", "ch %d: revisit time %.1f +- %.1f us (interval between frames on this ONE channel, "
+                  "instrument clock; this is not the packet period when the link hops), %.2f decoded frames per "
                   "dwell; capture busy %.0f us" % (ch, per["period_us"], per["se_us"], per["packets_per_dwell"], busy),
-                  {"period": per, "runs": runs, "capture_bytes": n, "busy_us": round(busy),
+                  {"period": per, "revisit_us": per["period_us"], "runs": runs, "capture_bytes": n, "busy_us": round(busy),
                    "interval_classes_us": cls.most_common(8),
                    "rearm": self.model.rearm()}, [aid])
+        self.hop_timing(ch, per["period_us"], aid)
         if per["packets_per_dwell"] < 1.2:
             self.find("duplicates", "UNRESOLVED", "no second frame observed inside a dwell with %d-byte captures: either "
                       "none is sent, or it falls within capture busy %.0f us + re-arm (ASSUMED %d us, unmeasured)" % (
                           n, busy, 200), {"capture_bytes": n, "busy_us": round(busy)}, [aid])
+
+    def hop_timing(self, ch, revisit, aid):
+        """three different quantities, kept apart: the revisit time of one channel (measured), the number of hop
+        channels found (a lower bound), and the packet period (the transmitter's burst repetition measured by the
+        energy trace while it was alone; or, only as an inference, revisit / channels)"""
+        mem = next((f for f in reversed(self.findings) if f["id"].startswith("membership_")), None)
+        hop = (mem["value"].get("hop_set") or []) if mem else []
+        air = [f for f in self.findings if f["id"].startswith("airtime_") and (f["value"].get("period") or {}).get("period_us")]
+        rep = air[-1]["value"]["period"]["period_us"] if air else None
+        ev = [aid] + ([mem["evidence"][0]] if mem and mem.get("evidence") else []) + (air[-1]["evidence"][:1] if air else [])
+        val = {"revisit_us": revisit, "revisit_channel": ch, "hop_channels_found": hop, "burst_repetition_us": rep}
+        if rep and rep > 0:
+            k = revisit / rep
+            tour = round(k)
+            val.update(ratio=round(k, 3), tour_slots=tour if abs(k - tour) < 0.05 * max(1, tour) else None)
+        tour = val.get("tour_slots")
+        if tour and tour >= 2:
+            missing = tour - len(hop)
+            self.find("hop_timing", "DERIVED", "packet period %.1f us (burst repetition, measured by the energy trace with the "
+                      "transmitter alone); revisit time of channel %d is %.1f us = %d packet periods, so the hop tour has %d "
+                      "slots; hop channels found: %d %s%s" % (
+                          rep, ch, revisit, tour, tour, len(hop), hop,
+                          "" if missing == 0 else "; %d slot(s) NOT accounted for: a hop channel was not found, or a channel is "
+                          "used more than once per tour" % missing if missing > 0 else
+                          "; more channels than slots: the tour is longer than one revisit, or a channel is an off-channel copy"),
+                      dict(val, packet_period_us=rep, hop_count_lower_bound=len(hop), slots_unaccounted=max(0, missing)), ev)
+        elif tour == 1:
+            self.find("hop_timing", "DERIVED", "packet period %.1f us = revisit time of channel %d: one channel, no hopping seen"
+                      % (rep, ch), dict(val, packet_period_us=rep, hop_count_lower_bound=max(1, len(hop))), ev)
+        else:
+            self.find("hop_timing", "UNRESOLVED", "revisit time of channel %d is %.1f us; hop channels found: %d %s; the packet "
+                      "period is not established (burst repetition from the energy trace: %s). revisit / channels = %.1f us "
+                      "would be the packet period only if each channel is used once per tour" % (
+                          ch, revisit, len(hop), hop, "%.1f us, not a whole fraction of the revisit time" % rep if rep else "none",
+                          revisit / max(1, len(hop))), val, ev)
 
     # ================================================================== Q11 emitters
     def second_device_hints(self):

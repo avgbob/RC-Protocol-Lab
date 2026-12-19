@@ -53,7 +53,7 @@ async function api(path,method="GET",body){const r=await fetch("/api/"+path,{met
  const j=await r.json().catch(()=>({error:"bad answer"}));if(!r.ok)throw new Error(j.error||r.statusText);return j;}
 function fail(e){const d=document.createElement("div");d.className="err";d.setAttribute("role","alert");d.textContent=e.message||String(e);main.prepend(d);d.scrollIntoView({block:"nearest"});}
 const act=fn=>async ev=>{if(ev)ev.preventDefault();try{await fn(ev);}catch(e){fail(e);}};
-const lab=l=>`<span class="lab ${esc(l)}">${esc(l)}</span>`;
+let PROV="";const lab=l=>`${PROV?`<span class="lab" style="background:var(--warnbg);color:var(--warn)">${esc(PROV)}</span> `:""}<span class="lab ${esc(l)}">${esc(l)}</span>`;
 const fmtT=s=>{s=Math.round(s);return (s>=60?Math.floor(s/60)+" min ":"")+(s%60)+" s";};
 function go(h){location.hash=h;}
 window.addEventListener("hashchange",route);
@@ -150,7 +150,7 @@ function reqText(r){if(!r)return "idle";const q=r.request;const hz=q.rate?(q.rat
  if(q.kind==="rssiscan")return `Energy survey, ${2400+q.first} to ${2400+q.last} MHz, ${q.ms} ms per channel, threshold ${q.min_dbm} dBm`;
  if(q.kind==="rssitrace")return `Energy trace on ${2400+q.ch} MHz for ${q.ms} ms, threshold ${q.min_dbm} dBm`;
  return `Raw capture on ${2400+q.ch} MHz (channel ${q.ch}), ${hz}, sync ${q.sync}${q.alt?" or "+q.alt:""}, ${q.len} bytes, ${q.seconds} s`;}
-async function drawRun(){const st=await api("state");const r=st.running||st.last;const el=$("#rv");if(!el)return;$("#runlink").hidden=!st.running;
+async function drawRun(){const st=await api("state");const r=st.running||st.last;PROV=r?({sim:"SIMULATED",replay:"RECORDED",irx4:"LIVE-UNVALIDATED"}[r.mode]||""):"";const el=$("#rv");if(!el)return;$("#runlink").hidden=!st.running;
  if(!r){el.innerHTML='<div class="card empty"><h3>No session is running</h3><p><a href="#/">Open a collection</a> to start one.</p></div>';return;}
  const done=["finished","stopped","error"].includes(r.status);
  const head=`<p class="small"><a href="#/c/${esc(r.collection)}">Collection</a> / session ${esc(r.session)}</p>
@@ -182,7 +182,7 @@ function spectrum(surveys){if(!surveys.length)return '<p class="mut">No energy s
  <figcaption class="small mut"><span style="display:inline-block;width:10px;height:10px;background:var(--acc);border-radius:2px"></span> ${esc(on?on.phase:"")} (capture ${esc(on?on.capture:"")}) &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--line);border-radius:2px"></span> everything off${off?` (capture ${esc(off.capture)})`:" (not surveyed)"} &nbsp; dBm against MHz. Hover a bar for values.</figcaption></figure>
  <details><summary class="small">Survey values as a table</summary><table><thead><tr><th scope="col">Capture</th><th scope="col">State</th><th scope="col">Chip</th><th scope="col">Five strongest channels (MHz: dBm)</th></tr></thead><tbody>${surveys.map(s=>`<tr><td>${evb(s.capture)}</td><td>${esc(s.phase)}</td><td>${esc(s.chip||"")}</td><td>${s.points.slice().sort((a,b)=>b[1]-a[1]).slice(0,5).map(p=>`${2400+p[0]}: ${p[1]}`).join(", ")}</td></tr>`).join("")}</tbody></table></details>`;}
 const evb=a=>`<button class="ev" data-cap="${esc(a)}" aria-label="Open capture ${esc(a)}">${esc(a)}</button>`;
-async function sessionView(cid,sid){const v=await api(`collections/${cid}/sessions/${sid}`);const inv=v.inventory,m=v.meta;
+async function sessionView(cid,sid){const v=await api(`collections/${cid}/sessions/${sid}`);const inv=v.inventory,m=v.meta;PROV=inv&&inv.provenance?inv.provenance.tag:"";
  const canResume=["stopped","interrupted"].includes(m.status)&&(m.mode==="sim"||m.mode==="irx4")&&!ST.running;
  const item=i=>`<tr><td>${lab(i.label)}</td><td><b>${esc(i.id)}</b><br>${esc(i.statement)}${i.chance!==undefined?`<br><span class="small mut">chance bound ${Number(i.chance).toExponential(1)}</span>`:""}<br>${(i.evidence||[]).map(evb).join("")}${(i.evidence||[]).length?"":'<span class="small mut">no capture attached</span>'}</td></tr>`;
  const cmp=v.comparison;let cmpRows="";if(cmp&&cmp.report){const R=cmp.report;const arr=R.ranked||R.matches||R.results||R.top||R.candidates||[];cmpRows=Array.isArray(arr)&&arr.length?`<table><thead><tr><th scope="col">Known protocol or family</th><th scope="col">Similarity</th><th scope="col">Contradictions</th></tr></thead><tbody>${arr.slice(0,8).map(x=>`<tr><td>${esc(x.protocol||x.name||x.id||"")}</td><td>${esc(x.score??x.similarity??"")}</td><td>${esc((x.contradictions||x.conflicts||[]).length)}</td></tr>`).join("")}</tbody></table>`:`<pre>${esc(JSON.stringify(R,null,1).slice(0,3000))}</pre>`;}
@@ -190,6 +190,7 @@ async function sessionView(cid,sid){const v=await api(`collections/${cid}/sessio
  <div class="row"><h2>Session ${esc(sid)}</h2>${statusBadge(m.status)}<span class="badge b-off">${esc(modeName(m.mode))}</span><span class="badge ${m.mode==="irx4"?"b-warn":"b-off"}">${m.mode==="sim"?"simulation-verified only":m.mode==="replay"?"historical captures":"hardware path not validated"}</span><span class="sp"></span>
   ${v.report_html?`<a class="btn sec" style="background:transparent;color:var(--acc)" target="_blank" rel="noopener" href="/report?c=${esc(cid)}&s=${esc(sid)}">Open full report</a>`:""}
   <button class="sec" id="rea" ${ST.running?"disabled":""}>Re-analyse from stored captures</button>${canResume?'<button id="res">Resume session</button>':""}</div><div id="msg" aria-live="polite"></div>
+ ${inv&&inv.provenance?`<div class="note" role="note"><b>${esc(inv.provenance.tag)}.</b> ${esc(inv.provenance.meaning)}</div>`:""}
  ${m.error?`<div class="err">Interrupted: ${esc(m.error)}</div>`:""}${inv&&inv.note?`<div class="note">${esc(inv.note)}</div>`:""}
  ${inv?`<div class="grid g3">${["MEASURED","DERIVED","INFERRED","UNRESOLVED"].map(l=>`<div class="tile">${lab(l)}<b>${inv.labels[l]||0}</b><span class="small mut">${({MEASURED:"read directly from captures",DERIVED:"computed from measured values",INFERRED:"plausible, not proven",UNRESOLVED:"still open"})[l]}</span></div>`).join("")}
   <div class="tile"><span class="small mut">Captures</span><b>${inv.captures.total}</b><span class="small mut">${inv.captures.distinct} distinct · ${Object.entries(inv.captures.classes).map(([k,n])=>`${n} ${esc(k)}`).join(", ")}</span></div></div>

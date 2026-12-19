@@ -29,7 +29,7 @@ import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.2.0-candidate"
+VERSION = "0.2.1-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}}
@@ -329,6 +329,14 @@ def self_test(root):
 
 
 def main():
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        # the engine breaks ties between equally strong channels in set order; a fixed hash seed makes two runs on the
+        # same captures choose the same channel
+        import subprocess  # noqa: PLC0415
+        try:
+            sys.exit(subprocess.call([sys.executable] + sys.argv, env=dict(os.environ, PYTHONHASHSEED="0")))
+        except KeyboardInterrupt:
+            sys.exit(0)
     ap = argparse.ArgumentParser(description="HOPDIAG-NG Collections (local, offline, receive-only)")
     ap.add_argument("--root", default=os.environ.get("HDNG_COLLECTIONS") or default_root())
     ap.add_argument("--http-port", type=int, default=8765)

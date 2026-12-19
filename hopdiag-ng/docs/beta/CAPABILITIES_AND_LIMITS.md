@@ -28,7 +28,7 @@ timestamp comes from polling.
 | Bit rates | 250k, 1M, 2M | 1.2k to 500k | 500k/n | not used for capture |
 | Modulation | GFSK | GFSK configured (2-FSK/MSK/OOK possible on the chip, not offered) | FSK, one modem setting | DSSS, GFSK |
 | Raw capture | sync as receive address: 24/32/40 bits, 32 bytes | 16-bit sync exact (32-bit with equal halves; else last 16 bits), or carrier-sense capture; 61 bytes | 32-bit ID code exact; 64 bytes | none |
-| Blind capture | **no** (no short correlator, no carrier-sense capture) | **yes**, up to 500 kbit/s | **no** in FIFO mode (needs the 32-bit ID); direct mode not examined | **no** (needs a start-of-packet code) |
+| Blind capture | **no** (no short correlator, no carrier-sense capture) | **yes**, up to 500 kbit/s | **no** (needs the 32-bit ID; direct mode blocked by board routing) | **no** (needs a start-of-packet code) |
 | Used by the engine for | XN297 preamble capture at 1 Mbit/s; any ≥24-bit sync at 1/2 Mbit/s | energy survey and trace; all blind steps; captures after a derived sync | second-chip check of a 32-bit sync; 62–64 byte captures | energy survey when the CC2500 is absent |
 | Signal level | above/below about −64 dBm | dBm (datasheet offset, ±4 dB typical) | uncalibrated | uncalibrated |
 | Timestamp accuracy on hardware | not measured | not measured | not measured | n/a |
@@ -39,8 +39,9 @@ Why the "no" entries are hardware limits and not missing software:
   and there is no mode that stores bits on carrier detect. So no blind rate or sync search is possible. What works
   is a capture whose address is known in advance for a whole chip family: the XN297 preamble 71 0F 55 (implemented).
   A 2-byte address (SETUP_AW=0) is outside the datasheet; it is in the firmware as an experiment, off by default.
-- **A7105:** FIFO reception starts on the 32-bit ID code. The chip also has a direct mode that puts demodulated bits on a pin; whether a usable
-  pin is routed on this board was not examined, so it is listed as unknown, not as impossible.
+- **A7105:** FIFO reception starts on the 32-bit ID code. Its direct mode (demodulated bits on a GIO pin) is not
+  usable on this board: the driver uses both GIO pins to switch the RF front end between transmit and receive, and
+  the pin map gives the MCU no other line to the chip than SPI and chip-select (driver source; schematic not inspected).
 - **CYRF6936:** the receiver delivers bytes only after its correlator matches a 32- or 64-chip start-of-packet code.
   Its registers (RX_CFG, RX_CTRL, FRAMING_CFG, SOP_CODE) offer no unsynchronised mode and the MULTI-Module driver
   uses none. Finding out which standard code a transmitter uses is possible in principle and not implemented.

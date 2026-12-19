@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-V = "0.2.0-candidate"
+V = "0.2.1-candidate"
 KEEP = ("app/", "host/", "sim/", "docs/beta/", "docs/PASSIVE_DISCOVERY.md", "firmware/irx4_rx/", "tests/acceptance_corpus/20261218/",
         "tools/", "Start-HOPDIAG-NG.cmd", "THIRD_PARTY.md", "results/irx4_candidate_20261219/")
 DROP = ("host/tests/", "host/third_party/grok_4eb1dee/")
