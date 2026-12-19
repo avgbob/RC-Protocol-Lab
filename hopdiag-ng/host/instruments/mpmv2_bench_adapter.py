@@ -278,15 +278,27 @@ def capture(inst, setup: list, seconds: float, prior_knowledge: dict) -> tuple[C
     return w, evs
 
 
+VENDORED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "third_party", "mpmv2_cb6da60")
+
+
+def mpmv2_dir():
+    """the mpm-v2 host files: a checkout named by MPMV2_DIR if set (deliberate override), else the copy vendored in this
+    repository (host/third_party/mpmv2_cb6da60: mpm_bench.py and pyserial, unmodified, pinned commit cb6da60)"""
+    d = os.environ.get("MPMV2_DIR")
+    if d and os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
+        return d
+    return os.path.abspath(VENDORED)
+
+
 def open_bench(port: str, transcript=None):
     """mpm_bench.Bench from the pinned mpm-v2 checkout ($MPMV2_DIR/tools/bench), unmodified, with one override:
     upstream's reader drops lines that do not start with '@' (debug output), which includes the watchdog's
     "# mpm-v2 bench ready reset=..." line. The subclass routes that one line to the event queue as well; everything
     else is upstream's behaviour. (Proposed upstream instead: let Bench report the reset line.)"""
-    d = os.environ.get("MPMV2_DIR")
-    if not d:
-        raise SystemExit("set MPMV2_DIR to the pinned mpm-v2 checkout")
-    sys.path.insert(0, os.path.join(d, "tools", "bench"))
+    d = mpmv2_dir()
+    for q in (os.path.join(d, "tools", "bench"), os.path.join(d, "lib", "pyserial")):
+        if q not in sys.path:
+            sys.path.insert(0, q)
     import serial                 # noqa: E402  (pyserial, as upstream)
     from mpm_bench import Bench   # noqa: E402  (upstream, unmodified)
 

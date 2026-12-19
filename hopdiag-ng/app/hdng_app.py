@@ -24,6 +24,7 @@ from urllib.parse import parse_qs, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4"), os.path.join(ROOT, "host", "imports")]
+sys.path.append(os.path.join(ROOT, "host", "third_party", "mpmv2_cb6da60", "lib", "pyserial"))   # pyserial if none is installed
 import derive as AN  # noqa: E402
 import link as L  # noqa: E402
 import runner as RN  # noqa: E402
@@ -118,7 +119,10 @@ def api(method, path, q, body):
                 "instruments": instruments(),
                 "allowlist": sorted(L.ALLOWED)}
     if p == ["ports"]:
-        return {"ports": L.list_ports(), "pyserial": _has_serial()}
+        import ports as PO  # noqa: PLC0415
+        inv = PO.inventory()
+        return {"ports": [dict(x, likely=x["candidate"] == "irx4-or-multi-module") for x in inv], "pyserial": _has_serial(),
+                "opened": 0, "note": "listed from the operating system's device list; no port was opened"}
     if p == ["probe"] and method == "POST":
         if running():
             raise ApiError("a session is running: stop it before testing a port")
@@ -227,7 +231,7 @@ def _has_serial():
 def instruments():
     """the selectable capture instruments and what each can do, shown before a session starts"""
     mc = json.load(open(os.path.join(ROOT, "host", "instruments", "caps", "mpmv2-bench-zbdongle-p.json"), encoding="utf-8"))
-    d = os.environ.get("MPMV2_DIR")
+    d = os.environ.get("MPMV2_DIR") or os.path.join(ROOT, "host", "third_party", "mpmv2_cb6da60")
     return {"irx4": {"name": "IRX4 Plus", "role": "the product's instrument", "hardware_validated": CAPS.get("hardware_validated", False)},
             "mpmv2": {"name": "MPM-v2 bench", "role": "optional instrument", "device": mc["device"], "commit": mc["upstream"]["commit"],
                       "summary": "raw capture after a 1 to 4 byte sync (up to 1400 air bytes), XN297 receive at 1M and 250k, energy "
@@ -264,10 +268,10 @@ def start_session(c, body):
             if not body.get("port") or not re.fullmatch(r"[A-Za-z0-9/._-]+", body["port"]):
                 raise ApiError("type the bench's serial port (for example COM5)")
             kw["port"] = inst["port"] = body["port"]
-            d = str(body.get("mpmv2_dir") or os.environ.get("MPMV2_DIR") or "").strip().strip('"')
-            if not d or not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
-                raise ApiError("the MPM-v2 bench needs the pinned mpm-v2 checkout: set MPMV2_DIR or type its folder")
-            kw["mpmv2_dir"] = d
+            d = str(body.get("mpmv2_dir") or "").strip().strip('"')
+            if d and not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
+                raise ApiError("no mpm-v2 checkout in that folder (tools\\bench\\mpm_bench.py missing); leave the field empty to use the copy included")
+            kw["mpmv2_dir"] = d or None
             inst["mpmv2_commit"] = RN.MPMV2_COMMIT
         else:
             missing = [k for k in CHECKS if not (body.get("checks") or {}).get(k)]

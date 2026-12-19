@@ -1,0 +1,17 @@
+3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  ./LICENSE
+7e64d85c602f3232be9e9fa75ef6f8ac9ebe6df273d8015ab9b2b01e928e7f50  ./lib/pyserial/README.md
+f91cb9813de6a5b142b8f7f2dede630b5134160aedaeaf55f4d6a7e2593ca3f3  ./lib/pyserial/serial/LICENSE.txt
+5dec897fdef45a0eaf63eacda1e01d62e1e75490302584ae0238f75376592344  ./lib/pyserial/serial/__init__.py
+f6deb2b8672d7b7ea093c1b553a3606e82951ad25416ab5ba403978fbbd8c4cd  ./lib/pyserial/serial/rs485.py
+5d56f98513391e1766a1847a04e2e1202ced4172a152803ba1c823a149a9b6f9  ./lib/pyserial/serial/serialposix.py
+3c84f8c7c319f161a85d6f8db5bedc4f65255714589bdcbeee6f2daf65a17c0a  ./lib/pyserial/serial/serialutil.py
+17681ea9a650120c71db1aae9b8881301a40d38c47b34bb0da050e3f5bfbbe00  ./lib/pyserial/serial/serialwin32.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./lib/pyserial/serial/tools/__init__.py
+7830e8c888684b77fd0f7095a6d86a95052a891da5f97d154c618e063b8ce1ec  ./lib/pyserial/serial/tools/list_ports.py
+c791c88211b8348cfe5dfe625fa1a4ef165f75e69db36b6a0ac7f226187721fb  ./lib/pyserial/serial/tools/list_ports_common.py
+5275355583f534923b27c667ee063e03699b8b596e81b159495ced7d7f0fd695  ./lib/pyserial/serial/tools/list_ports_linux.py
+7a879f3068ae26a0be382bbd6805aaa895fbe701a5073a2a67a91d98c03cd8b3  ./lib/pyserial/serial/tools/list_ports_osx.py
+118a83e6445b9347f66b9b1c6914b8b605860729e4a551fbee36bf1ba4b75211  ./lib/pyserial/serial/tools/list_ports_posix.py
+53813370e02253ae8b5a83dd317236a0e3382c2779bcac0edc381e4d3e8cdea7  ./lib/pyserial/serial/tools/list_ports_windows.py
+964eaba1df661e4ab381c8666aa077ca08939260164cd434d0827df39663bd32  ./lib/pyserial/serial/win32.py
+e210db5b3050dc48dca0c1638c870e15a3384985c512d0cb93386e88dd5fdef5  ./tools/bench/mpm_bench.py

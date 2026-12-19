@@ -280,14 +280,18 @@ class Runner(threading.Thread):
         """the optional MPM-v2 bench (Sonoff ZBDongle-P running mpm-v2, unmodified) through the existing adapter and the
         engine's existing LiveInstrument. Receive commands only (the adapter's guard refuses anything else). Never a
         fallback for the IRX4 and never replaced by another instrument if it fails."""
-        d = self.mpmv2_dir or os.environ.get("MPMV2_DIR")
-        if not d or not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
-            raise RuntimeError("the MPM-v2 bench needs the pinned mpm-v2 checkout (commit %s): set MPMV2_DIR or choose its folder" % MPMV2_COMMIT)
-        os.environ["MPMV2_DIR"] = d
-        for q in (os.path.join(d, "lib", "pyserial"), os.path.join(HOST, "instruments"), os.path.join(HOST, "passive")):
+        for q in (os.path.join(HOST, "instruments"), os.path.join(HOST, "passive")):
             if q not in sys.path:
                 sys.path.insert(0, q)
         import mpmv2_bench_adapter as AD  # noqa: PLC0415
+        if self.mpmv2_dir:                     # an explicit checkout chosen by the user overrides the vendored copy
+            if not os.path.isfile(os.path.join(self.mpmv2_dir, "tools", "bench", "mpm_bench.py")):
+                raise RuntimeError("no mpm-v2 checkout at %s (tools/bench/mpm_bench.py missing)" % self.mpmv2_dir)
+            os.environ["MPMV2_DIR"] = self.mpmv2_dir
+        d = AD.mpmv2_dir()
+        q = os.path.join(d, "lib", "pyserial")
+        if q not in sys.path:
+            sys.path.insert(0, q)
         import instruments as I  # noqa: PLC0415
         tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
         caps = os.path.join(HOST, "instruments", "caps", "mpmv2-bench-zbdongle-p.json")
@@ -296,7 +300,7 @@ class Runner(threading.Thread):
         self._bench = b
         c = json.load(open(caps, encoding="utf-8"))
         emulated = info.get("simulated") == "1" or "emulator" in info
-        self.identity = {"instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
+        self.identity = {"mpmv2_host_files": d, "instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
                          "emulator %s (no bench, no radio)" % info.get("emulator"),
                          "provenance": "SIMULATED" if emulated else "LIVE-UNVALIDATED", "simulated": emulated,
                          "bench_reported": info, "bench_firmware_upstream": c["upstream"], "module_firmware": None,

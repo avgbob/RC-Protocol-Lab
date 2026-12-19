@@ -7,16 +7,13 @@ Checks: the session names the instrument and is labelled SIMULATED (emulator), e
 instrument and its provenance, only receive commands reached the "device", the IRX4 chip stages are not run on the
 bench, the hypothesis layer proposes only experiments this instrument can run, a missing mpm-v2 checkout or a dead port
 fails the session without falling back to another instrument.
-  MPMV2_DIR=<pinned checkout> python3 host/tests/test_mpmv2_session.py"""
+  python3 host/tests/test_mpmv2_session.py   (uses the vendored mpm-v2 files unless MPMV2_DIR names a checkout)"""
 import json
 import os
 import shutil
 import sys
 import tempfile
 
-if not os.environ.get("MPMV2_DIR"):
-    print("SKIPPED: needs MPMV2_DIR (pinned mpm-v2 checkout)")
-    sys.exit(0)
 H = os.path.dirname(os.path.abspath(__file__))
 R = os.path.abspath(os.path.join(H, "..", ".."))
 sys.path[:0] = [os.path.join(R, "host", "hdcoll"), os.path.join(R, "sim")]
@@ -76,12 +73,12 @@ r2 = RN.Runner(s2, "mpmv2", controls=ctl, seconds=2.0, port="/dev/nonexistent-be
 r2.run()
 check(r2.status in ("error", "failed") and not s2.index() and not (s2.meta().get("instrument_identity") or {}).get("instrument"),
       "dead bench port: the session fails (%s), no captures, no other instrument used" % (r2.error or "")[:90])
-old = os.environ.pop("MPMV2_DIR")
 s3 = c.new_session("mpmv2", {"kind": "mpmv2", "port": "x"}, {"seconds": 2.0, "mode": "mpmv2"})
-r3 = RN.Runner(s3, "mpmv2", controls=ctl, seconds=2.0, port="x", auto_operator=True)
+r3 = RN.Runner(s3, "mpmv2", controls=ctl, seconds=2.0, port="x", auto_operator=True, mpmv2_dir="/nonexistent/mpm-v2")
 r3.run()
-os.environ["MPMV2_DIR"] = old
-check(r3.status in ("error", "failed") and "mpm-v2 checkout" in (r3.error or ""), "no mpm-v2 checkout: refused with the reason (%s)" % (r3.error or "")[:90])
+check(r3.status in ("error", "failed") and "no mpm-v2 checkout" in (r3.error or ""), "a wrong mpm-v2 folder chosen by the user: refused with the reason (%s)" % (r3.error or "")[:90])
+ident = (s.meta().get("instrument_identity") or {})
+check("mpmv2_cb6da60" in ident.get("mpmv2_host_files", "") or os.environ.get("MPMV2_DIR"), "the session records which mpm-v2 host files were used (%s)" % ident.get("mpmv2_host_files"))
 check(c.verify()["ok"], "capture hashes verify")
 shutil.rmtree(T, ignore_errors=True) if not os.environ.get("KEEP") else print(T)
 print("FAILURES: %d" % fails)
