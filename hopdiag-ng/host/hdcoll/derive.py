@@ -219,6 +219,14 @@ def provenance(session):
     if m.get("mode") == "mpmv2" and ident.get("simulated"):
         return ("SIMULATED", "Captured from the MPM-v2 bench EMULATOR (%s): the adapter and the line protocol are real, the bench and the "
                              "air are simulated. Nothing here was received by hardware." % ident.get("device"))
+    if m.get("mode") == "import":
+        d = (m.get("instrument") or {}).get("declared_provenance")
+        if d == "SIMULATED":
+            return ("SIMULATED", "Imported file that the importer declared SIMULATED (written by an emulator or generator, not "
+                                 "received from a transmitter). Nothing here was received by hardware.")
+        if d is None:
+            return ("RECORDED", PROVENANCE["import"][1] + " The importer did not declare the file's origin, and a dump carries no "
+                                "marker of it: RECORDED is the file format's claim, not a verified one.")
     return PROVENANCE.get(m.get("mode"), ("UNKNOWN", "origin of the captures not recorded"))
 
 

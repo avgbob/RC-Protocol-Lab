@@ -118,6 +118,7 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
   ${c.sessions.map(s=>`<tr><td><a href="#/c/${esc(c.id)}/s/${esc(s.id)}">${esc(s.id)}</a></td><td>${esc(modeName(s.mode))}</td><td>${statusBadge(s.status)}</td><td>${s.captures}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">No sessions yet. A session is one guided run of captures.</p>'}
   <form id="impd" style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><b>Import a capture dump</b> <span class="small mut">(XN297Dump text, or this project's capture logs)</span>
    <label for="dp">Full path of the file on this computer</label><input type="text" id="dp" size="50" required>
+   <label for="dprov">Where the file came from</label><select id="dprov"><option value="">not stated</option><option value="RECORDED">received from a real transmitter</option><option value="SIMULATED">written by an emulator or generator</option></select>
    <label for="dstep">Which guided step this file records (optional)</label><select id="dstep"><option value="">not part of the guided steps</option></select>
    <span id="dctlw" hidden><label for="dctl">Which control moved</label><select id="dctl">${ctl.map(x=>`<option>${esc(x[0])}</option>`).join("")}</select></span>
    <label for="dl">What you were told it is (optional; treated as unverified and compared only after the analysis)</label><input type="text" id="dl" size="30" placeholder="for example: Bayang">
@@ -134,7 +135,7 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
  $("#ver").onclick=act(async()=>{const v=await api(`collections/${id}/verify`,"POST",{});$("#msg").innerHTML=v.ok?`<div class="banner">All ${v.captures} captures match their recorded hashes.</div>`:`<div class="err" role="alert">Changed: ${esc(v.altered.join(", ")||"none")}. Missing: ${esc(v.missing.join(", ")||"none")}.</div>`;});
  $("#exp").onclick=act(async()=>{const e=await api(`collections/${id}/export`,"POST",{});$("#msg").innerHTML=`<div class="banner">Exported <code>${esc(e.file)}</code> to <code>${esc(e.folder)}</code>. It stays on this computer until you copy it somewhere.</div>`;});
  $("#dstep").onchange=()=>{$("#dctlw").hidden=$("#dstep").value!=="control";};
- $("#impd").onsubmit=act(async()=>{const r=await api(`collections/${id}/import-dump`,"POST",{path:$("#dp").value,labels:$("#dl").value,step:$("#dstep").value||null,control:$("#dstep").value==="control"?$("#dctl").value:null});go(`#/c/${r.collection}/s/${r.session}`);});
+ $("#impd").onsubmit=act(async()=>{const r=await api(`collections/${id}/import-dump`,"POST",{path:$("#dp").value,labels:$("#dl").value,step:$("#dstep").value||null,provenance:$("#dprov").value||null,control:$("#dstep").value==="control"?$("#dctl").value:null});go(`#/c/${r.collection}/s/${r.session}`);});
  $("#news").onclick=()=>wizard(c);if(sessionStorage.getItem("wizard")){const m=sessionStorage.getItem("wizard");sessionStorage.removeItem("wizard");wizard(c,m);}}
 async function readyPanel(id){const r=await api(`collections/${id}/readiness`);const el=$("#ready");const sp=r.spec;
  if($("#dstep")&&$("#dstep").options.length<2)sp.steps.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.title;$("#dstep").appendChild(o);});

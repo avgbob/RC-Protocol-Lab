@@ -216,7 +216,8 @@ def api(method, path, q, body):
             if step == "control" and not ctl:
                 raise ApiError("say which control moved in this file")
             s = flow.import_dump(c, path, user_labels=str(body.get("labels", ""))[:200], source_note=str(body.get("source", ""))[:300],
-                                 step=step, control=ctl if step == "control" else None)
+                                 step=step, control=ctl if step == "control" else None,
+                                 provenance=body.get("provenance") if body.get("provenance") in ("RECORDED", "SIMULATED") else None)
             return {"collection": c.id, "session": s.id}
         if p[2] == "readiness" and method == "GET":
             import readiness as RD  # noqa: PLC0415

@@ -62,6 +62,8 @@ def envelope(session, cid):
                 "mpmv2": "LIVE-UNVALIDATED"}.get(mode, "RECORDED")
     if mode == "mpmv2" and (meta.get("instrument_identity") or {}).get("simulated"):
         prov = "SIMULATED"
+    if mode == "import" and (meta.get("instrument") or {}).get("declared_provenance") == "SIMULATED":
+        prov = "SIMULATED"
     clock = CLOCK.get(mode, "host_monotonic_ns")
     if mode == "replay":                         # the recordings were made by the MPM-v2 bench
         prov = "RECORDED"

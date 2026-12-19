@@ -222,8 +222,20 @@ def _text_of(path, data):
         return raw.decode("latin-1"), member
 
 
-def import_dump(coll, path, user_labels="", source_note="", step=None, control=None):
-    """step / control: the contributor's statement of which guided step (contrib_steps.json) the file records; kept in the
+def _declared(p):
+    if p is None or p == "":
+        return None
+    p = str(p).upper()
+    if p not in ("RECORDED", "SIMULATED"):
+        raise ValueError("provenance must be RECORDED or SIMULATED, not %r" % p)
+    return p
+
+
+def import_dump(coll, path, user_labels="", source_note="", step=None, control=None, provenance=None):
+    """provenance: the importer's declaration of where the file came from, RECORDED (a real transmitter received by the
+    tool) or SIMULATED (an emulator or generator wrote it). A dump file carries no marker of its own, so without a declaration
+    the label stays RECORDED and the record says it was not declared (Grok cfa5d7d: emulated imports tagged RECORDED).
+    step / control: the contributor's statement of which guided step (contrib_steps.json) the file records; kept in the
     session settings for the readiness check, never read by the blind analysis"""
     data = open(path, "rb").read()
     sha = hashlib.sha256(data).hexdigest()
@@ -231,7 +243,8 @@ def import_dump(coll, path, user_labels="", source_note="", step=None, control=N
     text, member = _text_of(path, data)
     parser, scores = FM.detect(text)
     s = coll.new_session("import", {"kind": "import", "file": name, "sha256": sha, "format": parser.name if parser else None,
-                                    "format_scores": scores, "source_note": source_note},
+                                    "format_scores": scores, "source_note": source_note,
+                                    "declared_provenance": _declared(provenance)},
                          dict({"mode": "import"}, **({"contributor_step": step} if step else {}), **({"control": control} if control else {})))
     od = os.path.join(s.dir, "imports")
     os.makedirs(od)
