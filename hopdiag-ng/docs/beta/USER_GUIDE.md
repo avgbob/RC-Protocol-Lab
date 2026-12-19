@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.3.1-candidate: user guide
+# HOPDIAG-NG Collections 0.3.2-candidate: user guide
 
 HOPDIAG-NG Collections listens to an unfamiliar 2.4 GHz radio-control transmitter with an iRangeX IRX4 Plus 4-in-1 module
 and works out as much of its radio link as the module and the captures allow. It runs on your computer only. It cannot
@@ -40,7 +40,24 @@ performs the step. The session takes about a minute and ends on the results page
   overwrites a collection you already have.
 - In a capture's window, **Compare frames with capture** shows byte by byte what differs between two captures.
 
-## 4. A session with the module
+## 4. Before any device: Hardware check
+
+Double-click **Check-Hardware.cmd**, or choose **Hardware check** in the application. It lists every serial port
+with its USB identity and driver and says which ones look like an IRX4 module or a Sonoff dongle. **It opens no port**
+and sends nothing. The report is saved in your Collections folder under `hardware-checks`.
+
+Identifying the firmware on a port is a separate step that you approve by typing `I approve opening <port>`. It first
+only listens; it sends one `info` question only if nothing identified itself. The answer is one of:
+
+- **RECEIVE-ONLY**: the HOPDIAG-NG receive-only firmware reported itself. Only this can be used for a session.
+- **TRANSMIT-CAPABLE**: firmware that can transmit (for example HOPDIAG 3.4.1, or the MPM-v2 bench). Not used as a
+  receive-only instrument; the MPM-v2 bench is used only through its own receive-only commands.
+- **UNIDENTIFIED**: nothing proved what runs there. Treated as able to transmit.
+
+Opening a port can restart some devices (a Sonoff dongle's reset line is wired to the USB adapter). That is why the
+check never opens one.
+
+## 5. A session with the module
 
 1. Put the receive-only firmware on the module (operator step, see the checklist). Its light then flashes twice
    every two seconds.
@@ -55,13 +72,13 @@ captured. If the module stops answering, check the cable and choose **Retry**; n
 interrupted session can be **resumed** from its results page: its stored captures answer first, then capturing
 continues.
 
-### 4a. The optional MPM-v2 bench
+### 5a. The optional MPM-v2 bench
 
 If you have the earlier bench (a Sonoff ZBDongle-P running the mpm-v2 firmware), you can choose **MPM-v2 bench** as
 the instrument of a session instead of the IRX4. It is optional; the IRX4 remains the product's instrument.
 
-1. Get the pinned mpm-v2 checkout (commit `cb6da60`) and either set `MPMV2_DIR` to its folder before starting the
-   application, or type the folder in the wizard.
+1. The mpm-v2 host files it needs (commit `cb6da60`) are included. A checkout is needed only if you want to use a
+   different one (type its folder in the wizard). The dongle itself must already run the mpm-v2 bench firmware.
 2. Choose **New capture session**, **MPM-v2 bench**. The wizard shows what the bench can and cannot do before
    anything starts. Type its serial port (for example `COM5`) and confirm the checklist item.
 3. Follow the prompts as with the module.
@@ -72,7 +89,7 @@ simulation, and an IRX4 session never switches to the bench. Each capture record
 page says which instrument made the session. The IRX4-only steps (A7105 cross-check, XN297 preamble capture through the
 module's chip routing) are not run on the bench, and the proposed next experiment is limited to what the bench can do.
 
-## 5. Reading the results
+## 6. Reading the results
 
 Every statement carries one label:
 
@@ -103,17 +120,34 @@ would separate the named candidates from each other and from that alternative, w
 **Similarity to known protocols** is a comparison made after the blind result is frozen. A high rank is not a
 confirmation.
 
-## 6. Privacy
+### Continue investigating: collect missing evidence
+
+When the protocol description still has open questions, the transmitter side lists the captures that would answer
+them in a `.json` file. On a finished session's page, open that file under **Continue investigating**. The page shows,
+in plain words, what HOPDIAG-NG will collect, what you will be asked to do, and what it cannot collect with this
+instrument and why. **Collect this evidence** starts a new session: the earlier session's captures are reused as they
+are (the earlier session is not changed), only the missing captures are made, and a new result is written. Its
+finding "followup_evidence" says, for each open question, which capture answered it.
+
+**Contradictions.** When a later observation shows that an earlier one does not hold (for example the bind-stage
+settings do not describe the link that follows), the result lists it as contradicted, with the capture that shows it.
+
+**Control fields.** Besides whole bytes, the result describes how each control is encoded (bits, width, byte order,
+sign, inversion). "REPRODUCED" means the control was moved away and back and gave the same value again; "FOLLOWS"
+means the value follows the control but was not repeated. When a control's byte is known but its encoding is not
+explained, the result says so and asks for more held positions.
+
+## 7. Privacy
 
 No account, no upload, no telemetry. The page talks only to the application on your own computer. An export is a zip
 inside the collection folder; it goes nowhere unless you copy it.
 
-## 7. Diagnostics (PowerShell)
+## 8. Diagnostics (PowerShell)
 
 ```powershell
 cd C:\HOPDIAG-NG
 py app\hdng_app.py --self-test          # whole workflow on the simulation; prints SELF-TEST PASSED
 py app\hdng_app.py --http-port 8777     # if port 8765 is taken
 py app\hdng_app.py --root D:\rc-data    # other data folder
-py -c "import serial.tools.list_ports as p; print([x.device for x in p.comports()])"   # serial ports
+py host\irx4\hwdiag.py                  # hardware check from the command line (opens no port)
 ```
