@@ -193,11 +193,31 @@ PROVENANCE = {"sim": ("SIMULATED", "Every value comes from a simulated transmitt
               "replay": ("RECORDED", "Replay of captures recorded earlier with another instrument; not captured by the IRX4."),
               "import": ("RECORDED", "Imported capture file, recorded by someone else's tool; origin as stated in its provenance record. "
                                      "Not captured by this application, and not evidence that the IRX4 capture path works."),
-              "irx4": ("LIVE-UNVALIDATED", "Captured by the IRX4 module with firmware that has not been validated on hardware.")}
+              "irx4": ("LIVE-UNVALIDATED", "Captured by the IRX4 module with firmware that has not been validated on hardware."),
+              "mpmv2": ("LIVE-UNVALIDATED", "Captured live by the optional MPM-v2 bench (Sonoff ZBDongle-P, mpm-v2 firmware), not by the IRX4. "
+                                            "The bench itself has been used on hardware before; this application's path to it has not been "
+                                            "validated on hardware.")}
+
+# experiments each instrument can run (hypothesis layer): None = the IRX4 table in hyp.EXPERIMENTS
+FEASIBLE = {
+    "mpmv2": ("MPM-v2 bench (Sonoff ZBDongle-P)", {
+        "payload_bytes": "rxraw after the known sync, up to 1400 air bytes, sync of 1 to 4 bytes (capability descriptor: upstream-measured)",
+        "bitrate": "rxraw at the bench presets (250k, 1M, 2M) and phy rates; the CC2652P alone, no second chip",
+        "channels": "test each channel with the validated framing, one channel at a time",
+        "packet_period_us": "rssitrace (13 us samples, up to 600 bursts) then the revisit time of one link channel",
+        "bind_channels": "rssiscan survey with the transmitter alone (128 us window per channel)"}),
+}
+INSTRUMENT_LABEL = {"irx4": "IRX4 Plus (hdng-rx)", "sim": "IRX4 Plus (simulated)", "replay": "IRX4 Plus (for the next live session)",
+                    "import": "IRX4 Plus (for the next live session)"}
 
 
 def provenance(session):
-    return PROVENANCE.get(session.meta().get("mode"), ("UNKNOWN", "origin of the captures not recorded"))
+    m = session.meta()
+    ident = m.get("instrument_identity") or {}
+    if m.get("mode") == "mpmv2" and ident.get("simulated"):
+        return ("SIMULATED", "Captured from the MPM-v2 bench EMULATOR (%s): the adapter and the line protocol are real, the bench and the "
+                             "air are simulated. Nothing here was received by hardware." % ident.get("device"))
+    return PROVENANCE.get(m.get("mode"), ("UNKNOWN", "origin of the captures not recorded"))
 
 
 def _stamp_labels(o, tag):
@@ -248,7 +268,14 @@ def hypothesise(session):
     raw = open(os.path.join(d, "result.json"), "rb").read()
     rk = hyp.rank(hyp.observation(json.loads(raw)))
     rk["result_sha256"] = hashlib.sha256(raw).hexdigest()
-    rk["next_experiment"] = hyp.next_experiment(rk)
+    mode = session.meta().get("mode")
+    if mode == "stored":
+        mode = (session.meta().get("instrument") or {}).get("kind", mode)
+    if mode in FEASIBLE:
+        name, feas = FEASIBLE[mode]
+        rk["next_experiment"] = hyp.next_experiment(rk, feasible=feas, instrument=name)
+    else:
+        rk["next_experiment"] = hyp.next_experiment(rk, instrument=INSTRUMENT_LABEL.get(mode, "IRX4 Plus (hdng-rx)"))
     _dump(os.path.join(d, "hypotheses.json"), rk)
     with open(os.path.join(session.dir, "hypotheses_history.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"analysis": os.path.basename(d), "leading": rk["leading"], "consistent": len(rk["consistent"]),

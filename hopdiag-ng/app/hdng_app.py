@@ -29,7 +29,7 @@ import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.3.0-candidate"
+VERSION = "0.3.1-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}}
@@ -115,6 +115,7 @@ def api(method, path, q, body):
         return {"version": VERSION, "receive_only": True, "hardware_validated": CAPS["hardware_validated"], "root": st.root,
                 "running": r.state() if r else None, "last": APP["runner"].state() if APP["runner"] and not r else None,
                 "sim_worlds": RN.SIM_WORLDS, "corpora": sorted(APP["corpora"]), "capabilities": CAPS, "checks": CHECKS,
+                "instruments": instruments(),
                 "allowlist": sorted(L.ALLOWED)}
     if p == ["ports"]:
         return {"ports": L.list_ports(), "pyserial": _has_serial()}
@@ -223,13 +224,27 @@ def _has_serial():
         return False
 
 
+def instruments():
+    """the selectable capture instruments and what each can do, shown before a session starts"""
+    mc = json.load(open(os.path.join(ROOT, "host", "instruments", "caps", "mpmv2-bench-zbdongle-p.json"), encoding="utf-8"))
+    d = os.environ.get("MPMV2_DIR")
+    return {"irx4": {"name": "IRX4 Plus", "role": "the product's instrument", "hardware_validated": CAPS.get("hardware_validated", False)},
+            "mpmv2": {"name": "MPM-v2 bench", "role": "optional instrument", "device": mc["device"], "commit": mc["upstream"]["commit"],
+                      "summary": "raw capture after a 1 to 4 byte sync (up to 1400 air bytes), XN297 receive at 1M and 250k, energy "
+                                 "survey (rssiscan) and energy trace (rssitrace); one CC2652P radio, one channel at a time",
+                      "not_available": "the IRX4's second-chip check (A7105), the CYRF6936 survey, and the IRX4 firmware's chip routing; "
+                                       "its transmit functions are refused by the adapter",
+                      "checkout": bool(d and os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py"))),
+                      "hardware_validated_in_this_application": False}}
+
+
 def start_session(c, body):
     with LOCK:
         if running():
             raise ApiError("another session is running: one instrument, one session at a time", 409)
         mode = body.get("mode")
-        if mode not in ("sim", "irx4", "replay"):
-            raise ApiError("mode must be sim, irx4 or replay")
+        if mode not in ("sim", "irx4", "replay", "mpmv2"):
+            raise ApiError("mode must be sim, irx4, mpmv2 or replay")
         ctl = [tuple(x) for x in (c.meta().get("controls") or [])]
         seconds = min(20.0, max(1.0, float(body.get("seconds", 4.0))))
         kw = {"controls": ctl, "seconds": seconds, "budget": int(body.get("budget", 120)), "auto_operator": bool(body.get("auto_operator"))}
@@ -243,6 +258,17 @@ def start_session(c, body):
                 raise ApiError("choose a recorded corpus")
             kw["corpus"] = APP["corpora"][body["corpus"]]
             inst["corpus"] = body["corpus"]
+        elif mode == "mpmv2":
+            if not (body.get("checks") or {}).get("bench_rx"):
+                raise ApiError("confirm the bench checklist item first")
+            if not body.get("port") or not re.fullmatch(r"[A-Za-z0-9/._-]+", body["port"]):
+                raise ApiError("type the bench's serial port (for example COM5)")
+            kw["port"] = inst["port"] = body["port"]
+            d = str(body.get("mpmv2_dir") or os.environ.get("MPMV2_DIR") or "").strip().strip('"')
+            if not d or not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
+                raise ApiError("the MPM-v2 bench needs the pinned mpm-v2 checkout: set MPMV2_DIR or type its folder")
+            kw["mpmv2_dir"] = d
+            inst["mpmv2_commit"] = RN.MPMV2_COMMIT
         else:
             missing = [k for k in CHECKS if not (body.get("checks") or {}).get(k)]
             if missing:

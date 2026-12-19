@@ -114,7 +114,7 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
  $("#exp").onclick=act(async()=>{const e=await api(`collections/${id}/export`,"POST",{});$("#msg").innerHTML=`<div class="banner">Exported <code>${esc(e.file)}</code> to <code>${esc(e.folder)}</code>. It stays on this computer until you copy it somewhere.</div>`;});
  $("#impd").onsubmit=act(async()=>{const r=await api(`collections/${id}/import-dump`,"POST",{path:$("#dp").value,labels:$("#dl").value});go(`#/c/${r.collection}/s/${r.session}`);});
  $("#news").onclick=()=>wizard(c);if(sessionStorage.getItem("wizard")){const m=sessionStorage.getItem("wizard");sessionStorage.removeItem("wizard");wizard(c,m);}}
-const modeName=m=>({sim:"Simulation",irx4:"IRX4 module",replay:"Recorded corpus",stored:"Stored captures",import:"Imported file"}[m]||m);
+const modeName=m=>({sim:"Simulation",irx4:"IRX4 module",mpmv2:"MPM-v2 bench",replay:"Recorded corpus",stored:"Stored captures",import:"Imported file"}[m]||m);
 const cite=s=>s&&s.file?`<span class="small mut">${esc(s.file)}${s.line?":"+esc(s.line):""} @ ${esc((s.commit||"").slice(0,8))}</span>`:"";
 function hypoPanel(h,labels){if(!h)return "";const sup=c=>c.supports.map(x=>`<li>${esc(x.feature)}: observed <code>${esc(JSON.stringify(x.observed))}</code> <span class="mut small">(${esc(x.observed_from)}, ${(x.evidence||[]).slice(0,3).map(evb).join("")})</span>; source says <code>${esc(JSON.stringify(x.source_says).slice(0,90))}</code> ${cite(x.source)}${x.assumption?`<br><span class="small mut">Assumption: ${esc(x.assumption)}</span>`:""}</li>`).join("");
  const ne=h.next_experiment;
@@ -144,6 +144,12 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
    <label class="in"><input type="checkbox" id="k_firmware"> The module runs the HOPDIAG-NG receive-only firmware (double flash), not its normal flying firmware.</label>
    <label class="in"><input type="checkbox" id="k_no_model"> No model on my radio is set to use this module. (With this firmware the radio shows no module.)</label>
    <label class="in"><input type="checkbox" id="k_props"> Propellers are removed from any aircraft that the studied transmitter could control, or it stays unpowered until asked.</label></div>
+  <label class="in"><input type="radio" name="mode" value="mpmv2"> <span><b>MPM-v2 bench</b> (optional instrument for users who have it): a Sonoff ZBDongle-P running the mpm-v2 firmware. Not the IRX4; its captures are tagged with this instrument. <span class="badge b-warn">this path not hardware-validated</span></span></label>
+  <div class="sub" data-m="mpmv2" hidden>
+   <div class="note small" id="mcaps">${ST.instruments&&ST.instruments.mpmv2?`<b>What the bench can do here</b> (from its capability file, mpm-v2 ${esc(ST.instruments.mpmv2.commit.slice(0,8))}): ${esc(ST.instruments.mpmv2.summary)}. <b>Not available on the bench:</b> ${esc(ST.instruments.mpmv2.not_available)}. ${ST.instruments.mpmv2.checkout?"mpm-v2 checkout found.":"<b>The pinned mpm-v2 checkout was not found</b>: set MPMV2_DIR or type its folder below."}`:""}</div>
+   <div class="row"><label for="bport" style="margin:0">Bench serial port</label><input type="text" id="bport" size="18" placeholder="COM5"></div>
+   <label for="bdir">mpm-v2 folder (only if MPMV2_DIR is not set)</label><input type="text" id="bdir" size="50">
+   <label class="in"><input type="checkbox" id="k_bench_rx"> I understand the application sends only receive and survey commands to the bench (the adapter refuses anything that transmits) and that a failure stops the session; it never switches to another instrument.</label></div>
   ${corp.length?`<label class="in"><input type="radio" name="mode" value="replay"> <span><b>Recorded corpus</b>: replays captures of an earlier investigation (made with another instrument).</span></label>
   <div class="sub" data-m="replay" hidden><label for="corpus">Corpus</label><select id="corpus">${corp.map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>`:""}
  </fieldset>
@@ -159,6 +165,7 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
  $("#wc").onclick=()=>w.innerHTML="";
  $("#wf").onsubmit=act(async()=>{const m=w.querySelector("input[name=mode]:checked").value;const b={mode:m,seconds:+$("#secs").value};
   if(m==="sim")b.world=$("#world").value;if(m==="replay")b.corpus=$("#corpus").value;
+  if(m==="mpmv2"){b.port=$("#bport").value.trim();b.mpmv2_dir=$("#bdir").value.trim();b.checks={bench_rx:$("#k_bench_rx").checked};}
   if(m==="irx4"){b.port=$("#port").value;b.checks={firmware:$("#k_firmware").checked,no_model:$("#k_no_model").checked,props:$("#k_props").checked};}
   await api(`collections/${c.id}/sessions`,"POST",b);go("#/run");});
  w.scrollIntoView({behavior:"smooth"});w.querySelector("input").focus();}

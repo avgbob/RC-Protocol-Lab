@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.3.0-candidate: status (2026-12-19)
+# HOPDIAG-NG Collections 0.3.1-candidate: status (2026-12-19)
 
 **This is a reviewable pre-hardware candidate, not a beta.** Nothing on the IRX4 path has run on a module. No
 firmware was flashed and nothing was transmitted. It becomes a beta when the hardware checklist passes.
@@ -49,6 +49,56 @@ Levels: **sim** simulation · **hist** historical captures · **build** compiled
 Regression: `test_report_defects.py` (41 checks). The operator's own stored captures are untouched; a corrected
 analysis is obtained with "Re-analyse from stored captures" (it can only use what was captured: the sixth hop channel
 of session S02 was never captured and stays unknown there).
+
+## Changes in 0.3.1 (defects found in the operator's session S06, plus the optional MPM-v2 instrument)
+
+**Hypothesis overclaim (S06).** In 0.3.0 the layer named Q303 as the only leading candidate of the simulated
+demo250k transmitter on one shared feature, the 250 kbit/s rate. Cause: it compared only bit rate, channels and
+packet period, and any candidate with more supports than the rest was "leading". Now (hypotheses/2):
+
+- every reliably measured feature in the result is compared: bit rate, frame length, sync word, frame check,
+  whitening, FEC, radio chip, framing family, channels (in MHz), packet period, bind channels;
+- each feature is support, contradiction or unknown. Only CONFIRMED values in the database are predictions; a
+  missing or assumed value is neutral. A single "constant" channel in the database is ignored (extractor artefact:
+  Bayang and Q303 hop on ID-derived channels);
+- a protocol is **named** only if nothing contradicts it and it is supported on two or more features including a
+  distinctive one (bit rate, chip, framing family and frame length within one byte are coarse). Otherwise the layer
+  says why it names none;
+- the alternative "not in the database" is always present. Experiments are chosen by how well their outcomes
+  separate the candidates from each other and from that alternative. The layer abstains with the reason when
+  nothing the instrument can run would do that, and plans only with the instrument's own experiments.
+
+Results (all reported, misses included):
+
+| Case | Provenance | Before (0.3.0) | Now |
+|---|---|---|---|
+| S06, the operator's session, re-analysed from its 39 stored captures (hashes verified, originals untouched) | SIMULATED | Q303 sole leader | Q303 contradicted on check, whitening, framing family and chip; nothing named |
+| demo250k run now | SIMULATED | Q303 sole leader | nothing named |
+| 18 Dec link (not in the database) | RECORDED | not run | nothing named; nRF24 protocols contradicted on the chip |
+| 4 SGF22-family dumps with 30+ packets | RECORDED | SGF22 | SGF22 named |
+| SGF22-family dump `944_15003015_new.3.txt` | RECORDED | DM002, Q90C | DM002, Q90C named: **false positive** (SGF22 contradicted on channels) |
+| the operator's two F35 dumps (F35 form not in the database) | RECORDED | MT99XX and others | MT99XX and others named: **false positives** the layer cannot detect |
+| other upstream dumps | RECORDED | | candidates named; true protocol unknown, so not scored |
+| a real Q303 capture | | | **none exists in the repository**; a SYNTHETIC Q303 case (values from its source) names Q303 with GD00x |
+
+Open: on payload-level dumps, payload length plus a few channels is enough to name candidates. Three of the named
+results above are known to be wrong. A stricter rule for channel support from short channel lists is the next step.
+
+**Simulator firmware version.** The simulator reported `fw=0.2.0-candidate`, the same field a module reports. It now
+reports `fw=none sim=hdrx-pysim model=0.3.1 models-fw=0.2.0-candidate`. The session records `instrument: simulator`,
+the simulator version, the firmware source it models and `module_firmware: null`. A live IRX4 session records
+`LIVE-UNVALIDATED` and the module firmware it reported. A simulator answering on a module port is refused. Sessions
+recorded before this change keep their original record.
+
+**MPM-v2 bench as an optional instrument.** Built on the existing adapter (`host/instruments/mpmv2_bench_adapter.py`,
+over mpm-v2's unmodified `mpm_bench.py`) and the engine's existing `LiveInstrument`; nothing re-implemented. Chosen
+per session in the wizard, which shows its capabilities first. Every capture record now carries `instrument_kind`,
+`instrument_name` and `provenance` (documented in `CAPTURE_RECORD_FORMAT.md`). There is no fallback between
+instruments in either direction. Tested only against the bench emulator (SIMULATED) and the 18 Dec recording.
+
+**MultiProtocol tools.** XN297Dump and the CC2500 Scanner are selected and configured by the radio and report to the
+debug port or the radio; neither can be driven by HOPDIAG-NG. Their log format and workflow are reused where
+possible: `MULTIPROTOCOL_REUSE_AUDIT.md`.
 
 ## Added in 0.3.0
 

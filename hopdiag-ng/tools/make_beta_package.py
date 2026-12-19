@@ -7,11 +7,11 @@ import sys
 import zipfile
 
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-V = "0.3.0-candidate"
+V = "0.3.1-candidate"
 KEEP = ("app/", "corpus/", "tests/fixtures/historical_xn297dump/", "host/", "sim/", "docs/beta/", "docs/PASSIVE_DISCOVERY.md", "firmware/irx4_rx/", "tests/acceptance_corpus/20261218/",
         "tools/", "Start-HOPDIAG-NG.cmd", "THIRD_PARTY.md", "results/irx4_candidate_20261219/")
 DROP = ("host/tests/", "host/third_party/grok_4eb1dee/")
-KEEP_TESTS = ("host/tests/test_irx4", "host/tests/test_collections", "host/tests/test_app_gui")
+KEEP_TESTS = ("host/tests/test_irx4", "host/tests/test_collections", "host/tests/test_app_gui", "host/tests/test_hypotheses", "host/tests/data/hypotheses/", "host/tests/test_mpmv2_session")
 # the package is a pre-hardware candidate, not a beta
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)

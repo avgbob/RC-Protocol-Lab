@@ -1,4 +1,4 @@
-# Capabilities and limits (0.2.0-candidate)
+# Capabilities and limits (0.3.1-candidate)
 
 Verification levels used below: **sim** = simulation-verified, **hist** = verified on historical captures,
 **build** = compiled for the module, **hw** = verified on hardware. Nothing in this beta is **hw** for the IRX4 path.
@@ -76,6 +76,19 @@ receive amplifier settings in the board layer are **not verified** on any board.
 
 No tool can identify every protocol from finite captures. Outside the envelope the application keeps the raw data,
 says what it could not establish and why, and does not guess.
+
+## 4a. The optional MPM-v2 bench (second instrument)
+
+| | IRX4 Plus (product) | MPM-v2 bench (optional) |
+|---|---|---|
+| Device | iRangeX IRX4 Plus, `hdng-rx` receive-only firmware (built, never flashed) | Sonoff ZBDongle-P (CC2652P), mpm-v2 firmware `cb6da60`, unmodified |
+| Radios | nRF24L01, CC2500, A7105, CYRF6936 (chip routing in the firmware) | one CC2652P |
+| Raw capture after a sync | nRF24L01 24-40 bit address, 32 bytes; CC2500 16/32-bit sync or none, 61 bytes; A7105 32-bit ID, 64 bytes | 1 to 4 byte sync, up to 1400 air bytes |
+| Energy survey / trace | CC2500 dBm; nRF24 busy flag; CYRF6936 survey | `rssiscan` 128 us window, `rssitrace` 13 us samples |
+| Second-chip checks | A7105 cross-check | none |
+| Transmit | not possible in the firmware (guarded) | possible in the bench firmware; refused by the host adapter's guard |
+| Validated on hardware | no | the bench was used on hardware for the 18 Dec corpus with the earlier command-line tools; its use through this application is **not** validated |
+| Tested here | simulator; historical replay | bench emulator (`sim/mpmv2_emulator.py`, SIMULATED) over the real adapter; historical replay of the 18 Dec corpus, which this bench recorded |
 
 ## 5. Receive-only enforcement
 

@@ -116,13 +116,22 @@ class Recording:
                 break
             rec = {k: res.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len",
                                            "trace_ms", "bursts", "bursts_without_sync")}
-            rec.update(request=req, phase=self._phase, instrument=self.id)
+            rec.update(request=req, phase=self._phase, instrument=self.id, instrument_kind=r.mode,
+                       instrument_name=INSTRUMENT_NAMES.get(r.mode, r.mode),
+                       provenance=(r.identity or {}).get("provenance") or {"sim": "SIMULATED", "irx4": "LIVE-UNVALIDATED", "mpmv2": "LIVE-UNVALIDATED",
+                                                                          "replay": "RECORDED"}.get(r.mode, "UNKNOWN"))
             e = r.session.add_capture(rec, res.get("lines", []))
             r.captures += 1
             res["stored_capture"] = e["id"]
             return res
         finally:
             r.current = None
+
+
+MPMV2_COMMIT = "cb6da60883eed6183e11b6d31d16efda0027a960"
+INSTRUMENT_NAMES = {"irx4": "IRX4 Plus (hdng-rx receive-only firmware)", "sim": "simulator (hdrx-pysim model of the IRX4 firmware)",
+                    "mpmv2": "MPM-v2 bench (Sonoff ZBDongle-P)", "replay": "recorded corpus", "import": "imported file",
+                    "stored": "stored captures"}
 
 
 def sim_identity(kv):
@@ -138,8 +147,9 @@ def sim_identity(kv):
 
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
-                 auto_operator=False, resume=False, experimental=False):
+                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None):
         super().__init__(daemon=True)
+        self.mpmv2_dir = mpmv2_dir
         self.session, self.mode, self.controls = session, mode, controls or []
         self.seconds, self.budget, self.port, self.world_name, self.corpus = seconds, budget, port, world, corpus
         self.auto, self.resume, self.experimental = auto_operator, resume, experimental
@@ -266,6 +276,34 @@ class Runner(threading.Thread):
             inst.phase = self._rec.phase
         return inst
 
+    def _open_mpmv2(self):
+        """the optional MPM-v2 bench (Sonoff ZBDongle-P running mpm-v2, unmodified) through the existing adapter and the
+        engine's existing LiveInstrument. Receive commands only (the adapter's guard refuses anything else). Never a
+        fallback for the IRX4 and never replaced by another instrument if it fails."""
+        d = self.mpmv2_dir or os.environ.get("MPMV2_DIR")
+        if not d or not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
+            raise RuntimeError("the MPM-v2 bench needs the pinned mpm-v2 checkout (commit %s): set MPMV2_DIR or choose its folder" % MPMV2_COMMIT)
+        os.environ["MPMV2_DIR"] = d
+        for q in (os.path.join(d, "lib", "pyserial"), os.path.join(HOST, "instruments"), os.path.join(HOST, "passive")):
+            if q not in sys.path:
+                sys.path.insert(0, q)
+        import mpmv2_bench_adapter as AD  # noqa: PLC0415
+        import instruments as I  # noqa: PLC0415
+        tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+        caps = os.path.join(HOST, "instruments", "caps", "mpmv2-bench-zbdongle-p.json")
+        b = AD.Mpmv2Bench(AD.open_bench(self.port, tf), "mpmv2", caps)
+        info = b.identify()                    # raises unless an mpm-v2 bench with a sniffer version it accepts
+        self._bench = b
+        c = json.load(open(caps, encoding="utf-8"))
+        emulated = info.get("simulated") == "1" or "emulator" in info
+        self.identity = {"instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
+                         "emulator %s (no bench, no radio)" % info.get("emulator"),
+                         "provenance": "SIMULATED" if emulated else "LIVE-UNVALIDATED", "simulated": emulated,
+                         "bench_reported": info, "bench_firmware_upstream": c["upstream"], "module_firmware": None,
+                         "path": "optional instrument: not the IRX4 product path; the collection application's use of the bench is not "
+                                 "validated on hardware"}
+        return I.LiveInstrument(b)
+
     def _make(self):  # noqa: C901
         if self.mode == "irx4":
             return self._open_irx4()
@@ -277,6 +315,8 @@ class Runner(threading.Thread):
             inst = IN.Irx4Instrument(self.link, inst_id="irx4-sim", experimental=self.experimental)
             self.identity = sim_identity(inst.identity)
             return inst
+        if self.mode == "mpmv2":
+            return self._open_mpmv2()
         if self.mode == "replay":
             import instruments as I  # noqa: PLC0415
             import replay_run as RR  # noqa: PLC0415
@@ -287,6 +327,12 @@ class Runner(threading.Thread):
             self.identity = {"replay": os.path.basename(os.path.abspath(self.corpus))}
             return inst
         return None
+
+    def _chip_stages(self):
+        """the IRX4 chip-routing stages (XN297 preamble capture, A7105 cross-check) only for IRX4 / simulated IRX4 sessions"""
+        if self.mode == "stored":
+            return self.session.meta().get("mode") in ("irx4", "sim")
+        return True
 
     def run(self):
         s = self.session
@@ -301,14 +347,16 @@ class Runner(threading.Thread):
                            budget_acq=self.budget)
             self.engine = eng
             res = eng.run()
-            if self.mode != "replay" and not self._halt.is_set():
+            if self.mode in ("irx4", "sim", "stored") and not self._halt.is_set() and self._chip_stages():
                 import extra_stages  # noqa: PLC0415
                 extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
                 res = eng.result()
             stopped = self._halt.is_set()
             res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode, "stopped_by_operator": stopped,
                               "instrument_identity": self.identity, "receive_only": True,
-                              "hardware": self.mode == "irx4", "simulated": self.mode == "sim"}
+                              "hardware": self.mode in ("irx4", "mpmv2") and not (self.identity or {}).get("simulated"),
+                              "simulated": self.mode == "sim" or bool((self.identity or {}).get("simulated")),
+                              "instrument": INSTRUMENT_NAMES.get(self.mode, self.mode)}
             self.status = "analysing"
             n, d = AN.finish(s, res, note="stopped by the operator: partial result" if stopped else None)
             try:

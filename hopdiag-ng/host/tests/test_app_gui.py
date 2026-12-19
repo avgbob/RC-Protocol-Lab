@@ -63,6 +63,20 @@ try:
         pg.click("#wf button:not([type=button])")
         pg.wait_for_selector(".err")
         check("checklist" in pg.locator(".err").first.inner_text(), "IRX4 session refused until the receive-only checklist is confirmed")
+        # the optional MPM-v2 bench: its capabilities are shown before anything starts; no silent fallback
+        pg.check("input[value=mpmv2]")
+        pg.wait_for_selector("#mcaps")
+        mc = pg.inner_text("#mcaps")
+        check("What the bench can do" in mc and "Not available on the bench" in mc, "MPM-v2 bench: capabilities and limits shown before a session")
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "02b_wizard_mpmv2.png"), full_page=True)
+        pg.fill("#bport", "COM98")
+        pg.click("#wf button:not([type=button])")
+        first_err = lambda: (pg.wait_for_timeout(1500), pg.evaluate("document.querySelector('.err') ? document.querySelector('.err').innerText : ''"))[1]
+        check("bench checklist" in first_err(), "MPM-v2 session refused until its checklist item is confirmed")
+        pg.check("#k_bench_rx")
+        pg.click("#wf button:not([type=button])")
+        check("mpm-v2 checkout" in first_err(), "without the mpm-v2 checkout the bench session is refused with the reason (no other instrument started)")
         pg.check("input[value=sim]")
         pg.fill("#secs", "2")
         pg.click("#wf button:not([type=button])")
