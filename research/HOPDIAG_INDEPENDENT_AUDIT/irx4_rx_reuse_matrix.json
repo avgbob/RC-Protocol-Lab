@@ -1,0 +1,2313 @@
+{
+  "format": "hdng-irx4-rx-reuse-matrix/1",
+  "generated": "2026-12-19",
+  "scope": "Receive-side RF discovery on the four IRX4 chips (CC2500, NRF24L01+, A7105, CYRF6936) with the optional CC2652 instrument. Read-only source audit; no hardware, no RF, no flashing.",
+  "epistemic_labels": {
+    "source-derived": "read directly in the cited source code or in register usage/comments of that code; not run by this audit",
+    "simulated": "exercised only by HOPDIAG simulation/emulation/replay",
+    "hardware-validated (upstream-reported)": "measured on real hardware and reported in the cited upstream document (for IRX4-class chips: an iRangeX IRX4 Lite running the mpm-bench firmware); not reproduced by HOPDIAG",
+    "hardware-validated (HOPDIAG)": "measured with irx4_rx on a real module: no capability is in this class at 23af1fe",
+    "not demonstrated in examined open source": "no implementation found in the repositories examined"
+  },
+  "repositories": {
+    "rcpl": {
+      "repo": "avgbob/RC-Protocol-Lab",
+      "ref": "research/hopdiag-ng-irx4-beta",
+      "commit": "23af1fe6bbfa296321a121702c20b5d42d115280",
+      "short": "23af1fe"
+    },
+    "audit": {
+      "repo": "avgbob/RC-Protocol-Lab",
+      "ref": "research/hopdiag-independent-audit",
+      "commit": "0c3a311b134df31ac0c06f8c405bcead98aff77b",
+      "short": "0c3a311"
+    },
+    "mpm": {
+      "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+      "ref": "master",
+      "commit": "a4c78ca12124577f30b6369b7509590bfd8e283b",
+      "short": "a4c78ca"
+    },
+    "bench": {
+      "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+      "ref": "mpm-bench",
+      "commit": "cca9d649383cbf27cf51d90ca99034e834b5aec2",
+      "short": "cca9d64"
+    },
+    "mpmv2": {
+      "repo": "raphaelcoeffic/mpmv2",
+      "ref": "main",
+      "commit": "374a1d4efae60e333aa310cce7857b6d252c5fe8",
+      "short": "374a1d4"
+    },
+    "dev": {
+      "repo": "DeviationTX/deviation",
+      "ref": "master",
+      "commit": "330193b9a4185f6a2cdc3af90d654169cd210094",
+      "short": "330193b"
+    },
+    "bas": {
+      "repo": "BastilleResearch/nrf-research-firmware",
+      "ref": "master",
+      "commit": "02b84d1c4e59c0fb98263c83b2e7c7f9863a3b93",
+      "short": "02b84d1"
+    },
+    "rfcat": {
+      "repo": "atlas0fd00m/rfcat",
+      "ref": "master",
+      "commit": "061805176ada41b7ac7c4649b140c0911db31251",
+      "short": "0618051"
+    }
+  },
+  "citation_format": "{repo_key, path, start_line, end_line} resolved against repositories[repo_key].commit",
+  "priorities": {
+    "P0": "correctness defect or largest discovery gain; do first",
+    "P1": "high value after P0",
+    "P2": "completeness / research"
+  },
+  "effort_scale": {
+    "XS": "< 0.5 day",
+    "S": "<= 2 days",
+    "M": "<= 1 week",
+    "L": "> 1 week"
+  },
+  "priority_areas": {
+    "adaptive_rx": "Adaptive receive settings",
+    "channel_discovery": "Channel discovery",
+    "bitrate_detection": "Bitrate detection",
+    "capture_quality": "Capture quality",
+    "timing": "Timing measurement",
+    "bind_to_link": "Bind-to-link transitions",
+    "open_set": "Unknown vs known families"
+  },
+  "rows": [
+    {
+      "id": "RX-01",
+      "priority": "P0",
+      "target_chips": [
+        "CC2500"
+      ],
+      "capability": "Per-packet modem metadata on every @raw line: FREQEST (frequency offset), LQI and the status byte already appended by PKTCTRL1 APPEND_STATUS, in addition to RSSI.",
+      "source_references": [
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 1140,
+          "end_line": 1173,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L1140-L1173"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 842,
+          "end_line": 845,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L842-L845"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 171,
+          "end_line": 176,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L171-L176"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 532,
+          "end_line": 532,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L532-L532"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: RSSI from the appended status is emitted; LQI byte read but discarded; FREQEST never read. Emitter features are timing, RSSI and validity only.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 247,
+            "end_line": 256,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L247-L256"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 149,
+            "end_line": 155,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L149-L155"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 213,
+            "end_line": 213,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L213-L213"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/passive/emitters.py",
+            "start_line": 202,
+            "end_line": 213,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/passive/emitters.py:L202-L213"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "None for the metadata (registers exist; one extra SPI read per packet).",
+        "software": "Not read, not emitted, not used as an emitter or PHY-match feature."
+      },
+      "expected_impact": "High: a per-emitter crystal-offset feature separates co-channel transmitters (the 033809 failure class) and feeds RX-02; LQI scores rate/deviation hypotheses. Effort XS-S.",
+      "effort": "XS-S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated (RSSI path only)"
+      },
+      "priority_areas": [
+        "adaptive_rx",
+        "capture_quality",
+        "open_set"
+      ]
+    },
+    {
+      "id": "RX-02",
+      "priority": "P0",
+      "target_chips": [
+        "CC2500"
+      ],
+      "capability": "Frequency-offset search and tracking: FSCTRL0 coarse sweep (+10 steps) -> fine low/high edge search (+-1) -> centre, accepted on CRC or structure; then FREQEST follow (one quarter of each estimate) once locked.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/FrSky_Rx_cc2500.ino",
+          "start_line": 428,
+          "end_line": 495,
+          "ref": "mpm@a4c78ca Multiprotocol/FrSky_Rx_cc2500.ino:L428-L495"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/CC2500_SPI.ino",
+          "start_line": 167,
+          "end_line": 174,
+          "ref": "mpm@a4c78ca Multiprotocol/CC2500_SPI.ino:L167-L174"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 1165,
+          "end_line": 1173,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L1165-L1173"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 330,
+          "end_line": 355,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L330-L355"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 960,
+          "end_line": 988,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L960-L988"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Missing: FSCTRL0 fixed at 0, FOCCFG fixed, no trim or AFC command.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 215,
+            "end_line": 215,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L215-L215"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 225,
+            "end_line": 225,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L225-L225"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 468,
+            "end_line": 551,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L468-L551"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "FOCCFG pull-in is bounded (about +-BW/4 per the bench comment); narrow filters (FrSky D8 ~135 kHz) need explicit trim.",
+        "software": "No trim parameter, no search, no tracking."
+      },
+      "expected_impact": "High for narrow CC2500 PHYs: upstream IRX4-Lite measurements show FrSky D8 90-100% vs 99.6-100% and FrSky X LBT 92.5% vs 100% when the 35 kHz offset between the boards is removed (the trim was applied on the CC2652 side; the CC2500's FSCTRL0 fine tune exists for exactly this). Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported)",
+          "source-derived"
+        ],
+        "hopdiag": "missing"
+      },
+      "priority_areas": [
+        "adaptive_rx",
+        "channel_discovery"
+      ]
+    },
+    {
+      "id": "RX-03",
+      "priority": "P0",
+      "target_chips": [
+        "CYRF6936",
+        "Multi-Chip / Host"
+      ],
+      "capability": "Per-chip frequency labelling: with RX_CFG 0x4A (FAST_TURN_EN, bit 4 clear) the CYRF6936 receives at about 2401.2 + n MHz (2402 + n with other RX_CFG values); irx4_rx labels every chip's channel n as 2400 + n MHz.",
+      "source_references": [
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 572,
+          "end_line": 576,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L572-L576"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 803,
+          "end_line": 810,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L803-L810"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Defect (source-level): energy survey and dsmbind both program RX_CFG 0x4A, and the survey line prints 2400 + ch for the CYRF6936.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 371,
+            "end_line": 372,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L371-L372"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 337,
+            "end_line": 337,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L337-L337"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 566,
+            "end_line": 566,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L566-L566"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/irx4/instrument.py",
+            "start_line": 143,
+            "end_line": 156,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/irx4/instrument.py:L143-L156"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "The ~1.2 MHz receive offset is chip behaviour (measured upstream).",
+        "software": "Wrong frequency label; cross-chip and cross-instrument channel joins shift by one channel."
+      },
+      "expected_impact": "High correctness value for hop maps, cross-chip confirmation and Sonoff/IRX4 joins. Effort XS (report freq_khz per chip; host map).",
+      "effort": "XS",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported)"
+        ],
+        "hopdiag": "simulated (label never checked on hardware)"
+      },
+      "priority_areas": [
+        "channel_discovery",
+        "timing",
+        "capture_quality"
+      ]
+    },
+    {
+      "id": "RX-04",
+      "priority": "P0",
+      "target_chips": [
+        "A7105"
+      ],
+      "capability": "RX settle guard (MODE is not valid for ~100 us after the RX strobe and looks like a received packet) and CRC flag from MODE bit 5 (CRCF) on every frame.",
+      "source_references": [
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 96,
+          "end_line": 96,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L96-L96"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 724,
+          "end_line": 737,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L724-L737"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Defect (source-level): a71_poll reads MODE immediately, including right after its own re-arm; CRCF not reported.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 308,
+            "end_line": 321,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L308-L321"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 265,
+            "end_line": 270,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L265-L270"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "None.",
+        "software": "Possible spurious @raw frames (stale FIFO) and no CRC verdict for A7105 frames."
+      },
+      "expected_impact": "High for capture integrity: spurious frames inflate 'structured yield' and can cause false acceptance. Effort XS.",
+      "effort": "XS",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "capture_quality"
+      ]
+    },
+    {
+      "id": "RX-05",
+      "priority": "P0",
+      "target_chips": [
+        "Multi-Chip / Host"
+      ],
+      "capability": "In-stream capture-quality accounting: distinct counters for below-threshold, timeout/incomplete, CRC or RX error, FIFO overflow and USB-dropped lines; periodic @stat lines with device time and a line sequence number; CRC verdict per frame where the chip has one.",
+      "source_references": [
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 664,
+          "end_line": 690,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L664-L690"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 704,
+          "end_line": 720,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L704-L720"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 765,
+          "end_line": 771,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L765-L771"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 821,
+          "end_line": 832,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L821-L832"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 171,
+          "end_line": 176,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L171-L176"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 688,
+          "end_line": 698,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L688-L698"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: counters exist but are reported only by 'info'/'stop'; n_drop mixes below-threshold, timeout and CYRF receive errors; usbdrop counts bytes.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 170,
+            "end_line": 171,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L170-L171"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 248,
+            "end_line": 260,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L248-L260"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 386,
+            "end_line": 386,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L386-L386"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 456,
+            "end_line": 466,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L456-L466"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 473,
+            "end_line": 473,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L473-L473"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+            "start_line": 87,
+            "end_line": 92,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/irx4_rx.ino:L87-L92"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "None.",
+        "software": "Loss is not attributable to cause or to a time window inside a recording."
+      },
+      "expected_impact": "High for instrument-limitation recognition and repeat decisions (validator dimension D6/D9). Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived",
+          "hardware-validated (upstream-reported)"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "capture_quality",
+        "timing"
+      ]
+    },
+    {
+      "id": "RX-06",
+      "priority": "P0",
+      "target_chips": [
+        "CYRF6936"
+      ],
+      "capability": "DSM2/DSMX data-phase code probing without bind: per channel the PN row follows from the channel (DSM2: ch % 5, DSMX: (ch - 2) % 5) and only the SOP column (0..7, from the transmitter's MFG ID) is unknown, so <= 16 SOP/data-code hypotheses per channel with RX CRC disabled; generic receive-only 'cyrf <sop> <data> [sdr] [len] [crc]' loader.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM.ino",
+          "start_line": 110,
+          "end_line": 137,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM.ino:L110-L137"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM.ino",
+          "start_line": 57,
+          "end_line": 64,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM.ino:L57-L64"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM.ino",
+          "start_line": 87,
+          "end_line": 95,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM.ino:L87-L95"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM_cyrf6936.ino",
+          "start_line": 627,
+          "end_line": 628,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM_cyrf6936.ino:L627-L628"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM_Rx_cyrf6936.ino",
+          "start_line": 330,
+          "end_line": 355,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM_Rx_cyrf6936.ino:L330-L355"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 1468,
+          "end_line": 1492,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L1468-L1492"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 74,
+          "end_line": 83,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L74-L83"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 542,
+          "end_line": 546,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L542-L546"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Missing: packet capture refused except 'preset dsmbind'.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 323,
+            "end_line": 344,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L323-L344"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 357,
+            "end_line": 376,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L357-L376"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 70,
+            "end_line": 70,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L70-L70"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "The DSSS correlator needs a SOP/data code; no unsynchronised receive.",
+        "software": "Code space for DSM is small and enumerable; nothing loads it."
+      },
+      "expected_impact": "Very high: turns the CYRF6936 from bind-only into DSM2/DSMX data capture on any channel without catching bind. Effort M.",
+      "effort": "M",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported) for reception with the right codes",
+          "source-derived for the probe schedule (no blind probe found in open source)"
+        ],
+        "hopdiag": "missing"
+      },
+      "priority_areas": [
+        "channel_discovery",
+        "bind_to_link",
+        "open_set"
+      ]
+    },
+    {
+      "id": "RX-08",
+      "priority": "P0",
+      "target_chips": [
+        "A7105"
+      ],
+      "capability": "Known-family 32-bit ID probe list (0x5475C52A FlySky/AFHDS2A/Bugs/Kyosho/WFLY2/Joysway family, 0x55201041 Hubsan, 0x25A53C45 Height, 0x06230623 Pelikan, 0x50FFFFFE WFLY2 bind, 0xAF00FF00 Kyosho bind) x family rates (500k/250k/100k), with ID error tolerance ETH 1..3 and an LO trim sweep.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/A7105_SPI.ino",
+          "start_line": 358,
+          "end_line": 409,
+          "ref": "mpm@a4c78ca Multiprotocol/A7105_SPI.ino:L358-L409"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/WFLY2_a7105.ino",
+          "start_line": 326,
+          "end_line": 326,
+          "ref": "mpm@a4c78ca Multiprotocol/WFLY2_a7105.ino:L326-L326"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Kyosho_a7105.ino",
+          "start_line": 212,
+          "end_line": 212,
+          "ref": "mpm@a4c78ca Multiprotocol/Kyosho_a7105.ino:L212-L212"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/A7105_SPI.ino",
+          "start_line": 174,
+          "end_line": 174,
+          "ref": "mpm@a4c78ca Multiprotocol/A7105_SPI.ino:L174-L174"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 892,
+          "end_line": 918,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L892-L918"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 404,
+          "end_line": 441,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L404-L441"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 474,
+          "end_line": 493,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L474-L493"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 980,
+          "end_line": 983,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L980-L983"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: rxraw with an exact 32-bit ID supplied by the host; FLYSKY register table with CODE_II 0x13 (ETH 0); no LO trim; the engine uses the A7105 only to confirm a sync already found on the CC2500.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 265,
+            "end_line": 270,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L265-L270"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 279,
+            "end_line": 306,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L279-L306"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/passive/extra_stages.py",
+            "start_line": 116,
+            "end_line": 160,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/passive/extra_stages.py:L116-L160"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 69,
+            "end_line": 69,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L69-L69"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "32-bit ID correlator only; no promiscuous mode; uncalibrated RSSI.",
+        "software": "No catalogue, no ETH, no trim (upstream: with the 90 kHz offset between the boards left uncorrected (upstream trimmed the CC2652 side), the IRX4-Lite A7105 lost 25-45% at 500 kbit/s; ETH 1..3 about halves missing packets)."
+      },
+      "expected_impact": "Very high for the A7105 population: FlySky/AFHDS2A keep the family ID in data packets (the TX drivers never call A7105_WriteID), so a handful of IDs covers bind and data. Effort S-M.",
+      "effort": "S-M",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported) for reception with these IDs/tables",
+          "source-derived for the probe schedule"
+        ],
+        "hopdiag": "simulated (exact-ID path)"
+      },
+      "priority_areas": [
+        "adaptive_rx",
+        "open_set",
+        "bind_to_link"
+      ]
+    },
+    {
+      "id": "RX-09",
+      "priority": "P0",
+      "target_chips": [
+        "NRF24L01+"
+      ],
+      "capability": "Blind 250k/1M/2M capture with a 2-byte preamble address (SETUP_AW=0, address 0xAA 0x00, or prefix byte + 0xAA/0x55) and host-side ESB / XN297 CRC, length, scrambling and enhanced-mode search with a 1-bit shift retry; XN297-family route with the fixed 3-byte XN297 preamble 0x710F55 as address.",
+      "source_references": [
+        {
+          "repo_key": "bas",
+          "repo": "BastilleResearch/nrf-research-firmware",
+          "commit": "02b84d1",
+          "path": "src/radio.c",
+          "start_line": 9,
+          "end_line": 46,
+          "ref": "bas@02b84d1 src/radio.c:L9-L46"
+        },
+        {
+          "repo_key": "bas",
+          "repo": "BastilleResearch/nrf-research-firmware",
+          "commit": "02b84d1",
+          "path": "src/radio.c",
+          "start_line": 280,
+          "end_line": 343,
+          "ref": "bas@02b84d1 src/radio.c:L280-L343"
+        },
+        {
+          "repo_key": "bas",
+          "repo": "BastilleResearch/nrf-research-firmware",
+          "commit": "02b84d1",
+          "path": "src/radio.h",
+          "start_line": 98,
+          "end_line": 98,
+          "ref": "bas@02b84d1 src/radio.h:L98-L98"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 45,
+          "end_line": 71,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L45-L71"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 73,
+          "end_line": 177,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L73-L177"
+        },
+        {
+          "repo_key": "dev",
+          "repo": "DeviationTX/deviation",
+          "commit": "330193b",
+          "path": "src/protocol/xn297dump_nrf24l01.c",
+          "start_line": 171,
+          "end_line": 190,
+          "ref": "dev@330193b src/protocol/xn297dump_nrf24l01.c:L171-L190"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: firmware accepts a 16-bit address as 'experimental'; host refuses 8/16-bit preamble syncs on the nRF24 unless experimental=True; the engine refuses the XN297 family test; ROADMAP lists blind 1M/2M as missing.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 133,
+            "end_line": 142,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L133-L142"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/irx4/instrument.py",
+            "start_line": 16,
+            "end_line": 19,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/irx4/instrument.py:L16-L19"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/passive/engine.py",
+            "start_line": 289,
+            "end_line": 290,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/passive/engine.py:L289-L290"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 68,
+            "end_line": 68,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L68-L68"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "No correlator shorter than 2 bytes (and 2 bytes is an undocumented setting); 32-byte payload window; RPD is 1-bit; no CRC/length without knowing the format.",
+        "software": "Host-side ESB/XN297 search not wired to IRX4 captures; experimental path off."
+      },
+      "expected_impact": "Very high: the only IRX4 route to blind 1M/2M discovery (the 2M case is otherwise energy-only). Effort S (host search reuses XN297Dump/Bastille logic; firmware change XS).",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived (Bastille code targets the nRF24LU1+, same RF core; not shown on an nRF24L01+ in any examined repo)",
+          "hardware-validated (upstream-reported) for known-address XN297/nRF reception on an IRX4 Lite (mpmv2 docs/interop-results.md:L20-L56, L304-L314)"
+        ],
+        "hopdiag": "simulated / experimental"
+      },
+      "priority_areas": [
+        "bitrate_detection",
+        "channel_discovery",
+        "open_set"
+      ]
+    },
+    {
+      "id": "RX-07",
+      "priority": "P1",
+      "target_chips": [
+        "CYRF6936"
+      ],
+      "capability": "Further CYRF6936 code catalogues: Devo/J6Pro SOP table (10 + 10 rows; Devo picks row (id-derived) % 10, data code = chip default), and the framings of J6Pro, WK2x01, Scorpio, Kyosho3, Traxxas, WFLY, MLINK, Losi.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/CYRF6936_SPI.ino",
+          "start_line": 307,
+          "end_line": 332,
+          "ref": "mpm@a4c78ca Multiprotocol/CYRF6936_SPI.ino:L307-L332"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Devo_cyrf6936.ino",
+          "start_line": 330,
+          "end_line": 333,
+          "ref": "mpm@a4c78ca Multiprotocol/Devo_cyrf6936.ino:L330-L333"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 818,
+          "end_line": 822,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L818-L822"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 548,
+          "end_line": 565,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L548-L565"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 577,
+          "end_line": 603,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L577-L603"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Missing.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 360,
+            "end_line": 360,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L360-L360"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "As RX-06.",
+        "software": "Catalogue and schedule absent."
+      },
+      "expected_impact": "High for Walkera and other CYRF families once RX-06 exists. Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported) for reception",
+          "source-derived for the schedule"
+        ],
+        "hopdiag": "missing"
+      },
+      "priority_areas": [
+        "open_set",
+        "channel_discovery"
+      ]
+    },
+    {
+      "id": "RX-10",
+      "priority": "P1",
+      "target_chips": [
+        "NRF24L01+",
+        "Multi-Chip / Host"
+      ],
+      "capability": "XN297Dump AUTO channel-set and hop-order primitives: per-channel packet counts with a >= 2/3-of-max keep rule, stop after N packets, and reference-channel ping-pong that measures the minimum transit time to every other channel (hop order) inside the firmware loop.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 284,
+          "end_line": 391,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L284-L391"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 392,
+          "end_line": 511,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L392-L511"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 512,
+          "end_line": 612,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L512-L612"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 613,
+          "end_line": 642,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L613-L642"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Missing in firmware: one acquisition at a time, every follow-up is a host round trip; host timing stage exists.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 475,
+            "end_line": 475,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L475-L475"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/passive/engine.py",
+            "start_line": 1087,
+            "end_line": 1186,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/passive/engine.py:L1087-L1186"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 89,
+            "end_line": 91,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L89-L91"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "One correlator per chip; nRF retune ~200 us in irx4_rx.",
+        "software": "No in-firmware alternation; host latency sits inside the measurement."
+      },
+      "expected_impact": "High for hop-order and channel-set recovery with a single receiver. Effort M.",
+      "effort": "M",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "missing"
+      },
+      "priority_areas": [
+        "channel_discovery",
+        "timing"
+      ]
+    },
+    {
+      "id": "RX-11",
+      "priority": "P1",
+      "target_chips": [
+        "CC2500"
+      ],
+      "capability": "IRX4-specific RC PHY grid for rate/deviation/filter hypotheses (about 10k, 27k, 31k, 38k, 50k, 70k, 77k, 100k, 125k, 128k, 229k, 250k, 384k, 500k with their deviations, filters, bases and spacings; MSK sent as 2-FSK needs more than rate/4 deviation on the CC2500), plus format cycling with CRC acceptance.",
+      "source_references": [
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 824,
+          "end_line": 933,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L824-L933"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 326,
+          "end_line": 361,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L326-L361"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/FrSky_Rx_cc2500.ino",
+          "start_line": 121,
+          "end_line": 160,
+          "ref": "mpm@a4c78ca Multiprotocol/FrSky_Rx_cc2500.ino:L121-L160"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/FrSky_Rx_cc2500.ino",
+          "start_line": 443,
+          "end_line": 448,
+          "ref": "mpm@a4c78ca Multiprotocol/FrSky_Rx_cc2500.ino:L443-L448"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: seven-rate grid defined around MPM-v2 presets; on the IRX4 the CC2500 clamps to <= 500 kbit/s and the default deviation is rate/2.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/blindrf/session.py",
+            "start_line": 36,
+            "end_line": 46,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/blindrf/session.py:L36-L46"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/irx4/instrument.py",
+            "start_line": 146,
+            "end_line": 147,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/irx4/instrument.py:L146-L147"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 182,
+            "end_line": 182,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L182-L182"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 493,
+            "end_line": 498,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L493-L498"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "CC2500 <= 500 kbit/s, 812 kHz maximum filter.",
+        "software": "Grid misses most RC PHYs the CC2500 demonstrably receives."
+      },
+      "expected_impact": "High for CC2500 families (FrSky, Futaba, Hitec, HoTT, Corona, Redpine, RadioLink). Effort S (data + planner prior).",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported)"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "bitrate_detection",
+        "adaptive_rx",
+        "open_set"
+      ]
+    },
+    {
+      "id": "RX-12",
+      "priority": "P1",
+      "target_chips": [
+        "CC2500"
+      ],
+      "capability": "Carrier-sense threshold programmed from the requested level (AGCCTRL1 carrier-sense thresholds) for 'sync none', and a lowball ladder (no sync / carrier / 15-of-16 / 16-of-16) with preamble-based sync-word identification on raw bursts.",
+      "source_references": [
+        {
+          "repo_key": "rfcat",
+          "repo": "atlas0fd00m/rfcat",
+          "commit": "0618051",
+          "path": "rflib/chipcon_nic.py",
+          "start_line": 1342,
+          "end_line": 1370,
+          "ref": "rfcat@0618051 rflib/chipcon_nic.py:L1342-L1370"
+        },
+        {
+          "repo_key": "rfcat",
+          "repo": "atlas0fd00m/rfcat",
+          "commit": "0618051",
+          "path": "rflib/chipcon_nic.py",
+          "start_line": 1244,
+          "end_line": 1339,
+          "ref": "rfcat@0618051 rflib/chipcon_nic.py:L1244-L1339"
+        },
+        {
+          "repo_key": "rfcat",
+          "repo": "atlas0fd00m/rfcat",
+          "commit": "0618051",
+          "path": "rflib/bits.py",
+          "start_line": 146,
+          "end_line": 146,
+          "ref": "rfcat@0618051 rflib/bits.py:L146-L146"
+        },
+        {
+          "repo_key": "rfcat",
+          "repo": "atlas0fd00m/rfcat",
+          "commit": "0618051",
+          "path": "rflib/const.py",
+          "start_line": 143,
+          "end_line": 150,
+          "ref": "rfcat@0618051 rflib/const.py:L143-L150"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: SYNC_MODE 4 used for 'sync none' but AGCCTRL1 = 0x00 (threshold not tied to the request); level filter applied after capture; host derives sync from constant prefixes.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 219,
+            "end_line": 221,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L219-L221"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 226,
+            "end_line": 226,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L226-L226"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 255,
+            "end_line": 255,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L255-L255"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/passive/engine.py",
+            "start_line": 327,
+            "end_line": 355,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/passive/engine.py:L327-L355"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "64-byte FIFO, bit alignment unknown without sync.",
+        "software": "Threshold not programmed; no ladder."
+      },
+      "expected_impact": "Medium-high: fewer noise-triggered captures per dwell and more bursts captured from their start. Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived (rfcat targets the CC1111 modem of the same family)"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "adaptive_rx",
+        "capture_quality"
+      ]
+    },
+    {
+      "id": "RX-13",
+      "priority": "P1",
+      "target_chips": [
+        "CC2500",
+        "CYRF6936"
+      ],
+      "capability": "Pre-calibrated fast retune: one SCAL per channel at start, FSCAL1 table, then CHANNR + FSCAL1 + SRX with ~90 us settling (CC2500); CYRF 270 us settle with RX_CTRL re-arm and dummy RSSI read.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Scanner_cc2500.ino",
+          "start_line": 20,
+          "end_line": 24,
+          "ref": "mpm@a4c78ca Multiprotocol/Scanner_cc2500.ino:L20-L24"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Scanner_cc2500.ino",
+          "start_line": 61,
+          "end_line": 80,
+          "ref": "mpm@a4c78ca Multiprotocol/Scanner_cc2500.ino:L61-L80"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/FrSky_Rx_cc2500.ino",
+          "start_line": 162,
+          "end_line": 182,
+          "ref": "mpm@a4c78ca Multiprotocol/FrSky_Rx_cc2500.ino:L162-L182"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/CYRF6936_SPI.ino",
+          "start_line": 278,
+          "end_line": 286,
+          "ref": "mpm@a4c78ca Multiprotocol/CYRF6936_SPI.ino:L278-L286"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: every CC2500 tune does SIDLE/SCAL/SRX and waits 900 us.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 399,
+            "end_line": 407,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L399-L407"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 554,
+            "end_line": 569,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L554-L569"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "Synthesizer settling.",
+        "software": "Recalibration on every hop."
+      },
+      "expected_impact": "High for survey throughput and for following hops (about 10x shorter CC2500 retune). Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "channel_discovery",
+        "timing"
+      ]
+    },
+    {
+      "id": "RX-14",
+      "priority": "P1",
+      "target_chips": [
+        "Multi-Chip / Host"
+      ],
+      "capability": "RSSI survey statistics: max-hold over contiguous 128 us windows and busy fraction per window (no fixed sleep between reads), EMA + peak with randomised sampling to avoid aliasing with periodic transmitters, CYRF LNA/attenuator ladder for strong signals.",
+      "source_references": [
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 2812,
+          "end_line": 2832,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L2812-L2832"
+        },
+        {
+          "repo_key": "dev",
+          "repo": "DeviationTX/deviation",
+          "commit": "330193b",
+          "path": "src/protocol/scanner_cyrf6936.c",
+          "start_line": 63,
+          "end_line": 71,
+          "ref": "dev@330193b src/protocol/scanner_cyrf6936.c:L63-L71"
+        },
+        {
+          "repo_key": "dev",
+          "repo": "DeviationTX/deviation",
+          "commit": "330193b",
+          "path": "src/protocol/scanner_cyrf6936.c",
+          "start_line": 101,
+          "end_line": 109,
+          "ref": "dev@330193b src/protocol/scanner_cyrf6936.c:L101-L109"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: per-sample busy count with an 80 us sleep between reads; LNA fixed.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 554,
+            "end_line": 569,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L554-L569"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 410,
+            "end_line": 418,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L410-L418"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "RSSI resolution: nRF24 1-bit RPD, CYRF 5-bit, A7105 uncalibrated.",
+        "software": "Sampling pattern and gain ladder."
+      },
+      "expected_impact": "Medium: fewer missed short bursts, comparable busy statistics across IRX4 and CC2652. Effort XS.",
+      "effort": "XS",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "channel_discovery",
+        "adaptive_rx"
+      ]
+    },
+    {
+      "id": "RX-15",
+      "priority": "P1",
+      "target_chips": [
+        "Multi-Chip / Host"
+      ],
+      "capability": "Timing semantics per chip: declare the timestamp reference (sync detect, end-of-packet, poll time), correct for the full airtime (preamble + address + payload + CRC), add a periodic device-clock heartbeat for 32-bit wrap and gap detection; optional sub-microsecond timer as XN297Dump (TIMER2 0.5 us + overflow count).",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 179,
+          "end_line": 186,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L179-L186"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297Dump_nrf24l01.ino",
+          "start_line": 229,
+          "end_line": 242,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297Dump_nrf24l01.ino:L229-L242"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 171,
+          "end_line": 172,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L171-L172"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 844,
+          "end_line": 845,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L844-L845"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: CC2500 time at sync detect (PKTSTATUS poll) or back-dated by FIFO bytes; nRF24/A7105 back-dated by payload airtime only; CYRF flagged t=end; host unwraps 32-bit time; no heartbeat; no radio IRQ/GDO lines in the board layer.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 163,
+            "end_line": 163,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L163-L163"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 242,
+            "end_line": 245,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L242-L245"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 313,
+            "end_line": 313,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L313-L313"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 385,
+            "end_line": 394,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L385-L394"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+            "start_line": 15,
+            "end_line": 23,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/irx4_rx.ino:L15-L23"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/blindrf/session.py",
+            "start_line": 51,
+            "end_line": 62,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/blindrf/session.py:L51-L62"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 58,
+            "end_line": 58,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L58-L58"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "Polling only (no capture interrupt wired in irx4_rx); micros() resolution.",
+        "software": "Mixed timestamp references across chips; no heartbeat."
+      },
+      "expected_impact": "High for packet-period vs channel-revisit inference and cross-chip alignment. Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated; jitter checks pending hardware (ROADMAP H4-H9)"
+      },
+      "priority_areas": [
+        "timing",
+        "capture_quality"
+      ]
+    },
+    {
+      "id": "RX-16",
+      "priority": "P1",
+      "target_chips": [
+        "Multi-Chip / Host"
+      ],
+      "capability": "Bind-to-link primitives without a host round trip: alternate two receive configurations at a set dwell ('rxalt'), and arm-on-match (after k matches on configuration A, switch to B with parameters taken from the matched frame by a host-supplied byte map). Upstream receivers show the patterns: DSM bind -> codes and hop table, AFHDS2A alternating bind channels -> hop table, FrSky bind -> data with timeout hop, Bayang zero bind address -> TX address, Hubsan ID from the bind packet, T-FHSS lock.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM_Rx_cyrf6936.ino",
+          "start_line": 228,
+          "end_line": 290,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM_Rx_cyrf6936.ino:L228-L290"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/DSM_Rx_cyrf6936.ino",
+          "start_line": 330,
+          "end_line": 355,
+          "ref": "mpm@a4c78ca Multiprotocol/DSM_Rx_cyrf6936.ino:L330-L355"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/AFHDS2A_Rx_a7105.ino",
+          "start_line": 105,
+          "end_line": 150,
+          "ref": "mpm@a4c78ca Multiprotocol/AFHDS2A_Rx_a7105.ino:L105-L150"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/FrSky_Rx_cc2500.ino",
+          "start_line": 496,
+          "end_line": 540,
+          "ref": "mpm@a4c78ca Multiprotocol/FrSky_Rx_cc2500.ino:L496-L540"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/FrSky_Rx_cc2500.ino",
+          "start_line": 555,
+          "end_line": 615,
+          "ref": "mpm@a4c78ca Multiprotocol/FrSky_Rx_cc2500.ino:L555-L615"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Bayang_Rx_nrf24l01.ino",
+          "start_line": 112,
+          "end_line": 150,
+          "ref": "mpm@a4c78ca Multiprotocol/Bayang_Rx_nrf24l01.ino:L112-L150"
+        },
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Hubsan_a7105.ino",
+          "start_line": 355,
+          "end_line": 355,
+          "ref": "mpm@a4c78ca Multiprotocol/Hubsan_a7105.ino:L355-L355"
+        },
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 1116,
+          "end_line": 1180,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L1116-L1180"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Missing in firmware (single configuration; 'busy: stop first'); host-side identity rules and engine phases exist; ROADMAP marks identity changes as 'Partly'.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 475,
+            "end_line": 475,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L475-L475"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 519,
+            "end_line": 528,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L519-L528"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 101,
+            "end_line": 101,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L101-L101"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "One correlator per chip (CC2500 one sync word, CYRF one SOP).",
+        "software": "No alternation, no auto-switch."
+      },
+      "expected_impact": "High for startup and bind captures, which are the cheapest identity evidence. Effort M.",
+      "effort": "M",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "missing"
+      },
+      "priority_areas": [
+        "bind_to_link",
+        "timing"
+      ]
+    },
+    {
+      "id": "RX-17",
+      "priority": "P1",
+      "target_chips": [
+        "Multi-Chip / Host"
+      ],
+      "capability": "Single RF switch: one chip has the antenna at a time (CC2500 PE2, nRF PE1, CYRF PE1+PE2, A7105 neither). Simultaneous multi-chip reception is not a design option; use time-multiplexed chip alternation and the CC2652 as the concurrent second receiver.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/Multiprotocol.ino",
+          "start_line": 1172,
+          "end_line": 1186,
+          "ref": "mpm@a4c78ca Multiprotocol/Multiprotocol.ino:L1172-L1186"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Consistent: the antenna follows the configured chip; energy work defaults to the CC2500.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+            "start_line": 64,
+            "end_line": 71,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/irx4_rx.ino:L64-L71"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 423,
+            "end_line": 434,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L423-L434"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/host/irx4/instrument.py",
+            "start_line": 135,
+            "end_line": 139,
+            "ref": "rcpl@23af1fe hopdiag-ng/host/irx4/instrument.py:L135-L139"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "RF switch topology.",
+        "software": "Chip alternation not implemented."
+      },
+      "expected_impact": "Constraint: prevents planning parallel IRX4 scans that the board cannot do. Effort XS (document) / M (alternation).",
+      "effort": "XS / M",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "channel_discovery"
+      ]
+    },
+    {
+      "id": "RX-18",
+      "priority": "P1",
+      "target_chips": [
+        "Multi-Chip / Host"
+      ],
+      "capability": "Known-family signatures as likelihood terms with an explicit open-set null: XN297 scrambling and CRC xorout, ESB packet control field and CRC, CC2500 CRC / CC2400 CRC / PN9 whitening / FEC, A7105 CRC-16 CCITT from 0x1D0F and Hamming(7,4) FEC, CYRF6936 on-air structure, FrSky L chip stream, and the PHY catalogue.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/XN297_EMU.ino",
+          "start_line": 14,
+          "end_line": 69,
+          "ref": "mpm@a4c78ca Multiprotocol/XN297_EMU.ino:L14-L69"
+        },
+        {
+          "repo_key": "bas",
+          "repo": "BastilleResearch/nrf-research-firmware",
+          "commit": "02b84d1",
+          "path": "src/radio.c",
+          "start_line": 297,
+          "end_line": 343,
+          "ref": "bas@02b84d1 src/radio.c:L297-L343"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 363,
+          "end_line": 373,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L363-L373"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 443,
+          "end_line": 447,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L443-L447"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 586,
+          "end_line": 603,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L586-L603"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 379,
+          "end_line": 400,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L379-L400"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 824,
+          "end_line": 933,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L824-L933"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Partial: hypothesis layer abstains conservatively; the published open-set reference defines the decision rule; family checks for CC2500/A7105/CYRF framings are not wired.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 87,
+            "end_line": 88,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L87-L88"
+          },
+          {
+            "repo_key": "audit",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "0c3a311",
+            "path": "research/HOPDIAG_INDEPENDENT_AUDIT/math_spec_reference/hierarchical_open_set.py",
+            "start_line": 1,
+            "end_line": 13,
+            "ref": "audit@0c3a311 research/HOPDIAG_INDEPENDENT_AUDIT/math_spec_reference/hierarchical_open_set.py:L1-L13"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "None.",
+        "software": "Signature tests absent for non-XN297 families."
+      },
+      "expected_impact": "High: positive identification without F35-specific assumptions; unfamiliar protocols stay 'unknown', not rejected. Effort M.",
+      "effort": "M",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported) (bit-exact on-air formats measured upstream)",
+          "source-derived"
+        ],
+        "hopdiag": "simulated / corpus"
+      },
+      "priority_areas": [
+        "open_set"
+      ]
+    },
+    {
+      "id": "RX-23",
+      "priority": "P1",
+      "target_chips": [
+        "Optional CC2652"
+      ],
+      "capability": "Concurrent second receiver where IRX4 is weak: nRF 2 Mbit/s via the BLE 2M PHY, software DSSS despreading and code learning from raw captures of preamble-less DSSS (Sanwa FHSS-1), per-packet foff with autotrim, sync-time RF-core timestamps.",
+      "source_references": [
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 20,
+          "end_line": 31,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L20-L31"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 147,
+          "end_line": 160,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L147-L160"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench_fhss.c",
+          "start_line": 253,
+          "end_line": 330,
+          "ref": "mpmv2@374a1d4 src/core/bench_fhss.c:L253-L330"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 1522,
+          "end_line": 1540,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L1522-L1540"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 944,
+          "end_line": 990,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L944-L990"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 171,
+          "end_line": 172,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L171-L172"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Adapter exists (receive commands only); hardware run through HOPDIAG pending.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 76,
+            "end_line": 78,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L76-L78"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "No 2 Mbit/s proprietary RX; no hardware DSSS correlator (software despread only); upstream numbers are for LaunchPad and MPM v2 boards, not the ZBDongle-P.",
+        "software": "Clock mapping and fusion exist in host; not exercised on hardware."
+      },
+      "expected_impact": "High as a parallel, independent receiver (also checks that the IRX4 emits nothing). Effort S (integration exists).",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported) on CC2652 LaunchPad / MPM v2 boards"
+        ],
+        "hopdiag": "emulator/simulated"
+      },
+      "priority_areas": [
+        "channel_discovery",
+        "timing",
+        "open_set",
+        "adaptive_rx"
+      ]
+    },
+    {
+      "id": "RX-19",
+      "priority": "P2",
+      "target_chips": [
+        "CC2500"
+      ],
+      "capability": "Fractional channel plans (base + n x spacing, e.g. FrSky 2403.999848 MHz + n x 299.927 kHz). Already identified in the earlier audit; listed for completeness.",
+      "source_references": [
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 803,
+          "end_line": 810,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L803-L810"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "src/core/bench.c",
+          "start_line": 1553,
+          "end_line": 1564,
+          "ref": "mpmv2@374a1d4 src/core/bench.c:L1553-L1564"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Missing: 'chplan' accepts only 2400 MHz / 1 MHz.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 504,
+            "end_line": 507,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L504-L507"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/docs/ROADMAP.md",
+            "start_line": 67,
+            "end_line": 67,
+            "ref": "rcpl@23af1fe hopdiag-ng/docs/ROADMAP.md:L67-L67"
+          },
+          {
+            "repo_key": "audit",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "0c3a311",
+            "path": "research/HOPDIAG_INDEPENDENT_AUDIT/HOPDIAG_ROADMAP_DELTA_AUDIT.md",
+            "start_line": 123,
+            "end_line": 123,
+            "ref": "audit@0c3a311 research/HOPDIAG_INDEPENDENT_AUDIT/HOPDIAG_ROADMAP_DELTA_AUDIT.md:L123-L123"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "None (FREQ/CHANSPC programmable).",
+        "software": "Fixed plan."
+      },
+      "expected_impact": "Medium (required for following FrSky/Futaba hops, not for first detection). Effort S.",
+      "effort": "S",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported)"
+        ],
+        "hopdiag": "missing"
+      },
+      "priority_areas": [
+        "channel_discovery"
+      ]
+    },
+    {
+      "id": "RX-20",
+      "priority": "P2",
+      "target_chips": [
+        "CC2500"
+      ],
+      "capability": "Read MARCSTATE before RXBYTES (a packet ending between the reads was taken as complete with the earlier count) and variable-length (length byte) capture with RXOFF_MODE=IDLE.",
+      "source_references": [
+        {
+          "repo_key": "bench",
+          "repo": "raphaelcoeffic/DIY-Multiprotocol-TX-Module",
+          "commit": "cca9d64",
+          "path": "Multiprotocol/_Bench.ino",
+          "start_line": 653,
+          "end_line": 690,
+          "ref": "bench@cca9d64 Multiprotocol/_Bench.ino:L653-L690"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Fixed-length only; RXOFF_MODE stays in RX.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 223,
+            "end_line": 223,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L223-L223"
+          },
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 239,
+            "end_line": 262,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L239-L262"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "None.",
+        "software": "Variable-length framing not supported."
+      },
+      "expected_impact": "Medium for CC2500 families with a length byte. Effort XS-S.",
+      "effort": "XS-S",
+      "epistemic_status": {
+        "capability": [
+          "source-derived"
+        ],
+        "hopdiag": "simulated"
+      },
+      "priority_areas": [
+        "capture_quality"
+      ]
+    },
+    {
+      "id": "RX-21",
+      "priority": "P2",
+      "target_chips": [
+        "CYRF6936"
+      ],
+      "capability": "GFSK (non-DSSS) 1 Mbit/s receive on the CYRF6936: no open-source receive implementation found; the MULTI GFSK1M path is transmit-only. Leave 1 Mbit/s GFSK to the nRF24L01+ (RX-09) and the CC2652.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/CYRF6936_SPI.ino",
+          "start_line": 348,
+          "end_line": 387,
+          "ref": "mpm@a4c78ca Multiprotocol/CYRF6936_SPI.ino:L348-L387"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 618,
+          "end_line": 632,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L618-L632"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Not implemented (correctly).",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 357,
+            "end_line": 376,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L357-L376"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "Unknown for receive (not demonstrated).",
+        "software": "n/a"
+      },
+      "expected_impact": "Low. Research only.",
+      "effort": "-",
+      "epistemic_status": {
+        "capability": [
+          "not demonstrated in examined open source"
+        ],
+        "hopdiag": "n/a"
+      },
+      "priority_areas": [
+        "bitrate_detection"
+      ]
+    },
+    {
+      "id": "RX-22",
+      "priority": "P2",
+      "target_chips": [
+        "A7105"
+      ],
+      "capability": "Direct (bit-stream) mode and on-chip AFC are not usable as-is: GIO1/GIO2 drive the RF switch, and the RX AFC (register 0x18 FC) needs the MCU to read AC and write the PLL back, which no MULTI protocol does.",
+      "source_references": [
+        {
+          "repo_key": "mpm",
+          "repo": "pascallanger/DIY-Multiprotocol-TX-Module",
+          "commit": "a4c78ca",
+          "path": "Multiprotocol/A7105_SPI.ino",
+          "start_line": 72,
+          "end_line": 94,
+          "ref": "mpm@a4c78ca Multiprotocol/A7105_SPI.ino:L72-L94"
+        },
+        {
+          "repo_key": "mpmv2",
+          "repo": "raphaelcoeffic/mpmv2",
+          "commit": "374a1d4",
+          "path": "docs/interop-results.md",
+          "start_line": 484,
+          "end_line": 496,
+          "ref": "mpmv2@374a1d4 docs/interop-results.md:L484-L496"
+        }
+      ],
+      "hopdiag_current_status": {
+        "summary": "Consistent: GIO set as RX switch.",
+        "references": [
+          {
+            "repo_key": "rcpl",
+            "repo": "avgbob/RC-Protocol-Lab",
+            "commit": "23af1fe",
+            "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+            "start_line": 301,
+            "end_line": 301,
+            "ref": "rcpl@23af1fe hopdiag-ng/firmware/irx4_rx/hdrx.c:L301-L301"
+          }
+        ]
+      },
+      "limit": {
+        "hardware": "Board wiring (GIO = RF switch).",
+        "software": "AFC loop possible but unproven."
+      },
+      "expected_impact": "Low-medium (use RX-08 trim sweep instead). Effort M for AFC.",
+      "effort": "M",
+      "epistemic_status": {
+        "capability": [
+          "hardware-validated (upstream-reported) (observed FC behaviour)",
+          "source-derived"
+        ],
+        "hopdiag": "n/a"
+      },
+      "priority_areas": [
+        "adaptive_rx"
+      ]
+    }
+  ]
+}
