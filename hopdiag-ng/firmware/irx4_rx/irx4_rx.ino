@@ -83,14 +83,14 @@ extern uint32 usb_cdcacm_tx(const uint8 *buf, uint32 len);
 static char out_ring[2048];
 static uint16_t out_h, out_t;
 static uint32_t out_drops;
-static uint16_t out_free(void) { return (uint16_t)((out_t - out_h - 1) & (sizeof out_ring - 1)); }
+uint16_t out_free(void) { return (uint16_t)((out_t - out_h - 1) & (sizeof out_ring - 1)); }
 void hal_write(const char *s, unsigned n)
 {
 	if (!Serial || n > out_free()) { out_drops += n; return; }
 	while (n--) { out_ring[out_h] = *s++; out_h = (uint16_t)((out_h + 1) & (sizeof out_ring - 1)); }
 }
 uint32_t hal_out_drops(void) { return out_drops; }
-static void out_flush(void)
+void out_flush(void)
 {
 	uint8_t tmp[64]; uint8_t n = 0; uint16_t t = out_t;
 	while (t != out_h && n < sizeof tmp) { tmp[n++] = (uint8_t)out_ring[t]; t = (uint16_t)((t + 1) & (sizeof out_ring - 1)); }
