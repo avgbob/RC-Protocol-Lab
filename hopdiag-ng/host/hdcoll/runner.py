@@ -177,6 +177,9 @@ class Runner(threading.Thread):
         self.recovery = None
         self._oplog = (parent or session).operator_log() if (resume or mode == "stored" or parent) else []
         self.link = None
+        self._bench = None
+        self._handles = []          # every file / port this runner opened, closed exactly once in run()'s finally
+        self.released = []          # what was closed (diagnostics and tests): [(kind, ok, error)]
 
     # ------------------------------------------------------------------ control from the application
     def pause(self):
@@ -273,6 +276,27 @@ class Runner(threading.Thread):
             return self.recover({"note": "reconnect failed: %s" % e})
 
     # ------------------------------------------------------------------ instruments
+    def _own(self, kind, obj):
+        self._handles.append((kind, obj))
+        return obj
+
+    def _release(self):
+        """close every handle this runner opened: the instrument link (stop, then its transport), the MPM-v2 bench
+        (its reader thread and serial port) and the transcript files. Runs on normal completion, on an exception, on a
+        stop by the operator, and when opening failed half-way; a second call does nothing."""
+        while self._handles:
+            kind, obj = self._handles.pop()
+            try:
+                if kind == "file":
+                    obj.close()
+                elif kind == "link":
+                    obj.close()
+                elif kind == "bench":
+                    obj.close()
+                self.released.append((kind, True, None))
+            except Exception as e:  # noqa: BLE001
+                self.released.append((kind, False, "%s: %s" % (type(e).__name__, e)))
+
     def _open_irx4(self, reopen=False):
         import instrument as IN  # noqa: PLC0415
         if reopen and self.link:
@@ -280,8 +304,9 @@ class Runner(threading.Thread):
                 self.link.t.close()
             except Exception:  # noqa: BLE001
                 pass
-        tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+        tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
         self.link = L.Link(L.SerialTransport(self.port), tf)
+        self._own("link", self.link)
         inst = IN.Irx4Instrument(self.link, experimental=self.experimental)      # raises unless receive-only firmware
         if inst.identity.get("sim") or inst.identity.get("fw") in (None, "none"):
             raise RuntimeError("the device on %s identifies as a simulator or reports no firmware version: a module session needs the module" % self.port)
@@ -309,11 +334,12 @@ class Runner(threading.Thread):
         if q not in sys.path:
             sys.path.insert(0, q)
         import instruments as I  # noqa: PLC0415
-        tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+        tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
         caps = os.path.join(HOST, "instruments", "caps", "mpmv2-bench-zbdongle-p.json")
-        b = AD.Mpmv2Bench(AD.open_bench(self.port, tf), "mpmv2", caps)
-        info = b.identify()                    # raises unless an mpm-v2 bench with a sniffer version it accepts
+        raw = self._own("bench", AD.open_bench(self.port, tf))   # owned before identify(): closed even if it raises
+        b = AD.Mpmv2Bench(raw, "mpmv2", caps)
         self._bench = b
+        info = b.identify()                    # raises unless an mpm-v2 bench with a sniffer version it accepts
         c = json.load(open(caps, encoding="utf-8"))
         emulated = info.get("simulated") == "1" or "emulator" in info
         self.identity = {"mpmv2_host_files": d, "instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
@@ -330,8 +356,8 @@ class Runner(threading.Thread):
         if self.mode == "sim":
             import instrument as IN  # noqa: PLC0415
             import pysim  # noqa: PLC0415
-            tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
-            self.link = L.Link(pysim.PySim(make_world(self.world_name)), tf)
+            tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
+            self.link = self._own("link", L.Link(pysim.PySim(make_world(self.world_name)), tf))
             inst = IN.Irx4Instrument(self.link, inst_id="irx4-sim", experimental=self.experimental)
             self.identity = sim_identity(inst.identity)
             return inst
@@ -410,11 +436,7 @@ class Runner(threading.Thread):
                 pass
             self._fail("error", "%s: %s" % (type(e).__name__, e))
         finally:
-            try:
-                if self.link:
-                    self.link.close()
-            except Exception:  # noqa: BLE001
-                pass
+            self._release()
 
     def _fail(self, status, msg):
         self.error = msg
