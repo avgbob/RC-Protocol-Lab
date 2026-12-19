@@ -50,7 +50,7 @@ class XN297DumpText(Parser):
     RATE = {"250K": 250_000, "1M": 1_000_000, "2M": 2_000_000}
 
     def sniff(self, text):
-        n = len(self.RX.findall(text[:400_000]) if False else re.findall(r"RX on channel:", text[:400_000]))
+        n = len(re.findall(r"RX on channel:", text[:400_000]))
         k = len(re.findall(r"XN297 dump, address length=|Packet detected|C=\d+ S=[YN] A=", text[:400_000]))
         return 0.95 if n >= 3 else 0.7 if (n or k) else 0.0
 
@@ -109,8 +109,72 @@ class XN297DumpText(Parser):
                 "possible": (["packet families by length and constant bytes", "byte roles (constant, counter-like, variable)", "channels and channel order as visited by the tool",
                               "intervals between received packets", "checks computed over the payload bytes"] if recs else []),
                 "not_possible": ["sync word, scrambling and frame check discovery: the tool removed them before printing",
-                                 "signal level", "frames the tool rejected (failed check) are not in the file",
+                                 "FEC and hardware reception validation", "signal level", "frames the tool rejected (failed check) are not in the file",
                                  "absolute timing and true hop order when the tool was scanning channels"]}
+
+
+@register
+class XN297EnhancedText(Parser):
+    """Enhanced scanner output; CRC-failure events contain no payload bytes."""
+    name = "xn297dump-enhanced-text"
+    RX = re.compile(r"^RX:\s*(\d+)us\s+C=(\d+)\s+(.*)$")
+    PKT = re.compile(r"^(?:Enhanced pid=(\d+)\s+)?S=([YN])\s+A=\s*((?:%s\s*)+)P\((\d+)\)=\s*((?:%s\s*)*)$" % (HEXB, HEXB))
+
+    def sniff(self, text):
+        return 0.98 if re.search(r"(?m)^RX:\s*\d+us C=\d+ Enhanced pid=", text[:400_000]) else 0.0
+
+    def parse(self, text):
+        records, segments, rejected, markers = [], [], [], []
+        malformed = other = 0
+        previous_channel = None
+        for line, raw in enumerate(text.splitlines(), 1):
+            match = self.RX.fullmatch(raw.strip())
+            if not match:
+                previous_channel = None
+                continue
+            printed, channel, body = int(match[1]), int(match[2]), match[3]
+            if body == "Bad CRC":
+                rejected.append({"line": line, "ch": channel, "printed_us": printed})
+                previous_channel = None
+                continue
+            packet = self.PKT.fullmatch(body)
+            if not packet or len(packet[5].split()) != int(packet[4]):
+                malformed += 1
+                previous_channel = None
+                continue
+            address = "".join(packet[3].split()).lower()
+            reported = {"address": address, "scrambled": packet[2] == "Y"}
+            continuous = previous_channel == channel and segments and segments[-1]["reported"] == reported
+            if not continuous:
+                segments.append({"seg": len(segments), "line": line, "reported": reported})
+            records.append({"line": line, "seg": len(segments) - 1, "ch": channel,
+                            "t_us": None, "dt_us": printed if continuous else None,
+                            "printed_us": printed, "pid": int(packet[1]) if packet[1] is not None else None,
+                            "data": "".join(packet[5].split()).lower(), "level_dbm": None})
+            previous_channel = channel
+        # Mixed AUTO/scanner logs can also contain the older packet format.
+        # Mask scanner lines instead of shifting their original line numbers.
+        legacy = XN297DumpText().parse("\n".join("" if self.RX.fullmatch(l.strip()) else l for l in text.splitlines()))
+        offset = len(segments)
+        for segment in legacy["segments"]:
+            segment["seg"] += offset
+        for record in legacy["records"]:
+            record["seg"] += offset
+        records.extend(legacy["records"])
+        records.sort(key=lambda r: r["line"])
+        segments.extend(legacy["segments"])
+        segments.sort(key=lambda r: r["line"])
+        malformed += legacy["quality"]["malformed"]
+        other += legacy["quality"]["other"]
+        return {"format": self.name, "level": "payload", "records": records, "segments": segments,
+                "markers": legacy["markers"], "channel_order": legacy["channel_order"], "rejected": rejected,
+                "quality": {"lines": len(text.splitlines()), "record_lines": len(records) + malformed,
+                            "parsed": len(records), "malformed": malformed, "rejected": len(rejected), "other": other,
+                            "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+                            "level": "absent", "notes": ["first arrival and arrivals after Bad CRC have no trustworthy interval"]},
+                "possible": ["decoded payload sequences", "tool-reported CRC failure count", "within-segment arrival intervals"],
+                "not_possible": ["RF sync, whitening, FEC, frame check or hardware reception validation",
+                                 "rejected frame bytes", "timing across CRC failures or channel changes"]}
 
 
 @register

@@ -1,0 +1,17 @@
+{
+ "schema": "rcplab.fixture-manifest/1",
+ "files": [
+  {
+   "path": "dec13_134425_head60.txt",
+   "sha256": "3b3f65096e0ea651e5c97ad916a73bc9760a7a9c427e90fd0ef1ad2b04838d02",
+   "bytes": 4164,
+   "evidence_class": "physical_measurement",
+   "source": {
+    "description": "first 60 lines, byte-exact (CRLF), of the 13 Dec 2026 XN297Dump session F35_20261213_134425_386382_CH12/capture.txt",
+    "original_sha256": "a7a96d3144203c3deeb2b4dc4b0bf4cf6758fa8434ed7eedee8a5ebfc877b4bc",
+    "archive": "preservation-20261214 (MANIFEST_SHA256_ALL.txt)",
+    "instrument": "IRX4 Plus, upstream XN297Dump firmware v1.3.4.63 asset sha256 9be15c3b..."
+   }
+  }
+ ]
+}

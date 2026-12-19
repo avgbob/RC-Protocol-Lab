@@ -28,7 +28,7 @@ bench = [i for i in caps if "bench" in i["format"]]
 bad = [i["path"] for i in bench if i["content"].get("raw", 0) != i["content"].get("raw_parsed", 0)]
 check(not bad, "%d bench-format captures: every @raw line parses (%d with unparsable lines)" % (len(bench), len(bad)))
 nop = [i for i in caps if "xn297dump text" in i["format"]]
-print("     real captures: %d; with a parser: %d; XN297Dump text dumps (payload level): %d" % (len(caps), len(bench), len(nop)))
+print("     capture entries: %d; bench: %d; XN297Dump payload entries: %d (%d unique hashes)" % (len(caps), len(bench), len(nop), len({i["sha256"] for i in nop})))
 held = [i for i in caps if i["split"] == "heldout"]
 check(all("kf8xx" not in i["group"] for i in held), "no capture of the link the engine was developed on is in the held-out split")
 check(all(i["sha256"] and i["source"]["repository"] and i["provenance"] for i in m["items"]), "every item has hash, source and provenance text")
