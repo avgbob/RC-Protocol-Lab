@@ -3,7 +3,7 @@
 Baseline: 6d128e8 (0.3.0 candidate). The earlier inventory counted 21 files
 (17 unique). Content-based detection finds two additional upstream excerpts:
 `1057_body_pascallanger.txt` and `1120_3124470371_Pencilvestr.txt`.
-The follow-up search of `C:\Users\yofac\F35-Investigation\repos` also recovered
+The follow-up search of `C:\Users\<user>\F35-Investigation\repos` also recovered
 one additional 60-line physical capture excerpt from
 `RC-Protocol-Lab-hop-direction` commit a7dd31e, stored byte-exact in
 `recovered_dec13/`. Its original SHA-256 matches the accompanying source manifest.
