@@ -7,7 +7,10 @@ import json
 from pathlib import Path
 import sys
 
-import jsonschema
+try:
+    import jsonschema
+except ImportError:
+    raise SystemExit("Required dependency missing: install requirements-test.txt with CPython 3.12")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "host/tx"))
 import protocol_spec

@@ -13,7 +13,7 @@ BETA = ["test_irx4_link", "test_irx4_firmware_sim", "test_irx4_families", "test_
 CORE = ["test_real_corpus_manifest", "test_import_real_dumps", "test_byte_roles", "test_capture_analysis", "test_channel_confidence", "test_channel_confidence_corpus",
         "test_emitters_synthetic", "test_encoding_vectors", "test_fec_corpus", "test_hw_fixtures", "test_hw_forensics",
         "test_instruments", "test_live_blind1_replay", "test_rx_identity", "test_tx_profile", "test_verify_ota"]
-TX = ["test_payload_replay", "test_protocol_spec_schema", "test_historical_tx_assessment", "test_rx_build_inspection",
+TX = ["test_tx_qa_contract", "test_payload_replay", "test_protocol_spec_schema", "test_historical_tx_assessment", "test_rx_build_inspection",
       "test_tx_followup_interop", "test_followup_improvement"]
 # tests that need a locally built offline TX harness: run when its path is given
 #   HDNG_UNIT_HOST=<unit_host>         test_rx_tx_bridge

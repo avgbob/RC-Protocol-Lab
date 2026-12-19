@@ -145,13 +145,13 @@ def reviewed_profile(session, analysis, doc, approval):
     return profile, frame, evidence
 
 
-def _construct_profile(session, analysis, doc, approval):
-    """Match the selected template to raw-capture facts; construct only the supported slice."""
-    require(doc == handoff(session, analysis), "handoff no longer matches frozen evidence")
-    values = {name: _value(doc, name) for name in REQUIRED}
-    template_bytes = Path(default_profile_path()).read_bytes()
-    require(sha(template_bytes) == approval["template_sha256"], "reviewed template changed")
-    raw = json.loads(template_bytes)
+def profile_mismatches(doc, raw):
+    """All independent template checks, shared by assessment and compilation."""
+    failures = []
+    def require(condition, reason):
+        if not condition:
+            failures.append(reason)
+    values = {name: (doc["observations"].get(name, {}).get("value") or {}) for name in REQUIRED}
     phy, framing = raw["phy"], raw["framing"]
     f, coverage, inner = values["framing"], values["check_coverage"], values["inner_check"]
     require(values["rate"].get("rate") == phy["rate_bps"] == 250000, "bit rate mismatch")
@@ -179,7 +179,7 @@ def _construct_profile(session, analysis, doc, approval):
     require(identity == raw["identities"]["operational_id_hex"].lower(), "unsupported operational identity")
     for pos, kind, *args in raw["frames"]["operational"]["fields"]:
         if kind in ("const", "id"):
-            expected = args[0] if kind == "const" else bytes.fromhex(identity)[args[1]]
+            expected = args[0] if kind == "const" else bytes.fromhex(raw["identities"]["operational_id_hex"])[args[1]]
             require(roles.get(str(pos), {}).get("role") == "constant" and roles[str(pos)].get("value") == expected,
                     "operational constant/identity mismatch at byte %d" % pos)
     channel = values["link_channel"].get("ch")
@@ -187,6 +187,23 @@ def _construct_profile(session, analysis, doc, approval):
                                   values["membership_link_rest"].get("roles", [])), "primary channel mismatch")
     revisit = values["timing"].get("revisit_us")
     require(type(revisit) in (int, float) and 4900 <= revisit <= 5100, "observed revisit unresolved or contradictory")
+    return list(dict.fromkeys(failures))
+
+
+def _construct_profile(session, analysis, doc, approval):
+    """Match the selected template to raw-capture facts; construct only the supported slice."""
+    require(doc == handoff(session, analysis), "handoff no longer matches frozen evidence")
+    values = {name: _value(doc, name) for name in REQUIRED}
+    template_bytes = Path(default_profile_path()).read_bytes()
+    require(sha(template_bytes) == approval["template_sha256"], "reviewed template changed")
+    raw = json.loads(template_bytes)
+    phy, framing = raw["phy"], raw["framing"]
+    f, coverage, inner = values["framing"], values["check_coverage"], values["inner_check"]
+    failures = profile_mismatches(doc, raw)
+    require(not failures, failures[0] if failures else "profile mismatch")
+    identity = values["identities"].get("candidates", {}).get("link@2")
+    channel = values["link_channel"].get("ch")
+    revisit = values["timing"].get("revisit_us")
     period = round(revisit)
     # The full protocol duplicate policy and hopping remain unknown. This is an
     # explicit single-copy recording experiment on the observed primary channel.

@@ -12,6 +12,9 @@ import subprocess
 import sys
 import tempfile
 
+if len(sys.argv) < 2:
+    raise SystemExit(f"Usage: {Path(__file__).name} UNIT_HOST_BINARY; see docs/TX_OFFLINE_API.md")
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "host/hdcoll"), str(ROOT / "host/tx")]
 import bridge

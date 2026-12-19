@@ -12,6 +12,9 @@ import subprocess
 import sys
 import tempfile
 
+if len(sys.argv) < 2:
+    raise SystemExit(f"Usage: {Path(__file__).name} BUILD_DIRECTORY; see docs/TX_OFFLINE_API.md")
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "host/hdcoll"), str(ROOT / "host/tx"), str(ROOT / "host/imports"),
                 str(ROOT / "host/xn297probe"), str(ROOT / "host/passive"), str(ROOT / "tools")]
@@ -142,6 +145,21 @@ raw = json.dumps(result, sort_keys=True).encode()
 reassessed = tx_api.assess(rx, next_id, bridge.TEMPLATE, previous=report)
 assert reassessed["decision"] == "blocked" and reassessed["candidate"] is None and reassessed["reassessment"]["previous_candidate_invalidated"]
 assert reassessed["comparisons"][0]["property"] == "rate" and reassessed["comparisons"][0]["status"] == "contradicted"
+# Several independent contradictions must all survive the diagnostic path.
+for finding in result["findings"]:
+    if finding["id"] == "framing":
+        finding["value"]["coded_bytes"] = 28
+    if finding["id"] == "timing":
+        finding["value"]["revisit_us"] = 0
+third_id, third_dir = rx.new_analysis()
+raw = json.dumps(result, sort_keys=True).encode()
+(Path(third_dir) / "result.json").write_bytes(raw)
+(Path(third_dir) / "result.sha256").write_text(bridge.sha(raw) + "  result.json\n", encoding="utf-8")
+multi = tx_api.assess(rx, third_id, bridge.TEMPLATE)
+assert {"rate", "framing", "timing"} <= {c["property"] for c in multi["comparisons"] if c["status"] == "contradicted"}
+assert {"rate", "framing", "timing"} <= {m["property"] for m in multi["missing_information"] if m["status"] == "contradicted"}
+assert multi["candidate"] is None
+
 assert any(m["property"] == "rate" and "offline-candidate" in m["blocks"] for m in reassessed["missing_information"])
 print("Reassessment invalidates approved candidate after contradictory rate evidence")
 # Validation refuses malformed contract values and active or hardcoded requests.

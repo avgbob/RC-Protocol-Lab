@@ -84,3 +84,24 @@ After RX `ecc2d40`, positive handoff observations require every cited capture
 to have completed. Failed control experiments remain separate in the frozen
 RX finding and cannot support implementation. A corpus gap cited as positive
 evidence causes rejection, including fields, byte roles and control fields.
+
+## Independent QA coordination
+
+DEF-06 returns `abstentions` alongside `refusals` and acquisition results in
+`property_dispositions`. Reasons come from the sealed RX result, including
+all-abstained runs with no new captures. This is planner metadata and does
+not promote an uncited observation. The field is additive for historical
+protocol-spec/1 reports. Claude owns displaying those reasons in the GUI.
+
+DEF-23 uses the runner's canonical comparison helper for acquisition matching.
+Numbers compare by value; booleans retain their JSON type. The independent QA
+assertion comparing this helper with Python dictionary equality expects
+True == 1 and therefore conflicts with this acquisition integrity boundary.
+Claude owns changes to the canonical helper.
+
+DEF-04 assessment refuses chained follow-up ancestry pending the RX runner's
+lineage contract. A single parent/child assessment retains the existing sealed
+capture mapping. Claude owns recursive stored replay and collection lineage.
+
+DEF-16 shares the template predicates between compilation and diagnostic
+assessment, retaining each independently observed contradictory property.
