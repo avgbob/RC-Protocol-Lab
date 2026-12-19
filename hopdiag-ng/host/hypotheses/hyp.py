@@ -58,6 +58,10 @@ CHECK_MAP = {"crc16_0x8005": {"CC2500_HW_CRC16_0x8005"},
              "crc16_0x1021": {"XN297_CRC16_CCITT_0x1021", "NRF24_HW_CRC16_CCITT", "SSV7241_CRC16_CCITT_INIT_0x3C18"},
              "crc8": {"NRF24_HW_CRC8"}}
 HW_CHECKS = set().union(*CHECK_MAP.values())          # frame-level checks the database names precisely
+# the init each database check uses. The XN297 emulation's CRC runs over the on-air (scrambled) bytes with its own init
+# and output XOR, so a plain decode cannot show it (None: never matched by a polynomial-and-init observation).
+CHECK_INIT = {"NRF24_HW_CRC16_CCITT": "0xFFFF", "CC2500_HW_CRC16_0x8005": "0xFFFF", "SSV7241_CRC16_CCITT_INIT_0x3C18": "0x3C18",
+              "XN297_CRC16_CCITT_0x1021": None, "NRF24_HW_CRC8": None}
 SCRAMBLERS = {"XN297_LFSR_X7_X3_1_SEED_0x71", "CYRF6936_DSSS_PN_CODE", "RF2500_SCRAMBLE_TABLE", "HS6200_SCRAMBLE_TABLE",
               "SSV7241_XOR_TABLE_30B", "A7105_HARDWARE_WHITENING"}
 # features too common to name a protocol on their own (a shared 250 kbit/s rate says little)
@@ -172,7 +176,10 @@ def observation(result, channel_base_mhz=2400):
                 put("check", ["software:" + crc], "capture", ev, "a %s inside FEC-coded frames: not the CC2500's own CRC (0x8005), so computed by the "
                     "transmitter's software" % crc)
             else:
-                put("check", [crc], "capture", ev, "frame check validated on the captured frames")
+                # the measurement includes the init: a polynomial alone does not identify a check (Grok cfa5d7d, M3)
+                init = str(v.get("init") or v.get("effective_init") or "").upper().replace("0X", "0x")
+                put("check", [crc + ("@" + init if init else "")], "capture", ev, "frame check validated on the captured frames "
+                    "(polynomial and init)")
         if ti_fec:
             put("rf_chip", ["CC2500"], "capture", ev, "TI convolutional FEC with interleaving and PN9 is produced by the CC2500 packet engine; "
                 "an nRF24L01, XN297, A7105 or CYRF6936 cannot send it")
@@ -239,9 +246,16 @@ def _compare(feature, obs, pred):
             if pv & {"SOFTWARE_CRC"}:
                 return None           # the database does not give the polynomial of a software CRC: neutral
             return "contradiction" if pv & {"CC2500_HW_CRC16_0x8005"} and not (pv - {"CC2500_HW_CRC16_0x8005", "NONE_OR_HW_DEFAULT"}) else None
-        same = set().union(*(CHECK_MAP.get(x, set()) for x in ov))
+        same, poly_only = set(), set()
+        for x in ov:
+            poly, _, init = x.partition("@")
+            for mech in CHECK_MAP.get(poly, set()):
+                want = CHECK_INIT.get(mech)
+                (same if init and want and init.upper() == want.upper() else poly_only).add(mech)
         if same & pv:
-            return "support"
+            return "support"                           # polynomial AND init
+        if poly_only & pv:
+            return None                                # polynomial only: not an identification (interim, pending the review)
         named = pv & HW_CHECKS
         return "contradiction" if named and "SOFTWARE_CRC" not in pv else None
     if feature == "whitening":

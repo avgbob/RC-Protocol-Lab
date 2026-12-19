@@ -689,12 +689,15 @@ class Engine:
             if per:
                 self.find("timing_structural", "MEASURED", "ch %d dominant family (%d of %d captures): period %.1f us, "
                           "%.2f per dwell (undecoded)" % (link_ch, len(fams[0]), n, per["period_us"],
-                                                         per["packets_per_dwell"]), {"period": per, "runs": runs}, [])
+                                                         per["packets_per_dwell"]), {"period": per, "runs": runs},
+                          sorted({c.get("_aid") for c in fams[0] if c.get("_aid")}))       # cites its captures
         tx_keys = {tuple(an.to_bits(f[0]["data"])[:24]) for f in fams}
         self.set_phase("rx_only", "Transmitter OFF. Receiver (aircraft) ON, nothing else changed.")
-        found = {}
+        found, searched = {}, []
         for ch in sorted({c for x in (ch0, link_ch) for c in range(x - 2, x + 3) if 0 <= c <= 83}):
             aid, caps, res = self.raw("Q11 emitters", ch, sync, nb, "receiver search (structural)", seconds=3)
+            if res.get("outcome") == "completed":
+                searched.append(aid)
             fr, m = self.isolate(caps)
             other = [f for f in fr if tuple(an.to_bits(f[0]["data"])[:24]) not in tx_keys]
             if other:
@@ -707,8 +710,10 @@ class Engine:
                       % (best, found[best][1], found[best][2], {c: v[1:] for c, v in found.items()}),
                       {"channels": {str(c): v[1:] for c, v in found.items()}}, [v[0] for v in found.values()])
         else:
-            self.find("receiver_emission_structural", "MEASURED", "no structural family with the receiver alone near "
-                      "ch %s" % sorted({ch0, link_ch}), {}, [])
+            # a negative result is a measurement only over the captures that completed; none completed -> unresolved
+            self.find("receiver_emission_structural", "MEASURED" if searched else "UNRESOLVED",
+                      ("no structural family with the receiver alone near ch %s (%d completed captures)" % (sorted({ch0, link_ch}), len(searched)))
+                      if searched else "receiver-alone search made no completed capture", {"searched_captures": len(searched)}, searched)
 
     def _accept_fec(self, name, cell, res, caps, aid):
         pre = bits_of(self.k["sync"]) + an.to_bits(caps[0]["data"])[:cell["offset_bits"]]
@@ -1130,6 +1135,14 @@ class Engine:
                           "used more than once per tour" % missing if missing > 0 else
                           "; more channels than slots: the tour is longer than one revisit, or a channel is an off-channel copy"),
                       dict(val, packet_period_us=rep, hop_count_lower_bound=len(hop), slots_unaccounted=max(0, missing)), ev)
+        elif tour == 1 and len(hop) >= 2:
+            # the burst repetition seen on one channel equals that channel's revisit time while the link uses several
+            # channels: the trace measured the revisit, not the packet period (ACC-10). The period is NOT asserted.
+            self.find("hop_timing", "UNRESOLVED", "the energy trace's burst repetition (%.1f us) equals the revisit time of "
+                      "channel %d while %d hop channels are in use: it is the revisit time, not the packet period. "
+                      "revisit / channels = %.1f us is an upper bound on the period (channels found are a lower bound)"
+                      % (rep, ch, len(hop), revisit / len(hop)),
+                      dict(val, period_upper_bound_us=round(revisit / len(hop), 1), hop_count_lower_bound=len(hop)), ev)
         elif tour == 1:
             self.find("hop_timing", "DERIVED", "packet period %.1f us = revisit time of channel %d: one channel, no hopping seen"
                       % (rep, ch), dict(val, packet_period_us=rep, hop_count_lower_bound=max(1, len(hop))), ev)
