@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Inventory of the REAL capture material already in this repository: one machine-readable manifest.
+
+  build_real_corpus_manifest.py [--check]      writes / verifies hopdiag-ng/corpus/REAL_CAPTURE_MANIFEST.json
+
+Nothing is copied or changed: the manifest points at the original files and records their SHA-256. Format detection is
+by content. Directory and file names that name a protocol, chip or transmitter are recorded as UNVERIFIED LABELS and
+are not used by any blind analysis. Files whose origin is not documented in the repository are marked so."""
+import gzip
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+OUT = os.path.join(R, "hopdiag-ng", "corpus", "REAL_CAPTURE_MANIFEST.json")
+GROUPS = [   # (path prefix, group id, context, provenance, split)
+    ("hopdiag-ng/tests/acceptance_corpus/20261218/", "kf8xx_20261218_acceptance", "two-motor toy aircraft link, operator captures of 18 Dec 2026 with the ZBDongle-P (mpm-v2 bench firmware)", "documented in the corpus manifest.json", "development"),
+    ("hopdiag-ng/tests/fixtures/hw_blind_20261218_120011/", "kf8xx_20261218_blind1", "first live blind run on the same link, 18 Dec 2026, ZBDongle-P", "documented in STATUS.md", "development"),
+    ("hopdiag-ng/results/live_blind1_20261218/", "kf8xx_20261218_blind1_results", "result files of that run", "documented in STATUS.md", "development"),
+    ("hopdiag-ng/tests/fixtures/", "hdng_fixtures_other", "test fixtures derived from operator captures (see each fixture's source field)", "per-file source fields; not uniform", "development"),
+    ("research/F35_TIMING_CALIBRATION_20261217/data/", "f35_timing_20261217", "SAYZON F35 bridge runs (IRX4 transmit diagnostic + logic analyzer), Dec 2026", "documented in the research folder", "heldout"),
+    ("research/F35_V11_V13_CONFIRMATION_RUN_20261217/raw/", "f35_confirmation_20261217", "F35 confirmation run raw record", "documented in the research folder", "heldout"),
+    ("research/F35_SGF22_FINAL_20261217/records/", "f35_final_20261217", "F35 final records", "documented in the research folder", "heldout"),
+    ("research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/", "upstream_recovered", "material recovered from the upstream MultiProtocol project's public history (issues, contributor code, dumps)", "see research/UPSTREAM_MOD4_CENSUS/provenance and RAW_CAPTURE_SHA256SUMS.txt", "heldout"),
+    ("research/UPSTREAM_MOD4_CENSUS/xn297dump_auto_audit/", "upstream_xn297dump_audit", "XN297Dump audit material", "see research/UPSTREAM_MOD4_CENSUS/provenance", "heldout"),
+    ("hopdiag/sim_logs_3.1_to_3.4.1/", "hopdiag_sim_logs", "HOPDIAG 3.x SIMULATION logs (not captures)", "simulation output", "excluded"),
+]
+LABEL = re.compile(r"(?i)(sgf22|f35|kf8xx|kf80\d|xn297l?|nrf24l01|cc2500|a7105|cyrf6936|bayang|frsky|flysky|dsm|mjx|cflie)")
+EXT = (".log", ".txt", ".csv", ".json", ".jsonl", ".gz", ".zip", ".bin", ".sal", ".sr")
+
+
+def classify(path, data):
+    if path.endswith(".gz"):
+        try:
+            data = gzip.decompress(data)
+        except OSError:
+            return "gzip (unreadable)", {}
+        f, s = classify(path[:-3], data)
+        return "gzip of: " + f, s
+    if path.endswith(".zip"):
+        return "zip archive (not opened)", {}
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return "binary (format not identified)", {}
+    lines = text.splitlines()
+    ev = [l for l in lines if l.startswith("@")]
+    tr = [l for l in lines if re.match(r"\d{4}-\d\d-\d\dT[\d:.]+Z \S+ [<>M] ", l)]
+    if tr and len(tr) > 0.5 * len(lines):
+        body = [l.split(" ", 3)[3] for l in tr if l.split(" ", 3)[2] == "<"]
+        return "bench transcript (utc, clock, direction, text)", _bench([l for l in body if l.startswith("@")], len(lines) - len(tr))
+    if ev and len(ev) > 0.5 * max(1, len([l for l in lines if l.strip()])):
+        return "bench event lines (@raw / @rssi / @burst)", _bench(ev, 0)
+    if text.lstrip().startswith(("{", "[")):
+        try:
+            j = json.loads(text)
+            return "json (%s)" % (j.get("schema") or j.get("format") or "no schema field" if isinstance(j, dict) else "list"), {}
+        except ValueError:
+            return "text starting like json (does not parse)", {"unparsed": True}
+    if "GNU General Public License" in text[:600] or "#include" in text or "void " in text:
+        return "source code text (not a capture)", {}
+    if re.search(r"(?m)^(RX|TX|Packet|\d+us)\b.*([0-9A-Fa-f]{2}[ ,]){6}", text):
+        return "text dump with hex bytes (parser: none yet)", {"hex_lines": len(re.findall(r"(?m)^.*(?:[0-9A-Fa-f]{2}[ ,]){6}.*$", text))}
+    if path.endswith(".csv"):
+        return "csv", {"rows": len(lines)}
+    return "text (format not identified)", {}
+
+
+def _bench(ev, foreign):
+    raw = [l.split() for l in ev if l.startswith("@raw")]
+    ok = [p for p in raw if len(p) >= 4 and p[1].isdigit() and p[2].isdigit() and re.fullmatch(r"(?:[0-9a-f]{2})+", p[3])]
+    return {"raw": len(raw), "raw_parsed": len(ok), "rssi": sum(l.startswith("@rssi") for l in ev), "burst": sum(l.startswith("@burst") for l in ev),
+            "channels": sorted({int(p[2]) for p in ok})[:40], "frame_bytes": sorted({len(p[3]) // 2 for p in ok})[:8],
+            "has_level": any("rssi=" in " ".join(p[4:]) for p in ok), "lines_not_in_format": foreign}
+
+
+def build():
+    files = subprocess.run(["git", "ls-files"], cwd=R, capture_output=True, text=True, check=True).stdout.split("\n")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=R, capture_output=True, text=True).stdout.strip()
+    items = []
+    for f in sorted(files):
+        g = next((x for x in GROUPS if f.startswith(x[0])), None)
+        if not g or not f.endswith(EXT):
+            continue
+        data = open(os.path.join(R, f), "rb").read()
+        fmt, summ = classify(f, data)
+        items.append({"path": f, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "format": fmt, "content": summ,
+                      "group": g[1], "context": g[2], "provenance": g[3], "split": g[4],
+                      "is_capture": fmt.startswith(("bench", "gzip of: bench", "text dump")),
+                      "unverified_labels": sorted({m.lower() for m in LABEL.findall(f)}),
+                      "source": {"repository": "avgbob/rc-protocol-lab", "path": f}, "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"})
+    by = {}
+    for i in items:
+        b = by.setdefault(i["group"], {"files": 0, "captures": 0, "split": i["split"], "formats": {}})
+        b["files"] += 1
+        b["captures"] += i["is_capture"]
+        b["formats"][i["format"]] = b["formats"].get(i["format"], 0) + 1
+    return {"format": "hdng-real-capture-manifest/1", "repository": "avgbob/rc-protocol-lab",
+            "note": "inventory of real material in this repository. 'development' groups were used while building the engine and cannot support a held-out claim. "
+                    "DIY-Multiprotocol-TX-Module (pinned a4c78ca) contains no capture logs: only Multiprotocol/XN297Dump_nrf24l01.ino and docs/Advanced_XN297Ldump.md.",
+            "generated_at_commit_parent": head, "groups": by, "items": items}
+
+
+m = build()
+if "--check" in sys.argv:
+    old = json.load(open(OUT, encoding="utf-8"))
+    a = {i["path"]: i["sha256"] for i in old["items"]}
+    b = {i["path"]: i["sha256"] for i in m["items"]}
+    diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+    print("manifest check: %d items, %d changed or missing %s" % (len(b), len(diff), diff[:5]))
+    sys.exit(1 if diff else 0)
+json.dump(m, open(OUT, "w", encoding="utf-8"), indent=1)
+print("items %d, captures %d" % (len(m["items"]), sum(i["is_capture"] for i in m["items"])))
+for g, b in m["groups"].items():
+    print("  %-34s %-12s files %3d captures %3d %s" % (g, b["split"], b["files"], b["captures"], dict(sorted(b["formats"].items(), key=lambda x: -x[1])[:3])))
