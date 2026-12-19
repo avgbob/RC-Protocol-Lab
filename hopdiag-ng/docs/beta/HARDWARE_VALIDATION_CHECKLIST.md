@@ -27,11 +27,14 @@ application never flashes.
 | H6 | Second receiver check: any 2.4 GHz receiver or the ZBDongle-P on a quiet channel while H5 runs (optional) | sees nothing from the module | **stop and report: this would be a safety failure** |
 | H7 | Session with the KF8XX stock transmitter (known answer: 250 kbit/s, ch 50/52, address E6E7E7E7E7), propellers removed | rate 250000, a check validated, frames on ch 50 or 52 | export the collection and send it |
 | H8 | In H7 results open one frames capture | timestamps about 5.0 ms apart (stock period); note the spread | the spread is the instrument's timing accuracy |
+| H7b | In the H7 results look for the finding `a7105_check` | "second chip: the A7105 ... the sync matches over all 32 bits" | an unresolved result is neutral: note the capture counts it reports |
+| H8b | Session with an XN297 transmitter you own (the F35 stock transmitter), aircraft unpowered | findings `fast_family` and `fast_framing`: XN297 frames at 1 Mbit/s with address candidates | export and send; note whether the 1 Mbit/s captures show any lines at all |
 | H9 | Unplug the USB cable during a capture, plug in, Retry | session continues; no capture lost | note what the page shows |
 | H10 | Restore your normal firmware (your action) | radio lists the module again | use the fallback flashing method |
 
 What each result tells us: H4 → SPI and chip presence; H5 → CC2500 RSSI path and antenna switch; H6 → receive-only
-on air; H7 → carrier-sense capture, host correlator, chip-sync capture; H8 → timestamp accuracy; H9 → recovery.
+on air; H7 → carrier-sense capture, host correlator, chip-sync capture; H7b → A7105 receive path; H8 → timestamp accuracy;
+H8b → nRF24L01 receive path and the XN297 preamble capture; H9 → recovery.
 
 Send back: the collection export zip (it contains the transcript of every command and answer) and the pass/fail
-column. Until H4 to H8 pass, every IRX4 statement in this beta stays "not hardware-validated".
+column. Until H4 to H8 pass, every IRX4 statement in this candidate stays "not hardware-validated".

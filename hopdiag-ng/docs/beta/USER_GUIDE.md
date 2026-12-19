@@ -4,13 +4,13 @@ HOPDIAG-NG Collections listens to an unfamiliar 2.4 GHz radio-control transmitte
 and works out as much of its radio link as the module and the captures allow. It runs on your computer only. It cannot
 transmit, bind, replay or control a model.
 
-**Status of this beta:** the application, the simulation and the replay of earlier captures work and are tested. The
+**Status of this candidate:** the application, the simulation and the replay of earlier captures work and are tested. The
 path through a real IRX4 module has been compiled and simulated but **has not been run on hardware**. See
 `HARDWARE_VALIDATION_CHECKLIST.md` before you rely on it.
 
 ## 1. Install and start (Windows)
 
-1. Install Python 3.10 or newer from python.org (tick "Add python.exe to PATH").
+1. Install Python 3.10 to 3.13 from python.org (tick "Add python.exe to PATH").
 2. Unzip the package anywhere, for example `C:\HOPDIAG-NG`.
 3. Double-click `Start-HOPDIAG-NG.cmd`. A browser page opens at `http://127.0.0.1:8765`. Keep the black window open;
    closing it stops the application.
@@ -28,13 +28,17 @@ performs the step. The session takes about a minute and ends on the results page
 ## 3. Collections and sessions
 
 - A **collection** is one investigation. It holds the setup, the sessions, the raw captures, your notes, the analyses
-  and the exports. You can rename, archive and export a collection. There is no delete in this beta; remove the
+  and the exports. You can rename, archive and export a collection. There is no delete in this candidate; remove the
   folder yourself if you want it gone.
 - A **session** is one guided run of captures on one instrument. Sessions never share captures or a time line.
 - A **capture** is written once, made read-only and hashed. Nothing in the application can change one. **Check
   capture hashes** on the collection page recomputes every hash.
 - **Notes** are stored beside the captures and never change them.
 - Collections live in `Documents\HOPDIAG-NG Collections` unless you start with `--root <folder>`.
+
+- **Import** on the first page takes an export zip from another computer. Its checksums are verified and it never
+  overwrites a collection you already have.
+- In a capture's window, **Compare frames with capture** shows byte by byte what differs between two captures.
 
 ## 4. A session with the module
 
