@@ -18,6 +18,48 @@ PROFILE_FILES = {name: bridge.ROOT / "profiles" / (name + ".json") for name in
 PROFILES = (bridge.TEMPLATE, *PROFILE_FILES)
 
 
+def evidence_index(session, result):
+    """Resolve engine acquisition IDs to immutable parent/new captures, in recorded order.
+
+    Runner.Stored consumes the next matching parent request; Recording stores
+    unmatched acquisitions in the child. IDs in the two stores can collide.
+    Refuse a nonmatching sequence instead of guessing which capture was used.
+    """
+    parent_id = result.get("session", {}).get("followup_of")
+    if not parent_id:
+        index = {e["id"]: e for e in session.index()}
+        return {aid: (session, aid, index) for aid in index}
+    parent = session.coll.session(parent_id)
+    old, new = parent.index(), session.index()
+    old_index, new_index = ({e["id"]: e for e in entries} for entries in (old, new))
+    i = j = 0
+    mapped = {}
+    for acquisition in result.get("acquisitions", []):
+        aid, request = acquisition["id"], acquisition["request"]
+        if i < len(old) and parent.capture(old[i]["id"])[0].get("request") == request:
+            owner, entry, index = parent, old[i], old_index
+            i += 1
+        else:
+            bridge.require(j < len(new), "unresolved follow-up acquisition: " + aid)
+            owner, entry, index = session, new[j], new_index
+            j += 1
+        record, lines = owner.capture(entry["id"])
+        bridge.require(record.get("request") == request and record.get("outcome") == acquisition.get("outcome") and
+                       len(lines) == acquisition.get("lines"), "follow-up evidence sequence mismatch: " + aid)
+        mapped[aid] = (owner, entry["id"], index)
+    bridge.require(j == len(new), "unmapped follow-up captures")
+    return mapped
+
+
+def evidence_refs(mapping, ids):
+    refs = []
+    for aid in ids:
+        bridge.require(aid in mapping, "missing capture evidence: " + str(aid))
+        owner, cid, index = mapping[aid]
+        refs.append(dict(bridge.capture_ref(owner, cid, index), session=owner.id, acquisition_id=aid))
+    return refs
+
+
 def frozen_observations(session, analysis):
     bridge.require(isinstance(analysis, str) and re.fullmatch(r"\d{3,}", analysis), "explicit analysis number required")
     directory = Path(session.dir) / "analysis" / analysis
@@ -32,15 +74,15 @@ def frozen_observations(session, analysis):
     bridge.require(origin.get("session") == session.id and origin.get("collection") == session.coll.id and
                    origin.get("mode") == session.meta().get("mode") and origin.get("receive_only") is True,
                    "analysis source mismatch")
-    index = {e["id"]: e for e in session.index()}
+    mapping = evidence_index(session, result)
     observations = {}
     for finding in result.get("findings", []):
         fid = finding["id"]
         bridge.require(fid not in observations, "ambiguous duplicate finding ID")
         label = finding.get("label")
-        status = {"MEASURED": "measured", "DERIVED": "inferred", "INFERRED": "inferred",
+        status = {"MEASURED": "measured", "DERIVED": "measured", "INFERRED": "inferred",
                   "CONTRADICTED": "contradicted"}.get(label, "unresolved")
-        refs = [bridge.capture_ref(session, aid, index) for aid in finding.get("evidence", [])]
+        refs = evidence_refs(mapping, finding.get("evidence", []))
         if not refs:
             status = "unresolved"
         observations[fid] = {"status": status, "source_label": label, "finding_id": fid, "captures": refs,
@@ -50,7 +92,11 @@ def frozen_observations(session, analysis):
     source = {"collection": session.coll.id, "session": session.id, "analysis": analysis,
               "result_sha256": bridge.sha(raw), "mode": origin["mode"],
               "provenance": result.get("provenance", {}).get("tag"), "evidence_level": level or "engine observations"}
-    return source, observations, result
+    contradictions = []
+    for conflict in result.get("contradictions", []):
+        contradictions.append(dict(conflict, captures=evidence_refs(mapping, conflict.get("evidence", [])),
+                                   provenance=source["provenance"]))
+    return source, observations, result, contradictions
 
 
 def source_profile(name):
@@ -72,12 +118,13 @@ REQUIREMENTS = {
     "membership_link_rest": ("packets_on_channel", "Compare tuned channels with independent signal evidence to resolve primary membership."),
     "byte_roles": ("packets_on_channel", "Record diverse frame families with neutral and held controls."),
     "link_channel": ("packets_on_channel", "Locate the primary operational channel from recorded RF evidence."),
+    "control_fields": ("packets_on_channel", "Capture independent repeated control positions and resolve the control encoding."),
     "fields": ("packets_on_channel", "Record neutral and individually held control positions with explicit operator markers."),
     "identities": ("packets_on_channel", "Record transmit-only, startup and established link across known device states."),
     "timing": ("slot_period", "Collect a long timed dwell with sufficient re-arm time to resolve packet and revisit intervals."),
     "duplicates": ("slot_period", "Use a capture length and re-arm interval that resolve duplicate arrivals."),
     "hop_timing": ("packets_on_channel", "Measure time-aligned per-channel arrivals and distinguish off-channel copies."),
-    "bind_transition": ("packets_on_channel", "Capture stock transmitter startup and bind transition with operator state markers."),
+    "bind_transition": ("rssi_occupancy", "Survey bind-stage activity as a prerequisite to a timed bind/link transition capture."),
     "failsafe": ("packets_on_channel", "Observe stock link-loss and recovery under operator-supervised safe conditions; record receiver behavior separately.")
 }
 
@@ -99,7 +146,7 @@ def missing(property_name, observation, reason=None, offline_blocker=False):
             "reason": reason or "required property has no sufficient observed evidence",
             "capture_request": {"id": kind, "active": False, "purpose": purpose, "requires_operator_review": True,
                                 "acquisition": {"format": "hdng-acquisition-request/3", "request_id": "tx-evidence-" + property_name,
-                                                "kind": REQUEST_KIND[kind], "operator_phase": phase, "params": {}}}}
+                                                "kind": REQUEST_KIND[kind], "operator_phase": phase, "resolves": property_name, "params": {}}}}
 
 
 def assess(session, analysis, selected):
@@ -109,10 +156,10 @@ def assess(session, analysis, selected):
     candidate. Other profiles have source-only compiled regression artifacts.
     """
     bridge.require(selected in PROFILES, "explicit supported profile required")
-    source, obs, result = frozen_observations(session, analysis)
+    source, obs, result, contradictions = frozen_observations(session, analysis)
     ranking = hyp.rank(hyp.observation(result))
     report = {"format": "hdng-protocol-spec/1", "source": source, "selected_profile": selected,
-              "observations": obs, "comparisons": [], "missing_information": [], "hardware_tx_enabled": False,
+              "observations": obs, "contradictions": contradictions, "comparisons": [], "missing_information": [], "hardware_tx_enabled": False,
               "armed": False, "candidate": None, "decision": "blocked",
               "identification": {"frozen_result_sha256": source["result_sha256"], "database": ranking["database"],
                   "leading": ranking["leading"], "abstain": ranking["abstain"], "unknown_alternative": ranking["unknown_alternative"],
@@ -163,6 +210,9 @@ def assess(session, analysis, selected):
             report["missing_information"].append(missing(name, observation,
                 "decoded payload log cannot establish physical protocol or complete state machine" if source["evidence_level"] == "payload" else None,
                 offline_blocker=report["candidate"] is None and name not in ("duplicates", "hop_timing", "bind_transition", "failsafe")))
+    controls = obs.get("control_fields", {})
+    if (controls.get("value") or {}).get("unresolved_encodings") and not any(m["property"] == "control_fields" for m in report["missing_information"]):
+        report["missing_information"].append(missing("control_fields", controls, "control encoding unresolved; neutral-only candidate does not exercise it"))
     # Full physical protocol behavior remains unresolved even within the neutral slice.
     if selected == bridge.TEMPLATE and report["candidate"]:
         if not any(m["property"] == "hop_timing" for m in report["missing_information"]):
@@ -218,7 +268,8 @@ def validate(report):
     for item in report.get("missing_information", []):
         request = item.get("capture_request", {})
         bridge.require(item.get("property") in REQUIREMENTS and item.get("blocks") and request.get("active") is False and
-                       request.get("acquisition", {}).get("params") == {}, "invalid or parameter-hardcoded passive request")
+                       request.get("acquisition", {}).get("params") == {} and
+                       request["acquisition"].get("resolves") == item["property"], "invalid or parameter-hardcoded passive request")
     candidate = report.get("candidate")
     bridge.require((candidate is not None) == (report["decision"] == "offline-candidate-requires-review"), "candidate/decision mismatch")
     if candidate:

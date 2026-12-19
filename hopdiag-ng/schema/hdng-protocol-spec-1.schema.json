@@ -3,40 +3,377 @@
   "$id": "urn:hopdiag-ng:hdng-protocol-spec-1",
   "title": "HOPDIAG-NG protocol implementation assessment (proposed) v1",
   "type": "object",
-  "required": ["format", "source", "selected_profile", "observations", "identification", "comparisons", "missing_information", "hardware_capability", "hardware_tx_enabled", "armed", "candidate", "decision"],
+  "required": [
+    "format",
+    "source",
+    "selected_profile",
+    "observations",
+    "identification",
+    "comparisons",
+    "missing_information",
+    "hardware_capability",
+    "hardware_tx_enabled",
+    "armed",
+    "candidate",
+    "decision",
+    "contradictions"
+  ],
   "properties": {
-    "format": {"const": "hdng-protocol-spec/1"},
-    "source": {"type": "object", "required": ["collection", "session", "analysis", "result_sha256", "mode", "provenance", "evidence_level"],
-      "properties": {"result_sha256": {"$ref": "#/$defs/hash"}, "collection": {"type": "string"}, "session": {"type": "string"}, "analysis": {"type": "string"}}},
-    "selected_profile": {"enum": ["two_motor_toy_aircraft", "f35_v13", "sgf22_f22", "sgf22_j20"]},
-    "observations": {"type": "object", "additionalProperties": {"$ref": "#/$defs/property"}},
-    "identification": {"type": "object", "required": ["frozen_result_sha256", "leading", "abstain", "consistent", "contradicted", "untestable", "unknown_alternative"],
-      "properties": {"frozen_result_sha256": {"$ref": "#/$defs/hash"}, "leading": {"type": "array"}, "abstain": {"type": "boolean"}, "unknown_alternative": {"type": "object"}}},
-    "comparisons": {"type": "array", "items": {"type": "object", "required": ["property", "status", "reason", "evidence"],
-      "properties": {"status": {"$ref": "#/$defs/status"}, "evidence": {"type": "array", "items": {"$ref": "#/$defs/property"}}}}},
-    "missing_information": {"type": "array", "items": {"$ref": "#/$defs/missing"}},
-    "hardware_capability": {"type": "object", "required": ["backend", "status", "reason"], "properties": {"status": {"enum": ["unsupported", "unvalidated"]}}},
-    "hardware_tx_enabled": {"const": false}, "armed": {"const": false},
-    "candidate": {"type": ["object", "null"]},
-    "decision": {"enum": ["blocked", "source-regression-only", "offline-candidate-requires-review"]},
-    "reassessment": {"type": "object", "required": ["previous_spec_sha256", "previous_result_sha256", "changed_properties", "previous_candidate_invalidated", "fresh_review_required"],
-      "properties": {"previous_spec_sha256": {"$ref": "#/$defs/hash"}, "previous_result_sha256": {"$ref": "#/$defs/hash"}, "fresh_review_required": {"const": true}}}
+    "format": {
+      "const": "hdng-protocol-spec/1"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "collection",
+        "session",
+        "analysis",
+        "result_sha256",
+        "mode",
+        "provenance",
+        "evidence_level"
+      ],
+      "properties": {
+        "result_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "session": {
+          "type": "string"
+        },
+        "analysis": {
+          "type": "string"
+        }
+      }
+    },
+    "selected_profile": {
+      "enum": [
+        "two_motor_toy_aircraft",
+        "f35_v13",
+        "sgf22_f22",
+        "sgf22_j20"
+      ]
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/property"
+      }
+    },
+    "identification": {
+      "type": "object",
+      "required": [
+        "frozen_result_sha256",
+        "leading",
+        "abstain",
+        "consistent",
+        "contradicted",
+        "untestable",
+        "unknown_alternative"
+      ],
+      "properties": {
+        "frozen_result_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "leading": {
+          "type": "array"
+        },
+        "abstain": {
+          "type": "boolean"
+        },
+        "unknown_alternative": {
+          "type": "object"
+        }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "property",
+          "status",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/$defs/status"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/property"
+            }
+          }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/missing"
+      }
+    },
+    "hardware_capability": {
+      "type": "object",
+      "required": [
+        "backend",
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unsupported",
+            "unvalidated"
+          ]
+        }
+      }
+    },
+    "hardware_tx_enabled": {
+      "const": false
+    },
+    "armed": {
+      "const": false
+    },
+    "candidate": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "blocked",
+        "source-regression-only",
+        "offline-candidate-requires-review"
+      ]
+    },
+    "reassessment": {
+      "type": "object",
+      "required": [
+        "previous_spec_sha256",
+        "previous_result_sha256",
+        "changed_properties",
+        "previous_candidate_invalidated",
+        "fresh_review_required"
+      ],
+      "properties": {
+        "previous_spec_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "previous_result_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "fresh_review_required": {
+          "const": true
+        }
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "status",
+          "subject",
+          "by",
+          "captures",
+          "provenance"
+        ],
+        "properties": {
+          "status": {
+            "const": "contradicted"
+          },
+          "captures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/capture"
+            }
+          }
+        }
+      }
+    }
   },
   "$defs": {
-    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "status": {"enum": ["measured", "inferred", "contradicted", "unresolved"]},
-    "capture": {"type": "object", "required": ["id", "record_sha256", "lines_sha256"], "properties": {
-      "id": {"type": "string"}, "record_sha256": {"$ref": "#/$defs/hash"}, "lines_sha256": {"$ref": "#/$defs/hash"}}},
-    "property": {"type": "object", "required": ["status", "source_label", "finding_id", "captures", "provenance", "value"],
-      "properties": {"status": {"$ref": "#/$defs/status"}, "captures": {"type": "array", "items": {"$ref": "#/$defs/capture"}}, "provenance": {"type": ["string", "null"]}},
-      "if": {"properties": {"status": {"const": "unresolved"}}}, "then": {"properties": {"value": {"type": "null"}}},
-      "else": {"properties": {"captures": {"minItems": 1}, "provenance": {"type": "string"}}}},
-    "missing": {"type": "object", "required": ["property", "status", "finding_id", "captures", "provenance", "blocks", "reason", "capture_request"],
-      "properties": {"status": {"enum": ["unresolved", "contradicted"]}, "blocks": {"type": "array", "minItems": 1, "items": {"enum": ["offline-candidate", "live-protocol"]}},
-        "captures": {"type": "array", "items": {"$ref": "#/$defs/capture"}},
-        "capture_request": {"type": "object", "required": ["id", "active", "purpose", "requires_operator_review", "acquisition"],
-          "properties": {"active": {"const": false}, "requires_operator_review": {"const": true},
-            "acquisition": {"type": "object", "required": ["format", "request_id", "kind", "operator_phase", "params"],
-              "properties": {"format": {"const": "hdng-acquisition-request/3"}, "kind": {"enum": ["rssiscan", "rssitrace", "rxraw", "rx_protocol_decode", "import"]}, "params": {"type": "object", "maxProperties": 0}}}}}}}
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "enum": [
+        "measured",
+        "inferred",
+        "contradicted",
+        "unresolved"
+      ]
+    },
+    "capture": {
+      "type": "object",
+      "required": [
+        "id",
+        "record_sha256",
+        "lines_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "record_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "lines_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "session": {
+          "type": "string"
+        },
+        "acquisition_id": {
+          "type": "string"
+        }
+      }
+    },
+    "property": {
+      "type": "object",
+      "required": [
+        "status",
+        "source_label",
+        "finding_id",
+        "captures",
+        "provenance",
+        "value"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capture"
+          }
+        },
+        "provenance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unresolved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "captures": {
+            "minItems": 1
+          },
+          "provenance": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "required": [
+        "property",
+        "status",
+        "finding_id",
+        "captures",
+        "provenance",
+        "blocks",
+        "reason",
+        "capture_request"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unresolved",
+            "contradicted"
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "offline-candidate",
+              "live-protocol"
+            ]
+          }
+        },
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capture"
+          }
+        },
+        "capture_request": {
+          "type": "object",
+          "required": [
+            "id",
+            "active",
+            "purpose",
+            "requires_operator_review",
+            "acquisition"
+          ],
+          "properties": {
+            "active": {
+              "const": false
+            },
+            "requires_operator_review": {
+              "const": true
+            },
+            "acquisition": {
+              "type": "object",
+              "required": [
+                "format",
+                "request_id",
+                "kind",
+                "operator_phase",
+                "params",
+                "resolves"
+              ],
+              "properties": {
+                "format": {
+                  "const": "hdng-acquisition-request/3"
+                },
+                "kind": {
+                  "enum": [
+                    "rssiscan",
+                    "rssitrace",
+                    "rxraw",
+                    "rx_protocol_decode",
+                    "import"
+                  ]
+                },
+                "params": {
+                  "type": "object",
+                  "maxProperties": 0
+                },
+                "resolves": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

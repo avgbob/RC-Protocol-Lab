@@ -26,7 +26,7 @@ TEMPLATE = "two_motor_toy_aircraft"
 VECTOR_PATH = ROOT / "tests/fixtures/encoding_vectors/implementation_test_vectors.json"
 FINDINGS = ("rate", "framing", "check_coverage", "inner_check", "link_channel",
             "membership_link_rest", "fields", "byte_roles", "identities", "timing",
-            "duplicates", "hop_timing", "frames_startup", "frames_tx_on")
+            "duplicates", "hop_timing", "frames_startup", "frames_tx_on", "control_fields", "link_transition")
 REQUIRED = FINDINGS[:10]
 
 
@@ -54,7 +54,7 @@ def capture_ref(session, capture_id, index):
     for suffix, key in ((".json", "record_sha256"), (".lines", "lines_sha256")):
         path = Path(session.dir) / "captures" / (capture_id + suffix)
         require(path.is_file() and sha(path.read_bytes()) == entry.get(key), "capture hash mismatch: " + capture_id)
-    return {"id": capture_id, "record_sha256": entry["record_sha256"], "lines_sha256": entry["lines_sha256"]}
+    return {"id": capture_id, "record_sha256": entry["record_sha256"], "lines_sha256": entry["lines_sha256"], "outcome": entry.get("outcome")}
 
 
 def handoff(session, analysis):
@@ -75,6 +75,8 @@ def handoff(session, analysis):
             "this offline slice requires a completed recorded raw replay")
     require(origin.get("collection") == session.coll.id and origin.get("session") == session.id,
             "frozen analysis belongs to a different collection/session")
+    require(not any(c.get("subject") == "operator_phase" for c in result.get("contradictions", [])),
+            "contradictory operator state evidence")
     findings = result.get("findings", [])
     by_id = {f["id"]: f for f in findings}
     require(len(by_id) == len(findings), "ambiguous duplicate finding ID")
@@ -87,9 +89,12 @@ def handoff(session, analysis):
         label = finding.get("label")
         status = {"MEASURED": "measured", "DERIVED": "inferred", "INFERRED": "inferred"}.get(label, "unknown")
         refs = [capture_ref(session, aid, index) for aid in finding.get("evidence", [])]
+        if name not in REQUIRED and not refs:
+            status = "unknown"
         if status != "unknown":
             require(finding.get("provenance") == "RECORDED" and refs, "uncited observation: " + name)
-            require(all(index[ref["id"]].get("outcome") == "completed" for ref in refs), "incomplete evidence: " + name)
+            completed = [ref for ref in refs if ref["outcome"] == "completed"]
+            require(completed and (name in ("fields", "byte_roles", "control_fields") or len(completed) == len(refs)), "incomplete evidence: " + name)
         observations[name] = {"status": status, "source_label": label, "finding_id": name if finding else None,
                               "value": finding.get("value") if status != "unknown" else None, "captures": refs}
     return {"format": CONTRACT, "source": {"collection": session.coll.id, "session": session.id,
@@ -157,6 +162,12 @@ def _construct_profile(session, analysis, doc, approval):
     roles = values["byte_roles"].get("roles", {})
     assignments = values["fields"].get("assigned")
     require(assignments == {"throttle": [5], "steering": [8]}, "control mapping mismatch")
+    control_detail = doc["observations"].get("control_fields", {}).get("value") or {}
+    for field in control_detail.get("fields", []):
+        if field.get("control") == "steering":
+            require(field.get("bytes") == [8] and field.get("width_bits") == 8 and
+                    field.get("values_by_position", {}).get("0.0") == 128, "control mapping mismatch")
+        require(not set(field.get("bytes", [])) & {1, 12}, "control overlaps embedded check")
     # Every literal and identity byte used by the operational encoder must be observed.
     identity = values["identities"].get("candidates", {}).get("link@2")
     require(identity == raw["identities"]["operational_id_hex"].lower(), "unsupported operational identity")

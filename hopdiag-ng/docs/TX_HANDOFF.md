@@ -10,7 +10,7 @@ GUI and firmware receive paths have no changes in this branch.
 
 The proposed `hdng-rx-tx/1` interface uses the collection API already present at
 that commit. It is available for Claude's review and requires no RX changes for
-this offline slice. Claude's acknowledgement is pending. The existing frozen
+this offline slice. Claude acknowledged the interface in RX commit 687e322 (docs/contract/RX_TX_INTERFACE.md). The existing frozen
 result is the compatibility boundary until the interface is agreed.
 
 ## Existing entry points inspected
@@ -170,3 +170,19 @@ recorded evidence, implement and test native plain-nRF24 framing/configuration
 with explicit live interlocks, qualify against a physically isolated receiver
 with motors disconnected, and verify generated RF through independent receive
 instrumentation. No hardware validation is claimed.
+
+## Integration at RX 687e322
+
+Published TX history is preserved by merging the RX baseline into the TX branch only. Canonical findings describe the operational link and bind-prefixed findings retain their own stage. `hdng-protocol-spec/1` maps DERIVED to measured per C4, retains scoped contradictions and keeps control encoding requests separate from whole-byte control attribution. The neutral-only KF8XX experiment does not require an unresolved throttle encoding. Moving controls and live protocol use remain blocked. The v1 handoff's existing status vocabulary is retained for compatibility.
+
+`host/hdcoll/followup.py` requires `resolves` and can accept the nested acquisition request. It chooses actual parameters. Unspecified channels in raw requests are currently refused. A bind survey is a prerequisite, not proof of bind behavior. Follow-up evidence references distinguish parent and child captures using the acquisition sequence and immutable hashes. Reassessment never carries a previous approval forward. The TX side does not change RX files or automatically execute a planner action.
+
+The expanded corpus is available separately at `codex/hopdiag-corpus` commit `3ad89dc`. Existing F35 and SGF22 imports exercise payload-level assessment, including abstention from physical implementation readiness. Its 31 additional parseable ZIP members can extend payload/arrival regression after Claude integrates the corpus parser. The corpus is not merged here and decoded payloads remain distinct from post-sync bytes and raw air bits.
+
+Grok's `f240f090` firmware compatibility audit confirms the Windows missing-Multiprotocol.h hook failure, and EdgeTX's legitimate external-radio-menu rejection of the receive-only footer (missing bootloader-check and telemetry flags). The existing unsigned inspection rebuild matched the packaged 25,024-byte body exactly. Build tooling belongs to TX, RX source and packaging/hardware acceptance belong to Claude. The inspection-only builder stays compile-only. Future USB DFU recovery needs explicit operator approval and validated target identification; no forged footer or radio-menu compatibility claim. No repeat of the resolved hook investigation is needed.
+
+### Verified interoperability regression
+
+At RX 687e322, the protocol feedback test (`host/tests/test_tx_followup_interop.py`) generated five requests from a simulated discovery report. The actual RX planner accepted one passive bind-stage survey and refused four raw requests lacking channel settings. One new immutable capture was acquired in the simulator; parent bytes were unchanged. The new result had its own seal, and reassessment used parent and child references, remaining blocked. A survey alone does not resolve bind timing.
+
+The protocol compiler regression and earlier reviewed bridge regression passed against 687e322. F35 and SGF22 imports remain source-regression-only; 27 F35 and 60 each F22/J20 model sends/resends decoded with the existing MPM-v2 codec and pure-Python discovery decoder. KF8XX generated eight neutral frames decoded by the Q8 transfer path. The new control experiment cites a corpus gap and non-independent repeat; completed captures support the neutral vector, and unresolved encoding remains a live-protocol blocker. The three refreshed schema examples passed Draft202012Validator (jsonschema 4.23.0) and the runtime semantic validator, including five invalid-document cases.

@@ -247,7 +247,8 @@
           "id": "A038",
           "line": 2,
           "lines_sha256": "1dbe369fd0b28db8ce5bbb51f364e2820a0e9eadc25d998bab5af152d919f7c2",
-          "record_sha256": "862b276aea916ead4910ba1ac44a19c7ed8a8237c10fd620d6318ff915c349c0"
+          "outcome": "completed",
+          "record_sha256": "ab85c040ba8c04a8059b35367649a50f1e9629b53975e4f96bcda45e361c3d60"
         }
       ],
       "reference_vector": "op_neutral_baseline_ch52",
@@ -259,6 +260,7 @@
     "vm_binary_sha256": "743514ef4728cdaecee988fa41ca7f1f3479cf0186f2cdafda9ffdeb04c56855"
   },
   "comparisons": [],
+  "contradictions": [],
   "decision": "offline-candidate-requires-review",
   "format": "hdng-protocol-spec/1",
   "hardware_capability": {
@@ -269,7 +271,7 @@
   "hardware_tx_enabled": false,
   "identification": {
     "abstain": true,
-    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no protocol is supported on a distinctive feature as well as another: the 1 supported, uncontradicted protocol(s) are listed, none is named. 1 supported and uncontradicted, 106 contradicted, 0 with no comparable value; the transmitter may also be outside the database.",
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 1 supported, uncontradicted protocol(s) are listed, none is named. 1 supported and uncontradicted, 106 contradicted, 0 with no comparable value; the transmitter may also be outside the database.",
     "consistent": [
       {
         "contradictions": [],
@@ -286,6 +288,7 @@
         ],
         "protocol": "FrSkyA",
         "source_file": "Multiprotocol/Multi_Protos.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 8",
         "supports": [
           {
@@ -353,7 +356,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -498,7 +501,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -622,7 +625,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -736,7 +739,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -853,7 +856,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1008,7 +1011,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1084,7 +1087,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1179,7 +1182,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1277,7 +1280,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1423,7 +1426,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1535,7 +1538,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1608,7 +1611,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1714,7 +1717,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -1823,7 +1826,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2068,7 +2071,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2163,7 +2166,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2303,7 +2306,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2434,7 +2437,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2645,7 +2648,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2707,7 +2710,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2932,7 +2935,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -2992,7 +2995,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3132,7 +3135,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3244,7 +3247,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3441,7 +3444,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3571,7 +3574,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3743,7 +3746,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3792,7 +3795,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -3952,7 +3955,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -4112,7 +4115,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -4374,7 +4377,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -4435,7 +4438,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -4586,7 +4589,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -4845,7 +4848,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -5332,7 +5335,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -5545,7 +5548,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -5623,7 +5626,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -5800,7 +5803,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -5976,7 +5979,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -6253,7 +6256,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -6324,7 +6327,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -6521,7 +6524,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -6661,7 +6664,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -6820,7 +6823,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -6991,7 +6994,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -7149,7 +7152,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -7287,7 +7290,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -7444,7 +7447,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -7615,7 +7618,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -7751,7 +7754,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -7930,7 +7933,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -8089,7 +8092,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -8249,7 +8252,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -8373,7 +8376,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -8635,7 +8638,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -8696,7 +8699,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -8875,7 +8878,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -9018,7 +9021,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -9171,7 +9174,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -9300,7 +9303,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -9693,7 +9696,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -9821,7 +9824,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -10091,7 +10094,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -10209,7 +10212,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -10499,7 +10502,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -10554,7 +10557,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -10763,7 +10766,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -10939,7 +10942,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -11094,7 +11097,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -11280,7 +11283,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -11466,7 +11469,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -11642,7 +11645,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -11945,7 +11948,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12023,7 +12026,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12168,7 +12171,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12336,7 +12339,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12461,7 +12464,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12630,7 +12633,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12786,7 +12789,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -12954,7 +12957,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -13102,7 +13105,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -13262,7 +13265,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -13422,7 +13425,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -13573,7 +13576,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -13734,7 +13737,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -13879,7 +13882,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -14036,7 +14039,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -14209,7 +14212,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -14355,7 +14358,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -14503,7 +14506,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -14781,7 +14784,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -14864,7 +14867,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -15037,7 +15040,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -15213,7 +15216,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -15392,7 +15395,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -15565,7 +15568,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -15741,7 +15744,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -15921,7 +15924,7 @@
           {
             "assumption": "packet period from the transmitter-alone burst repetition",
             "evidence": [
-              "A069",
+              "A071",
               "A039",
               "A005"
             ],
@@ -16077,7 +16080,7 @@
       "upstream_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
       "upstream_repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
     },
-    "frozen_result_sha256": "0235dd3c803f14111af6156f343f38e00a222585272c810646fc96c6f7c6baaa",
+    "frozen_result_sha256": "a38dd58afdacc31d43290d4889faa7264ee729f26dfca445ec6ef864f209d0b0",
     "leading": [],
     "observations": {
       "bitrate": {
@@ -16132,7 +16135,7 @@
       },
       "packet_period_us": {
         "evidence": [
-          "A069",
+          "A071",
           "A039",
           "A005"
         ],
@@ -16191,7 +16194,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-duplicates"
+          "request_id": "tx-evidence-duplicates",
+          "resolves": "duplicates"
         },
         "active": false,
         "id": "slot_period",
@@ -16200,9 +16204,12 @@
       },
       "captures": [
         {
-          "id": "A069",
+          "acquisition_id": "A071",
+          "id": "A071",
           "lines_sha256": "b83ceb6df6d37276598ec49e296b5a85e402ed141f4e61912a7ed9395f0fa146",
-          "record_sha256": "cb5eaa8c15f9335ac7e0ce92ffa65faea67a8733be530750e9d140e59a56a626"
+          "outcome": "completed",
+          "record_sha256": "2a0c054cb7faf3ec5b5c936b59d017a7821e4785e2d3d74aa5ada4d1545b1502",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "duplicates",
@@ -16218,14 +16225,15 @@
       "capture_request": {
         "acquisition": {
           "format": "hdng-acquisition-request/3",
-          "kind": "rxraw",
+          "kind": "rssiscan",
           "operator_phase": "startup",
           "params": {},
-          "request_id": "tx-evidence-bind_transition"
+          "request_id": "tx-evidence-bind_transition",
+          "resolves": "bind_transition"
         },
         "active": false,
-        "id": "packets_on_channel",
-        "purpose": "Capture stock transmitter startup and bind transition with operator state markers.",
+        "id": "rssi_occupancy",
+        "purpose": "Survey bind-stage activity as a prerequisite to a timed bind/link transition capture.",
         "requires_operator_review": true
       },
       "captures": [],
@@ -16245,7 +16253,8 @@
           "kind": "rxraw",
           "operator_phase": "link_loss",
           "params": {},
-          "request_id": "tx-evidence-failsafe"
+          "request_id": "tx-evidence-failsafe",
+          "resolves": "failsafe"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -16269,7 +16278,82 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-hop_timing"
+          "request_id": "tx-evidence-control_fields",
+          "resolves": "control_fields"
+        },
+        "active": false,
+        "id": "packets_on_channel",
+        "purpose": "Capture independent repeated control positions and resolve the control encoding.",
+        "requires_operator_review": true
+      },
+      "captures": [
+        {
+          "acquisition_id": "A064",
+          "id": "A064",
+          "lines_sha256": "6f405a30f6634d019d32e4db75ef51b6708fb76209ae72706462e8c7cf3a1ff9",
+          "outcome": "completed",
+          "record_sha256": "681b002dca75664d77b16c4b57534c03a126dcc1a67d0836e731808671886649",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A066",
+          "id": "A066",
+          "lines_sha256": "fcfb105b24e319675a6b9509d26c13373708c7c29f24cccbb0b0ae0bc13a0a40",
+          "outcome": "completed",
+          "record_sha256": "0b60ad050299e4b9b2b1f3128dcc0c1fb8026a94880dca82f2ff790b8dab6c81",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A067",
+          "id": "A067",
+          "lines_sha256": "4cf080c7faf5eb38dd17dd518e087ac3e0b6ae4fa0e9a245ee9c71006a5133c7",
+          "outcome": "completed",
+          "record_sha256": "066c6ac31ff3319da2325f52fb11b65945bcb1f9790d88bc39ecdeac2a558761",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A068",
+          "id": "A068",
+          "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
+          "outcome": "completed",
+          "record_sha256": "320627ebcd14a06a8e03cddfa4c4b19a789f853866d64d2a0fb4ba276b626799",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A069",
+          "id": "A069",
+          "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "outcome": "corpus_gap",
+          "record_sha256": "9c8cb1c33bb20dc54cd73facaf8c896ae00543cff974408e640cd7fa735a5890",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A070",
+          "id": "A070",
+          "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
+          "outcome": "completed",
+          "record_sha256": "e5d8feb8c91254c2fb29621db9fc1790586b857abfac5c953032b6b6c353f39b",
+          "session": "S03-20261219-192318"
+        }
+      ],
+      "finding_id": "control_fields",
+      "property": "control_fields",
+      "provenance": "RECORDED",
+      "reason": "control encoding unresolved; neutral-only candidate does not exercise it",
+      "status": "unresolved"
+    },
+    {
+      "blocks": [
+        "live-protocol"
+      ],
+      "capture_request": {
+        "acquisition": {
+          "format": "hdng-acquisition-request/3",
+          "kind": "rxraw",
+          "operator_phase": "link_rest",
+          "params": {},
+          "request_id": "tx-evidence-hop_timing",
+          "resolves": "hop_timing"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -16278,19 +16362,28 @@
       },
       "captures": [
         {
-          "id": "A069",
+          "acquisition_id": "A071",
+          "id": "A071",
           "lines_sha256": "b83ceb6df6d37276598ec49e296b5a85e402ed141f4e61912a7ed9395f0fa146",
-          "record_sha256": "cb5eaa8c15f9335ac7e0ce92ffa65faea67a8733be530750e9d140e59a56a626"
+          "outcome": "completed",
+          "record_sha256": "2a0c054cb7faf3ec5b5c936b59d017a7821e4785e2d3d74aa5ada4d1545b1502",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A039",
           "id": "A039",
           "lines_sha256": "af0f024f09a7af01402ca4e626cd15e2d7af0bc9cdad276cf8c96612f5ff13f5",
-          "record_sha256": "fa0e50d137cfd608baac61c2ca4097ce0b2a7382df2f91bb52f846e4dd309b07"
+          "outcome": "completed",
+          "record_sha256": "21e9b5cc835f61526b94492e8c555798291398c80fcb925e352d0fc729b3695b",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "a0bdcfae5df2ac3216562c497547817d4fc2607625de85c8b5b6328aa0f64e40",
-          "record_sha256": "687e6d272352d3b7850d2d2bafbba50f657c27735df4ddc942483a350fe3bbaa"
+          "outcome": "completed",
+          "record_sha256": "de23c45f4042447d87b7b3003fd941008e7d49946079699691fcada0ef49d68f",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "hop_timing",
@@ -16304,9 +16397,12 @@
     "advertised_channels": {
       "captures": [
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "cb230b9a58de84fd01ea19ef5837738bc1f9ec8d831c074ad72e831a8da24a98",
-          "record_sha256": "1eaffc1c77e10ceb037654408c66521485ab88c11153ab1ca30fcedadd766b00"
+          "outcome": "completed",
+          "record_sha256": "83fb2214ae84f78f181d8a19a7d9972c29cf589c757cc3a8e6b25fb7bdd7098e",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "advertised_channels",
@@ -16329,9 +16425,12 @@
     "airtime_ch50": {
       "captures": [
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "a0bdcfae5df2ac3216562c497547817d4fc2607625de85c8b5b6328aa0f64e40",
-          "record_sha256": "687e6d272352d3b7850d2d2bafbba50f657c27735df4ddc942483a350fe3bbaa"
+          "outcome": "completed",
+          "record_sha256": "de23c45f4042447d87b7b3003fd941008e7d49946079699691fcada0ef49d68f",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "airtime_ch50",
@@ -16377,24 +16476,52 @@
     "byte_roles": {
       "captures": [
         {
+          "acquisition_id": "A064",
           "id": "A064",
           "lines_sha256": "6f405a30f6634d019d32e4db75ef51b6708fb76209ae72706462e8c7cf3a1ff9",
-          "record_sha256": "c1360bb5408fdcc0f8090989e46380df07e8981ddb226e7e7d5b5050f8b1cef5"
+          "outcome": "completed",
+          "record_sha256": "681b002dca75664d77b16c4b57534c03a126dcc1a67d0836e731808671886649",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A066",
           "id": "A066",
           "lines_sha256": "fcfb105b24e319675a6b9509d26c13373708c7c29f24cccbb0b0ae0bc13a0a40",
-          "record_sha256": "c1607d4d5ac9f368aa14ab77d58c88133f19e9b945a5eb006a3128e7e66fea4c"
+          "outcome": "completed",
+          "record_sha256": "0b60ad050299e4b9b2b1f3128dcc0c1fb8026a94880dca82f2ff790b8dab6c81",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A067",
           "id": "A067",
           "lines_sha256": "4cf080c7faf5eb38dd17dd518e087ac3e0b6ae4fa0e9a245ee9c71006a5133c7",
-          "record_sha256": "3e45ed2344dba88b884ae65ea2852e02b75936abdcfe55230b99da26f87a852d"
+          "outcome": "completed",
+          "record_sha256": "066c6ac31ff3319da2325f52fb11b65945bcb1f9790d88bc39ecdeac2a558761",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A068",
           "id": "A068",
           "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
-          "record_sha256": "685ef34f710a5e28abf6452e7f10580467614ff0eb60e5ea7f081e24c8dc43fb"
+          "outcome": "completed",
+          "record_sha256": "320627ebcd14a06a8e03cddfa4c4b19a789f853866d64d2a0fb4ba276b626799",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A069",
+          "id": "A069",
+          "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "outcome": "corpus_gap",
+          "record_sha256": "9c8cb1c33bb20dc54cd73facaf8c896ae00543cff974408e640cd7fa735a5890",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A070",
+          "id": "A070",
+          "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
+          "outcome": "completed",
+          "record_sha256": "e5d8feb8c91254c2fb29621db9fc1790586b857abfac5c953032b6b6c353f39b",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "byte_roles",
@@ -16485,15 +16612,18 @@
     "check_coverage": {
       "captures": [
         {
+          "acquisition_id": "A038",
           "id": "A038",
           "lines_sha256": "1dbe369fd0b28db8ce5bbb51f364e2820a0e9eadc25d998bab5af152d919f7c2",
-          "record_sha256": "862b276aea916ead4910ba1ac44a19c7ed8a8237c10fd620d6318ff915c349c0"
+          "outcome": "completed",
+          "record_sha256": "ab85c040ba8c04a8059b35367649a50f1e9629b53975e4f96bcda45e361c3d60",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "check_coverage",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "covered_hex": "e6e7e7e7e7",
         "covered_prefix_bytes": 5,
@@ -16503,32 +16633,264 @@
         "standard_init": "0xFFFF"
       }
     },
+    "control_fields": {
+      "captures": [
+        {
+          "acquisition_id": "A064",
+          "id": "A064",
+          "lines_sha256": "6f405a30f6634d019d32e4db75ef51b6708fb76209ae72706462e8c7cf3a1ff9",
+          "outcome": "completed",
+          "record_sha256": "681b002dca75664d77b16c4b57534c03a126dcc1a67d0836e731808671886649",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A066",
+          "id": "A066",
+          "lines_sha256": "fcfb105b24e319675a6b9509d26c13373708c7c29f24cccbb0b0ae0bc13a0a40",
+          "outcome": "completed",
+          "record_sha256": "0b60ad050299e4b9b2b1f3128dcc0c1fb8026a94880dca82f2ff790b8dab6c81",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A067",
+          "id": "A067",
+          "lines_sha256": "4cf080c7faf5eb38dd17dd518e087ac3e0b6ae4fa0e9a245ee9c71006a5133c7",
+          "outcome": "completed",
+          "record_sha256": "066c6ac31ff3319da2325f52fb11b65945bcb1f9790d88bc39ecdeac2a558761",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A068",
+          "id": "A068",
+          "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
+          "outcome": "completed",
+          "record_sha256": "320627ebcd14a06a8e03cddfa4c4b19a789f853866d64d2a0fb4ba276b626799",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A069",
+          "id": "A069",
+          "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "outcome": "corpus_gap",
+          "record_sha256": "9c8cb1c33bb20dc54cd73facaf8c896ae00543cff974408e640cd7fa735a5890",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A070",
+          "id": "A070",
+          "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
+          "outcome": "completed",
+          "record_sha256": "e5d8feb8c91254c2fb29621db9fc1790586b857abfac5c953032b6b6c353f39b",
+          "session": "S03-20261219-192318"
+        }
+      ],
+      "finding_id": "control_fields",
+      "provenance": "RECORDED",
+      "source_label": "INFERRED",
+      "status": "inferred",
+      "value": {
+        "checks": [
+          {
+            "byte": 1,
+            "check": "crc16_0x8005_reflected",
+            "source": "inner_check finding"
+          },
+          {
+            "byte": 12,
+            "check": "crc16_0x8005_reflected",
+            "source": "inner_check finding"
+          }
+        ],
+        "counters": [],
+        "experiments_run": [
+          {
+            "action": "intermediate_positions",
+            "capture": "A069",
+            "control": "throttle",
+            "frames": 0,
+            "position": "quarter"
+          },
+          {
+            "action": "repeat_position",
+            "capture": "A070",
+            "control": "steering",
+            "frames": 127,
+            "position": "right"
+          }
+        ],
+        "fields": [
+          {
+            "bit_order": "little-endian",
+            "bytes": [
+              8
+            ],
+            "control": "steering",
+            "inverted": false,
+            "monotonic": true,
+            "positions_measured": 3,
+            "reproduced_by_repeat": false,
+            "signed": false,
+            "start_bit": 64,
+            "status": "FOLLOWS",
+            "values_by_position": {
+              "-1.0": 16,
+              "0.0": 128,
+              "1.0": 244
+            },
+            "width_bits": 8
+          }
+        ],
+        "flags": [],
+        "frames": 1425,
+        "mixes": [],
+        "repeats_not_independent": [
+          {
+            "reason": "identical to steering=right frame for frame (the same recording served twice): not an independent repetition",
+            "step": "steering=right#2"
+          }
+        ],
+        "requests": [
+          {
+            "action": "intermediate_positions",
+            "control": "throttle",
+            "positions": [
+              "quarter"
+            ],
+            "why": "byte(s) [5] follow throttle but the encoding is not explained; more held positions decide"
+          },
+          {
+            "action": "repeat_position",
+            "control": "steering",
+            "positions": [
+              "right"
+            ],
+            "why": "a field seen once could be a coincidence (another state changing at the same time); moving the control away and back must give the same value again"
+          }
+        ],
+        "rule": "Control attribution below the byte level (deterministic, receive-only analysis of frames captured while the operator\nholds each control at stated positions).",
+        "steps": {
+          "steering": [
+            [
+              "rest",
+              0.0,
+              528,
+              false
+            ],
+            [
+              "left",
+              -1.0,
+              61,
+              false
+            ],
+            [
+              "right",
+              1.0,
+              127,
+              false
+            ]
+          ],
+          "throttle": [
+            [
+              "rest",
+              0.0,
+              528,
+              false
+            ],
+            [
+              "half",
+              0.5,
+              386,
+              false
+            ],
+            [
+              "full",
+              1.0,
+              323,
+              false
+            ]
+          ]
+        },
+        "unexplained_varying_bytes": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          10,
+          11
+        ],
+        "unresolved_encodings": [
+          {
+            "bytes": [
+              5
+            ],
+            "control": "throttle",
+            "values_by_position": {
+              "full": [
+                [
+                  "03 x178",
+                  "fb x113"
+                ]
+              ],
+              "half": [
+                [
+                  "8f x230",
+                  "01 x121"
+                ]
+              ],
+              "rest": [
+                [
+                  "02 x524",
+                  "01 x3"
+                ]
+              ]
+            },
+            "why": "byte(s) [5] change with throttle, but no tested encoding (bit order, width, sign, inversion) is monotonic over the held positions; the step may mix frames from more than one stick position, or the value continues in bits outside these bytes"
+          }
+        ]
+      }
+    },
     "devices_rx_phase": {
       "captures": [
         {
-          "id": "A073",
-          "lines_sha256": "89c67997985000b222c077c6bb0539031ec05ec4abba07486f58fadfc6f9733d",
-          "record_sha256": "c9e3dc176b02a6e07be872ca1265afe268118f35d7bcd16e9578fc51ee93360c"
-        },
-        {
+          "acquisition_id": "A075",
           "id": "A075",
-          "lines_sha256": "bfbeeb8b9d14afcdcc9fec8388113a4666a9895958d15895112e9c66a4e648be",
-          "record_sha256": "0b2ef8056ac3d2cf4728d6a5be4432633165bbb3233b72fc4c95edb80bbeea4b"
+          "lines_sha256": "89c67997985000b222c077c6bb0539031ec05ec4abba07486f58fadfc6f9733d",
+          "outcome": "completed",
+          "record_sha256": "afc3ea2089edf94127102d74183fc97e8cfe5e50f777e7423116bc06bd1db649",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A077",
           "id": "A077",
-          "lines_sha256": "23cde6b96696c706ba30644359957907ff08078a0a24d6071d67981a5203a99e",
-          "record_sha256": "9835b779d01536b0849aec3f39bba6db04b13ca57d9ad5a16af8e07b11eb1402"
+          "lines_sha256": "bfbeeb8b9d14afcdcc9fec8388113a4666a9895958d15895112e9c66a4e648be",
+          "outcome": "completed",
+          "record_sha256": "2d51a50b78087b7bcdd9de4baa15dcbeb6973fb63852d55c6b3af7d0ae7944f4",
+          "session": "S03-20261219-192318"
         },
         {
-          "id": "A078",
-          "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "97f15dacab3ada12c9f44f20464a89ad611dcf5d4ff41028aba9ceda91518f1d"
-        },
-        {
+          "acquisition_id": "A079",
           "id": "A079",
+          "lines_sha256": "23cde6b96696c706ba30644359957907ff08078a0a24d6071d67981a5203a99e",
+          "outcome": "completed",
+          "record_sha256": "abe4290bc34e351309f491e92e6c95522aae3afb7c4c483d9634745b82cb19f3",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A080",
+          "id": "A080",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bc0502e08135a26020641c5db94131b6070d035d8f042adaed037f91872fba9d"
+          "outcome": "completed",
+          "record_sha256": "0f0f6c0d422cd547fa4cdcf00ada46af066a5299df7a53f6c064f0f9aa553fe5",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A081",
+          "id": "A081",
+          "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "outcome": "completed",
+          "record_sha256": "a4cf042ef1abab183e6d3c5656721962c94905c48e2d366dd24a69fb23eea263",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "devices_rx_phase",
@@ -16557,9 +16919,12 @@
     "duplicates": {
       "captures": [
         {
-          "id": "A069",
+          "acquisition_id": "A071",
+          "id": "A071",
           "lines_sha256": "b83ceb6df6d37276598ec49e296b5a85e402ed141f4e61912a7ed9395f0fa146",
-          "record_sha256": "cb5eaa8c15f9335ac7e0ce92ffa65faea67a8733be530750e9d140e59a56a626"
+          "outcome": "completed",
+          "record_sha256": "2a0c054cb7faf3ec5b5c936b59d017a7821e4785e2d3d74aa5ada4d1545b1502",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "duplicates",
@@ -16571,14 +16936,20 @@
     "energy_link_rest": {
       "captures": [
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "b7c928909cdd91a4c110e2cd43e01cc31a8ac043508b88c2cb28952671010ff6",
-          "record_sha256": "e175ddac1f570f56b0114c557af08c3f27889fa94b9b99378362fb9e9b72f175"
+          "outcome": "completed",
+          "record_sha256": "853d2a104f242714bb5718195a521ac2d80166af7df72dad163f91d721853b5b",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A027",
           "id": "A027",
           "lines_sha256": "20b3da04c6a21df0d06f4a94248463c6cc65ac21aadc30548b6dc23a3cfe3a45",
-          "record_sha256": "0c9e9fd66c2f1a479873cff931addc5209e253d14509d994e84847aff703aa96"
+          "outcome": "completed",
+          "record_sha256": "387783a315d754d0907423c7055a81e060276c597e0fa5ba27c6dfbd32ceafcd",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "energy_link_rest",
@@ -16639,14 +17010,20 @@
     "energy_tx_on": {
       "captures": [
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "b7c928909cdd91a4c110e2cd43e01cc31a8ac043508b88c2cb28952671010ff6",
-          "record_sha256": "e175ddac1f570f56b0114c557af08c3f27889fa94b9b99378362fb9e9b72f175"
+          "outcome": "completed",
+          "record_sha256": "853d2a104f242714bb5718195a521ac2d80166af7df72dad163f91d721853b5b",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "13e6e9ad424a2a9ea2059df48275c3a2dc51bd55e2a7adb5a0a6c12efae2e36b",
-          "record_sha256": "4265fef97187ed2fd22bb91a2ac3259cc97faf28cdb2b3d78ccd3b58e7faf73c"
+          "outcome": "completed",
+          "record_sha256": "79f2b7a31bd99ccfc18390e50ae92fb4d7df594e6f99babaa6a0c393948a8035",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "energy_tx_on",
@@ -16716,24 +17093,52 @@
     "fields": {
       "captures": [
         {
+          "acquisition_id": "A064",
           "id": "A064",
           "lines_sha256": "6f405a30f6634d019d32e4db75ef51b6708fb76209ae72706462e8c7cf3a1ff9",
-          "record_sha256": "c1360bb5408fdcc0f8090989e46380df07e8981ddb226e7e7d5b5050f8b1cef5"
+          "outcome": "completed",
+          "record_sha256": "681b002dca75664d77b16c4b57534c03a126dcc1a67d0836e731808671886649",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A066",
           "id": "A066",
           "lines_sha256": "fcfb105b24e319675a6b9509d26c13373708c7c29f24cccbb0b0ae0bc13a0a40",
-          "record_sha256": "c1607d4d5ac9f368aa14ab77d58c88133f19e9b945a5eb006a3128e7e66fea4c"
+          "outcome": "completed",
+          "record_sha256": "0b60ad050299e4b9b2b1f3128dcc0c1fb8026a94880dca82f2ff790b8dab6c81",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A067",
           "id": "A067",
           "lines_sha256": "4cf080c7faf5eb38dd17dd518e087ac3e0b6ae4fa0e9a245ee9c71006a5133c7",
-          "record_sha256": "3e45ed2344dba88b884ae65ea2852e02b75936abdcfe55230b99da26f87a852d"
+          "outcome": "completed",
+          "record_sha256": "066c6ac31ff3319da2325f52fb11b65945bcb1f9790d88bc39ecdeac2a558761",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A068",
           "id": "A068",
           "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
-          "record_sha256": "685ef34f710a5e28abf6452e7f10580467614ff0eb60e5ea7f081e24c8dc43fb"
+          "outcome": "completed",
+          "record_sha256": "320627ebcd14a06a8e03cddfa4c4b19a789f853866d64d2a0fb4ba276b626799",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A069",
+          "id": "A069",
+          "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "outcome": "corpus_gap",
+          "record_sha256": "9c8cb1c33bb20dc54cd73facaf8c896ae00543cff974408e640cd7fa735a5890",
+          "session": "S03-20261219-192318"
+        },
+        {
+          "acquisition_id": "A070",
+          "id": "A070",
+          "lines_sha256": "56f839b329bbcd8f47da2a67ce7dd9cc700afcc1eec706a1ff04851e5de4af93",
+          "outcome": "completed",
+          "record_sha256": "e5d8feb8c91254c2fb29621db9fc1790586b857abfac5c953032b6b6c353f39b",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "fields",
@@ -16786,15 +17191,18 @@
     "frames_startup": {
       "captures": [
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e6b9ef239b8437801f1690074c6d0ef0e24dc480ff3f9a36e7158c1f68793fed",
-          "record_sha256": "41260fa71b18277f95c0cae19e9dc060b4f85a48d59460d3fbcc84cdec549763"
+          "outcome": "completed",
+          "record_sha256": "ab93cf980f84caa6da8debb7dc1f364313cbb0fe47e684d43cdc6ef5acc377b4",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "frames_startup",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "captures": 695,
         "distinct_blocks_tested": 5,
@@ -16812,15 +17220,18 @@
     "frames_tx_on": {
       "captures": [
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "cb230b9a58de84fd01ea19ef5837738bc1f9ec8d831c074ad72e831a8da24a98",
-          "record_sha256": "1eaffc1c77e10ceb037654408c66521485ab88c11153ab1ca30fcedadd766b00"
+          "outcome": "completed",
+          "record_sha256": "83fb2214ae84f78f181d8a19a7d9972c29cf589c757cc3a8e6b25fb7bdd7098e",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "frames_tx_on",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "captures": 139,
         "distinct_blocks_tested": 2,
@@ -16836,15 +17247,18 @@
     "framing": {
       "captures": [
         {
+          "acquisition_id": "A037",
           "id": "A037",
           "lines_sha256": "b32b06fe488677fa3687f772b1b547a21f5b3545b499320c1918f9b206d87991",
-          "record_sha256": "34171e0b217ed473a5667f28842a3e90f7fabf9b8a9a0f778c47bb4d3a674bd2"
+          "outcome": "completed",
+          "record_sha256": "d860b379a6dcb090f0e7f2273f53077d031f508ca04709692c15a841e521d078",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "framing",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "anchor_bits": "111001111110011111100111",
         "coded_bytes": 30,
@@ -16872,9 +17286,12 @@
     "framing_link": {
       "captures": [
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "c71ceff5dcb8488459c44bb9721b9fea80ea11de336df0c6848f3e13b98e0362",
-          "record_sha256": "00fd92367f975a695ed994d6e3979b08fd0875c93062b7c216ad7f35fac8dd9b"
+          "outcome": "completed",
+          "record_sha256": "4f0463d5417e380aa2f07cbecee8fa1aae50e489ac460eecff6c4996d74cd1b9",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "framing_link",
@@ -16886,9 +17303,12 @@
     "framing_tx_on": {
       "captures": [
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "cb230b9a58de84fd01ea19ef5837738bc1f9ec8d831c074ad72e831a8da24a98",
-          "record_sha256": "1eaffc1c77e10ceb037654408c66521485ab88c11153ab1ca30fcedadd766b00"
+          "outcome": "completed",
+          "record_sha256": "83fb2214ae84f78f181d8a19a7d9972c29cf589c757cc3a8e6b25fb7bdd7098e",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "framing_tx_on",
@@ -16900,25 +17320,34 @@
     "hop_timing": {
       "captures": [
         {
-          "id": "A069",
+          "acquisition_id": "A071",
+          "id": "A071",
           "lines_sha256": "b83ceb6df6d37276598ec49e296b5a85e402ed141f4e61912a7ed9395f0fa146",
-          "record_sha256": "cb5eaa8c15f9335ac7e0ce92ffa65faea67a8733be530750e9d140e59a56a626"
+          "outcome": "completed",
+          "record_sha256": "2a0c054cb7faf3ec5b5c936b59d017a7821e4785e2d3d74aa5ada4d1545b1502",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A039",
           "id": "A039",
           "lines_sha256": "af0f024f09a7af01402ca4e626cd15e2d7af0bc9cdad276cf8c96612f5ff13f5",
-          "record_sha256": "fa0e50d137cfd608baac61c2ca4097ce0b2a7382df2f91bb52f846e4dd309b07"
+          "outcome": "completed",
+          "record_sha256": "21e9b5cc835f61526b94492e8c555798291398c80fcb925e352d0fc729b3695b",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "a0bdcfae5df2ac3216562c497547817d4fc2607625de85c8b5b6328aa0f64e40",
-          "record_sha256": "687e6d272352d3b7850d2d2bafbba50f657c27735df4ddc942483a350fe3bbaa"
+          "outcome": "completed",
+          "record_sha256": "de23c45f4042447d87b7b3003fd941008e7d49946079699691fcada0ef49d68f",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "hop_timing",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "burst_repetition_us": 995.0911172161173,
         "hop_channels_found": [],
@@ -16934,30 +17363,42 @@
     "identities": {
       "captures": [
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "c71ceff5dcb8488459c44bb9721b9fea80ea11de336df0c6848f3e13b98e0362",
-          "record_sha256": "00fd92367f975a695ed994d6e3979b08fd0875c93062b7c216ad7f35fac8dd9b"
+          "outcome": "completed",
+          "record_sha256": "4f0463d5417e380aa2f07cbecee8fa1aae50e489ac460eecff6c4996d74cd1b9",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "cb230b9a58de84fd01ea19ef5837738bc1f9ec8d831c074ad72e831a8da24a98",
-          "record_sha256": "1eaffc1c77e10ceb037654408c66521485ab88c11153ab1ca30fcedadd766b00"
+          "outcome": "completed",
+          "record_sha256": "83fb2214ae84f78f181d8a19a7d9972c29cf589c757cc3a8e6b25fb7bdd7098e",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e6b9ef239b8437801f1690074c6d0ef0e24dc480ff3f9a36e7158c1f68793fed",
-          "record_sha256": "41260fa71b18277f95c0cae19e9dc060b4f85a48d59460d3fbcc84cdec549763"
+          "outcome": "completed",
+          "record_sha256": "ab93cf980f84caa6da8debb7dc1f364313cbb0fe47e684d43cdc6ef5acc377b4",
+          "session": "S03-20261219-192318"
         },
         {
-          "id": "A077",
+          "acquisition_id": "A079",
+          "id": "A079",
           "lines_sha256": "23cde6b96696c706ba30644359957907ff08078a0a24d6071d67981a5203a99e",
-          "record_sha256": "9835b779d01536b0849aec3f39bba6db04b13ca57d9ad5a16af8e07b11eb1402"
+          "outcome": "completed",
+          "record_sha256": "abe4290bc34e351309f491e92e6c95522aae3afb7c4c483d9634745b82cb19f3",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "identities",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "candidates": {
           "link@0": "20f685",
@@ -17072,15 +17513,18 @@
     "inner_check": {
       "captures": [
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "c71ceff5dcb8488459c44bb9721b9fea80ea11de336df0c6848f3e13b98e0362",
-          "record_sha256": "00fd92367f975a695ed994d6e3979b08fd0875c93062b7c216ad7f35fac8dd9b"
+          "outcome": "completed",
+          "record_sha256": "4f0463d5417e380aa2f07cbecee8fa1aae50e489ac460eecff6c4996d74cd1b9",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "inner_check",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "cover": [
           2,
@@ -17106,9 +17550,12 @@
     "interpretation_20cade63e1e7": {
       "captures": [
         {
-          "id": "A077",
+          "acquisition_id": "A079",
+          "id": "A079",
           "lines_sha256": "23cde6b96696c706ba30644359957907ff08078a0a24d6071d67981a5203a99e",
-          "record_sha256": "9835b779d01536b0849aec3f39bba6db04b13ca57d9ad5a16af8e07b11eb1402"
+          "outcome": "completed",
+          "record_sha256": "abe4290bc34e351309f491e92e6c95522aae3afb7c4c483d9634745b82cb19f3",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "interpretation_20cade63e1e7",
@@ -17124,9 +17571,12 @@
     "link_channel": {
       "captures": [
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "c71ceff5dcb8488459c44bb9721b9fea80ea11de336df0c6848f3e13b98e0362",
-          "record_sha256": "00fd92367f975a695ed994d6e3979b08fd0875c93062b7c216ad7f35fac8dd9b"
+          "outcome": "completed",
+          "record_sha256": "4f0463d5417e380aa2f07cbecee8fa1aae50e489ac460eecff6c4996d74cd1b9",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "link_channel",
@@ -17140,9 +17590,12 @@
     "link_identity": {
       "captures": [
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "c71ceff5dcb8488459c44bb9721b9fea80ea11de336df0c6848f3e13b98e0362",
-          "record_sha256": "00fd92367f975a695ed994d6e3979b08fd0875c93062b7c216ad7f35fac8dd9b"
+          "outcome": "completed",
+          "record_sha256": "4f0463d5417e380aa2f07cbecee8fa1aae50e489ac460eecff6c4996d74cd1b9",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "link_identity",
@@ -17153,27 +17606,58 @@
         "lead_hex": "20f685c53d"
       }
     },
+    "link_transition": {
+      "captures": [
+        {
+          "acquisition_id": "A031",
+          "id": "A031",
+          "lines_sha256": "c71ceff5dcb8488459c44bb9721b9fea80ea11de336df0c6848f3e13b98e0362",
+          "outcome": "completed",
+          "record_sha256": "4f0463d5417e380aa2f07cbecee8fa1aae50e489ac460eecff6c4996d74cd1b9",
+          "session": "S03-20261219-192318"
+        }
+      ],
+      "finding_id": "link_transition",
+      "provenance": "RECORDED",
+      "source_label": "INFERRED",
+      "status": "inferred",
+      "value": {
+        "changed": false
+      }
+    },
     "membership_link_rest": {
       "captures": [
         {
+          "acquisition_id": "A039",
           "id": "A039",
           "lines_sha256": "af0f024f09a7af01402ca4e626cd15e2d7af0bc9cdad276cf8c96612f5ff13f5",
-          "record_sha256": "fa0e50d137cfd608baac61c2ca4097ce0b2a7382df2f91bb52f846e4dd309b07"
+          "outcome": "completed",
+          "record_sha256": "21e9b5cc835f61526b94492e8c555798291398c80fcb925e352d0fc729b3695b",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A045",
           "id": "A045",
           "lines_sha256": "826ec25841d2efa36f7a4cff8f085d006ba7635cef4c838145732a4be8e4982f",
-          "record_sha256": "218b549d4becfd8a416a0d8a1d518f2f03a2d45fa2866983e3ebdb7637c47be0"
+          "outcome": "completed",
+          "record_sha256": "af0eefa5586cbcc48c6bff9fbb05b8adec0dbefcda22dbad53d99c694d38d9db",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A047",
           "id": "A047",
           "lines_sha256": "c25dae1f8cafed10d052aa37877b18e7ac96043396087d9efc0bb9c209fb1bda",
-          "record_sha256": "e50b9b2ee0d03481187bf2cdf21b48af052c481e769c9d46e64079645c622cf7"
+          "outcome": "completed",
+          "record_sha256": "7c2b9803a653f14e7411c407ee20eefdb20de5b6bd09018a4c272f28f7aaa379",
+          "session": "S03-20261219-192318"
         },
         {
+          "acquisition_id": "A049",
           "id": "A049",
           "lines_sha256": "f6005fd3a4e191c02b895bd0ae7395ce87963b20310c1a4ab29555d8ffb2417e",
-          "record_sha256": "c663343808eb3220465c844fc917d3662891c3e43615356646048061c55293c3"
+          "outcome": "completed",
+          "record_sha256": "fc5bc07928323153ce4acfd4e104b65dd485db74bf85241de970e0f608cc3269",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "membership_link_rest",
@@ -17262,14 +17746,20 @@
     "offchannel_copies": {
       "captures": [
         {
-          "id": "A073",
+          "acquisition_id": "A075",
+          "id": "A075",
           "lines_sha256": "89c67997985000b222c077c6bb0539031ec05ec4abba07486f58fadfc6f9733d",
-          "record_sha256": "c9e3dc176b02a6e07be872ca1265afe268118f35d7bcd16e9578fc51ee93360c"
+          "outcome": "completed",
+          "record_sha256": "afc3ea2089edf94127102d74183fc97e8cfe5e50f777e7423116bc06bd1db649",
+          "session": "S03-20261219-192318"
         },
         {
-          "id": "A075",
+          "acquisition_id": "A077",
+          "id": "A077",
           "lines_sha256": "bfbeeb8b9d14afcdcc9fec8388113a4666a9895958d15895112e9c66a4e648be",
-          "record_sha256": "0b2ef8056ac3d2cf4728d6a5be4432633165bbb3233b72fc4c95edb80bbeea4b"
+          "outcome": "completed",
+          "record_sha256": "2d51a50b78087b7bcdd9de4baa15dcbeb6973fb63852d55c6b3af7d0ae7944f4",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "offchannel_copies",
@@ -17306,9 +17796,12 @@
     "rate": {
       "captures": [
         {
+          "acquisition_id": "A008",
           "id": "A008",
           "lines_sha256": "55da30d73536618629869fa318fce04c532acf19580195fa584b154eb0f749a0",
-          "record_sha256": "a09ca83fbed4135e2c816985c5c4c5d250912c10a4a9bfac72c4fb23d94493fd"
+          "outcome": "completed",
+          "record_sha256": "c067eaf26a0d4ca1f461f7e83829919c5f26daa9763e7c4a8fe48abe72fd7052",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "rate",
@@ -17476,9 +17969,12 @@
     "receiver_emission": {
       "captures": [
         {
-          "id": "A077",
+          "acquisition_id": "A079",
+          "id": "A079",
           "lines_sha256": "23cde6b96696c706ba30644359957907ff08078a0a24d6071d67981a5203a99e",
-          "record_sha256": "9835b779d01536b0849aec3f39bba6db04b13ca57d9ad5a16af8e07b11eb1402"
+          "outcome": "completed",
+          "record_sha256": "abe4290bc34e351309f491e92e6c95522aae3afb7c4c483d9634745b82cb19f3",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "receiver_emission",
@@ -17503,27 +17999,27 @@
         "rssi_median": -31.0,
         "search_order": [
           {
-            "aid": "A073",
+            "aid": "A075",
             "ch": 50,
             "outcome": "completed"
           },
           {
-            "aid": "A075",
+            "aid": "A077",
             "ch": 52,
             "outcome": "completed"
           },
           {
-            "aid": "A077",
+            "aid": "A079",
             "ch": 51,
             "outcome": "completed"
           },
           {
-            "aid": "A078",
+            "aid": "A080",
             "ch": 53,
             "outcome": "completed"
           },
           {
-            "aid": "A079",
+            "aid": "A081",
             "ch": 49,
             "outcome": "completed"
           }
@@ -17533,9 +18029,12 @@
     "receiver_windows": {
       "captures": [
         {
-          "id": "A077",
+          "acquisition_id": "A079",
+          "id": "A079",
           "lines_sha256": "23cde6b96696c706ba30644359957907ff08078a0a24d6071d67981a5203a99e",
-          "record_sha256": "9835b779d01536b0849aec3f39bba6db04b13ca57d9ad5a16af8e07b11eb1402"
+          "outcome": "completed",
+          "record_sha256": "abe4290bc34e351309f491e92e6c95522aae3afb7c4c483d9634745b82cb19f3",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "receiver_windows",
@@ -17563,9 +18062,12 @@
     "startup_rare_frames": {
       "captures": [
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e6b9ef239b8437801f1690074c6d0ef0e24dc480ff3f9a36e7158c1f68793fed",
-          "record_sha256": "41260fa71b18277f95c0cae19e9dc060b4f85a48d59460d3fbcc84cdec549763"
+          "outcome": "completed",
+          "record_sha256": "ab93cf980f84caa6da8debb7dc1f364313cbb0fe47e684d43cdc6ef5acc377b4",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "startup_rare_frames",
@@ -17582,15 +18084,18 @@
     "sync": {
       "captures": [
         {
+          "acquisition_id": "A008",
           "id": "A008",
           "lines_sha256": "55da30d73536618629869fa318fce04c532acf19580195fa584b154eb0f749a0",
-          "record_sha256": "a09ca83fbed4135e2c816985c5c4c5d250912c10a4a9bfac72c4fb23d94493fd"
+          "outcome": "completed",
+          "record_sha256": "c067eaf26a0d4ca1f461f7e83829919c5f26daa9763e7c4a8fe48abe72fd7052",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "sync",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "constant_prefix_hex": "cdcfcfcfcf338fd5e091e37c366daf2b1293fb022d951bfb3bfe6c28ee09ff97",
         "rotations_in_run": [
@@ -17616,15 +18121,18 @@
     "sync_reanchored": {
       "captures": [
         {
+          "acquisition_id": "A038",
           "id": "A038",
           "lines_sha256": "1dbe369fd0b28db8ce5bbb51f364e2820a0e9eadc25d998bab5af152d919f7c2",
-          "record_sha256": "862b276aea916ead4910ba1ac44a19c7ed8a8237c10fd620d6318ff915c349c0"
+          "outcome": "completed",
+          "record_sha256": "ab85c040ba8c04a8059b35367649a50f1e9629b53975e4f96bcda45e361c3d60",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "sync_reanchored",
       "provenance": "RECORDED",
       "source_label": "DERIVED",
-      "status": "inferred",
+      "status": "measured",
       "value": {
         "previous": "373f3f3f",
         "rotations": [
@@ -17640,9 +18148,12 @@
     "sync_shift_artifact": {
       "captures": [
         {
+          "acquisition_id": "A062",
           "id": "A062",
           "lines_sha256": "edc2d4f76b1edc3a7c77f95554c0df9f2c97dbddb0f442b346d4012f5aa2fd4e",
-          "record_sha256": "4d5fa787078ce3723a7d9416bb92f905081c624ba8f021118262f7cd6d671470"
+          "outcome": "completed",
+          "record_sha256": "46909f2dbfb6bdbf3cf377c6bd2fdb5cd3ea5c2df9c06cc3727037e7cafb42a7",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "sync_shift_artifact",
@@ -17659,9 +18170,12 @@
     "timing": {
       "captures": [
         {
-          "id": "A069",
+          "acquisition_id": "A071",
+          "id": "A071",
           "lines_sha256": "b83ceb6df6d37276598ec49e296b5a85e402ed141f4e61912a7ed9395f0fa146",
-          "record_sha256": "cb5eaa8c15f9335ac7e0ce92ffa65faea67a8733be530750e9d140e59a56a626"
+          "outcome": "completed",
+          "record_sha256": "2a0c054cb7faf3ec5b5c936b59d017a7821e4785e2d3d74aa5ada4d1545b1502",
+          "session": "S03-20261219-192318"
         }
       ],
       "finding_id": "timing",
@@ -17737,11 +18251,11 @@
   "selected_profile": "two_motor_toy_aircraft",
   "source": {
     "analysis": "001",
-    "collection": "20261219-181838-protocol-compiler-regression",
+    "collection": "20261219-192317-protocol-compiler-regression",
     "evidence_level": "engine observations",
     "mode": "replay",
     "provenance": "RECORDED",
-    "result_sha256": "0235dd3c803f14111af6156f343f38e00a222585272c810646fc96c6f7c6baaa",
-    "session": "S03-20261219-181839"
+    "result_sha256": "a38dd58afdacc31d43290d4889faa7264ee729f26dfca445ec6ef864f209d0b0",
+    "session": "S03-20261219-192318"
   }
 }

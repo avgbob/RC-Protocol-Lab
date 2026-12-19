@@ -7,9 +7,12 @@
         {
           "captures": [
             {
+              "acquisition_id": "A004",
               "id": "A004",
               "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-              "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+              "outcome": "completed",
+              "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+              "session": "S02-20261219-192317"
             }
           ],
           "finding_id": "family_1",
@@ -47,6 +50,7 @@
       "status": "measured"
     }
   ],
+  "contradictions": [],
   "decision": "source-regression-only",
   "format": "hdng-protocol-spec/1",
   "hardware_capability": {
@@ -56,8 +60,8 @@
   },
   "hardware_tx_enabled": false,
   "identification": {
-    "abstain": false,
-    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. 2 protocol(s) named as leading candidate(s), supported on 3 feature(s) (1 distinctive); 8 supported and uncontradicted, 91 contradicted, 8 with no comparable value; the transmitter may also be outside the database.",
+    "abstain": true,
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 8 supported, uncontradicted protocol(s) are listed, none is named. 8 supported and uncontradicted, 91 contradicted, 8 with no comparable value; the transmitter may also be outside the database.",
     "consistent": [
       {
         "contradictions": [],
@@ -69,6 +73,7 @@
         ],
         "protocol": "DM002",
         "source_file": "Multiprotocol/DM002_nrf24l01.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -162,6 +167,7 @@
         ],
         "protocol": "Q90C",
         "source_file": "Multiprotocol/Q90C_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -256,6 +262,7 @@
         ],
         "protocol": "BlueFly",
         "source_file": "Multiprotocol/Bluefly_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -330,6 +337,7 @@
         ],
         "protocol": "Skyartc",
         "source_file": "Multiprotocol/Skyartec_cc2500.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (1 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -380,6 +388,7 @@
         ],
         "protocol": "Q303",
         "source_file": "Multiprotocol/Q303_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (0 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -456,6 +465,7 @@
         ],
         "protocol": "DSM",
         "source_file": "Multiprotocol/DSM_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -510,6 +520,7 @@
         ],
         "protocol": "J6 Pro",
         "source_file": "Multiprotocol/J6Pro_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -564,6 +575,7 @@
         ],
         "protocol": "Losi",
         "source_file": "Multiprotocol/Losi_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -8218,11 +8230,8 @@
       "upstream_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
       "upstream_repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
     },
-    "frozen_result_sha256": "0609ffe5f18b5cf0226cd61446b591ac33e459613035ec3a19d5da180eb21b4a",
-    "leading": [
-      "DM002",
-      "Q90C"
-    ],
+    "frozen_result_sha256": "3bb043983306beb3ffc4fe927679ce9b9cd7c9e8ce4a9a5d0b0c1603f9814f09",
+    "leading": [],
     "observations": {
       "bitrate": {
         "evidence": [
@@ -8280,7 +8289,7 @@
     },
     "unknown_alternative": {
       "protocol": "UNKNOWN (not in the database)",
-      "statement": "the transmitter may use a protocol that is not in this database (another firmware, a variant, a newer version); it predicts nothing, so no observation can contradict it. It is an open alternative beside the named candidate(s).",
+      "statement": "the transmitter may use a protocol that is not in this database (another firmware, a variant, a newer version); it predicts nothing, so no observation can contradict it. It is an open alternative; no database protocol is named.",
       "status": "always open"
     },
     "untestable": [
@@ -8370,7 +8379,8 @@
           "kind": "rssiscan",
           "operator_phase": "tx_on",
           "params": {},
-          "request_id": "tx-evidence-rate"
+          "request_id": "tx-evidence-rate",
+          "resolves": "rate"
         },
         "active": false,
         "id": "rssi_occupancy",
@@ -8395,7 +8405,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-framing"
+          "request_id": "tx-evidence-framing",
+          "resolves": "framing"
         },
         "active": false,
         "id": "address_from_bits",
@@ -8420,7 +8431,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-check_coverage"
+          "request_id": "tx-evidence-check_coverage",
+          "resolves": "check_coverage"
         },
         "active": false,
         "id": "address_from_bits",
@@ -8445,7 +8457,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-inner_check"
+          "request_id": "tx-evidence-inner_check",
+          "resolves": "inner_check"
         },
         "active": false,
         "id": "address_from_bits",
@@ -8470,7 +8483,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-membership_link_rest"
+          "request_id": "tx-evidence-membership_link_rest",
+          "resolves": "membership_link_rest"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8495,7 +8509,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-byte_roles"
+          "request_id": "tx-evidence-byte_roles",
+          "resolves": "byte_roles"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8520,7 +8535,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-link_channel"
+          "request_id": "tx-evidence-link_channel",
+          "resolves": "link_channel"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8545,7 +8561,34 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-fields"
+          "request_id": "tx-evidence-control_fields",
+          "resolves": "control_fields"
+        },
+        "active": false,
+        "id": "packets_on_channel",
+        "purpose": "Capture independent repeated control positions and resolve the control encoding.",
+        "requires_operator_review": true
+      },
+      "captures": [],
+      "finding_id": null,
+      "property": "control_fields",
+      "provenance": null,
+      "reason": "decoded payload log cannot establish physical protocol or complete state machine",
+      "status": "unresolved"
+    },
+    {
+      "blocks": [
+        "offline-candidate",
+        "live-protocol"
+      ],
+      "capture_request": {
+        "acquisition": {
+          "format": "hdng-acquisition-request/3",
+          "kind": "rxraw",
+          "operator_phase": "link_rest",
+          "params": {},
+          "request_id": "tx-evidence-fields",
+          "resolves": "fields"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8570,7 +8613,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-identities"
+          "request_id": "tx-evidence-identities",
+          "resolves": "identities"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8595,7 +8639,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-timing"
+          "request_id": "tx-evidence-timing",
+          "resolves": "timing"
         },
         "active": false,
         "id": "slot_period",
@@ -8619,7 +8664,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-duplicates"
+          "request_id": "tx-evidence-duplicates",
+          "resolves": "duplicates"
         },
         "active": false,
         "id": "slot_period",
@@ -8643,7 +8689,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-hop_timing"
+          "request_id": "tx-evidence-hop_timing",
+          "resolves": "hop_timing"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8664,14 +8711,15 @@
       "capture_request": {
         "acquisition": {
           "format": "hdng-acquisition-request/3",
-          "kind": "rxraw",
+          "kind": "rssiscan",
           "operator_phase": "startup",
           "params": {},
-          "request_id": "tx-evidence-bind_transition"
+          "request_id": "tx-evidence-bind_transition",
+          "resolves": "bind_transition"
         },
         "active": false,
-        "id": "packets_on_channel",
-        "purpose": "Capture stock transmitter startup and bind transition with operator state markers.",
+        "id": "rssi_occupancy",
+        "purpose": "Survey bind-stage activity as a prerequisite to a timed bind/link transition capture.",
         "requires_operator_review": true
       },
       "captures": [],
@@ -8691,7 +8739,8 @@
           "kind": "rxraw",
           "operator_phase": "link_loss",
           "params": {},
-          "request_id": "tx-evidence-failsafe"
+          "request_id": "tx-evidence-failsafe",
+          "resolves": "failsafe"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -8710,24 +8759,36 @@
     "channels": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "15749612661f84a3d73b97b844502e7d93f67bda2cdc4c9724699a75ebf5f796"
+          "outcome": "completed",
+          "record_sha256": "16cb5dd49ba0e1def3641182f9c27b373c11a89ab2363d476ed5356d15d1f312",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "37448505223b5014f006042ec2361035f6d7df76bb23bde99a9b9d8612fedcf2"
+          "outcome": "completed",
+          "record_sha256": "10e8cab043de42a11984ebcd5900bd09a05874535a119be6f4f8adddec98e7d6",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "03acbd9de12b785c345f76d897777b57de532c35e7290e4f8a5cc52ff87b05f7"
+          "outcome": "completed",
+          "record_sha256": "ee23bad0d33bf3f142422531f410b4aeb25949a0de6a2cd3b1e7a1a8d09a98f0",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-          "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+          "outcome": "completed",
+          "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+          "session": "S02-20261219-192317"
         }
       ],
       "finding_id": "channels",
@@ -8774,9 +8835,12 @@
     "family_1": {
       "captures": [
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-          "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+          "outcome": "completed",
+          "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+          "session": "S02-20261219-192317"
         }
       ],
       "finding_id": "family_1",
@@ -8807,9 +8871,12 @@
     "family_1_roles": {
       "captures": [
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-          "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+          "outcome": "completed",
+          "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+          "session": "S02-20261219-192317"
         }
       ],
       "finding_id": "family_1_roles",
@@ -8857,24 +8924,36 @@
     "import_parse": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "15749612661f84a3d73b97b844502e7d93f67bda2cdc4c9724699a75ebf5f796"
+          "outcome": "completed",
+          "record_sha256": "16cb5dd49ba0e1def3641182f9c27b373c11a89ab2363d476ed5356d15d1f312",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "37448505223b5014f006042ec2361035f6d7df76bb23bde99a9b9d8612fedcf2"
+          "outcome": "completed",
+          "record_sha256": "10e8cab043de42a11984ebcd5900bd09a05874535a119be6f4f8adddec98e7d6",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "03acbd9de12b785c345f76d897777b57de532c35e7290e4f8a5cc52ff87b05f7"
+          "outcome": "completed",
+          "record_sha256": "ee23bad0d33bf3f142422531f410b4aeb25949a0de6a2cd3b1e7a1a8d09a98f0",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-          "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+          "outcome": "completed",
+          "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+          "session": "S02-20261219-192317"
         }
       ],
       "finding_id": "import_parse",
@@ -8913,24 +8992,36 @@
     "intervals": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "15749612661f84a3d73b97b844502e7d93f67bda2cdc4c9724699a75ebf5f796"
+          "outcome": "completed",
+          "record_sha256": "16cb5dd49ba0e1def3641182f9c27b373c11a89ab2363d476ed5356d15d1f312",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "37448505223b5014f006042ec2361035f6d7df76bb23bde99a9b9d8612fedcf2"
+          "outcome": "completed",
+          "record_sha256": "10e8cab043de42a11984ebcd5900bd09a05874535a119be6f4f8adddec98e7d6",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "03acbd9de12b785c345f76d897777b57de532c35e7290e4f8a5cc52ff87b05f7"
+          "outcome": "completed",
+          "record_sha256": "ee23bad0d33bf3f142422531f410b4aeb25949a0de6a2cd3b1e7a1a8d09a98f0",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-          "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+          "outcome": "completed",
+          "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+          "session": "S02-20261219-192317"
         }
       ],
       "finding_id": "intervals",
@@ -8970,24 +9061,36 @@
     "tool_reported_settings": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "15749612661f84a3d73b97b844502e7d93f67bda2cdc4c9724699a75ebf5f796"
+          "outcome": "completed",
+          "record_sha256": "16cb5dd49ba0e1def3641182f9c27b373c11a89ab2363d476ed5356d15d1f312",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "37448505223b5014f006042ec2361035f6d7df76bb23bde99a9b9d8612fedcf2"
+          "outcome": "completed",
+          "record_sha256": "10e8cab043de42a11984ebcd5900bd09a05874535a119be6f4f8adddec98e7d6",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "03acbd9de12b785c345f76d897777b57de532c35e7290e4f8a5cc52ff87b05f7"
+          "outcome": "completed",
+          "record_sha256": "ee23bad0d33bf3f142422531f410b4aeb25949a0de6a2cd3b1e7a1a8d09a98f0",
+          "session": "S02-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "1ee93be4e4424eeac0a7cb55523c05bc4c1a483f4e1c85fd0ad3cebee84a04ed",
-          "record_sha256": "ad29b215655dab7df97330edad35d52faef9b162ef48d507ba812cf0b9d2a51f"
+          "outcome": "completed",
+          "record_sha256": "623f7a4f5b6eed1c1ff3062cb7ae5bf2d520d66f00c37556ead89c1fa72977ef",
+          "session": "S02-20261219-192317"
         }
       ],
       "finding_id": "tool_reported_settings",
@@ -9027,12 +9130,12 @@
   "selected_profile": "sgf22_f22",
   "source": {
     "analysis": "001",
-    "collection": "20261219-181838-protocol-compiler-regression",
+    "collection": "20261219-192317-protocol-compiler-regression",
     "evidence_level": "payload",
     "mode": "import",
     "provenance": "RECORDED",
-    "result_sha256": "0609ffe5f18b5cf0226cd61446b591ac33e459613035ec3a19d5da180eb21b4a",
-    "session": "S02-20261219-181839"
+    "result_sha256": "3bb043983306beb3ffc4fe927679ce9b9cd7c9e8ce4a9a5d0b0c1603f9814f09",
+    "session": "S02-20261219-192317"
   },
   "source_profile": {
     "backend": {

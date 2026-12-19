@@ -7,9 +7,12 @@
         {
           "captures": [
             {
+              "acquisition_id": "A032",
               "id": "A032",
               "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-              "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+              "outcome": "completed",
+              "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+              "session": "S01-20261219-192317"
             }
           ],
           "finding_id": "family_1",
@@ -53,9 +56,12 @@
         {
           "captures": [
             {
+              "acquisition_id": "A021",
               "id": "A021",
               "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-              "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+              "outcome": "completed",
+              "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+              "session": "S01-20261219-192317"
             }
           ],
           "finding_id": "family_2",
@@ -91,6 +97,7 @@
       "status": "measured"
     }
   ],
+  "contradictions": [],
   "decision": "source-regression-only",
   "format": "hdng-protocol-spec/1",
   "hardware_capability": {
@@ -100,8 +107,8 @@
   },
   "hardware_tx_enabled": false,
   "identification": {
-    "abstain": false,
-    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. 5 protocol(s) named as leading candidate(s), supported on 3 feature(s) (1 distinctive); 17 supported and uncontradicted, 82 contradicted, 8 with no comparable value; the transmitter may also be outside the database.",
+    "abstain": true,
+    "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of transmitters. No protocol named: no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload length and channels alone fit many protocols; the 17 supported, uncontradicted protocol(s) are listed, none is named. 17 supported and uncontradicted, 82 contradicted, 8 with no comparable value; the transmitter may also be outside the database.",
     "consistent": [
       {
         "contradictions": [],
@@ -113,6 +120,7 @@
         ],
         "protocol": "MT99XX",
         "source_file": "Multiprotocol/MT99xx_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -266,6 +274,7 @@
         ],
         "protocol": "MT99XX2",
         "source_file": "Multiprotocol/MT99xx_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -419,6 +428,7 @@
         ],
         "protocol": "Shenqi2",
         "source_file": "Multiprotocol/SHENQI2_nrf24l01.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -571,6 +581,7 @@
         ],
         "protocol": "V761",
         "source_file": "Multiprotocol/V761_nrf24l01.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -724,6 +735,7 @@
         ],
         "protocol": "YuXiang",
         "source_file": "Multiprotocol/Yuxiang_nrf24l01.ino",
+        "structural_supports": [],
         "summary": "supported on 3 feature(s) (1 distinctive), contradicted on 0, unknown on 1",
         "supports": [
           {
@@ -877,6 +889,7 @@
         ],
         "protocol": "JIABAILE",
         "source_file": "Multiprotocol/JIABAILE_nrf24l01.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -982,6 +995,7 @@
         ],
         "protocol": "Kyosho3",
         "source_file": "Multiprotocol/Kyosho3_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -1087,6 +1101,7 @@
         ],
         "protocol": "Scorpio",
         "source_file": "Multiprotocol/Scorpio_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -1192,6 +1207,7 @@
         ],
         "protocol": "WL91x",
         "source_file": "Multiprotocol/WL91X_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -1296,6 +1312,7 @@
         ],
         "protocol": "XK2",
         "source_file": "Multiprotocol/XK2_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -1400,6 +1417,7 @@
         ],
         "protocol": "YD717",
         "source_file": "Multiprotocol/YD717_nrf24l01.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (1 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -1506,6 +1524,7 @@
         ],
         "protocol": "Ansluta",
         "source_file": "Multiprotocol/IKEA_Ansluta_cc2500.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (1 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -1560,6 +1579,7 @@
         ],
         "protocol": "E01X",
         "source_file": "Multiprotocol/E01X_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (1 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -1613,6 +1633,7 @@
         ],
         "protocol": "Q303",
         "source_file": "Multiprotocol/Q303_ccnrf.ino",
+        "structural_supports": [],
         "summary": "supported on 2 feature(s) (0 distinctive), contradicted on 0, unknown on 2",
         "supports": [
           {
@@ -1746,6 +1767,7 @@
         ],
         "protocol": "DSM",
         "source_file": "Multiprotocol/DSM_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -1829,6 +1851,7 @@
         ],
         "protocol": "J6 Pro",
         "source_file": "Multiprotocol/J6Pro_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -1912,6 +1935,7 @@
         ],
         "protocol": "Losi",
         "source_file": "Multiprotocol/Losi_cyrf6936.ino",
+        "structural_supports": [],
         "summary": "supported on 1 feature(s) (0 distinctive), contradicted on 0, unknown on 3",
         "supports": [
           {
@@ -12864,14 +12888,8 @@
       "upstream_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
       "upstream_repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
     },
-    "frozen_result_sha256": "24df45508a24ba5021f65179d35daec5ec250270a87ba316136f7372315bc354",
-    "leading": [
-      "MT99XX",
-      "MT99XX2",
-      "Shenqi2",
-      "V761",
-      "YuXiang"
-    ],
+    "frozen_result_sha256": "1602140ffba6fb38d4552337ca968b4d854055e7d77dc3bdcc0ef6531030415e",
+    "leading": [],
     "observations": {
       "bitrate": {
         "evidence": [
@@ -13018,7 +13036,7 @@
     },
     "unknown_alternative": {
       "protocol": "UNKNOWN (not in the database)",
-      "statement": "the transmitter may use a protocol that is not in this database (another firmware, a variant, a newer version); it predicts nothing, so no observation can contradict it. It is an open alternative beside the named candidate(s).",
+      "statement": "the transmitter may use a protocol that is not in this database (another firmware, a variant, a newer version); it predicts nothing, so no observation can contradict it. It is an open alternative; no database protocol is named.",
       "status": "always open"
     },
     "untestable": [
@@ -13108,7 +13126,8 @@
           "kind": "rssiscan",
           "operator_phase": "tx_on",
           "params": {},
-          "request_id": "tx-evidence-rate"
+          "request_id": "tx-evidence-rate",
+          "resolves": "rate"
         },
         "active": false,
         "id": "rssi_occupancy",
@@ -13133,7 +13152,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-framing"
+          "request_id": "tx-evidence-framing",
+          "resolves": "framing"
         },
         "active": false,
         "id": "address_from_bits",
@@ -13158,7 +13178,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-check_coverage"
+          "request_id": "tx-evidence-check_coverage",
+          "resolves": "check_coverage"
         },
         "active": false,
         "id": "address_from_bits",
@@ -13183,7 +13204,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-inner_check"
+          "request_id": "tx-evidence-inner_check",
+          "resolves": "inner_check"
         },
         "active": false,
         "id": "address_from_bits",
@@ -13208,7 +13230,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-membership_link_rest"
+          "request_id": "tx-evidence-membership_link_rest",
+          "resolves": "membership_link_rest"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13233,7 +13256,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-byte_roles"
+          "request_id": "tx-evidence-byte_roles",
+          "resolves": "byte_roles"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13258,7 +13282,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-link_channel"
+          "request_id": "tx-evidence-link_channel",
+          "resolves": "link_channel"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13283,7 +13308,34 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-fields"
+          "request_id": "tx-evidence-control_fields",
+          "resolves": "control_fields"
+        },
+        "active": false,
+        "id": "packets_on_channel",
+        "purpose": "Capture independent repeated control positions and resolve the control encoding.",
+        "requires_operator_review": true
+      },
+      "captures": [],
+      "finding_id": null,
+      "property": "control_fields",
+      "provenance": null,
+      "reason": "decoded payload log cannot establish physical protocol or complete state machine",
+      "status": "unresolved"
+    },
+    {
+      "blocks": [
+        "offline-candidate",
+        "live-protocol"
+      ],
+      "capture_request": {
+        "acquisition": {
+          "format": "hdng-acquisition-request/3",
+          "kind": "rxraw",
+          "operator_phase": "link_rest",
+          "params": {},
+          "request_id": "tx-evidence-fields",
+          "resolves": "fields"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13308,7 +13360,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-identities"
+          "request_id": "tx-evidence-identities",
+          "resolves": "identities"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13333,7 +13386,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-timing"
+          "request_id": "tx-evidence-timing",
+          "resolves": "timing"
         },
         "active": false,
         "id": "slot_period",
@@ -13357,7 +13411,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-duplicates"
+          "request_id": "tx-evidence-duplicates",
+          "resolves": "duplicates"
         },
         "active": false,
         "id": "slot_period",
@@ -13381,7 +13436,8 @@
           "kind": "rxraw",
           "operator_phase": "link_rest",
           "params": {},
-          "request_id": "tx-evidence-hop_timing"
+          "request_id": "tx-evidence-hop_timing",
+          "resolves": "hop_timing"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13402,14 +13458,15 @@
       "capture_request": {
         "acquisition": {
           "format": "hdng-acquisition-request/3",
-          "kind": "rxraw",
+          "kind": "rssiscan",
           "operator_phase": "startup",
           "params": {},
-          "request_id": "tx-evidence-bind_transition"
+          "request_id": "tx-evidence-bind_transition",
+          "resolves": "bind_transition"
         },
         "active": false,
-        "id": "packets_on_channel",
-        "purpose": "Capture stock transmitter startup and bind transition with operator state markers.",
+        "id": "rssi_occupancy",
+        "purpose": "Survey bind-stage activity as a prerequisite to a timed bind/link transition capture.",
         "requires_operator_review": true
       },
       "captures": [],
@@ -13429,7 +13486,8 @@
           "kind": "rxraw",
           "operator_phase": "link_loss",
           "params": {},
-          "request_id": "tx-evidence-failsafe"
+          "request_id": "tx-evidence-failsafe",
+          "resolves": "failsafe"
         },
         "active": false,
         "id": "packets_on_channel",
@@ -13448,164 +13506,260 @@
     "channels": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "6ab96bcf7652d2a80d7fc53bcdd160ffd9453107138acc382808a278942f1370"
+          "outcome": "completed",
+          "record_sha256": "b4c9a026d538ee767821fe4fb0eda6065c328bc7baef3b399ac002441a9d6296",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "216e446230ee56a5bc4ca670d0959143ca89128592a61b1a9f277ef76e977b6f"
+          "outcome": "completed",
+          "record_sha256": "0769624436aacffdf5acf3a29af02f86a214a37f56c9a81d0026137bb0b74fe7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1bb61800c2de690816c769455c61089e05a906221df4244fb2ca7d8798a45207"
+          "outcome": "completed",
+          "record_sha256": "74a630ea9185c58c37e521d06f9da20761c24b433974aa9f43ca660c9d6861e0",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "f0fdb538c3bf7e8933a0c8310fda05966f8f503952a09f07164782bc04cf2f3b"
+          "outcome": "completed",
+          "record_sha256": "2f86186e9eca75fcb663fc49208bfc59995b672b4b3490cdff8c48caa04292ea",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "af110cf1b732bc9edacc23374d17da46767d74621dc6da7b4a28fea9a5a4ba49"
+          "outcome": "completed",
+          "record_sha256": "ad5c4a63e93771df1a02eed3564a89285b63e8397a3ee38253d25f37efd7a493",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A006",
           "id": "A006",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "2ad718e289232030b044e626a92ba878542c88853ba558f6e79271fc439b40d9"
+          "outcome": "completed",
+          "record_sha256": "717bc8b1e475e2ab58cc05e182eb109ca0d01cb58a0ebde4d3a2527c6f10b5c5",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A007",
           "id": "A007",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "50cef04a417c8fe59a70ef187755297e6f29f68813d90840443b815d89befe06"
+          "outcome": "completed",
+          "record_sha256": "f78e2ecae983afbaccce571fe30e3ae40ac9f13542ac640a9a9e8d2fb651303c",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A008",
           "id": "A008",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "8fbbcdb58b0dd76cdf41b03ea8fc313453bc83cbee62c96b404ee85d8e61b8fb"
+          "outcome": "completed",
+          "record_sha256": "4e0d407b7845a0da0c9873b911d9d11b90a5a9eea840b849dbcad659756282bf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A009",
           "id": "A009",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cc278fbc685ae001b53192878a1b84f5c1e2f5ec4e22436a7bf207112a40a7c6"
+          "outcome": "completed",
+          "record_sha256": "104e2a2ed0002ca4a82e77d38f5df4b39235c3d073d09c5d0c8fad52a7a9543a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A010",
           "id": "A010",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "881e8f13aa2718db0dbfbd9e3784285165b752c044e311a9f38c0d5dea251288"
+          "outcome": "completed",
+          "record_sha256": "b7dd90342b10a4bdb091fdf9d4ee7348e7109147f1c830895e6027ac4333363f",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A011",
           "id": "A011",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce2ab18b4c2ed0768e95c106f83b642ed31c0aa4234cdf051cdf86c4e9483be3"
+          "outcome": "completed",
+          "record_sha256": "18dca17bc6529d79f3a0332f62ed1f6967ae6891d74593e40cf2e3249704c3d7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A012",
           "id": "A012",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "196fc26ec5e65e2c231f86b0e0a548b94009fcf9718155f81a010aee3bea98fd"
+          "outcome": "completed",
+          "record_sha256": "f793cff8ecdb13005fdee22210ba61b10ee933e07346c92f6e37cf024c53c453",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A013",
           "id": "A013",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1ad3db5ef812ca9cca24e36bf4ce4afdd5835eb49879bc18cf49ded5fab68197"
+          "outcome": "completed",
+          "record_sha256": "b865af61cfc292ce945a8f7ad4d4c237bb2615eaa41727d7f41b9a5617ac19b3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A014",
           "id": "A014",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "5fdbb2a21e2a36b23031e2a9b9c2bd56a3447033932288ef00d8624b4f039398"
+          "outcome": "completed",
+          "record_sha256": "2de97d435293e96436b9c2bbaf8f3cb109a13258b1894f505f0a2ebd9df47f94",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A015",
           "id": "A015",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "63ebeee4e5c6e40d237df8895728c71d092dc2385cf96b73eaf399b66bdee063"
+          "outcome": "completed",
+          "record_sha256": "278871f24e7a8d37ab0aca8f427d58b874116f8760be6ec59113ce1fca5d64e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A016",
           "id": "A016",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bda1f8cd11ac0b4d84ecc954de1403d86b664311e12d15bce6e981aeaf13745a"
+          "outcome": "completed",
+          "record_sha256": "b981d2b1665ff401ffeeca82b0a4e7066aaf8ef9692af78a94fb12f7db8fc0cf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A017",
           "id": "A017",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "dab2490e65eec7da342e60b9f2c96c14b392d9836279f90d3409d0c52b26c914"
+          "outcome": "completed",
+          "record_sha256": "498e8d535f7485bfc8fcc6e869be0db128114865e3302b43e4f3742061cb764a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A018",
           "id": "A018",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "a063a224d56741e6c4c6f602dac30910e20c21bd003bce0993a9fe2f4b84d319"
+          "outcome": "completed",
+          "record_sha256": "740aafddc0feba6b8e7d4c168294b22a35bb34221e2f798c7ee831bd4da35db2",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A019",
           "id": "A019",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cb82b297f82d2d83e3864e5ce557400c5f97596d3fd992cacefc5785ad661f44"
+          "outcome": "completed",
+          "record_sha256": "51075186980311ebfb20a048cc42c7166e50b093155fa4d21cd47162081c587d",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A020",
           "id": "A020",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ca27872fd18993e3154e32d81d317e03a2705db8f696ee489a9ad52329b805d8"
+          "outcome": "completed",
+          "record_sha256": "08c12121867c1971248c03c9b94cd6acf18583816e8250018c755338239f8338",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-          "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+          "outcome": "completed",
+          "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A022",
           "id": "A022",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bd35fcedd9e88afcbf00e51fe24b96968b2799dab6cf81df0fffafab56b8b4ea"
+          "outcome": "completed",
+          "record_sha256": "00d042d99f5fc12f964900bcb591cc0639d11da883b779a0edeffe9b94dcd756",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A023",
           "id": "A023",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "e91eec2f4867a2d1ba184cf6048696c51f0f181a0884f424c831b610d045c5b4"
+          "outcome": "completed",
+          "record_sha256": "31ad36ed69811133fe527c5cbd2f7d54cb473c5e45c4a301951a0f26f1dcc4e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A024",
           "id": "A024",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "179c8a33c22a49adc9f8fcf10da5cd168c85f5eea1e811eb400729ce5b588e70"
+          "outcome": "completed",
+          "record_sha256": "748df97cdda282d20c6b5c1711a4ea65e9f64fd746225e89604459d91daac4eb",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "07cac19138ac4dd3914a00c4f9ca0b526c582169f9cd1a5cc5a71e78ea848994"
+          "outcome": "completed",
+          "record_sha256": "463343b55c4d0a519a9db04bf49884be0bac17afd223a3b16ef40409071c94fd",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A026",
           "id": "A026",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cff5bc4669b281b418eb7fce4dbd47b031e7697f72c9eb7e89259a0d28a70e1f"
+          "outcome": "completed",
+          "record_sha256": "0c9c7dd343116c636249d42f84fbd09150568192d8f5646516c25c21ab874bf3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A027",
           "id": "A027",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "34136813b3c586703150220ca2da78181ccd64eab0dfc4fa44578288fdbad362"
+          "outcome": "completed",
+          "record_sha256": "42e525bb114c9f23c167e10526724ce8b705030d123f67f04b542b79d4792251",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A028",
           "id": "A028",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce9eb6a2f9017fde4bb5d5b0d93e7fed923d58ee8ee9e16a0b2173c5f70e27d8"
+          "outcome": "completed",
+          "record_sha256": "cb24cf332ee3aeeac82bfd711f1c831c80908686a5625b037a22a366a0c775ae",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A029",
           "id": "A029",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4c8ab5a9c632604ff115b8eaaa9baaf32d1d7c08d1f8df45d10a0116d1a77ba8"
+          "outcome": "completed",
+          "record_sha256": "10d63893d5ca1b263f98e1a636828f3ea95961e6556b46fd34364f852d3630f3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A030",
           "id": "A030",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4050fb0d7c11007b4f55686934d4ed9812d0feb8014990179150de8acb490ca9"
+          "outcome": "completed",
+          "record_sha256": "6a33542234c60e14890641e8b5a1f69aec421c38cc4c2faa3d39d872f14cc5f1",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "fa8ff39f88bd1eecd1f490095ec25d22e77badfd341b38e540a7481470852977"
+          "outcome": "completed",
+          "record_sha256": "fed96d4327f057da25d5c3507340d23ff2094938fae5f93914f604c1ce2b50e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A032",
           "id": "A032",
           "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-          "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+          "outcome": "completed",
+          "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "channels",
@@ -13671,9 +13825,12 @@
     "family_1": {
       "captures": [
         {
+          "acquisition_id": "A032",
           "id": "A032",
           "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-          "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+          "outcome": "completed",
+          "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "family_1",
@@ -13705,9 +13862,12 @@
     "family_1_roles": {
       "captures": [
         {
+          "acquisition_id": "A032",
           "id": "A032",
           "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-          "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+          "outcome": "completed",
+          "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "family_1_roles",
@@ -13739,9 +13899,12 @@
     "family_2": {
       "captures": [
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-          "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+          "outcome": "completed",
+          "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "family_2",
@@ -13769,9 +13932,12 @@
     "family_2_roles": {
       "captures": [
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-          "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+          "outcome": "completed",
+          "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "family_2_roles",
@@ -13801,164 +13967,260 @@
     "import_parse": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "6ab96bcf7652d2a80d7fc53bcdd160ffd9453107138acc382808a278942f1370"
+          "outcome": "completed",
+          "record_sha256": "b4c9a026d538ee767821fe4fb0eda6065c328bc7baef3b399ac002441a9d6296",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "216e446230ee56a5bc4ca670d0959143ca89128592a61b1a9f277ef76e977b6f"
+          "outcome": "completed",
+          "record_sha256": "0769624436aacffdf5acf3a29af02f86a214a37f56c9a81d0026137bb0b74fe7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1bb61800c2de690816c769455c61089e05a906221df4244fb2ca7d8798a45207"
+          "outcome": "completed",
+          "record_sha256": "74a630ea9185c58c37e521d06f9da20761c24b433974aa9f43ca660c9d6861e0",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "f0fdb538c3bf7e8933a0c8310fda05966f8f503952a09f07164782bc04cf2f3b"
+          "outcome": "completed",
+          "record_sha256": "2f86186e9eca75fcb663fc49208bfc59995b672b4b3490cdff8c48caa04292ea",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "af110cf1b732bc9edacc23374d17da46767d74621dc6da7b4a28fea9a5a4ba49"
+          "outcome": "completed",
+          "record_sha256": "ad5c4a63e93771df1a02eed3564a89285b63e8397a3ee38253d25f37efd7a493",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A006",
           "id": "A006",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "2ad718e289232030b044e626a92ba878542c88853ba558f6e79271fc439b40d9"
+          "outcome": "completed",
+          "record_sha256": "717bc8b1e475e2ab58cc05e182eb109ca0d01cb58a0ebde4d3a2527c6f10b5c5",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A007",
           "id": "A007",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "50cef04a417c8fe59a70ef187755297e6f29f68813d90840443b815d89befe06"
+          "outcome": "completed",
+          "record_sha256": "f78e2ecae983afbaccce571fe30e3ae40ac9f13542ac640a9a9e8d2fb651303c",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A008",
           "id": "A008",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "8fbbcdb58b0dd76cdf41b03ea8fc313453bc83cbee62c96b404ee85d8e61b8fb"
+          "outcome": "completed",
+          "record_sha256": "4e0d407b7845a0da0c9873b911d9d11b90a5a9eea840b849dbcad659756282bf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A009",
           "id": "A009",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cc278fbc685ae001b53192878a1b84f5c1e2f5ec4e22436a7bf207112a40a7c6"
+          "outcome": "completed",
+          "record_sha256": "104e2a2ed0002ca4a82e77d38f5df4b39235c3d073d09c5d0c8fad52a7a9543a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A010",
           "id": "A010",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "881e8f13aa2718db0dbfbd9e3784285165b752c044e311a9f38c0d5dea251288"
+          "outcome": "completed",
+          "record_sha256": "b7dd90342b10a4bdb091fdf9d4ee7348e7109147f1c830895e6027ac4333363f",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A011",
           "id": "A011",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce2ab18b4c2ed0768e95c106f83b642ed31c0aa4234cdf051cdf86c4e9483be3"
+          "outcome": "completed",
+          "record_sha256": "18dca17bc6529d79f3a0332f62ed1f6967ae6891d74593e40cf2e3249704c3d7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A012",
           "id": "A012",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "196fc26ec5e65e2c231f86b0e0a548b94009fcf9718155f81a010aee3bea98fd"
+          "outcome": "completed",
+          "record_sha256": "f793cff8ecdb13005fdee22210ba61b10ee933e07346c92f6e37cf024c53c453",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A013",
           "id": "A013",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1ad3db5ef812ca9cca24e36bf4ce4afdd5835eb49879bc18cf49ded5fab68197"
+          "outcome": "completed",
+          "record_sha256": "b865af61cfc292ce945a8f7ad4d4c237bb2615eaa41727d7f41b9a5617ac19b3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A014",
           "id": "A014",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "5fdbb2a21e2a36b23031e2a9b9c2bd56a3447033932288ef00d8624b4f039398"
+          "outcome": "completed",
+          "record_sha256": "2de97d435293e96436b9c2bbaf8f3cb109a13258b1894f505f0a2ebd9df47f94",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A015",
           "id": "A015",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "63ebeee4e5c6e40d237df8895728c71d092dc2385cf96b73eaf399b66bdee063"
+          "outcome": "completed",
+          "record_sha256": "278871f24e7a8d37ab0aca8f427d58b874116f8760be6ec59113ce1fca5d64e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A016",
           "id": "A016",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bda1f8cd11ac0b4d84ecc954de1403d86b664311e12d15bce6e981aeaf13745a"
+          "outcome": "completed",
+          "record_sha256": "b981d2b1665ff401ffeeca82b0a4e7066aaf8ef9692af78a94fb12f7db8fc0cf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A017",
           "id": "A017",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "dab2490e65eec7da342e60b9f2c96c14b392d9836279f90d3409d0c52b26c914"
+          "outcome": "completed",
+          "record_sha256": "498e8d535f7485bfc8fcc6e869be0db128114865e3302b43e4f3742061cb764a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A018",
           "id": "A018",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "a063a224d56741e6c4c6f602dac30910e20c21bd003bce0993a9fe2f4b84d319"
+          "outcome": "completed",
+          "record_sha256": "740aafddc0feba6b8e7d4c168294b22a35bb34221e2f798c7ee831bd4da35db2",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A019",
           "id": "A019",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cb82b297f82d2d83e3864e5ce557400c5f97596d3fd992cacefc5785ad661f44"
+          "outcome": "completed",
+          "record_sha256": "51075186980311ebfb20a048cc42c7166e50b093155fa4d21cd47162081c587d",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A020",
           "id": "A020",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ca27872fd18993e3154e32d81d317e03a2705db8f696ee489a9ad52329b805d8"
+          "outcome": "completed",
+          "record_sha256": "08c12121867c1971248c03c9b94cd6acf18583816e8250018c755338239f8338",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-          "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+          "outcome": "completed",
+          "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A022",
           "id": "A022",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bd35fcedd9e88afcbf00e51fe24b96968b2799dab6cf81df0fffafab56b8b4ea"
+          "outcome": "completed",
+          "record_sha256": "00d042d99f5fc12f964900bcb591cc0639d11da883b779a0edeffe9b94dcd756",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A023",
           "id": "A023",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "e91eec2f4867a2d1ba184cf6048696c51f0f181a0884f424c831b610d045c5b4"
+          "outcome": "completed",
+          "record_sha256": "31ad36ed69811133fe527c5cbd2f7d54cb473c5e45c4a301951a0f26f1dcc4e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A024",
           "id": "A024",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "179c8a33c22a49adc9f8fcf10da5cd168c85f5eea1e811eb400729ce5b588e70"
+          "outcome": "completed",
+          "record_sha256": "748df97cdda282d20c6b5c1711a4ea65e9f64fd746225e89604459d91daac4eb",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "07cac19138ac4dd3914a00c4f9ca0b526c582169f9cd1a5cc5a71e78ea848994"
+          "outcome": "completed",
+          "record_sha256": "463343b55c4d0a519a9db04bf49884be0bac17afd223a3b16ef40409071c94fd",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A026",
           "id": "A026",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cff5bc4669b281b418eb7fce4dbd47b031e7697f72c9eb7e89259a0d28a70e1f"
+          "outcome": "completed",
+          "record_sha256": "0c9c7dd343116c636249d42f84fbd09150568192d8f5646516c25c21ab874bf3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A027",
           "id": "A027",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "34136813b3c586703150220ca2da78181ccd64eab0dfc4fa44578288fdbad362"
+          "outcome": "completed",
+          "record_sha256": "42e525bb114c9f23c167e10526724ce8b705030d123f67f04b542b79d4792251",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A028",
           "id": "A028",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce9eb6a2f9017fde4bb5d5b0d93e7fed923d58ee8ee9e16a0b2173c5f70e27d8"
+          "outcome": "completed",
+          "record_sha256": "cb24cf332ee3aeeac82bfd711f1c831c80908686a5625b037a22a366a0c775ae",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A029",
           "id": "A029",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4c8ab5a9c632604ff115b8eaaa9baaf32d1d7c08d1f8df45d10a0116d1a77ba8"
+          "outcome": "completed",
+          "record_sha256": "10d63893d5ca1b263f98e1a636828f3ea95961e6556b46fd34364f852d3630f3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A030",
           "id": "A030",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4050fb0d7c11007b4f55686934d4ed9812d0feb8014990179150de8acb490ca9"
+          "outcome": "completed",
+          "record_sha256": "6a33542234c60e14890641e8b5a1f69aec421c38cc4c2faa3d39d872f14cc5f1",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "fa8ff39f88bd1eecd1f490095ec25d22e77badfd341b38e540a7481470852977"
+          "outcome": "completed",
+          "record_sha256": "fed96d4327f057da25d5c3507340d23ff2094938fae5f93914f604c1ce2b50e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A032",
           "id": "A032",
           "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-          "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+          "outcome": "completed",
+          "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "import_parse",
@@ -13997,164 +14259,260 @@
     "intervals": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "6ab96bcf7652d2a80d7fc53bcdd160ffd9453107138acc382808a278942f1370"
+          "outcome": "completed",
+          "record_sha256": "b4c9a026d538ee767821fe4fb0eda6065c328bc7baef3b399ac002441a9d6296",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "216e446230ee56a5bc4ca670d0959143ca89128592a61b1a9f277ef76e977b6f"
+          "outcome": "completed",
+          "record_sha256": "0769624436aacffdf5acf3a29af02f86a214a37f56c9a81d0026137bb0b74fe7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1bb61800c2de690816c769455c61089e05a906221df4244fb2ca7d8798a45207"
+          "outcome": "completed",
+          "record_sha256": "74a630ea9185c58c37e521d06f9da20761c24b433974aa9f43ca660c9d6861e0",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "f0fdb538c3bf7e8933a0c8310fda05966f8f503952a09f07164782bc04cf2f3b"
+          "outcome": "completed",
+          "record_sha256": "2f86186e9eca75fcb663fc49208bfc59995b672b4b3490cdff8c48caa04292ea",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "af110cf1b732bc9edacc23374d17da46767d74621dc6da7b4a28fea9a5a4ba49"
+          "outcome": "completed",
+          "record_sha256": "ad5c4a63e93771df1a02eed3564a89285b63e8397a3ee38253d25f37efd7a493",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A006",
           "id": "A006",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "2ad718e289232030b044e626a92ba878542c88853ba558f6e79271fc439b40d9"
+          "outcome": "completed",
+          "record_sha256": "717bc8b1e475e2ab58cc05e182eb109ca0d01cb58a0ebde4d3a2527c6f10b5c5",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A007",
           "id": "A007",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "50cef04a417c8fe59a70ef187755297e6f29f68813d90840443b815d89befe06"
+          "outcome": "completed",
+          "record_sha256": "f78e2ecae983afbaccce571fe30e3ae40ac9f13542ac640a9a9e8d2fb651303c",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A008",
           "id": "A008",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "8fbbcdb58b0dd76cdf41b03ea8fc313453bc83cbee62c96b404ee85d8e61b8fb"
+          "outcome": "completed",
+          "record_sha256": "4e0d407b7845a0da0c9873b911d9d11b90a5a9eea840b849dbcad659756282bf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A009",
           "id": "A009",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cc278fbc685ae001b53192878a1b84f5c1e2f5ec4e22436a7bf207112a40a7c6"
+          "outcome": "completed",
+          "record_sha256": "104e2a2ed0002ca4a82e77d38f5df4b39235c3d073d09c5d0c8fad52a7a9543a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A010",
           "id": "A010",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "881e8f13aa2718db0dbfbd9e3784285165b752c044e311a9f38c0d5dea251288"
+          "outcome": "completed",
+          "record_sha256": "b7dd90342b10a4bdb091fdf9d4ee7348e7109147f1c830895e6027ac4333363f",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A011",
           "id": "A011",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce2ab18b4c2ed0768e95c106f83b642ed31c0aa4234cdf051cdf86c4e9483be3"
+          "outcome": "completed",
+          "record_sha256": "18dca17bc6529d79f3a0332f62ed1f6967ae6891d74593e40cf2e3249704c3d7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A012",
           "id": "A012",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "196fc26ec5e65e2c231f86b0e0a548b94009fcf9718155f81a010aee3bea98fd"
+          "outcome": "completed",
+          "record_sha256": "f793cff8ecdb13005fdee22210ba61b10ee933e07346c92f6e37cf024c53c453",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A013",
           "id": "A013",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1ad3db5ef812ca9cca24e36bf4ce4afdd5835eb49879bc18cf49ded5fab68197"
+          "outcome": "completed",
+          "record_sha256": "b865af61cfc292ce945a8f7ad4d4c237bb2615eaa41727d7f41b9a5617ac19b3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A014",
           "id": "A014",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "5fdbb2a21e2a36b23031e2a9b9c2bd56a3447033932288ef00d8624b4f039398"
+          "outcome": "completed",
+          "record_sha256": "2de97d435293e96436b9c2bbaf8f3cb109a13258b1894f505f0a2ebd9df47f94",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A015",
           "id": "A015",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "63ebeee4e5c6e40d237df8895728c71d092dc2385cf96b73eaf399b66bdee063"
+          "outcome": "completed",
+          "record_sha256": "278871f24e7a8d37ab0aca8f427d58b874116f8760be6ec59113ce1fca5d64e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A016",
           "id": "A016",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bda1f8cd11ac0b4d84ecc954de1403d86b664311e12d15bce6e981aeaf13745a"
+          "outcome": "completed",
+          "record_sha256": "b981d2b1665ff401ffeeca82b0a4e7066aaf8ef9692af78a94fb12f7db8fc0cf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A017",
           "id": "A017",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "dab2490e65eec7da342e60b9f2c96c14b392d9836279f90d3409d0c52b26c914"
+          "outcome": "completed",
+          "record_sha256": "498e8d535f7485bfc8fcc6e869be0db128114865e3302b43e4f3742061cb764a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A018",
           "id": "A018",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "a063a224d56741e6c4c6f602dac30910e20c21bd003bce0993a9fe2f4b84d319"
+          "outcome": "completed",
+          "record_sha256": "740aafddc0feba6b8e7d4c168294b22a35bb34221e2f798c7ee831bd4da35db2",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A019",
           "id": "A019",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cb82b297f82d2d83e3864e5ce557400c5f97596d3fd992cacefc5785ad661f44"
+          "outcome": "completed",
+          "record_sha256": "51075186980311ebfb20a048cc42c7166e50b093155fa4d21cd47162081c587d",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A020",
           "id": "A020",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ca27872fd18993e3154e32d81d317e03a2705db8f696ee489a9ad52329b805d8"
+          "outcome": "completed",
+          "record_sha256": "08c12121867c1971248c03c9b94cd6acf18583816e8250018c755338239f8338",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-          "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+          "outcome": "completed",
+          "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A022",
           "id": "A022",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bd35fcedd9e88afcbf00e51fe24b96968b2799dab6cf81df0fffafab56b8b4ea"
+          "outcome": "completed",
+          "record_sha256": "00d042d99f5fc12f964900bcb591cc0639d11da883b779a0edeffe9b94dcd756",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A023",
           "id": "A023",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "e91eec2f4867a2d1ba184cf6048696c51f0f181a0884f424c831b610d045c5b4"
+          "outcome": "completed",
+          "record_sha256": "31ad36ed69811133fe527c5cbd2f7d54cb473c5e45c4a301951a0f26f1dcc4e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A024",
           "id": "A024",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "179c8a33c22a49adc9f8fcf10da5cd168c85f5eea1e811eb400729ce5b588e70"
+          "outcome": "completed",
+          "record_sha256": "748df97cdda282d20c6b5c1711a4ea65e9f64fd746225e89604459d91daac4eb",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "07cac19138ac4dd3914a00c4f9ca0b526c582169f9cd1a5cc5a71e78ea848994"
+          "outcome": "completed",
+          "record_sha256": "463343b55c4d0a519a9db04bf49884be0bac17afd223a3b16ef40409071c94fd",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A026",
           "id": "A026",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cff5bc4669b281b418eb7fce4dbd47b031e7697f72c9eb7e89259a0d28a70e1f"
+          "outcome": "completed",
+          "record_sha256": "0c9c7dd343116c636249d42f84fbd09150568192d8f5646516c25c21ab874bf3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A027",
           "id": "A027",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "34136813b3c586703150220ca2da78181ccd64eab0dfc4fa44578288fdbad362"
+          "outcome": "completed",
+          "record_sha256": "42e525bb114c9f23c167e10526724ce8b705030d123f67f04b542b79d4792251",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A028",
           "id": "A028",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce9eb6a2f9017fde4bb5d5b0d93e7fed923d58ee8ee9e16a0b2173c5f70e27d8"
+          "outcome": "completed",
+          "record_sha256": "cb24cf332ee3aeeac82bfd711f1c831c80908686a5625b037a22a366a0c775ae",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A029",
           "id": "A029",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4c8ab5a9c632604ff115b8eaaa9baaf32d1d7c08d1f8df45d10a0116d1a77ba8"
+          "outcome": "completed",
+          "record_sha256": "10d63893d5ca1b263f98e1a636828f3ea95961e6556b46fd34364f852d3630f3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A030",
           "id": "A030",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4050fb0d7c11007b4f55686934d4ed9812d0feb8014990179150de8acb490ca9"
+          "outcome": "completed",
+          "record_sha256": "6a33542234c60e14890641e8b5a1f69aec421c38cc4c2faa3d39d872f14cc5f1",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "fa8ff39f88bd1eecd1f490095ec25d22e77badfd341b38e540a7481470852977"
+          "outcome": "completed",
+          "record_sha256": "fed96d4327f057da25d5c3507340d23ff2094938fae5f93914f604c1ce2b50e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A032",
           "id": "A032",
           "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-          "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+          "outcome": "completed",
+          "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "intervals",
@@ -14194,164 +14552,260 @@
     "tool_reported_settings": {
       "captures": [
         {
+          "acquisition_id": "A001",
           "id": "A001",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "6ab96bcf7652d2a80d7fc53bcdd160ffd9453107138acc382808a278942f1370"
+          "outcome": "completed",
+          "record_sha256": "b4c9a026d538ee767821fe4fb0eda6065c328bc7baef3b399ac002441a9d6296",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A002",
           "id": "A002",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "216e446230ee56a5bc4ca670d0959143ca89128592a61b1a9f277ef76e977b6f"
+          "outcome": "completed",
+          "record_sha256": "0769624436aacffdf5acf3a29af02f86a214a37f56c9a81d0026137bb0b74fe7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A003",
           "id": "A003",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1bb61800c2de690816c769455c61089e05a906221df4244fb2ca7d8798a45207"
+          "outcome": "completed",
+          "record_sha256": "74a630ea9185c58c37e521d06f9da20761c24b433974aa9f43ca660c9d6861e0",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A004",
           "id": "A004",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "f0fdb538c3bf7e8933a0c8310fda05966f8f503952a09f07164782bc04cf2f3b"
+          "outcome": "completed",
+          "record_sha256": "2f86186e9eca75fcb663fc49208bfc59995b672b4b3490cdff8c48caa04292ea",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A005",
           "id": "A005",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "af110cf1b732bc9edacc23374d17da46767d74621dc6da7b4a28fea9a5a4ba49"
+          "outcome": "completed",
+          "record_sha256": "ad5c4a63e93771df1a02eed3564a89285b63e8397a3ee38253d25f37efd7a493",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A006",
           "id": "A006",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "2ad718e289232030b044e626a92ba878542c88853ba558f6e79271fc439b40d9"
+          "outcome": "completed",
+          "record_sha256": "717bc8b1e475e2ab58cc05e182eb109ca0d01cb58a0ebde4d3a2527c6f10b5c5",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A007",
           "id": "A007",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "50cef04a417c8fe59a70ef187755297e6f29f68813d90840443b815d89befe06"
+          "outcome": "completed",
+          "record_sha256": "f78e2ecae983afbaccce571fe30e3ae40ac9f13542ac640a9a9e8d2fb651303c",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A008",
           "id": "A008",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "8fbbcdb58b0dd76cdf41b03ea8fc313453bc83cbee62c96b404ee85d8e61b8fb"
+          "outcome": "completed",
+          "record_sha256": "4e0d407b7845a0da0c9873b911d9d11b90a5a9eea840b849dbcad659756282bf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A009",
           "id": "A009",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cc278fbc685ae001b53192878a1b84f5c1e2f5ec4e22436a7bf207112a40a7c6"
+          "outcome": "completed",
+          "record_sha256": "104e2a2ed0002ca4a82e77d38f5df4b39235c3d073d09c5d0c8fad52a7a9543a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A010",
           "id": "A010",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "881e8f13aa2718db0dbfbd9e3784285165b752c044e311a9f38c0d5dea251288"
+          "outcome": "completed",
+          "record_sha256": "b7dd90342b10a4bdb091fdf9d4ee7348e7109147f1c830895e6027ac4333363f",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A011",
           "id": "A011",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce2ab18b4c2ed0768e95c106f83b642ed31c0aa4234cdf051cdf86c4e9483be3"
+          "outcome": "completed",
+          "record_sha256": "18dca17bc6529d79f3a0332f62ed1f6967ae6891d74593e40cf2e3249704c3d7",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A012",
           "id": "A012",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "196fc26ec5e65e2c231f86b0e0a548b94009fcf9718155f81a010aee3bea98fd"
+          "outcome": "completed",
+          "record_sha256": "f793cff8ecdb13005fdee22210ba61b10ee933e07346c92f6e37cf024c53c453",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A013",
           "id": "A013",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "1ad3db5ef812ca9cca24e36bf4ce4afdd5835eb49879bc18cf49ded5fab68197"
+          "outcome": "completed",
+          "record_sha256": "b865af61cfc292ce945a8f7ad4d4c237bb2615eaa41727d7f41b9a5617ac19b3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A014",
           "id": "A014",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "5fdbb2a21e2a36b23031e2a9b9c2bd56a3447033932288ef00d8624b4f039398"
+          "outcome": "completed",
+          "record_sha256": "2de97d435293e96436b9c2bbaf8f3cb109a13258b1894f505f0a2ebd9df47f94",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A015",
           "id": "A015",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "63ebeee4e5c6e40d237df8895728c71d092dc2385cf96b73eaf399b66bdee063"
+          "outcome": "completed",
+          "record_sha256": "278871f24e7a8d37ab0aca8f427d58b874116f8760be6ec59113ce1fca5d64e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A016",
           "id": "A016",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bda1f8cd11ac0b4d84ecc954de1403d86b664311e12d15bce6e981aeaf13745a"
+          "outcome": "completed",
+          "record_sha256": "b981d2b1665ff401ffeeca82b0a4e7066aaf8ef9692af78a94fb12f7db8fc0cf",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A017",
           "id": "A017",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "dab2490e65eec7da342e60b9f2c96c14b392d9836279f90d3409d0c52b26c914"
+          "outcome": "completed",
+          "record_sha256": "498e8d535f7485bfc8fcc6e869be0db128114865e3302b43e4f3742061cb764a",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A018",
           "id": "A018",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "a063a224d56741e6c4c6f602dac30910e20c21bd003bce0993a9fe2f4b84d319"
+          "outcome": "completed",
+          "record_sha256": "740aafddc0feba6b8e7d4c168294b22a35bb34221e2f798c7ee831bd4da35db2",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A019",
           "id": "A019",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cb82b297f82d2d83e3864e5ce557400c5f97596d3fd992cacefc5785ad661f44"
+          "outcome": "completed",
+          "record_sha256": "51075186980311ebfb20a048cc42c7166e50b093155fa4d21cd47162081c587d",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A020",
           "id": "A020",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ca27872fd18993e3154e32d81d317e03a2705db8f696ee489a9ad52329b805d8"
+          "outcome": "completed",
+          "record_sha256": "08c12121867c1971248c03c9b94cd6acf18583816e8250018c755338239f8338",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A021",
           "id": "A021",
           "lines_sha256": "e43d32ae7cc0b9798125681879bc67285990cd613da6e3a01b8647a03d7ebe79",
-          "record_sha256": "a526cbcac2406e1e0bf75ced2e4327d0de6c37bf601a2a18f2063b3714f5d581"
+          "outcome": "completed",
+          "record_sha256": "10ff027cc0dae50162a34a8ff41b28dc389a2b680953c520bdffa3fba56ac345",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A022",
           "id": "A022",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "bd35fcedd9e88afcbf00e51fe24b96968b2799dab6cf81df0fffafab56b8b4ea"
+          "outcome": "completed",
+          "record_sha256": "00d042d99f5fc12f964900bcb591cc0639d11da883b779a0edeffe9b94dcd756",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A023",
           "id": "A023",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "e91eec2f4867a2d1ba184cf6048696c51f0f181a0884f424c831b610d045c5b4"
+          "outcome": "completed",
+          "record_sha256": "31ad36ed69811133fe527c5cbd2f7d54cb473c5e45c4a301951a0f26f1dcc4e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A024",
           "id": "A024",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "179c8a33c22a49adc9f8fcf10da5cd168c85f5eea1e811eb400729ce5b588e70"
+          "outcome": "completed",
+          "record_sha256": "748df97cdda282d20c6b5c1711a4ea65e9f64fd746225e89604459d91daac4eb",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A025",
           "id": "A025",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "07cac19138ac4dd3914a00c4f9ca0b526c582169f9cd1a5cc5a71e78ea848994"
+          "outcome": "completed",
+          "record_sha256": "463343b55c4d0a519a9db04bf49884be0bac17afd223a3b16ef40409071c94fd",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A026",
           "id": "A026",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "cff5bc4669b281b418eb7fce4dbd47b031e7697f72c9eb7e89259a0d28a70e1f"
+          "outcome": "completed",
+          "record_sha256": "0c9c7dd343116c636249d42f84fbd09150568192d8f5646516c25c21ab874bf3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A027",
           "id": "A027",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "34136813b3c586703150220ca2da78181ccd64eab0dfc4fa44578288fdbad362"
+          "outcome": "completed",
+          "record_sha256": "42e525bb114c9f23c167e10526724ce8b705030d123f67f04b542b79d4792251",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A028",
           "id": "A028",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "ce9eb6a2f9017fde4bb5d5b0d93e7fed923d58ee8ee9e16a0b2173c5f70e27d8"
+          "outcome": "completed",
+          "record_sha256": "cb24cf332ee3aeeac82bfd711f1c831c80908686a5625b037a22a366a0c775ae",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A029",
           "id": "A029",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4c8ab5a9c632604ff115b8eaaa9baaf32d1d7c08d1f8df45d10a0116d1a77ba8"
+          "outcome": "completed",
+          "record_sha256": "10d63893d5ca1b263f98e1a636828f3ea95961e6556b46fd34364f852d3630f3",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A030",
           "id": "A030",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "4050fb0d7c11007b4f55686934d4ed9812d0feb8014990179150de8acb490ca9"
+          "outcome": "completed",
+          "record_sha256": "6a33542234c60e14890641e8b5a1f69aec421c38cc4c2faa3d39d872f14cc5f1",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A031",
           "id": "A031",
           "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "record_sha256": "fa8ff39f88bd1eecd1f490095ec25d22e77badfd341b38e540a7481470852977"
+          "outcome": "completed",
+          "record_sha256": "fed96d4327f057da25d5c3507340d23ff2094938fae5f93914f604c1ce2b50e8",
+          "session": "S01-20261219-192317"
         },
         {
+          "acquisition_id": "A032",
           "id": "A032",
           "lines_sha256": "9e88527553a3dd33045bf02353c576e95c7f3b1d18a1218c23803edef31c216f",
-          "record_sha256": "19fc5e4e16e0f7cbfa238b8a17f3da6cce3333794ba1d7e2bc4be6c0745a483b"
+          "outcome": "completed",
+          "record_sha256": "931b0c07dd2a31f687692bcf004b3cc36ef7679f9843a93b4dc00852c0dabd83",
+          "session": "S01-20261219-192317"
         }
       ],
       "finding_id": "tool_reported_settings",
@@ -14528,12 +14982,12 @@
   "selected_profile": "f35_v13",
   "source": {
     "analysis": "001",
-    "collection": "20261219-181838-protocol-compiler-regression",
+    "collection": "20261219-192317-protocol-compiler-regression",
     "evidence_level": "payload",
     "mode": "import",
     "provenance": "RECORDED",
-    "result_sha256": "24df45508a24ba5021f65179d35daec5ec250270a87ba316136f7372315bc354",
-    "session": "S01-20261219-181838"
+    "result_sha256": "1602140ffba6fb38d4552337ca968b4d854055e7d77dc3bdcc0ef6531030415e",
+    "session": "S01-20261219-192317"
   },
   "source_profile": {
     "backend": {
