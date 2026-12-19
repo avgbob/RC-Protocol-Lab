@@ -1,0 +1,45 @@
+{
+  "format": "hdng-contributor-steps/1",
+  "purpose": "Guided passive capture for owners of SAYZON / Park10 style toy aircraft (first case: SAYZON P-51). Receive-only. No step names, assumes or tests a protocol: the steps only record the transmitter in states that any analysis needs.",
+  "safety": [
+    "Remove the propellers, or disconnect the motors, before powering the aircraft. Leave them off for every step.",
+    "Nothing in these steps transmits from your computer, your radio module or the dongle. Only your own transmitter and aircraft transmit, as they normally do.",
+    "Keep the aircraft on the bench. Do not fly during a capture."
+  ],
+  "pathways": {
+    "xn297dump": {
+      "title": "A. Your radio with the MULTI-Module XN297Dump debug firmware",
+      "needs": "An STM32 MULTI-Module that already runs a debug build of the MULTI firmware (protocol XN297Dump), connected to this computer by USB, and a serial terminal to save its output. HOPDIAG-NG does not install or change that firmware.",
+      "setup": [
+        "On the radio, select protocol XN297Dump with sub protocol AUTO (it searches the bit rate and the channels itself).",
+        "Open the module's USB serial port in a terminal at 115200 baud and start saving the output to a file.",
+        "Start a NEW file for every step below and name it after the step (for example p51-02-bind.txt)."
+      ],
+      "import": "After each step, stop saving, then choose Import in HOPDIAG-NG, pick the file and the step it belongs to."
+    },
+    "instrument": {
+      "title": "B. HOPDIAG-NG with a receive-only instrument (Sonoff ZBDongle-P with the mpm-v2 bench, or the IRX4 with the HOPDIAG-NG receive firmware once validated)",
+      "needs": "The instrument plugged into this computer. HOPDIAG-NG asks before it opens the port and only listens.",
+      "setup": ["Start a capture session in this collection: HOPDIAG-NG shows each step as a prompt and records it."]
+    }
+  },
+  "steps": [
+    {"id": "tx_alone", "title": "Transmitter on, aircraft off", "instruction": "Aircraft OFF. Switch the transmitter ON and leave it alone for 60 seconds.", "seconds": 60, "required": true,
+     "why": "What the transmitter sends when nothing answers (its search or bind frames)."},
+    {"id": "bind", "title": "Power the aircraft and let it bind", "instruction": "With the transmitter ON, power the aircraft (propellers off) and wait until it is bound. Keep recording for 30 seconds after it binds.", "seconds": 60, "required": true,
+     "why": "The change from searching to the bound link: often a new address or channel set."},
+    {"id": "link_rest", "title": "Bound, all controls at rest", "instruction": "Both ON and bound. Do not touch any control for 60 seconds. Throttle at the bottom.", "seconds": 60, "required": true,
+     "why": "The neutral frame and the channel hopping without control changes."},
+    {"id": "control", "title": "One control at a time", "instruction": "For each control in turn: hold it at the end of its travel for 10 seconds, back to rest for 10 seconds, the other end (if it has one) for 10 seconds, rest again. Only one control moves per file.", "seconds": 60, "required": true, "per_control": true,
+     "why": "Which bytes follow which control, and how they are encoded."},
+    {"id": "switches", "title": "Switches and buttons", "instruction": "Press or flip each extra switch or button once, 5 seconds apart, then leave everything at rest.", "seconds": 40, "required": false,
+     "why": "Flags and modes carried in the frames."},
+    {"id": "rx_alone", "title": "Transmitter off, aircraft on", "instruction": "Switch the transmitter OFF, leave the aircraft ON for 30 seconds.", "seconds": 30, "required": false,
+     "why": "Whether the aircraft itself transmits (telemetry or a search beacon)."}
+  ],
+  "sufficiency": {
+    "min_frames_per_step": 30,
+    "min_channels": 3,
+    "note": "Thresholds are what the blind analysis needs to separate the states and to attribute controls; they say nothing about the protocol."
+  }
+}

@@ -207,8 +207,20 @@ def api(method, path, q, body):
                 raise ApiError("no such file: type the full path of a capture dump on this computer")
             if os.path.getsize(path) > 64 << 20:
                 raise ApiError("file larger than 64 MB")
-            s = flow.import_dump(c, path, user_labels=str(body.get("labels", ""))[:200], source_note=str(body.get("source", ""))[:300])
+            import readiness as RD  # noqa: PLC0415
+            ids = {x["id"] for x in RD.steps_spec()["steps"]}
+            step = body.get("step") or None
+            if step is not None and step not in ids:
+                raise ApiError("unknown step")
+            ctl = str(body.get("control") or "")[:40] or None
+            if step == "control" and not ctl:
+                raise ApiError("say which control moved in this file")
+            s = flow.import_dump(c, path, user_labels=str(body.get("labels", ""))[:200], source_note=str(body.get("source", ""))[:300],
+                                 step=step, control=ctl if step == "control" else None)
             return {"collection": c.id, "session": s.id}
+        if p[2] == "readiness" and method == "GET":
+            import readiness as RD  # noqa: PLC0415
+            return dict(RD.assess(c), spec=RD.steps_spec())
         if p[2] == "sessions" and len(p) == 3 and method == "POST":
             return start_session(c, body)
         if p[2] == "sessions" and len(p) >= 4:

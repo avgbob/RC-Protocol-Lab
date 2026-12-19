@@ -222,14 +222,17 @@ def _text_of(path, data):
         return raw.decode("latin-1"), member
 
 
-def import_dump(coll, path, user_labels="", source_note=""):
+def import_dump(coll, path, user_labels="", source_note="", step=None, control=None):
+    """step / control: the contributor's statement of which guided step (contrib_steps.json) the file records; kept in the
+    session settings for the readiness check, never read by the blind analysis"""
     data = open(path, "rb").read()
     sha = hashlib.sha256(data).hexdigest()
     name = os.path.basename(path)
     text, member = _text_of(path, data)
     parser, scores = FM.detect(text)
     s = coll.new_session("import", {"kind": "import", "file": name, "sha256": sha, "format": parser.name if parser else None,
-                                    "format_scores": scores, "source_note": source_note}, {"mode": "import"})
+                                    "format_scores": scores, "source_note": source_note},
+                         dict({"mode": "import"}, **({"contributor_step": step} if step else {}), **({"control": control} if control else {})))
     od = os.path.join(s.dir, "imports")
     os.makedirs(od)
     dst = os.path.join(od, re.sub(r"[^A-Za-z0-9._+-]", "_", name))
