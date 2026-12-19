@@ -71,6 +71,12 @@ class Irx4Instrument:
     def phase(self):
         return self._phase
 
+    @property
+    def virtual_time(self):
+        """a simulated transport runs in its own (fast) time: an operator action 'during' a capture is applied as the
+        capture starts, since wall-clock timing has no meaning there"""
+        return hasattr(self.l.t, "phase")
+
     @phase.setter
     def phase(self, p):                 # simulated transports follow the operator's declared state at once
         self._phase = p

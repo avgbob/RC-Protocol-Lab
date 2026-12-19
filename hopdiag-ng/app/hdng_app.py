@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 import os
 import re
 import secrets
@@ -24,12 +25,13 @@ from urllib.parse import parse_qs, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4"), os.path.join(ROOT, "host", "imports")]
+sys.path.append(os.path.join(ROOT, "host", "third_party", "mpmv2_cb6da60", "lib", "pyserial"))   # pyserial if none is installed
 import derive as AN  # noqa: E402
 import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.3.1-candidate"
+VERSION = "0.3.2-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}}
@@ -117,8 +119,37 @@ def api(method, path, q, body):
                 "sim_worlds": RN.SIM_WORLDS, "corpora": sorted(APP["corpora"]), "capabilities": CAPS, "checks": CHECKS,
                 "instruments": instruments(),
                 "allowlist": sorted(L.ALLOWED)}
+    if p == ["hwdiag"] and method == "POST":
+        import hwdiag as HW  # noqa: PLC0415
+        return HW.run(st.root)                                # opens nothing; saves the report in the Collections folder
+    if p == ["identify"] and method == "POST":
+        # firmware identification of ONE named port, only with the operator's explicit confirmation for that port
+        import identify as ID  # noqa: PLC0415
+        if running():
+            raise ApiError("a session is running")
+        port, step = str(body.get("port", "")), body.get("step")
+        if not re.fullmatch(r"[A-Za-z0-9/._-]+", port) or step not in ("listen", "probe"):
+            raise ApiError("give a port and the step (listen or probe)")
+        if body.get("confirm") != "I approve opening %s" % port:
+            raise ApiError("not confirmed: type the confirmation exactly as shown")
+        if step == "probe" and (APP.get("identified", {}).get(port, {}).get("state") != ID.UNIDENTIFIED or
+                                not APP.get("identified", {}).get(port, {}).get("listened")):
+            raise ApiError("probe only after listening on %s found nothing identifying" % port)
+        lines, ident = ID.listen(port, float(body.get("seconds", 35))) if step == "listen" else ID.probe(port)
+        ident.update(port=port, step=step, lines_seen=len(lines), listened=True)
+        APP.setdefault("identified", {})[port] = ident
+        d = os.path.join(st.root, "hardware-checks")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "identify-%s-%s-%s.json" % (re.sub(r"\W", "_", port), step, time.strftime("%Y%m%d-%H%M%S"))), "x",
+                  encoding="utf-8") as f:
+            json.dump({"format": "hdng-identify/1", "port": port, "step": step, "sent": [] if step == "listen" else ["info"],
+                       "lines": lines[:200], "identification": ident}, f, indent=1)
+        return ident
     if p == ["ports"]:
-        return {"ports": L.list_ports(), "pyserial": _has_serial()}
+        import ports as PO  # noqa: PLC0415
+        inv = PO.inventory()
+        return {"ports": [dict(x, likely=x["candidate"] == "irx4-or-multi-module") for x in inv], "pyserial": _has_serial(),
+                "opened": 0, "note": "listed from the operating system's device list; no port was opened"}
     if p == ["probe"] and method == "POST":
         if running():
             raise ApiError("a session is running: stop it before testing a port")
@@ -197,6 +228,19 @@ def api(method, path, q, body):
                 return {"status": r.status, "error": r.error}
             if method == "POST" and p[4] == "resume":
                 return start_session(c, dict(s.meta().get("settings", {}), **body, resume=s.id))
+            if method == "POST" and p[4] == "followup":
+                import followup as FU  # noqa: PLC0415
+                reqs = FU.read_requests(body.get("requests"))
+                if not reqs:
+                    raise ApiError("no acquisition requests found in that file (expected hdng-acquisition-request/3 objects)")
+                if body.get("preview"):
+                    res = s.load("result.json")
+                    return FU.plan(reqs, s.meta()["mode"], FU.known_from_result(res))
+                pm = s.meta()
+                base = {"mode": pm["mode"], **{k: v for k, v in (pm.get("instrument") or {}).items() if k in ("world", "corpus", "port")},
+                        **pm.get("settings", {})}
+                return start_session(c, dict(base, **{k: v for k, v in body.items() if k not in ("requests", "mode")},
+                                             followup_of=s.id, followup_requests=reqs))
     if p and p[0] == "session" and method == "POST":
         r = running()
         if not r:
@@ -227,7 +271,7 @@ def _has_serial():
 def instruments():
     """the selectable capture instruments and what each can do, shown before a session starts"""
     mc = json.load(open(os.path.join(ROOT, "host", "instruments", "caps", "mpmv2-bench-zbdongle-p.json"), encoding="utf-8"))
-    d = os.environ.get("MPMV2_DIR")
+    d = os.environ.get("MPMV2_DIR") or os.path.join(ROOT, "host", "third_party", "mpmv2_cb6da60")
     return {"irx4": {"name": "IRX4 Plus", "role": "the product's instrument", "hardware_validated": CAPS.get("hardware_validated", False)},
             "mpmv2": {"name": "MPM-v2 bench", "role": "optional instrument", "device": mc["device"], "commit": mc["upstream"]["commit"],
                       "summary": "raw capture after a 1 to 4 byte sync (up to 1400 air bytes), XN297 receive at 1M and 250k, energy "
@@ -264,10 +308,10 @@ def start_session(c, body):
             if not body.get("port") or not re.fullmatch(r"[A-Za-z0-9/._-]+", body["port"]):
                 raise ApiError("type the bench's serial port (for example COM5)")
             kw["port"] = inst["port"] = body["port"]
-            d = str(body.get("mpmv2_dir") or os.environ.get("MPMV2_DIR") or "").strip().strip('"')
-            if not d or not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
-                raise ApiError("the MPM-v2 bench needs the pinned mpm-v2 checkout: set MPMV2_DIR or type its folder")
-            kw["mpmv2_dir"] = d
+            d = str(body.get("mpmv2_dir") or "").strip().strip('"')
+            if d and not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
+                raise ApiError("no mpm-v2 checkout in that folder (tools\\bench\\mpm_bench.py missing); leave the field empty to use the copy included")
+            kw["mpmv2_dir"] = d or None
             inst["mpmv2_commit"] = RN.MPMV2_COMMIT
         else:
             missing = [k for k in CHECKS if not (body.get("checks") or {}).get(k)]
@@ -278,13 +322,21 @@ def start_session(c, body):
             kw["port"] = inst["port"] = body["port"]
             kw["experimental"] = bool(body.get("experimental"))
             inst["checks_confirmed"] = CHECKS
+        if body.get("followup_of"):
+            parent = c.session(body["followup_of"])
+            if parent.meta()["mode"] != mode:
+                raise ApiError("a follow-up runs on the kind of instrument the session used (%s)" % parent.meta()["mode"])
+            if not parent.latest_analysis():
+                raise ApiError("the session has no finished analysis to continue from")
+            kw["parent"], kw["followup"] = parent, body["followup_requests"]
         if body.get("resume"):
             s = c.session(body["resume"])
             if s.meta()["mode"] != mode:
                 raise ApiError("a session is resumed on the kind of instrument it was started with (%s)" % s.meta()["mode"])
             kw["resume"] = True
         else:
-            s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst}})
+            s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst},
+                                           **({"followup_of": body["followup_of"]} if body.get("followup_of") else {})})
         r = RN.Runner(s, mode, **kw)
         APP["runner"] = r
         r.start()

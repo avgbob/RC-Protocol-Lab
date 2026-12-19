@@ -18,14 +18,17 @@ import random
 
 import synthetic_tx as stx
 
-POS = {"rest": None, "half": 0x80, "full": 0xFF, "left": 0x12, "right": 0xEE}
+POS = {"rest": None, "half": 0x80, "full": 0xFF, "left": 0x12, "right": 0xEE, "quarter": 0x40, "half_left": 0x49,
+       "half_right": 0xB7}
+NORM = {"rest": 0.0, "quarter": 0.25, "half": 0.5, "full": 1.0, "left": -1.0, "half_left": -0.5, "half_right": 0.5, "right": 1.0}
 
 
 class DemoWorld:
     def __init__(self, name="demo250k", rate=250_000, seed=11, hop=6, whiten=True, crc_poly=0x8005, crc_init=0xFFFF,
                  period_us=8000, controls=(("throttle", "oneway"), ("steering", "centred")), wifi=(1, 13), rx_beacon=True,
-                 same_sync=True):
+                 same_sync=True, encoding=None):
         r = random.Random(seed)
+        self.encoding, self._rj = encoding, random.Random(seed + 1)
         self.name, self.rate, self.wifi = name, rate, wifi
         self.sync = bytes(r.randrange(256) for _ in range(4))
         self.bind_sync = bytes(r.randrange(256) for _ in range(4))
@@ -69,6 +72,24 @@ class DemoWorld:
         if phase != self.phase:
             self.phase, self.phase_t0 = phase, now_us
 
+    def _ctl_packed(self, t):
+        """sub-byte encodings for the control-attribution tests: throttle 10-bit little-endian across bytes 0-1 with a
+        'throttle active' flag in byte 1 bit 7 and constant bits between, steering signed int8 inverted, a mix byte
+        (throttle and steering), a sum8 check over these bytes. Jitter of +-2 counts on each held value."""
+        p = self.phase or ""
+        x = {"throttle": 0.0, "steering": 0.0}
+        for c in x:
+            if p.startswith("link_%s_" % c):
+                x[c] = NORM.get(p.rsplit("_", 1)[1] if not p.endswith(("half_left", "half_right")) else
+                                "_".join(p.rsplit("_", 2)[1:]), 0.0)
+        j = self._rj.randint
+        th = max(0, min(1023, int(x["throttle"] * 1023) + j(-2, 2)))
+        st = int(-x["steering"] * 100) + j(-1, 1)
+        b0, b1 = th & 0xFF, ((th >> 8) & 3) | 0x50 | (0x80 if x["throttle"] > 0.05 else 0)
+        b2, b3 = st & 0xFF, max(0, min(255, 0x80 + int(x["throttle"] * 40) + int(x["steering"] * 30) + j(-1, 1)))
+        body = bytes([b0, b1, b2, b3])
+        return body + bytes([sum(body) & 0xFF])
+
     # ------------------------------------------------------------------ frames
     def _frame(self, sync, payload):
         body = bytes([len(payload)]) + payload
@@ -79,6 +100,8 @@ class DemoWorld:
         return b"\xaa" * 4 + sync + data
 
     def _ctl(self, t):
+        if getattr(self, "encoding", None) == "packed":
+            return self._ctl_packed(t)
         out = []
         for c in self.controls:
             rest = 0x00 if self.kinds[c] == "oneway" else 0x80
@@ -156,6 +179,10 @@ WORLDS = {
     "single125k": lambda: DemoWorld(name="single125k", rate=125_000, seed=23, hop=1, whiten=False, crc_poly=0x1021, period_us=12000),
     "spread": lambda: EnergyOnlyWorld(),
     "esb1m": fast_world,
+    # development world for the bind -> link transition (NOT a held-out world: H4 of test_irx4_heldout stays held out)
+    "dualsync_dev": lambda: DemoWorld(name="dualsync_dev", seed=5151, hop=4, same_sync=False, period_us=7000),
+    # development world for sub-byte control attribution (packed, signed, inverted, mixed, flag, check)
+    "packed_dev": lambda: DemoWorld(name="packed_dev", seed=5252, hop=3, period_us=6000, encoding="packed"),
 }
 
 

@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.3.1-candidate: status (2026-12-19)
+# HOPDIAG-NG Collections 0.3.2-candidate: status (2026-12-19)
 
 **This is a reviewable pre-hardware candidate, not a beta.** Nothing on the IRX4 path has run on a module. No
 firmware was flashed and nothing was transmitted. It becomes a beta when the hardware checklist passes.
@@ -15,6 +15,28 @@ Levels: **sim** simulation · **hist** historical captures · **build** compiled
 | Replay, simulation and receive-only tests pass | met | `results/irx4_candidate_20261219/` |
 | Raw evidence preserved, no false protocol claims | met in the tests below; one open oddity listed | `test_collections.py`, held-out and adversarial cases |
 | Shows which radio families it can and cannot discover | met | capability page in the application; `CAPABILITIES_AND_LIMITS.md` §3 |
+
+## 0.3.2-candidate (this round)
+
+**Hardware evidence: none in this round.** No serial port was opened, nothing was flashed, nothing was transmitted.
+Everything below is simulation, recorded captures, or offline code. The live Sonoff/MPM-v2 and IRX4 paths remain
+LIVE-UNVALIDATED; the Windows workflow of 0.3.x has not been run by the operator.
+
+| Area | What changed | Evidence level |
+|---|---|---|
+| Hardware check | `Check-Hardware.cmd` / GUI page "Hardware check": lists serial ports with USB VID:PID, descriptors and driver, without opening any port; saves `hardware-checks/hwdiag-*.json` in the Collections folder. Identification (listen, then one `info`) is a separate step behind a typed approval. States: UNIDENTIFIED, TRANSMIT-CAPABLE, RECEIVE-ONLY; unknown firmware is never treated as receive-only; HOPDIAG 3.4.1 is TRANSMIT-CAPABLE | offline tests; no port opened |
+| MPM-v2 | the pinned mpm-v2 host files (cb6da60) and pyserial 3.5 are included; no checkout or `MPMV2_DIR` needed | byte-identical to the checkout (test) |
+| Bind/link transition | general: after sync re-anchoring the link is re-captured, the transition tested, rate/sync/framing re-acquired on the link channel; bind-stage findings kept as `bind_*`; start-up frames decoded with the bind configuration (guided power-cycle capture when needed) | simulation (`dualsync_dev`); 18 Dec recording: no false transition |
+| Control attribution | `control_fields`: packed bits, widths 1-16, LE/BE, signed, inverted, multi-byte, mixes, flags, counters, sum/xor checks; automatic follow-up experiments (intermediate positions, move away and back). Bytes of an established embedded check are never fields; a repeat served from the same recording is not independent; a control whose byte is known but whose encoding no rule explains is reported unresolved | simulation (`packed_dev`); 18 Dec recording: steering byte 8 (8-bit, FOLLOWS), throttle byte 5 encoding unresolved, CRC bytes 1 and 12 as check |
+| Protocol identification | `hdng-hypotheses/3`: a protocol is named only with a structural support (check, whitening/coding, sync word, packet period, bind channels); payload length and channels never suffice; the not-in-database alternative is kept | whole available corpus: 0 named, 0 false (was 25+ false with /2); the 4 in-family SGF22 dumps list SGF22 first, not named (`tools/eval_identification.py`) |
+| Follow-up for missing evidence | requests in the `hdng-acquisition-request/3` shape run in a new session (parent replayed read-only, own frozen result, refusals stated); GUI "Continue investigating" | simulation |
+| Contradictions | `result.json` lists contradicted claims (bind configuration for the link; operator-declared states) | simulation |
+| Instrument contract | read-side projection of every capture into Grok's proposed observation envelope with documented deviations; no irreversible schema change | tests over sim, replay, emulator, import |
+
+**Held-out evaluation, re-run (H1-H6):** H3 (500 kbit/s single channel) and H4 (different bind and link sync) now
+correct, no wrong assertions, H5/H6 abstain. **These worlds are no longer held out:** their earlier failures were
+examined (H4 directly, while building the transition logic on a separate development world), so this re-run is a
+regression check, not independent evidence.
 
 ## Changes since 0.1.0
 

@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hopdiag-ng:proposed:hdng-instrument-contract-v3",
+  "$comment": "PROPOSED — NOT YET IMPLEMENTED. Independent-audit proposal from avgbob/RC-Protocol-Lab research/hopdiag-ng-irx4-beta @ 6d128e8a8aac9d23003c4acaa7cbead9106e8d2b. No code reads or writes this format. Implemented formats today: hdng-instrument-caps/1 (host/instruments/caps/mpmv2-bench-zbdongle-p.json) and hdng-instrument-capabilities/2 (host/irx4/caps/irx4-plus-hdng-rx.json); capture records follow hdng-session/1 (docs/beta/CAPTURE_RECORD_FORMAT.md, added in 3bdb73b3).",
+  "title": "hdng-instrument-contract/3 (PROPOSED)",
+  "description": "PROPOSED contract between instrument adapters and the shared HOPDIAG-NG analysis pipeline. One document may be an InstrumentCapabilityDescriptor, an AcquisitionRequest or a CommandLogEntry; see oneOf.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/InstrumentCapabilityDescriptor"
+    },
+    {
+      "$ref": "#/$defs/AcquisitionRequest"
+    },
+    {
+      "$ref": "#/$defs/CommandLogEntry"
+    }
+  ],
+  "x-implemented-to-proposed-mapping": {
+    "hdng-instrument-caps/1 (MPM-v2)": {
+      "format": "-> format = hdng-instrument-caps/3",
+      "kind": "-> instrument_id (e.g. mpmv2-bench-zbdongle-p)",
+      "device": "-> display_name",
+      "upstream.repo / upstream.commit": "-> upstream.repo / upstream.commit (keep pin cb6da60883eed6183e11b6d31d16efda0027a960)",
+      "transport.type=serial, transport.usb, transport.baud": "-> transport.kind=cp2102n, transport.baud",
+      "tx_policy": "-> tx_policy (unchanged vocabulary)",
+      "clock.unit_us / clock.bits / clock.rx_reference / clock.reset_marker": "-> clock_domain.unit_us / wrap_bits / reference_point / reset_marker; clock_domain.id = cc2652_rf_timer_1us",
+      "capabilities[] (id, rates, max_air_bytes, carrier_sense_start, evidence as free text)": "-> chips[] plus operations[]; free-text evidence strings must be mapped to per-operation validation_level (e.g. 'ours-hardware-verified (enhanced, 1 Mbit/s)' -> hardware-validated for that mode only; 'upstream-measured' -> recorded/live-unvalidated, never hardware-validated on the operator's bench)"
+    },
+    "hdng-instrument-capabilities/2 (IRX4)": {
+      "format": "-> format = hdng-instrument-caps/3",
+      "instrument (prose)": "-> display_name; instrument_id = irx4-plus-hdng-rx",
+      "tx_policy": "-> tx_policy",
+      "hardware_validated (bool)": "-> validation_level (false -> live-unvalidated or simulated; true only with committed bench fixtures)",
+      "evidence_levels (datasheet/source/simulated/hardware)": "-> chips[].evidence.* keeps these source-of-evidence labels; validation_level is separate",
+      "chips{} keyed by chip_id with prose tune/rates/raw_capture/blind_capture/level/timestamp/limits/evidence": "-> chips[] array; prose fields become structured fields where possible, otherwise kept in limits[] / notes",
+      "envelope, families, existing_firmware": "-> envelope, families (kept verbatim as descriptive text)"
+    },
+    "hdng-session/1 capture record (implemented from 3bdb73b3)": {
+      "request": "-> AcquisitionRequest (kind, params)",
+      "phase": "implemented vocabulary tx_off/tx_on/startup/link_*/rx_only differs from the proposed operator_phase vocabulary; reconcile before adoption",
+      "outcome": "implemented completed/refused/no_response/host_refused/device_error/corpus_gap differs from proposed ok/empty_quiet/instrument_limit/no_response/device_reset/guard_refused; a mapping table is required",
+      "setup, replies, transcript.log": "-> CommandLogEntry sequence"
+    }
+  },
+  "$defs": {
+    "ValidationLevel": {
+      "enum": [
+        "simulated",
+        "recorded",
+        "live-unvalidated",
+        "hardware-validated"
+      ]
+    },
+    "ChipCapability": {
+      "type": "object",
+      "required": [
+        "chip_id",
+        "evidence"
+      ],
+      "properties": {
+        "chip_id": {
+          "enum": [
+            "cc2500",
+            "nrf24",
+            "a7105",
+            "cyrf6936",
+            "cc2652p"
+          ]
+        },
+        "freq_mhz_range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "step_khz": {
+          "type": "number"
+        },
+        "bitrates_bps": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "range",
+                "discrete"
+              ]
+            },
+            "min": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "modulations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_capture_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sync_bits_supported": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "carrier_sense_blind_rx": {
+          "type": "boolean"
+        },
+        "rssi_calibrated_dbm": {
+          "type": "boolean"
+        },
+        "reports_foff_khz": {
+          "type": "boolean"
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "description": "Source of each claim: datasheet | source | simulated | hardware | upstream-measured | not possible | n/a.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Operation": {
+      "type": "object",
+      "required": [
+        "id",
+        "validation_level"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "e.g. rx.xn297.enhanced.1m, rx.raw, survey.rssiscan"
+        },
+        "chip_id": {
+          "type": "string"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "validation_level": {
+          "enum": [
+            "simulated",
+            "recorded",
+            "live-unvalidated",
+            "hardware-validated"
+          ]
+        },
+        "evidence_note": {
+          "type": "string"
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "InstrumentCapabilityDescriptor": {
+      "type": "object",
+      "required": [
+        "format",
+        "instrument_id",
+        "display_name",
+        "tx_policy",
+        "validation_level",
+        "transport",
+        "clock_domain",
+        "chips"
+      ],
+      "properties": {
+        "format": {
+          "const": "hdng-instrument-caps/3"
+        },
+        "status": {
+          "type": "string",
+          "description": "Packaging tag, e.g. PROPOSED EXAMPLE."
+        },
+        "instrument_id": {
+          "type": "string",
+          "examples": [
+            "irx4-plus-hdng-rx",
+            "mpmv2-bench-zbdongle-p",
+            "replay",
+            "synth"
+          ]
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "default",
+            "optional",
+            "offline"
+          ]
+        },
+        "tx_policy": {
+          "enum": [
+            "never",
+            "authorised-run-only"
+          ]
+        },
+        "validation_level": {
+          "enum": [
+            "simulated",
+            "recorded",
+            "live-unvalidated",
+            "hardware-validated"
+          ],
+          "description": "Overall level; per-operation levels in operations[] take precedence and may be lower or higher."
+        },
+        "upstream": {
+          "type": "object",
+          "properties": {
+            "repo": {
+              "type": "string"
+            },
+            "commit": {
+              "type": "string"
+            },
+            "firmware": {
+              "type": "string"
+            }
+          }
+        },
+        "transport": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "usb-cdc",
+                "cp2102n",
+                "replay",
+                "sim"
+              ]
+            },
+            "baud": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "clock_domain": {
+          "type": "object",
+          "required": [
+            "id",
+            "unit_us"
+          ],
+          "properties": {
+            "id": {
+              "enum": [
+                "stm32_micros_polled",
+                "cc2652_rf_timer_1us",
+                "host_monotonic_ns",
+                "tool_delta_us"
+              ]
+            },
+            "unit_us": {
+              "type": "number"
+            },
+            "wrap_bits": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "reference_point": {
+              "enum": [
+                "sync_found_hw_timer",
+                "rx_dr_polled_minus_airtime",
+                "cs_buffer_backcompute",
+                "tool_reported",
+                "host_receipt"
+              ]
+            },
+            "jitter_bound_us": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "null = unmeasured"
+            },
+            "reset_marker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "chips": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChipCapability"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Operation"
+          }
+        },
+        "envelope": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "CommandLogEntry": {
+      "type": "object",
+      "required": [
+        "seq",
+        "host_mono_ns",
+        "dir",
+        "text"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "host_mono_ns": {
+          "type": "integer"
+        },
+        "utc": {
+          "type": "string"
+        },
+        "dir": {
+          "enum": [
+            "tx_cmd",
+            "rx_line"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "guard_passed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "AcquisitionRequest": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "kind"
+      ],
+      "properties": {
+        "format": {
+          "const": "hdng-acquisition-request/3"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "rssiscan",
+            "rssitrace",
+            "rxraw",
+            "rx_protocol_decode",
+            "import"
+          ]
+        },
+        "operator_phase": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "rate_bps": {
+              "type": "integer"
+            },
+            "ch": {
+              "type": "integer"
+            },
+            "sync_hex": {
+              "type": "string"
+            },
+            "len_bytes": {
+              "type": "integer"
+            },
+            "min_dbm": {
+              "type": "number"
+            },
+            "seconds": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": true
+        },
+        "command_log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommandLogEntry"
+          }
+        }
+      }
+    }
+  }
+}

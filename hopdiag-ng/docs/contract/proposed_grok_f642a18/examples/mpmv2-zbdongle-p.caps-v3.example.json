@@ -1,0 +1,169 @@
+{
+  "format": "hdng-instrument-caps/3",
+  "status": "PROPOSED EXAMPLE — NOT YET IMPLEMENTED; derived from implemented hopdiag-ng/host/instruments/caps/mpmv2-bench-zbdongle-p.json (hdng-instrument-caps/1) at 6d128e8a / fee04ac (caps file unchanged between them)",
+  "instrument_id": "mpmv2-bench-zbdongle-p",
+  "display_name": "Sonoff ZBDongle-P (CC2652P), mpm-v2 radio bench, unmodified",
+  "role": "optional",
+  "tx_policy": "authorised-run-only",
+  "validation_level": "hardware-validated",
+  "upstream": {
+    "repo": "https://github.com/raphaelcoeffic/mpmv2",
+    "commit": "cb6da60883eed6183e11b6d31d16efda0027a960",
+    "firmware": "zbdongle-p-bench.bin"
+  },
+  "transport": {
+    "kind": "cp2102n",
+    "baud": 921600
+  },
+  "clock_domain": {
+    "id": "cc2652_rf_timer_1us",
+    "unit_us": 1,
+    "wrap_bits": 32,
+    "reference_point": "sync_found_hw_timer",
+    "jitter_bound_us": null,
+    "reset_marker": "# mpm-v2 bench ready"
+  },
+  "chips": [
+    {
+      "chip_id": "cc2652p",
+      "freq_mhz_range": [
+        2400,
+        2485
+      ],
+      "step_khz": 1000,
+      "bitrates_bps": {
+        "mode": "discrete",
+        "min": null,
+        "max": null,
+        "values": [
+          250000,
+          1000000
+        ]
+      },
+      "modulations": [
+        "gfsk"
+      ],
+      "max_capture_bytes": 1400,
+      "sync_bits_supported": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "carrier_sense_blind_rx": true,
+      "rssi_calibrated_dbm": true,
+      "reports_foff_khz": true,
+      "limits": [
+        "one channel and one address at a time",
+        "no hop following",
+        "XN297 PID and no-ack bit not reported",
+        "absolute timestamp delay unmeasured"
+      ],
+      "evidence": {
+        "tune": "source",
+        "capture": "hardware (enhanced XN297 1 Mbit/s only; operator-reported)",
+        "level": "upstream-measured",
+        "timestamp": "upstream-measured"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "rx.xn297.enhanced.1m",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "hardware-validated",
+      "evidence_note": "zbdongle-p-01, 2026-12-18: a real stock F35 transmitter's enhanced XN297 bind beacon received on a supplied address/channel (997 of 1002 CRC-valid, operator-reported; fixture pending). Standard mode, 250 kbit/s, unscrambled: still upstream-measured only (MPM emulation -> CC2652). Not protocol discovery.",
+      "limits": [
+        "operator-reported; fixture pending at audit time",
+        "not protocol discovery: address and channel were supplied"
+      ]
+    },
+    {
+      "id": "rx.xn297.other_modes",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "live-unvalidated",
+      "evidence_note": "standard mode, 250 kbit/s, unscrambled: upstream-measured only (MPM emulation -> CC2652)",
+      "limits": []
+    },
+    {
+      "id": "rx.xn297.ack_after_tx",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "live-unvalidated",
+      "evidence_note": "implemented caps evidence label: unverified",
+      "limits": [
+        "variable-length RX re-arms ~70 us after the end-of-packet interrupt (20 bit times + 40 us): an ack ~130 us after a TX packet may be missed; 'rx N fixed' to be compared"
+      ]
+    },
+    {
+      "id": "rx.raw",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "live-unvalidated",
+      "evidence_note": "implemented caps evidence label: upstream-measured",
+      "limits": []
+    },
+    {
+      "id": "survey.rssiscan",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "live-unvalidated",
+      "evidence_note": "implemented caps evidence label: upstream-measured",
+      "limits": []
+    },
+    {
+      "id": "survey.rssitrace",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "live-unvalidated",
+      "evidence_note": "implemented caps evidence label: upstream-measured",
+      "limits": []
+    },
+    {
+      "id": "tx.single_channel",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "simulated",
+      "evidence_note": "implemented caps evidence label: source-only",
+      "limits": []
+    },
+    {
+      "id": "rx.emulation.xn297_prx_ack",
+      "chip_id": "cc2652p",
+      "available": false,
+      "validation_level": "simulated",
+      "evidence_note": "implemented caps evidence label: source-only",
+      "limits": []
+    },
+    {
+      "id": "tx.emulation.sgf22",
+      "chip_id": "cc2652p",
+      "available": false,
+      "validation_level": "simulated",
+      "evidence_note": "implemented caps evidence label: source-only",
+      "limits": [
+        "SGF22 not in the MPM-port protocol list"
+      ]
+    },
+    {
+      "id": "timing.pa_lna_edges",
+      "chip_id": "cc2652p",
+      "available": false,
+      "validation_level": "simulated",
+      "evidence_note": "implemented caps evidence label: source-only",
+      "limits": []
+    },
+    {
+      "id": "rx.raw.xn297_blind",
+      "chip_id": "cc2652p",
+      "available": true,
+      "validation_level": "simulated",
+      "evidence_note": "implemented caps evidence label: simulated",
+      "limits": [
+        "Preamble-synchronised raw capture + host-side frame.c recovery (host/xn297probe): addresses recovered from the bits; tested on simulated frames only"
+      ]
+    }
+  ]
+}

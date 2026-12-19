@@ -62,6 +62,11 @@ SCRAMBLERS = {"XN297_LFSR_X7_X3_1_SEED_0x71", "CYRF6936_DSSS_PN_CODE", "RF2500_S
               "SSV7241_XOR_TABLE_30B", "A7105_HARDWARE_WHITENING"}
 # features too common to name a protocol on their own (a shared 250 kbit/s rate says little)
 COARSE = {"bitrate", "framing_family", "rf_chip", "frame_bytes"}   # frame_bytes: compared within 1 byte, so shared by many
+# Structural features fix how a protocol builds and schedules its frames: a check, a whitening or coding, a sync word,
+# a packet period, the bind channels. Payload length and a channel subset are only consistency: many unrelated
+# protocols share a length, and a few observed channels fit any large table. A protocol is NAMED only with a structural
+# support (hypotheses/3); otherwise the uncontradicted ones are listed, ranked, never named.
+STRUCTURAL = {"check", "whitening", "fec", "sync_word", "packet_period_us", "bind_channels"}
 ALL_FEATURES = ("bitrate", "framing_family", "rf_chip", "payload_bytes", "frame_bytes", "check", "whitening", "fec", "sync_word",
                 "channels", "packet_period_us", "bind_channels")
 
@@ -283,19 +288,25 @@ def rank(obs):
              "summary": "supported on %d feature(s) (%d distinctive), contradicted on %d, unknown on %d"
                         % (len(sup), len(dist), len(con), len(unk))}
         (contra if con else cons if sup else untestable).append(c)
-    key = lambda c: (-len(c["distinctive_supports"]), -len(c["supports"]), c["protocol"])
+    key = lambda c: (-len([x for x in c["supports"] if x["feature"] in STRUCTURAL]), -len(c["distinctive_supports"]),
+                     -len(c["supports"]), c["protocol"])
     cons.sort(key=key)
     contra.sort(key=lambda c: (len(c["contradictions"]), -len(c["supports"]), c["protocol"]))
-    eligible = [c for c in cons if len(c["supports"]) >= 2 and c["distinctive_supports"]]
-    lead = [c for c in eligible if key(c)[:2] == key(eligible[0])[:2]] if eligible else []
+    for c in cons:
+        c["structural_supports"] = [x["feature"] for x in c["supports"] if x["feature"] in STRUCTURAL]
+    eligible = [c for c in cons if len(c["supports"]) >= 2 and c["distinctive_supports"] and c["structural_supports"]]
+    lead = [c for c in eligible if key(c)[:3] == key(eligible[0])[:3]] if eligible else []
     distinct_obs = [k for k in obs if k not in COARSE]
     if not obs:
         why = "nothing in the blind result is comparable with the database"
     elif not lead and not distinct_obs:
         why = "evidence too thin: only coarse features (%s) were observed, and they are shared by many protocols" % ", ".join(sorted(obs))
+    elif not lead and cons and not any(c["structural_supports"] for c in cons):
+        why = ("no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload "
+               "length and channels alone fit many protocols; the %d supported, uncontradicted protocol(s) are listed, none is named" % len(cons))
     elif not lead and cons:
-        why = ("no protocol is supported on a distinctive feature as well as another: the %d supported, uncontradicted protocol(s) are listed, "
-               "none is named" % len(cons))
+        why = ("no protocol is supported on a structural feature as well as another: the %d supported, uncontradicted protocol(s) are "
+               "listed, none is named" % len(cons))
     elif not lead:
         why = "every protocol in the database with a comparable value is contradicted by at least one observation"
     else:
@@ -308,13 +319,13 @@ def rank(obs):
                                 if not cons else
                                 "an open alternative beside the named candidate(s)" if lead else "an open alternative; no database protocol is named")}
     top = (len(lead[0]["supports"]), len(lead[0]["distinctive_supports"])) if lead else (0, 0)
-    return {"format": "hdng-hypotheses/2",
+    return {"format": "hdng-hypotheses/3",
             "database": {k: db()["metadata"].get(k) for k in ("upstream_repository", "upstream_commit", "protocol_count")},
             "observations": obs, "leading": [c["protocol"] for c in lead], "named": bool(lead),
             "consistent": cons, "contradicted": contra, "untestable": [{"protocol": c["protocol"], "not_comparable": c["not_comparable"]} for c in untestable],
             "unknown_alternative": unknown,
-            "naming_rule": "a protocol is named only if it is uncontradicted and supported on at least two features, at least one distinctive "
-                           "(%s count as coarse)" % ", ".join(sorted(COARSE)),
+            "naming_rule": "a protocol is named only if it is uncontradicted and supported on at least two features, one of them "
+                           "structural (%s); payload length and channels alone never name a protocol" % ", ".join(sorted(STRUCTURAL)),
             "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of "
                                     "transmitters. " + ("%d protocol(s) named as leading candidate(s), supported on %d feature(s) (%d distinctive); "
                                                         % (len(lead), top[0], top[1]) if lead else "No protocol named: %s. " % why)

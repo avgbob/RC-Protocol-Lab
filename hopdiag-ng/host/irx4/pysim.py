@@ -60,11 +60,17 @@ class PySim:
 
     @phase.setter
     def phase(self, p):
+        # the simulated operator acts when the next acquisition starts: idle reads advance the model clock, so applying
+        # the state change at once would let a short event that follows the action (a bind) pass before the capture
         self._phase = p
-        if hasattr(self.w, "set_phase"):
-            self.w.set_phase(p, self.now)
-        elif p is not None and hasattr(self.w, "tx_on"):
+        self._pending_phase = True
+        if not hasattr(self.w, "set_phase") and p is not None and hasattr(self.w, "tx_on"):
             self.w.tx_on = p not in ("tx_off", "rx_only")
+
+    def _apply_phase(self):
+        if getattr(self, "_pending_phase", False) and hasattr(self.w, "set_phase"):
+            self.w.set_phase(self._phase, self.now)
+        self._pending_phase = False
 
     # ------------------------------------------------------------------ transport interface
     def write(self, b):
@@ -72,7 +78,10 @@ class PySim:
         while b"\n" in self.buf:
             line, self.buf = self.buf.split(b"\n", 1)
             self.now += 500
-            self._command(line.decode("ascii", "replace").strip())
+            text = line.decode("ascii", "replace").strip()
+            if text.split()[:1] and text.split()[0] in ("rxraw", "rssiscan", "rssitrace"):
+                self._apply_phase()
+            self._command(text)
 
     def readline(self, timeout):
         if not self.out:

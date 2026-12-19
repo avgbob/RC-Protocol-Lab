@@ -13,6 +13,8 @@ Transcript lines use the format of the existing capture logs (`<utc> <monotonic>
 from __future__ import annotations
 
 import datetime
+import os
+import sys
 import re
 import time
 
@@ -177,7 +179,11 @@ class SerialTransport:
 
     def __init__(self, port):
         try:
-            import serial  # noqa: PLC0415
+            try:
+                import serial  # noqa: PLC0415
+            except ImportError:      # the copy vendored with the MPM-v2 bench files (pyserial 3.5, BSD-3-Clause)
+                sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "third_party", "mpmv2_cb6da60", "lib", "pyserial"))
+                import serial  # noqa: PLC0415
         except ImportError as e:
             raise RuntimeError("pyserial is not installed: run  py -m pip install pyserial") from e
         self.s = serial.Serial(port, 115200, timeout=0.05, write_timeout=2)

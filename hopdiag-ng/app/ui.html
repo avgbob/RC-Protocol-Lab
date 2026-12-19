@@ -39,7 +39,7 @@ svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10
  <h1>HOPDIAG-NG Collections</h1>
  <span class="badge b-rx" title="This application can only configure a receiver and read captured data. It has no transmit, bind or replay function.">RECEIVE-ONLY</span>
  <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
- <nav aria-label="Main"><a href="#/">Collections</a><a href="#/caps">What the module can do</a></nav>
+ <nav aria-label="Main"><a href="#/">Collections</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
  <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
  <span class="mut small">__VERSION__ · candidate, not hardware-validated</span>
 </header>
@@ -59,9 +59,26 @@ function go(h){location.hash=h;}
 window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
- try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="run")await runView();
+ try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();
   else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
+/* ---------------------------------------------------------------- hardware check */
+function hwView(){main.innerHTML=`<h2>Hardware check</h2>
+ <p>Lists the serial devices this computer knows, with their USB identifiers and drivers, and says which could be the IRX4 module or the Sonoff dongle. <b>No device is opened and nothing is sent.</b> A report is saved in your Collections folder.</p>
+ <p><button id="hwgo">Check attached devices</button></p><div id="hwout"></div>`;
+ $("#hwgo").onclick=act(async()=>{const r=await api("hwdiag","POST",{});const S=r.summary;
+  const row=x=>`<tr><td>${esc(x.port||"(no port)")}</td><td>${esc(x.vid_pid||"")}</td><td>${esc(x.what||x.candidate)}${x.caution?`<br><span class="small mut">${esc(x.caution)}</span>`:""}</td><td>${esc(x.driver_service||"")} ${x.driver_ok===false?`<span class="badge b-bad">${esc(x.problem||"problem")}</span>`:x.driver_ok?'<span class="badge b-ok">driver working</span>':""}${x.driver_hint&&x.driver_ok===false?`<br><span class="small">${esc(x.driver_hint)}</span>`:""}</td><td>${esc(x.firmware_state||"")}</td></tr>`;
+  $("#hwout").innerHTML=`<p>${S.irx4_candidates.length?`Possible IRX4 module: <b>${esc(S.irx4_candidates.join(", "))}</b> (firmware not yet identified). `:"No STM32 module port found. "}${S.sonoff_candidates.length?`Possible Sonoff dongle: <b>${esc(S.sonoff_candidates.join(", "))}</b>. `:"No Sonoff dongle candidate found. "}${S.modules_in_bootloader.length?`A module is in its bootloader (flashing mode). `:""}${S.driver_problems.length?`<b>Driver problems:</b> ${esc(S.driver_problems.join(", "))}.`:""}</p>
+  <table><thead><tr><th scope="col">Port</th><th scope="col">USB ID</th><th scope="col">Could be</th><th scope="col">Driver</th><th scope="col">Firmware</th></tr></thead><tbody>${r.ports.map(row).join("")}${r.devices_without_port.map(row).join("")}</tbody></table>
+  <p class="small mut">${esc(r.method)}. ${r.saved_to?"Saved: "+esc(r.saved_to):""}</p>
+  <details class="card"><summary>Identify the firmware on one port (needs your approval)</summary>
+   <p>Step 1 opens the port and <b>only listens</b> (35 seconds; nothing is sent). HOPDIAG 3.x and the Sonoff bench identify themselves this way. Step 2, only if step 1 found nothing, sends the single word <code>info</code>, which the receive-only firmware answers. Before either step: <b>radio off</b> (HOPDIAG 3.x transmits whenever the radio drives it), motors disconnected.</p>
+   <label for="idp">Port</label><select id="idp">${r.ports.filter(x=>x.vid_pid).map(x=>`<option>${esc(x.port)}</option>`).join("")}</select>
+   <p><button class="sec" id="idl">Step 1: listen</button> <button class="sec" id="idq">Step 2: send info</button></p><div id="idout"></div></details>`;
+  const ask=async(step)=>{const port=$("#idp").value;const want="I approve opening "+port;const c=prompt(`To ${step==="listen"?"open "+port+" and listen (nothing sent)":"send info to "+port}, type exactly:\n${want}`);if(c===null)return;
+   $("#idout").innerHTML='<div class="note">Working… (up to 35 s)</div>';const r2=await api("identify","POST",{port,step,confirm:c});
+   $("#idout").innerHTML=`<p><b>${esc(r2.state)}</b>: ${esc(r2.firmware)}. ${esc(r2.note||"")}</p><p class="small mut">Basis: ${esc(r2.basis)}; ${r2.lines_seen} line(s) received.</p>`;};
+  $("#idl").onclick=act(()=>ask("listen"));$("#idq").onclick=act(()=>ask("probe"));});}
 /* ---------------------------------------------------------------- home */
 async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
  const list=collections.filter(c=>showArch||!c.archived);
@@ -146,9 +163,9 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
    <label class="in"><input type="checkbox" id="k_props"> Propellers are removed from any aircraft that the studied transmitter could control, or it stays unpowered until asked.</label></div>
   <label class="in"><input type="radio" name="mode" value="mpmv2"> <span><b>MPM-v2 bench</b> (optional instrument for users who have it): a Sonoff ZBDongle-P running the mpm-v2 firmware. Not the IRX4; its captures are tagged with this instrument. <span class="badge b-warn">this path not hardware-validated</span></span></label>
   <div class="sub" data-m="mpmv2" hidden>
-   <div class="note small" id="mcaps">${ST.instruments&&ST.instruments.mpmv2?`<b>What the bench can do here</b> (from its capability file, mpm-v2 ${esc(ST.instruments.mpmv2.commit.slice(0,8))}): ${esc(ST.instruments.mpmv2.summary)}. <b>Not available on the bench:</b> ${esc(ST.instruments.mpmv2.not_available)}. ${ST.instruments.mpmv2.checkout?"mpm-v2 checkout found.":"<b>The pinned mpm-v2 checkout was not found</b>: set MPMV2_DIR or type its folder below."}`:""}</div>
+   <div class="note small" id="mcaps">${ST.instruments&&ST.instruments.mpmv2?`<b>What the bench can do here</b> (from its capability file, mpm-v2 ${esc(ST.instruments.mpmv2.commit.slice(0,8))}): ${esc(ST.instruments.mpmv2.summary)}. <b>Not available on the bench:</b> ${esc(ST.instruments.mpmv2.not_available)}. ${ST.instruments.mpmv2.checkout?"The pinned mpm-v2 bench files are included; nothing to install.":"<b>The included mpm-v2 bench files are missing</b>: reinstall the application."}`:""}</div>
    <div class="row"><label for="bport" style="margin:0">Bench serial port</label><input type="text" id="bport" size="18" placeholder="COM5"></div>
-   <label for="bdir">mpm-v2 folder (only if MPMV2_DIR is not set)</label><input type="text" id="bdir" size="50">
+   <label for="bdir">Other mpm-v2 checkout (optional; leave empty to use the included copy)</label><input type="text" id="bdir" size="50">
    <label class="in"><input type="checkbox" id="k_bench_rx"> I understand the application sends only receive and survey commands to the bench (the adapter refuses anything that transmits) and that a failure stops the session; it never switches to another instrument.</label></div>
   ${corp.length?`<label class="in"><input type="radio" name="mode" value="replay"> <span><b>Recorded corpus</b>: replays captures of an earlier investigation (made with another instrument).</span></label>
   <div class="sub" data-m="replay" hidden><label for="corpus">Corpus</label><select id="corpus">${corp.map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>`:""}
@@ -158,7 +175,7 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
  <p><button>Start session</button> <button type="button" class="sec" id="wc">Cancel</button></p></form>`;
  const subs=()=>{const m=w.querySelector("input[name=mode]:checked").value;w.querySelectorAll(".sub").forEach(d=>d.hidden=d.dataset.m!==m);if(m==="irx4"&&!$("#port").options.length)scan();};
  w.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=subs);if(pre==="irx4"){w.querySelector("input[value=irx4]").checked=true;}subs();
- async function scan(){try{const p=await api("ports");$("#port").innerHTML=p.ports.map(x=>`<option value="${esc(x.port)}">${esc(x.port)} ${esc(x.description)}${x.likely?" (likely the module)":""}</option>`).join("");
+ async function scan(){try{const p=await api("ports");$("#port").innerHTML=p.ports.map(x=>`<option value="${esc(x.port)}">${esc(x.port)} ${esc(x.vid_pid)} ${esc(x.description)}${x.likely?" (STM32 module port: firmware not yet known)":""}</option>`).join("");
   $("#probeout").innerHTML=!p.pyserial?'<div class="note">The serial library is not installed. Run <code>py -m pip install pyserial</code> once, then start the application again.</div>':p.ports.length?"":'<div class="note">No serial port found. Connect the module by USB and choose "Look for ports".</div>';}catch(e){fail(e);}}
  $("#scan").onclick=scan;
  $("#probe").onclick=act(async()=>{const r=await api("probe","POST",{port:$("#port").value});$("#probeout").innerHTML=r.ok?`<div class="banner">${r.identity.sim?`<b>A simulator answered on this port, not a module</b> (${esc(r.identity.sim)} ${esc(r.identity.model)})`:`<b>Receive-only firmware found</b> (module firmware ${esc(r.identity.fw)})`}. Radio chips answering: ${Object.entries(r.identity.chips).map(([k,v])=>esc(k)+(v?" yes":" NO")).join(", ")}.</div>`:`<div class="err" role="alert">${esc(r.message)}</div>`;});
@@ -227,6 +244,9 @@ async function sessionView(cid,sid){const v=await api(`collections/${cid}/sessio
  <section class="card"><h3>Instrument limits met in this session</h3>${inv.instrument.not_completed.length?`<table><thead><tr><th scope="col">Capture</th><th scope="col">Outcome</th><th scope="col">Reason</th></tr></thead><tbody>${inv.instrument.not_completed.map(r=>`<tr><td>${evb(r.capture)}</td><td>${esc(r.outcome)}</td><td>${esc(r.note||"")}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">Every requested capture completed.</p>'}<p class="small mut">Chips used: ${Object.entries(inv.instrument.chips_used).map(([k,n])=>`${esc(k)} (${n})`).join(", ")||"none"}</p></section>`
  :'<div class="card empty"><h3>No analysis yet</h3><p>This session has captures but no finished analysis. Choose "Re-analyse from stored captures".</p></div>'}
  ${hypoPanel(v.hypotheses,v.labels)}
+ ${inv&&["sim","irx4","mpmv2"].includes(m.mode)?`<section class="card"><h3>Continue investigating: collect missing evidence</h3>
+  <p class="small">When the protocol description still has open questions, it lists the captures that would answer them. Open that list here (a <code>.json</code> file from the transmitter side or from a later analysis). HOPDIAG-NG shows what it can collect with this instrument and what it cannot, then collects it in a new session. This session is not changed.</p>
+  <div class="row"><label for="fuf">Missing-evidence file</label><input type="file" id="fuf" accept=".json,application/json"><button class="sec" id="fup" disabled>Show what would be collected</button></div><div id="fuv" aria-live="polite"></div></section>`:""}
  <details class="card"><summary>Similarity to known protocols (comparison only, never a confirmation)</summary>${cmp?`<div class="note">${esc(cmp.label)}</div>${cmpRows}<p class="small mut">Compared against the frozen blind result ${esc((cmp.result_sha256||"").slice(0,16))}… Status: ${esc(cmp.status)}</p>`:'<p class="mut">Not computed.</p>'}</details>
  <details class="card"><summary>All captures (${v.captures.length})</summary><table><thead><tr><th scope="col">Capture</th><th scope="col">Kind</th><th scope="col">State</th><th scope="col">Outcome</th><th scope="col">Lines</th><th scope="col">SHA-256 of the raw lines</th></tr></thead><tbody>${v.captures.map(e=>`<tr><td>${evb(e.id)}</td><td>${esc(e.kind||"")}</td><td>${esc(e.phase||"")}</td><td>${esc(e.outcome||"")}${e.duplicate_of?` <span class="badge b-off">same as ${esc(e.duplicate_of)}</span>`:""}</td><td>${e.n_lines}</td><td><code>${esc(e.lines_sha256.slice(0,24))}…</code></td></tr>`).join("")}</tbody></table></details>
  <details class="card"><summary>Planner decisions (${v.decisions.length})</summary><table><tbody>${v.decisions.map(d=>`<tr><td>${d.n}</td><td><b>${esc(d.question)}</b>: ${esc(d.choice)}<br><span class="small mut">${esc(d.reason)}</span></td></tr>`).join("")}</tbody></table></details>
@@ -236,7 +256,16 @@ async function sessionView(cid,sid){const v=await api(`collections/${cid}/sessio
  $("#nf").onsubmit=act(async()=>{await api(`collections/${cid}/sessions/${sid}/annotations`,"POST",{text:$("#nt").value,capture:$("#nc").value||null});route();});
  $("#rea").onclick=act(async()=>{$("#msg").innerHTML='<div class="note">Re-analysing from the stored captures…</div>';const r=await api(`collections/${cid}/sessions/${sid}/reanalyse`,"POST",{});if(r.error)throw new Error(r.error);route();});
  if($("#res"))$("#res").onclick=act(async()=>{const b={};if(m.mode==="irx4"){if(!confirm("Resume on the module?\n\nConfirm: receive-only firmware is running (double flash), no radio model uses this module, propellers removed or aircraft unpowered."))return;b.checks={firmware:true,no_model:true,props:true};b.port=m.settings.port;}
-  await api(`collections/${cid}/sessions/${sid}/resume`,"POST",b);go("#/run");});}
+  await api(`collections/${cid}/sessions/${sid}/resume`,"POST",b);go("#/run");});
+ if($("#fuf")){let doc=null;$("#fuf").onchange=act(async()=>{doc=null;$("#fup").disabled=true;const f=$("#fuf").files[0];if(!f)return;try{doc=JSON.parse(await f.text());}catch(e){throw new Error("That file is not valid JSON.");}$("#fup").disabled=false;});
+  $("#fup").onclick=act(async()=>{const pl=await api(`collections/${cid}/sessions/${sid}/followup`,"POST",{requests:doc,preview:true});
+   const kindW={rxraw:"Listen for frames",rssitrace:"Measure signal strength over time",rssiscan:"Survey all channels"};
+   $("#fuv").innerHTML=`<table><thead><tr><th scope="col">Question it answers</th><th scope="col">What HOPDIAG-NG will do</th><th scope="col">You do</th></tr></thead><tbody>${pl.actions.map(a=>`<tr><td>${esc(a.resolves||a.request_id)}</td><td>${esc(kindW[a.kind]||a.kind)}${a.action.ch!==undefined?` on ${2400+a.action.ch} MHz`:""}${a.action.seconds?` for ${a.action.seconds} s`:""}${a.changed.length?`<br><span class="small mut">adjusted: ${esc(a.changed.join("; "))}</span>`:""}</td><td>${esc(a.operator_phase?`put the transmitter in state "${a.operator_phase}" when asked`:"keep the transmitter on as before")}</td></tr>`).join("")}</tbody></table>
+   ${pl.refused.length?`<div class="note"><b>Cannot be collected with this instrument (${pl.refused.length}):</b><ul>${pl.refused.map(r=>`<li>${esc(r.resolves||r.request_id)}: ${esc(r.reason)}</li>`).join("")}</ul></div>`:""}
+   ${pl.actions.length?`<button id="fug" ${ST.running?"disabled":""}>Collect this evidence (${pl.actions.length})</button>`:'<p class="mut">Nothing here can be collected with this instrument.</p>'}`;
+   if($("#fug"))$("#fug").onclick=act(async()=>{const b={requests:doc};if(m.mode==="irx4"){if(!confirm("Collect on the module?\n\nConfirm: receive-only firmware is running (double flash), no radio model uses this module, propellers removed or aircraft unpowered."))return;b.checks={firmware:true,no_model:true,props:true};b.port=m.settings.port;}
+    if(m.mode==="mpmv2"){if(!confirm("Collect with the MPM-v2 bench?\n\nIt only listens. Confirm the dongle is the bench and nothing else uses its port."))return;b.checks={bench_rx:true};b.port=m.settings.port;}
+    await api(`collections/${cid}/sessions/${sid}/followup`,"POST",b);go("#/run");});});}}
 async function capDialog(cid,sid,aid){const c=await api(`collections/${cid}/sessions/${sid}/captures/${aid}`);const d=$("#dlg");const r=c.record;
  d.innerHTML=`<div class="row"><h3 id="dlgt">Capture ${esc(aid)}</h3><span class="badge b-off">${esc(c.class)}</span><span class="sp"></span><button class="sec" id="dc">Close</button></div>
  <table><tbody><tr><th scope="row">Request</th><td><code>${esc(JSON.stringify(r.request))}</code></td></tr><tr><th scope="row">Operator state</th><td>${esc(r.phase||"")}</td></tr>

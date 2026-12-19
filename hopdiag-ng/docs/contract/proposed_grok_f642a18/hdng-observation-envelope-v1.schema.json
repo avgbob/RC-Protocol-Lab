@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hopdiag-ng:proposed:hdng-observation-envelope-v1",
+  "$comment": "PROPOSED — NOT YET IMPLEMENTED. NormalizedObservationEnvelope (hdng-observation/1) from the independent audit at avgbob/RC-Protocol-Lab 6d128e8a8aac9d23003c4acaa7cbead9106e8d2b. Implemented today: hdng-session/1 capture records (A###.json + verbatim A###.lines; docs/beta/CAPTURE_RECORD_FORMAT.md, added in 3bdb73b3), whose .lines keep instrument-specific syntax (@raw, @rx, @rssi, @burst, @end, @pkt).",
+  "title": "NormalizedObservationEnvelope hdng-observation/1 (PROPOSED)",
+  "type": "object",
+  "required": [
+    "format",
+    "capture_id",
+    "raw_artifact_sha256",
+    "instrument_id",
+    "provenance",
+    "outcome",
+    "clock_domain_id",
+    "records"
+  ],
+  "properties": {
+    "format": {
+      "const": "hdng-observation/1"
+    },
+    "capture_id": {
+      "type": "string"
+    },
+    "raw_artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the immutable raw artifact (hdng-session/1 A###.lines or imported original file)."
+    },
+    "instrument_id": {
+      "type": "string"
+    },
+    "chip_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "cc2500",
+        "nrf24",
+        "a7105",
+        "cyrf6936",
+        "cc2652p",
+        null
+      ]
+    },
+    "provenance": {
+      "enum": [
+        "SIMULATED",
+        "RECORDED",
+        "LIVE-UNVALIDATED",
+        "HARDWARE-VALIDATED"
+      ],
+      "description": "HARDWARE-VALIDATED corresponds to the reserved implemented value LIVE-VALIDATED in hdng-session/1; pick one spelling before adoption."
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "empty_quiet",
+        "instrument_limit",
+        "no_response",
+        "device_reset",
+        "guard_refused"
+      ],
+      "description": "Proposed vocabulary; implemented hdng-session/1 uses completed, refused, no_response, host_refused, device_error, corpus_gap."
+    },
+    "outcome_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "clock_domain_id": {
+      "enum": [
+        "stm32_micros_polled",
+        "cc2652_rf_timer_1us",
+        "host_monotonic_ns",
+        "tool_delta_us"
+      ]
+    },
+    "device_resets_seen": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ObservationRecord"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "outcome": {
+        "not": {
+          "const": "ok"
+        }
+      }
+    },
+    "required": [
+      "outcome"
+    ]
+  },
+  "then": {
+    "required": [
+      "outcome_note"
+    ],
+    "properties": {
+      "outcome_note": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "x-invariant": "The shared blind analysis pipeline consumes only NormalizedObservationEnvelope records and the InstrumentCapabilityDescriptor; it never inspects serial ports, instrument-specific line syntax, filenames or untrusted labels.",
+  "x-line-format-mapping": {
+    "@raw <device_us> <ch> <hex> rssi=<dBm>|lvl=<level>": "raw_frame (data_level raw_air_bits or payload_bytes per instrument)",
+    "@rx <device_us> <ch> <hex> crc=ok rssi=<dBm> ...": "payload_frame",
+    "@rssi <ch> <MHz> busy=<n>/1000 max=<dBm>": "rssi_bin",
+    "@burst <device_us> <duration_us> max=<dBm>": "rssi_burst",
+    "@pkt <t_us|+dt_us|-> <ch|-> <hex> line=<n> [rssi=<dBm>]": "payload_frame (imported; clock_domain tool_delta_us)",
+    "@end ...": "not a record; closes the acquisition and may set outcome"
+  },
+  "$defs": {
+    "ObservationRecord": {
+      "type": "object",
+      "required": [
+        "record_type"
+      ],
+      "properties": {
+        "record_type": {
+          "enum": [
+            "raw_frame",
+            "payload_frame",
+            "rssi_bin",
+            "rssi_burst"
+          ]
+        },
+        "host_mono_ns": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "device_t_us_unwrapped": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dt_us": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ch": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "freq_mhz": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_us": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "busy_fraction": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "level_dbm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "level_uncalibrated": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "foff_khz": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "crc_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "data_hex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-fA-F]*$"
+        },
+        "data_level": {
+          "enum": [
+            "raw_air_bits",
+            "payload_bytes",
+            null
+          ]
+        },
+        "source_line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "1-based line number in the raw artifact, for traceability."
+        },
+        "tool_reported_meta": {
+          "type": "object",
+          "description": "Metadata printed by an external tool (e.g. XN297Dump scramble/enhanced/pid); never treated as verified bytes.",
+          "additionalProperties": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "record_type": {
+                "enum": [
+                  "raw_frame",
+                  "payload_frame"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "data_hex",
+              "data_level"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

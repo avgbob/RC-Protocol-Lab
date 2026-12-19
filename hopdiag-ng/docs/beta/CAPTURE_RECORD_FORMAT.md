@@ -17,6 +17,7 @@ work. Corpus parsing and replay fixtures are developed separately (Codex's workt
     captures/index.jsonl               one line per capture: id, utc, kind, outcome, phase, n_lines,
                                        lines_sha256, record_sha256, duplicate_of
     operator.jsonl                     every operator prompt and answer, with the declared control positions
+    followup_plan.json                 (follow-up sessions only) the missing-evidence requests as planned: actions, adjustments, refusals with reasons
     progress.jsonl                     what the session did, step by step
     transcript.log                     every line sent to / received from the instrument, with UTC and monotonic time
     analysis/NNN/                      derived results; a re-analysis adds NNN+1 and never edits an older one

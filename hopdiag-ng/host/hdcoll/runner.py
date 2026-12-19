@@ -33,6 +33,7 @@ SIM_WORLDS = {
     "gfsk250k": "Simulated 12-channel hopping link at 250 kbit/s (earlier test world)",
     "esb1m": "Simulated 1 Mbit/s link: outside the module's blind envelope (shows the limits)",
     "spread": "Simulated spread-spectrum style transmitter: energy and timing only",
+    "dualsync_dev": "Simulated link whose bind frames and operational link use different sync words",
 }
 
 
@@ -80,6 +81,7 @@ class Recording:
     def __init__(self, runner, inner, stored=None):
         self.r, self.inner, self.stored = runner, inner, stored
         self.live = getattr(inner, "live", False) if inner is not None else False
+        self.virtual_time = getattr(inner, "virtual_time", False) if inner is not None else False
         self.id = getattr(inner, "id", "stored")
         self._phase = None
         self.family_sync = getattr(inner, "family_sync", False)
@@ -147,8 +149,9 @@ def sim_identity(kv):
 
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
-                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None):
+                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None):
         super().__init__(daemon=True)
+        self.parent, self.followup_requests, self.followup_plan = parent, followup, None
         self.mpmv2_dir = mpmv2_dir
         self.session, self.mode, self.controls = session, mode, controls or []
         self.seconds, self.budget, self.port, self.world_name, self.corpus = seconds, budget, port, world, corpus
@@ -159,7 +162,7 @@ class Runner(threading.Thread):
         self._hold, self._halt, self._answer = threading.Event(), threading.Event(), None
         self._cv = threading.Condition()
         self.recovery = None
-        self._oplog = session.operator_log() if (resume or mode == "stored") else []
+        self._oplog = (parent or session).operator_log() if (resume or mode == "stored" or parent) else []
         self.link = None
 
     # ------------------------------------------------------------------ control from the application
@@ -280,14 +283,18 @@ class Runner(threading.Thread):
         """the optional MPM-v2 bench (Sonoff ZBDongle-P running mpm-v2, unmodified) through the existing adapter and the
         engine's existing LiveInstrument. Receive commands only (the adapter's guard refuses anything else). Never a
         fallback for the IRX4 and never replaced by another instrument if it fails."""
-        d = self.mpmv2_dir or os.environ.get("MPMV2_DIR")
-        if not d or not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
-            raise RuntimeError("the MPM-v2 bench needs the pinned mpm-v2 checkout (commit %s): set MPMV2_DIR or choose its folder" % MPMV2_COMMIT)
-        os.environ["MPMV2_DIR"] = d
-        for q in (os.path.join(d, "lib", "pyserial"), os.path.join(HOST, "instruments"), os.path.join(HOST, "passive")):
+        for q in (os.path.join(HOST, "instruments"), os.path.join(HOST, "passive")):
             if q not in sys.path:
                 sys.path.insert(0, q)
         import mpmv2_bench_adapter as AD  # noqa: PLC0415
+        if self.mpmv2_dir:                     # an explicit checkout chosen by the user overrides the vendored copy
+            if not os.path.isfile(os.path.join(self.mpmv2_dir, "tools", "bench", "mpm_bench.py")):
+                raise RuntimeError("no mpm-v2 checkout at %s (tools/bench/mpm_bench.py missing)" % self.mpmv2_dir)
+            os.environ["MPMV2_DIR"] = self.mpmv2_dir
+        d = AD.mpmv2_dir()
+        q = os.path.join(d, "lib", "pyserial")
+        if q not in sys.path:
+            sys.path.insert(0, q)
         import instruments as I  # noqa: PLC0415
         tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
         caps = os.path.join(HOST, "instruments", "caps", "mpmv2-bench-zbdongle-p.json")
@@ -296,7 +303,7 @@ class Runner(threading.Thread):
         self._bench = b
         c = json.load(open(caps, encoding="utf-8"))
         emulated = info.get("simulated") == "1" or "emulator" in info
-        self.identity = {"instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
+        self.identity = {"mpmv2_host_files": d, "instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
                          "emulator %s (no bench, no radio)" % info.get("emulator"),
                          "provenance": "SIMULATED" if emulated else "LIVE-UNVALIDATED", "simulated": emulated,
                          "bench_reported": info, "bench_firmware_upstream": c["upstream"], "module_firmware": None,
@@ -338,7 +345,7 @@ class Runner(threading.Thread):
         s = self.session
         try:
             inner = self._make()
-            stored = Stored(s) if (self.resume or self.mode == "stored") else None
+            stored = Stored(self.parent or s) if (self.resume or self.mode == "stored" or self.parent) else None
             self._rec = Recording(self, inner, stored)
             if self.mode != "stored":
                 s.set_status("running", instrument_identity=self.identity)
@@ -351,8 +358,19 @@ class Runner(threading.Thread):
                 import extra_stages  # noqa: PLC0415
                 extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
                 res = eng.result()
+            if self.followup_requests is not None and not self._halt.is_set():
+                import followup as FU  # noqa: PLC0415
+                known = {"rate": eng.k.get("rate"), "sync": eng.k.get("sync"), "len": eng.k.get("len_link")}
+                self.followup_plan = FU.plan(self.followup_requests, self.mode, known)
+                import store as ST  # noqa: PLC0415
+                ST._write_json(os.path.join(s.dir, "followup_plan.json"), self.followup_plan, exclusive=True)
+                self.note("follow-up: %d request(s) planned, %d refused" % (len(self.followup_plan["actions"]),
+                                                                            len(self.followup_plan["refused"])))
+                FU.execute(eng, self.followup_plan)
+                res = eng.result()
             stopped = self._halt.is_set()
-            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode, "stopped_by_operator": stopped,
+            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode,
+                              "followup_of": self.parent.id if self.parent else None, "stopped_by_operator": stopped,
                               "instrument_identity": self.identity, "receive_only": True,
                               "hardware": self.mode in ("irx4", "mpmv2") and not (self.identity or {}).get("simulated"),
                               "simulated": self.mode == "sim" or bool((self.identity or {}).get("simulated")),
@@ -373,6 +391,11 @@ class Runner(threading.Thread):
         except L.NotReceiveOnly as e:
             self._fail("not the receive-only firmware", str(e))
         except Exception as e:  # noqa: BLE001
+            import traceback  # noqa: PLC0415
+            try:                                 # the full trace goes into the session's progress log for diagnosis
+                self.note("internal error, trace: " + traceback.format_exc()[-2000:])
+            except Exception:  # noqa: BLE001
+                pass
             self._fail("error", "%s: %s" % (type(e).__name__, e))
         finally:
             try:

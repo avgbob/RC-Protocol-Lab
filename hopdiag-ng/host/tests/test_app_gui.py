@@ -2,6 +2,7 @@
 """The application in a real browser, without hardware: first run, simulated session with operator prompts, pause,
 results dashboard, evidence trail, notes, keyboard use. Needs Playwright with a Chromium/Chrome browser; skipped
 otherwise.   test_app_gui.py [--shots DIR]"""
+import json
 import os
 import shutil
 import subprocess
@@ -76,8 +77,12 @@ try:
         first_err = lambda: (pg.wait_for_timeout(1500), pg.evaluate("document.querySelector('.err') ? document.querySelector('.err').innerText : ''"))[1]
         check("bench checklist" in first_err(), "MPM-v2 session refused until its checklist item is confirmed")
         pg.check("#k_bench_rx")
+        pg.fill("#bdir", "C:/nowhere/mpm-v2")
         pg.click("#wf button:not([type=button])")
-        check("mpm-v2 checkout" in first_err(), "without the mpm-v2 checkout the bench session is refused with the reason (no other instrument started)")
+        check("no mpm-v2 checkout" in first_err(), "a wrong mpm-v2 folder is refused before anything starts; empty uses the included copy")
+        ports = json.loads(pg.evaluate("fetch('/api/ports',{headers:{'X-HDNG-Token':TOKEN}}).then(r=>r.text())")) if pg.evaluate("typeof TOKEN!=='undefined'") else None
+        check(ports is None or ports.get("opened") == 0, "the port list is read from the device list; no port opened")
+        pass
         pg.check("input[value=sim]")
         pg.fill("#secs", "2")
         pg.click("#wf button:not([type=button])")

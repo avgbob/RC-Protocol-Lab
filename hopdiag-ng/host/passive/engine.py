@@ -185,7 +185,7 @@ class Engine:
         """start the capture, then ask for the operator action while it runs (live); a recording (replay) already
         contains the action, so there the phase is set first"""
         phase, prompt = during
-        if not getattr(self.inst, "live", False):
+        if not getattr(self.inst, "live", False) or getattr(self.inst, "virtual_time", False):
             self.set_phase(phase, prompt)
             return self.acquire(q, req, reason + " (operator action during the capture)")
         import threading
@@ -443,6 +443,8 @@ class Engine:
                 if pr["accepted"]:
                     c0 = pr["accepted"][0]
                     m = st_r["members"][0]
+                    # the same check located on the preamble-synchronised captures themselves (kept to decode them later)
+                    self.k["cell_on_rate_caps"] = dict(c0, kind="plain", align="preamble")
                     s0 = m["_start"] + c0["start_rel_bits"]
                     n = 32 if s0 >= 32 else 24 if s0 >= 24 else 0
                     if not n:
@@ -660,7 +662,8 @@ class Engine:
                 self.k["sync"], self.k["sync_alt"] = sy, al
                 cell = self.q_framing("link_preamble", fams[0], aid)
                 if cell:
-                    self.k["sync_offset_bits"] = cell["offset_bits"]
+                    if cell.get("kind") != "plain":      # an uncoded cell is located by its own frame offsets
+                        self.k["sync_offset_bits"] = cell["offset_bits"]
                     return cell
                 self.k["sync"], self.k["sync_alt"] = old, None
         else:
@@ -721,12 +724,12 @@ class Engine:
         return cell
 
     # ================================================================== Q8 transfer
-    def transfer(self, caps, cell=None):
+    def transfer(self, caps, cell=None, sync=None):
         """decode captures with an accepted configuration found elsewhere: the block is located after the anchor
         (the 24 bits before the block in the validated family) in (configured sync + captured bits)"""
         cell = cell or self.k["cell"]
         if cell.get("kind") == "plain":
-            return self.transfer_plain(caps, cell)
+            return self.transfer_plain(caps, cell, sync)
         anchor = [int(x) for x in cell["anchor_bits"]]
         nb, rev = cell["coded_bytes"], cell["pn9_bit_reversed"]
         poly, refl, eff = int(cell["crc_poly"], 16), cell["crc_reflected"], int(cell["effective_init"], 16)
@@ -770,9 +773,10 @@ class Engine:
 
     ORDER_FRAME_TYPES = True      # tests switch this off to put frames of two lengths into the guided steps
 
-    def transfer_plain(self, caps, cell):
+    def transfer_plain(self, caps, cell, sync=None):
         """uncoded frames: captures taken after the same sync (anchored), checked with the accepted CRC cell"""
-        same = [c for c in caps if "data" in c and c.get("_sync") == self.k.get("sync")]
+        sync = sync or self.k.get("sync")
+        same = [c for c in caps if "data" in c and c.get("_sync") == sync]
         fr, unmatched = [], []
         main = cell is self.k.get("cell")
         for rnd in (0, 1):
@@ -986,6 +990,7 @@ class Engine:
                            "interquartile range; bytes that change with more than one control are listed as checks/mixes",
                    "contrast_tvd": {str(i): d for i, d in contrast.items() if any(x >= 0.2 for x in d.values())},
                    "frames_per_step": {k: len(v) for k, v in per_step.items()}}, evid)
+        self.control_fields(ch, nb, per_step, L, evid)
         # byte roles over the whole guided sequence: constant / state / dominant-with-episodic-variants / variable
         if len(timed) >= 30:
             roles = byte_roles.classify(timed)
@@ -994,6 +999,72 @@ class Engine:
                       byte_roles.summary(roles) + ("" if flagged else " (no held-state bytes seen during this sequence)"),
                       {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, evid)
         self.set_phase("link_rest", "All controls back to rest.")
+
+    def control_fields(self, ch, nb, per_step, L, evid):
+        """sub-byte attribution (control_attrib): packed / signed / inverted / multi-byte values, mixes, flags,
+        counters and checks. When the evidence cannot decide (two positions; adjacent fields that may be one value; a
+        field seen once), the next discriminating control experiment is run (intermediate positions, a move away and
+        back), within the acquisition budget, and the analysis is repeated once."""
+        import control_attrib as CA  # noqa: PLC0415
+        lead = next((v[0][:1] for v in per_step.values() if v), b"")
+        fd = {f["id"]: f for f in self.findings}
+        ic = (fd.get("inner_check") or {}).get("value") or {}
+        known = [{"bytes": [ic["hi"], ic["lo"]], "check": ic.get("crc"), "source": "inner_check finding"}] if "hi" in ic else []
+        bf = ((fd.get("fields") or {}).get("value") or {}).get("assigned") or {}
+        akw = {"known_checks": known, "byte_fields": bf}
+        res = CA.analyse(per_step, self.controls, L, **akw)
+        ran = []
+        if res["requests"] and len(self.acq) + 6 < self.budget_acq:
+            kinds = dict(self.controls)
+            for q in res["requests"]:
+                for pos in q["positions"]:
+                    txt = dict(CA.EXTRA_STEPS.get(kinds[q["control"]], [])).get(pos) or pos.upper()
+                    key = "%s=%s" % (q["control"], pos)
+                    if q["action"] == "repeat_position":
+                        self.set_phase("link_rest", "All controls back to rest.")
+                        txt = {"full": "FULL", "right": "full RIGHT", "left": "full LEFT", "half": "HALF"}.get(pos, pos.upper())
+                        key += "#2"
+                    if key in per_step:
+                        continue
+                    self.decide("Q9b control experiment", "%s %s -> %s" % (q["action"], q["control"], pos), q["why"])
+                    self.set_phase("link_%s_%s" % (q["control"], pos), "Move %s to %s and hold it." % (q["control"].upper(), txt),
+                                   {q["control"]: pos})
+                    aid, caps, _ = self.raw("Q9b control experiment", ch, self.k["sync"], nb, "%s %s=%s" % (q["action"], q["control"], pos))
+                    evid.append(aid)
+                    out, _st = self.transfer(caps)
+                    per_step[key] = [o["plaintext"] for o in out if not lead or o["plaintext"][:1] == lead]
+                    ran.append({"control": q["control"], "action": q["action"], "position": pos, "capture": aid,
+                                "frames": len(per_step[key])})
+            self.set_phase("link_rest", "All controls back to rest.")
+            if ran:
+                res = CA.analyse(per_step, self.controls, L, **akw)
+        conf = [f for f in res["fields"] if f["status"] == "REPRODUCED"]
+        desc = "; ".join("%s: %d-bit %s%s%s at bit %d (bytes %s)%s" % (
+            f["control"], f["width_bits"], "signed " if f["signed"] else "", "inverted " if f["inverted"] else "",
+            f["bit_order"], f["start_bit"], f["bytes"], "" if f["status"] == "REPRODUCED" else " [%s]" % f["status"].lower())
+            for f in res["fields"]) or "no field follows a control"
+        extra = []
+        if res["mixes"]:
+            extra.append("mixes %s" % [(m["controls"], m["bytes"]) for m in res["mixes"]])
+        if res["flags"]:
+            extra.append("flags %s" % [(x["control"], "byte %d bit %d" % (x["bit"]["byte"], x["bit"]["bit"])) for x in res["flags"]])
+        if res["counters"]:
+            extra.append("counters at bytes %s" % [c["byte"] for c in res["counters"]])
+        if res["checks"]:
+            extra.append("checks %s" % [(c["byte"], c["check"]) for c in res["checks"]])
+        if res["unresolved_encodings"]:
+            extra.append("encoding not explained for %s" % [(u["control"], "bytes %s" % u["bytes"]) for u in res["unresolved_encodings"]])
+        if res["repeats_not_independent"]:
+            extra.append("%d repeat(s) not independent (same recording served twice)" % len(res["repeats_not_independent"]))
+        if res["unexplained_varying_bytes"]:
+            extra.append("varying bytes not explained %s" % res["unexplained_varying_bytes"])
+        open_q = [q for q in res["requests"]]
+        label = "MEASURED" if conf and len(conf) == len(res["fields"]) and not open_q and not res["unresolved_encodings"] else \
+            "INFERRED" if res["fields"] else "UNRESOLVED"
+        self.find("control_fields", label, desc + ("; " + "; ".join(extra) if extra else "") +
+                  ("; control experiments run: %d" % len(ran) if ran else "") +
+                  ("; still needed: %s" % [(q["control"], q["action"]) for q in open_q] if open_q else ""),
+                  dict(res, experiments_run=ran, rule=CA.__doc__.strip().split("\n\n")[0]), evid)
 
     # ================================================================== Q10 timing
     def q_timing(self, ch):
@@ -1310,6 +1381,11 @@ class Engine:
                     "preferred)")
         self.k["len_link"] = nb
         aid, caps_l, res = self.raw("Q6 framing", link_ch, sync, nb, "anchored link capture")
+        # ---- link transition: does the bind-stage configuration still explain the operational link?
+        moved = self.link_transition(link_ch, caps_l, res, cell, cands_l)
+        if moved:
+            sync, cell, caps_l, aid = moved
+            nb = self.k["len_tx"]
         if not cell:
             cell = self.q_framing("link", caps_l, aid)
         if not cell and self.controls:
@@ -1377,8 +1453,60 @@ class Engine:
                           inner["crc"], sf["cover"][0], sf["cover"][1] - 1, sf["init"], inner["hi"], inner["lo"],
                           inner["frames"]), inner, [aid])
         # transfer decode of the transmitter-alone and start-up frames
+        bstage = self.k.get("bind_stage")
         for name, key in (("tx_on", "caps_tx"), ("startup", "caps_startup")):
             ch, a2, cps = self.k[key]
+            if bstage:                           # bind-stage frames are decoded with the bind-stage configuration
+                if not bstage.get("cell"):
+                    self.find("frames_" + name, "UNRESOLVED", "%s capture on ch %d: the bind-stage framing was not "
+                              "validated, so these frames are not decoded" % (name, ch), {}, [a2])
+                    self.families[name] = {"ch": ch, "plaintexts": Counter(), "aid": a2}
+                    continue
+                src = "captures after sync %s" % bstage["sync"]
+                if bstage["cell"].get("kind") == "plain" and cps and all(c.get("_sync") != bstage["sync"] for c in cps):
+                    # the bind-stage sync was re-anchored after these captures: they cannot be decoded as taken. The
+                    # transmitter-alone frames are also held by the preamble-synchronised rate captures
+                    if name == "tx_on" and bstage.get("cell_on_rate_caps") and bstage.get("rate_caps"):
+                        rc = bstage["rate_caps"]
+                        cps, a2 = rc, rc[0].get("_aid") or a2
+                        out, stx = self.transfer_plain(cps, bstage["cell_on_rate_caps"], rc[0].get("_sync"))
+                        src = "preamble-synchronised captures"
+                    else:
+                        # missing evidence that only an operator action can produce: bind again, captured with the
+                        # bind-stage word as now known
+                        self.decide("Q7c bind re-capture", "re-capture the bind on ch %d with the bind-stage word %s" % (
+                            ch, bstage["sync"]), "the start-up capture was taken before the bind-stage word was "
+                            "re-anchored; the bind is repeated (receiver off and on again) to decode it")
+                        n2 = max(self.k.get("len_tx", 32), self.block_capture_bytes(bstage["cell"]) + 1)
+                        a3, cps3, r3 = self.raw("Q7c bind re-capture", ch, bstage["sync"], n2, "bind re-capture after "
+                                                "re-acquisition", seconds=max(self.secs, 20),
+                                                during=("startup", "Switch the RECEIVER off, wait 3 seconds, and switch "
+                                                                   "it on again so it binds again; then leave both on."))
+                        self.set_phase("link_rest", "Both ON and bound, controls at rest.")
+                        if r3.get("outcome") != "completed" or not cps3:
+                            self.find("frames_" + name, "UNRESOLVED", "%s capture on ch %d was taken before the bind-stage "
+                                      "sync was re-anchored; the bind re-capture gave %s" % (
+                                          name, ch, r3.get("outcome")), {"stage": "bind", "next_acquisitions": [
+                                          "bind re-capture on ch %d with sync %s while the receiver is switched off and on"
+                                          % (ch, bstage["sync"])]}, [a2, a3])
+                            self.families[name] = {"ch": ch, "plaintexts": Counter(), "aid": a2}
+                            continue
+                        cps, a2 = cps3, a3
+                        out, stx = self.transfer(cps, bstage["cell"], bstage["sync"])
+                        src = "bind re-captured after re-acquisition, sync %s" % bstage["sync"]
+                else:
+                    out, stx = self.transfer(cps, bstage["cell"], bstage["sync"])
+                for o in out:
+                    o["ch"] = ch
+                self.k.setdefault("decoded", {})[name] = out
+                pts = Counter(o["plaintext"] for o in out)
+                self.families[name] = {"ch": ch, "plaintexts": pts, "aid": a2}
+                label = "DERIVED" if stx["p_chance_upper"] < 1e-3 else "INFERRED" if stx["valid"] else "UNRESOLVED"
+                self.find("frames_" + name, label, "%s on ch %d (bind-stage configuration, %s): %d valid frames, "
+                          "%d distinct; types %s" % (name, ch, src, stx["valid"], stx["distinct_plaintexts"],
+                                                     sorted({p[:1].hex() + ":" + str(len(p)) for p in pts})),
+                          {"plaintexts": {k.hex(): v for k, v in pts.most_common(6)}, "stage": "bind", **stx}, [a2])
+                continue
             if cps and cell.get("kind") == "plain" and all(c.get("_sync") != self.k["sync"] for c in cps):
                 self.find("frames_" + name, "UNRESOLVED", "%s capture on ch %d was taken before the sync was "
                           "re-anchored; not decoded (not re-acquired)" % (name, ch), {}, [a2])
@@ -1442,9 +1570,112 @@ class Engine:
         self.find("link_identity", "MEASURED", "link frame leading bytes %s" % (self.k["link_id"] or b"").hex(),
                   {"lead_hex": (self.k["link_id"] or b"").hex()}, [self.families["link"]["aid"]])
 
+    # ================================================================== link transition (bind -> operational)
+    BIND_STAGE_IDS = ("rate", "sync", "framing", "check_coverage", "sync_reanchored", "sync_shift_artifact", "sync_ambiguity")
+
+    def link_transition(self, link_ch, caps_l, res, cell, cands_l):
+        """After binding, a link may use another sync/address, bit rate, framing or channel set than the frames the
+        transmitter sent alone. Test whether the bind-stage configuration explains the operational link; if not,
+        re-acquire rate, sync and framing on the link channel as a separate stage. The bind-stage findings are kept
+        under bind_* ids; the operational link takes the canonical ids (rate, sync, framing, ...).
+        Returns (sync, cell, link captures, capture id) of the operational link, or None when nothing changed."""
+        energy = bool(cands_l)
+        if res.get("outcome") not in ("completed", None):
+            return None                          # the instrument could not capture: nothing to conclude
+        if cell and cell.get("kind") == "plain" and caps_l and all(c.get("_sync") != self.k["sync"] for c in caps_l):
+            # the bind-stage word was re-anchored after this capture: judge the link on a capture taken after the word
+            # the bind-stage frames were validated with, not on one the decoder cannot use
+            self.decide("Q7b link transition", "re-capture the link on ch %d after the re-anchored word %s" % (
+                link_ch, self.k["sync"]), "the transition test needs a link capture after the word the bind-stage "
+                "check was validated with")
+            _, caps_l, res = self.raw("Q6 framing", link_ch, self.k["sync"], self.k.get("len_tx", 32),
+                                      "link capture after the re-anchored bind-stage word")
+            if res.get("outcome") not in ("completed", None):
+                return None
+        n = len(caps_l or [])
+        expl, why = None, ""
+        if n < 3 and energy:
+            why = ("%d frame(s) after the bind-stage sync on link channel %d while the link is on air there: the "
+                   "operational link does not follow the bind-stage sync/address, bit rate or framing" % (n, link_ch))
+        elif cell and n >= 3:
+            out, stx = self.transfer(caps_l)
+            share = len(out) / max(1, n)
+            if share >= 0.3:
+                expl = share
+            else:
+                why = ("only %d of %d link captures decode with the bind-stage framing (%s): the operational link "
+                       "changed its framing or content coding" % (len(out), n, cell.get("crc") or cell.get("kind")))
+        if expl is not None or not why:
+            if energy:
+                self.find("link_transition", "MEASURED" if expl is not None else "INFERRED",
+                          "the bind-stage configuration explains the operational link on ch %d (%s)" % (
+                              link_ch, "%.0f%% of link captures decode" % (100 * expl) if expl is not None else
+                              "frames captured with the bind-stage sync"), {"changed": False}, [self.acq[-1]["id"]])
+            return None
+        self.decide("Q7b link transition", "re-acquire rate, sync and framing on ch %d" % link_ch, why)
+        bind = {k: self.k.get(k) for k in ("rate", "sync", "rate_caps", "rate_sync", "const_hex", "sync_rotations", "cell",
+                                           "cell_on_rate_caps")}
+        renamed = []
+        for f in self.findings:                 # preserve the bind-stage findings under their own ids
+            if f["id"] in self.BIND_STAGE_IDS or f["id"].startswith("framing_"):
+                f["id"] = "bind_" + f["id"]
+                f["stage"] = "bind"
+                renamed.append(f["id"])
+        self.k["bind_stage"] = bind
+        self.k.pop("cell", None)
+        self.k.pop("cell_on_rate_caps", None)
+        self.k.pop("plain_tried_on_rate_caps", None)
+        aidt, cls, per = self.q_airtime(link_ch)
+        r = self.q_rate(link_ch, cls)
+        if not r:
+            self.find("link_transition", "UNRESOLVED", why + "; re-acquisition on ch %d found no bit rate with "
+                      "bit-synchronous structure" % link_ch, {"changed": True, "bind_stage_findings": renamed}, [aidt])
+            return None
+        st, caps_r, aidr = r
+        sync2 = self.q_sync(st, aidr, link_ch)
+        if not sync2:
+            self.find("link_transition", "UNRESOLVED", why + "; no sync derivable on ch %d" % link_ch,
+                      {"changed": True, "bind_stage_findings": renamed}, [aidr])
+            return None
+        aid2, caps2, _ = self.raw("Q6 framing", link_ch, sync2, self.k["len_tx"], "link capture after re-acquisition")
+        cell2 = self.q_framing("link", caps2, aid2) if caps2 else None
+        changed = [k for k, a, b in (("bit rate", bind["rate"], self.k.get("rate")), ("sync", bind["sync"], sync2))
+                   if a != b]
+        if cell2 and bind.get("cell"):
+            bc = bind["cell"]
+            if (bc.get("kind"), bc.get("crc"), bc.get("transform")) != (cell2.get("kind"), cell2.get("crc"), cell2.get("transform")):
+                changed.append("framing")
+        self.find("link_transition", "DERIVED" if cell2 else "INFERRED",
+                  "bind stage and operational link differ in %s (bind: rate %s, sync %s; link: rate %s, sync %s)%s" % (
+                      ", ".join(changed) or "content only", bind["rate"], bind["sync"], self.k.get("rate"), sync2,
+                      "" if cell2 else "; link framing not validated yet"),
+                  {"changed": True, "what": changed, "bind": {"rate": bind["rate"], "sync": bind["sync"]},
+                   "link": {"rate": self.k.get("rate"), "sync": sync2}, "bind_stage_findings": renamed},
+                  [aid2, aidr])
+        return sync2, cell2, caps2, aid2
+
     # ================================================================== result
+    def contradictions(self):
+        """claims an observation in this session contradicts (status `contradicted` in the RX-TX protocol spec):
+        - an operator-declared state whose RF content says otherwise (consistency_* findings);
+        - the bind-stage configuration as a description of the operational link (link_transition with changed=True):
+          each bind_* finding stays MEASURED/DERIVED for the bind stage and is contradicted for the link.
+        Nothing here is a probability; each entry names the finding that contradicts and its captures."""
+        out = []
+        for f in self.findings:
+            if f["id"].startswith("consistency"):
+                ph = f["id"].split("_", 1)[1].split("_ch")[0] if "_" in f["id"] else None
+                out.append({"status": "contradicted", "claim": "operator-declared state '%s'" % ph, "subject": "operator_phase",
+                            "by": f["id"], "statement": f["statement"], "evidence": f["evidence"]})
+            if f["id"] == "link_transition" and isinstance(f["value"], dict) and f["value"].get("changed"):
+                for bid in f["value"].get("bind_stage_findings") or []:
+                    out.append({"status": "contradicted", "claim": "%s also describes the operational link" % bid,
+                                "subject": bid[len("bind_"):], "scope": "operational link", "still_valid_for": "bind stage",
+                                "by": "link_transition", "statement": f["statement"], "evidence": f["evidence"]})
+        return out
+
     def result(self):
-        return {"format": ENGINE_VERSION, "supplied": {"controls": self.controls,
+        return {"format": ENGINE_VERSION, "contradictions": self.contradictions(), "supplied": {"controls": self.controls,
                                                         "note": "operator statement of which controls exist; nothing "
                                                                 "about the link"},
                 "findings": self.findings, "decisions": self.decisions, "acquisitions": self.acq,
