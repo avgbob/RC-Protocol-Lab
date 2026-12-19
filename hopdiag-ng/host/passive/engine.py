@@ -161,6 +161,11 @@ class Engine:
             aid, lines, res = self.acquire(q, dict(req, sync=used, len=nbytes),
                                            "retry with the last 24 bits of the derived sync (recording window)")
         n2 = nbytes
+        if res.get("outcome") == "refused" and 16 <= (res.get("max_len") or 0) < nbytes:
+            # the instrument states the longest capture it can make with this setting: take that instead
+            n2 = res["max_len"]
+            aid, lines, res = self.acquire(q, dict(req, sync=used, len=n2),
+                                           "retry %d bytes (instrument limit: %s)" % (n2, res.get("note")))
         while res.get("outcome") == "corpus_gap" and "too short" in (res.get("note") or "") and n2 > 32:
             n2 = max(32, n2 - 8)
             aid, lines, res = self.acquire(q, dict(req, sync=used, len=n2),
@@ -579,7 +584,8 @@ class Engine:
         """shortest capture (bytes after the configured sync) that holds the whole checked frame / coded block"""
         cell = cell or self.k["cell"]
         if cell.get("kind") == "plain":
-            return self.model.min_capture_bytes(cell["frame_end_rel_bits"] + (8 if cell.get("align") == "preamble" else 0))
+            end = max([cell["frame_end_rel_bits"]] + [v["frame_end_rel_bits"] for v in self.k.get("cell_variants", [])])
+            return self.model.min_capture_bytes(end + (8 if cell.get("align") == "preamble" else 0))
         return self.model.min_capture_bytes(self.k.get("sync_offset_bits", cell["offset_bits"]) + 8 * cell["coded_bytes"])
 
     def q_membership(self, cands, nb, extra=()):
@@ -747,13 +753,32 @@ class Engine:
     def transfer_plain(self, caps, cell):
         """uncoded frames: captures taken after the same sync (anchored), checked with the accepted CRC cell"""
         same = [c for c in caps if "data" in c and c.get("_sync") == self.k.get("sync")]
-        fr = []
-        for c in same:
-            c["_bits"] = an.to_bits(c["data"])
-            c["_start"] = an.preamble_end(c["_bits"]) if cell.get("align") == "preamble" else 0
-            for f in an.frames_with(cell, [c]):
-                f["_aid"] = c.get("_aid")
-                fr.append(f)
+        fr, unmatched = [], []
+        main = cell is self.k.get("cell")
+        for rnd in (0, 1):
+            cells = [cell] + (self.k.get("cell_variants", []) if main else [])
+            unmatched = []
+            for c in (same if rnd == 0 else todo):
+                c["_bits"] = an.to_bits(c["data"])
+                c["_start"] = an.preamble_end(c["_bits"]) if cell.get("align") == "preamble" else 0
+                for cl in cells:
+                    got = an.frames_with(cl, [c])
+                    if got:
+                        for f in got:
+                            f["_aid"] = c.get("_aid")
+                            fr.append(f)
+                        break
+                else:
+                    unmatched.append(c)
+            todo = unmatched
+            # frames after the same sync that the validated check does not close: another frame TYPE of the same
+            # framing (same check and transform, another length)? Searched over the length only.
+            if rnd == 1 or not main or len({bytes(c["data"]) for c in unmatched}) < 6:
+                break
+            v = self.length_variant(cell, unmatched)
+            if not v:
+                break
+            self.k.setdefault("cell_variants", []).append(v)
         out = []
         for f in fr:
             cov = f["covered"]
@@ -771,6 +796,34 @@ class Engine:
         return out, {"captures": len(caps), "valid": len(out), "distinct_plaintexts": distinct,
                      "distinct_blocks_tested": T, "p_chance_upper": p,
                      "hypothesis": "pre-specified (configuration validated on another capture)"}
+
+    def length_variant(self, cell, caps):
+        """the accepted check with another covered length on captures it does not close. Only the length is free
+        (byte steps), so few hypotheses are tried; accepted when at least half of the distinct captures (and >= 3)
+        close and the Bonferroni-corrected chance is below 1e-3."""
+        distinct = list({bytes(c["data"]): c for c in caps}.values())[:40]
+        n, w = len(distinct), cell["crc_bits"]
+        longest = min(len(c["_bits"]) - c["_start"] for c in distinct) - cell["start_rel_bits"] - w
+        have = {cell["covered_bits"]} | {v["covered_bits"] for v in self.k.get("cell_variants", [])}
+        tried, best = 0, None
+        for L in range(cell["covered_bits"] % 8 or 8, longest + 1, 8):
+            if L in have or L < 16:
+                continue
+            tried += 1
+            h = len(an.frames_with(dict(cell, covered_bits=L), distinct))
+            if best is None or h > best[0]:
+                best = (h, L)
+        if not best or best[0] < max(3, 0.5 * n) or an.binom_tail(n, 2.0 ** -w, best[0]) * tried >= 1e-3:
+            return None
+        h, L = best
+        v = dict(cell, covered_bits=L, frame_end_rel_bits=cell["start_rel_bits"] + L + w, distinct_frames_closing=h,
+                 distinct_frames=n, variant_of=cell["covered_bits"])
+        self.find("frame_length_variant_%d" % L, "DERIVED", "a second frame type of the same framing: the validated check "
+                  "(%s, %s, same start) closes over %d bits on %d of %d distinct captures that the %d-bit form does not "
+                  "close; %d lengths tried" % (cell["crc"], cell["transform"], L, h, n, cell["covered_bits"], tried),
+                  {"covered_bits": L, "closing": h, "distinct": n, "lengths_tried": tried},
+                  sorted({c.get("_aid") for c in caps if c.get("_aid")}))
+        return v
 
     # ================================================================== embedded check search
     def inner_check(self, pts):
@@ -835,7 +888,8 @@ class Engine:
         # attribution by CONTRAST BETWEEN THE POSITIONS OF ONE CONTROL (total-variation distance of each byte's value
         # distribution between e.g. LEFT and RIGHT): robust to a rest reference taken at another time and to frames
         # of other emitters mixed into a step (both seen on the real corpus)
-        L = min((len(p) for v in per_step.values() for p in v), default=2) - 2
+        # FEC plaintexts end with the two check bytes; uncoded plaintexts are the covered bytes only
+        L = min((len(p) for v in per_step.values() for p in v), default=2) - (0 if self.k["cell"].get("kind") == "plain" else 2)
 
         def tvd(a, b, i):
             ca, cb = Counter(p[i] for p in a), Counter(p[i] for p in b)
@@ -1187,7 +1241,8 @@ class Engine:
         if caps_l and all(c.get("_sync") != self.k["sync"] for c in caps_l) and cell.get("kind") == "plain":
             self.decide("Q6 framing", "re-capture the link on ch %d" % link_ch, "the sync was re-anchored after the "
                         "link capture; uncoded frames are checked only after the word they were validated with")
-            aid, caps_l, _ = self.raw("Q6 framing", link_ch, self.k["sync"], self.k["len_link"], "link capture, new sync")
+            # long enough for a longer frame type of the same framing (the first framing capture length)
+            aid, caps_l, _ = self.raw("Q6 framing", link_ch, self.k["sync"], max(self.k["len_link"], nb), "link capture, new sync")
         out_l, st_l = self.transfer(caps_l)
         out_r, _ = self.transfer(self.k.get("rate_caps") or [])
         hdr = [o for o in out_r + out_l if len(o["pre_bits"]) >= 64]

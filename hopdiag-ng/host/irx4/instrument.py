@@ -59,12 +59,22 @@ class Irx4Instrument:
     def __init__(self, link, inst_id="irx4-0", experimental=False):
         self.l = link
         self.id = inst_id
-        self.phase = None
+        self._phase = None
         self.experimental = experimental
         self.identity = link.verify()                    # raises unless it is the receive-only firmware
         self.chips = self.identity["chips"]
         self.caps = CAPS
         self.history = []                                # one record per acquisition (chip, path, limits)
+
+    @property
+    def phase(self):
+        return self._phase
+
+    @phase.setter
+    def phase(self, p):                 # simulated transports follow the operator's declared state at once
+        self._phase = p
+        if hasattr(self.l.t, "phase"):
+            self.l.t.phase = p
 
     # ------------------------------------------------------------------ helpers
     def _phy(self, rate, chip):
@@ -87,12 +97,13 @@ class Irx4Instrument:
             pass
         return replies, lines
 
-    def _fail(self, req, outcome, note, setup=None):
-        return {"outcome": outcome, "lines": [], "note": note, "setup": setup or [], "served_by": [["irx4", self.id]]}
+    def _fail(self, req, outcome, note, setup=None, max_len=None):
+        r = {"outcome": outcome, "lines": [], "note": note, "setup": setup or [], "served_by": [["irx4", self.id]]}
+        if max_len:
+            r["max_len"] = max_len
+        return r
 
     def acquire(self, req):
-        if hasattr(self.l.t, "phase"):
-            self.l.t.phase = self.phase
         self.l.marker("operator: [%s] request %s" % (self.phase, json.dumps(req, sort_keys=True)))
         try:
             res = getattr(self, "_" + req["kind"])(req)
@@ -158,8 +169,10 @@ class Irx4Instrument:
         secs = req.get("seconds", 4)
         if rate <= 500_000 and self.chips.get("cc2500"):
             base = ["chip cc2500"] + self._phy(rate, "cc2500") + ["ch %d" % req["ch"]]
-            if n > CC_MAX:
-                return self._fail(req, "refused", "instrument limit: the CC2500 holds %d bytes per capture (requested %d)" % (CC_MAX, n))
+            cap = CC_MAX if nb >= 16 else (8 * CC_MAX - nb - 16) // 8
+            if n > cap:
+                return self._fail(req, "refused", "instrument limit: the CC2500 holds %d bytes per capture; %d fit after this sync "
+                                  "(requested %d)" % (CC_MAX, cap, n), max_len=cap)
             if nb >= 16:
                 # the chip's correlator: exact for 16 bits and for 32 bits with equal halves, else the last 16 bits
                 out, setup, replies, partial = [], [], [], False
@@ -205,7 +218,8 @@ class Irx4Instrument:
         if rate not in NRF_RATES or not self.chips.get("nrf24"):
             return self._fail(req, "refused", "instrument limit: no chip on this module receives %d bit/s" % rate)
         if n > NRF_MAX:
-            return self._fail(req, "refused", "instrument limit: the nRF24L01 holds %d bytes per capture (requested %d)" % (NRF_MAX, n))
+            return self._fail(req, "refused", "instrument limit: the nRF24L01 holds %d bytes per capture (requested %d)" % (NRF_MAX, n),
+                              max_len=NRF_MAX)
         if nb < 24 and not self.experimental:
             return self._fail(req, "refused", "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a %d-bit preamble "
                               "capture at %d bit/s is not possible on this module" % (nb, rate))

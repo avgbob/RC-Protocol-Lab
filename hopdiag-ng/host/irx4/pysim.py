@@ -49,6 +49,19 @@ class PySim:
         self.busy_until = 0
         self.out.append("# hdng-rx ready fw=%s tx=never" % VERSION)
 
+    # the simulated operator: the application sets the phase when the operator prompt is answered
+    @property
+    def phase(self):
+        return getattr(self, "_phase", None)
+
+    @phase.setter
+    def phase(self, p):
+        self._phase = p
+        if hasattr(self.w, "set_phase"):
+            self.w.set_phase(p, self.now)
+        elif p is not None and hasattr(self.w, "tx_on"):
+            self.w.tx_on = p not in ("tx_off", "rx_only")
+
     # ------------------------------------------------------------------ transport interface
     def write(self, b):
         self.buf += b

@@ -245,7 +245,8 @@ def _transform(bits, s, kind):
     return bits[:s] + [a ^ b for a, b in zip(bits[s:], w)]
 
 
-def crc_search(mem, off_lo=-3, off_hi=64, min_bits=16, max_caps=30, alpha=1e-3, transforms=TRANSFORMS, progress=None):
+def crc_search(mem, off_lo=-3, off_hi=64, min_bits=16, max_caps=30, alpha=1e-3, transforms=TRANSFORMS, progress=None,
+               min_share=0.5):
     """Tries every (CRC polynomial, init, transform, coverage start s, coverage length L) on each DISTINCT capture and
     keeps a configuration ("cell") only if the CRC closes in more distinct frames than chance allows.
 
@@ -254,6 +255,11 @@ def crc_search(mem, off_lo=-3, off_hi=64, min_bits=16, max_caps=30, alpha=1e-3, 
       * for a w-bit CRC one cell passes by accident with p = 2^-w per distinct frame;
       * the number of cells tried (polys x inits x transforms x starts x lengths) is counted, and a cell is
         accepted only if  P(Binomial(n_distinct, p) >= hits) x cells_tried < alpha  (Bonferroni).
+      * a CRC is linear: when frames differ by the same bit pattern (a counter, a control step), an accidental
+        closure on one frame repeats on its relatives, so the hits are NOT independent trials and the binomial
+        bound alone is too optimistic. A real check closes on (nearly) every error-free frame of the family, so a
+        cell must also close on at least min_share of the distinct frames (found 2026-12-19 on a simulated link
+        with a counter: 3 of 30 frames closed on a wrong cell at a nominal P of 3e-6).
     Equivalent cells (an init absorbing constant leading bits) are reported together, not as separate findings."""
     caps, seen = [], set()
     for c in mem:
@@ -302,7 +308,7 @@ def crc_search(mem, off_lo=-3, off_hi=64, min_bits=16, max_caps=30, alpha=1e-3, 
         w = 8 if name.startswith("crc8") else 16
         h = len(contents)
         pv = binom_tail(n_distinct, 2.0 ** -w, h) * max(1, cells_tried)
-        if h >= 3 and pv < alpha:
+        if h >= 3 and pv < alpha and h >= min_share * n_distinct:
             accepted.append({"crc": name, "init": "0x%X" % ini, "transform": kind, "start_rel_bits": rel,
                              "covered_bits": L, "crc_bits": w, "frame_end_rel_bits": rel + L + w,
                              "distinct_frames_closing": h, "distinct_frames": n_distinct,
@@ -333,7 +339,7 @@ def crc_search(mem, off_lo=-3, off_hi=64, min_bits=16, max_caps=30, alpha=1e-3, 
                         for a in shadows if a["crc"] == k["crc"] and abs(a["frame_end_rel_bits"] - k["frame_end_rel_bits"]) < a["crc_bits"]]
     return {"distinct_frames": n_distinct, "cells_tried": cells_tried, "alpha": alpha,
             "candidates_with_any_hit": len(hits), "accepted": out,
-            "rule": "accept if P(Binom(distinct, 2^-w) >= hits) * cells_tried < alpha and hits >= 3"}
+            "rule": "accept if P(Binom(distinct, 2^-w) >= hits) * cells_tried < alpha and hits >= 3 and hits >= %s * distinct" % min_share}
 
 
 def frames_with(cell, caps):
