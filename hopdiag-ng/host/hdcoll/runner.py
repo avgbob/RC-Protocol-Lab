@@ -71,8 +71,21 @@ class Stored:
         return {"outcome": "corpus_gap", "lines": [], "note": "not captured in this session", "setup": [], "served_by": [["stored", self.s.id]]}
 
 
+def _canon(x):
+    """numbers compared by value (2 and 2.0 are the same request setting)"""
+    if isinstance(x, bool) or x is None or isinstance(x, str):
+        return x
+    if isinstance(x, (int, float)):
+        return float(x)
+    if isinstance(x, dict):
+        return {k: _canon(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_canon(v) for v in x]
+    return str(x)
+
+
 def _same(a, b):
-    return a is not None and json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)
+    return a is not None and json.dumps(_canon(a), sort_keys=True) == json.dumps(_canon(b), sort_keys=True)
 
 
 class Recording:

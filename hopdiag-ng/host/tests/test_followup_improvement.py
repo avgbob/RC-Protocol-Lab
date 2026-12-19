@@ -84,6 +84,30 @@ check(updated["candidate"] is None and not updated.get("hardware_tx_enabled") an
       "no candidate is produced or armed by a follow-up")
 check(c.verify()["ok"], "collection hashes verify")
 
+# ---------------------------------------------------------------- the same workflow through the application (what the GUI calls)
+sys.path.insert(0, os.path.join(R, "app"))
+import hdng_app as APPM  # noqa: E402
+APPM.APP["store"] = store.Store(os.path.dirname(c.dir))
+b = "/api/collections/%s/sessions/%%s/" % c.id
+st0 = APPM.api("GET", b % parent.id + "tx/state", {}, {})
+check(st0["service"] == "hdng-tx-service/1" and st0["hardware_tx_enabled"] is False and not st0["simulator_available"],
+      "the GUI reports the TX service, no hardware TX, and no simulator unless one is configured")
+a0 = APPM.api("POST", b % parent.id + "tx/assess", {}, {"profile": PROFILE})
+pv = APPM.api("POST", b % parent.id + "followup", {}, {"requests": a0["assessment"], "preview": True})
+check(len(pv["actions"]) == 3 and {x["resolves"] for x in pv["abstained"]} == {"duplicates", "failsafe"},
+      "GUI preview from the parent's frozen findings: 3 collectable, duplicates and failsafe abstained")
+out = APPM.api("POST", b % parent.id + "followup", {}, {"requests": a0["assessment"], "auto_operator": True})
+APPM.APP["runner"].join(900)
+a1 = APPM.api("POST", b % out["session"] + "tx/assess", {}, {"profile": PROFILE})
+check(a1["reassessed_from"] == parent.id and len(a1["assessment"]["missing_information"]) == 2,
+      "GUI: the follow-up session is reassessed against the parent's saved assessment (missing 5 -> %d)" % len(
+          a1["assessment"]["missing_information"]))
+try:
+    APPM.api("POST", b % parent.id + "tx/simulate", {}, {})
+    check(False, "simulation without a configured simulator is refused")
+except APPM.ApiError as e:
+    check("not available" in str(e), "simulation without a configured simulator is refused (%s)" % str(e)[:60])
+
 # ---------------------------------------------------------------- negative: no trustworthy settings
 c, parent, child, r, r2, before, initial, reqs, updated = workflow("esb1m")
 # read from the RX frozen result: the TX projection hides the value of a finding without captures (here none was made)

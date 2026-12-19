@@ -34,7 +34,7 @@ import store as ST  # noqa: E402
 VERSION = "0.3.2-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
-APP = {"store": None, "runner": None, "corpora": {}}
+APP = {"store": None, "runner": None, "corpora": {}, "unit_host": None}
 CAPS = json.load(open(os.path.join(ROOT, "host", "irx4", "caps", "irx4-plus-hdng-rx.json"), encoding="utf-8"))
 CHECKS = ["firmware", "no_model", "props"]
 
@@ -228,6 +228,8 @@ def api(method, path, q, body):
                 return {"status": r.status, "error": r.error}
             if method == "POST" and p[4] == "resume":
                 return start_session(c, dict(s.meta().get("settings", {}), **body, resume=s.id))
+            if len(p) >= 6 and p[4] == "tx":
+                return tx_route(c, s, p[5], method, body)
             if method == "POST" and p[4] == "followup":
                 import followup as FU  # noqa: PLC0415
                 reqs = FU.read_requests(body.get("requests"))
@@ -258,6 +260,96 @@ def api(method, path, q, body):
             raise ApiError("unknown action", 404)
         return {"ok": True}
     raise ApiError("not found", 404)
+
+
+# ---------------------------------------------------------------------------- offline TX service (Codex, hdng-tx-service/1)
+# The collection UI only calls the service; it does not assess, review or simulate itself. Reports are kept beside the
+# session (tx/), never inside its captures or analyses. The recording simulator is a locally built binary configured on
+# the command line (--unit-host); a path is never taken from the browser.
+def _tx():
+    p = os.path.join(ROOT, "host", "tx")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import api as TXAPI  # noqa: PLC0415
+    import bridge as TXB  # noqa: PLC0415
+    import protocol_spec as TXS  # noqa: PLC0415
+    return TXAPI, TXB, TXS
+
+
+def _txdir(s):
+    d = os.path.join(s.dir, "tx")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _txsave(s, name, obj):
+    path = os.path.join(_txdir(s), name)
+    with open(path, "x", encoding="utf-8") as f:          # never overwritten: a new report gets a new name
+        json.dump(obj, f, indent=1, default=str)
+    return os.path.basename(path)
+
+
+def _txload(s, prefix):
+    d = os.path.join(s.dir, "tx")
+    if not os.path.isdir(d):
+        return None, None
+    names = sorted(n for n in os.listdir(d) if n.startswith(prefix))
+    return (json.load(open(os.path.join(d, names[-1]), encoding="utf-8")), names[-1]) if names else (None, None)
+
+
+def tx_route(c, s, act, method, body):
+    API, B, SPEC = _tx()
+    analysis = os.path.basename(s.latest_analysis() or "")
+    if act == "state":
+        rep, name = _txload(s, "assessment-")
+        rev, rname = _txload(s, "review-")
+        return {"service": API.FORMAT, "profiles": list(SPEC.PROFILES), "template": B.TEMPLATE, "scope": B.SCOPE,
+                "analysis": analysis, "assessment": rep, "assessment_file": name, "review": rev,
+                "simulator_available": bool(APP.get("unit_host") and os.path.isfile(APP["unit_host"])),
+                "hardware_tx_enabled": False}
+    if method != "POST":
+        raise ApiError("not found", 404)
+    if not analysis:
+        raise ApiError("the session has no frozen analysis")
+    try:
+        if act == "assess":
+            prof = body.get("profile")
+            if prof not in SPEC.PROFILES:
+                raise ApiError("choose a profile")
+            previous = None
+            parent_id = (s.meta().get("settings") or {}).get("followup_of")
+            if parent_id:
+                prev, _ = _txload(c.session(parent_id), "assessment-")
+                if prev and prev.get("selected_profile") == prof:
+                    previous = prev
+            rep = API.assess(s, analysis, prof, previous=previous)
+            name = _txsave(s, "assessment-%s-%s-%s.json" % (analysis, prof, time.strftime("%Y%m%d%H%M%S")), rep)
+            return {"assessment": rep, "file": name, "reassessed_from": parent_id if previous else None}
+        if act == "prepare_review":
+            return API.prepare_review(s, analysis)
+        if act == "approve":
+            pr = API.prepare_review(s, analysis)
+            if body.get("expected_hash") != pr["handoff_sha256"]:
+                raise ApiError("the handoff changed since it was shown; review it again")
+            if not str(body.get("reviewer") or "").strip():
+                raise ApiError("type the reviewer's name")
+            rev = API.approve_review(s, analysis, pr["handoff"], pr["handoff_sha256"], body["reviewer"].strip(),
+                                     body.get("profile"), body.get("scope"))
+            name = _txsave(s, "review-%s-%s.json" % (analysis, time.strftime("%Y%m%d%H%M%S")),
+                           {"review": rev, "handoff": pr["handoff"], "handoff_sha256": pr["handoff_sha256"]})
+            return {"review": rev, "file": name}
+        if act == "simulate":
+            uh = APP.get("unit_host")
+            if not uh or not os.path.isfile(uh):
+                raise ApiError("the offline simulator is not available: build unit_host with tools/build_tx_offline.py and "
+                               "start the application with --unit-host <path>")
+            rv, _ = _txload(s, "review-")
+            if not rv:
+                raise ApiError("approve a review first")
+            return API.simulate_reviewed(s, analysis, rv["handoff"], rv["review"], uh, int(body.get("slots", 8)))
+    except B.Rejected as e:
+        raise ApiError("rejected by the TX service: %s" % e)
+    raise ApiError("unknown action", 404)
 
 
 def _has_serial():
@@ -458,12 +550,14 @@ def main():
     ap.add_argument("--http-port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--unit-host", default=None, help="locally built offline TX recording simulator (unit_host); optional")
     a = ap.parse_args()
     APP["corpora"] = find_corpora()
     if a.self_test:
         import tempfile  # noqa: PLC0415
         sys.exit(self_test(tempfile.mkdtemp(prefix="hdng_selftest_")))
     APP["store"] = ST.Store(a.root)
+    APP["unit_host"] = os.path.abspath(a.unit_host) if a.unit_host else None
     srv = ThreadingHTTPServer(("127.0.0.1", a.http_port), Handler)
     url = "http://127.0.0.1:%d/" % a.http_port
     print("HOPDIAG-NG Collections %s  (receive-only, offline)\n  page:        %s\n  collections: %s\n  Ctrl+C stops the application." % (
