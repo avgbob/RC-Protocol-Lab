@@ -1,11 +1,89 @@
-# HOPDIAG-NG Collections 0.3.2-candidate: status (2026-12-19)
+# HOPDIAG-NG 0.4.0-candidate: status (2026-12-19)
 
-**This is a reviewable pre-hardware candidate, not a beta.** Nothing on the IRX4 path has run on a module. No
-firmware was flashed and nothing was transmitted. It becomes a beta when the hardware checklist passes.
+**A reviewable, integrated pre-hardware candidate. Not a beta.** Nothing has run on an IRX4 module or on the Sonoff
+dongle in this product's 0.3/0.4 line; no port was opened, nothing was flashed or transmitted. It becomes a beta only
+when the hardware sequence (`docs/hardware/`) and the Windows acceptance tests pass on the operator's equipment.
 
-Levels: **sim** simulation · **hist** historical captures · **build** compiled · **hw** hardware (none).
+This document has two parts. **Part A** is the current state: what the product does now and what limits it.
+**Part B** is history: findings and limitations of earlier candidates, kept for traceability. A statement in Part B
+may be superseded; where Part A and Part B differ, Part A is current.
 
-## Pre-hardware criteria
+Evidence levels: **sim** simulation · **rec** recorded captures · **build** compiled · **hw** hardware (none).
+
+# Part A: current state
+
+## A1. What the integrated product is
+
+One Windows application (`Start-HOPDIAG-NG.cmd`) over one collection store:
+
+| Function | Owner | Level |
+|---|---|---|
+| Hardware check (ports, USB IDs, drivers; opens nothing) and approved firmware identification (UNIDENTIFIED / TRANSMIT-CAPABLE / RECEIVE-ONLY) | RX (Claude) | offline tests; no port opened |
+| Guided receive-only collection on IRX4 (hdng-rx), MPM-v2 bench, simulator, recorded corpus, imported dumps | RX | sim, rec |
+| Blind discovery: rate, sync, framing, channels, timing, bind/link transition, control attribution below the byte | RX | sim, rec |
+| Protocol identification (hypotheses/4) | RX | rec (corpus evaluation, not held-out) |
+| Protocol assessment, review and offline simulation (`hdng-tx-service/1`) | TX (Codex); the GUI only calls it | sim, rec |
+| Missing evidence -> passive follow-up -> reassessment | TX states what is missing; RX plans and observes | sim |
+| Real-capture corpus and frozen payload replay | Corpus (Codex) | rec |
+| IRX4 receive firmware build: compile-only, unsigned inspection image | Codex's tool, RX source | build (Windows reproduced; Linux/macOS not run) |
+
+Baseline: `research/hopdiag-ng-irx4-beta`, merging `codex/hopdiag-corpus` @ `3ad89dc` and `codex/hopdiag-tx` @ `79f46c4`
+with both agents' history and tests.
+
+## A2. Current results
+
+| Area | Result | Level |
+|---|---|---|
+| Follow-up improves an assessment (`test_followup_improvement.py`) | demo250k: missing properties 5 -> 2. `check_coverage` (from the validated framing, no capture), `inner_check` (INFERRED: no tested form holds on 128 distinct frames) and `bind_transition` (guided re-bind capture) gain frozen findings that **still require review**; `duplicates` and `failsafe` stay missing with explicit RX abstentions. A 1 Mbit/s link without trustworthy rate/sync: abstains, no guessed setting. `resolution_confirmed` is never set by a follow-up | sim |
+| Identification over the expanded corpus (52 items) | **4 correct** (SGF22, named on its packet period corroborated by its channel table), **0 incorrect**, **48 abstained**. The F35 recovery archive (31 members) and the operator's F35 dumps: not named. Without the corroboration rule the same evidence gave 33 incorrect names (XK2/V761); the rule was set after seeing that, so this is **not** held-out evidence | rec |
+| 18 Dec recorded link | rate 250 kbit/s, FEC 30/15, link ch 52, no false transition; steering byte 8 (8-bit, FOLLOWS); throttle byte 5 found but its encoding unexplained; CRC bytes 1 and 12 treated as a check; the replayed "repeat" is recognised as the same recording | rec |
+| Held-out worlds H1-H6 (re-run) | H3, H4 now correct, no wrong assertion, H5/H6 abstain. **No longer held out**: their earlier failures were examined | sim |
+| Combined test suites | see `results/integrated_20261219/` (run on a clean checkout; MPM-v2 and TX groups included) | sim, rec |
+
+## A3. Current limitations
+
+- **No hardware evidence.** IRX4 receive firmware, USB transport, bootloader re-entry and recovery are compiled in and
+  inspected, not run. The Sonoff/MPM-v2 path has not run under this product version. All live paths are
+  LIVE-UNVALIDATED.
+- **No flashing package.** The unsigned inspection image is not a validated flashing package; the radio-menu route is
+  correctly refused by EdgeTX and is not used (`docs/hardware/IRX4_VALIDATION_SEQUENCE.md` §5).
+- **Windows workflow of 0.3/0.4 not run by the operator.** The 0.1.0 Windows run is the last operator evidence.
+- **Follow-up limits:** `duplicates` (instrument re-arm window) and `failsafe` (a receiver behaviour) cannot be
+  observed passively; properties that come from the full discovery (rate, sync, framing) are not re-run by a follow-up.
+  An absent inner check is only INFERRED (untested forms are not excluded). The TX projection hides the value of a
+  finding that has no capture, so a follow-up in which nothing could be captured shows its abstentions only in the RX
+  result (requested from Codex).
+- **Identification:** payload-level dumps carry no sync, scrambling or frame-check evidence; naming needs a structural
+  support. The rule is evaluated only on data that shaped it; no independent held-out real corpus exists.
+- **Control attribution:** an encoding that no tested form explains (18 Dec throttle) stays unresolved; held positions
+  in a recording may mix stick positions.
+- **Radio families:** 2 Mbit/s and nRF24-native framing at 1 Mbit/s: energy only. CYRF6936: energy only (start-code
+  search not implemented). A7105 direct mode: blocked by board routing.
+- **Offline TX simulation** needs a locally built `unit_host` (Codex's `tools/build_tx_offline.py`, MSVC); the
+  application runs it only when started with `--unit-host`. The packaged candidate contains no executable.
+
+## A4. Roadmap, reconciled (19 Dec)
+
+| Item | State now |
+|---|---|
+| One instrument contract (IRX4, Sonoff, replay, sim, import) | read-side projection to Grok's proposed envelope with documented deviations; no irreversible schema change (`docs/contract/`) |
+| Read-only port enumeration, device states | done (offline) |
+| Sonoff/MPM-v2 first hardware session | prepared (`docs/hardware/SONOFF_FIRST_SESSION.md`); **awaiting operator approval** |
+| IRX4 validation sequence | prepared, build/recovery settled (§5); **awaiting operator approval** |
+| Automatic capture selection | planner chooses channel, rate, framing, length, duration and operator action; follow-up resolves settings only from trusted findings |
+| False identifications | done for the available corpus (0 incorrect); positive identification now possible with corroborated structural evidence |
+| Codex corpus integration | done (`3ad89dc`), both parsers and tests kept |
+| Post-bind reacquisition, control attribution | done (sim; 18 Dec checked) |
+| RX-TX interface (`hdng-protocol-spec/1`, follow-up, dispositions) | integrated end to end (sim) |
+| GUI for non-technical users | collection, hardware check, findings, identification, assessment, follow-up, reassessment; **not reviewed by the operator** |
+| Raw-level real captures of a protocol other than the 18 Dec link | none exist; needs new captures (hardware) |
+| Simulator scenarios built from real packets | not started |
+| CYRF6936 start-code search | not started |
+| Windows package | `0.4.0-candidate` built from a clean tree and privacy-audited (see A2 results folder) |
+
+# Part B: history (superseded where Part A differs)
+
+## B1. Pre-hardware criteria (0.2/0.3)
 
 | Criterion | Status | Evidence |
 |---|---|---|
@@ -16,7 +94,7 @@ Levels: **sim** simulation · **hist** historical captures · **build** compiled
 | Raw evidence preserved, no false protocol claims | met in the tests below; one open oddity listed | `test_collections.py`, held-out and adversarial cases |
 | Shows which radio families it can and cannot discover | met | capability page in the application; `CAPABILITIES_AND_LIMITS.md` §3 |
 
-## 0.3.2-candidate (this round)
+## B2. 0.3.2-candidate
 
 **Hardware evidence: none in this round.** No serial port was opened, nothing was flashed, nothing was transmitted.
 Everything below is simulation, recorded captures, or offline code. The live Sonoff/MPM-v2 and IRX4 paths remain
@@ -38,7 +116,7 @@ correct, no wrong assertions, H5/H6 abstain. **These worlds are no longer held o
 examined (H4 directly, while building the transition logic on a separate development world), so this re-run is a
 regression check, not independent evidence.
 
-## Changes since 0.1.0
+## B3. Changes since 0.1.0
 
 1. **Fixed: page stalled when a session finished on Python 3.12 and older.** The session thread overwrote an internal
    attribute of Python's `Thread`. Found on the operator's PC. A test now guards it; tested on 3.11, 3.12, 3.13.
@@ -51,7 +129,7 @@ regression check, not independent evidence.
 6. **Application:** import of an export (checksums verified, never overwrites), byte-by-byte comparison of two
    captures, radio-family coverage table.
 
-## Changes in 0.2.1 (defects found in the operator's simulated report S02)
+## B4. Changes in 0.2.1 (defects found in the operator's simulated report S02)
 
 1. **Steering byte lost, counter byte taken for a control.** Frames of another length mixed into a guided step cut
    the comparison short; a counter byte differs between any two captures. Now: the frame type that closes most
@@ -72,7 +150,7 @@ Regression: `test_report_defects.py` (41 checks). The operator's own stored capt
 analysis is obtained with "Re-analyse from stored captures" (it can only use what was captured: the sixth hop channel
 of session S02 was never captured and stays unknown there).
 
-## Changes in 0.3.1 (defects found in the operator's session S06, plus the optional MPM-v2 instrument)
+## B5. Changes in 0.3.1 (defects found in the operator's session S06, plus the optional MPM-v2 instrument)
 
 **Hypothesis overclaim (S06).** In 0.3.0 the layer named Q303 as the only leading candidate of the simulated
 demo250k transmitter on one shared feature, the 250 kbit/s rate. Cause: it compared only bit rate, channels and
@@ -122,7 +200,7 @@ instruments in either direction. Tested only against the bench emulator (SIMULAT
 debug port or the radio; neither can be driven by HOPDIAG-NG. Their log format and workflow are reused where
 possible: `MULTIPROTOCOL_REUSE_AUDIT.md`.
 
-## Added in 0.3.0
+## B6. Added in 0.3.0
 
 **1. The historical replay regression at the 0.2.1 checkpoint.** What failed: `test_collections_replay`, check
 "throttle at byte 5, steering at byte 8", on the real 18 Dec corpus; the engine assigned no control byte, then only
@@ -165,7 +243,7 @@ It also runs after simulated and live sessions.
 | Abstentions | a 2-packet inline dump: families unresolved; a source-code file: nothing parsed, hypotheses abstain |
 | Labels | correct label SGF22: consistent; wrong label Bayang (typed or in the file name): conflict on payload length with the cited source line; "J20": not a protocol name, cannot be checked |
 
-## Still open from the 19 Dec requests
+## B7. Still open from the 19 Dec requests (as of 0.3.0; reconciled in A4)
 
 | Request | Status |
 |---|---|
@@ -189,7 +267,7 @@ nothing is claimed either way. Today the CYRF6936 path remains energy survey onl
 only a chip-select for the A7105 on the STM32 board, and `A7105_SetTxRxMode` drives both of the chip's GIO pins as
 the transmit/receive switch of the RF front end, so neither can carry demodulated data to the MCU.
 
-## Test results that include misses
+## B8. Test results that include misses (earlier engines)
 
 **Held-out worlds, first and only run (0.1.0 engine, unchanged since):** rate and check correct in 4 of 4 worlds
 inside the blind envelope; abstained in the 2 outside it. Misses: one steering byte not attributed; 5 of 8 hop
@@ -203,7 +281,7 @@ neutral when the chip is absent.
 **Historical corpus (18 Dec):** 250 kbit/s, FEC framing 30/15 bytes, throttle byte 5, steering byte 8; replay tally
 unchanged at 12 reproduced, 2 partial.
 
-## Open issues
+## B9. Open issues (as of 0.3.0; current ones are in A3)
 
 - **Unexplained:** in one simulated world, link frames captured after the receiver-alone step no longer passed the
   engine's validated check (2 of 167), on both chips. The cause is not found. The A7105 check was therefore built on a

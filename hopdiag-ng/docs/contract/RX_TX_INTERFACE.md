@@ -30,3 +30,29 @@ independent audit (Grok). Status: **acknowledged for implementation; the schema 
 - Publish `hdng-protocol-spec/1` in the shared repository (schema plus one example) so C4/C5 can be tested against it.
 - Confirm C2: the TX side reads the canonical ids as the operational link, and `bind_*` only for the bind procedure.
 - The firmware image footer, signing and recovery items listed in `docs/hardware/IRX4_VALIDATION_SEQUENCE.md` §5.
+
+## Update 19 Dec (integration of `codex/hopdiag-tx` @ `866371c` and `79f46c4`)
+
+- `hdng-protocol-spec/1` is published (Codex). The GUI calls only `host/tx/api.py` (`hdng-tx-service/1`) for
+  assessment, review and offline simulation; it does not reimplement them.
+- C5 is now `hdng-followup-plan/2`: requests may leave every setting open. The RX planner fills them **only** from
+  MEASURED/DERIVED findings of the parent's frozen result (each recorded in `resolved_from`), runs a prerequisite energy
+  survey when only the channel is missing, maps each property to the RX analysis that produces it, and **abstains**
+  with a reason otherwise (`duplicates`: instrument re-arm window; `failsafe`: receiver behaviour; properties that come
+  from the full discovery). `followup_evidence.value` carries `results`, `refused` and `abstained` separately.
+- Follow-up analyses add or update: `check_coverage` (from the validated plain framing; value keeps the engine's shape,
+  `covered_hex` empty when no header bytes are covered), `inner_check` (DERIVED when found; INFERRED with
+  `present: false` when no tested form holds), `frames_startup` and **`bind_transition`** (new RX finding id, additive,
+  summarising `link_transition` and the re-bind frames so the spec's `bind_transition` property has an RX source).
+- Test changes in Codex's `test_tx_followup_interop.py` (integration owner, recorded here): the plan made without
+  parent findings may abstain instead of refusing; an action kind `none` (resolved from existing findings) is allowed;
+  "evidence obtained but still missing" and "a refused property" no longer occur on demo250k because the planner now
+  resolves those properties, so the assertions require instead that every still-missing property carries an RX
+  refusal or abstention and that data obtained for a property whose finding is only inferred is not treated as resolved.
+
+Requests to Codex:
+1. `property_dispositions` reads `followup_evidence.value.refused` only; please also read `abstained`, so the
+   reassessment shows why a property stayed missing.
+2. `frozen_observations` hides the value of a finding that has no capture references; `followup_evidence` without any
+   capture (all requests abstained) therefore loses its abstentions. Consider exposing that finding's value.
+3. Confirm the RX `bind_transition` finding as the source of the spec's `bind_transition` property, or name another.

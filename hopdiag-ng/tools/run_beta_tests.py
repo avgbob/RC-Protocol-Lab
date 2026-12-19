@@ -13,12 +13,18 @@ BETA = ["test_irx4_link", "test_irx4_firmware_sim", "test_irx4_families", "test_
 CORE = ["test_real_corpus_manifest", "test_import_real_dumps", "test_byte_roles", "test_capture_analysis", "test_channel_confidence", "test_channel_confidence_corpus",
         "test_emitters_synthetic", "test_encoding_vectors", "test_fec_corpus", "test_hw_fixtures", "test_hw_forensics",
         "test_instruments", "test_live_blind1_replay", "test_rx_identity", "test_tx_profile", "test_verify_ota"]
+TX = ["test_payload_replay", "test_protocol_spec_schema", "test_historical_tx_assessment", "test_rx_build_inspection",
+      "test_tx_followup_interop", "test_followup_improvement"]
+# tests that need a locally built offline TX harness: run when its path is given
+#   HDNG_UNIT_HOST=<unit_host>         test_rx_tx_bridge
+#   HDNG_TX_BUILD=<build directory>    test_protocol_spec (directory from tools/build_tx_offline.py --mpmv2, MSVC)
+WITH_ARG = {"test_rx_tx_bridge": "HDNG_UNIT_HOST", "test_protocol_spec": "HDNG_TX_BUILD"}
 MPM = ["test_blind_staged_sim", "test_mpm_bench_capture", "test_mpmv2_pty", "test_passive_unseen_sim", "test_xn297_py"]
 NEED_BIN = ["test_auto_blind_sim", "test_blind_sim", "test_discovery", "test_engine", "test_hdng_auto_cli"]
 SLOW = {"test_fec_corpus", "test_emitters_synthetic", "test_live_blind1_replay", "test_blind_staged_sim", "test_passive_unseen_sim"}
 quick = "--quick" in sys.argv
 out = open(sys.argv[sys.argv.index("--out") + 1], "w") if "--out" in sys.argv else None
-todo = BETA + CORE + (MPM if os.environ.get("MPMV2_DIR") else [])
+todo = BETA + CORE + TX + [t for t, v in WITH_ARG.items() if os.environ.get(v)] + (MPM if os.environ.get("MPMV2_DIR") else [])
 bad = 0
 
 
@@ -34,7 +40,8 @@ for t in todo:
         say("SKIP  (slow, --quick)      %s" % t)
         continue
     t0 = time.time()
-    p = subprocess.run([sys.executable, os.path.join(T, t + ".py")], capture_output=True, text=True, timeout=3000)
+    p = subprocess.run([sys.executable, os.path.join(T, t + ".py")] + ([os.environ[WITH_ARG[t]]] if t in WITH_ARG else []),
+                       capture_output=True, text=True, timeout=3000)
     last = (p.stdout.strip().splitlines() or [""])[-1][:70]
     st = "PASS" if p.returncode == 0 and "SKIPPED" not in last else "SKIP" if p.returncode == 0 else "FAIL"
     bad += st == "FAIL"
@@ -45,6 +52,9 @@ bad += p.returncode != 0
 if not os.environ.get("MPMV2_DIR"):
     for t in MPM:
         say("NOTRUN (needs MPMV2_DIR)   %s" % t)
+for t, v in WITH_ARG.items():
+    if not os.environ.get(v):
+        say("NOTRUN (needs %s)   %s" % (v, t))
 for t in NEED_BIN:
     say("NOTRUN (needs F35 driver host binary)   %s" % t)
 say("NOTE  test_irx4_heldout is a pre-registered evaluation, not a pass/fail gate: see results/irx4_candidate_20261219/")

@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.3.2-candidate: user guide
+# HOPDIAG-NG 0.4.0-candidate: user guide
 
 HOPDIAG-NG Collections listens to an unfamiliar 2.4 GHz radio-control transmitter with an iRangeX IRX4 Plus 4-in-1 module
 and works out as much of its radio link as the module and the captures allow. It runs on your computer only. It cannot
@@ -128,6 +128,19 @@ in plain words, what HOPDIAG-NG will collect, what you will be asked to do, and 
 instrument and why. **Collect this evidence** starts a new session: the earlier session's captures are reused as they
 are (the earlier session is not changed), only the missing captures are made, and a new result is written. Its
 finding "followup_evidence" says, for each open question, which capture answered it.
+
+### Protocol assessment (offline)
+
+On a session's page, **Protocol assessment** compares the session's frozen result with a transmitter profile you
+choose and lists what is still missing, in plain words. It runs on this computer only: it never transmits and never
+arms anything. **Collect the missing evidence** shows which items HOPDIAG-NG can observe with the session's instrument
+and which it will not try, with the reason (for example, what the aircraft does when the link is lost cannot be seen
+by a receiver). After the follow-up session, open its page and choose **Assess** again: the table shows, for each open
+question, whether data was collected and whether the question now has a new finding. **Collecting data is not the
+same as answering the question**, and every new finding still needs your review; nothing is confirmed automatically.
+
+Reviewing the exact handoff and running the offline simulation are under **Review and offline simulation**. The
+simulation is available only when the application is started with `--unit-host <path>` to a locally built simulator.
 
 **Contradictions.** When a later observation shows that an earlier one does not hold (for example the bind-stage
 settings do not describe the link that follows), the result lists it as contradicted, with the capture that shows it.

@@ -1,4 +1,4 @@
-# Capabilities and limits (0.3.2-candidate)
+# Capabilities and limits (0.4.0-candidate)
 
 Verification levels used below: **sim** = simulation-verified, **hist** = verified on historical captures,
 **build** = compiled for the module, **hw** = verified on hardware. Nothing in this beta is **hw** for the IRX4 path.

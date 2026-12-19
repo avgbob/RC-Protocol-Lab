@@ -1,19 +1,13 @@
 #!/bin/bash
-# Builds the IRX4 receive-only capture firmware. OFFLINE BUILD ONLY: this script never flashes anything.
-# Pinned tools: arduino-cli 0.32.2, multi4in1:STM32F1 1.3.1 (board package of DIY-Multiprotocol-TX-Module),
-# xpack-arm-none-eabi-gcc 8.3.1-1.4. Board option "Native USB Debugging": native USB serial, image for the USB bootloader.
-# usage: build_irx4_rx.sh [OUT_DIR]
+# SUPERSEDED (2026-12-19). This script used to call arduino-cli with the board package's post-build hook active. On
+# Linux that hook appends a fallback MultiProtocol footer (multi-x000000fd-00000000) to an image that is not a
+# MultiProtocol firmware; on Windows the same hook fails (Grok, research/hopdiag-independent-audit @ f240f090).
+# The single build tool is Codex's compile-only builder, which suppresses only that footer generator and writes an
+# explicitly UNSIGNED, INSPECTION-ONLY image with a manifest. It never uploads, detects ports or rewrites signatures:
+#   python3 hopdiag-ng/tools/build_irx4_candidate.py --out <new-directory>
+#   python3 hopdiag-ng/tools/inspect_irx4_image.py <image>
+# This wrapper only forwards to it.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
-CLI=${ARDUINO_CLI:-arduino-cli}
-OUT=${1:-$HERE/bin}
-T=$(mktemp -d)
-mkdir -p "$T/irx4_rx" "$OUT"
-cp "$HERE/irx4_rx.ino" "$HERE/hdrx.c" "$HERE/hdrx.h" "$T/irx4_rx/"
-"$CLI" compile -b multi4in1:STM32F1:multistm32f103cb:debug_option=native --build-path "$T/build" "$T/irx4_rx/irx4_rx.ino" > "$T/compile.log" 2>&1 \
-  || { tail -30 "$T/compile.log" >&2; exit 1; }
-grep -E "Sketch uses|Global variables" "$T/compile.log"
-V=$(sed -n 's/.*HDRX_VERSION "\(.*\)".*/\1/p' "$HERE/hdrx.h")
-cp "$T/build/irx4_rx.ino.bin" "$OUT/hdng-rx-irx4plus-$V-UNTESTED.bin"
-(cd "$OUT" && sha256sum "hdng-rx-irx4plus-$V-UNTESTED.bin" | tee "hdng-rx-irx4plus-$V-UNTESTED.bin.sha256")
-rm -rf "$T"
+OUT=${1:?usage: build_irx4_rx.sh NEW_OUT_DIR}
+exec python3 "$HERE/../../tools/build_irx4_candidate.py" --out "$OUT"

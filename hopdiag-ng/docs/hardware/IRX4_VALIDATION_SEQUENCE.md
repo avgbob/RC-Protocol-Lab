@@ -48,8 +48,8 @@ Port-open side effects, from the source:
 |---|---|---|---|---|
 | V1 | Hardware check, no port opened | none | `hwdiag-*.json` | the module's port appears as `1EAF:0004`, driver working |
 | V2 | Identify the present firmware by LISTENING (radio off, motors disconnected) | open the port | `identify-*-listen-*.json` | HOPDIAG 3.4.1 identified as TRANSMIT-CAPABLE, nothing sent |
-| V3 | Safe recovery exists before any flash: the current firmware image and the recovery path (Flash Multi over USB, the Maple bootloader kept) | Codex's procedure | image hash, procedure | the operator can return the module to HOPDIAG 3.4.1 / stock MultiProtocol |
-| V4 | Flash the hdng-rx image built and signed by Codex's firmware pipeline | **flash approval** | image SHA-256, flasher log | flasher reports success; module re-enumerates as `1EAF:0004` |
+| V3 | Safe recovery exists before any flash: the operator's known-good image and the USB recovery path (§5) | operator | image hash, procedure | the operator can return the module to HOPDIAG 3.4.1 / stock MultiProtocol |
+| V4 | Flash the hdng-rx image over USB DFU, never from the radio menu (§5) | **flash approval** | image SHA-256, flasher log | flasher reports success; module re-enumerates as `1EAF:0004` |
 | V5 | Identify by PROBE (`info`) | open the port | `identify-*-probe-*.json` | RECEIVE-ONLY with the flashed version; `tx=never guard=0` |
 | V6 | USB communication: the command allowlist (45 refused attempts as in `test_irx4_link.py`), `stop`, `info` repeated, unplug and replug recovery | open the port | session transcript | every refused command refused, every allowed command answered; no reset lines except after replug |
 | V7 | Energy survey: `rssiscan` with the operator's transmitter off, then on | collection session (IRX4) | captures A###, provenance LIVE-UNVALIDATED | transmitter channels rise above the off scan; the guard counter stays 0 |
@@ -59,14 +59,27 @@ Port-open side effects, from the source:
 V3 must pass before V4. V8 passing on both the IRX4 and the Sonoff makes the IRX4 path HARDWARE-VALIDATED for these
 operations only.
 
-## 5. What the receive path needs from the firmware pipeline (for Codex)
+## 5. Build, flashing route and recovery (settled 19 Dec; nothing here has run on a module)
 
-- A version the radio's flasher accepts in the image footer. The 0.2.0 image carries `multi-x000000fd-00000000`:
-  version 0 and channel order bits `11111`. Codex found the Windows `do_version` hook failing (`0xffffffff`) and an
-  unsigned rebuild byte-identical to the packaged body. HOPDIAG 3.4.1 carries `multi-x00001b81-01030477`.
-- The footer must not claim what the image does not do. hdng-rx has no `CHECK_FOR_BOOTLOADER` serial handler and no
-  radio telemetry, so those flags should stay clear, or the radio-menu route should not be used for it. The USB
-  route (Flash Multi, Maple bootloader) does not depend on the footer.
-- `HDRX_VERSION` in `firmware/irx4_rx/hdrx.h` is the version `info` reports. The footer and `info` should carry the
-  same version so V5 can tie the running firmware to the flashed image.
-- Receive-side changes to `firmware/irx4_rx/` stay with the RX side; build, sign, flash and recover stay with Codex.
+Sources: Grok's compatibility investigation (`research/hopdiag-independent-audit` @ `f240f090`,
+`HOPDIAG_RX_FIRMWARE_COMPATIBILITY_INVESTIGATION.md`), Codex's compile-only tooling (`tools/build_irx4_candidate.py`,
+`tools/inspect_irx4_image.py`, `docs/TX_OFFLINE_API.md`).
+
+| Item | Status |
+|---|---|
+| Build tool | one tool: `python tools/build_irx4_candidate.py --out <new folder>` (Codex). Compile-only; suppresses only the board package's MultiProtocol footer generator; writes `hdng-rx-irx4plus-UNSIGNED-INSPECTION-ONLY.bin` and a manifest (source hashes, body hash, toolchain, command, `flash_authorized: false`). `firmware/irx4_rx/build_irx4_rx.sh` now only forwards to it |
+| Reproduction | Windows compile reproduced the packaged application body (25,024 bytes, SHA-256 `69a544bb…77e2`). Linux and macOS command selection is tested; an actual build on those hosts is **not** validated |
+| The packaged `hdng-rx-irx4plus-0.2.0-candidate-UNTESTED.bin` | kept unchanged; its footer `multi-x000000fd-00000000` is the Linux hook's fallback, not a statement made by this project |
+| Radio menu (EdgeTX "Flash Ext. Multi") | **not a route for hdng-rx.** EdgeTX requires `CHECK_FOR_BOOTLOADER` and `MULTI_TELEMETRY`; hdng-rx implements neither, so the refusal is correct. No footer will claim them |
+| USB route | Maple DFU (`dfu-util -a 2 -d 1eaf:0003`, `maple_upload`) writes the application at `0x08002000` and leaves the 8 KB bootloader. Flash Multi over USB additionally needs a truthful footer; producing one is an open decision for Codex (no flag the image does not implement) |
+| Bootloader re-entry | compiled in (USB CDC `1EAF:0004`, Maple DTR/1EAF and 1200-baud hooks, same as HOPDIAG341_USB); **live-unvalidated** |
+| Recovery | 1. USB DFU re-flash of the operator's known-good image; 2. unplug, start the flasher, replug to catch the bootloader window; 3. hard recovery with BOOT0 high and a 3.3 V serial adapter (`stm32flash`), bootloader at `0x08000000` then the application at `0x08002000`. Never write hdng-rx at `0x08000000` |
+| Image to flash at V4 | **none yet.** The unsigned inspection image is not a validated flashing package. Which file is flashed, and how, is decided at the operator-approved checkpoint |
+
+Smallest safe stop-gate before V7 (Grok §8.2, zero RF): hash check; flash over USB; LED pattern, `1EAF:0004` and one
+`info`; then immediately restore the operator's known-good firmware over USB without BOOT0. All of it is operator-run
+and needs its own approval.
+
+Ownership: receive code in `firmware/irx4_rx/`, the hardware sequence and packaging stay with the RX side; the build
+and image-inspection tools are Codex's and are reused, not duplicated. `HDRX_VERSION` (`hdrx.h`) is what `info`
+reports; a future footer, if any, must carry the same version so V5 ties the running firmware to the flashed image.

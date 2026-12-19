@@ -7,11 +7,14 @@ import sys
 import zipfile
 
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-V = "0.3.2-candidate"
+V = "0.4.0-candidate"
 KEEP = ("app/", "corpus/", "tests/fixtures/historical_xn297dump/", "host/", "sim/", "docs/beta/", "docs/hardware/", "docs/contract/", "docs/PASSIVE_DISCOVERY.md", "firmware/irx4_rx/", "tests/acceptance_corpus/20261218/",
-        "tools/", "Start-HOPDIAG-NG.cmd", "Check-Hardware.cmd", "THIRD_PARTY.md", "results/irx4_candidate_20261219/")
+        "tools/", "profiles/", "schema/", "tests/fixtures/encoding_vectors/", "firmware/hdng.c", "firmware/hdng.h",
+        "firmware/hd_rf_xn297_mpm.h", "docs/TX_HANDOFF.md", "docs/TX_OFFLINE_API.md", "Start-HOPDIAG-NG.cmd", "Check-Hardware.cmd", "THIRD_PARTY.md", "results/irx4_candidate_20261219/")
 DROP = ("host/tests/", "host/third_party/grok_4eb1dee/")
-KEEP_TESTS = ("host/tests/test_irx4", "host/tests/test_collections", "host/tests/test_app_gui", "host/tests/test_hypotheses", "host/tests/data/hypotheses/", "host/tests/test_mpmv2_session", "host/tests/test_identify", "host/tests/test_transition_controls", "host/tests/test_vendored_mpmv2", "host/tests/test_contract_envelope", "host/tests/test_followup")
+KEEP_TESTS = ("host/tests/test_irx4", "host/tests/test_collections", "host/tests/test_app_gui", "host/tests/test_hypotheses", "host/tests/data/hypotheses/", "host/tests/test_mpmv2_session", "host/tests/test_identify", "host/tests/test_transition_controls", "host/tests/test_vendored_mpmv2", "host/tests/test_contract_envelope", "host/tests/test_followup", "host/tests/test_tx_followup_interop",
+              "host/tests/test_rx_tx_bridge", "host/tests/test_protocol_spec", "host/tests/test_historical_tx_assessment",
+              "host/tests/test_rx_build_inspection")
 # the package is a pre-hardware candidate, not a beta
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
