@@ -22,7 +22,7 @@ def link_summary(res):
     """the discovered link as one structured record (what a profile author needs), each value with its label"""
     g = lambda fid: _get(res, fid)
     s = {}
-    if g("rate"):
+    if g("rate") and isinstance(g("rate")["value"], dict) and g("rate")["value"].get("rate"):
         s["bit_rate"] = {"value": g("rate")["value"]["rate"], "label": g("rate")["label"]}
     if g("check_coverage"):
         s["address_before_block"] = {"value": g("check_coverage")["value"]["covered_hex"].upper(), "label": "DERIVED"}

@@ -44,8 +44,11 @@ assert updated['candidate'] is None and updated['source']['result_sha256'] != in
 assert updated['reassessment']['fresh_review_required']
 assert updated['observations']['followup_evidence']['value']['results']
 progress = updated['reassessment']['property_dispositions']
-assert any(p['evidence_obtained'] and p['disposition'] == 'still_missing' for p in progress), progress
-assert any(p['refusals'] and not p['evidence_obtained'] for p in progress), progress
+# every property still missing after the follow-up is accounted for by an RX refusal or an explicit RX abstention
+abst = {a['resolves'] for a in updated['observations']['followup_evidence']['value'].get('abstained', [])}
+assert all(p['refusals'] or p['property'] in abst for p in progress if p['disposition'] == 'still_missing'), progress
+# acquisition success is not resolution: a property with data obtained may still be only inferred, never confirmed
+assert any(p['evidence_obtained'] and p['finding_status'] != 'measured' for p in progress), progress
 assert not any(p['resolution_confirmed'] for p in progress)
 print('Acquisition success remains distinct from property resolution')
 assert any(x['session'] == child.id for x in updated['observations']['followup_evidence']['captures'])

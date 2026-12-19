@@ -196,7 +196,9 @@ def plan(requests, mode, known=None, findings=None, k=None):
             actions.append(dict(base, action=act, changed=changed, resolved_from=resolved))
             continue
         if prop and not p and prop not in PROPERTIES:
-            abstained.append(dict(base, reason="no RX analysis produces the observation '%s'; nothing is guessed" % prop))
+            abstained.append(dict(base, reason="no targeted follow-up experiment exists for '%s': it comes out of the full "
+                                               "discovery sequence (start a new capture session; a follow-up only adds "
+                                               "observations to an established link). Nothing is guessed" % prop))
             continue
         # explicit settings: validate and run as asked
         secs = _num(p.get("seconds"), 4.0)
