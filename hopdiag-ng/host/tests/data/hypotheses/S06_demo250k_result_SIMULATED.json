@@ -1,0 +1,2556 @@
+{
+ "acquisitions": [
+  {
+   "id": "A001",
+   "instrument_s": 12.6,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_off",
+   "question": "Q1 energy",
+   "reason": "baseline: nothing of the operator's switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A002",
+   "instrument_s": 12.6,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A003",
+   "instrument_s": 3.0,
+   "lines": 376,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "question": "Q2 airtime",
+   "reason": "burst lengths give the bit-rate prior; burst starts the repetition",
+   "request": {
+    "ch": 69,
+    "gap": 30,
+    "kind": "rssitrace",
+    "min_dbm": -70,
+    "ms": 3000,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "ch 69",
+    "rssitrace 3000 70 30"
+   ]
+  },
+  {
+   "id": "A004",
+   "instrument_s": 4.0,
+   "lines": 500,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "5555",
+    "ch": 69,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 69",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 69",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A005",
+   "instrument_s": 4.0,
+   "lines": 500,
+   "note": "carrier-sense capture (500 bursts, 0 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "55",
+    "ch": 69,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 69",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A006",
+   "instrument_s": 4.0,
+   "lines": 500,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "question": "Q6 framing",
+   "reason": "anchored capture after the derived sync",
+   "request": {
+    "alt": null,
+    "ch": 69,
+    "kind": "rxraw",
+    "len": 34,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "f773b0fc"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 69",
+    "sync b0fc",
+    "rxraw 34 75"
+   ]
+  },
+  {
+   "id": "A007",
+   "instrument_s": 20,
+   "lines": 2500,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "question": "Q7 variation",
+   "reason": "bind / start-up capture (armed before the operator action)",
+   "request": {
+    "alt": null,
+    "ch": 69,
+    "kind": "rxraw",
+    "len": 34,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 20,
+    "sync": "f773b0fc"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 69",
+    "sync b0fc",
+    "rxraw 34 75"
+   ]
+  },
+  {
+   "id": "A008",
+   "instrument_s": 12.6,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A009",
+   "instrument_s": 25.2,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_off",
+   "question": "Q1 energy",
+   "reason": "baseline: nothing of the operator's switched on (300 ms, -45 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -45,
+    "ms": 300,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ]
+  },
+  {
+   "id": "A010",
+   "instrument_s": 25.2,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (300 ms, -45 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -45,
+    "ms": 300,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ]
+  },
+  {
+   "id": "A011",
+   "instrument_s": 4.0,
+   "lines": 84,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 framing",
+   "reason": "anchored link capture",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 34,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "f773b0fc"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync b0fc",
+    "rxraw 34 75"
+   ]
+  },
+  {
+   "id": "A012",
+   "instrument_s": 4.0,
+   "lines": 83,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 framing",
+   "reason": "link capture, new sync",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 34,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 34 75"
+   ]
+  },
+  {
+   "id": "A013",
+   "instrument_s": 2,
+   "lines": 41,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A014",
+   "instrument_s": 2,
+   "lines": 42,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 54,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 54",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A015",
+   "instrument_s": 2,
+   "lines": 42,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 61,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 61",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A016",
+   "instrument_s": 2,
+   "lines": 41,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 51,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 51",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A017",
+   "instrument_s": 2,
+   "lines": 42,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 43,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 43",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A018",
+   "instrument_s": 2,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 3,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 3",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A019",
+   "instrument_s": 2,
+   "lines": 42,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 59,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 59",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A020",
+   "instrument_s": 2,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 1,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 1",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A021",
+   "instrument_s": 2,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 2",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A022",
+   "instrument_s": 2,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 5,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 2,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 5",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A023",
+   "instrument_s": 4.0,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q4 sync",
+   "reason": "alignment-equivalence test",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "eee761f9"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync 61f9",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A024",
+   "instrument_s": 4.0,
+   "lines": 84,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_throttle_half",
+   "question": "Q9 fields",
+   "reason": "guided step throttle=half",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A025",
+   "instrument_s": 4.0,
+   "lines": 83,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_throttle_full",
+   "question": "Q9 fields",
+   "reason": "guided step throttle=full",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A026",
+   "instrument_s": 4.0,
+   "lines": 83,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_steering_left",
+   "question": "Q9 fields",
+   "reason": "guided step steering=left",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A027",
+   "instrument_s": 4.0,
+   "lines": 83,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_steering_right",
+   "question": "Q9 fields",
+   "reason": "guided step steering=right",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A028",
+   "instrument_s": 8,
+   "lines": 167,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "Q10 timing",
+   "reason": "timing capture",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 11,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 8,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 11 75"
+   ]
+  },
+  {
+   "id": "A029",
+   "instrument_s": 12.6,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A030",
+   "instrument_s": 25.2,
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (300 ms, -45 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -45,
+    "ms": 300,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ]
+  },
+  {
+   "id": "A031",
+   "instrument_s": 3,
+   "lines": 75,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 66,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 66",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A032",
+   "instrument_s": 3,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A033",
+   "instrument_s": 3,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 69,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 69",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A034",
+   "instrument_s": 3,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 67,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 67",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A035",
+   "instrument_s": 3,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 65,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 65",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A036",
+   "instrument_s": 3,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 68,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 68",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A037",
+   "instrument_s": 3,
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "rx_only",
+   "question": "Q11 emitters",
+   "reason": "receiver search (level gradient)",
+   "request": {
+    "alt": null,
+    "ch": 64,
+    "kind": "rxraw",
+    "len": 12,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 3,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 64",
+    "sync e761",
+    "rxraw 12 75"
+   ]
+  },
+  {
+   "id": "A038",
+   "instrument_s": 4.0,
+   "lines": 83,
+   "note": "the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "X2 second receiver chip",
+   "reason": "control capture for the A7105 comparison",
+   "request": {
+    "ch": 29,
+    "kind": "rxraw",
+    "len": 16,
+    "min_dbm": -85,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 29",
+    "sync e761",
+    "rxraw 16 85"
+   ]
+  },
+  {
+   "id": "A039",
+   "instrument_s": 4.0,
+   "lines": 83,
+   "note": "A7105 with the FLYSKY modem settings; level not calibrated; not hardware-validated",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "question": "X2 second receiver chip",
+   "reason": "the same sync as the A7105's 32-bit ID code: exact 32-bit correlation on an independent chip",
+   "request": {
+    "ch": 29,
+    "chip": "a7105",
+    "kind": "rxraw",
+    "len": 16,
+    "min_dbm": -85,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "e7eee761"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-sim"
+    ]
+   ],
+   "setup": [
+    "chip a7105",
+    "phy 250000",
+    "ch 29",
+    "sync e7eee761",
+    "rxraw 16 85"
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "after_acquisitions": 2,
+   "choice": "trace ch 69",
+   "n": 1,
+   "phase": "tx_on",
+   "question": "Q2 airtime",
+   "reason": "next candidate: quiet when off, most added busy time"
+  },
+  {
+   "after_acquisitions": 3,
+   "choice": "pre16 at 250k",
+   "n": 2,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4789 bits, P(positive) 0.2286"
+  },
+  {
+   "after_acquisitions": 4,
+   "choice": "pre8 at 250k",
+   "n": 3,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.1726 bits, P(positive) 0.8443"
+  },
+  {
+   "after_acquisitions": 5,
+   "choice": "34 bytes",
+   "n": 4,
+   "phase": "tx_on",
+   "question": "Q5 length",
+   "reason": "burst class 564 us = 17 bytes at this rate (lower bound: trace threshold); framing captures take 2x, 32..64 bytes"
+  },
+  {
+   "after_acquisitions": 6,
+   "choice": "capture the bind on ch 69, armed before the receiver is powered",
+   "n": 5,
+   "phase": "tx_on",
+   "question": "Q7 variation",
+   "reason": "bind frames for transfer decoding; a bind can complete in under a second, so the capture runs before and during the operator action"
+  },
+  {
+   "after_acquisitions": 8,
+   "choice": "close-range survey",
+   "n": 6,
+   "phase": "link_rest",
+   "question": "Q1 energy",
+   "reason": "on/off contrast unclear at -70 dBm (top: ['61:+55dB', '29:+55dB', '43:+53dB']): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it"
+  },
+  {
+   "after_acquisitions": 10,
+   "choice": "restore normal distance",
+   "n": 7,
+   "phase": "link_rest",
+   "question": "Q1 energy",
+   "reason": "close range was only for the energy survey: demodulation captures are taken at the normal distance (level changes between captures would otherwise be confounded with the link)"
+  },
+  {
+   "after_acquisitions": 10,
+   "choice": "link capture on ch 29",
+   "n": 8,
+   "phase": "link_rest",
+   "question": "Q7 variation",
+   "reason": "strongest energy of the bound link (new channel preferred)"
+  },
+  {
+   "after_acquisitions": 11,
+   "choice": "re-capture the link on ch 29",
+   "n": 9,
+   "phase": "link_rest",
+   "question": "Q6 framing",
+   "reason": "the sync was re-anchored after the link capture; uncoded frames are checked only after the word they were validated with"
+  },
+  {
+   "after_acquisitions": 12,
+   "choice": "derived configuration on [29, 54, 61, 51, 43, 3, 59, 1, 2, 5]",
+   "n": 10,
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "which energy candidates carry the same frames, and whether they are hop channels or copies; [59, 1, 2, 5] added: beside a candidate and about as strong"
+  },
+  {
+   "after_acquisitions": 22,
+   "choice": "test rotated sync eee761f9",
+   "n": 11,
+   "phase": "link_rest",
+   "question": "Q4 sync",
+   "reason": "the derived word repeats inside the constant run with a 1-bit rotation: two configured words could select the same frames at different alignments"
+  },
+  {
+   "after_acquisitions": 27,
+   "choice": "capture 11 bytes on ch 29",
+   "n": 12,
+   "phase": "link_rest",
+   "question": "Q10 timing",
+   "reason": "shortest capture holding the whole block (instrument model): least busy time, best chance to see a second frame inside a dwell"
+  },
+  {
+   "after_acquisitions": 28,
+   "choice": "receiver-alone phase, search from ch [29, 69]",
+   "n": 13,
+   "phase": "link_rest",
+   "question": "Q11 emitters",
+   "reason": "standing question: does the receiver transmit? (no hint yet; start at the link's channels)"
+  },
+  {
+   "after_acquisitions": 29,
+   "choice": "close-range survey",
+   "n": 14,
+   "phase": "rx_only",
+   "question": "Q1 energy",
+   "reason": "on/off contrast unclear at -70 dBm (top: ['66:+47dB']): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it"
+  },
+  {
+   "after_acquisitions": 30,
+   "choice": "restore normal distance",
+   "n": 15,
+   "phase": "rx_only",
+   "question": "Q1 energy",
+   "reason": "close range was only for the energy survey: demodulation captures are taken at the normal distance (level changes between captures would otherwise be confounded with the link)"
+  }
+ ],
+ "effort": {
+  "acquisitions": 39,
+  "corpus_gaps": 0,
+  "instrument_seconds": 246.0,
+  "operator_actions": 13,
+  "wall_s": 62.7
+ },
+ "findings": [
+  {
+   "after_acquisitions": 2,
+   "evidence": [
+    "A001",
+    "A002"
+   ],
+   "id": "energy_tx_on",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "SIMULATED",
+   "statement": "energy that appears in phase tx_on: channels [69, 13, 4] (survey 150 ms, -70 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "busy_gain": 0.068,
+      "busy_off": 0.0,
+      "channel": 69,
+      "max_on": -42,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 54
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 13,
+      "max_on": -68,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 8
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 4,
+      "max_on": -68,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 7
+     }
+    ],
+    "clear": true
+   }
+  },
+  {
+   "after_acquisitions": 3,
+   "evidence": [
+    "A003"
+   ],
+   "id": "airtime_ch69",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "SIMULATED",
+   "statement": "ch 69 bursts: [564.0] us (largest classes); repetition 8000.0",
+   "value": {
+    "classes": [
+     {
+      "count": 375,
+      "length_us": 564.0,
+      "share": 1.0
+     }
+    ],
+    "period": {
+     "n": 374,
+     "packets_per_dwell": 1.0,
+     "period_us": 8000.0,
+     "sd_us": 0.0,
+     "se_us": 0.0,
+     "shortest_interval_us": 8000,
+     "start_intervals_off_grid": 0,
+     "within_dwell_us": null
+    },
+    "weaker_population": 0
+   }
+  },
+  {
+   "after_acquisitions": 5,
+   "evidence": [
+    "A004"
+   ],
+   "id": "rate",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "SIMULATED",
+   "statement": "250000 bit/s: 500 of 500 captures share a 72-bit constant run",
+   "value": {
+    "posterior": {
+     "125k": 0.001,
+     "1M": 0.0,
+     "250k": 0.998,
+     "2M": 0.0,
+     "31k": 0.0,
+     "500k": 0.001,
+     "50k": 0.0,
+     "outside_tested_phys": 0.0
+    },
+    "rate": 250000,
+    "tests": [
+     {
+      "note": "A004: 500 captures, structured yield 500",
+      "positive": true,
+      "posterior": {
+       "125k": 0.0156,
+       "1M": 0.0089,
+       "250k": 0.9359,
+       "2M": 0.0022,
+       "31k": 0.0012,
+       "500k": 0.0194,
+       "50k": 0.0037,
+       "outside_tested_phys": 0.0131
+      },
+      "test": [
+       "pre16",
+       "250k"
+      ]
+     },
+     {
+      "note": "A005: 500 captures, structured yield 500",
+      "positive": true,
+      "posterior": {
+       "125k": 0.0006,
+       "1M": 0.0003,
+       "250k": 0.9977,
+       "2M": 0.0001,
+       "31k": 0.0,
+       "500k": 0.0007,
+       "50k": 0.0001,
+       "outside_tested_phys": 0.0005
+      },
+      "test": [
+       "pre8",
+       "250k"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "after_acquisitions": 5,
+   "evidence": [
+    "A004"
+   ],
+   "id": "sync",
+   "label": "DERIVED",
+   "phase": "tx_on",
+   "provenance": "SIMULATED",
+   "statement": "constant run e7eee761f950f901a5; derived 32-bit sync f773b0fc (self-period 32 bits)",
+   "value": {
+    "constant_prefix_hex": "e7eee761f950f901a5",
+    "rotations_in_run": [
+     [
+      1,
+      "eee761f9",
+      8
+     ]
+    ],
+    "sync": "f773b0fc"
+   }
+  },
+  {
+   "after_acquisitions": 6,
+   "evidence": [
+    "A004"
+   ],
+   "id": "framing",
+   "label": "DERIVED",
+   "phase": "tx_on",
+   "provenance": "SIMULATED",
+   "statement": "uncoded frame, crc16_0x8005 (pn9) init 0xFFFF over 56 bits; 30 of 30 distinct frames close, P<=1.1e-139; sync re-anchored to the 32 bits before the checked region: e7eee761 (was f773b0fc)",
+   "value": {
+    "covered_bits": 56,
+    "crc": "crc16_0x8005",
+    "crc_bits": 16,
+    "distinct_frames": 30,
+    "distinct_frames_closing": 30,
+    "equivalent_configurations": [],
+    "expected_by_chance": 0.000458,
+    "found_on": "preamble-synchronised captures",
+    "frame_end_rel_bits": 72,
+    "init": "0xFFFF",
+    "kind": "plain",
+    "p_after_bonferroni": 1.1085133681409793e-139,
+    "shadows": [
+     {
+      "distinct_frames_closing": 16,
+      "frame_end_rel_bits": 105
+     },
+     {
+      "distinct_frames_closing": 15,
+      "frame_end_rel_bits": 103
+     }
+    ],
+    "start_rel_bits": 0,
+    "transform": "pn9"
+   }
+  },
+  {
+   "after_acquisitions": 10,
+   "evidence": [
+    "A009",
+    "A010"
+   ],
+   "id": "energy_link_rest",
+   "label": "INFERRED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "energy that appears in phase link_rest: channels [29, 54, 61, 51] (survey 300 ms, -45 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "busy_gain": 0.013,
+      "busy_off": 0.0,
+      "channel": 29,
+      "max_on": -42,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 57
+     },
+     {
+      "busy_gain": 0.013,
+      "busy_off": 0.0,
+      "channel": 54,
+      "max_on": -42,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 57
+     },
+     {
+      "busy_gain": 0.013,
+      "busy_off": 0.0,
+      "channel": 61,
+      "max_on": -42,
+      "plateau": [
+       59,
+       61
+      ],
+      "quiet_when_off": true,
+      "rise_db": 56
+     },
+     {
+      "busy_gain": 0.013,
+      "busy_off": 0.0,
+      "channel": 51,
+      "max_on": -42,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 55
+     },
+     {
+      "busy_gain": 0.011,
+      "busy_off": 0.0,
+      "channel": 43,
+      "max_on": -42,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 54
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 3,
+      "max_on": -68,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 6
+     }
+    ],
+    "clear": false
+   }
+  },
+  {
+   "after_acquisitions": 12,
+   "evidence": [
+    "A012"
+   ],
+   "id": "frame_length_variant_64",
+   "label": "DERIVED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "a second frame type of the same framing: the validated check (crc16_0x8005, pn9, same start) closes over 64 bits on 40 of 40 distinct captures that the 56-bit form does not close; 30 lengths tried",
+   "value": {
+    "closing": 40,
+    "covered_bits": 64,
+    "distinct": 40,
+    "lengths_tried": 30
+   }
+  },
+  {
+   "after_acquisitions": 12,
+   "evidence": [
+    "A012"
+   ],
+   "id": "link_channel",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "bound link frames decode on ch 29 (83 valid)",
+   "value": {
+    "ch": 29
+   }
+  },
+  {
+   "after_acquisitions": 12,
+   "evidence": [
+    "A006"
+   ],
+   "id": "frames_tx_on",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "tx_on capture on ch 69 was taken before the sync was re-anchored; not decoded (not re-acquired)",
+   "value": {}
+  },
+  {
+   "after_acquisitions": 12,
+   "evidence": [
+    "A007"
+   ],
+   "id": "frames_startup",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "startup capture on ch 69 was taken before the sync was re-anchored; not decoded (not re-acquired)",
+   "value": {}
+  },
+  {
+   "after_acquisitions": 22,
+   "evidence": [
+    "A013",
+    "A014",
+    "A015",
+    "A016",
+    "A017",
+    "A018",
+    "A019",
+    "A020",
+    "A021",
+    "A022"
+   ],
+   "id": "membership_link_rest",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "frames of the link on [29, 43, 51, 54, 59, 61]; roles {29: 'hop_channel', 54: 'hop_channel', 61: 'hop_channel', 51: 'hop_channel', 43: 'hop_channel', 59: 'hop_channel'}; nothing on [1, 2, 3, 5]; channels whose level rose with the link but were NOT tested: [28, 30, 42, 44, 50, 52, 53, 55, 58, 60, 62]",
+   "value": {
+    "added_beside_candidates": [
+     59,
+     1,
+     2,
+     5
+    ],
+    "devices": {
+     "devices": [
+      {
+       "base_intervals_us": [
+        48000.0
+       ],
+       "device": "D1",
+       "families": [
+        "07d0e49b480080@0,1,2,3,4,6,7"
+       ],
+       "label": "MEASURED",
+       "primary_channels": [
+        54
+       ]
+      }
+     ],
+     "pairwise": []
+    },
+    "hop_set": [
+     29,
+     43,
+     51,
+     54,
+     59,
+     61
+    ],
+    "per_channel": {
+     "1": 0,
+     "2": 0,
+     "29": 41,
+     "3": 0,
+     "43": 42,
+     "5": 0,
+     "51": 41,
+     "54": 42,
+     "59": 42,
+     "61": 42
+    },
+    "roles": [
+     {
+      "channel": 29,
+      "delta_db": 0.0,
+      "gating_period_us": null,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "level within 0 dB of the primary, frames at other times on the same slot grid"
+     },
+     {
+      "channel": 54,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "strongest member of a hopping set"
+     },
+     {
+      "channel": 61,
+      "delta_db": 0.0,
+      "gating_period_us": null,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "level within 0 dB of the primary, frames at other times on the same slot grid"
+     },
+     {
+      "channel": 51,
+      "delta_db": 0.0,
+      "gating_period_us": null,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "level within 0 dB of the primary, frames at other times on the same slot grid"
+     },
+     {
+      "channel": 43,
+      "delta_db": 0.0,
+      "gating_period_us": null,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "level within 0 dB of the primary, frames at other times on the same slot grid"
+     },
+     {
+      "channel": 59,
+      "delta_db": 0.0,
+      "gating_period_us": null,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "level within 0 dB of the primary, frames at other times on the same slot grid"
+     }
+    ],
+    "rose_not_tested": [
+     28,
+     30,
+     42,
+     44,
+     50,
+     52,
+     53,
+     55,
+     58,
+     60,
+     62
+    ],
+    "tested": [
+     1,
+     2,
+     3,
+     5,
+     29,
+     43,
+     51,
+     54,
+     59,
+     61
+    ]
+   }
+  },
+  {
+   "after_acquisitions": 23,
+   "evidence": [
+    "A023"
+   ],
+   "id": "sync_ambiguity",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "rotation test not answered (the CC2500 correlates the last 16 bits of the 32-bit sync: captures that only share those 16 bits are possible)",
+   "value": {}
+  },
+  {
+   "after_acquisitions": 27,
+   "evidence": [
+    "A024",
+    "A025",
+    "A026",
+    "A027"
+   ],
+   "id": "fields",
+   "label": "MEASURED",
+   "phase": "link_steering_right",
+   "provenance": "SIMULATED",
+   "statement": "bytes following each control: {'throttle': [6], 'steering': [7]}; bytes changing with several controls (checks / mixes): []; 1 frames of another length left out",
+   "value": {
+    "assigned": {
+     "steering": [
+      7
+     ],
+     "throttle": [
+      6
+     ]
+    },
+    "contrast_tvd": {
+     "5": {
+      "steering": 0.205,
+      "throttle": 0.167
+     },
+     "6": {
+      "steering": 0.0,
+      "throttle": 1.0
+     },
+     "7": {
+      "steering": 1.0,
+      "throttle": 0.0
+     }
+    },
+    "frames_per_step": {
+     "rest": 82,
+     "steering=left": 83,
+     "steering=right": 83,
+     "throttle=full": 83,
+     "throttle=half": 84
+    },
+    "mixed_lengths": {
+     "kept_length": 8,
+     "left_out": {
+      "7": 1
+     }
+    },
+    "multi_control_bytes": [],
+    "rule": "a byte is assigned to a control when its value distribution differs between two held positions (total variation >= 0.5) and the medians of the two positions differ by at least half of the wider interquartile range; bytes that change with more than one control are listed as checks/mixes",
+    "varying_not_attributed": []
+   }
+  },
+  {
+   "after_acquisitions": 27,
+   "evidence": [
+    "A024",
+    "A025",
+    "A026",
+    "A027"
+   ],
+   "id": "byte_roles",
+   "label": "MEASURED",
+   "phase": "link_steering_right",
+   "provenance": "SIMULATED",
+   "statement": "constant [0, 1, 2, 3, 4]; variable [5]; state ['6=80/FF/00', '7=80/12/EE']; dominant-with-variants none",
+   "value": {
+    "frames": 333,
+    "roles": {
+     "0": {
+      "n": 333,
+      "role": "constant",
+      "value": 7
+     },
+     "1": {
+      "n": 333,
+      "role": "constant",
+      "value": 208
+     },
+     "2": {
+      "n": 333,
+      "role": "constant",
+      "value": 228
+     },
+     "3": {
+      "n": 333,
+      "role": "constant",
+      "value": 155
+     },
+     "4": {
+      "n": 333,
+      "role": "constant",
+      "value": 72
+     },
+     "5": {
+      "distinct": 122,
+      "n": 333,
+      "role": "variable"
+     },
+     "6": {
+      "longest_run_us": {
+       "00": 3936000,
+       "80": 3984000,
+       "FF": 3936000
+      },
+      "n": 333,
+      "role": "state",
+      "runs": {
+       "00": 2,
+       "80": 1,
+       "FF": 1
+      },
+      "values": {
+       "00": 166,
+       "80": 84,
+       "FF": 83
+      }
+     },
+     "7": {
+      "longest_run_us": {
+       "12": 3936000,
+       "80": 3984000,
+       "EE": 3936000
+      },
+      "n": 333,
+      "role": "state",
+      "runs": {
+       "12": 1,
+       "80": 2,
+       "EE": 1
+      },
+      "values": {
+       "12": 83,
+       "80": 167,
+       "EE": 83
+      }
+     }
+    }
+   }
+  },
+  {
+   "after_acquisitions": 28,
+   "evidence": [
+    "A028"
+   ],
+   "id": "timing",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "ch 29: revisit time 48000.0 +- 0.0 us (interval between frames on this ONE channel, instrument clock; this is not the packet period when the link hops), 1.00 decoded frames per dwell; capture busy 352 us",
+   "value": {
+    "busy_us": 352,
+    "capture_bytes": 11,
+    "interval_classes_us": [
+     [
+      48000,
+      166
+     ]
+    ],
+    "period": {
+     "n": 166,
+     "packets_per_dwell": 1.0,
+     "period_us": 48000.0,
+     "sd_us": 0.0,
+     "se_us": 0.0,
+     "shortest_interval_us": 48000,
+     "start_intervals_off_grid": 0,
+     "within_dwell_us": null
+    },
+    "rearm": {
+     "assumed_us": 200,
+     "bound_evidence": "A006",
+     "label": "ASSUMED",
+     "upper_bound_label": "BOUND",
+     "upper_bound_us": 6912
+    },
+    "revisit_us": 48000.0,
+    "runs": [
+     {
+      "frames": 167,
+      "per_dwell": 1.0,
+      "period_us": 48000.0,
+      "se_us": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "after_acquisitions": 28,
+   "evidence": [
+    "A028",
+    "A013",
+    "A003"
+   ],
+   "id": "hop_timing",
+   "label": "DERIVED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "packet period 8000.0 us (burst repetition, measured by the energy trace with the transmitter alone); revisit time of channel 29 is 48000.0 us = 6 packet periods, so the hop tour has 6 slots; hop channels found: 6 [29, 43, 51, 54, 59, 61]",
+   "value": {
+    "burst_repetition_us": 8000.0,
+    "hop_channels_found": [
+     29,
+     43,
+     51,
+     54,
+     59,
+     61
+    ],
+    "hop_count_lower_bound": 6,
+    "packet_period_us": 8000.0,
+    "ratio": 6.0,
+    "revisit_channel": 29,
+    "revisit_us": 48000.0,
+    "slots_unaccounted": 0,
+    "tour_slots": 6
+   }
+  },
+  {
+   "after_acquisitions": 28,
+   "evidence": [
+    "A028"
+   ],
+   "id": "duplicates",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "no second frame observed inside a dwell with 11-byte captures: either none is sent, or it falls within capture busy 352 us + re-arm (ASSUMED 200 us, unmeasured)",
+   "value": {
+    "busy_us": 352,
+    "capture_bytes": 11
+   }
+  },
+  {
+   "after_acquisitions": 30,
+   "evidence": [
+    "A009",
+    "A030"
+   ],
+   "id": "energy_rx_only",
+   "label": "INFERRED",
+   "phase": "rx_only",
+   "provenance": "SIMULATED",
+   "statement": "energy that appears in phase rx_only: channels [66] (survey 300 ms, -45 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 66,
+      "max_on": -52,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 44
+     }
+    ],
+    "clear": false
+   }
+  },
+  {
+   "after_acquisitions": 31,
+   "evidence": [
+    "A031"
+   ],
+   "id": "frame_length_variant_48",
+   "label": "DERIVED",
+   "phase": "rx_only",
+   "provenance": "SIMULATED",
+   "statement": "a second frame type of the same framing: the validated check (crc16_0x8005, pn9, same start) closes over 48 bits on 40 of 40 distinct captures that the 56-bit form does not close; 7 lengths tried",
+   "value": {
+    "closing": 40,
+    "covered_bits": 48,
+    "distinct": 40,
+    "lengths_tried": 7
+   }
+  },
+  {
+   "after_acquisitions": 37,
+   "evidence": [
+    "A031"
+   ],
+   "id": "receiver_emission",
+   "label": "MEASURED",
+   "phase": "rx_only",
+   "provenance": "SIMULATED",
+   "statement": "the receiver alone transmits on ch 66 (75 valid frames, -52 dBm, frame interval 40000 us; P(chance) <= 0.0e+00): 05b22e15caa6; found at search step 1",
+   "value": {
+    "ch": 66,
+    "period": {
+     "n": 74,
+     "packets_per_dwell": 1.0,
+     "period_us": 40000.0,
+     "sd_us": 0.0,
+     "se_us": 0.0,
+     "shortest_interval_us": 40000,
+     "start_intervals_off_grid": 0,
+     "within_dwell_us": null
+    },
+    "plaintexts": {
+     "05b22e15caa6": 1,
+     "05b22e15caa7": 1,
+     "05b22e15caa8": 1,
+     "05b22e15caa9": 1
+    },
+    "rssi_median": -52,
+    "search_order": [
+     {
+      "aid": "A031",
+      "ch": 66,
+      "outcome": "completed"
+     },
+     {
+      "aid": "A032",
+      "ch": 29,
+      "outcome": "completed"
+     },
+     {
+      "aid": "A033",
+      "ch": 69,
+      "outcome": "completed"
+     },
+     {
+      "aid": "A034",
+      "ch": 67,
+      "outcome": "completed"
+     },
+     {
+      "aid": "A035",
+      "ch": 65,
+      "outcome": "completed"
+     },
+     {
+      "aid": "A036",
+      "ch": 68,
+      "outcome": "completed"
+     },
+     {
+      "aid": "A037",
+      "ch": 64,
+      "outcome": "completed"
+     }
+    ]
+   }
+  },
+  {
+   "after_acquisitions": 37,
+   "evidence": [
+    "A031",
+    "A032",
+    "A033",
+    "A034",
+    "A035",
+    "A036",
+    "A037"
+   ],
+   "id": "devices_rx_phase",
+   "label": "MEASURED",
+   "phase": "rx_only",
+   "provenance": "SIMULATED",
+   "statement": "1 transmitting device(s) in the receiver-alone phase: [('D1', [66], [40000])]",
+   "value": {
+    "devices": [
+     {
+      "base_intervals_us": [
+       40000
+      ],
+      "device": "D1",
+      "families": [
+       "05b22e15ca@0,1,2,3,4"
+      ],
+      "label": "MEASURED",
+      "primary_channels": [
+       66
+      ]
+     }
+    ],
+    "pairwise": []
+   }
+  },
+  {
+   "after_acquisitions": 37,
+   "evidence": [
+    "A012",
+    "A031"
+   ],
+   "id": "identities",
+   "label": "MEASURED",
+   "phase": "rx_only",
+   "provenance": "SIMULATED",
+   "statement": "3-byte identity candidates {'link@0': '07d0e4', 'link@1': 'd0e49b', 'link@2': 'e49b48', 'receiver@0': '05b22e', 'receiver@1': 'b22e15'}; shared []; relations none",
+   "value": {
+    "candidates": {
+     "link@0": "07d0e4",
+     "link@1": "d0e49b",
+     "link@2": "e49b48",
+     "receiver@0": "05b22e",
+     "receiver@1": "b22e15"
+    },
+    "note": "a relation seen on one pairing is a hypothesis until a second, independent pairing confirms it",
+    "relations": [],
+    "shared": []
+   }
+  },
+  {
+   "after_acquisitions": 37,
+   "evidence": [
+    "A012"
+   ],
+   "id": "link_identity",
+   "label": "MEASURED",
+   "phase": "rx_only",
+   "provenance": "SIMULATED",
+   "statement": "link frame leading bytes 07d0e49b48",
+   "value": {
+    "lead_hex": "07d0e49b48"
+   }
+  },
+  {
+   "after_acquisitions": 39,
+   "evidence": [
+    "A038",
+    "A039"
+   ],
+   "id": "a7105_check",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "SIMULATED",
+   "statement": "second chip: the A7105 with the sync e7eee761 as its 32-bit ID code received 83 captures on channel 29 and 83 begin with the same four bytes (f831f901) as the CC2500 control (83 of 83): the sync matches over all 32 bits on a second chip",
+   "value": {
+    "a7105": {
+     "captures": 83,
+     "common_header": "f831f901",
+     "with_it": 83
+    },
+    "channel": 29,
+    "control": {
+     "captures": 83,
+     "common_header": "f831f901",
+     "with_it": 83
+    }
+   }
+  }
+ ],
+ "format": "hdng-passive/1",
+ "instrument_model": {
+  "blocked": [],
+  "capture_intervals": [
+   {
+    "busy_us": 352,
+    "bytes": 11,
+    "evidence": "A028",
+    "label": "MEASURED",
+    "min_interval_us": 48000,
+    "rate": 250000
+   },
+   {
+    "busy_us": 384,
+    "bytes": 12,
+    "evidence": "A031",
+    "label": "MEASURED",
+    "min_interval_us": 40000,
+    "rate": 250000
+   },
+   {
+    "busy_us": 1024,
+    "bytes": 32,
+    "evidence": "A005",
+    "label": "MEASURED",
+    "min_interval_us": 7996,
+    "rate": 250000
+   },
+   {
+    "busy_us": 1088,
+    "bytes": 34,
+    "evidence": "A006",
+    "label": "MEASURED",
+    "min_interval_us": 8000,
+    "rate": 250000
+   }
+  ],
+  "capture_window_limits": [],
+  "clock": {
+   "absolute_accuracy": "UNRESOLVED: one instrument, no time reference; a period measured here and on another instrument differ by the two clocks' ppm offsets",
+   "label": "MEASURED",
+   "periods_us": [
+    {
+     "evidence": "A028",
+     "us": 48000.0
+    }
+   ]
+  },
+  "frame_level_dbm": {
+   "label": "MEASURED",
+   "max": -42,
+   "min": -52
+  },
+  "instrument": "irx4-sim",
+  "max_raw_bytes_accepted": {
+   "label": "MEASURED",
+   "value": 34
+  },
+  "noise_floor_dbm": {
+   "label": "MEASURED",
+   "median_max": -96.0,
+   "samples": 168
+  },
+  "offchannel_response": [],
+  "rearm": {
+   "assumed_us": 200,
+   "bound_evidence": "A006",
+   "label": "ASSUMED",
+   "upper_bound_label": "BOUND",
+   "upper_bound_us": 6912
+  },
+  "settings": [
+   {
+    "evidence": "A028",
+    "ok": true,
+    "setting": "rxraw_len",
+    "value": "11"
+   },
+   {
+    "evidence": "A037",
+    "ok": true,
+    "setting": "rxraw_len",
+    "value": "12"
+   },
+   {
+    "evidence": "A039",
+    "ok": true,
+    "setting": "rxraw_len",
+    "value": "16"
+   },
+   {
+    "evidence": "A005",
+    "ok": true,
+    "setting": "rxraw_len",
+    "value": "32"
+   },
+   {
+    "evidence": "A012",
+    "ok": true,
+    "setting": "rxraw_len",
+    "value": "34"
+   }
+  ],
+  "sync_equivalence": []
+ },
+ "phases": [
+  {
+   "after_acquisitions": 0,
+   "answered": true,
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline."
+  },
+  {
+   "after_acquisitions": 1,
+   "answered": true,
+   "phase": "tx_on",
+   "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up."
+  },
+  {
+   "after_acquisitions": 7,
+   "answered": true,
+   "phase": "startup",
+   "prompt": "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on. (the capture is already running)"
+  },
+  {
+   "after_acquisitions": 7,
+   "answered": true,
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest."
+  },
+  {
+   "after_acquisitions": 8,
+   "answered": true,
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline."
+  },
+  {
+   "after_acquisitions": 9,
+   "answered": true,
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest."
+  },
+  {
+   "after_acquisitions": 23,
+   "answered": true,
+   "phase": "link_throttle_half",
+   "prompt": "Move THROTTLE to HALF and hold it."
+  },
+  {
+   "after_acquisitions": 24,
+   "answered": true,
+   "phase": "link_throttle_full",
+   "prompt": "Move THROTTLE to FULL and hold it."
+  },
+  {
+   "after_acquisitions": 25,
+   "answered": true,
+   "phase": "link_steering_left",
+   "prompt": "Move STEERING to full LEFT and hold it."
+  },
+  {
+   "after_acquisitions": 26,
+   "answered": true,
+   "phase": "link_steering_right",
+   "prompt": "Move STEERING to full RIGHT and hold it."
+  },
+  {
+   "after_acquisitions": 27,
+   "answered": true,
+   "phase": "link_rest",
+   "prompt": "All controls back to rest."
+  },
+  {
+   "after_acquisitions": 28,
+   "answered": true,
+   "phase": "rx_only",
+   "prompt": "Transmitter OFF. Receiver (aircraft) ON, nothing else changed."
+  },
+  {
+   "after_acquisitions": 37,
+   "answered": true,
+   "phase": "link_rest",
+   "prompt": "Switch the TRANSMITTER and the RECEIVER ON again (link running, controls at rest)"
+  }
+ ],
+ "provenance": {
+  "meaning": "Every value comes from a simulated transmitter and a simulated module. Nothing here was received by hardware. The label under it says what kind of evidence it would be on real captures.",
+  "tag": "SIMULATED"
+ },
+ "session": {
+  "collection": "20261219-114817-simulated-transmitter-demo",
+  "hardware": false,
+  "instrument_identity": {
+   "bits": "0",
+   "bw": "812000",
+   "ch": "0",
+   "chip": "nrf24",
+   "chips": {
+    "a7105": true,
+    "cc2500": true,
+    "cyrf6936": true,
+    "nrf24": true
+   },
+   "dev": "160000",
+   "drop": "0",
+   "fw": "0.2.0-candidate",
+   "guard": "0",
+   "hdng-rx": "1",
+   "mode": "0",
+   "ovf": "0",
+   "rate": "1000000",
+   "raw": "0",
+   "simulated": true,
+   "sync": "",
+   "tx": "never"
+  },
+  "mode": "sim",
+  "receive_only": true,
+  "session": "S06-20261219-150546",
+  "simulated": true,
+  "stopped_by_operator": false
+ },
+ "supplied": {
+  "controls": [
+   [
+    "throttle",
+    "oneway"
+   ],
+   [
+    "steering",
+    "centred"
+   ]
+  ],
+  "note": "operator statement of which controls exist; nothing about the link"
+ }
+}

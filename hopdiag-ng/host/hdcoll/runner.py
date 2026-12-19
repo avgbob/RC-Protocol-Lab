@@ -125,6 +125,17 @@ class Recording:
             r.current = None
 
 
+def sim_identity(kv):
+    """the instrument record of a simulated session: names the simulator and the firmware source it models, and states
+    that no module firmware was involved (a simulated version is never presented as module firmware)"""
+    settings = {k: v for k, v in kv.items() if k not in ("fw", "sim", "model", "models-fw", "device", "hdng-rx", "tx", "guard")}
+    return {"instrument": "simulator", "provenance": "SIMULATED", "simulated": True,
+            "simulator": "%s %s (Python model of the receive-only firmware; no module and no radio involved)" % (kv.get("sim"), kv.get("model")),
+            "simulator_name": kv.get("sim"), "simulator_version": kv.get("model"),
+            "models_firmware_source": kv.get("models-fw"), "module_firmware": None,
+            "receive_only_reported": kv.get("tx") == "never", "settings_at_start": settings}
+
+
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
                  auto_operator=False, resume=False, experimental=False):
@@ -246,13 +257,16 @@ class Runner(threading.Thread):
         tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
         self.link = L.Link(L.SerialTransport(self.port), tf)
         inst = IN.Irx4Instrument(self.link, experimental=self.experimental)      # raises unless receive-only firmware
-        self.identity = inst.identity
+        if inst.identity.get("sim") or inst.identity.get("fw") in (None, "none"):
+            raise RuntimeError("the device on %s identifies as a simulator or reports no firmware version: a module session needs the module" % self.port)
+        self.identity = dict(inst.identity, instrument="IRX4 Plus", provenance="LIVE-UNVALIDATED", module_firmware=inst.identity.get("fw"),
+                             simulated=False)
         if reopen:
             self._rec.inner = inst
             inst.phase = self._rec.phase
         return inst
 
-    def _make(self):
+    def _make(self):  # noqa: C901
         if self.mode == "irx4":
             return self._open_irx4()
         if self.mode == "sim":
@@ -261,7 +275,7 @@ class Runner(threading.Thread):
             tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
             self.link = L.Link(pysim.PySim(make_world(self.world_name)), tf)
             inst = IN.Irx4Instrument(self.link, inst_id="irx4-sim", experimental=self.experimental)
-            self.identity = dict(inst.identity, simulated=True)
+            self.identity = sim_identity(inst.identity)
             return inst
         if self.mode == "replay":
             import instruments as I  # noqa: PLC0415

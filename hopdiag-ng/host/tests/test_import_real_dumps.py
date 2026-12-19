@@ -128,7 +128,9 @@ check(load(s, "label_comparison.json")["comparison"][0]["verdict"].startswith("u
 # ---------------------------------------------------------------- experiment selection
 h = big[0][3]
 ne = h["next_experiment"]
-check(h["leading"] == ["SGF22"] and ne["abstain"] and "fewer than two" in ne["reason"], "one leading candidate: no experiment is proposed (nothing to separate)")
+# hypotheses/2: a single named candidate is still tested against the not-in-database alternative
+check(h["leading"] == ["SGF22"] and (ne["abstain"] and "not-in-database" in ne["reason"] or not ne["abstain"] and ne["candidates"] == ["SGF22"] and ne["alternative"]),
+      "one named candidate: the experiment (if any) is chosen against the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
 amb = next(x for x in out if len(x[3]["leading"]) >= 3)
 ne = amb[3]["next_experiment"]
 check(not ne["abstain"] and ne["choice"]["separates"] and len(ne["choice"]["predictions"]) >= 2 and ne["choice"]["expected_survivors"] < len(ne["candidates"])
@@ -145,8 +147,9 @@ rk2 = dict(rk, consistent=two, leading=[c_["protocol"] for c_ in two])
 P = [HY.predictions(p) for p in HY.protocols() if p["protocol_name"] in rk2["leading"]]
 ident = len(P) == 2 and all(json.dumps(P[0].get(k, [None])[0]) == json.dumps(P[1].get(k, [None])[0]) for k in ("payload_bytes", "packet_period_us", "channels", "bind_channels"))
 ne2 = HY.next_experiment(rk2)
-check((ne2["abstain"] and "same prediction" in ne2["reason"]) if ident else True,
-      "two candidates with identical cited predictions: the layer abstains (%s)" % ("tested" if ident else "these two differ in the database: case not available, not tested"))
+# hypotheses/2: identical predictions cannot separate the two, but can still eliminate both against the not-in-database alternative
+check(all(len(p["predicted_by"]) == 2 for p in ne2["choice"]["predictions"]) if ident and not ne2["abstain"] else True,
+      "two candidates with identical cited predictions: no outcome separates them; only the not-in-database alternative is tested (%s)" % ("tested" if ident else "these two differ in the database: case not available, not tested"))
 # refusal / missing data: an experiment whose answer already exists in a recording is taken from the recording
 ne3 = HY.next_experiment(amb[3], available=[ne["choice"]["experiment"]])
 check(ne3["choice"]["from_existing_recording"] and "existing recording" in ne3["why"], "when a recording can answer the chosen experiment, the operator is not asked")

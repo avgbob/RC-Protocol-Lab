@@ -100,6 +100,8 @@ def _slim(h):
     if not h:
         return None
     return {"leading": h["leading"], "confidence_statement": h["confidence_statement"], "abstain": h["abstain"], "database": h["database"],
+            "named": h.get("named", bool(h["leading"])), "abstain_reason": h.get("abstain_reason"), "naming_rule": h.get("naming_rule"),
+            "unknown_alternative": h.get("unknown_alternative"),
             "observations": h["observations"], "consistent": h["consistent"][:8], "consistent_total": len(h["consistent"]),
             "contradicted": [{"protocol": c["protocol"], "contradictions": c["contradictions"][:2]} for c in h["contradicted"][:12]],
             "contradicted_total": len(h["contradicted"]), "next_experiment": h.get("next_experiment")}

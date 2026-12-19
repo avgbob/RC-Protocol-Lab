@@ -16,7 +16,11 @@ import random
 import time
 
 CHIPS = ("nrf24", "cc2500", "a7105", "cyrf6936")
-VERSION = "0.2.0-candidate"
+# The simulator is not module firmware. It identifies itself as a simulator and states which firmware source it models;
+# it never reports a module firmware version (fw=none), so a simulated session cannot be mistaken for a real module.
+SIM_NAME = "hdrx-pysim"
+SIM_VERSION = "0.3.1"                 # version of this Python model
+MODELS_FIRMWARE = "0.2.0-candidate"   # HDRX_VERSION of the firmware source (firmware/irx4_rx/hdrx.h) this model follows
 
 
 def _bits(b):
@@ -47,7 +51,7 @@ class PySim:
         self.mode = None
         self.n_raw = self.n_drop = 0
         self.busy_until = 0
-        self.out.append("# hdng-rx ready fw=%s tx=never" % VERSION)
+        self.out.append("# hdng-rx ready fw=none sim=%s model=%s models-fw=%s tx=never" % (SIM_NAME, SIM_VERSION, MODELS_FIRMWARE))
 
     # the simulated operator: the application sets the phase when the operator prompt is answered
     @property
@@ -98,9 +102,9 @@ class PySim:
             self.mode = None
             return self._ok("stop raw=%d drop=%d ovf=0" % (self.n_raw, self.n_drop))
         if w[0] == "info":
-            return self._ok("hdng-rx=1 fw=%s dev=irx4 tx=never chip=%s rate=%d dev=%d bw=%d ch=%d sync=%s bits=%d mode=%d "
+            return self._ok("hdng-rx=1 fw=none sim=%s model=%s models-fw=%s device=simulated tx=never chip=%s rate=%d dev=%d bw=%d ch=%d sync=%s bits=%d mode=%d "
                             "guard=0 raw=%d drop=%d ovf=0 chips=%s"
-                            % (VERSION, self.chip, self.rate, self.dev, self.bw, self.ch, self.sync.hex(), self.sync_bits,
+                            % (SIM_NAME, SIM_VERSION, MODELS_FIRMWARE, self.chip, self.rate, self.dev, self.bw, self.ch, self.sync.hex(), self.sync_bits,
                                0 if not self.mode else 1, self.n_raw, self.n_drop,
                                ",".join("%s:%d" % (c, self.present[c]) for c in CHIPS)))
         if self.mode:
