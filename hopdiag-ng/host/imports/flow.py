@@ -200,14 +200,33 @@ def compare_labels(session, labels, ranking):
                         "unchecked": sum("database" in o["verdict"] or "unresolved" in o["verdict"] for o in out)}}
 
 
+def _text_of(path, data):
+    """the text to parse: the file itself, or the single text member of a contributor zip (the sniffer page saves
+    one .txt inside a .zip). -> (text, member name or None)"""
+    if path.lower().endswith(".zip"):
+        import io  # noqa: PLC0415
+        import zipfile  # noqa: PLC0415
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            members = [n for n in z.namelist() if n.lower().endswith(".txt") and not n.endswith("/")]
+            if len(members) != 1:
+                raise ValueError("the zip holds %d text files; import one recording file at a time" % len(members))
+            if z.getinfo(members[0]).file_size > 256 << 20:
+                raise ValueError("the recording inside the zip is larger than 256 MB")
+            raw = z.read(members[0])
+        member = members[0]
+    else:
+        raw, member = data, None
+    try:
+        return raw.decode("utf-8"), member
+    except UnicodeDecodeError:
+        return raw.decode("latin-1"), member
+
+
 def import_dump(coll, path, user_labels="", source_note=""):
     data = open(path, "rb").read()
     sha = hashlib.sha256(data).hexdigest()
     name = os.path.basename(path)
-    try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError:
-        text = data.decode("latin-1")
+    text, member = _text_of(path, data)
     parser, scores = FM.detect(text)
     s = coll.new_session("import", {"kind": "import", "file": name, "sha256": sha, "format": parser.name if parser else None,
                                     "format_scores": scores, "source_note": source_note}, {"mode": "import"})
@@ -217,12 +236,21 @@ def import_dump(coll, path, user_labels="", source_note=""):
     shutil.copyfile(path, dst)
     os.chmod(dst, stat.S_IREAD | stat.S_IRGRP | stat.S_IROTH)
     labels = label_tokens(name, user_labels)
-    json.dump({"status": "UNVERIFIED: not read by the blind analysis", "labels": labels, "original": {"file": os.path.basename(dst), "sha256": sha, "bytes": len(data)},
-               "source_note": source_note}, open(os.path.join(od, "labels.json"), "w", encoding="utf-8"), indent=1)
+    with open(os.path.join(od, "labels.json"), "w", encoding="utf-8") as f:
+        json.dump({"status": "UNVERIFIED: not read by the blind analysis", "labels": labels,
+                   "original": {"file": os.path.basename(dst), "sha256": sha, "bytes": len(data), "member": member,
+                                "member_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if member else None},
+                   "source_note": source_note}, f, indent=1)
     norm = parser.parse(text) if parser else {"format": "unrecognised", "level": None, "records": [], "segments": [], "markers": [],
                                               "quality": {"lines": len(text.splitlines()), "parsed": 0, "malformed": 0, "other": len(text.splitlines()),
                                                           "timing": "n/a", "level": "n/a", "notes": ["no parser recognises this file: %s" % scores]},
                                               "possible": [], "not_possible": ["everything: the format is not recognised"]}
+    # the recording's own annotations (operator prompts, steps, the tool's header, bench answers): kept beside the
+    # captures for the record; the blind analysis does not read them (they are statements, not measurements)
+    with open(os.path.join(od, "annotations.json"), "w", encoding="utf-8") as f:
+        json.dump({"format": "hdng-import-annotations/1", "parser": norm["format"], "status": "not read by the blind analysis",
+                   "source_header": norm.get("source_header") or {}, "segments": norm["segments"],
+                   "markers": norm.get("markers") or [], "counts": norm.get("counts")}, f, indent=1)
     cap_of_seg = {}
     segs = norm["segments"] or [{"seg": 0, "line": 1, "reported": {}}]
     for sg in segs:

@@ -10,3 +10,10 @@
 
 Binaries of upstream images are distributed only with their pinned commit and build recipe (GPL-3.0 §6).
 Changes to upstream files, if any are ever needed, are proposed upstream first and marked where carried.
+
+## mpm-v2 sniffer page recordings (format only)
+
+`host/imports/formats.py` (`mpmv2-sniffer-web`) reads files saved by `tools/sniffer_web/index.html` of
+https://github.com/raphaelcoeffic/mpmv2 (GPL-3.0, Raphael Coeffic), inspected at `374a1d4`. No code of the page is
+copied; the parser follows the file layout documented in the page's header comment. Comparison and reuse plan:
+`docs/upstream/MPM_BENCH_REUSE.md` (also covers `raphaelcoeffic/DIY-Multiprotocol-TX-Module` branch `mpm-bench` @ `cca9d64`).
