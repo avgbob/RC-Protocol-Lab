@@ -64,7 +64,8 @@ def inventory(res, session):
     chips, refused, outcomes = {}, [], {}
     for e in idx:
         rec, _ = session.capture(e["id"])
-        outcomes[rec.get("outcome")] = outcomes.get(rec.get("outcome"), 0) + 1
+        o = str(rec.get("outcome") or "unknown")
+        outcomes[o] = outcomes.get(o, 0) + 1
         if rec.get("chip"):
             chips[rec["chip"]] = chips.get(rec["chip"], 0) + 1
         if rec.get("outcome") != "completed":

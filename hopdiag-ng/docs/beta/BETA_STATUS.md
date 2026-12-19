@@ -45,9 +45,6 @@ engine was changed after this run.
 
 ## Known issues
 
-- One collection test once reported differing findings between a live simulated run and its re-analysis while the
-  machine was heavily loaded; it did not recur in later runs. Suspected: timing of an operator action against a
-  running capture in the simulated transport. The test prints the difference if it happens again.
 - Statements in findings are the engine's raw wording (channel lists, Python-style values).
 - Timestamps and the CC2500 carrier-sense threshold are unknown on hardware.
 - The Windows launcher and COM-port handling were written for Windows but not run there.

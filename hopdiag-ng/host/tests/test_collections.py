@@ -114,7 +114,7 @@ f1 = sorted((f["id"], f["label"], f["statement"]) for f in res1["findings"])
 f2 = sorted((f["id"], f["label"], f["statement"]) for f in res2["findings"])
 for x in sorted(set(f1) ^ set(f2)):
     print("   differs:", str(x)[:300])
-check(r2.status == "finished" and f1 == f2, "re-analysis from the stored captures alone gives the same %d findings" % len(f1))
+check(r2.status == "finished" and f1 == f2, "re-analysis from the stored captures alone gives the same %d findings (%s %s)" % (len(f1), r2.status, r2.error))
 check(len(s1.index()) == n_after and len(s1.analyses()) == 2, "re-analysis added an analysis and no capture")
 
 # ---------------------------------------------------------------- stop, then resume: no re-capture, same result
