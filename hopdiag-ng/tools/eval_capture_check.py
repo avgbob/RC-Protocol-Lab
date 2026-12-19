@@ -159,5 +159,14 @@ if __name__ == "__main__":
         print("%-3s %-13s %-24s %-10s exp %-18s got %-18s %s" % ("ok" if x["match"] else "XX", x["session"], x["case"], x["step"],
                                                                  x["expected"], x["verdict"], (x["instruction"] or "")[:70]))
     print(json.dumps(res["metrics"]))
+    if "--vectors" in sys.argv:     # the same cases for another implementation (a JavaScript port in sniffer_web)
+        import hashlib, gzip
+        vec = [{"session": se, "case": ci, "step": st, "control": ct, "expected": ex, "added_to_context": k,
+                "text_sha256": hashlib.sha256(t.encode("utf-8", "replace")).hexdigest(), "text": t}
+               for se, ci, st, ct, t, ex, why, k in cases()]
+        with gzip.open(sys.argv[sys.argv.index("--vectors") + 1], "wt", encoding="utf-8") as g:
+            json.dump({"format": "hdng-capture-check-vectors/1", "validator": CC.FORMAT, "thresholds": CC.THRESHOLDS,
+                       "rule": "cases in order; a case with added_to_context true joins its session's context when its "
+                               "verdict is valid or instrument-limited", "cases": vec}, g)
     if "--out" in sys.argv:
         json.dump(res, open(sys.argv[sys.argv.index("--out") + 1], "w"), indent=1)

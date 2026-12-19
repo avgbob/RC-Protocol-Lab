@@ -460,7 +460,7 @@ static void info(void)
 	o_s(" rate="); o_u(rate); o_s(" dev="); o_u(dev_hz); o_s(" bw="); o_u(bw_hz);
 	o_s(" ch="); o_u(ch); o_s(" sync="); o_h(sync, (unsigned)(sync_bits / 8)); o_s(" bits="); o_u(sync_bits);
 	o_s(" mode="); o_u(mode); o_s(" guard="); o_u(guard_trips); o_s(" raw="); o_u(n_raw); o_s(" drop="); o_u(n_drop);
-	o_s(" ovf="); o_u(n_ovf); o_s(" chips=");
+	o_s(" ovf="); o_u(n_ovf); o_s(" usbdrop="); o_u(hal_out_drops()); o_s(" chips=");
 	for (c = 0; c < HDRX_NCHIP; c++) { if (c) o_c(','); o_s(chip_name(c)); o_c(':'); o_u(chip_ok[c]); }
 	o_end();
 }

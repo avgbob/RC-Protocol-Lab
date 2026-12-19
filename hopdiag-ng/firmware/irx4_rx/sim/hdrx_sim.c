@@ -332,6 +332,7 @@ int hal_getc(void)
 	return c;
 }
 
+uint32_t hal_out_drops(void) { return 0; }
 void hal_write(const char *s, unsigned n) { fwrite(s, 1, n, stdout); fflush(stdout); now_us += n * 2u; }
 
 int main(int argc, char **argv)

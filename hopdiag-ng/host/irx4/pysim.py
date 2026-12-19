@@ -112,7 +112,7 @@ class PySim:
             return self._ok("stop raw=%d drop=%d ovf=0" % (self.n_raw, self.n_drop))
         if w[0] == "info":
             return self._ok("hdng-rx=1 fw=none sim=%s model=%s models-fw=%s device=simulated tx=never chip=%s rate=%d dev=%d bw=%d ch=%d sync=%s bits=%d mode=%d "
-                            "guard=0 raw=%d drop=%d ovf=0 chips=%s"
+                            "guard=0 raw=%d drop=%d ovf=0 usbdrop=0 chips=%s"
                             % (SIM_NAME, SIM_VERSION, MODELS_FIRMWARE, self.chip, self.rate, self.dev, self.bw, self.ch, self.sync.hex(), self.sync_bits,
                                0 if not self.mode else 1, self.n_raw, self.n_drop,
                                ",".join("%s:%d" % (c, self.present[c]) for c in CHIPS)))

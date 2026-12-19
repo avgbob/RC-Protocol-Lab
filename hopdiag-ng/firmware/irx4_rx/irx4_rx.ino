@@ -74,11 +74,28 @@ void hal_cyrf_reset(uint8_t level) { digitalWrite(CYRF_RST_pin, level ? HIGH : L
 
 int hal_getc(void) { return Serial.available() ? Serial.read() : -1; }
 
-/* Lines are dropped, never queued without bound, when no host is listening. */
+/* Output: the non-blocking USB ring of HOPDIAG 3.2-3.4.1 (SGF22_nrf24l01.ino, F35_HOPDIAG_USB), the path used on the
+ * IRX4 for every HOPDIAG hardware session: lines go into a 2 KB ring and loop() hands at most one 64-byte USB packet
+ * per pass to usb_cdcacm_tx, which takes what the endpoint accepts. Serial.write can wait on the USB endpoint; this
+ * never waits. Adaptation: whole lines only (a line that does not fit is dropped, not cut), drops counted in bytes and
+ * reported by "info" (usbdrop=). */
+extern uint32 usb_cdcacm_tx(const uint8 *buf, uint32 len);
+static char out_ring[2048];
+static uint16_t out_h, out_t;
+static uint32_t out_drops;
+static uint16_t out_free(void) { return (uint16_t)((out_t - out_h - 1) & (sizeof out_ring - 1)); }
 void hal_write(const char *s, unsigned n)
 {
-	if (!Serial) return;
-	Serial.write((const uint8_t *)s, n);
+	if (!Serial || n > out_free()) { out_drops += n; return; }
+	while (n--) { out_ring[out_h] = *s++; out_h = (uint16_t)((out_h + 1) & (sizeof out_ring - 1)); }
+}
+uint32_t hal_out_drops(void) { return out_drops; }
+static void out_flush(void)
+{
+	uint8_t tmp[64]; uint8_t n = 0; uint16_t t = out_t;
+	while (t != out_h && n < sizeof tmp) { tmp[n++] = (uint8_t)out_ring[t]; t = (uint16_t)((t + 1) & (sizeof out_ring - 1)); }
+	if (!n) return;
+	out_t = (uint16_t)((out_t + (Serial ? usb_cdcacm_tx(tmp, n) : n)) & (sizeof out_ring - 1));   /* no host: discard */
 }
 
 }
@@ -105,6 +122,7 @@ void setup()
 void loop()
 {
 	hdrx_poll();
+	out_flush();
 	/* distinctive pattern: two short flashes every two seconds = receive-only capture firmware */
 	uint32_t m = millis() % 2000;
 	digitalWrite(LED_pin, (m < 60 || (m > 200 && m < 260)) ? HIGH : LOW);
