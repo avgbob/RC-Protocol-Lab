@@ -65,6 +65,7 @@ CHECK_INIT = {"NRF24_HW_CRC16_CCITT": "0xFFFF", "CC2500_HW_CRC16_0x8005": "0xFFF
 SCRAMBLERS = {"XN297_LFSR_X7_X3_1_SEED_0x71", "CYRF6936_DSSS_PN_CODE", "RF2500_SCRAMBLE_TABLE", "HS6200_SCRAMBLE_TABLE",
               "SSV7241_XOR_TABLE_30B", "A7105_HARDWARE_WHITENING"}
 # features too common to name a protocol on their own (a shared 250 kbit/s rate says little)
+FRAMING_BLOCK = {"check", "fec", "whitening", "framing_family", "rf_chip", "frame_bytes"}
 COARSE = {"bitrate", "framing_family", "rf_chip", "frame_bytes"}   # frame_bytes: compared within 1 byte, so shared by many
 # Structural features fix how a protocol builds and schedules its frames: a check, a whitening or coding, a sync word,
 # a packet period, the bind channels. Payload length and a channel subset are only consistency: many unrelated
@@ -136,7 +137,10 @@ def observation(result, channel_base_mhz=2400):
 
     def put(k, vals, frm, ev, note=None):
         if vals:
-            o[k] = {"values": sorted(set(vals)), "from": frm, "evidence": ev, "note": note}
+            # evidence block: every feature read off the one framing decode (check, coding, whitening, family, chip,
+            # length) is one piece of evidence, however many features it fills (Grok cfa5d7d)
+            o[k] = {"values": sorted(set(vals)), "from": frm, "evidence": ev, "note": note,
+                    "block": "framing" if k in FRAMING_BLOCK else k}
     fams = [f for f in result.get("findings", []) if f["id"].startswith("family_") and f["id"].count("_") == 1 and f["label"] in RELIABLE]
     put("payload_bytes", [f["value"]["bytes"] for f in fams if f["value"].get("level") == "payload"], "capture", sorted({e for f in fams for e in f["evidence"]}),
         "payload bytes as printed by the dump tool; whether a protocol's source counts the same bytes is an assumption")
@@ -343,7 +347,9 @@ def rank(obs):
                                                "corroborated: chance %.3g (limit %g), %d cited period(s) (limit %d), %d observed "
                                                "channel(s) (minimum %d)" % (", ".join(x["feature"] for x in tool_only), chance,
                                                                              CHANCE_MAX, m, MAX_PERIODS, k, MIN_CHANNELS))
-    eligible = [c for c in cons if len(c["supports"]) >= 2 and c["distinctive_supports"] and c["structural_supports"]]
+    for c in cons:
+        c["independent_blocks"] = sorted({obs[x["feature"]].get("block", x["feature"]) for x in c["supports"] if x["feature"] not in COARSE})
+    eligible = [c for c in cons if len(c["independent_blocks"]) >= 2 and c["structural_supports"]]
     lead = [c for c in eligible if key(c)[:3] == key(eligible[0])[:3]] if eligible else []
     distinct_obs = [k for k in obs if k not in COARSE]
     if not obs:
@@ -354,8 +360,8 @@ def rank(obs):
         why = ("no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload "
                "length and channels alone fit many protocols; the %d supported, uncontradicted protocol(s) are listed, none is named" % len(cons))
     elif not lead and cons:
-        why = ("no protocol is supported on a structural feature as well as another: the %d supported, uncontradicted protocol(s) are "
-               "listed, none is named" % len(cons))
+        why = ("no protocol is supported by a structural feature and by a second, independent non-coarse observation (features "
+               "read off one framing decode count once): the %d supported, uncontradicted protocol(s) are listed, none is named" % len(cons))
     elif not lead:
         why = "every protocol in the database with a comparable value is contradicted by at least one observation"
     else:
@@ -368,13 +374,15 @@ def rank(obs):
                                 if not cons else
                                 "an open alternative beside the named candidate(s)" if lead else "an open alternative; no database protocol is named")}
     top = (len(lead[0]["supports"]), len(lead[0]["distinctive_supports"])) if lead else (0, 0)
-    return {"format": "hdng-hypotheses/4",
+    return {"format": "hdng-hypotheses/5",
             "database": {k: db()["metadata"].get(k) for k in ("upstream_repository", "upstream_commit", "protocol_count")},
             "observations": obs, "leading": [c["protocol"] for c in lead], "named": bool(lead),
             "consistent": cons, "contradicted": contra, "untestable": [{"protocol": c["protocol"], "not_comparable": c["not_comparable"]} for c in untestable],
             "unknown_alternative": unknown,
-            "naming_rule": "a protocol is named only if it is uncontradicted and supported on at least two features, one of them "
-                           "structural (%s); payload length and channels alone never name a protocol; a structural support "
+            "naming_rule": "a protocol is named only if it is uncontradicted and supported by at least two independent, non-coarse "
+                           "evidence blocks (every feature read off one framing decode is one block; bit rate, chip family, framing "
+                           "family and frame length are coarse), one of them structural (%s); a check matches only on polynomial "
+                           "and init; payload length and channels alone never name a protocol; a structural support "
                            "observed only by a dump tool (packet intervals) counts only with a channel-table match whose chance "
                            "is at most %g" % (", ".join(sorted(STRUCTURAL)), CHANCE_MAX),
             "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of "

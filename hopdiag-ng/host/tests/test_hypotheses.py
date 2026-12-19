@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hypothesis layer (hdng-hypotheses/4) regression tests.
+"""Hypothesis layer (hdng-hypotheses/5) regression tests.
 
 Cases
   1. one-feature overlap: a shared 250 kbit/s rate alone never names a protocol (the S06 / Q303 defect)
@@ -81,7 +81,7 @@ s = c.new_session("sim", {"kind": "sim", "world": "demo250k"}, {"seconds": 4.0})
 r = RN.Runner(s, "sim", controls=[("throttle", "oneway"), ("steering", "centred")], seconds=4.0, world="demo250k", auto_operator=True)
 r.run()
 h = s.load("hypotheses.json")
-check(r.status == "finished" and h["format"] == "hdng-hypotheses/4" and not h["named"] and "Q303" in [x["protocol"] for x in h["contradicted"]],
+check(r.status == "finished" and h["format"] == "hdng-hypotheses/5" and not h["named"] and "Q303" in [x["protocol"] for x in h["contradicted"]],
       "demo250k now: nothing named, Q303 contradicted (%s)" % h["abstain_reason"])
 # 9 ------------------------------------------------------------------ simulator provenance
 meta = s.meta()
@@ -156,10 +156,26 @@ if dump:
         x["protocol"] for x in rk["consistent"][:2]])
 else:
     print("SKIP real positive: research folder not present (package without the research tree)")
-syn = {"bitrate": O([250000]), "framing_family": O(["XN297"]), "check": O(["crc16_0x1021"]), "bind_channels": O([2402])}
+def OB(v, block):
+    o = O(v); o["block"] = block; return o
+# hypotheses/5 (Grok cfa5d7d): a polynomial-only check match is neutral, and features read off one framing decode are one block
+rk = hyp.rank({"bitrate": O([250000]), "framing_family": OB(["XN297"], "framing"), "check": OB(["crc16_0x1021"], "framing"),
+               "bind_channels": O([2402])})
+check(not rk["named"], "SYNTHETIC polynomial-only XN297 check + bind channel: not named (check neutral without its init)")
+rk = hyp.rank({"bitrate": O([250000]), "frame_bytes": OB([13], "framing"), "whitening": OB(["XN297_LFSR_X7_X3_1_SEED_0x71"], "framing"),
+               "check": OB(["crc16_0x1021@0xFFFF"], "framing")})
+check(not rk["named"], "SYNTHETIC whitening and check from one framing decode, plus coarse features (the ACC-10 pattern): not named "
+      "(would have named %s)" % [c["protocol"] for c in rk["consistent"][:2]])
+rk = hyp.rank({"bitrate": O([250000]), "framing_family": OB(["XN297"], "framing"), "bind_channels": OB([2402], "bind_channels")})
+check(not rk["named"], "SYNTHETIC Q303 values with one comparable block (its source lists both XN297 whitening states, so whitening "
+      "is neutral): not named")
+syn = {"bitrate": O([1000000]), "framing_family": OB(["XN297"], "framing"), "whitening": OB(["XN297_LFSR_X7_X3_1_SEED_0x71"], "framing"),
+       "packet_period_us": OB([6100], "packet_period_us"), "bind_channels": OB([2439], "bind_channels")}
 rk = hyp.rank(syn)
-check(rk["named"] and "Q303" in rk["leading"], "SYNTHETIC Q303-positive (values from Q303's cited source): Q303 named among %s" % rk["leading"])
-check(all(x["feature"] not in ("channels",) for x in find(rk, "Q303")["supports"]),
+check(rk["named"] and "DM002" in rk["leading"], "SYNTHETIC DM002-positive (three independent blocks from DM002's cited source: "
+      "decode, period, bind channel): DM002 named among %s" % rk["leading"])
+rq = hyp.rank({"bitrate": O([250000]), "bind_channels": OB([2402], "bind_channels"), "channels": O([2402])})
+check(all(x["feature"] not in ("channels",) for x in (find(rq, "Q303") or {"supports": []})["supports"]),
       "Q303's single 'constant' channel in the database is not used (extractor artefact; Q303 hops at run time)")
 
 # 6 ------------------------------------------------------------------ everything contradicted
