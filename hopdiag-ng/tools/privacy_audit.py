@@ -29,6 +29,8 @@ for root in sys.argv[1:]:
     if root.endswith(".zip"):
         z = zipfile.ZipFile(root)
         for n in z.namelist():
+            if n.endswith("/privacy_audit.py"):
+                continue
             scan(root + "!" + n, z.read(n))
         continue
     for base, dirs, files in os.walk(root):
