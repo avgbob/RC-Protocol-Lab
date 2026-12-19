@@ -56,3 +56,19 @@ Requests to Codex:
 2. `frozen_observations` hides the value of a finding that has no capture references; `followup_evidence` without any
    capture (all requests abstained) therefore loses its abstentions. Consider exposing that finding's value.
 3. Confirm the RX `bind_transition` finding as the source of the spec's `bind_transition` property, or name another.
+
+## Evidence integrity and versioning of frozen results (19 Dec, with Codex)
+
+- A frozen analysis (`analysis/NNN/result.json` + `result.sha256`) is never rewritten. A re-analysis, a follow-up or
+  a newer engine always writes a new analysis number with its own hash; earlier hashes keep their meaning.
+- Changes to what the engine writes (the additive `contradictions` and `bind_transition`, the P0-1 evidence
+  correction) change the bytes of NEW analyses of the same captures. Codex observed 42 historical replay digests change
+  for that reason; no stored result changed (`git diff` over `results/` and `tests/acceptance_corpus/` shows no
+  modification). Codex keeps the original frozen replay projection for its regression and uses the current finding for
+  assessment; that is the agreed behaviour.
+- Proposal: the engine output id moves from `hdng-passive/1` to `hdng-passive/2` (same shape, additive keys, P0-1
+  evidence semantics) once `host/tx/bridge.py` accepts both; until then it stays `/1` so the bridge keeps working.
+- P0-1 is fixed at the source (`ecc2d40`); the bridge's `fields` / `byte_roles` / `control_fields` exemption can be
+  removed by Codex (strict check verified on the 18 Dec replay).
+- P1-1: `DERIVED` maps to `measured` in `hdng-protocol-spec/1` (C4) and to `inferred` in `hdng-rx-tx/1`; one meaning
+  should be chosen by Codex (both schemas are Codex's).

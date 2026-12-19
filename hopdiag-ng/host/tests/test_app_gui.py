@@ -47,7 +47,12 @@ try:
         pg.on("pageerror", lambda e: errors.append(str(e)))
         ext = []
         pg.on("request", lambda r: ext.append(r.url) if not r.url.startswith("http://127.0.0.1:%d/" % PORT) else None)
-        pg.on("dialog", lambda d: d.accept())
+        DLG = {"dismiss": False, "seen": []}
+
+        def _dialog(d):                     # accept by default; record and cancel when a step asks for that
+            DLG["seen"].append(d.message)
+            d.dismiss() if DLG["dismiss"] else d.accept()
+        pg.on("dialog", _dialog)
         pg.goto("http://127.0.0.1:%d/" % PORT)
         pg.wait_for_selector("text=No collections yet")
         check(pg.locator("header >> text=RECEIVE-ONLY").is_visible(), "first run: receive-only state shown at start")
@@ -147,6 +152,28 @@ try:
         pg.wait_for_selector("#msg .note", state="detached", timeout=120000)  # page redrawn when it is done
         pg.wait_for_selector("text=Channel activity")
         check("250000 bit/s" in pg.inner_text("main"), "re-analysis from stored captures shows the same rate")
+        # protocol assessment panel (Codex's hdng-tx-service/1 through the application) and the follow-up preview
+        pg.wait_for_selector("#txa", timeout=60000)
+        pg.click("#txa")
+        try:
+            pg.wait_for_selector("text=Decision:", timeout=120000)
+        except Exception:
+            print("DEBUG", pg.evaluate("document.body.innerText").replace("\n", " | ")[:3000], "ERRS", errors[-3:])
+            raise
+        body = pg.inner_text("#txp")
+        check("Still missing" in body and "never transmits" in body and "what happens when the link is lost" in body,
+              "assessment panel: decision, missing evidence in plain words, offline-only statement")
+        DLG["dismiss"], n0 = True, len(DLG["seen"])
+        pg.click("#txfu")
+        t1 = time.time()
+        while len(DLG["seen"]) == n0 and time.time() - t1 < 60:
+            pg.wait_for_timeout(200)
+        DLG["dismiss"] = False
+        msgs = DLG["seen"][n0:]
+        check(msgs and "can collect" in msgs[0] and "will not try" in msgs[0],
+              "follow-up preview lists what can be collected and what will not be tried, then asks (%s)" % (msgs[0][:90] if msgs else None))
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "07_assessment.png"), full_page=True)
         pg.goto("http://127.0.0.1:%d/#/caps" % PORT)
         pg.wait_for_selector("text=What the module can and cannot do")
         rows = pg.locator("main table").first.locator("tbody tr").count()

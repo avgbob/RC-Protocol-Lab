@@ -407,12 +407,19 @@ class Runner(threading.Thread):
                 FU.execute(eng, self.followup_plan)
                 res = eng.result()
             stopped = self._halt.is_set()
-            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode,
-                              "followup_of": self.parent.id if self.parent else None, "stopped_by_operator": stopped,
-                              "instrument_identity": self.identity, "receive_only": True,
-                              "hardware": self.mode in ("irx4", "mpmv2") and not (self.identity or {}).get("simulated"),
-                              "simulated": self.mode == "sim" or bool((self.identity or {}).get("simulated")),
-                              "instrument": INSTRUMENT_NAMES.get(self.mode, self.mode)}
+            # a re-analysis from stored captures keeps the session's own instrument mode and identity: the frozen result
+            # describes the same captures, only analysed again (it is marked as such, never as another instrument)
+            meta = s.meta()
+            src_mode = meta.get("mode") if self.mode == "stored" else self.mode
+            ident = self.identity if self.mode != "stored" else meta.get("instrument_identity")
+            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": src_mode,
+                              "reanalysis_from_stored_captures": self.mode == "stored",
+                              "followup_of": self.parent.id if self.parent else (meta.get("settings") or {}).get("followup_of"),
+                              "stopped_by_operator": stopped,
+                              "instrument_identity": ident, "receive_only": True,
+                              "hardware": src_mode in ("irx4", "mpmv2") and not (ident or {}).get("simulated"),
+                              "simulated": src_mode == "sim" or bool((ident or {}).get("simulated")),
+                              "instrument": INSTRUMENT_NAMES.get(src_mode, src_mode)}
             self.status = "analysing"
             n, d = AN.finish(s, res, note="stopped by the operator: partial result" if stopped else None)
             try:
