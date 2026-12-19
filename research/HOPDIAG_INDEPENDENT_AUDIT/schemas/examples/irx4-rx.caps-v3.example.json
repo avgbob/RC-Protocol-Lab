@@ -1,0 +1,271 @@
+{
+  "format": "hdng-instrument-caps/3",
+  "status": "PROPOSED EXAMPLE — NOT YET IMPLEMENTED; derived from implemented hopdiag-ng/host/irx4/caps/irx4-plus-hdng-rx.json (hdng-instrument-capabilities/2) at 6d128e8a / fee04ac (caps file unchanged between them). No IRX4 receive-only path has been validated on hardware.",
+  "instrument_id": "irx4-plus-hdng-rx",
+  "display_name": "iRangeX IRX4 Plus 4-in-1 (STM32F103CB) with the HOPDIAG-NG receive-only firmware (firmware/irx4_rx)",
+  "role": "default",
+  "tx_policy": "never",
+  "validation_level": "simulated",
+  "upstream": {
+    "firmware": "hopdiag-ng/firmware/irx4_rx (HDRX_VERSION 0.2.0-candidate, binary suffix UNTESTED)"
+  },
+  "transport": {
+    "kind": "usb-cdc",
+    "baud": null
+  },
+  "clock_domain": {
+    "id": "stm32_micros_polled",
+    "unit_us": 1.0,
+    "wrap_bits": 32,
+    "reference_point": "rx_dr_polled_minus_airtime",
+    "jitter_bound_us": null,
+    "reset_marker": null
+  },
+  "chips": [
+    {
+      "chip_id": "nrf24",
+      "freq_mhz_range": [
+        2400,
+        2525
+      ],
+      "step_khz": 1000,
+      "bitrates_bps": {
+        "mode": "discrete",
+        "min": null,
+        "max": null,
+        "values": [
+          250000,
+          1000000,
+          2000000
+        ]
+      },
+      "modulations": [
+        "gfsk"
+      ],
+      "max_capture_bytes": 32,
+      "sync_bits_supported": [
+        24,
+        32,
+        40
+      ],
+      "carrier_sense_blind_rx": false,
+      "rssi_calibrated_dbm": false,
+      "reports_foff_khz": false,
+      "limits": [
+        "32 bytes per capture",
+        "sync >= 24 bits",
+        "no dBm",
+        "CE is tied high on the module: receive state is entered through CONFIG only"
+      ],
+      "evidence": {
+        "tune": "source",
+        "capture": "simulated",
+        "level": "simulated",
+        "timestamp": "simulated"
+      }
+    },
+    {
+      "chip_id": "cc2500",
+      "freq_mhz_range": [
+        2400,
+        2485
+      ],
+      "step_khz": 1000,
+      "bitrates_bps": {
+        "mode": "range",
+        "min": 1200,
+        "max": 500000,
+        "values": []
+      },
+      "modulations": [
+        "gfsk"
+      ],
+      "max_capture_bytes": 61,
+      "sync_bits_supported": [
+        16,
+        32
+      ],
+      "carrier_sense_blind_rx": true,
+      "rssi_calibrated_dbm": true,
+      "reports_foff_khz": false,
+      "limits": [
+        "61 bytes per capture",
+        "<= 500 kbit/s: cannot receive 1 or 2 Mbit/s links",
+        "carrier-sense threshold not calibrated on hardware",
+        "one correlator: alternative sync words are captured one after the other"
+      ],
+      "evidence": {
+        "tune": "source",
+        "capture": "simulated",
+        "level": "simulated",
+        "timestamp": "simulated"
+      }
+    },
+    {
+      "chip_id": "a7105",
+      "freq_mhz_range": [
+        2400,
+        2484
+      ],
+      "step_khz": 1000,
+      "bitrates_bps": {
+        "mode": "discrete",
+        "min": null,
+        "max": null,
+        "values": [
+          62500,
+          125000,
+          250000,
+          500000
+        ]
+      },
+      "modulations": [
+        "fsk",
+        "gfsk"
+      ],
+      "max_capture_bytes": 64,
+      "sync_bits_supported": [
+        32
+      ],
+      "carrier_sense_blind_rx": false,
+      "rssi_calibrated_dbm": false,
+      "reports_foff_khz": false,
+      "limits": [
+        "needs a 32-bit sync, so it cannot start a discovery",
+        "one modem setting (FLYSKY register set); other deviations untested",
+        "level uncalibrated"
+      ],
+      "evidence": {
+        "tune": "source",
+        "capture": "simulated",
+        "level": "simulated",
+        "timestamp": "simulated"
+      }
+    },
+    {
+      "chip_id": "cyrf6936",
+      "freq_mhz_range": [
+        2400,
+        2498
+      ],
+      "step_khz": 1000,
+      "bitrates_bps": {
+        "mode": "discrete",
+        "min": null,
+        "max": null,
+        "values": [
+          62500,
+          125000,
+          250000,
+          1000000
+        ]
+      },
+      "modulations": [
+        "dsss",
+        "gfsk"
+      ],
+      "max_capture_bytes": null,
+      "sync_bits_supported": [],
+      "carrier_sense_blind_rx": false,
+      "rssi_calibrated_dbm": false,
+      "reports_foff_khz": false,
+      "limits": [
+        "energy survey only",
+        "blind capture impossible with this chip",
+        "start-of-packet code detection not implemented"
+      ],
+      "evidence": {
+        "tune": "source",
+        "capture": "not possible",
+        "level": "simulated",
+        "timestamp": "n/a"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "survey.energy",
+      "chip_id": "cc2500",
+      "available": true,
+      "validation_level": "simulated",
+      "evidence_note": "register-level simulation only",
+      "limits": []
+    },
+    {
+      "id": "rx.raw.cc2500",
+      "chip_id": "cc2500",
+      "available": true,
+      "validation_level": "simulated",
+      "evidence_note": "carrier-sense threshold not calibrated on hardware",
+      "limits": [
+        "<= 500 kbit/s"
+      ]
+    },
+    {
+      "id": "rx.raw.nrf24_xn297_preamble",
+      "chip_id": "nrf24",
+      "available": true,
+      "validation_level": "simulated",
+      "evidence_note": "XN297 chip-family preamble 71 0F 55 as 24-bit address",
+      "limits": [
+        "1 Mbit/s and 250 kbit/s only"
+      ]
+    },
+    {
+      "id": "rx.raw.a7105",
+      "chip_id": "a7105",
+      "available": true,
+      "validation_level": "simulated",
+      "evidence_note": "needs 32-bit ID code",
+      "limits": [
+        "cannot start a discovery"
+      ]
+    },
+    {
+      "id": "usb_cdc.link",
+      "chip_id": "cc2500",
+      "available": true,
+      "validation_level": "live-unvalidated",
+      "evidence_note": "USB-CDC host path unexercised on a physical IRX4 running irx4_rx; native USB proven only with separate HOPDIAG 3.4.1 TX firmware",
+      "limits": []
+    }
+  ],
+  "envelope": {
+    "blind_discovery": "GFSK/FSK links of 1.2 to 500 kbit/s between 2400 and 2485 MHz with a preamble or a 16-bit repeat: energy, bit rate, sync, framing (plain CRC, PN9, TI-style FEC), fields, timing, channels",
+    "assisted_capture": "XN297-family links at 1 Mbit/s and 250 kbit/s through the chip-family preamble 71 0F 55 (implemented). An operator-supplied address for nRF24-native links is not implemented",
+    "energy_only": "anything else that radiates in 2400-2498 MHz: DSSS (DSM, Devo, WK, J6Pro), FHSS with unknown sync, OOK, LoRa, Bluetooth, Wi-Fi: occupancy and burst timing are inventoried, content is not captured",
+    "outside": "bands other than 2.4 GHz; simultaneous multi-channel capture (one channel at a time); levels in dBm on the nRF24L01, A7105 and CYRF6936"
+  },
+  "families": [
+    {
+      "family": "FSK/GFSK with a preamble, up to 500 kbit/s (nRF24 at 250k, CC2500 and A7105 type links)",
+      "coverage": "blind: energy, bit rate, sync, CRC or TI-style FEC framing, second frame type, control bytes, timing, hop channels; A7105 second-chip check of a 32-bit sync",
+      "level": "simulation; one historical corpus"
+    },
+    {
+      "family": "XN297 / XN297L (scrambled or not) at 250 kbit/s and 1 Mbit/s",
+      "coverage": "energy survey, then capture after the chip-family preamble and XN297 frame check: address candidates, payload length, payload bytes. Not yet: hop order and control bytes at 1 Mbit/s",
+      "level": "simulation"
+    },
+    {
+      "family": "nRF24-native (Enhanced ShockBurst etc.) at 1 or 2 Mbit/s",
+      "coverage": "energy and burst timing only; content needs the address",
+      "level": "simulation"
+    },
+    {
+      "family": "2 Mbit/s links of any kind",
+      "coverage": "energy only (XN297 preamble capture is tried at 1 Mbit/s and 250 kbit/s only)",
+      "level": "simulation"
+    },
+    {
+      "family": "DSSS (CYRF6936: DSM, Devo, WK, J6Pro)",
+      "coverage": "energy and burst timing only",
+      "level": "simulation"
+    },
+    {
+      "family": "OOK, LoRa, Bluetooth, Wi-Fi, anything outside 2400-2498 MHz",
+      "coverage": "energy in band only, or nothing",
+      "level": "simulation"
+    }
+  ]
+}
