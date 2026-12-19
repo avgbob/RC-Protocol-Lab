@@ -16,7 +16,7 @@ import random
 import time
 
 CHIPS = ("nrf24", "cc2500", "a7105", "cyrf6936")
-VERSION = "0.1.0-beta"
+VERSION = "0.2.0-candidate"
 
 
 def _bits(b):

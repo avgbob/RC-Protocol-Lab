@@ -1,4 +1,4 @@
-# Capabilities and limits (0.1.0-beta)
+# Capabilities and limits (0.2.0-candidate)
 
 Verification levels used below: **sim** = simulation-verified, **hist** = verified on historical captures,
 **build** = compiled for the module, **hw** = verified on hardware. Nothing in this beta is **hw** for the IRX4 path.
@@ -13,41 +13,58 @@ Verification levels used below: **sim** = simulation-verified, **hist** = verifi
 So an IRX4-only instrument needs new firmware. This beta adds one: `firmware/irx4_rx`, receive-only, 25,016 bytes,
 built for the module's USB bootloader, **build + sim**, never flashed.
 
+Board facts used (from `Multiprotocol/Pins.h` and the SPI code of DIY-Multiprotocol-TX-Module): STM32F103CB; all four chips
+on SPI2 with separate chip selects; the nRF24L01's CE line is tied high (receive is entered through CONFIG alone); the
+A7105 is read over a bidirectional data line; antenna switch on two MCU pins. No chip interrupt line is used, so every
+timestamp comes from polling.
+
 ## 2. Capability matrix of the four radio chips (with `firmware/irx4_rx`)
 
 | | nRF24L01 | CC2500 | A7105 | CYRF6936 |
 |---|---|---|---|---|
-| Status | implemented | implemented | partly implemented | energy survey only |
+| Status | implemented, used | implemented, used | implemented, used | energy survey only |
 | Level | sim, build | sim, build | sim (register level), build | sim, build |
 | Tunes | 2400–2525 MHz | 2400–2485 MHz | 2400–2484 MHz | 2400–2498 MHz |
 | Bit rates | 250k, 1M, 2M | 1.2k to 500k | 500k/n | not used for capture |
-| Raw capture | sync = receive address, 24/32/40 bits, up to 32 bytes | 16-bit sync exact (32-bit with equal halves; otherwise last 16 bits), or carrier-sense capture of the burst; up to 61 bytes | 32-bit ID code, up to 64 bytes (firmware command only; the engine does not use it yet) | not possible without the transmitter's DSSS codes; not implemented |
-| Blind capture | no | yes, up to 500 kbit/s | no | no |
-| Signal level | above/below about −64 dBm | dBm (datasheet offset, ±4 dB typical) | uncalibrated number | uncalibrated number |
-| Timestamp | when polling sees the packet, minus payload time | when polling sees the sync flag, or computed from buffer fill | when polling sees packet end | none |
+| Modulation | GFSK | GFSK configured (2-FSK/MSK/OOK possible on the chip, not offered) | FSK, one modem setting | DSSS, GFSK |
+| Raw capture | sync as receive address: 24/32/40 bits, 32 bytes | 16-bit sync exact (32-bit with equal halves; else last 16 bits), or carrier-sense capture; 61 bytes | 32-bit ID code exact; 64 bytes | none |
+| Blind capture | **no** (no short correlator, no carrier-sense capture) | **yes**, up to 500 kbit/s | **no** in FIFO mode (needs the 32-bit ID); direct mode not examined | **no** (needs a start-of-packet code) |
+| Used by the engine for | XN297 preamble capture at 1 Mbit/s; any ≥24-bit sync at 1/2 Mbit/s | energy survey and trace; all blind steps; captures after a derived sync | second-chip check of a 32-bit sync; 62–64 byte captures | energy survey when the CC2500 is absent |
+| Signal level | above/below about −64 dBm | dBm (datasheet offset, ±4 dB typical) | uncalibrated | uncalibrated |
 | Timestamp accuracy on hardware | not measured | not measured | not measured | n/a |
 
-Source of the register sequences: DIY-Multiprotocol-TX-Module drivers used on this module family. Whether the
-module's antenna switch and receive amplifier settings in the board layer are right for every board revision is
-**not verified**.
+Why the "no" entries are hardware limits and not missing software:
 
-## 3. What the beta can establish (supported envelope)
+- **nRF24L01:** the receiver only stores a packet after its address matches; the shortest legal address is 3 bytes
+  and there is no mode that stores bits on carrier detect. So no blind rate or sync search is possible. What works
+  is a capture whose address is known in advance for a whole chip family: the XN297 preamble 71 0F 55 (implemented).
+  A 2-byte address (SETUP_AW=0) is outside the datasheet; it is in the firmware as an experiment, off by default.
+- **A7105:** FIFO reception starts on the 32-bit ID code. The chip also has a direct mode that puts demodulated bits on a pin; whether a usable
+  pin is routed on this board was not examined, so it is listed as unknown, not as impossible.
+- **CYRF6936:** the receiver delivers bytes only after its correlator matches a 32- or 64-chip start-of-packet code.
+  Its registers (RX_CFG, RX_CTRL, FRAMING_CFG, SOP_CODE) offer no unsynchronised mode and the MULTI-Module driver
+  uses none. Finding out which standard code a transmitter uses is possible in principle and not implemented.
 
-- **Blind discovery (sim):** FSK/GFSK links from 1.2 to 500 kbit/s in 2400–2485 MHz: where the energy is, bit rate,
-  a sync word, framing with a plain CRC-8/16 (plain, PN9, inverted) or the TI-style FEC (K=3 convolutional, 4×4
-  interleave, PN9), a second frame type of the same framing, bytes that follow declared controls, byte roles,
-  identities, frame period, hop channels versus off-channel copies, a receiver's own emissions.
-- **Historical captures (hist):** the 18 Dec 2026 corpus of the two-motor toy aircraft link replays through the
-  same engine inside a collection.
-- **Energy and timing only (sim):** anything else in the band. Occupancy and burst timing are inventoried, content
-  is not captured.
+Source of the register sequences: DIY-Multiprotocol-TX-Module drivers for this module family. Antenna switch and
+receive amplifier settings in the board layer are **not verified** on any board.
+
+## 3. Which radio families can be discovered
+
+| Family | What this candidate does | Level |
+|---|---|---|
+| FSK/GFSK with a preamble, up to 500 kbit/s | blind: energy, bit rate, sync, CRC or TI-style FEC framing, second frame type, control bytes, timing, hop channels; A7105 second-chip check | sim; one historical corpus |
+| XN297 / XN297L at 250 kbit/s and 1 Mbit/s | energy, then capture after the chip-family preamble and XN297 frame check: address candidates, payload length, payload bytes. Not yet hop order or control bytes at 1 Mbit/s | sim |
+| nRF24-native framing at 1 or 2 Mbit/s | energy and burst timing only | sim |
+| 2 Mbit/s links | energy only | sim |
+| DSSS (DSM, Devo, WK, J6Pro) | energy and burst timing only | sim |
+| OOK, LoRa, Bluetooth, Wi-Fi; other bands | energy in band, or nothing | sim |
 
 ## 4. What it cannot do, and what would be needed
 
 | Limit | Why | What would lift it |
 |---|---|---|
-| Blind capture at 1 or 2 Mbit/s | only the nRF24L01 receives those rates and it needs a 24-bit sync | a capture with the XN297 preamble as the sync, or an operator-supplied address (both planned, not in this beta); or an SDR / the ZBDongle-P |
-| XN297-scrambled payload decoding inside a collection | the passive engine covers plain CRC and TI FEC | wiring the existing blind XN297 engine (`host/blindrf`, `host/xn297probe`) into collections |
+| nRF24-native links at 1 or 2 Mbit/s; any 2 Mbit/s link | the nRF24L01 needs a 24-bit sync known in advance | an operator-supplied address (not implemented); or an SDR / the ZBDongle-P |
+| XN297 hop order and control bytes at 1 Mbit/s | the family stage stops at address and payloads | guided control steps and a channel sweep in the family stage |
 | DSSS links (DSM, Devo, WK, J6Pro) | the CYRF6936 only delivers packets with known codes | code-hypothesis capture from the fingerprint database, as a labelled post-blind step |
 | Captures longer than 61 (CC2500) or 32 (nRF24L01) bytes | chip buffers | streamed CC2500 reads (firmware work) |
 | Two channels at once | one receiver active at a time | a second instrument |

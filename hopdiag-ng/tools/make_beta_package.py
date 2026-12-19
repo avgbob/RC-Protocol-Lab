@@ -7,11 +7,12 @@ import sys
 import zipfile
 
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-V = "0.1.0-beta"
+V = "0.2.0-candidate"
 KEEP = ("app/", "host/", "sim/", "docs/beta/", "docs/PASSIVE_DISCOVERY.md", "firmware/irx4_rx/", "tests/acceptance_corpus/20261218/",
-        "tools/", "Start-HOPDIAG-NG.cmd", "THIRD_PARTY.md", "results/irx4_beta_20261219/")
+        "tools/", "Start-HOPDIAG-NG.cmd", "THIRD_PARTY.md", "results/irx4_candidate_20261219/")
 DROP = ("host/tests/", "host/third_party/grok_4eb1dee/")
 KEEP_TESTS = ("host/tests/test_irx4", "host/tests/test_collections", "host/tests/test_app_gui")
+# the package is a pre-hardware candidate, not a beta
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 files = subprocess.run(["git", "ls-files"], cwd=R, capture_output=True, text=True, check=True).stdout.split("\n")

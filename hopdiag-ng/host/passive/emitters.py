@@ -109,33 +109,46 @@ def scan_period(starts, lo, hi, max_grid=200_000):
     the last event slips < 1/8 cycle between grid points, then refining. A process with period P scores equally at
     P/2, P/3 ... (sub-multiples) but not at 2P: the LARGEST period scoring within 85 % of the best is the
     fundamental."""
-    import numpy as np
     n = len(starts)
     if n < 6 or hi <= lo:
         return None
-    ts = np.asarray(starts, dtype=float) - starts[0]
+    ts = [float(x - starts[0]) for x in starts]
     span = max(ts[-1], 1.0)
-    rel = 1.0 / (8 * span)                       # relative step at period p: p * rel / p ... see below
+    rel = 1.0 / (8 * span)
     # step in period dp with span/p cycles: phase slip span*dp/p^2 <= 1/8  ->  dp <= p^2 / (8 span)
     grid = []
     p = lo
     while p <= hi and len(grid) < max_grid:
         grid.append(p)
         p += max(p * p * rel, 1e-3)
-    g = np.asarray(grid)
-    best = np.zeros(len(g))
-    for i in range(0, len(g), 4000):
-        gg = g[i:i + 4000]
-        ph = 2 * np.pi * ts[None, :] / gg[:, None]
-        best[i:i + 4000] = np.hypot(np.cos(ph).sum(1), np.sin(ph).sum(1)) / n
-    top = best.max()
+    try:                                   # numpy when it is installed (faster); identical result without it
+        import numpy as np
+        g = np.asarray(grid)
+        best = np.zeros(len(g))
+        t = np.asarray(ts)
+        for i in range(0, len(g), 4000):
+            gg = g[i:i + 4000]
+            ph = 2 * np.pi * t[None, :] / gg[:, None]
+            best[i:i + 4000] = np.hypot(np.cos(ph).sum(1), np.sin(ph).sum(1)) / n
+        best = best.tolist()
+    except ImportError:
+        tw = [2 * math.pi * x for x in ts]
+        best = []
+        for q in grid:
+            c = s_ = 0.0
+            for x in tw:
+                a = x / q
+                c += math.cos(a)
+                s_ += math.sin(a)
+            best.append(math.hypot(c, s_) / n)
+    top = max(best)
     if top <= 0:
         return None
-    cand = float(g[np.nonzero(best >= 0.85 * top)[0].max()])
-    r_best, p_best = rayleigh(list(ts), cand), cand
+    cand = float(grid[max(i for i, b in enumerate(best) if b >= 0.85 * top)])
+    r_best, p_best = rayleigh(ts, cand), cand
     for k in range(-40, 41):
         q = cand * (1 + k * 2e-4)
-        r = rayleigh(list(ts), q)
+        r = rayleigh(ts, q)
         if r > r_best:
             r_best, p_best = r, q
     return {"period_us": p_best, "R": r_best, "z": n * r_best ** 2, "n": n}

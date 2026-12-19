@@ -17,7 +17,7 @@
 #define HDRX_H
 #include <stdint.h>
 
-#define HDRX_VERSION "0.1.0-beta"
+#define HDRX_VERSION "0.2.0-candidate"
 
 enum { HDRX_NRF = 0, HDRX_CC2500 = 1, HDRX_A7105 = 2, HDRX_CYRF = 3, HDRX_NCHIP = 4 };
 

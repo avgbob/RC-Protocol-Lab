@@ -10,6 +10,8 @@ what the module's radio chips can really do, and says so in the result:
     equal halves                        CC2500    the chip's own sync correlator (exact)
     24..40-bit sync                     CC2500    the chip correlates the LAST 16 bits (stated in the result)
     8-bit preamble sync (aa / 55)       CC2500    carrier-sense raw capture of the burst + host-side correlator
+    32-bit sync, 62..64 bytes, or
+    when the engine asks for the A7105  A7105     the sync as the chip's 32-bit ID code (exact), rate 500000/n
     aaaa / 5555 with alternative        CC2500    two captures, one after the other (one correlator)
   raw capture 1 or 2 Mbit/s
     24..40-bit sync                     nRF24L01  the sync is used as the receive address (no CRC, fixed length)
@@ -166,6 +168,15 @@ class Irx4Instrument:
         nb = 4 * len(sync)
         thr = -req["min_dbm"]
         secs = req.get("seconds", 4)
+        a7 = rate and 500_000 % rate == 0 and nb == 32 and not alt and self.chips.get("a7105")
+        if a7 and (req.get("chip") == "a7105" or CC_MAX < n <= 64):
+            # exact 32-bit ID-code correlation, 64-byte buffer. No calibrated level (lvl= is the chip's raw number).
+            st = ["chip a7105", "phy %d" % rate, "ch %d" % req["ch"], "sync %s" % sync, "rxraw %d %d" % (n, thr)]
+            replies, lines = self._run(st, secs)
+            return {"outcome": "completed", "lines": lines, "setup": st, "replies": replies, "chip": "a7105", "path": "id-code-sync",
+                    "note": "A7105 with the FLYSKY modem settings; level not calibrated; not hardware-validated"}
+        if req.get("chip") == "a7105":
+            return self._fail(req, "refused", "instrument limit: the A7105 needs a 32-bit sync and a rate of 500000/n bit/s")
         if rate <= 500_000 and self.chips.get("cc2500"):
             base = ["chip cc2500"] + self._phy(rate, "cc2500") + ["ch %d" % req["ch"]]
             cap = CC_MAX if nb >= 16 else (8 * CC_MAX - nb - 16) // 8

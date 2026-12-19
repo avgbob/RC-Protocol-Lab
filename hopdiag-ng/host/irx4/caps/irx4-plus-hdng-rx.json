@@ -1,80 +1,154 @@
 {
-  "format": "hdng-instrument-capabilities/2",
-  "instrument": "iRangeX IRX4 Plus 4-in-1 (STM32F103CB) with the HOPDIAG-NG receive-only firmware (firmware/irx4_rx)",
-  "tx_policy": "never",
-  "hardware_validated": false,
-  "evidence_levels": {
-    "datasheet": "from the chip datasheet, not exercised",
-    "source": "from the register sequences of DIY-Multiprotocol-TX-Module used on this module family",
-    "simulated": "exercised against the register-level chip models (firmware/irx4_rx/sim) and the Python model",
-    "hardware": "measured on the operator's module"
+ "format": "hdng-instrument-capabilities/2",
+ "instrument": "iRangeX IRX4 Plus 4-in-1 (STM32F103CB) with the HOPDIAG-NG receive-only firmware (firmware/irx4_rx)",
+ "tx_policy": "never",
+ "hardware_validated": false,
+ "evidence_levels": {
+  "datasheet": "from the chip datasheet, not exercised",
+  "source": "from the register sequences of DIY-Multiprotocol-TX-Module used on this module family",
+  "simulated": "exercised against the register-level chip models (firmware/irx4_rx/sim) and the Python model",
+  "hardware": "measured on the operator's module"
+ },
+ "existing_firmware": {
+  "MULTI-Module production firmware": "no host-controlled capture. XN297Dump (nRF24L01, CC2500 at 250 kbit/s) prints to the debug port and is selected from the radio; Scanner (CC2500 RSSI) reports to the radio; protocol receivers (FrSky, AFHDS2A, Bayang, DSM) output decoded channels only.",
+  "HOPDIAG 3.4.1": "F35 transmit diagnostic with host control over native USB; no generic capture mode. Proves the native USB host link on this module (operator runs, 17 Dec 2026)."
+ },
+ "chips": {
+  "nrf24": {
+   "name": "nRF24L01(+)",
+   "status": "implemented, simulation-tested",
+   "status_class": "partial",
+   "tune": "2400-2525 MHz in 1 MHz steps (ch 0-125)",
+   "rates": [
+    250000,
+    1000000,
+    2000000
+   ],
+   "modulation": "GFSK only",
+   "raw_capture": "packet capture with the sync word as receive address: 24, 32 or 40 bits exact; up to 32 bytes after it; CRC off",
+   "blind_capture": "no short correlator and no carrier-sense capture, so no blind rate search above 500 kbit/s. Implemented instead: capture with the XN297 chip-family preamble 71 0F 55 as a 24-bit address at 1 Mbit/s, validated with the XN297 frame check. nRF24-native framing (8-bit preamble) at 1 or 2 Mbit/s stays impossible without the address; the 2-byte address mode (SETUP_AW=0, outside the datasheet) is in the firmware as an experiment and is off",
+   "level": "RPD bit only: above or below about -64 dBm",
+   "timestamp": "micros() when RX_DR is seen by polling, minus the payload airtime; polling interval and USB output add jitter (not measured)",
+   "limits": [
+    "32 bytes per capture",
+    "sync >= 24 bits",
+    "no dBm",
+    "CE is tied high on the module: receive state is entered through CONFIG only"
+   ],
+   "evidence": {
+    "tune": "source",
+    "capture": "simulated",
+    "level": "simulated",
+    "timestamp": "simulated"
+   }
   },
-  "existing_firmware": {
-    "MULTI-Module production firmware": "no host-controlled capture. XN297Dump (nRF24L01, CC2500 at 250 kbit/s) prints to the debug port and is selected from the radio; Scanner (CC2500 RSSI) reports to the radio; protocol receivers (FrSky, AFHDS2A, Bayang, DSM) output decoded channels only.",
-    "HOPDIAG 3.4.1": "F35 transmit diagnostic with host control over native USB; no generic capture mode. Proves the native USB host link on this module (operator runs, 17 Dec 2026)."
+  "cc2500": {
+   "name": "CC2500",
+   "status": "implemented, simulation-tested",
+   "status_class": "partial",
+   "tune": "2400-2485 MHz in 1 MHz steps (ch 0-85; 333.25 kHz synthesiser steps)",
+   "rates": "1200 to 500000 bit/s (any)",
+   "modulation": "GFSK configured; receives nRF24/XN297-type GFSK at 250 kbit/s (as XN297Dump does). 2-FSK/MSK/OOK configurations are not offered in this beta",
+   "raw_capture": "16-bit sync exact, 32-bit sync when both halves are equal, otherwise the last 16 bits; or carrier-sense capture of the burst start with host-side correlation; up to 61 bytes",
+   "blind_capture": "yes at <= 500 kbit/s (carrier-sense capture + host correlator)",
+   "level": "RSSI register in dBm (datasheet offset 72; +-4 dB typical)",
+   "timestamp": "micros() when the sync-found flag is seen by polling (chip-sync) or back-computed from the buffer fill (carrier-sense)",
+   "limits": [
+    "61 bytes per capture",
+    "<= 500 kbit/s: cannot receive 1 or 2 Mbit/s links",
+    "carrier-sense threshold not calibrated on hardware",
+    "one correlator: alternative sync words are captured one after the other"
+   ],
+   "evidence": {
+    "tune": "source",
+    "capture": "simulated",
+    "level": "simulated",
+    "timestamp": "simulated"
+   }
   },
-  "chips": {
-    "nrf24": {
-      "name": "nRF24L01(+)",
-      "status": "implemented, simulation-tested",
-      "status_class": "partial",
-      "tune": "2400-2525 MHz in 1 MHz steps (ch 0-125)",
-      "rates": [250000, 1000000, 2000000],
-      "modulation": "GFSK only",
-      "raw_capture": "packet capture with the sync word as receive address: 24, 32 or 40 bits exact; up to 32 bytes after it; CRC off",
-      "blind_capture": "not possible: no short correlator and no carrier-sense capture. 2-byte address mode (SETUP_AW=0) is offered as experimental only",
-      "level": "RPD bit only: above or below about -64 dBm",
-      "timestamp": "micros() when RX_DR is seen by polling, minus the payload airtime; polling interval and USB output add jitter (not measured)",
-      "limits": ["32 bytes per capture", "sync >= 24 bits", "no dBm", "CE is tied high on the module: receive state is entered through CONFIG only"],
-      "evidence": {"tune": "source", "capture": "simulated", "level": "simulated", "timestamp": "simulated"}
-    },
-    "cc2500": {
-      "name": "CC2500",
-      "status": "implemented, simulation-tested",
-      "status_class": "partial",
-      "tune": "2400-2485 MHz in 1 MHz steps (ch 0-85; 333.25 kHz synthesiser steps)",
-      "rates": "1200 to 500000 bit/s (any)",
-      "modulation": "GFSK configured; receives nRF24/XN297-type GFSK at 250 kbit/s (as XN297Dump does). 2-FSK/MSK/OOK configurations are not offered in this beta",
-      "raw_capture": "16-bit sync exact, 32-bit sync when both halves are equal, otherwise the last 16 bits; or carrier-sense capture of the burst start with host-side correlation; up to 61 bytes",
-      "blind_capture": "yes at <= 500 kbit/s (carrier-sense capture + host correlator)",
-      "level": "RSSI register in dBm (datasheet offset 72; +-4 dB typical)",
-      "timestamp": "micros() when the sync-found flag is seen by polling (chip-sync) or back-computed from the buffer fill (carrier-sense)",
-      "limits": ["61 bytes per capture", "<= 500 kbit/s: cannot receive 1 or 2 Mbit/s links", "carrier-sense threshold not calibrated on hardware", "one correlator: alternative sync words are captured one after the other"],
-      "evidence": {"tune": "source", "capture": "simulated", "level": "simulated", "timestamp": "simulated"}
-    },
-    "a7105": {
-      "name": "A7105",
-      "status": "partially implemented, register-level simulation only",
-      "status_class": "partial",
-      "tune": "2400-2484 MHz in 1 MHz steps used here (500 kHz chip steps)",
-      "rates": "500000/n bit/s (500k, 250k, 125k, ...)",
-      "modulation": "FSK/GFSK, FLYSKY register set",
-      "raw_capture": "32-bit ID code as sync, up to 64 bytes (firmware command available; not used by the discovery engine in this beta)",
-      "blind_capture": "no (needs the 32-bit ID code)",
-      "level": "RSSI ADC value, not calibrated (reported as lvl= / uncal=1)",
-      "timestamp": "micros() when the packet-complete flag is seen, minus the payload airtime",
-      "limits": ["needs the transmitter's 32-bit ID", "level uncalibrated", "not exercised by the engine"],
-      "evidence": {"tune": "source", "capture": "simulated", "level": "simulated", "timestamp": "simulated"}
-    },
-    "cyrf6936": {
-      "name": "CYRF6936",
-      "status": "energy survey only",
-      "status_class": "partial",
-      "tune": "2400-2498 MHz in 1 MHz steps (ch 0-98)",
-      "rates": "DSSS 250 kbit/s (8DR), 125/62.5 kbit/s (DDR/SDR), GFSK 1 Mbit/s raw mode",
-      "modulation": "DSSS and GFSK",
-      "raw_capture": "not implemented: the chip only delivers packets that start with a known SOP code (DSSS) and cannot capture arbitrary traffic",
-      "blind_capture": "not possible with this chip",
-      "level": "5-bit RSSI, not calibrated (uncal=1); used as the fallback energy survey and for 2486-2498 MHz",
-      "timestamp": "none (no capture)",
-      "limits": ["no capture in this beta", "blind capture impossible; capture with operator-supplied or database SOP codes would be new work"],
-      "evidence": {"tune": "source", "capture": "not possible", "level": "simulated", "timestamp": "n/a"}
-    }
+  "a7105": {
+   "name": "A7105",
+   "status": "implemented, used by the engine; register-level simulation only",
+   "status_class": "partial",
+   "tune": "2400-2484 MHz in 1 MHz steps used here (500 kHz chip steps)",
+   "rates": "500000/n bit/s (500k, 250k, 125k, ...)",
+   "modulation": "FSK/GFSK, FLYSKY register set",
+   "raw_capture": "32-bit ID code as sync (exact), up to 64 bytes. Used by the engine as a second-chip check of a derived 32-bit sync and for 62 to 64 byte captures",
+   "blind_capture": "no (needs the 32-bit ID code)",
+   "level": "RSSI ADC value, not calibrated (reported as lvl= / uncal=1)",
+   "timestamp": "micros() when the packet-complete flag is seen, minus the payload airtime",
+   "limits": [
+    "needs a 32-bit sync, so it cannot start a discovery",
+    "one modem setting (FLYSKY register set); other deviations untested",
+    "level uncalibrated"
+   ],
+   "evidence": {
+    "tune": "source",
+    "capture": "simulated",
+    "level": "simulated",
+    "timestamp": "simulated"
+   }
   },
-  "envelope": {
-    "blind_discovery": "GFSK/FSK links of 1.2 to 500 kbit/s between 2400 and 2485 MHz with a preamble or a 16-bit repeat: energy, bit rate, sync, framing (plain CRC, PN9, TI-style FEC), fields, timing, channels",
-    "assisted_capture": "1 and 2 Mbit/s links when a sync of 24 bits or more is available: the XN297 preamble 71 0F 55 as a chip-family hypothesis, or an address supplied by the operator. Frames are preserved raw; XN297 payload decoding uses the existing blind XN297 engine offline",
-    "energy_only": "anything else that radiates in 2400-2498 MHz: DSSS (DSM, Devo, WK, J6Pro), FHSS with unknown sync, OOK, LoRa, Bluetooth, Wi-Fi: occupancy and burst timing are inventoried, content is not captured",
-    "outside": "bands other than 2.4 GHz; simultaneous multi-channel capture (one channel at a time); levels in dBm on the nRF24L01, A7105 and CYRF6936"
+  "cyrf6936": {
+   "name": "CYRF6936",
+   "status": "energy survey only",
+   "status_class": "partial",
+   "tune": "2400-2498 MHz in 1 MHz steps (ch 0-98)",
+   "rates": "DSSS 250 kbit/s (8DR), 125/62.5 kbit/s (DDR/SDR), GFSK 1 Mbit/s raw mode",
+   "modulation": "DSSS and GFSK",
+   "raw_capture": "not possible blind: the receiver delivers bytes only after its correlator matches a start-of-packet code; the register set (RX_CFG, RX_CTRL, FRAMING_CFG, SOP_CODE) has no unsynchronised receive mode, and the MULTI-Module driver has none either. Not implemented in this candidate: detection of which standard start-of-packet code a transmitter uses (possible in principle, needs hardware to develop)",
+   "blind_capture": "not possible with this chip",
+   "level": "5-bit RSSI, not calibrated (uncal=1); used as the fallback energy survey and for 2486-2498 MHz",
+   "timestamp": "none (no capture)",
+   "limits": [
+    "energy survey only",
+    "blind capture impossible with this chip",
+    "start-of-packet code detection not implemented"
+   ],
+   "evidence": {
+    "tune": "source",
+    "capture": "not possible",
+    "level": "simulated",
+    "timestamp": "n/a"
+   }
   }
+ },
+ "envelope": {
+  "blind_discovery": "GFSK/FSK links of 1.2 to 500 kbit/s between 2400 and 2485 MHz with a preamble or a 16-bit repeat: energy, bit rate, sync, framing (plain CRC, PN9, TI-style FEC), fields, timing, channels",
+  "assisted_capture": "XN297-family links at 1 Mbit/s and 250 kbit/s through the chip-family preamble 71 0F 55 (implemented). An operator-supplied address for nRF24-native links is not implemented",
+  "energy_only": "anything else that radiates in 2400-2498 MHz: DSSS (DSM, Devo, WK, J6Pro), FHSS with unknown sync, OOK, LoRa, Bluetooth, Wi-Fi: occupancy and burst timing are inventoried, content is not captured",
+  "outside": "bands other than 2.4 GHz; simultaneous multi-channel capture (one channel at a time); levels in dBm on the nRF24L01, A7105 and CYRF6936"
+ },
+ "families": [
+  {
+   "family": "FSK/GFSK with a preamble, up to 500 kbit/s (nRF24 at 250k, CC2500 and A7105 type links)",
+   "coverage": "blind: energy, bit rate, sync, CRC or TI-style FEC framing, second frame type, control bytes, timing, hop channels; A7105 second-chip check of a 32-bit sync",
+   "level": "simulation; one historical corpus"
+  },
+  {
+   "family": "XN297 / XN297L (scrambled or not) at 250 kbit/s and 1 Mbit/s",
+   "coverage": "energy survey, then capture after the chip-family preamble and XN297 frame check: address candidates, payload length, payload bytes. Not yet: hop order and control bytes at 1 Mbit/s",
+   "level": "simulation"
+  },
+  {
+   "family": "nRF24-native (Enhanced ShockBurst etc.) at 1 or 2 Mbit/s",
+   "coverage": "energy and burst timing only; content needs the address",
+   "level": "simulation"
+  },
+  {
+   "family": "2 Mbit/s links of any kind",
+   "coverage": "energy only (XN297 preamble capture is tried at 1 Mbit/s and 250 kbit/s only)",
+   "level": "simulation"
+  },
+  {
+   "family": "DSSS (CYRF6936: DSM, Devo, WK, J6Pro)",
+   "coverage": "energy and burst timing only",
+   "level": "simulation"
+  },
+  {
+   "family": "OOK, LoRa, Bluetooth, Wi-Fi, anything outside 2400-2498 MHz",
+   "coverage": "energy in band only, or nothing",
+   "level": "simulation"
+  }
+ ]
 }

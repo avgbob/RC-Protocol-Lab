@@ -135,7 +135,7 @@ class Runner(threading.Thread):
         self.status, self.error, self.prompt, self.current = "starting", None, None, None
         self.progress, self.captures, self.started, self.went_live = [], 0, time.time(), False
         self.engine, self.identity, self.files = None, None, []
-        self._pause, self._stop, self._answer = threading.Event(), threading.Event(), None
+        self._hold, self._halt, self._answer = threading.Event(), threading.Event(), None
         self._cv = threading.Condition()
         self.recovery = None
         self._oplog = session.operator_log() if (resume or mode == "stored") else []
@@ -143,15 +143,15 @@ class Runner(threading.Thread):
 
     # ------------------------------------------------------------------ control from the application
     def pause(self):
-        self._pause.set()
+        self._hold.set()
 
     def unpause(self):
-        self._pause.clear()
+        self._hold.clear()
         with self._cv:
             self._cv.notify_all()
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()
         self.unpause()
         self.answer("skip")
 
@@ -162,13 +162,13 @@ class Runner(threading.Thread):
 
     def gate(self):
         """called before every acquisition: honours pause and stop between acquisitions"""
-        if self._pause.is_set() and not self._stop.is_set():
+        if self._hold.is_set() and not self._halt.is_set():
             self.status = "paused"
             with self._cv:
-                while self._pause.is_set() and not self._stop.is_set():
+                while self._hold.is_set() and not self._halt.is_set():
                     self._cv.wait(0.2)
             self.status = "running"
-        if self._stop.is_set():
+        if self._halt.is_set():
             raise E.BudgetExhausted()
 
     def note(self, msg):
@@ -185,7 +185,7 @@ class Runner(threading.Thread):
     def _wait_answer(self):
         with self._cv:
             self._answer = None
-            while self._answer is None and not self._stop.is_set():
+            while self._answer is None and not self._halt.is_set():
                 self._cv.wait(0.2)
             return self._answer or "skip"
 
@@ -224,7 +224,7 @@ class Runner(threading.Thread):
                          "text": "The module stopped answering. Check the USB cable, then choose Retry. Nothing captured so far is lost."}
         ans = self._wait_answer()
         self.recovery = None
-        if ans != "retry" or self._stop.is_set():
+        if ans != "retry" or self._halt.is_set():
             self.status = "running"
             return False
         try:
@@ -287,7 +287,11 @@ class Runner(threading.Thread):
                            budget_acq=self.budget)
             self.engine = eng
             res = eng.run()
-            stopped = self._stop.is_set()
+            if self.mode != "replay" and not self._halt.is_set():
+                import extra_stages  # noqa: PLC0415
+                extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
+                res = eng.result()
+            stopped = self._halt.is_set()
             res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode, "stopped_by_operator": stopped,
                               "instrument_identity": self.identity, "receive_only": True,
                               "hardware": self.mode == "irx4", "simulated": self.mode == "sim"}
@@ -327,7 +331,7 @@ class Runner(threading.Thread):
         eng = self.engine
         cur = self.current
         last = eng.decisions[-1] if eng and eng.decisions else None
-        return {"status": self.status, "pause_requested": self._pause.is_set(), "error": self.error, "mode": self.mode, "collection": self.session.coll.id,
+        return {"status": self.status, "pause_requested": self._hold.is_set(), "error": self.error, "mode": self.mode, "collection": self.session.coll.id,
                 "session": self.session.id, "elapsed_s": round(time.time() - self.started, 1), "captures": self.captures,
                 "stored_replayed": self._rec.stored.i if getattr(self, "_rec", None) and self._rec.stored else 0,
                 "prompt": self.prompt, "recovery": self.recovery, "identity": self.identity,

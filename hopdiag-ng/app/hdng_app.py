@@ -17,6 +17,7 @@ import secrets
 import sys
 import threading
 import webbrowser
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -28,7 +29,7 @@ import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.1.0-beta"
+VERSION = "0.2.0-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}}
@@ -120,6 +121,11 @@ def api(method, path, q, body):
             return {"ok": False, "reason": "no_response", "message": "Nothing answered on this port. Is it the module, and is the receive-only firmware on it?"}
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "reason": "error", "message": "%s: %s" % (type(e).__name__, e)}
+    if p == ["import"] and method == "POST":
+        path = os.path.expanduser(os.path.expandvars(str(body.get("path", "")).strip().strip('"')))
+        if not os.path.isfile(path):
+            raise ApiError("no such file: type the full path of a collection export zip on this computer")
+        return st.import_zip(path).meta()
     if p == ["collections"]:
         if method == "POST":
             c = st.create(body.get("name", ""), body.get("description", ""), body.get("controls") or [])
@@ -154,6 +160,8 @@ def api(method, path, q, body):
                 e = next(x for x in s.index() if x["id"] == p[5])
                 return {"record": rec, "index": e, "lines": lines[:400], "total_lines": len(lines),
                         "class": AN.capture_class(rec, lines)}
+            if p[4] == "compare":
+                return s.compare(q["a"][0], q["b"][0])
             if method == "POST" and p[4] == "annotations":
                 return s.annotate(body.get("text", ""), body.get("capture"), body.get("finding"))
             if method == "POST" and p[4] == "reanalyse":
@@ -287,6 +295,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(api(method, u.path, parse_qs(u.query), body), default=str))
         except ApiError as e:
             return self._send(e.code, json.dumps({"error": str(e)}))
+        except zipfile.BadZipFile:
+            return self._send(400, json.dumps({"error": "that file is not a zip archive"}))
         except (KeyError, StopIteration) as e:
             return self._send(404, json.dumps({"error": "not found: %s" % e}))
         except (ValueError, FileExistsError) as e:

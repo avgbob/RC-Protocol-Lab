@@ -67,8 +67,8 @@ def _read_json(path, default=None):
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
-    except FileNotFoundError:
-        return default
+    except (FileNotFoundError, NotADirectoryError, PermissionError, ValueError):
+        return default            # also: a stray file in the collections folder, or an unreadable one
 
 
 def _append(path, obj):
@@ -110,6 +110,52 @@ class Store:
             "format": FORMAT, "id": cid, "name": name, "description": description, "controls": controls or [],
             "created": utc(), "archived": False, "history": [{"utc": utc(), "event": "created"}]}, exclusive=True)
         return Collection(self, cid)
+
+    def import_zip(self, path):
+        """import a collection export made by Collection.export(). Every file is checked against the export's
+        SHA256SUMS before anything is kept; an existing collection is never overwritten (the copy gets a new id)."""
+        import shutil
+        import tempfile
+        with zipfile.ZipFile(path) as z:
+            names = z.namelist()
+            tops = {n.split("/", 1)[0] for n in names}
+            if len(tops) != 1 or any(n.startswith(("/", "\\")) or ".." in n.split("/") or ":" in n for n in names):
+                raise ValueError("not a collection export (unexpected paths)")
+            top = tops.pop()
+            if "%s/collection.json" % top not in names or "%s/SHA256SUMS.txt" % top not in names:
+                raise ValueError("not a collection export (no collection.json / SHA256SUMS.txt)")
+            sums = dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in z.read("%s/SHA256SUMS.txt" % top).decode("utf-8").splitlines() if "  " in l)
+            bad = [rel for rel, h in sums.items() if hashlib.sha256(z.read("%s/%s" % (top, rel))).hexdigest() != h]
+            if bad:
+                raise ValueError("export is damaged: %d file(s) do not match their checksum (%s)" % (len(bad), bad[0]))
+            meta = json.loads(z.read("%s/collection.json" % top).decode("utf-8"))
+            if meta.get("format") != FORMAT:
+                raise ValueError("not a collection export (format)")
+            cid, n = meta["id"], 1
+            while os.path.exists(os.path.join(self.root, cid)):
+                n += 1
+                cid = "%s-import%d" % (meta["id"], n)
+            tmp = tempfile.mkdtemp(prefix=".import_", dir=self.root)
+            try:
+                for rel in sums:
+                    dst = os.path.join(tmp, *rel.split("/"))
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with open(dst, "wb") as f:
+                        f.write(z.read("%s/%s" % (top, rel)))
+                    if "/captures/A" in "/" + rel:
+                        os.chmod(dst, stat.S_IREAD | stat.S_IRGRP | stat.S_IROTH)
+                os.makedirs(os.path.join(tmp, "exports"), exist_ok=True)
+                os.makedirs(os.path.join(tmp, "sessions"), exist_ok=True)
+                os.rename(tmp, os.path.join(self.root, cid))
+            except Exception:
+                shutil.rmtree(tmp, ignore_errors=True)
+                raise
+        c = Collection(self, cid)
+        c._update("imported from %s (original id %s)" % (os.path.basename(path), meta["id"]), id=cid, archived=False)
+        v = c.verify()
+        if not v["ok"]:
+            raise ValueError("imported collection fails its capture hash check")
+        return c
 
     def open(self, cid):
         if not re.fullmatch(r"[A-Za-z0-9._-]+", cid) or not os.path.isfile(os.path.join(self.root, cid, "collection.json")):
@@ -278,6 +324,29 @@ class Session:
         with open(os.path.join(self.dir, "captures", cid + ".lines"), encoding="utf-8") as f:
             lines = f.read().splitlines()
         return rec, lines
+
+    def compare(self, a, b):
+        """byte-by-byte comparison of the frames of two raw captures of this session (read-only)"""
+        out = {"a": a, "b": b, "captures": {}}
+        cols = {}
+        for cid in (a, b):
+            rec, lines = self.capture(cid)
+            fr = [bytes.fromhex(l.split()[3]) for l in lines if l.startswith("@raw") and len(l.split()) > 3]
+            out["captures"][cid] = {"frames": len(fr), "distinct": len(set(fr)), "phase": rec.get("phase"), "chip": rec.get("chip"),
+                                    "request": {k: rec.get("request", {}).get(k) for k in ("ch", "rate", "sync", "len")}}
+            n = min((len(f) for f in fr), default=0)
+            cols[cid] = [sorted(((sum(1 for f in fr if f[i] == v), v) for v in {f[i] for f in fr}), reverse=True) for i in range(n)]
+        rows = []
+        for i in range(min(len(cols[a]), len(cols[b]))):
+            ca, cb = cols[a][i], cols[b][i]
+            kind = "same constant" if len(ca) == 1 and len(cb) == 1 and ca[0][1] == cb[0][1] else \
+                "constant in both, different value" if len(ca) == 1 and len(cb) == 1 else \
+                "varies in both" if len(ca) > 1 and len(cb) > 1 else "constant in one, varies in the other"
+            rows.append({"byte": i, "kind": kind, "a": ["%02x" % v for _, v in ca[:4]], "a_values": len(ca),
+                         "b": ["%02x" % v for _, v in cb[:4]], "b_values": len(cb)})
+        out["bytes"] = rows
+        out["note"] = "bytes are as captured after the sync (not decoded). The four most frequent values are listed."
+        return out
 
     # ------------------------------------------------------------------ append-only logs
     def log_operator(self, phase, prompt, answer, controls=None):

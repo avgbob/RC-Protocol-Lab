@@ -41,7 +41,7 @@ svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10
  <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
  <nav aria-label="Main"><a href="#/">Collections</a><a href="#/caps">What the module can do</a></nav>
  <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
- <span class="mut small">__VERSION__ · not hardware-validated</span>
+ <span class="mut small">__VERSION__ · candidate, not hardware-validated</span>
 </header>
 <main id="main" tabindex="-1"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
@@ -73,7 +73,10 @@ async function home(){const {collections}=await api("collections");const showArc
   <p><button id="try">Try it with a simulated transmitter</button></p><p class="small">No hardware is needed for the simulation.</p></div>`}
  <form class="card" id="newc"><h3>New collection</h3><label for="nn">Name</label><input type="text" id="nn" required maxlength="80" size="40" placeholder="for example: red toy plane transmitter">
   <label for="nd">Description (optional)</label><input type="text" id="nd" maxlength="300" size="70">
-  <p><button>Create collection</button></p><p class="mut small">Stored in <code>${esc(ST.root)}</code></p></form>`;
+  <p><button>Create collection</button></p><p class="mut small">Stored in <code>${esc(ST.root)}</code></p></form>
+ <form class="card" id="imp"><h3>Import a collection</h3><label for="ip">Full path of an export zip on this computer</label><input type="text" id="ip" size="70" required placeholder="C:\\Users\\you\\Downloads\\collection-export.zip">
+  <p><button class="sec">Import</button></p><p class="mut small">Every file is checked against the export's checksums. An existing collection is never overwritten.</p></form>`;
+ $("#imp").onsubmit=act(async()=>{const c=await api("import","POST",{path:$("#ip").value});go("#/c/"+c.id);});
  $("#arch").onchange=e=>{sessionStorage.setItem("arch",e.target.checked?"1":"0");route();};
  $("#newc").onsubmit=act(async()=>{const c=await api("collections","POST",{name:$("#nn").value,description:$("#nd").value});go("#/c/"+c.id);});
  if($("#try"))$("#try").onclick=act(async()=>{const c=await api("collections","POST",{name:"Simulated transmitter (demo)",description:"Hardware-free walk-through",controls:[["throttle","oneway"],["steering","centred"]]});sessionStorage.setItem("wizard","sim");go("#/c/"+c.id);});}
@@ -82,6 +85,7 @@ function caps(){const C=ST.capabilities;main.innerHTML=`<h2>What the module can 
  <div class="note" role="note"><b>Not hardware-validated.</b> The capture firmware for the module has been compiled and simulated, not yet run on a real module. Each line below says where its evidence comes from.</div>
  <div class="card"><p>${esc(C.instrument)}</p><table><thead><tr><th scope="col">Chip</th><th scope="col">Status</th><th scope="col">Tunes</th><th scope="col">Bit rates</th><th scope="col">Raw capture</th><th scope="col">Blind capture</th><th scope="col">Level</th></tr></thead><tbody>
  ${Object.values(C.chips).map(c=>`<tr><th scope="row">${esc(c.name)}</th><td>${esc(c.status)}</td><td>${esc(c.tune)}</td><td>${esc(Array.isArray(c.rates)?c.rates.map(r=>r/1000+" k").join(", "):c.rates)}</td><td>${esc(c.raw_capture)}</td><td>${esc(c.blind_capture)}</td><td>${esc(c.level)}</td></tr>`).join("")}</tbody></table></div>
+ <div class="card"><h3>Which radio families can be discovered</h3><table><thead><tr><th scope="col">Family</th><th scope="col">What this candidate does</th><th scope="col">Level</th></tr></thead><tbody>${C.families.map(f=>`<tr><th scope="row">${esc(f.family)}</th><td>${esc(f.coverage)}</td><td>${esc(f.level)}</td></tr>`).join("")}</tbody></table></div>
  <div class="grid g2">${Object.entries(C.envelope).map(([k,v])=>`<div class="card"><h3>${esc({blind_discovery:"Blind discovery",assisted_capture:"Capture with a known or assumed sync",energy_only:"Energy and timing only",outside:"Outside this beta"}[k]||k)}</h3><p>${esc(v)}</p></div>`).join("")}</div>
  <div class="card"><h3>Commands the application can send to the module</h3><p class="small">Anything else is refused before it reaches the serial port.</p><p>${ST.allowlist.map(a=>`<code class="ev">${esc(a)}</code>`).join(" ")}</p></div>`;}
 /* ---------------------------------------------------------------- collection */
@@ -212,6 +216,10 @@ async function capDialog(cid,sid,aid){const c=await api(`collections/${cid}/sess
  <tr><th scope="row">Commands sent</th><td><code>${esc((r.setup||[]).join("  |  "))}</code></td></tr><tr><th scope="row">Taken (UTC)</th><td>${esc(r.utc)}</td></tr>
  <tr><th scope="row">SHA-256</th><td><code>${esc(c.index.lines_sha256)}</code> (raw lines)<br><code>${esc(c.index.record_sha256)}</code> (record)</td></tr></tbody></table>
  <p class="small mut">Raw lines as received (${c.total_lines} in total${c.total_lines>c.lines.length?", first "+c.lines.length+" shown":""}). This file is never changed.</p><pre tabindex="0">${esc(c.lines.join("\n"))||"(no lines)"}</pre>`;
+ d.insertAdjacentHTML("beforeend",`<form id="cmpf" class="row"><label for="cmpb">Compare frames with capture</label><input type="text" id="cmpb" size="6" placeholder="A010" pattern="A[0-9]{3,5}" required><button class="sec">Compare</button></form><div id="cmpo"></div>`);
+ $("#cmpf").onsubmit=async ev=>{ev.preventDefault();try{const r=await api(`collections/${cid}/sessions/${sid}/compare?a=${aid}&b=${encodeURIComponent($("#cmpb").value)}`);const A=r.captures[r.a],B=r.captures[r.b];
+  $("#cmpo").innerHTML=`<p class="small">${esc(r.a)}: ${A.frames} frames (${A.distinct} distinct), state ${esc(A.phase||"-")} · ${esc(r.b)}: ${B.frames} frames (${B.distinct} distinct), state ${esc(B.phase||"-")}. ${esc(r.note)}</p>
+  <table><thead><tr><th scope="col">Byte</th><th scope="col">${esc(r.a)}</th><th scope="col">${esc(r.b)}</th><th scope="col">Difference</th></tr></thead><tbody>${r.bytes.map(x=>`<tr><td>${x.byte}</td><td><code>${x.a.join(" ")}</code>${x.a_values>4?" …":""} <span class="mut small">(${x.a_values})</span></td><td><code>${x.b.join(" ")}</code>${x.b_values>4?" …":""} <span class="mut small">(${x.b_values})</span></td><td>${x.kind==="same constant"?'<span class="mut">same constant</span>':"<b>"+esc(x.kind)+"</b>"}</td></tr>`).join("")||'<tr><td colspan="4" class="mut">No frames to compare.</td></tr>'}</tbody></table>`;}catch(e){$("#cmpo").innerHTML=`<div class="err" role="alert">${esc(e.message)}</div>`;}};
  d.showModal();$("#dc").onclick=()=>d.close();$("#dc").focus();}
 setInterval(async()=>{if(timer)return;try{const s=await api("state");$("#runlink").hidden=!s.running;}catch(e){}},4000);
 route();

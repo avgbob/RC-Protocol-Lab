@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.1.0-beta: user guide
+# HOPDIAG-NG Collections 0.2.0-candidate: user guide
 
 HOPDIAG-NG Collections listens to an unfamiliar 2.4 GHz radio-control transmitter with an iRangeX IRX4 Plus 4-in-1 module
 and works out as much of its radio link as the module and the captures allow. It runs on your computer only. It cannot

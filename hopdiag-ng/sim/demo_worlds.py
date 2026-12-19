@@ -140,7 +140,7 @@ class EnergyOnlyWorld(DemoWorld):
         return 1_000_000
 
     def _frame(self, sync, payload):
-        r = random.Random(hash(payload) & 0xFFFF)
+        r = random.Random(int.from_bytes(bytes(payload), "big") & 0xFFFF)
         return bytes(r.randrange(256) for _ in range(48))
 
 
@@ -157,3 +157,41 @@ WORLDS = {
     "spread": lambda: EnergyOnlyWorld(),
     "esb1m": fast_world,
 }
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# XN297-family link at 1 Mbit/s (outside the blind envelope; reachable through the chip-family preamble capture)
+def xn297_air(addr, payload, scramble=True):
+    """on-air bytes after the 71 0F 55 preamble for a plain (not enhanced) XN297 frame: the exact inverse of
+    host/xn297probe/xn297_py.probe, which is itself checked against the reference implementation"""
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "host", "xn297probe"))
+    import xn297_py as x
+    L = len(addr)
+    air = bytearray(addr[L - 1 - j] ^ x._s(scramble, j) for j in range(L))
+    air += bytes(x._br(payload[i]) ^ x._s(scramble, L + i) for i in range(len(payload)))
+    crc = x._crc_buf(x.CRC_INIT, bytes(air)) ^ x._xorout(scramble, 8 * len(air))
+    return bytes(air) + bytes([crc >> 8, crc & 0xFF])
+
+
+class Xn297World(DemoWorld):
+    def __init__(self, name="xn297_1m", seed=31, hop=4, scramble=True, addr_len=5, payload_len=10, period_us=4000, noise_only=False,
+                 rate=1_000_000):
+        super().__init__(name=name, rate=rate, seed=seed, hop=hop, period_us=period_us)
+        r = random.Random(seed + 1)
+        self.addr = bytes(r.randrange(256) for _ in range(addr_len))
+        self.scramble, self.plen, self.noise_only = scramble, payload_len, noise_only
+        self.truth = {"rate": rate, "family": None if noise_only else "xn297", "address": self.addr.hex(), "scrambled": scramble,
+                      "payload_bytes": payload_len, "link_channels": sorted(self.hops), "bind_channel": self.bind_ch,
+                      "blind_envelope": False}
+
+    def _frame(self, sync, payload):
+        r = random.Random(int.from_bytes(bytes(payload), "big") & 0xFFFFFF)
+        if self.noise_only:                 # the preamble followed by bytes that are not an XN297 frame
+            return b"\x55\x71\x0f\x55" + bytes(r.randrange(256) for _ in range(34))
+        pay = (bytes(payload) + bytes(self.plen))[:self.plen]
+        return b"\x55\x71\x0f\x55" + xn297_air(self.addr, pay, self.scramble)
+
+
+WORLDS["xn297_1m"] = lambda: Xn297World()

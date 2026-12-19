@@ -5,8 +5,8 @@ application never flashes.
 
 **Before you start**
 
-- Firmware file: `firmware\irx4_rx\bin\hdng-rx-irx4plus-0.1.0-beta-UNTESTED.bin`
-  SHA-256 `6f78047c662ba0f21c41c9c506c2345462598af21c5a22e32ebda506acc42201`
+- Firmware file: `firmware\irx4_rx\bin\hdng-rx-irx4plus-0.2.0-candidate-UNTESTED.bin`
+  SHA-256 `4287b5e85ae81353ed1dde3c8ca8003049780328fa77f639b4bd020a9a9103e8`
 - Keep the firmware file you normally fly with at hand. Restoring it afterwards is the same flashing step.
 - The image is built for the module's USB bootloader, like the HOPDIAG 3.4.1 USB builds. Flash it the way you
   flashed those.

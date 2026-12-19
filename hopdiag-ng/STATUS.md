@@ -1,6 +1,6 @@
 # HOPDIAG-NG status (2026-12-19)
 
-## IRX4-only beta candidate (added 2026-12-19): HOPDIAG-NG Collections 0.1.0-beta
+## IRX4-only beta candidate (added 2026-12-19): HOPDIAG-NG Collections 0.2.0-candidate
 
 Receive-only, offline, collection-based application with the IRX4 Plus as the only capture instrument. See
 `docs/beta/BETA_STATUS.md` (criteria, evidence, known issues), `docs/beta/USER_GUIDE.md`,

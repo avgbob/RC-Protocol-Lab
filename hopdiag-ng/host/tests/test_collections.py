@@ -56,6 +56,16 @@ check(all(k in inv["captures"]["classes"] for k in ("frames", "survey", "no sync
 nx = s1.load("next.json")
 check(nx["items"] and all(i["reduces"] and i["action"] for i in nx["items"]), "next-best-capture advice lists what each capture would reduce (%d items)" % len(nx["items"]))
 
+# a finished runner must still answer is_alive(): on Python <= 3.12 threading.Thread has private members (_stop,
+# _started, ...) that a subclass must not overwrite (found on the operator's PC, Python 3.12, 2026-12-19)
+import threading  # noqa: E402
+clash = sorted(k for k in vars(r1) if k.startswith("_") and k in ("_stop", "_started", "_target", "_args", "_kwargs", "_name",
+                                                                  "_daemonic", "_ident", "_native_id", "_tstate_lock", "_is_stopped",
+                                                                  "_initialized", "_stderr", "_invoke_excepthook", "_handle", "_os_thread_handle")
+               and not isinstance(getattr(threading.Thread(), k, None), type(vars(r1)[k])))
+check(r1.is_alive() is False and not [k for k in ("_stop",) if isinstance(vars(r1).get(k), threading.Event)],
+      "a finished session thread answers is_alive() and does not overwrite Thread internals %s" % clash)
+
 # ---------------------------------------------------------------- immutability
 pj = os.path.join(s1.dir, "captures", "A003.lines")
 try:
@@ -158,6 +168,27 @@ for l in sums:
 check(bad == 0 and len(sums) > 50 and all(n.startswith(c.id + "/") for n in names), "export zip: %d files, all checksums match, paths relative" % len(sums))
 blob = b"".join(zipfile.ZipFile(z).read(n) for n in names)
 check(T.encode() not in blob and os.path.expanduser("~").encode() not in blob, "export contains no absolute path of this computer")
+# ---------------------------------------------------------------- import of an export; comparison of two captures
+T2 = tempfile.mkdtemp(prefix="hdcoll_imp_")
+st2 = ST.Store(T2)
+ci = st2.import_zip(z)
+check(ci.verify()["ok"] and len(ci.sessions()) == len(c.sessions()) and ci.meta()["name"] == c.meta()["name"], "an export imports into another store with all hashes verified")
+ci2 = st2.import_zip(z)
+check(ci2.id != ci.id and len(st2.list()) == 2, "importing the same export again never overwrites: new id %s" % ci2.id[-8:])
+bad = os.path.join(T2, "bad.zip")
+with zipfile.ZipFile(z) as zi, zipfile.ZipFile(bad, "w") as zo:
+    for n in zi.namelist():
+        zo.writestr(n, zi.read(n) + (b" " if n.endswith("A002.lines") else b""))
+try:
+    st2.import_zip(bad)
+    check(False, "a damaged export is refused")
+except ValueError as e:
+    check("checksum" in str(e) and len(st2.list()) == 2, "a damaged export is refused and leaves nothing behind")
+raws = [e["id"] for e in s1.index() if e["kind"] == "rxraw" and e["n_lines"] > 20]
+cmp2 = s1.compare(raws[0], raws[-1])
+check(len(cmp2["bytes"]) > 8 and {r["kind"] for r in cmp2["bytes"]} & {"same constant", "varies in both", "constant in both, different value"},
+      "two captures compare byte by byte (%d bytes)" % len(cmp2["bytes"]))
+shutil.rmtree(T2, ignore_errors=True)
 shutil.rmtree(T, ignore_errors=True)
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

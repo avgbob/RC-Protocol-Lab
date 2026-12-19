@@ -30,7 +30,7 @@ def check(ok, what):
 
 root = tempfile.mkdtemp(prefix="hdng_gui_")
 PORT = 8791
-srv = subprocess.Popen([sys.executable, os.path.join(R, "app", "hdng_app.py"), "--root", root, "--http-port", str(PORT), "--no-browser"],
+srv = subprocess.Popen([os.environ.get("HDNG_TEST_PYTHON", sys.executable), os.path.join(R, "app", "hdng_app.py"), "--root", root, "--http-port", str(PORT), "--no-browser"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 errors = []

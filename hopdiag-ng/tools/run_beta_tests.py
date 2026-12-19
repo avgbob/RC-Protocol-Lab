@@ -9,7 +9,7 @@ import time
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 T = os.path.join(R, "host", "tests")
-BETA = ["test_irx4_link", "test_irx4_firmware_sim", "test_collections", "test_collections_replay", "test_app_gui"]
+BETA = ["test_irx4_link", "test_irx4_firmware_sim", "test_irx4_families", "test_collections", "test_collections_replay", "test_app_gui"]
 CORE = ["test_byte_roles", "test_capture_analysis", "test_channel_confidence", "test_channel_confidence_corpus",
         "test_emitters_synthetic", "test_encoding_vectors", "test_fec_corpus", "test_hw_fixtures", "test_hw_forensics",
         "test_instruments", "test_live_blind1_replay", "test_rx_identity", "test_tx_profile", "test_verify_ota"]
@@ -47,6 +47,6 @@ if not os.environ.get("MPMV2_DIR"):
         say("NOTRUN (needs MPMV2_DIR)   %s" % t)
 for t in NEED_BIN:
     say("NOTRUN (needs F35 driver host binary)   %s" % t)
-say("NOTE  test_irx4_heldout is a pre-registered evaluation, not a pass/fail gate: see results/irx4_beta_20261219/")
+say("NOTE  test_irx4_heldout is a pre-registered evaluation, not a pass/fail gate: see results/irx4_candidate_20261219/")
 say("FAILED: %d" % bad)
 sys.exit(1 if bad else 0)
