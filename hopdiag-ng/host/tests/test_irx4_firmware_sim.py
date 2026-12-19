@@ -138,8 +138,11 @@ def py_reply(line):
             return l
 
 
-def norm(l):   # counters and the clock differ; everything else must be identical
-    return " ".join(x for x in l.split() if not x.startswith(("raw=", "drop=", "ovf=", "t0=", "mode=")))
+IDENT = ("fw=", "sim=", "model=", "models-fw=", "device=", "dev=irx4")
+
+
+def norm(l):   # counters, the clock and the identity fields differ by design; everything else must be identical
+    return " ".join(x for x in l.split() if not x.startswith(("raw=", "drop=", "ovf=", "t0=", "mode=") + IDENT))
 
 
 rc, c_out, err = run(exe, air, "".join(s + "\nstop\n" for s in SCRIPT))
@@ -148,7 +151,14 @@ p_rep = [norm(py_reply(s)) for s in SCRIPT]
 diff = [(s, a, b) for s, a, b in zip(SCRIPT, c_rep, p_rep) if a != b]
 for d in diff[:5]:
     print("   differ: %r\n      firmware: %s\n      python:   %s" % d)
-check(len(c_rep) == len(SCRIPT) and not diff, "Python model and firmware core give the same reply to %d commands" % len(SCRIPT))
+check(len(c_rep) == len(SCRIPT) and not diff, "Python model and firmware core give the same reply to %d commands (identity fields aside)" % len(SCRIPT))
+# identity: the firmware reports its version; the model reports fw=none and names the firmware source it models
+c_info = next(l for l in c_out if l.startswith("@ok hdng-rx=1"))
+p_info = py_reply("info")
+fwv = dict(x.split("=", 1) for x in c_info.split() if "=" in x).get("fw")
+pk = dict(x.split("=", 1) for x in p_info.split() if "=" in x)
+check(pk.get("fw") == "none" and pk.get("sim") == "hdrx-pysim" and pk.get("models-fw") == fwv,
+      "the model says fw=none and models firmware source %s, the version the firmware core reports (%s)" % (pk.get("models-fw"), fwv))
 
 SYNCB = "10011011001111000101111000100001"
 TRUE = set()

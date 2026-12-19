@@ -31,7 +31,8 @@ def check(ok, what):
 root = tempfile.mkdtemp(prefix="hdng_gui_")
 PORT = 8791
 srv = subprocess.Popen([os.environ.get("HDNG_TEST_PYTHON", sys.executable), os.path.join(R, "app", "hdng_app.py"), "--root", root, "--http-port", str(PORT), "--no-browser"],
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       env={k: v for k, v in os.environ.items() if k != "MPMV2_DIR"})     # as on a PC without the bench checkout
 time.sleep(1.8)
 errors = []
 try:
