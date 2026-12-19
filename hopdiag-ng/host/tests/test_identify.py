@@ -1,3 +1,6 @@
+if not hasattr(__import__("os"), "openpty"):
+    print("SKIPPED: needs a POSIX pseudo-terminal (os.openpty) for the emulated serial device; not available on this platform")
+    raise SystemExit(0)
 #!/usr/bin/env python3
 """Firmware identification and device states (host/irx4/identify.py), hardware check (hwdiag.py), on pseudo-terminals.
 SIMULATED devices: a HOPDIAG 3.4.1-style logger, a silent MultiProtocol-like port, a port answering like hdng-rx, the

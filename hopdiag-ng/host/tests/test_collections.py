@@ -116,6 +116,15 @@ try:
     check(False, "comparison refuses a result changed after freezing")
 except RuntimeError:
     check(True, "comparison refuses a result changed after freezing")
+vt = c.verify()
+check(not vt["ok"] and any("does not match its seal" in x for x in vt["analysis_problems"]),
+      "collection verification reports the frozen result changed after sealing (DEF-09)")
+with open(os.path.join(d, "result.json"), "rb+") as f:      # undo the tampering for the rest of the test
+    data = f.read()
+    f.seek(0)
+    f.write(data[:-1])
+    f.truncate()
+check(c.verify()["ok"], "restored: the collection verifies again")
 
 # ---------------------------------------------------------------- offline re-analysis reproduces the findings
 r2 = RN.reanalyse(s1, controls=CTL, seconds=2.0)

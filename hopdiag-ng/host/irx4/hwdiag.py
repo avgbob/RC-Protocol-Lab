@@ -46,7 +46,10 @@ def _windows_devices():
         return None, "device list unavailable: %s" % e
     if not out:
         return [], None
-    d = json.loads(out)
+    try:
+        d = json.loads(out)
+    except ValueError as e:
+        return None, "device list parse error: %s" % e
     return (d if isinstance(d, list) else [d]), None
 
 

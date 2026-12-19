@@ -250,9 +250,21 @@ def plan(requests, mode, known=None, findings=None, k=None):
 
 def _summ(caps):
     good = [c for c in caps if c.get("data") is not None]
+    rssi = sorted(c["rssi"] for c in good if c.get("rssi") is not None)
     return {"frames": len(good), "malformed": len(caps) - len(good), "captured_bytes": sorted({len(c["data"]) for c in good})[:6],
-            "rssi_dbm_median": sorted(c["rssi"] for c in good if c.get("rssi") is not None)[len(good) // 2] if any(
-                c.get("rssi") is not None for c in good) else None}
+            "rssi_dbm_median": rssi[len(rssi) // 2] if rssi else None, "frames_with_rssi": len(rssi)}
+
+
+def _obtained(kind, summ):
+    """data was actually obtained (DEF-05): valid frames for a raw capture, channels with energy for a survey, trace
+    lines for a trace; malformed lines and a signal level alone are not evidence"""
+    if kind == "rxraw":
+        return (summ.get("frames") or 0) > 0
+    if kind == "survey":
+        return (summ.get("channels_with_energy") or 0) > 0
+    if kind == "rssitrace":
+        return (summ.get("lines") or 0) > 0
+    return False
 
 
 # ------------------------------------------------------------------ analyses run on the follow-up evidence
@@ -323,7 +335,7 @@ def _bind_capture(eng, caps, aid):
     return f1
 
 
-def execute(eng, fplan, prompt=None, budget=24):
+def execute(eng, fplan, prompt=None, budget=24, session_id=None):
     """run the planned actions on the engine (after it replayed the parent) and their analyses; the finding
     `followup_evidence` records each request: settings and where they came from, capture, outcome, finding produced"""
     eng.budget_acq = max(eng.budget_acq, len(eng.acq) + budget)
@@ -380,7 +392,7 @@ def execute(eng, fplan, prompt=None, budget=24):
                     eng.pool_add(caps)
             ok = res.get("outcome") == "completed"
             row.update(acquisition=aid, outcome=res.get("outcome"), note=res.get("note"), summary=summ,
-                       evidence_obtained=bool(ok and any(v for v in summ.values() if isinstance(v, (int, float)))),
+                       evidence_obtained=bool(ok and _obtained(act["engine"], summ)),
                        produced=produced and {"id": produced["id"], "label": produced["label"]})
         except Exception as e:  # noqa: BLE001  (budget exhausted, stop, instrument error): recorded, not hidden
             row.update(outcome="not_run", note="%s: %s" % (type(e).__name__, e), evidence_obtained=False)
@@ -391,12 +403,17 @@ def execute(eng, fplan, prompt=None, budget=24):
         out.append(row)
     got = sum(1 for o in out if o["evidence_obtained"])
     prod = [o["produced"] for o in out if o.get("produced")]
+    prev = next((f for f in eng.findings if f["id"] == "followup_evidence"), None)
+    earlier = []
+    if prev:                                    # a chained follow-up keeps the record of the earlier ones (DEF-04)
+        pv = dict(prev["value"])
+        earlier = pv.pop("earlier_followups", []) + [dict(pv, evidence=prev["evidence"])]
     eng.find("followup_evidence", "MEASURED" if got else "UNRESOLVED",
              "follow-up for missing evidence: %d of %d planned observations obtained data; findings produced or updated: %s; "
              "%d refused, %d abstained" % (got, len(fplan["actions"]), ", ".join("%s %s" % (p["id"], p["label"]) for p in prod) or "none",
                                           len(fplan["refused"]), len(fplan.get("abstained", []))),
-             {"plan_sha256": fplan["plan_sha256"], "results": out, "refused": fplan["refused"],
-              "abstained": fplan.get("abstained", []), "evidence_used": fplan.get("evidence_used")},
+             {"session": session_id, "plan_sha256": fplan["plan_sha256"], "results": out, "refused": fplan["refused"],
+              "abstained": fplan.get("abstained", []), "evidence_used": fplan.get("evidence_used"), "earlier_followups": earlier},
              [o.get("acquisition") for o in out if o.get("acquisition")])
     return out
 

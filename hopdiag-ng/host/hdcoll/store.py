@@ -229,18 +229,66 @@ class Collection:
         return seen
 
     def verify(self):
-        """recompute every capture hash: -> {"captures": n, "altered": [...], "missing": [...]}"""
-        out = {"captures": 0, "altered": [], "missing": []}
+        """integrity of the whole collection (DEF-09):
+        - every indexed capture: record and raw lines present and matching their recorded SHA-256;
+        - the capture index: parseable, ids unique and contiguous (A001, A002, ...), so a removed last line or a
+          renumbering is visible; every capture file on disk is in the index (no stray or orphaned capture);
+        - every frozen analysis: result.json matches its sealed result.sha256 (a missing seal is reported).
+        -> {"ok", "captures", "altered", "missing", "unindexed", "index_problems", "analyses", "analysis_problems"}"""
+        out = {"captures": 0, "altered": [], "missing": [], "unindexed": [], "index_problems": [], "analyses": 0,
+               "analysis_problems": []}
         for s in self.sessions():
-            for e in s.index():
+            ip = os.path.join(s.dir, "captures", "index.jsonl")
+            entries = []
+            try:
+                with open(ip, encoding="utf-8") as f:
+                    for k, l in enumerate(f, 1):
+                        if not l.strip():
+                            continue
+                        try:
+                            entries.append(json.loads(l))
+                        except ValueError:
+                            out["index_problems"].append("%s: index line %d is not valid JSON" % (s.id, k))
+            except FileNotFoundError:
+                pass
+            ids = [e.get("id") for e in entries]
+            if len(set(ids)) != len(ids):
+                out["index_problems"].append("%s: duplicate capture ids in the index" % s.id)
+            want = ["A%03d" % (i + 1) for i in range(len(ids))]
+            if ids != want:
+                out["index_problems"].append("%s: capture ids are not contiguous from A001 (%s)" % (s.id, ", ".join(
+                    str(x) for x in ids[:3]) + ("..." if len(ids) > 3 else "")))
+            for e in entries:
                 for suffix, key in ((".json", "record_sha256"), (".lines", "lines_sha256")):
                     p = os.path.join(s.dir, "captures", e["id"] + suffix)
                     if not os.path.isfile(p):
                         out["missing"].append("%s/%s%s" % (s.id, e["id"], suffix))
-                    elif sha256_file(p) != e[key]:
+                    elif sha256_file(p) != e.get(key):
                         out["altered"].append("%s/%s%s" % (s.id, e["id"], suffix))
                 out["captures"] += 1
-        out["ok"] = not out["altered"] and not out["missing"]
+            cd = os.path.join(s.dir, "captures")
+            known = set(ids)
+            if os.path.isdir(cd):
+                for name in sorted(os.listdir(cd)):
+                    m = re.fullmatch(r"(A\d{3,5})\.(json|lines)", name)
+                    if m and m.group(1) not in known:
+                        out["unindexed"].append("%s/%s" % (s.id, name))
+            ad = os.path.join(s.dir, "analysis")
+            for a in (sorted(os.listdir(ad)) if os.path.isdir(ad) else []):
+                d = os.path.join(ad, a)
+                if not os.path.isdir(d):
+                    continue
+                out["analyses"] += 1
+                rj, rs = os.path.join(d, "result.json"), os.path.join(d, "result.sha256")
+                if not os.path.isfile(rj):
+                    out["analysis_problems"].append("%s/analysis/%s: result.json missing" % (s.id, a))
+                elif not os.path.isfile(rs):
+                    out["analysis_problems"].append("%s/analysis/%s: not sealed (result.sha256 missing)" % (s.id, a))
+                else:
+                    sealed = open(rs, encoding="utf-8").read().split()
+                    if not sealed or sealed[0] != sha256_file(rj):
+                        out["analysis_problems"].append("%s/analysis/%s: result.json does not match its seal" % (s.id, a))
+        out["ok"] = not (out["altered"] or out["missing"] or out["unindexed"] or out["index_problems"] or out["analysis_problems"])
         out["checked"] = utc()
         return out
 
@@ -299,6 +347,9 @@ class Session:
         cid = "A%03d" % n
         pj = os.path.join(self.dir, "captures", cid + ".json")
         pl = os.path.join(self.dir, "captures", cid + ".lines")
+        lines = [str(l) for l in lines]
+        if any("\n" in l for l in lines):
+            raise ValueError("a capture line contains a line feed; the instrument layer must split lines first")
         text = "".join(l + "\n" for l in lines)
         with open(pl, "x", encoding="utf-8", newline="\n") as f:
             f.write(text)
@@ -321,8 +372,12 @@ class Session:
         rec = _read_json(os.path.join(self.dir, "captures", cid + ".json"))
         if rec is None:
             raise KeyError(cid)
-        with open(os.path.join(self.dir, "captures", cid + ".lines"), encoding="utf-8") as f:
-            lines = f.read().splitlines()
+        # read back exactly what was written: lines end in "\n" only, and a "\r" inside a line is data (DEF-17)
+        with open(os.path.join(self.dir, "captures", cid + ".lines"), encoding="utf-8", newline="") as f:
+            text = f.read()
+        lines = text.split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
         return rec, lines
 
     def compare(self, a, b):

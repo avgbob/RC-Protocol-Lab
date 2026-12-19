@@ -140,8 +140,7 @@ def api(method, path, q, body):
         APP.setdefault("identified", {})[port] = ident
         d = os.path.join(st.root, "hardware-checks")
         os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "identify-%s-%s-%s.json" % (re.sub(r"\W", "_", port), step, time.strftime("%Y%m%d-%H%M%S"))), "x",
-                  encoding="utf-8") as f:
+        with _unique_create(os.path.join(d, "identify-%s-%s-%s.json" % (re.sub(r"\W", "_", port), step, time.strftime("%Y%m%d-%H%M%S")))) as f:
             json.dump({"format": "hdng-identify/1", "port": port, "step": step, "sent": [] if step == "listen" else ["info"],
                        "lines": lines[:200], "identification": ident}, f, indent=1)
         return ident
@@ -153,8 +152,13 @@ def api(method, path, q, body):
     if p == ["probe"] and method == "POST":
         if running():
             raise ApiError("a session is running: stop it before testing a port")
+        port = str(body.get("port") or "")
+        if not re.fullmatch(r"[A-Za-z0-9/._-]+", port):
+            raise ApiError("choose the module's serial port")
+        if body.get("confirm") != "I approve opening %s" % port:   # opening a port is an approved step, as on the hardware page
+            raise ApiError("not confirmed: type the confirmation exactly as shown")
         try:
-            lk = L.Link(L.SerialTransport(body["port"]))
+            lk = L.Link(L.SerialTransport(port))
             try:
                 ident = lk.verify()
             finally:
@@ -282,19 +286,33 @@ def _txdir(s):
     return d
 
 
+def _unique_create(path):
+    """open a new file for writing, never replacing one: name.json, name-2.json, name-3.json, ..."""
+    base, ext = os.path.splitext(path)
+    n = 1
+    while True:
+        try:
+            return open(path, "x", encoding="utf-8")
+        except FileExistsError:
+            n += 1
+            path = "%s-%d%s" % (base, n, ext)
+
+
 def _txsave(s, name, obj):
-    path = os.path.join(_txdir(s), name)
-    with open(path, "x", encoding="utf-8") as f:          # never overwritten: a new report gets a new name
+    with _unique_create(os.path.join(_txdir(s), name)) as f:   # never overwritten: a new report gets a new name
         json.dump(obj, f, indent=1, default=str)
-    return os.path.basename(path)
+        return os.path.basename(f.name)
 
 
 def _txload(s, prefix):
     d = os.path.join(s.dir, "tx")
     if not os.path.isdir(d):
         return None, None
-    names = sorted(n for n in os.listdir(d) if n.startswith(prefix))
-    return (json.load(open(os.path.join(d, names[-1]), encoding="utf-8")), names[-1]) if names else (None, None)
+    names = sorted((os.path.getmtime(os.path.join(d, n)), n) for n in os.listdir(d) if n.startswith(prefix))
+    if not names:
+        return None, None
+    with open(os.path.join(d, names[-1][1]), encoding="utf-8") as f:      # DEF-24: closed
+        return json.load(f), names[-1][1]
 
 
 def tx_route(c, s, act, method, body):

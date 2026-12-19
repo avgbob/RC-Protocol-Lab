@@ -67,6 +67,12 @@ pi = FU.plan(reqs, "irx4", {"rate": 250_000, "sync": "5b6e01df", "len": 16})
 ai = {a["request_id"]: a for a in pi["actions"]}
 check(ai["R5"]["action"]["len"] == 61 and ai["R4"]["action"]["rate"] == 125_000 and caps3.max_capture_bytes("irx4", 2_000_000) == 32,
       "the same requests on the IRX4: 125 kbit/s receivable (CC2500), 61 bytes at 250 kbit/s, 32 at 2 Mbit/s (nRF24) - one capability source")
+# DEF-05: malformed lines and a signal level alone are not evidence; a partial RSSI list does not crash the summary
+sm = FU._summ([{"data": None, "rssi": None} for _ in range(5)])
+check(not FU._obtained("rxraw", sm) and FU._obtained("rxraw", FU._summ([{"data": b"\x01", "rssi": None}])),
+      "DEF-05: 5 malformed lines are not evidence_obtained; one valid frame is (%s)" % sm)
+sm2 = FU._summ([{"data": b"\x01", "rssi": -40}] + [{"data": b"\x02", "rssi": None}] * 5)
+check(sm2["rssi_dbm_median"] == -40 and sm2["frames_with_rssi"] == 1, "DEF-05: median over the frames that carry RSSI (%s)" % sm2)
 pr = FU.plan(reqs, "replay")
 check(not pr["actions"] and len(pr["refused"]) == 5, "a recorded corpus cannot answer new requests: all refused")
 

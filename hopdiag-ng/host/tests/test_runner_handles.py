@@ -1,3 +1,6 @@
+if not hasattr(__import__("os"), "openpty"):
+    print("SKIPPED: needs a POSIX pseudo-terminal (os.openpty) for the emulated serial device; not available on this platform")
+    raise SystemExit(0)
 #!/usr/bin/env python3
 """P0-2 (Grok roadmap delta audit 8ddbc95): every serial port and transcript file a session opens is closed, on
 normal completion, on an exception, on a stop by the operator, when the instrument fails to identify, and across
@@ -66,6 +69,8 @@ try:
     check(r1.status == "finished", "normal session finished (%s %s)" % (r1.status, r1.error))
     check(kinds == ["bench", "file"] and all(ok for _, ok, _ in r1.released), "normal completion: bench and transcript closed %s" % r1.released)
     check(bench_closed(r1), "normal completion: serial port closed and reader thread stopped")
+    names = {s1.capture(e["id"])[0].get("instrument_name") for e in s1.index()}
+    check(names == {"MPM-v2 bench EMULATOR"}, "DEF-15: capture records of the emulator name the emulator, not the ZBDongle-P (%s)" % names)
     # 2. consecutive session on the same port (fails with port-in-use if the first leaked)
     s2, r2 = session(c, emu, world)
     r2.run()

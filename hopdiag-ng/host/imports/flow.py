@@ -146,6 +146,7 @@ def blind(norm, cap_of_seg):
     if not dts:
         ts = [(r["seg"], r["ch"], r["t_us"]) for r in recs if r.get("t_us") is not None]
         dts = [(b[2] - a[2]) & 0xFFFFFFFF for a, b in zip(ts, ts[1:]) if a[0] == b[0] and a[1] == b[1]]
+    dts = [d for d in dts if d > 0]            # identical timestamps are not an interval (DEF-21)
     if len(dts) >= MIN_FRAMES:
         cls = {}
         for d in dts:

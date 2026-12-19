@@ -68,6 +68,8 @@ COARSE = {"bitrate", "framing_family", "rf_chip", "frame_bytes"}   # frame_bytes
 # support (hypotheses/3); otherwise the uncontradicted ones are listed, ranked, never named.
 STRUCTURAL = {"check", "whitening", "fec", "sync_word", "packet_period_us", "bind_channels"}
 CHANCE_MAX = 0.02
+MAX_PERIODS = 2          # a protocol citing many periods matches some interval by chance (DEF-02)
+MIN_CHANNELS = 3         # two channels in a small table are not a corroboration (DEF-02)
 ALL_FEATURES = ("bitrate", "framing_family", "rf_chip", "payload_bytes", "frame_bytes", "check", "whitening", "fec", "sync_word",
                 "channels", "packet_period_us", "bind_channels")
 
@@ -255,11 +257,15 @@ def _compare(feature, obs, pred):
             return "contradiction"       # a CC2500 or nRF24 demodulated it without de-spreading / the RF2500 code
         return None
     if feature == "sync_word":
+        # DEF-02: only a sync word of the SAME length supports; a shorter cited word that matches the observed word's
+        # tail is neutral (16 bits match by chance far too often to name a protocol); a tail that differs contradicts
         o = next(iter(ov))
         for q in pv:
-            tail = o[-len(q):] if len(q) <= len(o) else None
-            if tail is not None:
-                return "support" if tail == q else "contradiction"
+            if len(q) == len(o):
+                return "support" if o == q else "contradiction"
+        for q in pv:
+            if len(q) < len(o):
+                return None if o[-len(q):] == q else "contradiction"
         return None
     return None
 
@@ -309,13 +315,20 @@ def rank(obs):
         tool_only = [x for x in c["supports"] if x["feature"] in STRUCTURAL and x.get("observed_from") == "tool-interval"]
         if tool_only and len(tool_only) == len(c["structural_supports"]):
             ch = next((x for x in c["supports"] if x["feature"] == "channels"), None)
-            chance = (len(ch["source_says"]) / 84.0) ** len(ch["observed"]) if ch else 1.0
-            c["corroboration"] = {"channels_support": bool(ch), "chance_of_channel_match": round(chance, 5), "max": CHANCE_MAX}
-            if chance > CHANCE_MAX:
+            per = next((x for x in c["supports"] if x["feature"] == "packet_period_us"), None)
+            m = len(per["source_says"]) if per else 1          # cited periods: each is a chance to match (DEF-02)
+            k = len(ch["observed"]) if ch else 0
+            chance = min(1.0, m * (len(ch["source_says"]) / 84.0) ** k) if ch else 1.0      # clamped (DEF-22)
+            c["corroboration"] = {"channels_support": bool(ch), "observed_channels": k, "cited_periods": m,
+                                  "chance_of_channel_match": round(chance, 5), "max": CHANCE_MAX,
+                                  "rule": "interim (pending the statistical review): at most %d cited periods, at least %d "
+                                          "observed channels, m*(n/84)^k <= %g" % (MAX_PERIODS, MIN_CHANNELS, CHANCE_MAX)}
+            if chance > CHANCE_MAX or m > MAX_PERIODS or k < MIN_CHANNELS:
                 c["structural_supports"] = []
-                c["structural_not_counted"] = ("the only structural support (%s) was observed by the dump tool and no improbable "
-                                               "channel-table match corroborates it (chance %.3g > %g)" % (
-                                                   ", ".join(x["feature"] for x in tool_only), chance, CHANCE_MAX))
+                c["structural_not_counted"] = ("the only structural support (%s) was observed by the dump tool and is not "
+                                               "corroborated: chance %.3g (limit %g), %d cited period(s) (limit %d), %d observed "
+                                               "channel(s) (minimum %d)" % (", ".join(x["feature"] for x in tool_only), chance,
+                                                                             CHANCE_MAX, m, MAX_PERIODS, k, MIN_CHANNELS))
     eligible = [c for c in cons if len(c["supports"]) >= 2 and c["distinctive_supports"] and c["structural_supports"]]
     lead = [c for c in eligible if key(c)[:3] == key(eligible[0])[:3]] if eligible else []
     distinct_obs = [k for k in obs if k not in COARSE]

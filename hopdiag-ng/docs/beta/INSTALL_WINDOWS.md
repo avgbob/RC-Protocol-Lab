@@ -8,7 +8,7 @@
 | 4 | `cd C:\HOPDIAG-NG` then `py app\hdng_app.py --self-test` | ends with `SELF-TEST PASSED` (about 10 to 30 s) |
 | 5 | Double-click `Start-HOPDIAG-NG.cmd` | browser opens the Collections page with a green RECEIVE-ONLY badge |
 | 6 | Choose "Try it with a simulated transmitter", then "Start session" | prompts appear; the session ends on a results page |
-| 7 | Only for the module: `py -m pip install pyserial` | "Successfully installed pyserial" |
+| 7 | Nothing to install for the serial port: pyserial 3.5 is included (`host/third_party/mpmv2_cb6da60/lib/pyserial`) | - |
 
 The application needs no other package: Python's standard library and the files in the zip. If `numpy` is installed
 it is used to speed up one timing step; without it the result is the same.

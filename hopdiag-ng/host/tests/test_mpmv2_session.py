@@ -1,3 +1,6 @@
+if not hasattr(__import__("os"), "openpty"):
+    print("SKIPPED: needs a POSIX pseudo-terminal (os.openpty) for the emulated serial device; not available on this platform")
+    raise SystemExit(0)
 #!/usr/bin/env python3
 """The optional MPM-v2 bench as a collection instrument, end to end against the existing bench EMULATOR
 (sim/bench_emulator.py: a pseudo-terminal speaking the bench line protocol over a simulated transmitter, sim/synthetic_tx.py). Uses the real adapter over mpm-v2's

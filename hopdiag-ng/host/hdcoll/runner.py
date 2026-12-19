@@ -43,13 +43,47 @@ def make_world(name):
     return (dw.WORLDS.get(name) or stx.WORLDS[name])()
 
 
+def lineage(session):
+    """the chain of sessions a session's evidence comes from, root first: a follow-up session replays its parent, which
+    may itself be a follow-up (chained follow-ups are allowed; DEF-04)"""
+    chain, seen, cur = [], set(), session
+    while cur is not None and cur.id not in seen:
+        seen.add(cur.id)
+        chain.append(cur)
+        pid = (cur.meta().get("settings") or {}).get("followup_of")
+        cur = cur.coll.session(pid) if pid else None
+    return list(reversed(chain))
+
+
+def followup_requests_of(session):
+    """the requests a follow-up session was started with (saved at its start); for sessions made before that file
+    existed, the requests are rebuilt from its plan (request id, kind, operator phase, observation; no settings, which is
+    how the TX side states them)"""
+    p = os.path.join(session.dir, "followup_requests.json")
+    if os.path.isfile(p):
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    p = os.path.join(session.dir, "followup_plan.json")
+    if not os.path.isfile(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        plan = json.load(f)
+    out = []
+    for group in ("actions", "refused", "abstained"):
+        for a in plan.get(group, []):
+            out.append({"request": {"format": "hdng-acquisition-request/3", "request_id": a["request_id"], "kind": a.get("kind"),
+                                    "operator_phase": a.get("operator_phase"), "params": {}}, "resolves": a.get("resolves")})
+    return out
+
+
 class Stored:
-    """the session's stored captures as an instrument (read-only)"""
+    """stored captures as an instrument (read-only): one session's, or a whole lineage's in recorded order"""
     live = False
 
     def __init__(self, session):
-        self.s = session
-        self.items = [session.capture(e["id"]) for e in session.index()]
+        sessions = session if isinstance(session, list) else [session]
+        self.s = sessions[-1]
+        self.items = [x.capture(e["id"]) for x in sessions for e in x.index()]
         self.i = 0
         self.phase = None
         self.id = "stored"
@@ -74,9 +108,9 @@ class Stored:
 def _canon(x):
     """numbers compared by value (2 and 2.0 are the same request setting)"""
     if isinstance(x, bool) or x is None or isinstance(x, str):
-        return x
+        return x                                    # a flag is not a number: True != 1 (agreed with the TX side, DEF-23)
     if isinstance(x, (int, float)):
-        return float(x)
+        return float(x)                             # numbers by value: 2 == 2.0
     if isinstance(x, dict):
         return {k: _canon(v) for k, v in x.items()}
     if isinstance(x, (list, tuple)):
@@ -132,7 +166,7 @@ class Recording:
             rec = {k: res.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len",
                                            "trace_ms", "bursts", "bursts_without_sync")}
             rec.update(request=req, phase=self._phase, instrument=self.id, instrument_kind=r.mode,
-                       instrument_name=INSTRUMENT_NAMES.get(r.mode, r.mode),
+                       instrument_name=(r.identity or {}).get("instrument") if (r.identity or {}).get("simulated") else INSTRUMENT_NAMES.get(r.mode, r.mode),
                        provenance=(r.identity or {}).get("provenance") or {"sim": "SIMULATED", "irx4": "LIVE-UNVALIDATED", "mpmv2": "LIVE-UNVALIDATED",
                                                                           "replay": "RECORDED"}.get(r.mode, "UNKNOWN"))
             e = r.session.add_capture(rec, res.get("lines", []))
@@ -175,7 +209,18 @@ class Runner(threading.Thread):
         self._hold, self._halt, self._answer = threading.Event(), threading.Event(), None
         self._cv = threading.Condition()
         self.recovery = None
-        self._oplog = (parent or session).operator_log() if (resume or mode == "stored" or parent) else []
+        # the sessions whose captures are replayed before anything new is acquired, root first
+        if parent is not None:
+            self.replay_chain = lineage(parent)
+        elif mode == "stored":
+            self.replay_chain = lineage(session)
+        elif resume:
+            self.replay_chain = [session]
+        else:
+            self.replay_chain = []
+        # follow-ups inside that chain are executed again, in order, from their stored captures
+        self.prior_followups = [x for x in self.replay_chain if (x.meta().get("settings") or {}).get("followup_of")]
+        self._oplog = [o for x in self.replay_chain for o in x.operator_log()]
         self.link = None
         self._bench = None
         self._handles = []          # every file / port this runner opened, closed exactly once in run()'s finally
@@ -384,7 +429,7 @@ class Runner(threading.Thread):
         s = self.session
         try:
             inner = self._make()
-            stored = Stored(self.parent or s) if (self.resume or self.mode == "stored" or self.parent) else None
+            stored = Stored(self.replay_chain) if self.replay_chain else None
             self._rec = Recording(self, inner, stored)
             if self.mode != "stored":
                 s.set_status("running", instrument_identity=self.identity)
@@ -397,14 +442,23 @@ class Runner(threading.Thread):
                 import extra_stages  # noqa: PLC0415
                 extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
                 res = eng.result()
+            import followup as FU  # noqa: PLC0415
+            import store as ST  # noqa: PLC0415
+            for prior in self.prior_followups:          # earlier follow-ups of the lineage, from their stored captures
+                if self._halt.is_set():
+                    break
+                pmode = prior.meta().get("mode")
+                pplan = FU.plan(followup_requests_of(prior), pmode, findings=eng.findings, k=eng.k)
+                self.note("replaying follow-up %s: %d planned observation(s)" % (prior.id, len(pplan["actions"])))
+                FU.execute(eng, pplan, session_id=prior.id)
+                res = eng.result()
             if self.followup_requests is not None and not self._halt.is_set():
-                import followup as FU  # noqa: PLC0415
+                ST._write_json(os.path.join(s.dir, "followup_requests.json"), self.followup_requests, exclusive=True)
                 self.followup_plan = FU.plan(self.followup_requests, self.mode, findings=eng.findings, k=eng.k)
-                import store as ST  # noqa: PLC0415
                 ST._write_json(os.path.join(s.dir, "followup_plan.json"), self.followup_plan, exclusive=True)
                 self.note("follow-up: %d request(s) planned, %d refused, %d abstained" % (
                     len(self.followup_plan["actions"]), len(self.followup_plan["refused"]), len(self.followup_plan["abstained"])))
-                FU.execute(eng, self.followup_plan)
+                FU.execute(eng, self.followup_plan, session_id=s.id)
                 res = eng.result()
             stopped = self._halt.is_set()
             # a re-analysis from stored captures keeps the session's own instrument mode and identity: the frozen result
@@ -414,6 +468,7 @@ class Runner(threading.Thread):
             ident = self.identity if self.mode != "stored" else meta.get("instrument_identity")
             res["session"] = {"collection": s.coll.id, "session": s.id, "mode": src_mode,
                               "reanalysis_from_stored_captures": self.mode == "stored",
+                              "lineage": [x.id for x in self.replay_chain if x.id != s.id] + [s.id],
                               "followup_of": self.parent.id if self.parent else (meta.get("settings") or {}).get("followup_of"),
                               "stopped_by_operator": stopped,
                               "instrument_identity": ident, "receive_only": True,
