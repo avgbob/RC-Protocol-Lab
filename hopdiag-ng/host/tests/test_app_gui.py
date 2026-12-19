@@ -123,8 +123,9 @@ try:
         pg.wait_for_selector("text=held the throttle a little above half")
         check(True, "a note is added to the session")
         pg.click("#rea")
-        pg.wait_for_selector("text=Channel activity", timeout=120000)
-        time.sleep(1.0)
+        pg.wait_for_selector("#msg .note")                                   # "Re-analysing..." shown
+        pg.wait_for_selector("#msg .note", state="detached", timeout=120000)  # page redrawn when it is done
+        pg.wait_for_selector("text=Channel activity")
         check("250000 bit/s" in pg.inner_text("main"), "re-analysis from stored captures shows the same rate")
         pg.goto("http://127.0.0.1:%d/#/caps" % PORT)
         pg.wait_for_selector("text=What the module can and cannot do")
@@ -139,7 +140,12 @@ try:
         pg.click("#ver")
         pg.wait_for_selector("text=match their recorded hashes")
         pg.click("#exp")
-        pg.wait_for_selector("text=Exported")
+        try:
+            pg.wait_for_selector("text=Exported", timeout=20000)
+        except Exception:  # noqa: BLE001
+            print("   page says:", repr(pg.inner_html("#msg"))[:300], pg.locator(".err").count())
+            pg.screenshot(path="/tmp/hdng_gui_fail.png", full_page=True)
+            raise
         check(True, "hash check and export from the collection page")
         check(not ext, "the page made no request to another host (%s)" % ext[:2])
         errors = [e for e in errors if "400 (Bad Request)" not in e]      # the refused IRX4 start above is expected

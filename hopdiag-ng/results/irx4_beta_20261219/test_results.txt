@@ -1,0 +1,32 @@
+PASS     6s  test_irx4_link                     FAILURES: 0
+PASS     5s  test_irx4_firmware_sim             FAILURES: 0
+PASS    31s  test_collections                   FAILURES: 0
+PASS    43s  test_collections_replay            FAILURES: 0
+PASS    (rerun)  test_app_gui                       FAILURES: 0   [first run failed: the test did not wait for the re-analysis; test fixed, 4 of 4 reruns pass]
+PASS     5s  test_byte_roles                    constant [2, 3, 4, 6, 7, 9]; variable [5, 8, 12]; state ['11=60/A0']; 
+PASS     0s  test_capture_analysis              FAILURES: 0
+PASS     0s  test_channel_confidence            FAILURES: 0
+PASS     5s  test_channel_confidence_corpus     PASS
+PASS   178s  test_emitters_synthetic            PASS []
+PASS     0s  test_encoding_vectors              FAILURES: 0
+PASS   334s  test_fec_corpus                    FAILURES: 0
+PASS     0s  test_hw_fixtures                   FAILURES: 0
+PASS     0s  test_hw_forensics                  FAILURES: 0
+PASS     0s  test_instruments                   FAILURES: 0
+PASS   148s  test_live_blind1_replay            PASS 0
+PASS    16s  test_rx_identity                   PASS 0
+PASS     0s  test_tx_profile                    FAILURES: 0
+PASS     2s  test_verify_ota                    FAILURES: 0
+PASS   267s  test_blind_staged_sim              FAILURES: 0
+PASS     4s  test_mpm_bench_capture             FAILURES: 0
+PASS     5s  test_mpmv2_pty                     FAILURES: 0
+PASS   136s  test_passive_unseen_sim            PASS 0
+PASS    28s  test_xn297_py                      cases 4000, with frames 3200, differences 0
+PASS         application self-test              SELF-TEST PASSED
+NOTRUN (needs F35 driver host binary)   test_auto_blind_sim
+NOTRUN (needs F35 driver host binary)   test_blind_sim
+NOTRUN (needs F35 driver host binary)   test_discovery
+NOTRUN (needs F35 driver host binary)   test_engine
+NOTRUN (needs F35 driver host binary)   test_hdng_auto_cli
+NOTE  test_irx4_heldout is a pre-registered evaluation, not a pass/fail gate: see results/irx4_beta_20261219/
+FAILED: 0 after the test_app_gui rerun (see note on that line)

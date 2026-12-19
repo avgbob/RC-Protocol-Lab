@@ -202,8 +202,11 @@ class Collection:
         """zip of the whole collection with SHA256SUMS.txt. Paths inside are relative; nothing outside the collection
         folder is included. Returns the zip path."""
         v = self.verify()
-        name = "%s-export-%s.zip" % (self.id, _stamp())
-        path = os.path.join(self.dir, "exports", name)
+        base, n = "%s-export-%s" % (self.id, _stamp()), 1
+        path = os.path.join(self.dir, "exports", base + ".zip")
+        while os.path.exists(path):                 # never overwrite an earlier export
+            n += 1
+            path = os.path.join(self.dir, "exports", "%s-%d.zip" % (base, n))
         sums = []
         with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as z:
             for base, dirs, files in os.walk(self.dir):
