@@ -88,7 +88,7 @@ says what it could not establish and why, and does not guess.
 | Second-chip checks | A7105 cross-check | none |
 | Transmit | not possible in the firmware (guarded) | possible in the bench firmware; refused by the host adapter's guard |
 | Validated on hardware | no | the bench was used on hardware for the 18 Dec corpus with the earlier command-line tools; its use through this application is **not** validated |
-| Tested here | simulator; historical replay | bench emulator (`sim/mpmv2_emulator.py`, SIMULATED) over the real adapter; historical replay of the 18 Dec corpus, which this bench recorded |
+| Tested here | simulator; historical replay | existing bench emulator (`sim/bench_emulator.py`, SIMULATED) over the real adapter; historical replay of the 18 Dec corpus, which this bench recorded |
 
 ## 5. Receive-only enforcement
 

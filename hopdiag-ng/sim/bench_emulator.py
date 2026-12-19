@@ -171,7 +171,8 @@ class Emulator:
         cf = self.cfg
         if c == "info":
             self.out("@ok bench=1 sniffer=13 dev=cc2652p phy=%s rate=%d ch=%d framing=%s esb=0 ack=0 pwr=0x7217 "
-                     "trim=0 autotrim=off hposc=0 chip=cc2652p" % (cf["preset"], cf["rate"], cf["ch"], "xn297" if cf["xn"] else "raw"))
+                     "trim=0 autotrim=off hposc=0 chip=cc2652p emulator=bench_emulator simulated=1"
+                     % (cf["preset"], cf["rate"], cf["ch"], "xn297" if cf["xn"] else "raw"))   # identifies itself: never taken for the bench
         elif c == "preset":
             rates = {"nrf1m": 1000000, "nrf250k": 250000, "nrf2m": 2000000, "nrf2mble": 2000000, "xn250k": 250000,
                      "gfsk1m": 1000000, "dsm": 1000000}

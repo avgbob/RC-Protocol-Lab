@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The optional MPM-v2 bench as a collection instrument, end to end against the bench EMULATOR (sim/mpmv2_emulator.py:
-a pseudo-terminal speaking the bench line protocol over a simulated transmitter). Uses the real adapter over mpm-v2's
+"""The optional MPM-v2 bench as a collection instrument, end to end against the existing bench EMULATOR
+(sim/bench_emulator.py: a pseudo-terminal speaking the bench line protocol over a simulated transmitter, sim/synthetic_tx.py). Uses the real adapter over mpm-v2's
 own unmodified tools/bench/mpm_bench.py and the engine's existing LiveInstrument. SIMULATED: no bench, no radio.
 
 Checks: the session names the instrument and is labelled SIMULATED (emulator), every capture record carries the
@@ -20,8 +20,8 @@ if not os.environ.get("MPMV2_DIR"):
 H = os.path.dirname(os.path.abspath(__file__))
 R = os.path.abspath(os.path.join(H, "..", ".."))
 sys.path[:0] = [os.path.join(R, "host", "hdcoll"), os.path.join(R, "sim")]
-import demo_worlds as dw  # noqa: E402
-import mpmv2_emulator as EM  # noqa: E402
+import bench_emulator as BE  # noqa: E402
+import synthetic_tx as STX  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
@@ -36,13 +36,14 @@ def check(ok, what):
 
 T = tempfile.mkdtemp(prefix="hdng_mpmv2_")
 c = ST.Store(T).create("bench", controls=[["throttle", "oneway"], ["steering", "centred"]])
-emu = EM.BenchEmulator(dw.DemoWorld())
+world = STX.gfsk250k()
+emu = BE.Emulator(world, speed=25.0, seed=5)
 ctl = [("throttle", "oneway"), ("steering", "centred")]
 s = c.new_session("mpmv2", {"kind": "mpmv2", "port": emu.port}, {"seconds": 2.0, "mode": "mpmv2"})
 r = RN.Runner(s, "mpmv2", controls=ctl, seconds=2.0, port=emu.port, auto_operator=True, budget=60)
-r._op_hook = lambda phase, prompt, controls: setattr(emu, "phase", phase)       # the simulated operator moves the simulated transmitter
+r._op_hook = lambda phase, prompt, controls: setattr(world, "tx_on", phase not in ("tx_off", "rx_only"))   # the simulated operator
 r.run()
-emu.close()
+emu.stop_flag.set()
 check(r.status == "finished", "MPM-v2 (emulator) session finished (%s %s)" % (r.status, r.error))
 m = s.meta()
 ident = m.get("instrument_identity") or {}
@@ -56,16 +57,18 @@ res = s.load("result.json")
 check(res and {f.get("provenance") for f in res["findings"]} == {"SIMULATED"} and res["session"]["instrument"].startswith("MPM-v2")
       and not res["session"]["hardware"], "findings SIMULATED; result names the MPM-v2 bench; not hardware")
 F = {f["id"]: f for f in res["findings"]}
-check(F.get("rate", {}).get("value", {}).get("rate") == 250000, "the engine works through the bench path: rate 250000 (%s)" % F.get("rate", {}).get("statement", "")[:80])
+check(F.get("rate", {}).get("value", {}).get("rate") == world.truth["rate"], "the engine works through the bench path: rate 250000 (%s)" % F.get("rate", {}).get("statement", "")[:80])
 check("fast_family" not in F and "a7105_check" not in F, "IRX4 chip stages (XN297 preamble, A7105 cross-check) not run on the bench")
-check(not emu.transmit_seen and all(l.split()[0] in ("stop", "info", "preset", "phy", "ch", "sync", "rxraw", "rssiscan", "rssitrace", "chplan")
-                                    for l in emu.received if l.split()), "only receive commands reached the emulated bench (%d lines)" % len(emu.received))
+sent = [l.split()[2] for l in open(s.transcript_path(), encoding="utf-8").read().splitlines() if len(l.split()) > 3 and l.split()[2] == ">"]
+cmds = [l.split()[3] for l in open(s.transcript_path(), encoding="utf-8").read().splitlines() if len(l.split()) > 3 and l.split()[2] == ">"]
+check(cmds and all(c in ("stop", "info", "preset", "phy", "ch", "sync", "rxraw", "rssiscan", "rssitrace", "chplan") for c in cmds),
+      "only receive commands were sent to the emulated bench (%d commands, %s)" % (len(cmds), sorted(set(cmds))))
 h = s.load("hypotheses.json")
 ne = h["next_experiment"]
 check(ne["instrument"].startswith("MPM-v2") and (ne["abstain"] or "rssi" in ne["choice"]["feasibility"] or "rxraw" in ne["choice"]["feasibility"] or "channel" in ne["choice"]["feasibility"]),
       "the hypothesis layer plans for the MPM-v2 bench (%s)" % ne["instrument"])
 tr = open(s.transcript_path(), encoding="utf-8").read()
-check("emulator=hdrx-pysim" in tr, "the transcript holds the emulator's own identification")
+check("emulator=bench_emulator" in tr, "the transcript holds the emulator's own identification")
 
 # no silent fallback
 s2 = c.new_session("mpmv2", {"kind": "mpmv2", "port": "/dev/nonexistent-bench"}, {"seconds": 2.0, "mode": "mpmv2"})
