@@ -39,7 +39,7 @@ svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10
  <h1>HOPDIAG-NG Collections</h1>
  <span class="badge b-rx" title="This application can only configure a receiver and read captured data. It has no transmit, bind or replay function.">RECEIVE-ONLY</span>
  <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
- <nav aria-label="Main"><a href="#/">Collections</a><a href="#/caps">What the module can do</a></nav>
+ <nav aria-label="Main"><a href="#/">Collections</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
  <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
  <span class="mut small">__VERSION__ · candidate, not hardware-validated</span>
 </header>
@@ -59,9 +59,26 @@ function go(h){location.hash=h;}
 window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
- try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="run")await runView();
+ try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();
   else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
+/* ---------------------------------------------------------------- hardware check */
+function hwView(){main.innerHTML=`<h2>Hardware check</h2>
+ <p>Lists the serial devices this computer knows, with their USB identifiers and drivers, and says which could be the IRX4 module or the Sonoff dongle. <b>No device is opened and nothing is sent.</b> A report is saved in your Collections folder.</p>
+ <p><button id="hwgo">Check attached devices</button></p><div id="hwout"></div>`;
+ $("#hwgo").onclick=act(async()=>{const r=await api("hwdiag","POST",{});const S=r.summary;
+  const row=x=>`<tr><td>${esc(x.port||"(no port)")}</td><td>${esc(x.vid_pid||"")}</td><td>${esc(x.what||x.candidate)}${x.caution?`<br><span class="small mut">${esc(x.caution)}</span>`:""}</td><td>${esc(x.driver_service||"")} ${x.driver_ok===false?`<span class="badge b-bad">${esc(x.problem||"problem")}</span>`:x.driver_ok?'<span class="badge b-ok">driver working</span>':""}${x.driver_hint&&x.driver_ok===false?`<br><span class="small">${esc(x.driver_hint)}</span>`:""}</td><td>${esc(x.firmware_state||"")}</td></tr>`;
+  $("#hwout").innerHTML=`<p>${S.irx4_candidates.length?`Possible IRX4 module: <b>${esc(S.irx4_candidates.join(", "))}</b> (firmware not yet identified). `:"No STM32 module port found. "}${S.sonoff_candidates.length?`Possible Sonoff dongle: <b>${esc(S.sonoff_candidates.join(", "))}</b>. `:"No Sonoff dongle candidate found. "}${S.modules_in_bootloader.length?`A module is in its bootloader (flashing mode). `:""}${S.driver_problems.length?`<b>Driver problems:</b> ${esc(S.driver_problems.join(", "))}.`:""}</p>
+  <table><thead><tr><th scope="col">Port</th><th scope="col">USB ID</th><th scope="col">Could be</th><th scope="col">Driver</th><th scope="col">Firmware</th></tr></thead><tbody>${r.ports.map(row).join("")}${r.devices_without_port.map(row).join("")}</tbody></table>
+  <p class="small mut">${esc(r.method)}. ${r.saved_to?"Saved: "+esc(r.saved_to):""}</p>
+  <details class="card"><summary>Identify the firmware on one port (needs your approval)</summary>
+   <p>Step 1 opens the port and <b>only listens</b> (35 seconds; nothing is sent). HOPDIAG 3.x and the Sonoff bench identify themselves this way. Step 2, only if step 1 found nothing, sends the single word <code>info</code>, which the receive-only firmware answers. Before either step: <b>radio off</b> (HOPDIAG 3.x transmits whenever the radio drives it), motors disconnected.</p>
+   <label for="idp">Port</label><select id="idp">${r.ports.filter(x=>x.vid_pid).map(x=>`<option>${esc(x.port)}</option>`).join("")}</select>
+   <p><button class="sec" id="idl">Step 1: listen</button> <button class="sec" id="idq">Step 2: send info</button></p><div id="idout"></div></details>`;
+  const ask=async(step)=>{const port=$("#idp").value;const want="I approve opening "+port;const c=prompt(`To ${step==="listen"?"open "+port+" and listen (nothing sent)":"send info to "+port}, type exactly:\n${want}`);if(c===null)return;
+   $("#idout").innerHTML='<div class="note">Working… (up to 35 s)</div>';const r2=await api("identify","POST",{port,step,confirm:c});
+   $("#idout").innerHTML=`<p><b>${esc(r2.state)}</b>: ${esc(r2.firmware)}. ${esc(r2.note||"")}</p><p class="small mut">Basis: ${esc(r2.basis)}; ${r2.lines_seen} line(s) received.</p>`;};
+  $("#idl").onclick=act(()=>ask("listen"));$("#idq").onclick=act(()=>ask("probe"));});}
 /* ---------------------------------------------------------------- home */
 async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
  const list=collections.filter(c=>showArch||!c.archived);

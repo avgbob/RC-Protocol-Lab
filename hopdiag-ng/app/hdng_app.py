@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 import os
 import re
 import secrets
@@ -118,6 +119,32 @@ def api(method, path, q, body):
                 "sim_worlds": RN.SIM_WORLDS, "corpora": sorted(APP["corpora"]), "capabilities": CAPS, "checks": CHECKS,
                 "instruments": instruments(),
                 "allowlist": sorted(L.ALLOWED)}
+    if p == ["hwdiag"] and method == "POST":
+        import hwdiag as HW  # noqa: PLC0415
+        return HW.run(st.root)                                # opens nothing; saves the report in the Collections folder
+    if p == ["identify"] and method == "POST":
+        # firmware identification of ONE named port, only with the operator's explicit confirmation for that port
+        import identify as ID  # noqa: PLC0415
+        if running():
+            raise ApiError("a session is running")
+        port, step = str(body.get("port", "")), body.get("step")
+        if not re.fullmatch(r"[A-Za-z0-9/._-]+", port) or step not in ("listen", "probe"):
+            raise ApiError("give a port and the step (listen or probe)")
+        if body.get("confirm") != "I approve opening %s" % port:
+            raise ApiError("not confirmed: type the confirmation exactly as shown")
+        if step == "probe" and (APP.get("identified", {}).get(port, {}).get("state") != ID.UNIDENTIFIED or
+                                not APP.get("identified", {}).get(port, {}).get("listened")):
+            raise ApiError("probe only after listening on %s found nothing identifying" % port)
+        lines, ident = ID.listen(port, float(body.get("seconds", 35))) if step == "listen" else ID.probe(port)
+        ident.update(port=port, step=step, lines_seen=len(lines), listened=True)
+        APP.setdefault("identified", {})[port] = ident
+        d = os.path.join(st.root, "hardware-checks")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "identify-%s-%s-%s.json" % (re.sub(r"\W", "_", port), step, time.strftime("%Y%m%d-%H%M%S"))), "x",
+                  encoding="utf-8") as f:
+            json.dump({"format": "hdng-identify/1", "port": port, "step": step, "sent": [] if step == "listen" else ["info"],
+                       "lines": lines[:200], "identification": ident}, f, indent=1)
+        return ident
     if p == ["ports"]:
         import ports as PO  # noqa: PLC0415
         inv = PO.inventory()

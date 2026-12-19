@@ -33,6 +33,7 @@ SIM_WORLDS = {
     "gfsk250k": "Simulated 12-channel hopping link at 250 kbit/s (earlier test world)",
     "esb1m": "Simulated 1 Mbit/s link: outside the module's blind envelope (shows the limits)",
     "spread": "Simulated spread-spectrum style transmitter: energy and timing only",
+    "dualsync_dev": "Simulated link whose bind frames and operational link use different sync words",
 }
 
 
@@ -80,6 +81,7 @@ class Recording:
     def __init__(self, runner, inner, stored=None):
         self.r, self.inner, self.stored = runner, inner, stored
         self.live = getattr(inner, "live", False) if inner is not None else False
+        self.virtual_time = getattr(inner, "virtual_time", False) if inner is not None else False
         self.id = getattr(inner, "id", "stored")
         self._phase = None
         self.family_sync = getattr(inner, "family_sync", False)
@@ -377,6 +379,11 @@ class Runner(threading.Thread):
         except L.NotReceiveOnly as e:
             self._fail("not the receive-only firmware", str(e))
         except Exception as e:  # noqa: BLE001
+            import traceback  # noqa: PLC0415
+            try:                                 # the full trace goes into the session's progress log for diagnosis
+                self.note("internal error, trace: " + traceback.format_exc()[-2000:])
+            except Exception:  # noqa: BLE001
+                pass
             self._fail("error", "%s: %s" % (type(e).__name__, e))
         finally:
             try:
