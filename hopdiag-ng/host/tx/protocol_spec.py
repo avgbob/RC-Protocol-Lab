@@ -241,6 +241,27 @@ def reassess(previous, session, analysis):
         "previous_candidate_invalidated": previous["candidate"] is not None and
             (current["candidate"] is None or previous["source"]["result_sha256"] != current["source"]["result_sha256"]),
         "fresh_review_required": True}
+    # Acquisition success is not resolution. Compare the actual frozen findings
+    # and remaining requirements, never promote a survey or observation count.
+    pending = {m["property"] for m in current["missing_information"]}
+    evidence = (new.get("followup_evidence", {}).get("value") or {})
+    outcomes = evidence.get("results", [])
+    refused = evidence.get("refused", [])
+    dispositions = []
+    for item in previous["missing_information"]:
+        name = item["property"]
+        got = [r for r in outcomes if r.get("resolves") == name]
+        blocked = [r for r in refused if r.get("resolves") == name]
+        finding = new.get(name, {})
+        disposition = "still_missing" if name in pending else "no_longer_requested_unconfirmed"
+        if name not in pending and finding.get("status") == "measured" and old.get(name, {}).get("value") != finding.get("value"):
+            disposition = "new_finding_requires_review"
+        dispositions.append({"property": name, "disposition": disposition,
+                             "evidence_obtained": any(r.get("evidence_obtained") is True for r in got),
+                             "acquisition_results": got, "refusals": blocked,
+                             "finding_status": finding.get("status", "unresolved"),
+                             "resolution_confirmed": False})
+    current["reassessment"]["property_dispositions"] = dispositions
     validate(current)
     return current
 
@@ -270,6 +291,16 @@ def validate(report):
         bridge.require(item.get("property") in REQUIREMENTS and item.get("blocks") and request.get("active") is False and
                        request.get("acquisition", {}).get("params") == {} and
                        request["acquisition"].get("resolves") == item["property"], "invalid or parameter-hardcoded passive request")
+    if "reassessment" in report:
+        reevaluation = report["reassessment"]
+        bridge.require(reevaluation.get("fresh_review_required") is True and isinstance(reevaluation.get("property_dispositions"), list), "invalid reassessment")
+        remaining = {item["property"] for item in report["missing_information"]}
+        for item in reevaluation["property_dispositions"]:
+            bridge.require(item.get("resolution_confirmed") is False and
+                           item.get("disposition") in ("still_missing", "no_longer_requested_unconfirmed", "new_finding_requires_review") and
+                           (item["disposition"] == "still_missing") == (item["property"] in remaining) and
+                           item.get("evidence_obtained") == any(r.get("evidence_obtained") is True for r in item.get("acquisition_results", [])),
+                           "invalid acquisition/resolution disposition")
     candidate = report.get("candidate")
     bridge.require((candidate is not None) == (report["decision"] == "offline-candidate-requires-review"), "candidate/decision mismatch")
     if candidate:

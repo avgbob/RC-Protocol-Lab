@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile the unchanged IRX4 receive source into a new offline build directory.
 
-Uses the existing Multi4in1 board package and its post-build signature hook.
+Uses the existing Multi4in1 board package with an unsigned inspection image by default.
 No upload, port detection, signature rewriting, or bootloader changes.
 """
 import argparse
@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 from inspect_irx4_image import inspect, compare
 
@@ -21,7 +22,18 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(out, cli="arduino-cli", reference=None, unsigned_inspection=False):
+def inspection_hook(platform=sys.platform):
+    """Suppress the MultiProtocol-only footer generator, not any device check."""
+    if platform == "win32":
+        return "recipe.hooks.objcopy.postobjcopy.01.pattern.windows=cmd /c exit 0"
+    if platform.startswith("linux"):
+        return "recipe.hooks.objcopy.postobjcopy.01.pattern.linux64=/bin/true"
+    if platform == "darwin":
+        return "recipe.hooks.objcopy.postobjcopy.01.pattern.macosx=/usr/bin/true"
+    raise RuntimeError("unsupported build host: " + platform)
+
+
+def build(out, cli="arduino-cli", reference=None, unsigned_inspection=True):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=False)
     version = subprocess.check_output([cli, "version"], text=True).strip()
@@ -41,7 +53,7 @@ def build(out, cli="arduino-cli", reference=None, unsigned_inspection=False):
     if unsigned_inspection:
         # Override only the post-objcopy formatter for a deliberately unsigned
         # inspection image. No flags or signature are synthesized.
-        command.extend(["--build-property", "recipe.hooks.objcopy.postobjcopy.01.pattern.windows=cmd /c exit 0"])
+        command.extend(["--build-property", inspection_hook()])
     command.append(str(sketch / "irx4_rx.ino"))
     result = subprocess.run(command, capture_output=True, text=True)
     (out / "compile.log").write_text(result.stdout + result.stderr, encoding="utf-8")
@@ -55,11 +67,14 @@ def build(out, cli="arduino-cli", reference=None, unsigned_inspection=False):
     artifact = out / ("hdng-rx-irx4plus-UNSIGNED-INSPECTION-ONLY.bin" if unsigned_inspection else "hdng-rx-irx4plus-UNTESTED.bin")
     shutil.copyfile(out / "build/irx4_rx.ino.bin", artifact)
     inspection = inspect(artifact)
+    if unsigned_inspection and inspection["signature"] is not None:
+        raise RuntimeError("unexpected MultiProtocol footer on inspection-only image")
     if reference:
         inspection = compare(inspection, inspect(reference))
     report = {"format": "hdng-offline-irx4-build/1", "source_sha256": sources, "arduino_cli": version,
               "board_core": "multi4in1:STM32F1@1.3.1", "command": command, "image": inspection,
-              "unsigned_inspection": unsigned_inspection,
+              "unsigned_inspection": unsigned_inspection, "build_host": sys.platform,
+              "image_body_sha256": inspection.get("candidate", inspection)["body_sha256"],
               "hardware_tx_enabled": False, "hardware_validated": False, "flash_authorized": False}
     (out / "manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
@@ -70,6 +85,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     parser.add_argument("--cli", default="arduino-cli")
     parser.add_argument("--reference")
-    parser.add_argument("--unsigned-inspection", action="store_true", help="skip Windows signature hook; output is inspection-only")
+    parser.add_argument("--unsigned-inspection", action="store_true", default=True, help="compile the standalone unsigned inspection image (default)")
     args = parser.parse_args()
     print(json.dumps(build(args.out, args.cli, args.reference, args.unsigned_inspection), indent=2))

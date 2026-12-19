@@ -52,7 +52,7 @@ def inspect(path):
             findings.append("signature lacks bootloader-support or application bootloader-check marker")
     else:
         findings.append("no recognized MultiProtocol signature at end of image")
-    return {"path": str(path), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "body_bytes": body_size,
+    return {"path": str(path), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "body_bytes": body_size, "body_sha256": hashlib.sha256(data[:body_size]).hexdigest(),
             "assumed_application_base": hex(APP_BASE), "initial_sp": hex(sp), "reset_vector": hex(reset),
             "signature": signature, "findings": findings, "hardware_validation": False, "flash_authorized": False}
 
