@@ -1,4 +1,4 @@
-﻿"""TX missing evidence -> RX follow-up -> sealed reassessment (simulation only)."""
+"""TX missing evidence -> RX follow-up -> sealed reassessment (simulation only)."""
 import hashlib
 import json
 from pathlib import Path
@@ -42,6 +42,11 @@ updated = spec.reassess(initial, child, Path(child.latest_analysis()).name)
 assert updated['candidate'] is None and updated['source']['result_sha256'] != initial['source']['result_sha256']
 assert updated['reassessment']['fresh_review_required']
 assert updated['observations']['followup_evidence']['value']['results']
+progress = updated['reassessment']['property_dispositions']
+assert any(p['evidence_obtained'] and p['disposition'] == 'still_missing' for p in progress), progress
+assert any(p['refusals'] and not p['evidence_obtained'] for p in progress), progress
+assert not any(p['resolution_confirmed'] for p in progress)
+print('Acquisition success remains distinct from property resolution')
 assert any(x['session'] == child.id for x in updated['observations']['followup_evidence']['captures'])
 assert any(x['session'] == parent.id for o in updated['observations'].values() for x in o['captures'])
 assert c.verify()['ok']

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Validate the published examples against JSON Schema and the semantic gate.
 Requires jsonschema==4.23.0 (isolated test dependency).
 """
@@ -43,3 +43,22 @@ for mutate in (lambda r: r.update(armed=True), lambda r: r["observations"]["rate
     else:
         raise AssertionError("semantic validator accepted malformed report")
 print("PASS: all examples and five invalid-contract cases")
+
+# A successful follow-up acquisition cannot mark an unresolved property confirmed.
+feedback = copy.deepcopy(complete)
+prop = feedback['missing_information'][0]['property']
+feedback['reassessment'] = {'previous_spec_sha256': '0' * 64, 'previous_result_sha256': '1' * 64,
+    'changed_properties': [], 'previous_candidate_invalidated': True, 'fresh_review_required': True,
+    'property_dispositions': [{'property': prop, 'disposition': 'still_missing', 'evidence_obtained': True,
+        'acquisition_results': [{'evidence_obtained': True}], 'refusals': [], 'finding_status': 'unresolved', 'resolution_confirmed': False}]}
+validator.validate(feedback)
+assert protocol_spec.validate(feedback)
+feedback['reassessment']['property_dispositions'][0]['resolution_confirmed'] = True
+assert not validator.is_valid(feedback)
+try:
+    protocol_spec.validate(feedback)
+except bridge.Rejected:
+    pass
+else:
+    raise AssertionError('successful capture incorrectly resolved property')
+print('PASS: acquisition versus resolution schema gate')

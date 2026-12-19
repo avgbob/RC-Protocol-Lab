@@ -159,7 +159,8 @@
         "previous_result_sha256",
         "changed_properties",
         "previous_candidate_invalidated",
-        "fresh_review_required"
+        "fresh_review_required",
+        "property_dispositions"
       ],
       "properties": {
         "previous_spec_sha256": {
@@ -170,6 +171,48 @@
         },
         "fresh_review_required": {
           "const": true
+        },
+        "property_dispositions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "property",
+              "disposition",
+              "evidence_obtained",
+              "acquisition_results",
+              "refusals",
+              "finding_status",
+              "resolution_confirmed"
+            ],
+            "properties": {
+              "property": {
+                "type": "string"
+              },
+              "disposition": {
+                "enum": [
+                  "still_missing",
+                  "no_longer_requested_unconfirmed",
+                  "new_finding_requires_review"
+                ]
+              },
+              "evidence_obtained": {
+                "type": "boolean"
+              },
+              "acquisition_results": {
+                "type": "array"
+              },
+              "refusals": {
+                "type": "array"
+              },
+              "finding_status": {
+                "$ref": "#/$defs/status"
+              },
+              "resolution_confirmed": {
+                "const": false
+              }
+            }
+          }
         }
       }
     },

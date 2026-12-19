@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Real frozen evidence -> protocol assessment -> existing codec/scheduler round-trip.
 
 Usage: test_protocol_spec.py BUILD_DIRECTORY [EXAMPLE_OUTPUT_DIRECTORY]
@@ -17,6 +17,7 @@ sys.path[:0] = [str(ROOT / "host/hdcoll"), str(ROOT / "host/tx"), str(ROOT / "ho
                 str(ROOT / "host/xn297probe"), str(ROOT / "host/passive"), str(ROOT / "tools")]
 import bridge
 import protocol_spec as spec
+import api as tx_api
 import store
 import runner
 import flow
@@ -103,13 +104,16 @@ run = runner.Runner(rx, "replay", controls=[("throttle", "oneway"), ("steering",
 run.run()
 assert run.status == "finished", run.error
 analysis = Path(rx.latest_analysis())
-report = spec.assess(rx, analysis.name, bridge.TEMPLATE)
+report = tx_api.assess(rx, analysis.name, bridge.TEMPLATE)
 assert report["decision"] == "offline-candidate-requires-review" and report["hardware_capability"]["status"] == "unsupported"
 assert report["candidate"] and all("offline-candidate" not in m["blocks"] for m in report["missing_information"])
 examples["kf8xx"] = report
-doc = bridge.handoff(rx, analysis.name)
-approval = bridge.review(rx, analysis.name, doc, bridge.digest(doc), "offline protocol regression", bridge.TEMPLATE, bridge.SCOPE)
+prepared = tx_api.prepare_review(rx, analysis.name)
+doc = prepared["handoff"]
+approval = tx_api.approve_review(rx, analysis.name, doc, prepared["handoff_sha256"], "offline protocol regression", prepared["profile"], prepared["scope"])
 tx, events = bridge.simulate(rx, analysis.name, doc, approval, build / "unit_host.exe")
+service = tx_api.simulate_reviewed(rx, analysis.name, doc, approval, build / "unit_host.exe", slots=2)
+assert service["frames"] == 2 and service["provenance"] == "SIMULATED" and not service["armed"]
 # This is the discovery engine's actual Q8 decoder with the frozen framing cell,
 # not a fresh blind discovery of an artificial transmitter.
 cell = doc["observations"]["framing"]["value"]
@@ -128,7 +132,7 @@ for finding in result["findings"]:
 raw = json.dumps(result, sort_keys=True).encode()
 (Path(directory) / "result.json").write_bytes(raw)
 (Path(directory) / "result.sha256").write_text(bridge.sha(raw) + "  result.json\n", encoding="utf-8")
-reassessed = spec.reassess(report, rx, next_id)
+reassessed = tx_api.assess(rx, next_id, bridge.TEMPLATE, previous=report)
 assert reassessed["decision"] == "blocked" and reassessed["candidate"] is None and reassessed["reassessment"]["previous_candidate_invalidated"]
 assert reassessed["comparisons"][0]["property"] == "rate" and reassessed["comparisons"][0]["status"] == "contradicted"
 assert any(m["property"] == "rate" and "offline-candidate" in m["blocks"] for m in reassessed["missing_information"])
