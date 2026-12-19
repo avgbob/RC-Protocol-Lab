@@ -299,6 +299,7 @@ class Runner(threading.Thread):
             n, d = AN.finish(s, res, note="stopped by the operator: partial result" if stopped else None)
             try:
                 AN.compare(s)
+                AN.hypothesise(s)
             except Exception as e:  # noqa: BLE001
                 self.note("comparison step failed: %s" % e)
             self.files = sorted(os.listdir(d))

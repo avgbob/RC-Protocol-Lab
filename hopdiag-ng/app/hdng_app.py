@@ -23,13 +23,13 @@ from urllib.parse import parse_qs, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4")]
+sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4"), os.path.join(ROOT, "host", "imports")]
 import derive as AN  # noqa: E402
 import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.2.1-candidate"
+VERSION = "0.3.0-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}}
@@ -68,6 +68,7 @@ def session_view(s):
     idx = s.index()
     out = {"meta": m, "captures": idx, "annotations": s.annotations(), "operator": s.operator_log(), "analyses": s.analyses(),
            "inventory": s.load("inventory.json"), "next": s.load("next.json"), "comparison": s.load("comparison.json"),
+           "hypotheses": _slim(s.load("hypotheses.json")), "labels": s.load("label_comparison.json"),
            "report_html": bool(s.latest_analysis() and os.path.isfile(os.path.join(s.latest_analysis(), "report.html")))}
     res = s.load("result.json") or {}
     out["findings"] = [{"id": f["id"], "label": f["label"], "statement": f["statement"], "evidence": f.get("evidence"), "phase": f.get("phase")}
@@ -92,6 +93,16 @@ def session_view(s):
                             "chip": rec.get("chip"), "points": pts})
     out["surveys"] = surveys
     return out
+
+
+def _slim(h):
+    """the hypothesis file for the page: leading and a few more candidates in full, the contradicted ones by name and reason"""
+    if not h:
+        return None
+    return {"leading": h["leading"], "confidence_statement": h["confidence_statement"], "abstain": h["abstain"], "database": h["database"],
+            "observations": h["observations"], "consistent": h["consistent"][:8], "consistent_total": len(h["consistent"]),
+            "contradicted": [{"protocol": c["protocol"], "contradictions": c["contradictions"][:2]} for c in h["contradicted"][:12]],
+            "contradicted_total": len(h["contradicted"]), "next_experiment": h.get("next_experiment")}
 
 
 def api(method, path, q, body):
@@ -149,6 +160,17 @@ def api(method, path, q, body):
             return c.verify()
         if method == "POST" and p[2] == "export":
             return {"file": os.path.basename(c.export()), "folder": os.path.join(c.dir, "exports")}
+        if method == "POST" and p[2] == "import-dump":
+            if running():
+                raise ApiError("a session is running")
+            import flow  # noqa: PLC0415
+            path = os.path.expanduser(os.path.expandvars(str(body.get("path", "")).strip().strip('"')))
+            if not os.path.isfile(path):
+                raise ApiError("no such file: type the full path of a capture dump on this computer")
+            if os.path.getsize(path) > 64 << 20:
+                raise ApiError("file larger than 64 MB")
+            s = flow.import_dump(c, path, user_labels=str(body.get("labels", ""))[:200], source_note=str(body.get("source", ""))[:300])
+            return {"collection": c.id, "session": s.id}
         if p[2] == "sessions" and len(p) == 3 and method == "POST":
             return start_session(c, body)
         if p[2] == "sessions" and len(p) >= 4:

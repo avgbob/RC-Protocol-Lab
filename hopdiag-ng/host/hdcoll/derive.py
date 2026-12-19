@@ -94,6 +94,8 @@ def capture_class(rec, lines):
         return {"refused": "refused setting", "no_response": "no response", "host_refused": "host refused",
                 "corpus_gap": "not recorded"}.get(o, "device error")
     k = rec.get("request", {}).get("kind")
+    if k == "import":
+        return "imported packets" if lines else "imported, no packets"
     if k == "rxraw":
         raws = [l.split()[3] for l in lines if l.startswith("@raw") and len(l.split()) > 3]
         if not raws:
@@ -189,6 +191,8 @@ def next_captures(res, inv):
 PROVENANCE = {"sim": ("SIMULATED", "Every value comes from a simulated transmitter and a simulated module. Nothing here was received by "
                               "hardware. The label under it says what kind of evidence it would be on real captures."),
               "replay": ("RECORDED", "Replay of captures recorded earlier with another instrument; not captured by the IRX4."),
+              "import": ("RECORDED", "Imported capture file, recorded by someone else's tool; origin as stated in its provenance record. "
+                                     "Not captured by this application, and not evidence that the IRX4 capture path works."),
               "irx4": ("LIVE-UNVALIDATED", "Captured by the IRX4 module with firmware that has not been validated on hardware.")}
 
 
@@ -222,7 +226,9 @@ def finish(session, res, note=None):
     inv = inventory(res, session)
     inv["result_sha256"], inv["note"] = h, note
     _dump(os.path.join(d, "inventory.json"), inv)
-    _dump(os.path.join(d, "next.json"), next_captures(res, inv))
+    # capture advice presupposes a live instrument; an imported file gets its next step from the hypothesis layer
+    _dump(os.path.join(d, "next.json"), next_captures(res, inv) if session.meta().get("mode") != "import" else
+          {"format": "hdng-next-capture/1", "method": "not applicable to an imported file", "items": []})
     inv["provenance"] = {"tag": tag, "meaning": why}
     _dump(os.path.join(d, "inventory.json"), inv)
     try:
@@ -232,6 +238,22 @@ def finish(session, res, note=None):
     except Exception as e:  # noqa: BLE001  (a report failure must not lose the result)
         _dump(os.path.join(d, "report_error.json"), {"error": repr(e)})
     return n, d
+
+
+def hypothesise(session):
+    """candidate explanations and the separating experiment for the latest frozen result -> hypotheses.json (own file)"""
+    sys.path.insert(0, os.path.join(HOST, "hypotheses"))
+    import hyp  # noqa: PLC0415
+    d = session.latest_analysis()
+    raw = open(os.path.join(d, "result.json"), "rb").read()
+    rk = hyp.rank(hyp.observation(json.loads(raw)))
+    rk["result_sha256"] = hashlib.sha256(raw).hexdigest()
+    rk["next_experiment"] = hyp.next_experiment(rk)
+    _dump(os.path.join(d, "hypotheses.json"), rk)
+    with open(os.path.join(session.dir, "hypotheses_history.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps({"analysis": os.path.basename(d), "leading": rk["leading"], "consistent": len(rk["consistent"]),
+                            "contradicted": len(rk["contradicted"]), "result_sha256": rk["result_sha256"]}) + "\n")
+    return rk
 
 
 def compare(session):

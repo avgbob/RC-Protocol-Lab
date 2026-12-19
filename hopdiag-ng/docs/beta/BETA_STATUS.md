@@ -1,4 +1,4 @@
-# HOPDIAG-NG Collections 0.2.1-candidate: status (2026-12-19)
+# HOPDIAG-NG Collections 0.3.0-candidate: status (2026-12-19)
 
 **This is a reviewable pre-hardware candidate, not a beta.** Nothing on the IRX4 path has run on a module. No
 firmware was flashed and nothing was transmitted. It becomes a beta when the hardware checklist passes.
@@ -50,22 +50,68 @@ Regression: `test_report_defects.py` (41 checks). The operator's own stored capt
 analysis is obtained with "Re-analyse from stored captures" (it can only use what was captured: the sixth hop channel
 of session S02 was never captured and stays unknown there).
 
-## Requested on 19 Dec: where each stands
+## Added in 0.3.0
+
+**1. The historical replay regression at the 0.2.1 checkpoint.** What failed: `test_collections_replay`, check
+"throttle at byte 5, steering at byte 8", on the real 18 Dec corpus; the engine assigned no control byte, then only
+steering. Why: my first fix for the simulated counter-byte defect required a control byte to hold one value in at
+least 60 % of the frames of each held position (then: separate 10th to 90th percentile ranges). Real stick data
+jitters and a step includes the movement into position, so the real throttle failed both rules. Fix (in 0.2.1): the
+medians of the two positions must differ by at least half of the wider interquartile range. Regression tests: the
+replay check above (real data) and `test_report_defects.py` (simulated counter byte); both must pass together.
+
+**2. Parser for the upstream text dumps.** All 21 files (17 distinct, 4 byte-identical copies) are XN297Dump debug
+output. `host/imports/formats.py` parses 1,754 of 1,754 packet lines, 0 malformed. Originals untouched; hashes and
+source URLs are in the manifest and in `research/UPSTREAM_MOD4_CENSUS/provenance`. Verified: the MultiProtocol
+repository (a4c78ca) has no capture logs, only `XN297Dump_nrf24l01.ino` and `docs/Advanced_XN297Ldump.md`.
+**Limit:** these are payload-level logs. The dump tool already removed sync, scrambling and frame check and printed
+only frames it accepted, so they cannot test sync, whitening, FEC or frame-check discovery, and they say nothing
+about the IRX4 capture path.
+
+**3. Label-agnostic import** (`host/imports/flow.py`, collection page "Import a capture dump"). Original stored
+read-only with its hash; labels from the file name or typed by the user stored apart as UNVERIFIED; blind analysis
+of the bytes (families by length, byte roles, in-payload check search, channels, intervals) frozen and hashed;
+only then hypotheses and the label comparison. Findings are labelled RECORDED.
+
+**4. Hypothesis layer** (`host/hypotheses/hyp.py`). Every protocol of the fingerprint database (107, upstream commit
+85810ab) is compared with the frozen observations; each support or contradiction cites file and line and says
+whether the observation comes from the capture or from the capture tool, with the assumption needed. No
+probabilities. The experiment that splits the leading candidates most evenly is proposed with each candidate's
+prediction, feasibility on the module, and the inconclusive case; the layer abstains when nothing separates them.
+It also runs after simulated and live sessions.
+
+**Results on the 17 real dumps (first run, files never used in development; scored after the freeze):**
+
+| Measure | Result |
+|---|---|
+| Packet lines parsed | 1,754 of 1,754 |
+| In-family dumps with 30 or more packets (census says SGF22 family) | 5; SGF22 is the only leading candidate in 4 |
+| Miss | `944_15003015_new.3.txt`: 14 channels, not a subset of the 24 the source lists, so SGF22 is contradicted; leading DM002, Q90C |
+| Out-of-family dumps with SGF22 as only leader (false positive) | 0 |
+| False leads | the operator's own two F35 dumps lead to MT99XX, XK2 and others: the F35 form is not in the database commit, and the layer cannot know that. It says "consistent", never confirmed |
+| In-payload checks accepted | 0 in any dump |
+| Abstentions | a 2-packet inline dump: families unresolved; a source-code file: nothing parsed, hypotheses abstain |
+| Labels | correct label SGF22: consistent; wrong label Bayang (typed or in the file name): conflict on payload length with the cited source line; "J20": not a protocol name, cannot be checked |
+
+## Still open from the 19 Dec requests
 
 | Request | Status |
 |---|---|
-| Real captures as a first-class corpus | **started**: `corpus/REAL_CAPTURE_MANIFEST.json` (532 files, hashes, content-detected formats, unverified labels kept apart, development/held-out split) and a check test. Not done: parsers for the 21 text dumps, simulator scenarios and impairment variants built from real packets |
-| Label-agnostic import of capture dumps | **not started** |
-| Hypothesis layer with discriminating experiment selection | **not started** |
-| CYRF6936 start-code search | **not started** |
+| Simulator scenarios and impairment variants built from real packets | **not started** |
+| Raw-level (air bits) real captures from a protocol other than the 18 Dec link | **none exist in the repository**; needs new captures |
+| Hypothesis layer using the patterns across imported captures | **not started** (it uses the database and the current capture only) |
+| Planner executing the proposed experiment automatically in a live session | **not started** (it is proposed and explained, not run) |
+| CYRF6936 start-code search | **source inspected, not implemented.** See below |
 | A7105 direct mode | **investigated: blocked** (below) |
 
-What the inventory shows, plainly: the MultiProtocol repository (pinned a4c78ca) contains no capture logs, only the
-XN297Dump source and its document. This repository holds 69 real capture files. The 48 that have a parser all come
-from ONE link (the two-motor toy aircraft, 18 Dec), which is also the link the engine was developed on. The other 21
-are text dumps recovered from the upstream project's history, with no parser yet. The F35 folders hold transmit
-diagnostics and logic-analyzer records, not passive captures. So today there is **no held-out real capture with a
-parser**; every held-out claim in this candidate rests on simulation.
+**CYRF6936 start-code search: unimplemented software, hardware limit not established.** From the driver source
+(a4c78ca, `CYRF6936_SPI.ino`): the chip receives a packet only after matching an 8-byte start code written to
+register 0x22 (`CYRF_ConfigSOPCode`, line 192), with length and threshold in the framing register 0x10. The
+firmware's protocols take those codes from fixed tables in the source. That makes a **catalogue search** plausible:
+step through the codes in the source tables on each busy channel and report which one yields packets. That would be
+"capture after a known start code", not blind discovery, and it is not written, simulated or tested. Whether the
+chip can deliver raw chips without a start-code match was **not established**: I did not consult the data sheet, so
+nothing is claimed either way. Today the CYRF6936 path remains energy survey only.
 
 **A7105 direct mode: blocked by board routing (from the driver source, schematic not inspected).** `Pins.h` defines
 only a chip-select for the A7105 on the STM32 board, and `A7105_SetTxRxMode` drives both of the chip's GIO pins as

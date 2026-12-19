@@ -2,7 +2,7 @@
  "format": "hdng-real-capture-manifest/1",
  "repository": "avgbob/rc-protocol-lab",
  "note": "inventory of real material in this repository. 'development' groups were used while building the engine and cannot support a held-out claim. DIY-Multiprotocol-TX-Module (pinned a4c78ca) contains no capture logs: only Multiprotocol/XN297Dump_nrf24l01.ino and docs/Advanced_XN297Ldump.md.",
- "generated_at_commit_parent": "50fe0215b8c12b93a118fbbe2f83d7a30bb0fbde",
+ "generated_at_commit_parent": "e7934f9abdf36b283eb5a81cd8e57a2c05047e6b",
  "groups": {
   "kf8xx_20261218_blind1_results": {
    "files": 5,
@@ -33,7 +33,7 @@
    "formats": {
     "json (no schema field)": 5,
     "text (format not identified)": 2,
-    "text dump with hex bytes (parser: none yet)": 4,
+    "xn297dump text (parser: host/imports/formats.py xn297dump-text)": 4,
     "bench transcript (utc, clock, direction, text)": 4,
     "json (hdng-fixture/1)": 2,
     "bench event lines (@raw / @rssi / @burst)": 1
@@ -95,7 +95,7 @@
    "split": "heldout",
    "formats": {
     "source code text (not a capture)": 6,
-    "text dump with hex bytes (parser: none yet)": 17,
+    "xn297dump text (parser: host/imports/formats.py xn297dump-text)": 17,
     "text (format not identified)": 2,
     "zip archive (not opened)": 1
    }
@@ -753,7 +753,7 @@
    "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/1103_19653584_su35_planeoff.txt",
    "sha256": "71967e7f17ac620a77fde31e7043d10b7225bce62401d7ab3d5daf9719a0c1bd",
    "bytes": 15819,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 376
    },
@@ -775,7 +775,7 @@
    "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/1120_3115263599_Pencilvestr.txt",
    "sha256": "f7c82f38e3c4b97713884b5373d9ddc2d76be22efc62d6414ddcb584bef96308",
    "bytes": 6554,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 60
    },
@@ -797,7 +797,7 @@
    "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/542_hexwell_GiornoMessed_AUTO_dump.txt",
    "sha256": "fee3e0887c27f0b755743feae5901ee922e30cdbf84b15344357482357b98e8d",
    "bytes": 8788,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 104
    },
@@ -819,7 +819,7 @@
    "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/801_10367910_J20.log",
    "sha256": "56293d055a6a4c747886e2f88e304ff8d4fc56556ebd2b865f9c50919324557f",
    "bytes": 13982,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 243
    },
@@ -10943,7 +10943,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/1097_19523986_TX+airplane+VV.txt",
    "sha256": "ac20fe3b68a8ef50c92af3bf562ae88473e8d3bdc99217d7cb78723089832659",
    "bytes": 184600,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 4514
    },
@@ -10963,7 +10963,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/1097_19524056_J20TX+Plane+6v.txt",
    "sha256": "de45829324735b6eda448a88180abe955fcf16055d133e8715714cbf70253036",
    "bytes": 52410,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 1203
    },
@@ -10983,7 +10983,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/542_hexwell_GiornoMessed_AUTO_dump.txt",
    "sha256": "fee3e0887c27f0b755743feae5901ee922e30cdbf84b15344357482357b98e8d",
    "bytes": 8788,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 104
    },
@@ -11003,7 +11003,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/655_31052922_Dump.3.-.all.controls.moved.once.Id.txt",
    "sha256": "64f7201762e639c0c9dba12f750d6f7ebe40239509019c63278f642311b23249",
    "bytes": 38580,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 824
    },
@@ -11023,7 +11023,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/655_31069818_Dump.5.-.only.TX.powered.on.txt",
    "sha256": "9b81c7bc6f605441263c1afc15fd706203477132048e399ddaf2eea539bc38aa",
    "bytes": 16856,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 236
    },
@@ -11043,7 +11043,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/655_5293004645_wiilover22_inline_T28_attempt.txt",
    "sha256": "afec203a23f0ac8348077142fffb4b8a48d71306bdb48ed54103510738276f86",
    "bytes": 2446,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 8
    },
@@ -11063,7 +11063,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/in_family_stock/944_15003015_new.3.txt",
    "sha256": "11c1928fb44b498751c9b8ee3600b2aaae4ef65653e098f32e1e7243b651ab33",
    "bytes": 16640,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 215
    },
@@ -11101,7 +11101,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1062_body_pascallanger.txt",
    "sha256": "7f6d5fd73a0a4a8127feade0a4b6d30610f08e2fea8c09d251e7596593097241",
    "bytes": 6080,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 73
    },
@@ -11121,7 +11121,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1103_19653584_su35_planeoff.txt",
    "sha256": "71967e7f17ac620a77fde31e7043d10b7225bce62401d7ab3d5daf9719a0c1bd",
    "bytes": 15819,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 376
    },
@@ -11141,7 +11141,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1120_3115263599_Pencilvestr.txt",
    "sha256": "f7c82f38e3c4b97713884b5373d9ddc2d76be22efc62d6414ddcb584bef96308",
    "bytes": 6554,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 60
    },
@@ -11161,7 +11161,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1120_3115296657_Pencilvestr.txt",
    "sha256": "7a165c1da9595603e81f64672c252e150812c9e461516f4133e66a7437899f5d",
    "bytes": 5929,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 56
    },
@@ -11181,7 +11181,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1120_3115301119_Pencilvestr.txt",
    "sha256": "1b1bffe6a38622b9e8ca51772ccb70eae4e5e8715f174c861734bce940f89298",
    "bytes": 5952,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 56
    },
@@ -11201,7 +11201,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1120_3122177968_Pencilvestr.txt",
    "sha256": "0176ca627601b6fd7c77530a1324ecdc00b19fc5789035a425e1f1e502b6de84",
    "bytes": 43392,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 658
    },
@@ -11239,7 +11239,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/1149_25318069_BM26-1.txt",
    "sha256": "279d83a6e2300257cfdff67d5dc54fa32633494506872d4540198f84454ff73a",
    "bytes": 13445,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 314
    },
@@ -11259,7 +11259,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/out_of_family_stock/801_10367910_J20.log",
    "sha256": "56293d055a6a4c747886e2f88e304ff8d4fc56556ebd2b865f9c50919324557f",
    "bytes": 13982,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 243
    },
@@ -11300,7 +11300,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
    "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
    "bytes": 3183393,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 47494
    },
@@ -11323,7 +11323,7 @@
    "path": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt",
    "sha256": "ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8",
    "bytes": 42730,
-   "format": "text dump with hex bytes (parser: none yet)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
    "content": {
     "hex_lines": 808
    },

@@ -27,11 +27,11 @@ caps = [i for i in m["items"] if i["is_capture"]]
 bench = [i for i in caps if "bench" in i["format"]]
 bad = [i["path"] for i in bench if i["content"].get("raw", 0) != i["content"].get("raw_parsed", 0)]
 check(not bad, "%d bench-format captures: every @raw line parses (%d with unparsable lines)" % (len(bench), len(bad)))
-nop = [i for i in caps if "parser: none yet" in i["format"]]
-print("     real captures: %d; with a parser: %d; text dumps without a parser yet: %d" % (len(caps), len(bench), len(nop)))
+nop = [i for i in caps if "xn297dump text" in i["format"]]
+print("     real captures: %d; with a parser: %d; XN297Dump text dumps (payload level): %d" % (len(caps), len(bench), len(nop)))
 held = [i for i in caps if i["split"] == "heldout"]
 check(all("kf8xx" not in i["group"] for i in held), "no capture of the link the engine was developed on is in the held-out split")
 check(all(i["sha256"] and i["source"]["repository"] and i["provenance"] for i in m["items"]), "every item has hash, source and provenance text")
-print("     held-out real captures with a parser: %d (this is the honest size of the held-out real set today)" % sum("bench" in i["format"] for i in held))
+print("     held-out real captures with a parser: %d, all payload-level XN297Dump text (no raw air bits)" % len(held))
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

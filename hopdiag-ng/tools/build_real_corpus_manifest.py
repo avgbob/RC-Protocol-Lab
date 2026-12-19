@@ -63,7 +63,7 @@ def classify(path, data):
     if "GNU General Public License" in text[:600] or "#include" in text or "void " in text:
         return "source code text (not a capture)", {}
     if re.search(r"(?m)^(RX|TX|Packet|\d+us)\b.*([0-9A-Fa-f]{2}[ ,]){6}", text):
-        return "text dump with hex bytes (parser: none yet)", {"hex_lines": len(re.findall(r"(?m)^.*(?:[0-9A-Fa-f]{2}[ ,]){6}.*$", text))}
+        return "xn297dump text (parser: host/imports/formats.py xn297dump-text)", {"hex_lines": len(re.findall(r"(?m)^.*(?:[0-9A-Fa-f]{2}[ ,]){6}.*$", text))}
     if path.endswith(".csv"):
         return "csv", {"rows": len(lines)}
     return "text (format not identified)", {}
@@ -89,7 +89,7 @@ def build():
         fmt, summ = classify(f, data)
         items.append({"path": f, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "format": fmt, "content": summ,
                       "group": g[1], "context": g[2], "provenance": g[3], "split": g[4],
-                      "is_capture": fmt.startswith(("bench", "gzip of: bench", "text dump")),
+                      "is_capture": fmt.startswith(("bench", "gzip of: bench", "xn297dump text")),
                       "unverified_labels": sorted({m.lower() for m in LABEL.findall(f)}),
                       "source": {"repository": "avgbob/rc-protocol-lab", "path": f}, "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"})
     by = {}

@@ -3,7 +3,7 @@
 | Step | Do | Expect |
 |---|---|---|
 | 1 | Install Python 3.10+ from python.org with "Add python.exe to PATH" | `py --version` prints 3.10 or newer |
-| 2 | Verify the package: `Get-FileHash .\hopdiag-ng-collections-0.2.1-candidate.zip -Algorithm SHA256` | the value in `SHA256SUMS.txt` next to the zip |
+| 2 | Verify the package: `Get-FileHash .\hopdiag-ng-collections-0.3.0-candidate.zip -Algorithm SHA256` | the value in `SHA256SUMS.txt` next to the zip |
 | 3 | Unzip to a folder without special permissions, e.g. `C:\HOPDIAG-NG` | folder contains `Start-HOPDIAG-NG.cmd`, `app`, `host`, `sim`, `docs`, `firmware` |
 | 4 | `cd C:\HOPDIAG-NG` then `py app\hdng_app.py --self-test` | ends with `SELF-TEST PASSED` (about 10 to 30 s) |
 | 5 | Double-click `Start-HOPDIAG-NG.cmd` | browser opens the Collections page with a green RECEIVE-ONLY badge |

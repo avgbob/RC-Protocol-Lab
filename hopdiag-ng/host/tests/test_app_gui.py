@@ -147,6 +147,19 @@ try:
             pg.screenshot(path="/tmp/hdng_gui_fail.png", full_page=True)
             raise
         check(True, "hash check and export from the collection page")
+        # import of a REAL dump with a wrong label: analysed from its bytes, label flagged afterwards
+        dump = os.path.join(R, "tests", "fixtures", "historical_xn297dump", "801_10367910_J20.log")
+        pg.fill("#dp", dump)
+        pg.fill("#dl", "Bayang")
+        pg.click("#impd button")
+        pg.wait_for_selector("text=Hypotheses: candidate explanations", timeout=60000)
+        body = pg.inner_text("main")
+        check("RECORDED" in body and "Imported file" in body and "137 frames of 7 bytes" in body, "imported real dump: analysed from its bytes and labelled RECORDED")
+        check(pg.locator(".badge:has-text('conflict')").count() >= 1 and "source says" in body and "Bayang_nrf24l01.ino" in body,
+              "the wrong label 'Bayang' is shown as a conflict with the cited source line")
+        check("Experiment that would separate the candidates" in body and "Inconclusive if" in body, "the separating experiment is shown with predictions and the inconclusive case")
+        if shots:
+            pg.screenshot(path=os.path.join(shots, "08_import_hypotheses.png"), full_page=True)
         check(not ext, "the page made no request to another host (%s)" % ext[:2])
         errors = [e for e in errors if "400 (Bad Request)" not in e]      # the refused IRX4 start above is expected
         check(not errors, "no script errors in the browser (%s)" % errors[:2])
