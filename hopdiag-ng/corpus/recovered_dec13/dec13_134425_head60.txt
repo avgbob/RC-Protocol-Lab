@@ -1,0 +1,60 @@
+RX: 118509965us C=27 Bad CRC
+RX: 239643274us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= 81 00 80 80 80 10 00 10 42
+RX: 31835us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= 85 01 81 80 7F 10 00 10 42
+RX: 27853us C=27 Bad CRC
+RX: 358248725us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= 90 01 81 80 7F 10 00 10 42
+RX: 31829us C=27 Bad CRC
+RX: 358471524us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= AD 01 81 80 7F 10 00 10 42
+RX: 27861us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= B0 01 81 80 7F 10 00 10 42
+RX: 67621us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= B9 01 81 80 7F 10 00 10 42
+RX: 31823us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= 81 01 81 80 7F 10 00 10 42
+RX: 31836us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= 85 01 81 80 7F 10 00 10 42
+RX: 28351us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(0)=
+RX:  3968us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 63163us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= 91 01 81 80 7F 10 00 10 42
+RX: 32319us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 27866us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 35807us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27854us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3985us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 27358us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= A4 01 81 80 7F 10 00 10 42
+RX:  4471us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27842us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3984us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27849us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3492us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= AD 01 81 80 7F 10 00 10 42
+RX: 27845us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= B0 01 81 80 7F 10 00 10 42
+RX:  4472us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 63650us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27854us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 31336us C=27 Bad CRC
+RX: 359109086us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 59678us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 63651us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3983us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27840us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 35321us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= 9D 01 81 80 7F 10 00 10 42
+RX: 28328us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3986us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27849us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3973us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27852us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3976us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 31813us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 27853us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(0)=
+RX:  3479us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= B1 01 81 80 7F 10 00 10 42
+RX: 60170us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3980us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 27350us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= 80 01 81 80 7F 10 00 10 42
+RX:  4470us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 31825us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 27356us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= 88 01 81 80 7F 10 00 10 42
+RX:  4464us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 59191us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= 90 01 81 80 7F 10 00 10 42
+RX:  4460us C=27 Enhanced pid=3 S=Y A= 55 08 00 B1 FD P(0)=
+RX: 59189us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= 98 01 81 80 7F 10 00 10 42
+RX: 64138us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX: 35308us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= A5 01 81 80 7F 10 00 10 42
+RX: 27858us C=27 Enhanced pid=0 S=Y A= 55 08 00 B1 FD P(9)= A8 01 81 80 7F 10 00 10 42
+RX: 64143us C=27 Enhanced pid=2 S=Y A= 55 08 00 B1 FD P(1)= E0
+RX:  3491us C=27 Enhanced pid=1 S=Y A= 55 08 00 B1 FD P(9)= B1 01 81 80 7F 10 00 10 42

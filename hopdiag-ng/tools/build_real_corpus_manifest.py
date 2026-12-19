@@ -20,6 +20,7 @@ import formats
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT = os.path.join(R, "hopdiag-ng", "corpus", "REAL_CAPTURE_MANIFEST.json")
 GROUPS = [
+    ("hopdiag-ng/corpus/recovered_dec13/", "lab_dec13_excerpt", "13 Dec 2026 IRX4 Plus XN297Dump excerpt", "SOURCE_MANIFEST.json; RC-Protocol-Lab-hop-direction a7dd31e", "development"),
     ("hopdiag-ng/tests/acceptance_corpus/20261218_live_blind1/", "lab_live_blind1", "operator bench transcript", "local manifest.json", "development"),
     ("hopdiag-ng/tests/acceptance_corpus/20261218_rx_identity/", "lab_rx_identity", "operator bench transcripts", "local manifest.json", "development"),   # (path prefix, group id, context, provenance, split)
     ("hopdiag-ng/tests/acceptance_corpus/20261218/", "kf8xx_20261218_acceptance", "two-motor toy aircraft link, operator captures of 18 Dec 2026 with the ZBDongle-P (mpm-v2 bench firmware)", "documented in the corpus manifest.json", "development"),
@@ -46,7 +47,7 @@ def classify(path, data):
         f, s = classify(path[:-3], data)
         return "gzip of: " + f, s
     if path.endswith(".zip"):
-        return "zip archive (not opened)", {}
+        return "zip archive (members inventoried in PAYLOAD_REPLAY.json)" if path.endswith("SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip") else "zip archive (not opened)", {}
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
@@ -68,9 +69,9 @@ def classify(path, data):
     if "GNU General Public License" in text[:600] or "#include" in text or "void " in text:
         return "source code text (not a capture)", {}
     parser, _ = formats.detect(text)
-    if parser and parser.name == "xn297dump-text":
+    if parser and parser.name in ("xn297dump-text", "xn297dump-enhanced-text"):
         norm = parser.parse(text)
-        return "xn297dump text (parser: host/imports/formats.py xn297dump-text)", norm["quality"]
+        return "xn297dump text (parser: host/imports/formats.py %s)" % parser.name, norm["quality"]
     if path.endswith(".csv"):
         return "csv", {"rows": len(lines)}
     return "text (format not identified)", {}
@@ -107,11 +108,15 @@ def build():
                  "post-sync-demodulated-bytes" if summ.get("raw") and "bench" in fmt else
                  "energy-or-instrument-events" if "bench" in fmt else "unclassified")
         url = provenance.get(digest[:16])
+        source = {"repository": "avgbob/rc-protocol-lab", "path": f, "upstream_url": url}
+        if g[1] == "lab_dec13_excerpt":
+            source.update(origin_repository="RC-Protocol-Lab-hop-direction", origin_commit="a7dd31e",
+                          origin_path="tests/fixtures/" + ("MANIFEST.json" if f.endswith("SOURCE_MANIFEST.json") else os.path.basename(f)))
         items.append({"path": f, "sha256": digest, "evidence_level": level, "bytes": len(data), "format": fmt, "content": summ,
                       "group": g[1], "context": g[2], "provenance": g[3], "split": g[4],
                       "is_capture": fmt.startswith(("bench", "gzip of: bench", "xn297dump text")),
                       "unverified_labels": sorted({m.lower() for m in LABEL.findall(f)}),
-                      "source": {"repository": "avgbob/rc-protocol-lab", "path": f, "upstream_url": url}, "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"})
+                      "source": source, "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"})
     by = {}
     for i in items:
         b = by.setdefault(i["group"], {"files": 0, "captures": 0, "split": i["split"], "formats": {}})

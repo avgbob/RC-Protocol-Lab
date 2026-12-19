@@ -3,8 +3,17 @@
  "repository": "avgbob/rc-protocol-lab",
  "note": "inventory of real material in this repository. 'development' groups were used while building the engine and cannot support a held-out claim. DIY-Multiprotocol-TX-Module (pinned a4c78ca) contains no capture logs: only Multiprotocol/XN297Dump_nrf24l01.ino and docs/Advanced_XN297Ldump.md.",
  "hash_basis": "Repository bytes; LF-index text normalized for Windows checkout CRLF conversion.",
- "generated_at_commit_parent": "6d128e8a8aac9d23003c4acaa7cbead9106e8d2b",
+ "generated_at_commit_parent": "8806a59695058b7fb8a26e1322d6e16daa1da45a",
  "groups": {
+  "lab_dec13_excerpt": {
+   "files": 2,
+   "captures": 1,
+   "split": "development",
+   "formats": {
+    "json (rcplab.fixture-manifest/1)": 1,
+    "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)": 1
+   }
+  },
   "kf8xx_20261218_blind1_results": {
    "files": 5,
    "captures": 1,
@@ -116,8 +125,9 @@
    "split": "heldout",
    "formats": {
     "source code text (not a capture)": 6,
-    "xn297dump text (parser: host/imports/formats.py xn297dump-text)": 19,
-    "zip archive (not opened)": 1
+    "xn297dump text (parser: host/imports/formats.py xn297dump-text)": 17,
+    "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)": 2,
+    "zip archive (members inventoried in PAYLOAD_REPLAY.json)": 1
    }
   },
   "upstream_xn297dump_audit": {
@@ -131,6 +141,64 @@
   }
  },
  "items": [
+  {
+   "path": "hopdiag-ng/corpus/recovered_dec13/SOURCE_MANIFEST.json",
+   "sha256": "8d894b174221a664a97a5766621d3ecba75f141d2f60daa027840ac4593bfb2f",
+   "evidence_level": "unclassified",
+   "bytes": 657,
+   "format": "json (rcplab.fixture-manifest/1)",
+   "content": {},
+   "group": "lab_dec13_excerpt",
+   "context": "13 Dec 2026 IRX4 Plus XN297Dump excerpt",
+   "provenance": "SOURCE_MANIFEST.json; RC-Protocol-Lab-hop-direction a7dd31e",
+   "split": "development",
+   "is_capture": false,
+   "unverified_labels": [],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "hopdiag-ng/corpus/recovered_dec13/SOURCE_MANIFEST.json",
+    "upstream_url": null,
+    "origin_repository": "RC-Protocol-Lab-hop-direction",
+    "origin_commit": "a7dd31e",
+    "origin_path": "tests/fixtures/MANIFEST.json"
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"
+  },
+  {
+   "path": "hopdiag-ng/corpus/recovered_dec13/dec13_134425_head60.txt",
+   "sha256": "3b3f65096e0ea651e5c97ad916a73bc9760a7a9c427e90fd0ef1ad2b04838d02",
+   "evidence_level": "decoded-payload",
+   "bytes": 4164,
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
+   "content": {
+    "lines": 60,
+    "record_lines": 56,
+    "parsed": 56,
+    "malformed": 0,
+    "rejected": 4,
+    "other": 0,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
+    "level": "absent",
+    "notes": [
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
+    ]
+   },
+   "group": "lab_dec13_excerpt",
+   "context": "13 Dec 2026 IRX4 Plus XN297Dump excerpt",
+   "provenance": "SOURCE_MANIFEST.json; RC-Protocol-Lab-hop-direction a7dd31e",
+   "split": "development",
+   "is_capture": true,
+   "unverified_labels": [],
+   "source": {
+    "repository": "avgbob/rc-protocol-lab",
+    "path": "hopdiag-ng/corpus/recovered_dec13/dec13_134425_head60.txt",
+    "upstream_url": null,
+    "origin_repository": "RC-Protocol-Lab-hop-direction",
+    "origin_commit": "a7dd31e",
+    "origin_path": "tests/fixtures/dec13_134425_head60.txt"
+   },
+   "license": "repository LICENSE (GPL-3.0); upstream-recovered items keep their original authors' terms, see the group's provenance folder"
+  },
   {
    "path": "hopdiag-ng/results/live_blind1_20261218/corrected_offline_replay/report.json",
    "sha256": "d5703717fe854bb56c149fbeedaf5a948077fa8957403bebdfee8b04e9310ef1",
@@ -12966,17 +13034,18 @@
    "sha256": "afec203a23f0ac8348077142fffb4b8a48d71306bdb48ed54103510738276f86",
    "evidence_level": "decoded-payload",
    "bytes": 2446,
-   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
    "content": {
     "lines": 51,
-    "record_lines": 2,
-    "parsed": 2,
-    "malformed": 0,
-    "other": 34,
-    "timing": "interval to the previously received packet, as printed by the dump tool (no absolute time)",
+    "record_lines": 8,
+    "parsed": 7,
+    "malformed": 1,
+    "rejected": 2,
+    "other": 26,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
     "level": "absent",
     "notes": [
-     "the tool's own channel-order table is present (1 rows)"
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
     ]
    },
    "group": "upstream_recovered",
@@ -13334,7 +13403,7 @@
    "sha256": "a0c44e1452b588c91b426453d33d74305b09f8749cd06d82936d834505cf5e27",
    "evidence_level": "unclassified",
    "bytes": 372093,
-   "format": "zip archive (not opened)",
+   "format": "zip archive (members inventoried in PAYLOAD_REPLAY.json)",
    "content": {},
    "group": "upstream_recovered",
    "context": "material recovered from the upstream MultiProtocol project's public history (issues, contributor code, dumps)",
@@ -13357,17 +13426,18 @@
    "sha256": "4f91153226f317f1607ff1751e684574360e984128b3d461a0fc41be3aec6a85",
    "evidence_level": "decoded-payload",
    "bytes": 3183393,
-   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-text)",
+   "format": "xn297dump text (parser: host/imports/formats.py xn297dump-enhanced-text)",
    "content": {
     "lines": 47970,
-    "record_lines": 267,
-    "parsed": 267,
+    "record_lines": 29805,
+    "parsed": 29805,
     "malformed": 0,
-    "other": 47630,
-    "timing": "interval to the previously received packet, as printed by the dump tool (no absolute time)",
+    "rejected": 158,
+    "other": 17934,
+    "timing": "printed intervals only between consecutive accepted records on the same channel; gaps after CRC failures are unknown",
     "level": "absent",
     "notes": [
-     "the tool's own channel-order table is present (5 rows)"
+     "first arrival and arrivals after Bad CRC have no trustworthy interval"
     ]
    },
    "group": "upstream_recovered",
