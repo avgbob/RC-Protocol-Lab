@@ -210,6 +210,26 @@
               },
               "resolution_confirmed": {
                 "const": false
+              },
+              "abstentions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "resolves",
+                    "reason"
+                  ],
+                  "properties": {
+                    "resolves": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
               }
             }
           }

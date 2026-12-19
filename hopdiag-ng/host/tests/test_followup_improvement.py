@@ -66,7 +66,7 @@ check(len(miss1) < len(miss0) and set(miss1) <= set(miss0), "the follow-up reduc
 improved = [p for p, d in disp.items() if d["disposition"] != "still_missing"]
 check(len(improved) >= 3, "properties with a new frozen finding after the follow-up: %s" % improved)
 check(all(not d["resolution_confirmed"] for d in disp.values()), "nothing is confirmed by the follow-up: every new finding requires review")
-check(all(p in abst for p in miss1), "every property still missing has an explicit RX abstention: %s" % {p: abst.get(p, "")[:60] for p in miss1})
+check(all(disp[p].get("abstentions") == [a for a in fe.get("abstained", []) if a["resolves"] == p] and disp[p].get("abstentions") for p in miss1), "every property still missing has an explicit RX abstention: %s" % {p: abst.get(p, "")[:60] for p in miss1})
 check(any(d["evidence_obtained"] and d["finding_status"] != "measured" for d in disp.values()),
       "acquisition success is not resolution: data was obtained for a property whose finding is only inferred (%s)" % [
           (p, d["finding_status"]) for p, d in disp.items() if d["evidence_obtained"] and d["finding_status"] != "measured"])

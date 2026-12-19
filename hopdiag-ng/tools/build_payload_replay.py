@@ -5,8 +5,8 @@ from pathlib import Path
 import sys
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'hopdiag-ng/host/imports'))
+from corpus_sources import ROOT, source_path, verified_bytes
+sys.path.insert(0, str(ROOT / 'host/imports'))
 import formats
 import flow
 
@@ -35,9 +35,19 @@ def scenarios(norm):
                'drop_every_fourth': [e for i, e in enumerate(events, 1) if i % 4]}
 
 
+def reanalysis(norm):
+    """Current blind analysis and explicit digest version; no source labels."""
+    blind = flow.blind(norm, {s['seg']: str(s['seg']) for s in norm['segments']})
+    return {"format": "observed-payload-reanalysis/1", "analysis": blind, "sha256": digest(blind)}
+
+
 def freeze_fixture(norm, bounded=False):
     """Freeze bytes-only analysis before attaching source names or label metadata."""
-    blind = flow.blind(norm, {s['seg']: str(s['seg']) for s in norm['segments']})
+    blind = reanalysis(norm)["analysis"]
+    # observed-payload-replay/1 predates the additive packet-period candidate.
+    # Keep its original analysis digest reproducible; current import assessments
+    # separately exercise the new finding without rewriting the frozen fixture.
+    blind["findings"] = [f for f in blind["findings"] if f["id"] != "packet_period_candidate"]
     if bounded:
         observed = next(scenarios(norm), None)
         if observed:
@@ -54,7 +64,7 @@ def archived_members(manifest, fixtures):
     """Use manifest member identities; read the ZIP without extracting or modifying it."""
     item = next(i for i in manifest['items'] if i['path'].endswith('SAYZON_F35_REDISCOVERED_XN297DUMP_LOGS_20261002-03.zip'))
     members = []
-    archive_path = ROOT / item['path']
+    archive_path = source_path(item['path'])
     assert hashlib.sha256(archive_path.read_bytes()).hexdigest() == item['sha256']
     with zipfile.ZipFile(archive_path, 'r') as archive:
         entries = [i for i in manifest['items'] if i['source'].get('archive_path') == item['path']]
@@ -84,16 +94,12 @@ def archived_members(manifest, fixtures):
 
 def build(manifest=None):
     if manifest is None:
-        manifest = json.loads((ROOT / 'hopdiag-ng/corpus/REAL_CAPTURE_MANIFEST.json').read_text())
+        manifest = json.loads((ROOT / 'corpus/REAL_CAPTURE_MANIFEST.json').read_text())
     fixtures = {}
     for item in manifest['items']:
         if item['evidence_level'] != 'decoded-payload' or 'archive_path' in item['source']:
             continue
-        path = ROOT / item['path']
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != item['sha256']:
-            data = data.replace(b'\r\n', b'\n')
-        assert hashlib.sha256(data).hexdigest() == item['sha256'], path
+        data = verified_bytes(item)
         text = data.decode('utf-8', errors='replace')
         parser, _ = formats.detect(text)
         norm = parser.parse(text)
@@ -108,7 +114,7 @@ def build(manifest=None):
 
 
 if __name__ == '__main__':
-    output = ROOT / 'hopdiag-ng/corpus/PAYLOAD_REPLAY.json'
+    output = ROOT / 'corpus/PAYLOAD_REPLAY.json'
     result = json.dumps(build(), sort_keys=True, indent=1) + '\n'
     if '--check' in sys.argv:
         assert output.read_text() == result

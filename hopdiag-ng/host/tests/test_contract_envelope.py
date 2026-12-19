@@ -16,8 +16,7 @@ sys.path[:0] = [os.path.join(R, "host", d) for d in ("hdcoll", "imports", "hypot
 try:
     import jsonschema  # noqa: E402
 except ImportError:
-    print("SKIPPED: needs the jsonschema package (development check only; the application does not use it)")
-    sys.exit(0)
+    raise SystemExit("Required dependency missing: install requirements-test.txt")
 import contract as C  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
@@ -48,16 +47,19 @@ _gaps = [e["id"] for e in s.index() if e.get("outcome") == "corpus_gap"]
 _env = [_CT.envelope(s, g) for g in _gaps[:5]]
 check(_gaps and all(e["outcome"] == "corpus_gap" and e["outcome_native"] == "corpus_gap" for e in _env),
       "P1-2: %d corpus-gap captures project as corpus_gap, never as no_response" % len(_gaps))
-import bench_emulator as BE  # noqa: E402
-import synthetic_tx as STX  # noqa: E402
-w = STX.gfsk250k()
-emu = BE.Emulator(w, speed=25.0, seed=5)
-s = c.new_session("mpmv2", {"kind": "mpmv2", "port": emu.port}, {"seconds": 2.0, "mode": "mpmv2"})
-r = RN.Runner(s, "mpmv2", controls=ctl, seconds=2.0, port=emu.port, auto_operator=True, budget=25)
-r._op_hook = lambda phase, prompt, controls: setattr(w, "tx_on", phase not in ("tx_off", "rx_only"))
-r.run()
-emu.stop_flag.set()
-sessions["mpmv2-emulator"] = s
+if "--projection-only" not in sys.argv:
+    import bench_emulator as BE  # noqa: E402
+    import synthetic_tx as STX  # noqa: E402
+    w = STX.gfsk250k()
+    emu = BE.Emulator(w, speed=25.0, seed=5)
+    s = c.new_session("mpmv2", {"kind": "mpmv2", "port": emu.port}, {"seconds": 2.0, "mode": "mpmv2"})
+    r = RN.Runner(s, "mpmv2", controls=ctl, seconds=2.0, port=emu.port, auto_operator=True, budget=25)
+    r._op_hook = lambda phase, prompt, controls: setattr(w, "tx_on", phase not in ("tx_off", "rx_only"))
+    r.run()
+    emu.stop_flag.set()
+    sessions["mpmv2-emulator"] = s
+else:
+    print("MPM-v2 PTY integration requires POSIX os.openpty; testing sim/replay/import schema projections")
 import flow  # noqa: E402
 dump = os.path.join(R, "tests", "fixtures", "historical_xn297dump", "801_10367910_J20.log")
 sessions["import"] = flow.import_dump(c, dump)

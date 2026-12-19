@@ -7,7 +7,10 @@ import json
 from pathlib import Path
 import sys
 
-import jsonschema
+try:
+    import jsonschema
+except ImportError:
+    raise SystemExit("Required dependency missing: install requirements-test.txt with CPython 3.12")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "host/tx"))
 import protocol_spec
@@ -43,6 +46,26 @@ for mutate in (lambda r: r.update(armed=True), lambda r: r["observations"]["rate
     else:
         raise AssertionError("semantic validator accepted malformed report")
 print("PASS: all examples and five invalid-contract cases")
+
+# Both contracts share C4 labels and keep contradictory observations unusable.
+handoff_schema = json.loads((ROOT / "schema/hdng-rx-tx-2.schema.json").read_text(encoding="utf-8"))
+jsonschema.Draft202012Validator.check_schema(handoff_schema)
+obs_validator = jsonschema.Draft202012Validator(handoff_schema).evolve(schema=handoff_schema["$defs"]["observation"])
+for label, status in (("MEASURED", "measured"), ("DERIVED", "measured"),
+                      ("INFERRED", "inferred"), ("CONTRADICTED", "contradicted"),
+                      ("UNRESOLVED", "unresolved"), (None, "unresolved")):
+    assert bridge.observation_status(label) == status
+    obs = dict(status=status, source_label=label, finding_id="rate", value=None if status == "unresolved" else {},
+               captures=[] if status == "unresolved" else [dict(id="A001", record_sha256="0" * 64, lines_sha256="1" * 64)])
+    obs_validator.validate(obs)
+    if status != "unresolved":
+        assert not obs_validator.is_valid(dict(obs, captures=[]))
+assert not obs_validator.is_valid(dict(obs, status="unknown"))
+legacy_schema = json.loads((ROOT / "schema/hdng-rx-tx-1.schema.json").read_text(encoding="utf-8"))
+legacy = jsonschema.Draft202012Validator(legacy_schema).evolve(schema=legacy_schema["$defs"]["observation"])
+assert legacy.is_valid(dict(obs, status="unknown")) and not legacy.is_valid(obs)
+assert obs_validator.is_valid(obs) and not obs_validator.is_valid(dict(obs, status="unknown"))
+print("PASS: shared C4 evidence mapping and versioned handoff schemas")
 
 # A successful follow-up acquisition cannot mark an unresolved property confirmed.
 feedback = copy.deepcopy(complete)

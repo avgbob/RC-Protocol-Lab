@@ -12,6 +12,9 @@ import subprocess
 import sys
 import tempfile
 
+if len(sys.argv) < 2:
+    raise SystemExit(f"Usage: {Path(__file__).name} UNIT_HOST_BINARY; see docs/TX_OFFLINE_API.md")
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "host/hdcoll"), str(ROOT / "host/tx")]
 import bridge
@@ -30,10 +33,19 @@ analysis = Path(rx.latest_analysis())
 result_path, seal_path = analysis / "result.json", analysis / "result.sha256"
 original, seal = result_path.read_bytes(), seal_path.read_bytes()
 doc = bridge.handoff(rx, analysis.name)
-assert doc["observations"]["duplicates"]["status"] == "unknown"
+assert doc["observations"]["duplicates"]["status"] == "unresolved"
 assert doc["observations"]["duplicates"]["value"] is None
-assert doc["observations"]["framing"]["status"] == "inferred"
+assert doc["observations"]["framing"]["status"] == bridge.observation_status(doc["observations"]["framing"]["source_label"])
 assert doc["observations"]["rate"]["status"] == "measured"
+# Claude's P0-1 fix keeps failed experiments separate from positive evidence.
+for observation in doc["observations"].values():
+    if observation["status"] != "unresolved":
+        assert observation["captures"] and all(ref["outcome"] == "completed" for ref in observation["captures"])
+gaps = {entry["id"] for entry in rx.index() if entry["outcome"] == "corpus_gap"}
+failed = doc["observations"]["control_fields"]["value"]["experiments_not_completed"]
+assert any(item["capture"] in gaps and item["outcome"] == "corpus_gap" for item in failed)
+import jsonschema
+jsonschema.Draft202012Validator(json.loads((ROOT / "schema/hdng-rx-tx-2.schema.json").read_text(encoding="utf-8"))).validate(doc)
 
 
 def approved(d):
@@ -49,7 +61,18 @@ def refused(fn, reason):
         raise AssertionError("unexpected acceptance: " + reason)
 
 
+legacy = copy.deepcopy(doc)
+legacy["format"] = "hdng-rx-tx/1"
+for observation in legacy["observations"].values():
+    if observation["status"] == "unresolved":
+        observation["status"] = "unknown"
+    elif observation["source_label"] == "DERIVED":
+        observation["status"] = "inferred"
+jsonschema.Draft202012Validator(json.loads((ROOT / "schema/hdng-rx-tx-1.schema.json").read_text(encoding="utf-8"))).validate(legacy)
+refused(lambda: approved(legacy), "handoff hash mismatch")
 approval = approved(doc)
+old_review = dict(approval, handoff_sha256=bridge.digest(legacy))
+refused(lambda: bridge.reviewed_profile(rx, analysis.name, legacy, old_review), "handoff hash mismatch")
 profile, frame, evidence = bridge.reviewed_profile(rx, analysis.name, doc, approval)
 assert evidence["raw_coded_block_matches"] and frame["plaintext"][5] == 0 and frame["plaintext"][8] == 128
 assert profile.frame("operational", {"throttle": 255}, init_window=False)["plaintext"][5] == 0
@@ -103,6 +126,7 @@ try:
     refused(lambda: bridge.handoff(rx, analysis.name), "analysis hash mismatch")
     mutations = [
         (lambda f: f["framing"].update(label="UNRESOLVED"), "required observation unknown"),
+        (lambda f: f["framing"].update(label="CONTRADICTED"), "required observation unknown"),
         (lambda f: f["rate"]["value"].update(rate=1000000), "bit rate mismatch"),
         (lambda f: f["framing"]["value"].update(coded_bytes=28), "framing/check mismatch"),
         (lambda f: f["check_coverage"]["value"].update(covered_hex="0000000000"), "address/check coverage mismatch"),
@@ -115,6 +139,11 @@ try:
         fresh = freeze_mutation(mutate)
         refused(lambda: bridge.reviewed_profile(rx, analysis.name, fresh, approved(fresh)), message)
     refused(lambda: freeze_mutation(lambda f: f["rate"].update(evidence=["A999"])), "missing capture evidence")
+    gap = next(item["capture"] for item in failed if item["outcome"] == "corpus_gap")
+    for name in ("fields", "byte_roles", "control_fields"):
+        refused(lambda: freeze_mutation(lambda f: f[name]["evidence"].append(gap)), "incomplete evidence: " + name)
+    fresh = freeze_mutation(lambda f: f["rate"].update(statement="new frozen analysis statement"))
+    refused(lambda: bridge.reviewed_profile(rx, analysis.name, fresh, approval), "handoff hash mismatch")
 finally:
     result_path.write_bytes(original)
     seal_path.write_bytes(seal)

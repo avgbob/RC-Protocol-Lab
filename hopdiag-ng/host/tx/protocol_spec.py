@@ -12,6 +12,8 @@ import bridge
 import sys
 sys.path.insert(0, str(bridge.HOST / "hypotheses"))
 import hyp
+sys.path.insert(0, str(bridge.HOST / "hdcoll"))
+from runner import _same as same_request
 
 PROFILE_FILES = {name: bridge.ROOT / "profiles" / (name + ".json") for name in
                  ("f35_v13", "sgf22_f22", "sgf22_j20")}
@@ -30,13 +32,15 @@ def evidence_index(session, result):
         index = {e["id"]: e for e in session.index()}
         return {aid: (session, aid, index) for aid in index}
     parent = session.coll.session(parent_id)
+    bridge.require(not (parent.meta().get("config", {}).get("followup_of") or
+        parent.meta().get("settings", {}).get("followup_of")), "chained follow-up ancestry requires RX lineage support")
     old, new = parent.index(), session.index()
     old_index, new_index = ({e["id"]: e for e in entries} for entries in (old, new))
     i = j = 0
     mapped = {}
     for acquisition in result.get("acquisitions", []):
         aid, request = acquisition["id"], acquisition["request"]
-        if i < len(old) and parent.capture(old[i]["id"])[0].get("request") == request:
+        if i < len(old) and same_request(parent.capture(old[i]["id"])[0].get("request"), request):
             owner, entry, index = parent, old[i], old_index
             i += 1
         else:
@@ -44,7 +48,7 @@ def evidence_index(session, result):
             owner, entry, index = session, new[j], new_index
             j += 1
         record, lines = owner.capture(entry["id"])
-        bridge.require(record.get("request") == request and record.get("outcome") == acquisition.get("outcome") and
+        bridge.require(same_request(record.get("request"), request) and record.get("outcome") == acquisition.get("outcome") and
                        len(lines) == acquisition.get("lines"), "follow-up evidence sequence mismatch: " + aid)
         mapped[aid] = (owner, entry["id"], index)
     bridge.require(j == len(new), "unmapped follow-up captures")
@@ -80,8 +84,7 @@ def frozen_observations(session, analysis):
         fid = finding["id"]
         bridge.require(fid not in observations, "ambiguous duplicate finding ID")
         label = finding.get("label")
-        status = {"MEASURED": "measured", "DERIVED": "measured", "INFERRED": "inferred",
-                  "CONTRADICTED": "contradicted"}.get(label, "unresolved")
+        status = bridge.observation_status(label)
         refs = evidence_refs(mapping, finding.get("evidence", []))
         if not refs:
             status = "unresolved"
@@ -185,6 +188,21 @@ def assess(session, analysis, selected):
             contradiction = "mismatch" in reason or "contradictory" in reason or "unsupported operational identity" in reason
             report["comparisons"].append({"property": affected or "neutral_slice", "status": "contradicted" if contradiction else "unresolved",
                                           "reason": reason, "evidence": [obs[affected]] if affected in obs else []})
+            if "doc" in locals():
+                template = json.loads(Path(bridge.default_profile_path()).read_bytes())
+                properties = {"bit rate mismatch": "rate", "framing/check mismatch": "framing",
+                    "address/check coverage mismatch": "check_coverage", "inner check mismatch": "inner_check",
+                    "control mapping mismatch": "fields", "control overlaps embedded check": "control_fields",
+                    "unsupported operational identity": "identities", "primary channel mismatch": "membership_link_rest",
+                    "observed revisit unresolved or contradictory": "timing"}
+                for mismatch in bridge.profile_mismatches(doc, template):
+                    prop = properties.get(mismatch, "byte_roles")
+                    if obs.get(prop, {}).get("status") in ("unresolved", None):
+                        continue
+                    if not any(c["property"] == prop and c["reason"] == mismatch for c in report["comparisons"]):
+                        report["comparisons"].append({"property": prop, "status": "contradicted",
+                            "reason": mismatch, "evidence": [obs[prop]] if prop in obs else []})
+
         else:
             vm = bridge.vm_profile(profile, frame)
             blob, _ = bridge.hdprof.compile_profile(vm)
@@ -218,10 +236,9 @@ def assess(session, analysis, selected):
         if not any(m["property"] == "hop_timing" for m in report["missing_information"]):
             report["missing_information"].append(missing("hop_timing", obs.get("hop_timing"), "hop tour not fully accounted for"))
     # Contradictory required facts may block an otherwise well-populated profile.
-    if report["decision"] == "blocked" and report["comparisons"]:
-        conflict = report["comparisons"][0]
+    for conflict in report["comparisons"]:
         affected = conflict["property"]
-        if affected in REQUIREMENTS:
+        if report["decision"] == "blocked" and affected in REQUIREMENTS:
             observation = dict(obs.get(affected, {}), status=conflict["status"])
             report["missing_information"] = [m for m in report["missing_information"] if m["property"] != affected]
             report["missing_information"].append(missing(affected, observation, conflict["reason"], True))
@@ -244,9 +261,11 @@ def reassess(previous, session, analysis):
     # Acquisition success is not resolution. Compare the actual frozen findings
     # and remaining requirements, never promote a survey or observation count.
     pending = {m["property"] for m in current["missing_information"]}
-    evidence = (new.get("followup_evidence", {}).get("value") or {})
+    _, _, frozen, _ = frozen_observations(session, analysis)
+    evidence = next((f.get("value") or {} for f in frozen.get("findings", []) if f["id"] == "followup_evidence"), {})
     outcomes = evidence.get("results", [])
     refused = evidence.get("refused", [])
+    abstained = evidence.get("abstained", [])
     dispositions = []
     for item in previous["missing_information"]:
         name = item["property"]
@@ -259,6 +278,7 @@ def reassess(previous, session, analysis):
         dispositions.append({"property": name, "disposition": disposition,
                              "evidence_obtained": any(r.get("evidence_obtained") is True for r in got),
                              "acquisition_results": got, "refusals": blocked,
+                             "abstentions": [r for r in abstained if r.get("resolves") == name],
                              "finding_status": finding.get("status", "unresolved"),
                              "resolution_confirmed": False})
     current["reassessment"]["property_dispositions"] = dispositions
@@ -296,6 +316,10 @@ def validate(report):
         bridge.require(reevaluation.get("fresh_review_required") is True and isinstance(reevaluation.get("property_dispositions"), list), "invalid reassessment")
         remaining = {item["property"] for item in report["missing_information"]}
         for item in reevaluation["property_dispositions"]:
+            bridge.require(isinstance(item.get("abstentions", []), list) and
+                all(isinstance(a, dict) and a.get("resolves") == item["property"] and
+                    isinstance(a.get("reason"), str) and a["reason"] for a in item.get("abstentions", [])),
+                "invalid abstention reason")
             bridge.require(item.get("resolution_confirmed") is False and
                            item.get("disposition") in ("still_missing", "no_longer_requested_unconfirmed", "new_finding_requires_review") and
                            (item["disposition"] == "still_missing") == (item["property"] in remaining) and
