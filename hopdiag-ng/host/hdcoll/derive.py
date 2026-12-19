@@ -199,10 +199,12 @@ PROVENANCE = {"sim": ("SIMULATED", "Every value comes from a simulated transmitt
                                             "validated on hardware.")}
 
 # experiments each instrument can run (hypothesis layer): None = the IRX4 table in hyp.EXPERIMENTS
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instruments"))
+import caps3 as _C3  # noqa: E402  single operation-level capability source
 FEASIBLE = {
     "mpmv2": ("MPM-v2 bench (Sonoff ZBDongle-P)", {
         "payload_bytes": "rxraw after the known sync, up to 1400 air bytes, sync of 1 to 4 bytes (capability descriptor: upstream-measured)",
-        "bitrate": "rxraw at the bench presets (250k, 1M, 2M) and phy rates; the CC2652P alone, no second chip",
+        "bitrate": "rxraw at the bench presets (" + _C3.rates_text("mpmv2") + "); the CC2652P alone, no second chip",
         "channels": "test each channel with the validated framing, one channel at a time",
         "packet_period_us": "rssitrace (13 us samples, up to 600 bursts) then the revisit time of one link channel",
         "bind_channels": "rssiscan survey with the transmitter alone (128 us window per channel)"}),

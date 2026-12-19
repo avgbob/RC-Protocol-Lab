@@ -8,8 +8,8 @@ docs/contract/INSTRUMENT_CONTRACT_RECONCILIATION.md):
     word, not raw air bits (the sync, and everything before it, is not in them).
   * clock_domain_id gains "sim_device_us" (the simulator's model clock) and "replayed:<domain>" is expressed by keeping
     the original instrument's domain and provenance RECORDED.
-  * outcome keeps the native value in `outcome_native`; "corpus_gap" (replay cannot answer) maps to no proposed value
-    and is projected as "no_response" with outcome_native kept.
+  * outcome keeps the native value in `outcome_native`; "corpus_gap" (the recording does not hold this step) and
+    "device_error" are projected as themselves (deviations added to the proposed enum), never as "no_response".
 """
 from __future__ import annotations
 
@@ -21,7 +21,11 @@ ENVELOPE = "hdng-observation/1+hdng-ng-deviations/1"
 
 # native outcome -> proposed outcome (the proposed vocabulary splits "completed" by whether anything was received)
 OUTCOME = {"refused": "instrument_limit", "host_refused": "guard_refused", "no_response": "no_response",
-           "device_error": "no_response", "corpus_gap": "no_response"}
+           "device_error": "device_error", "corpus_gap": "corpus_gap"}
+# P1-2 (Grok roadmap delta audit 8ddbc95): every native outcome keeps a distinct projected value. corpus_gap (the
+# recording does not hold this step) and device_error (the instrument reported an error) are added to the proposed
+# outcome enum as deviations instead of being flattened into no_response (the device did not answer).
+DEVIATION_OUTCOMES = ("corpus_gap", "device_error")
 # operator phases: native -> proposed example vocabulary (the native names are kept; this is for comparison only)
 PHASE = {"tx_off": "rf_quiet", "tx_on": "tx_only", "startup": "power_on", "rx_only": "rx_only",
          "link_rest": "bound_idle", "link_settle": "bound_idle", "link": "bound_idle"}
@@ -123,4 +127,5 @@ def proposed_schema_with_deviations(schema):
     s["properties"]["clock_domain_id"]["enum"] = s["properties"]["clock_domain_id"]["enum"] + ["sim_device_us"]
     rec = s["$defs"]["ObservationRecord"]["properties"]
     rec["data_level"]["enum"] = rec["data_level"]["enum"] + ["post_sync_bytes"]
+    s["properties"]["outcome"]["enum"] = s["properties"]["outcome"]["enum"] + list(DEVIATION_OUTCOMES)
     return s

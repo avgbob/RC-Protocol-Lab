@@ -371,7 +371,17 @@ def instruments():
                       "not_available": "the IRX4's second-chip check (A7105), the CYRF6936 survey, and the IRX4 firmware's chip routing; "
                                        "its transmit functions are refused by the adapter",
                       "checkout": bool(d and os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py"))),
-                      "hardware_validated_in_this_application": False}}
+                      "hardware_validated_in_this_application": False},
+            # operation-level capabilities from the single source (host/instruments/caps3.py), the same the planner uses
+            "capabilities": {m: _caps3().descriptor(m) for m in ("irx4", "mpmv2", "sim")}}
+
+
+def _caps3():
+    p = os.path.join(ROOT, "host", "instruments")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import caps3  # noqa: PLC0415
+    return caps3
 
 
 def start_session(c, body):

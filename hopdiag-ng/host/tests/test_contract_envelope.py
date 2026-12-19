@@ -43,6 +43,11 @@ sessions["sim"] = s
 s = c.new_session("replay", {"kind": "replay", "corpus": "20261218"}, {"seconds": 3.0})
 RN.Runner(s, "replay", controls=ctl, seconds=3.0, corpus=os.path.join(R, "tests", "acceptance_corpus", "20261218"), auto_operator=True).run()
 sessions["replay"] = s
+import contract as _CT  # noqa: E402
+_gaps = [e["id"] for e in s.index() if e.get("outcome") == "corpus_gap"]
+_env = [_CT.envelope(s, g) for g in _gaps[:5]]
+check(_gaps and all(e["outcome"] == "corpus_gap" and e["outcome_native"] == "corpus_gap" for e in _env),
+      "P1-2: %d corpus-gap captures project as corpus_gap, never as no_response" % len(_gaps))
 import bench_emulator as BE  # noqa: E402
 import synthetic_tx as STX  # noqa: E402
 w = STX.gfsk250k()

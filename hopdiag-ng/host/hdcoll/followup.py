@@ -26,12 +26,17 @@ FORMAT = "hdng-followup-plan/2"
 REQUEST_FORMAT = "hdng-acquisition-request/3"
 KINDS = ("rssiscan", "rssitrace", "rxraw", "rx_protocol_decode", "import")
 
-# what each instrument kind can receive (receive-only operations only)
-RATES = {"irx4": (250_000, 1_000_000, 2_000_000), "sim": (250_000, 1_000_000, 2_000_000),
-         "mpmv2": (250_000, 1_000_000)}
-MAX_LEN = {"irx4": 32, "sim": 32, "mpmv2": 32}
+import os  # noqa: E402
+import sys  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instruments"))
+import caps3  # noqa: E402  the one capability source (operation level)
+
 MAX_SECONDS = 30.0
-LIVE_MODES = tuple(RATES)
+LIVE_MODES = ("irx4", "sim", "mpmv2")
+
+
+def _rates_text(mode):
+    return caps3.rates_text(mode)
 TRUSTED = ("MEASURED", "DERIVED")
 REBIND = "Switch the RECEIVER off, wait 3 seconds, and switch it on again so it binds again; then leave both on."
 
@@ -169,8 +174,9 @@ def plan(requests, mode, known=None, findings=None, k=None):
                                                    "needed); a raw capture cannot be set up without it and it is not guessed. "
                                                    "A full discovery session establishes it" % " and ".join(missing)))
                 continue
-            if ev["rate"][0] not in RATES[mode]:
-                refused.append(dict(base, reason="the link's bit rate %d is not receivable by this instrument" % ev["rate"][0]))
+            if not caps3.can_receive(mode, ev["rate"][0]):
+                refused.append(dict(base, reason="the link's bit rate %d is not receivable by this instrument (%s)" % (
+                    ev["rate"][0], _rates_text(mode))))
                 continue
             key = {"link": "link_ch", "startup": "startup_ch"}.get(spec["channel"])
             ch, prereq = None, None
@@ -184,7 +190,7 @@ def plan(requests, mode, known=None, findings=None, k=None):
                 abstained.append(dict(base, reason="no trustworthy %s channel in the parent result, and no prerequisite "
                                                    "observation establishes it" % spec["channel"]))
                 continue
-            n = min(max(int(ev.get("len", (32, None))[0]), 16), MAX_LEN[mode])
+            n = min(max(int(ev.get("len", (32, None))[0]), 16), caps3.max_capture_bytes(mode, ev["rate"][0]))
             resolved.update(rate=ev["rate"][1], sync=ev["sync"][1], len=ev.get("len", (None, "instrument maximum"))[1])
             act = {"engine": "rxraw", "ch": ch, "rate": ev["rate"][0], "sync": ev["sync"][0], "len": n,
                    "seconds": spec.get("seconds", 6.0), "min_dbm": -75, "analysis": spec["analysis"]}
@@ -219,9 +225,9 @@ def plan(requests, mode, known=None, findings=None, k=None):
                 refused.append(dict(base, reason="a raw capture needs one channel (params.ch, 0-125)"))
                 continue
             rate = int(p.get("rate_bps") or ev.get("rate", (0,))[0] or 0)
-            if rate not in RATES[mode]:
-                refused.append(dict(base, reason="bit rate %s is not receivable by this instrument (it supports %s)" % (
-                    rate or "unstated", ", ".join("%d kbit/s" % (x // 1000) for x in RATES[mode]))))
+            if not rate or not caps3.can_receive(mode, rate):
+                refused.append(dict(base, reason="bit rate %s is not receivable by this instrument (%s)" % (
+                    rate or "unstated", _rates_text(mode))))
                 continue
             sync = (p.get("sync_hex") or ev.get("sync", ("",))[0] or "").lower()
             if not sync or any(c not in "0123456789abcdef" for c in sync) or len(sync) % 2:
@@ -229,9 +235,10 @@ def plan(requests, mode, known=None, findings=None, k=None):
                                                  "parent result"))
                 continue
             n = int(p.get("len_bytes") or ev.get("len", (32,))[0] or 32)
-            if n > MAX_LEN[mode]:
-                changed.append("len_bytes %d -> %d (instrument limit)" % (n, MAX_LEN[mode]))
-                n = MAX_LEN[mode]
+            lim = caps3.max_capture_bytes(mode, rate)
+            if n > lim:
+                changed.append("len_bytes %d -> %d (instrument limit at %d bit/s)" % (n, lim, rate))
+                n = lim
             act = {"engine": "rxraw", "ch": int(ch), "rate": rate, "sync": sync, "len": n, "seconds": secs,
                    "min_dbm": _num(p.get("min_dbm"), -75), "analysis": (PROPERTIES.get(prop) or {}).get("analysis", "frames")}
         actions.append(dict(base, action=act, changed=changed, resolved_from={"note": "settings supplied by the request"}))
