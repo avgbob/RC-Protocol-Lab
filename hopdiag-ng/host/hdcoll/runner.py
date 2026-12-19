@@ -1,0 +1,349 @@
+"""Runs one guided acquisition session of a collection: the passive engine on an instrument, every acquisition stored
+as an immutable capture, operator prompts, pause / stop, recovery after a disconnect, deterministic resume.
+
+Instruments (all receive-only):
+  irx4     the IRX4 Plus with the receive-only firmware on a serial port (verified before the first acquisition)
+  sim      the Python model of that firmware over a simulated transmitter (no hardware)
+  replay   a recorded corpus of an earlier investigation (host/passive ReplayInstrument)
+  stored   the session's own captures (offline re-analysis and the first part of a resumed session)
+
+Resume: the engine is deterministic, so a session is continued by running it again from the start with its stored
+captures answering the requests they answered before (and the stored operator answers); the first request that has
+no stored capture goes to the instrument. Nothing is re-captured and nothing stored is changed."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import threading
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HOST = os.path.join(HERE, "..")
+ROOT = os.path.join(HOST, "..")
+sys.path[:0] = [HERE, os.path.join(HOST, "passive"), os.path.join(HOST, "irx4"), os.path.join(HOST, "blindrf"),
+                os.path.join(ROOT, "sim"), HOST]
+import derive as AN  # noqa: E402
+import engine as E  # noqa: E402
+import link as L  # noqa: E402
+
+SIM_WORLDS = {
+    "demo250k": "Simulated toy link: 250 kbit/s, six hop channels, throttle and steering, receiver beacon",
+    "single125k": "Simulated single-channel link at 125 kbit/s",
+    "gfsk250k": "Simulated 12-channel hopping link at 250 kbit/s (earlier test world)",
+    "esb1m": "Simulated 1 Mbit/s link: outside the module's blind envelope (shows the limits)",
+    "spread": "Simulated spread-spectrum style transmitter: energy and timing only",
+}
+
+
+def make_world(name):
+    import demo_worlds as dw  # noqa: PLC0415
+    import synthetic_tx as stx  # noqa: PLC0415
+    return (dw.WORLDS.get(name) or stx.WORLDS[name])()
+
+
+class Stored:
+    """the session's stored captures as an instrument (read-only)"""
+    live = False
+
+    def __init__(self, session):
+        self.s = session
+        self.items = [session.capture(e["id"]) for e in session.index()]
+        self.i = 0
+        self.phase = None
+        self.id = "stored"
+
+    def next_matches(self, req):
+        return self.i < len(self.items) and _same(self.items[self.i][0].get("request"), req)
+
+    def take(self):
+        rec, lines = self.items[self.i]
+        self.i += 1
+        res = {k: rec.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len", "trace_ms") if rec.get(k) is not None}
+        res["lines"] = lines
+        res["stored_capture"] = rec["id"]
+        return res
+
+    def acquire(self, req):
+        if self.next_matches(req):
+            return self.take()
+        return {"outcome": "corpus_gap", "lines": [], "note": "not captured in this session", "setup": [], "served_by": [["stored", self.s.id]]}
+
+
+def _same(a, b):
+    return a is not None and json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)
+
+
+class Recording:
+    """instrument wrapper: stores each new acquisition, replays stored ones first, pause / stop / recover"""
+
+    def __init__(self, runner, inner, stored=None):
+        self.r, self.inner, self.stored = runner, inner, stored
+        self.live = getattr(inner, "live", False) if inner is not None else False
+        self.id = getattr(inner, "id", "stored")
+        self._phase = None
+        self.family_sync = getattr(inner, "family_sync", False)
+
+    @property
+    def phase(self):
+        return self._phase
+
+    @phase.setter
+    def phase(self, p):
+        self._phase = p
+        for i in (self.inner, self.stored):
+            if i is not None:
+                i.phase = p
+
+    def acquire(self, req):
+        r = self.r
+        r.gate()
+        r.current = {"request": req, "since": time.time()}
+        try:
+            if self.stored is not None and self.stored.next_matches(req):
+                res = self.stored.take()
+                r.note("stored capture %s answers this request" % res["stored_capture"])
+                return res
+            if self.inner is None:
+                return self.stored.acquire(req)
+            if self.stored is not None and not r.went_live:
+                r.went_live = True
+                r.note("continuing on the instrument after %d stored captures" % self.stored.i)
+            while True:
+                res = self.inner.acquire(req)
+                if res.get("outcome") in ("no_response", "device_error") and r.recover(res):
+                    continue
+                break
+            rec = {k: res.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len",
+                                           "trace_ms", "bursts", "bursts_without_sync")}
+            rec.update(request=req, phase=self._phase, instrument=self.id)
+            e = r.session.add_capture(rec, res.get("lines", []))
+            r.captures += 1
+            res["stored_capture"] = e["id"]
+            return res
+        finally:
+            r.current = None
+
+
+class Runner(threading.Thread):
+    def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
+                 auto_operator=False, resume=False, experimental=False):
+        super().__init__(daemon=True)
+        self.session, self.mode, self.controls = session, mode, controls or []
+        self.seconds, self.budget, self.port, self.world_name, self.corpus = seconds, budget, port, world, corpus
+        self.auto, self.resume, self.experimental = auto_operator, resume, experimental
+        self.status, self.error, self.prompt, self.current = "starting", None, None, None
+        self.progress, self.captures, self.started, self.went_live = [], 0, time.time(), False
+        self.engine, self.identity, self.files = None, None, []
+        self._pause, self._stop, self._answer = threading.Event(), threading.Event(), None
+        self._cv = threading.Condition()
+        self.recovery = None
+        self._oplog = session.operator_log() if (resume or mode == "stored") else []
+        self.link = None
+
+    # ------------------------------------------------------------------ control from the application
+    def pause(self):
+        self._pause.set()
+
+    def unpause(self):
+        self._pause.clear()
+        with self._cv:
+            self._cv.notify_all()
+
+    def stop(self):
+        self._stop.set()
+        self.unpause()
+        self.answer("skip")
+
+    def answer(self, a):
+        with self._cv:
+            self._answer = a
+            self._cv.notify_all()
+
+    def gate(self):
+        """called before every acquisition: honours pause and stop between acquisitions"""
+        if self._pause.is_set() and not self._stop.is_set():
+            self.status = "paused"
+            with self._cv:
+                while self._pause.is_set() and not self._stop.is_set():
+                    self._cv.wait(0.2)
+            self.status = "running"
+        if self._stop.is_set():
+            raise E.BudgetExhausted()
+
+    def note(self, msg):
+        self._progress({"t_s": round(time.time() - self.started, 1), "stage": "session", "msg": msg})
+
+    def _progress(self, rec):
+        self.progress.append(rec)
+        self.progress = self.progress[-300:]
+        try:
+            self.session.log_progress(rec)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _wait_answer(self):
+        with self._cv:
+            self._answer = None
+            while self._answer is None and not self._stop.is_set():
+                self._cv.wait(0.2)
+            return self._answer or "skip"
+
+    def operator(self, phase, prompt, controls=None):
+        """the engine asks for a physical action"""
+        hook = getattr(self, "_op_hook", None)
+        stored = next((o for o in self._oplog if o["phase"] == phase and not o.get("_used")), None) if not self.went_live else None
+        if stored:
+            stored["_used"] = True
+            if hook:
+                hook(phase, prompt, controls)
+            self.note("[stored answer] %s -> %s" % (prompt, stored["answer"]))
+            return stored["answer"] != "skip"
+        if self.mode == "stored":
+            return True
+        if hook:
+            hook(phase, prompt, controls)
+        if self.auto:
+            ans = "done"
+        else:
+            self.status, self.prompt = "waiting_operator", {"phase": phase, "text": prompt, "since": time.time(), "controls": controls}
+            ans = self._wait_answer()
+            self.prompt, self.status = None, "running"
+        self.session.log_operator(phase, prompt, ans, controls)
+        if self.link:
+            self.link.marker("operator: [%s] %s -> %s" % (phase, prompt, ans))
+        self.note("%s -> %s" % (prompt, ans))
+        return ans != "skip"
+
+    def recover(self, res):
+        """the instrument stopped answering: keep everything, ask the operator, reopen the port on retry"""
+        if self.mode != "irx4" or self.auto:
+            return False
+        self.status = "disconnected"
+        self.recovery = {"note": res.get("note"), "since": time.time(),
+                         "text": "The module stopped answering. Check the USB cable, then choose Retry. Nothing captured so far is lost."}
+        ans = self._wait_answer()
+        self.recovery = None
+        if ans != "retry" or self._stop.is_set():
+            self.status = "running"
+            return False
+        try:
+            self._open_irx4(reopen=True)
+            self.status = "running"
+            return True
+        except Exception as e:  # noqa: BLE001
+            self.note("reconnect failed: %s" % e)
+            return self.recover({"note": "reconnect failed: %s" % e})
+
+    # ------------------------------------------------------------------ instruments
+    def _open_irx4(self, reopen=False):
+        import instrument as IN  # noqa: PLC0415
+        if reopen and self.link:
+            try:
+                self.link.t.close()
+            except Exception:  # noqa: BLE001
+                pass
+        tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+        self.link = L.Link(L.SerialTransport(self.port), tf)
+        inst = IN.Irx4Instrument(self.link, experimental=self.experimental)      # raises unless receive-only firmware
+        self.identity = inst.identity
+        if reopen:
+            self._rec.inner = inst
+            inst.phase = self._rec.phase
+        return inst
+
+    def _make(self):
+        if self.mode == "irx4":
+            return self._open_irx4()
+        if self.mode == "sim":
+            import instrument as IN  # noqa: PLC0415
+            import pysim  # noqa: PLC0415
+            tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+            self.link = L.Link(pysim.PySim(make_world(self.world_name)), tf)
+            inst = IN.Irx4Instrument(self.link, inst_id="irx4-sim", experimental=self.experimental)
+            self.identity = dict(inst.identity, simulated=True)
+            return inst
+        if self.mode == "replay":
+            import instruments as I  # noqa: PLC0415
+            import replay_run as RR  # noqa: PLC0415
+            inst = I.ReplayInstrument(self.corpus)
+            rop = RR.ReplayOperator(self.corpus)
+            rop.inst = inst
+            self._op_hook = rop
+            self.identity = {"replay": os.path.basename(os.path.abspath(self.corpus))}
+            return inst
+        return None
+
+    def run(self):
+        s = self.session
+        try:
+            inner = self._make()
+            stored = Stored(s) if (self.resume or self.mode == "stored") else None
+            self._rec = Recording(self, inner, stored)
+            if self.mode != "stored":
+                s.set_status("running", instrument_identity=self.identity)
+            self.status = "running"
+            eng = E.Engine(self._rec, self.operator, controls=self.controls, progress=self._progress, seconds=self.seconds,
+                           budget_acq=self.budget)
+            self.engine = eng
+            res = eng.run()
+            stopped = self._stop.is_set()
+            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode, "stopped_by_operator": stopped,
+                              "instrument_identity": self.identity, "receive_only": True,
+                              "hardware": self.mode == "irx4", "simulated": self.mode == "sim"}
+            self.status = "analysing"
+            n, d = AN.finish(s, res, note="stopped by the operator: partial result" if stopped else None)
+            try:
+                AN.compare(s)
+            except Exception as e:  # noqa: BLE001
+                self.note("comparison step failed: %s" % e)
+            self.files = sorted(os.listdir(d))
+            if self.mode == "stored":
+                s.set_status(s.meta().get("status"), analysis=n, reanalysed=True)
+            else:
+                s.set_status("stopped" if stopped else "finished", analysis=n, captures=len(s.index()))
+            self.status = "stopped" if stopped else "finished"
+        except L.NotReceiveOnly as e:
+            self._fail("not the receive-only firmware", str(e))
+        except Exception as e:  # noqa: BLE001
+            self._fail("error", "%s: %s" % (type(e).__name__, e))
+        finally:
+            try:
+                if self.link:
+                    self.link.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _fail(self, status, msg):
+        self.error = msg
+        self.status = "error"
+        try:
+            self.session.set_status("interrupted", error=msg, reason=status, captures=len(self.session.index()))
+        except Exception:  # noqa: BLE001
+            pass
+
+    # ------------------------------------------------------------------ state for the application
+    def state(self):
+        eng = self.engine
+        cur = self.current
+        last = eng.decisions[-1] if eng and eng.decisions else None
+        return {"status": self.status, "error": self.error, "mode": self.mode, "collection": self.session.coll.id,
+                "session": self.session.id, "elapsed_s": round(time.time() - self.started, 1), "captures": self.captures,
+                "stored_replayed": self._rec.stored.i if getattr(self, "_rec", None) and self._rec.stored else 0,
+                "prompt": self.prompt, "recovery": self.recovery, "identity": self.identity,
+                "current": {"request": cur["request"], "running_s": round(time.time() - cur["since"], 1)} if cur else None,
+                "phase": eng.phase if eng else None,
+                "findings": [{"id": f["id"], "label": f["label"], "statement": f["statement"], "evidence": f.get("evidence")}
+                             for f in (eng.findings if eng else [])],
+                "decisions": (eng.decisions[-40:] if eng else []),
+                "next": {"question": last["question"], "choice": last["choice"], "reason": last["reason"],
+                         "info_bits": last.get("info_bits")} if last else None,
+                "budget": {"used": len(eng.acq) if eng else 0, "max": self.budget},
+                "progress": self.progress[-80:], "files": self.files}
+
+
+def reanalyse(session, controls=None, seconds=4.0):
+    """regenerate the analysis of a session from its immutable captures only (no instrument)"""
+    r = Runner(session, "stored", controls=controls or [], seconds=seconds, auto_operator=True)
+    r.run()
+    return r

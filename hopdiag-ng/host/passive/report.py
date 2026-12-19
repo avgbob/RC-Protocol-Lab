@@ -30,10 +30,14 @@ def link_summary(res):
         s["sync_word"] = {"value": g("sync_reanchored")["value"]["sync"], "label": "DERIVED"}
     if g("framing"):
         v = g("framing")["value"]
-        s["coding"] = {"value": {"fec": "rate-1/2 K=3 conv + 4x4 interleave + PN9", "pn9_bit_reversed": v["pn9_bit_reversed"],
-                                 "coded_bytes": v["coded_bytes"], "plaintext_bytes": v["plaintext_bytes"],
-                                 "outer_check": "%s %s-endian, effective init %s" % (v["crc"], v["crc_field"], v["effective_init"])},
-                       "label": "DERIVED"}
+        if "coded_bytes" in v:
+            s["coding"] = {"value": {"fec": "rate-1/2 K=3 conv + 4x4 interleave + PN9", "pn9_bit_reversed": v["pn9_bit_reversed"],
+                                     "coded_bytes": v["coded_bytes"], "plaintext_bytes": v["plaintext_bytes"],
+                                     "outer_check": "%s %s-endian, effective init %s" % (v["crc"], v["crc_field"], v["effective_init"])},
+                           "label": "DERIVED"}
+        else:                              # uncoded frame with a validated check
+            s["coding"] = {"value": {"fec": "none", "whitening": v.get("transform"), "check": v.get("crc"), "init": v.get("init"),
+                                     "covered_bits": v.get("covered_bits")}, "label": g("framing")["label"]}
     if g("inner_check"):
         v = g("inner_check")["value"]
         s["inner_check"] = {"value": {"crc": v["crc"], "hi": v["hi"], "lo": v["lo"], **(v.get("standard_form") or {})},
