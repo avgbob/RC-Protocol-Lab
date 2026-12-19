@@ -360,12 +360,11 @@ class Runner(threading.Thread):
                 res = eng.result()
             if self.followup_requests is not None and not self._halt.is_set():
                 import followup as FU  # noqa: PLC0415
-                known = {"rate": eng.k.get("rate"), "sync": eng.k.get("sync"), "len": eng.k.get("len_link")}
-                self.followup_plan = FU.plan(self.followup_requests, self.mode, known)
+                self.followup_plan = FU.plan(self.followup_requests, self.mode, findings=eng.findings, k=eng.k)
                 import store as ST  # noqa: PLC0415
                 ST._write_json(os.path.join(s.dir, "followup_plan.json"), self.followup_plan, exclusive=True)
-                self.note("follow-up: %d request(s) planned, %d refused" % (len(self.followup_plan["actions"]),
-                                                                            len(self.followup_plan["refused"])))
+                self.note("follow-up: %d request(s) planned, %d refused, %d abstained" % (
+                    len(self.followup_plan["actions"]), len(self.followup_plan["refused"]), len(self.followup_plan["abstained"])))
                 FU.execute(eng, self.followup_plan)
                 res = eng.result()
             stopped = self._halt.is_set()

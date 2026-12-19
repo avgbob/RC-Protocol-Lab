@@ -30,8 +30,9 @@ assert initial['candidate'] is None
 requests = followup.read_requests(initial)
 assert requests and all(q['resolves'] and not q['request']['params'] for q in requests)
 plan = followup.plan(requests, 'sim')
-assert plan['actions'] and plan['refused'], plan
-assert all(q['action']['engine'] in ('survey', 'rssitrace', 'rxraw') for q in plan['actions'])
+# without the parent's findings the planner may abstain instead of refusing (followup-plan/2; RX_TX_INTERFACE.md C5)
+assert plan['actions'] and (plan['refused'] or plan['abstained']), plan
+assert all(q['action']['engine'] in ('survey', 'rssitrace', 'rxraw', 'none') for q in plan['actions'])  # 'none': resolved from existing findings
 child = c.new_session('sim', {'kind': 'irx4-sim', 'world': 'demo250k'}, {'seconds': 2.0, 'followup_of': parent.id})
 r2 = runner.Runner(child, 'sim', controls=controls, seconds=2, world='demo250k', auto_operator=True,
                    parent=parent, followup=requests)

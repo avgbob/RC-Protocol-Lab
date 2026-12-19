@@ -235,7 +235,7 @@ def api(method, path, q, body):
                     raise ApiError("no acquisition requests found in that file (expected hdng-acquisition-request/3 objects)")
                 if body.get("preview"):
                     res = s.load("result.json")
-                    return FU.plan(reqs, s.meta()["mode"], FU.known_from_result(res))
+                    return FU.preview(res, reqs, s.meta()["mode"])
                 pm = s.meta()
                 base = {"mode": pm["mode"], **{k: v for k, v in (pm.get("instrument") or {}).items() if k in ("world", "corpus", "port")},
                         **pm.get("settings", {})}

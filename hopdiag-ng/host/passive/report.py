@@ -40,8 +40,12 @@ def link_summary(res):
                                      "covered_bits": v.get("covered_bits")}, "label": g("framing")["label"]}
     if g("inner_check"):
         v = g("inner_check")["value"]
-        s["inner_check"] = {"value": {"crc": v["crc"], "hi": v["hi"], "lo": v["lo"], **(v.get("standard_form") or {})},
-                            "label": "DERIVED"}
+        if v.get("present") is False:           # follow-up result: none of the tested forms holds (INFERRED)
+            s["inner_check"] = {"value": {"present": False, "distinct_frames": v.get("distinct_frames")},
+                                "label": g("inner_check")["label"]}
+        else:
+            s["inner_check"] = {"value": {"crc": v["crc"], "hi": v["hi"], "lo": v["lo"], **(v.get("standard_form") or {})},
+                                "label": g("inner_check")["label"]}
     if g("fields") and "assigned" in g("fields")["value"]:
         s["fields"] = {"value": g("fields")["value"]["assigned"], "label": g("fields")["label"]}
     ch = {}
