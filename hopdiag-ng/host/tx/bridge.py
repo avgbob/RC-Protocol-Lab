@@ -19,7 +19,7 @@ from encoding.profile import Profile, default_profile_path
 from encoding import primitives, verify_ota
 import hdprof
 
-CONTRACT = "hdng-rx-tx/1"
+CONTRACT = "hdng-rx-tx/2"
 REVIEW = "hdng-tx-review/1"
 SCOPE = "neutral-operational-simulator"
 TEMPLATE = "two_motor_toy_aircraft"
@@ -45,6 +45,12 @@ def sha(data):
 
 def digest(value):
     return sha(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
+
+
+def observation_status(label):
+    """C4 status mapping shared by both TX contracts; retain the RX source label."""
+    return {"MEASURED": "measured", "DERIVED": "measured", "INFERRED": "inferred",
+            "CONTRADICTED": "contradicted"}.get(label, "unresolved")
 
 
 def capture_ref(session, capture_id, index):
@@ -87,16 +93,16 @@ def handoff(session, analysis):
     for name in FINDINGS:
         finding = by_id.get(name, {})
         label = finding.get("label")
-        status = {"MEASURED": "measured", "DERIVED": "inferred", "INFERRED": "inferred"}.get(label, "unknown")
+        status = observation_status(label)
         refs = [capture_ref(session, aid, index) for aid in finding.get("evidence", [])]
         if name not in REQUIRED and not refs:
-            status = "unknown"
-        if status != "unknown":
+            status = "unresolved"
+        if status != "unresolved":
             require(finding.get("provenance") == "RECORDED" and refs, "uncited observation: " + name)
             completed = [ref for ref in refs if ref["outcome"] == "completed"]
             require(completed and (name in ("fields", "byte_roles", "control_fields") or len(completed) == len(refs)), "incomplete evidence: " + name)
         observations[name] = {"status": status, "source_label": label, "finding_id": name if finding else None,
-                              "value": finding.get("value") if status != "unknown" else None, "captures": refs}
+                              "value": finding.get("value") if status != "unresolved" else None, "captures": refs}
     return {"format": CONTRACT, "source": {"collection": session.coll.id, "session": session.id,
             "analysis": analysis, "result_sha256": sha(raw), "provenance": "RECORDED"}, "observations": observations}
 

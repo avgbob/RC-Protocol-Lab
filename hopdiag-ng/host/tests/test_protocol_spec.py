@@ -38,9 +38,13 @@ collection = store.Store(tempfile.mkdtemp(prefix="hdng_protocol_spec_")).create(
 examples = {}
 
 # Imported payloads: independent discovery, explicit source-profile choice, no guessing.
-repo = ROOT.parent
+from corpus_sources import manifest as load_manifest, verified_bytes
+source_items = load_manifest()["items"]
+f35_item = next(i for i in source_items if i["path"].endswith("1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt"))
+f35_path = Path(tempfile.mkdtemp(prefix="hdng_historical_input_")) / "historical_input.txt"
+f35_path.write_bytes(verified_bytes(f35_item))
 sources = {
-    "f35_v13": next((repo / "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES").rglob("1231_36495742*.txt")),
+    "f35_v13": f35_path,
     "sgf22_f22": ROOT / "tests/fixtures/historical_xn297dump/542_hexwell_GiornoMessed_AUTO_dump.txt",
 }
 for selected, path in sources.items():
@@ -110,6 +114,9 @@ assert report["candidate"] and all("offline-candidate" not in m["blocks"] for m 
 examples["kf8xx"] = report
 prepared = tx_api.prepare_review(rx, analysis.name)
 doc = prepared["handoff"]
+for name, observation in doc["observations"].items():
+    if name in report["observations"]:
+        assert observation["status"] == report["observations"][name]["status"], name
 approval = tx_api.approve_review(rx, analysis.name, doc, prepared["handoff_sha256"], "offline protocol regression", prepared["profile"], prepared["scope"])
 tx, events = bridge.simulate(rx, analysis.name, doc, approval, build / "unit_host.exe")
 service = tx_api.simulate_reviewed(rx, analysis.name, doc, approval, build / "unit_host.exe", slots=2)
@@ -152,10 +159,8 @@ for mutate in (lambda r: r.update(armed=True), lambda r: r["observations"]["rate
 assert collection.verify()["ok"]
 # Read-only firmware inspection uses real tracked images.
 rx_bin = next((ROOT / "firmware/irx4_rx/bin").glob("*.bin"))
-reference = repo / "research/F35_SGF22_FINAL_20261217/firmware/bin/HOPDIAG341_USB.bin"
-a, b = firmware.inspect(rx_bin), firmware.inspect(reference)
-assert a["signature"]["version"] == "00000000" and b["signature"]["channel_order"] == "AETR"
-assert "channel_order" in firmware.compare(a, b)["signature_differences"] and not a["flash_authorized"]
+a = firmware.inspect(rx_bin)
+assert a["signature"]["version"] == "00000000" and not a["flash_authorized"]
 print("IRX4 image signature preflight verified; no images written or flashed")
 if len(sys.argv) > 2:
     output = Path(sys.argv[2])

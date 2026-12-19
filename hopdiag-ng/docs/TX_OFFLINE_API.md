@@ -1,4 +1,4 @@
-﻿# Offline TX service interface for the collection GUI
+# Offline TX service interface for the collection GUI
 
 Add `hopdiag-ng/host/tx` to the Python import path and import `api`. The service version is `hdng-tx-service/1`. No serial, device, or
 live-send API exists here. The UI must provide an existing collection Session
@@ -40,3 +40,42 @@ of the standalone RX application. Claude owns receive code, packaging and any
 future physical validation sequence. The prior Windows unsigned rebuild matched
 the packaged application body exactly; Linux/macOS command selection is tested
 without claiming an actual build on those hosts.
+
+## Offline acceptance dependencies and exported corpus
+
+The new `hdng-rx-tx/2` and existing `hdng-protocol-spec/1` use C4: MEASURED/DERIVED map to `measured`, INFERRED to
+`inferred`, CONTRADICTED to `contradicted`, and missing/UNRESOLVED to
+`unresolved`. The original RX label remains attached. The v1 schema is preserved for historical documents. V1 handoffs and approvals
+remain historical records; new simulations require a newly reviewed v2 handoff.
+
+From the `hopdiag-ng` directory, use CPython 3.12 and install the pinned
+`requirements-test.txt` in an isolated environment (or from a prepared local
+wheelhouse with `pip install --no-index --find-links <wheelhouse> -r requirements-test.txt`).
+The schema tests are required, including the observation envelope check.
+For the full acceptance suite use MSVC x64 with C++17 and C latest support,
+and an offline source checkout/archive of raphaelcoeffic/mpmv2 at cb6da608
+(containing `src/core/frame.c`, `src/core/frame.h` and `tests/platform.h`).
+The vendored bench subset does not contain the C reference codec. Build the
+existing recording VM and reference codec with:
+
+```powershell
+python tools/build_tx_offline.py --out <new-build-dir> --vcvars <vcvars64.bat> --mpmv2 <pinned-mpmv2-source-dir>
+$env:HDNG_TX_BUILD = '<new-build-dir>'
+$env:HDNG_UNIT_HOST = '<new-build-dir>/unit_host.exe'
+python tools/run_beta_tests.py --tx-acceptance
+```
+
+The strict acceptance mode fails for missing dependencies or skipped tests.
+On Windows it runs the observation-envelope schema projections for sim, replay
+and import; the full MPM-v2 PTY integration requires POSIX `os.openpty` and
+can be run separately via `python host/tests/test_contract_envelope.py`.
+The package includes manifest-selected public payload sources and the recovery
+ZIP under `corpus/portable_sources/`, with their original repository identities
+and sealed hashes. Tests use these sources or the original checkout paths;
+no Git history is required. An omitted or modified source fails verification.
+The historical fixtures remain development regression data at payload level.
+
+`observed-payload-reanalysis/1` carries a separate deterministic current-analysis digest.
+The replay/1 blind digest retains the original pre-packet-period-candidate
+projection. The additive current RX finding is exercised through current
+import assessments; existing raw source and normalized record hashes stay exact.

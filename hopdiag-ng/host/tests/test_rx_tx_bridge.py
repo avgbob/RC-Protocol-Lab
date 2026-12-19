@@ -30,10 +30,12 @@ analysis = Path(rx.latest_analysis())
 result_path, seal_path = analysis / "result.json", analysis / "result.sha256"
 original, seal = result_path.read_bytes(), seal_path.read_bytes()
 doc = bridge.handoff(rx, analysis.name)
-assert doc["observations"]["duplicates"]["status"] == "unknown"
+assert doc["observations"]["duplicates"]["status"] == "unresolved"
 assert doc["observations"]["duplicates"]["value"] is None
-assert doc["observations"]["framing"]["status"] == "inferred"
+assert doc["observations"]["framing"]["status"] == bridge.observation_status(doc["observations"]["framing"]["source_label"])
 assert doc["observations"]["rate"]["status"] == "measured"
+import jsonschema
+jsonschema.Draft202012Validator(json.loads((ROOT / "schema/hdng-rx-tx-2.schema.json").read_text(encoding="utf-8"))).validate(doc)
 
 
 def approved(d):
@@ -49,7 +51,18 @@ def refused(fn, reason):
         raise AssertionError("unexpected acceptance: " + reason)
 
 
+legacy = copy.deepcopy(doc)
+legacy["format"] = "hdng-rx-tx/1"
+for observation in legacy["observations"].values():
+    if observation["status"] == "unresolved":
+        observation["status"] = "unknown"
+    elif observation["source_label"] == "DERIVED":
+        observation["status"] = "inferred"
+jsonschema.Draft202012Validator(json.loads((ROOT / "schema/hdng-rx-tx-1.schema.json").read_text(encoding="utf-8"))).validate(legacy)
+refused(lambda: approved(legacy), "handoff hash mismatch")
 approval = approved(doc)
+old_review = dict(approval, handoff_sha256=bridge.digest(legacy))
+refused(lambda: bridge.reviewed_profile(rx, analysis.name, legacy, old_review), "handoff hash mismatch")
 profile, frame, evidence = bridge.reviewed_profile(rx, analysis.name, doc, approval)
 assert evidence["raw_coded_block_matches"] and frame["plaintext"][5] == 0 and frame["plaintext"][8] == 128
 assert profile.frame("operational", {"throttle": 255}, init_window=False)["plaintext"][5] == 0
@@ -103,6 +116,7 @@ try:
     refused(lambda: bridge.handoff(rx, analysis.name), "analysis hash mismatch")
     mutations = [
         (lambda f: f["framing"].update(label="UNRESOLVED"), "required observation unknown"),
+        (lambda f: f["framing"].update(label="CONTRADICTED"), "required observation unknown"),
         (lambda f: f["rate"]["value"].update(rate=1000000), "bit rate mismatch"),
         (lambda f: f["framing"]["value"].update(coded_bytes=28), "framing/check mismatch"),
         (lambda f: f["check_coverage"]["value"].update(covered_hex="0000000000"), "address/check coverage mismatch"),

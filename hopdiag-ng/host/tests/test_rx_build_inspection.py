@@ -1,4 +1,4 @@
-﻿"""Cross-platform RX build command and actual image compatibility checks, offline."""
+"""Cross-platform RX build command and actual image compatibility checks, offline."""
 import pathlib
 import sys
 import tempfile
@@ -31,4 +31,9 @@ with tempfile.TemporaryDirectory() as directory:
     assert report['image_body_sha256'] == image.inspect(packaged)['body_sha256']
     assert (out / 'hdng-rx-irx4plus-UNSIGNED-INSPECTION-ONLY.bin').exists()
 assert packaged.read_bytes() == original
+reference = ROOT.parent / "research/F35_SGF22_FINAL_20261217/firmware/bin/HOPDIAG341_USB.bin"
+if reference.is_file():
+    a, b = image.inspect(packaged), image.inspect(reference)
+    assert a["signature"]["version"] == "00000000" and b["signature"]["channel_order"] == "AETR"
+    assert "channel_order" in image.compare(a, b)["signature_differences"] and not a["flash_authorized"]
 print('PASS: cross-platform hooks, inspection-only wrapper, packaged body integrity')

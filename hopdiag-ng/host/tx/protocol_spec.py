@@ -80,8 +80,7 @@ def frozen_observations(session, analysis):
         fid = finding["id"]
         bridge.require(fid not in observations, "ambiguous duplicate finding ID")
         label = finding.get("label")
-        status = {"MEASURED": "measured", "DERIVED": "measured", "INFERRED": "inferred",
-                  "CONTRADICTED": "contradicted"}.get(label, "unresolved")
+        status = bridge.observation_status(label)
         refs = evidence_refs(mapping, finding.get("evidence", []))
         if not refs:
             status = "unresolved"
