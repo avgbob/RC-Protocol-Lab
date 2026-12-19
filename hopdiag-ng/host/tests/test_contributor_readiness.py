@@ -9,6 +9,7 @@ Pathway B (instrument session): a simulated guided session, whose phases map ont
 Checks: nothing is called sufficient while a required step, channel coverage, timing or integrity is missing; the next
 passive captures are named for both pathways; readiness never reads protocol knowledge (the hypothesis layer is made
 to fail and a misleading protocol label is given); the export carries the captures and annotations."""
+import json
 import os
 import sys
 import tempfile
@@ -119,6 +120,21 @@ ez = c.export()
 names = zipfile.ZipFile(ez).namelist()
 check(any(n.endswith("imports/annotations.json") for n in names) and any(n.endswith("imports/labels.json") for n in names)
       and any(n.endswith("SHA256SUMS.txt") for n in names), "the export carries captures, the contributor's annotations and checksums")
+# contribution bundle: readiness and privacy scan inside, nothing altered, a personal path flagged rather than sent unnoticed
+cb = RD.contribution(c)
+zp = os.path.join(cb["folder"], cb["file"])
+zi = zipfile.ZipFile(zp)
+ex = json.loads(zi.read([n for n in zi.namelist() if n.endswith("/EXPORT.json")][0]))
+check(cb["sufficient"] and cb["send"] == "ready to send" and ex["contribution"]["readiness"]["sufficient"]
+      and ex["privacy_scan"]["findings"] == [], "contribution zip: sufficient, readiness and an empty privacy scan inside (%s)" % cb["send"])
+check(zp != ez and os.path.exists(ez), "a contribution never overwrites an earlier export")
+leak = os.path.join(T, "leak.txt")
+open(leak, "wb").write(open(tx1, "rb").read())
+if True:
+    flow.import_dump(c, leak, source_note="saved from " + "C:" + "\\Users\\" + "alice\\Desktop\\p51.txt", step="switches")
+    cb2 = RD.contribution(c)
+    check(any(f["kind"] == "windows profile path" for f in cb2["privacy_findings"]) and cb2["send"].startswith("check the privacy"),
+          "a profile path in the contributor's note is reported before sending: %s" % [f["file"] for f in cb2["privacy_findings"]])
 # pathway B: a guided instrument session (simulated) maps onto the same steps
 cs = st.create("instrument pathway (simulated)", controls=CTL)
 s = cs.new_session("sim", {"kind": "irx4-sim", "world": "demo250k"}, {"seconds": 2.0})
@@ -128,5 +144,13 @@ SB = {x["step"]: x for x in rb["steps"]}
 print("     instrument session steps:", {k: (v["status"], v["frames"]) for k, v in SB.items()})
 check(SB["tx_alone"]["frames"] > 0 and SB["link_rest"]["frames"] > 0 and SB["control:throttle"]["frames"] > 0 and SB["control:steering"]["frames"] > 0,
       "a guided instrument session fills the same steps from its phases")
+# the contributor guide's step table follows the steps the application shows (no drift)
+doc = open(os.path.join(os.path.dirname(os.path.dirname(H)), "docs", "contributors", "P51_EVALUATION_PROTOCOL.md"), encoding="utf-8").read()
+spec = RD.steps_spec()
+rows = [l.split("|")[1].strip() for l in doc.splitlines() if l.startswith("| ") and not l.startswith("| Step")]
+check(rows[:len(spec["steps"])] == [x["title"] for x in spec["steps"]],
+      "P51_EVALUATION_PROTOCOL.md lists the application's steps in order (%s)" % rows[:len(spec["steps"])])
+check("at least %d)" % spec["sufficiency"]["min_frames_per_step"] in doc and "at least %d channels" % spec["sufficiency"]["min_channels"] in doc,
+      "the guide states the application's sufficiency thresholds")
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

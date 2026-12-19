@@ -292,10 +292,14 @@ class Collection:
         out["checked"] = utc()
         return out
 
-    def export(self, privacy=True):
+    def export(self, privacy=True, extra=None):
         """zip of the whole collection with SHA256SUMS.txt. Paths inside are relative; nothing outside the collection
-        folder is included. Returns the zip path."""
+        folder is included. privacy: every file is scanned for personal identifiers and machine paths (privacy.py) and the
+        findings are listed in EXPORT.json (nothing is altered: raw captures are immutable). extra: more keys for
+        EXPORT.json. Returns the zip path."""
+        import privacy as _P   # noqa: PLC0415  same folder
         v = self.verify()
+        found = []
         base, n = "%s-export-%s" % (self.id, _stamp()), 1
         path = os.path.join(self.dir, "exports", base + ".zip")
         while os.path.exists(path):                 # never overwrite an earlier export
@@ -313,11 +317,17 @@ class Collection:
                         continue
                     p = os.path.join(base, f)
                     rel = os.path.relpath(p, self.dir).replace(os.sep, "/")
+                    if privacy:
+                        found += _P.scan(rel, open(p, "rb").read())
                     z.write(p, "%s/%s" % (self.id, rel))
                     sums.append("%s  %s" % (sha256_file(p), rel))
             z.writestr("%s/SHA256SUMS.txt" % self.id, "\n".join(sums) + "\n")
-            z.writestr("%s/EXPORT.json" % self.id, json.dumps({"format": "hdng-collection-export/1", "exported": utc(),
-                                                                "verify": v, "files": len(sums)}, indent=1))
+            info = {"format": "hdng-collection-export/1", "exported": utc(), "verify": v, "files": len(sums)}
+            if privacy:
+                info["privacy_scan"] = {"patterns": [w for w, _ in _P.PAT], "findings": [{"file": f, "kind": k, "excerpt": e} for f, k, e in found]}
+            info.update(extra or {})
+            z.writestr("%s/EXPORT.json" % self.id, json.dumps(info, indent=1))
+        self.last_export_privacy = found
         return path
 
 

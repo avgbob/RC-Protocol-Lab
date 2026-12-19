@@ -125,3 +125,20 @@ def assess(coll):
                           "and packet timing: ready for offline analysis." % need["min_channels"]) if sufficient else
                          ("Not yet sufficient: %d required step(s) missing or too short%s." % (
                              len(todo), "; " + ", ".join(c["check"] for c in checks if not c["ok"]) + " not met" if any(not c["ok"] for c in checks) else ""))}
+
+
+def contribution(coll):
+    """the bundle a contributor sends: the collection export (raw files unchanged, SHA-256 sums, verify result) with this
+    readiness assessment and the privacy scan in EXPORT.json. It is made even when captures are missing or the scan finds
+    something: the contributor sees both before deciding to send it. Nothing is uploaded."""
+    r = assess(coll)
+    path = coll.export(privacy=True, extra={"contribution": {
+        "format": "hdng-contribution/1", "readiness": r,
+        "note": "receive-only captures of the contributor's own transmitter and aircraft; statements (steps, controls, notes) "
+                "are the contributor's and are not read by the blind analysis"}})
+    found = getattr(coll, "last_export_privacy", [])
+    return {"file": os.path.basename(path), "folder": os.path.dirname(path), "sufficient": r.get("sufficient"),
+            "missing": r.get("next", []), "privacy_findings": [{"file": f, "kind": k, "excerpt": e} for f, k, e in found],
+            "send": ("ready to send" if r.get("sufficient") and not found else
+                     "check the privacy findings before sending" if found else
+                     "can be sent, but more captures are needed for an analysis (see missing)")}

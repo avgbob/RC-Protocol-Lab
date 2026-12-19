@@ -11,8 +11,10 @@ transmit, as they normally do. Keep the aircraft on the bench.
 2. Open the **Contributor checklist** on the collection page. It lists the steps, says which ones are done, and says
    what to capture next.
 3. Capture each step with one of the two ways below.
-4. When the checklist says **Ready to export**, choose **Export (zip)** and send that one file. It holds every capture,
-   your step notes and a checksum list. Nothing leaves your computer unless you send it.
+4. When the checklist says **Ready to export**, choose **Prepare contribution (zip)** and send that one file. It holds
+   every capture, your step notes, a checksum list, the checklist result and a privacy check. If the privacy check
+   lists something (for example a folder path with your name that you typed into a note), look at it before sending.
+   Nothing leaves your computer unless you send it.
 
 ### Way A: a MULTI-Module with the XN297Dump debug firmware
 

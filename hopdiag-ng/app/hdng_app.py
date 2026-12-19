@@ -219,6 +219,9 @@ def api(method, path, q, body):
                                  step=step, control=ctl if step == "control" else None,
                                  provenance=body.get("provenance") if body.get("provenance") in ("RECORDED", "SIMULATED") else None)
             return {"collection": c.id, "session": s.id}
+        if p[2] == "contribution" and method == "POST":
+            import readiness as RD  # noqa: PLC0415
+            return RD.contribution(c)
         if p[2] == "readiness" and method == "GET":
             import readiness as RD  # noqa: PLC0415
             return dict(RD.assess(c), spec=RD.steps_spec())
