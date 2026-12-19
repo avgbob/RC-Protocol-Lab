@@ -48,6 +48,33 @@ where py >nul 2>nul
 if errorlevel 1 (python checker\\tools\\check_contribution.py "%~1") else (py -3 checker\\tools\\check_contribution.py "%~1")
 pause
 '''
+FW = {"name": "mm-stm-xn297dump-usbdebug-v1.3.4.77.bin", "bytes": 59116,
+      "sha256": "dac441a363f7fabd6a527593e2585deb875520a0d994fb96153e2dfe46bf9bb2",
+      "body_sha256": "8af52eca9a292da06e52c325b852d208585de59be100fc8a5873e7c8b2bbce5a",
+      "source": "avgbob/DIY-Multiprotocol-TX-Module branch xn297dump-auto-fixes, commit 0a44b6ff98868c017fbf0b0df0f4a7a47d634e8c",
+      "build": "GitHub Actions run 50358761601, artifact 17253499512 (multi-test-build)", "version": "1.3.4.77"}
+CHECK_FW_PY = '''"""Checks that a firmware file is the XN297Dump USB-debug build this recorder was tested with. Reads the file only:
+it never opens a serial port and never flashes anything."""
+import hashlib, os, sys
+EXPECT = %r
+p = sys.argv[1] if len(sys.argv) > 1 else ""
+if not os.path.isfile(p):
+    print("Drag the firmware .bin file onto Check-Firmware-File.cmd."); sys.exit(2)
+d = open(p, "rb").read()
+h = hashlib.sha256(d).hexdigest()
+print("file:   %%s\\nbytes:  %%d\\nsha256: %%s" %% (os.path.basename(p), len(d), h))
+if h == EXPECT["sha256"] and len(d) == EXPECT["bytes"]:
+    print("OK: this is %%s (MULTI %%s, XN297Dump with USB debug output)." %% (EXPECT["name"], EXPECT["version"]))
+    sys.exit(0)
+print("NOT the tested build. Expected %%s, %%d bytes, sha256 %%s." %% (EXPECT["name"], EXPECT["bytes"], EXPECT["sha256"]))
+sys.exit(1)
+''' % FW
+CHECK_FW_CMD = '''@echo off
+cd /d "%~dp0"
+where py >nul 2>nul
+if errorlevel 1 (python check_firmware_file.py "%~1") else (py -3 check_firmware_file.py "%~1")
+pause
+'''
 README = '''HOPDIAG-NG toy aircraft recorder, local test package (capture check spec {ver})
 =============================================================================
 
@@ -56,10 +83,32 @@ What this is
   XN297Dump DEBUG firmware, and an automatic check of every recording as it ends. Receive only: the page opens the
   module's USB port and never writes to it (tested: zero bytes written). It installs no firmware.
 
+Firmware this recorder was prepared with (the page does not install firmware)
+  File:     {fw_name}   ({fw_bytes} bytes)
+  SHA-256:  {fw_sha}
+  Source:   {fw_source}
+  Built by: {fw_build}
+  It is MULTI {fw_version}: MultiProtocol firmware with the XN297Dump protocol and its output on the module's
+  native USB port (USB debug build).
+  Compatible with: STM32F103CB MULTI-Modules with the USB bootloader (application at 0x08002000), such as the
+  iRangeX IRX4 Plus. Channel order AETR. Check the file before loading it: drag it onto Check-Firmware-File.cmd.
+
+  Important: this is ordinary MultiProtocol firmware, so it CAN transmit. It only listens while the radio's model uses
+  the XN297Dump protocol. Select the XN297Dump model before you start recording, and stay on it until you are done.
+  The recorder never sends anything to the module.
+
+  Loading it is your own explicit step, done the usual way for a MULTI module (for example the module's USB bootloader
+  with your normal MULTI flashing tool). Keep the firmware file you run now, so you can load it back afterwards for
+  flying. The dedicated HOPDIAG receive firmware is NOT needed for this recorder; its hardware validation is a separate
+  track.
+
+  When the page connects while the module starts, it shows the version it reports. "Firmware 1.3.4.77: the tested
+  build" confirms the match. If the module was already running, no version is shown; that is normal.
+
 Before you start
   * Propellers off or motors unplugged, aircraft on the table, for the whole session.
-  * The IRX4 must already run your XN297Dump debug build (the one you used for the October F35 logs). This package
-    does not flash anything.
+  * The IRX4 runs the firmware above (or the XN297Dump debug build you used for the October F35 logs; the page says
+    which version it sees, when it can).
   * Close anything else that uses the module's COM port (PuTTY, the HOPDIAG app).
   * On the Q X7, make or pick a model with MULTI protocol XN297Dump, sub-protocol AUTO. (Your enhanced fixed-channel
     build also works; the page then says the channel order can't be seen with that mode, which is expected.)
@@ -90,6 +139,7 @@ Files
   Toy-Aircraft-Recorder.html   the page (sha256 {sha})
   Start-Recorder.cmd           fallback launcher (serves the page on 127.0.0.1 only)
   Check-Contribution.cmd       re-check a saved zip with the Python implementation
+  Check-Firmware-File.cmd      check a firmware .bin against the tested build (reads the file only)
   checker\\                     the Python capture check (spec {ver}) and the importer it uses
   LICENSE-NOTES.txt            licences and attribution
 '''
@@ -119,7 +169,11 @@ def build(out_dir):
         "Start-Recorder.cmd": crlf(START),
         "serve_recorder.py": SERVE,
         "Check-Contribution.cmd": crlf(CHECK),
-        "README-FIRST.txt": crlf(README.format(ver=SPEC["version"], sha=sha)),
+        "README-FIRST.txt": crlf(README.format(ver=SPEC["version"], sha=sha, fw_name=FW["name"], fw_bytes=FW["bytes"],
+                                                fw_sha=FW["sha256"], fw_source=FW["source"], fw_build=FW["build"],
+                                                fw_version=FW["version"])),
+        "check_firmware_file.py": CHECK_FW_PY,
+        "Check-Firmware-File.cmd": crlf(CHECK_FW_CMD),
         "LICENSE-NOTES.txt": crlf(NOTES),
     }
     for rel in ("tools/check_contribution.py", "host/hdcoll/capture_check.py", "host/hdcoll/capture_check_spec.json",

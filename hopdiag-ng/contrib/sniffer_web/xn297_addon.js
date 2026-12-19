@@ -33,7 +33,10 @@ SYSTEMS.xn297 = { name: "XN297 toy aircraft", file: "xn297", listen: true, modes
 const MAPLE = { usbVendorId: 0x1eaf, usbProductId: 0x0004 };   // MULTI-Module STM32 native USB
 const XN_BAUD = 115200;                                         // ignored by USB CDC; as the proven tools open it
 const CHECKER = CaptureCheck.create(CC_SPEC);
-const xn = { seen: [], state: "none", onLine: null, timer: null };
+const xn = { seen: [], state: "none", onLine: null, timer: null, version: null };
+// the XN297Dump USB-debug build this recorder was prepared with (avgbob/DIY-Multiprotocol-TX-Module 0a44b6ff,
+// mm-stm-xn297dump-usbdebug-v1.3.4.77.bin); other debug builds with XN297Dump may work, but are not the tested one
+const XN_TESTED_FW = "1.3.4.77";
 const isMulti = (p) => { try { const i = p.getInfo(); return i.usbVendorId === MAPLE.usbVendorId; } catch (e) { return false; } };
 
 // Identification from what the module prints (as host/irx4/identify.py): nothing is ever sent
@@ -54,9 +57,13 @@ const XN_STATE_TEXT = {
 };
 function xnShow() {
   const [t, k] = XN_STATE_TEXT[xn.state];
-  status("st-multi", t, k);
+  const fw = !xn.version ? "" : xn.version === XN_TESTED_FW ? ` Firmware ${xn.version}: the tested build.`
+    : ` Firmware ${xn.version}: not the tested build (${XN_TESTED_FW}); recording may still work.`;
+  status("st-multi", t + fw, k);
 }
 function xnLine(line) {
+  const v = /^Multiprotocol version:?\s*([0-9.]+)/.exec(line);
+  if (v) { xn.version = v[1]; bench.info = "multi-xn297dump listen-only fw=" + v[1]; xnShow(); }
   if (xn.seen.length < 400) xn.seen.push(line);
   const s = xnClassify(xn.seen.slice(-400));
   if (s !== xn.state && !(xn.state === "dump" && s === "other")) { xn.state = s; xnShow(); }
