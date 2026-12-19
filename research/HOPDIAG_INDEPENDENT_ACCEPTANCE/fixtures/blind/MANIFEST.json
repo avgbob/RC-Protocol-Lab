@@ -1,0 +1,395 @@
+{
+ "format": "hdng-independent-acceptance-blind/1",
+ "rules": "opaque fixture ids; no protocol names, source names, addresses, checks or expected results anywhere in this directory. Each fixture gives only what an operator or instrument knows before blind analysis.",
+ "fixtures": [
+  {
+   "id": "ACC-01",
+   "input_kind": "capture_file",
+   "provenance": "recorded-data replay",
+   "instrument": {
+    "instrument": "Sonoff ZBDongle-P (CC2652P) with the mpm-v2 bench firmware (recorded transcript)",
+    "note": "capture settings (preset, channel, sync, length) are the commands inside the transcript"
+   },
+   "files": [
+    {
+     "file": "capture.txt",
+     "sha256": "38e2704f86364e0ae0819fc431fe8e15eb9ad4300e2da00312b09f3516bdff9f"
+    }
+   ]
+  },
+  {
+   "id": "ACC-02",
+   "input_kind": "recorded_corpus",
+   "provenance": "recorded-data replay",
+   "instrument": {
+    "instrument": "Sonoff ZBDongle-P (CC2652P) with the mpm-v2 bench firmware (recorded transcript)",
+    "note": "capture settings (preset, channel, sync, length) are the commands inside the transcript"
+   },
+   "files": [
+    {
+     "file": "corpus/manifest.json",
+     "sha256": "b89e85e0b602d8a01308e7e4239017d9b65eda41d1461f8962bf1eca512ae7e5"
+    },
+    {
+     "file": "corpus/states.json",
+     "sha256": "4ed6775f546b943990272a7212a01b99d54bce9a52ded6975578816142d29580"
+    },
+    {
+     "file": "corpus/sources/S1.log.gz",
+     "sha256": "8c8efddd900aee8c6d37dee8b3b5b29d13735890d5ac091691ceb82d3973d01a"
+    }
+   ]
+  },
+  {
+   "id": "ACC-03",
+   "input_kind": "capture_file",
+   "provenance": "recorded-data replay",
+   "instrument": {
+    "instrument": "Sonoff ZBDongle-P (CC2652P) with the mpm-v2 bench firmware (recorded transcript)",
+    "note": "capture settings (preset, channel, sync, length) are the commands inside the transcript"
+   },
+   "files": [
+    {
+     "file": "capture.txt",
+     "sha256": "74c1e2b712e1e3d9ce656d80a588a17cea8c296cb94cb05a8ecad1cd0e39ddcf"
+    }
+   ]
+  },
+  {
+   "id": "ACC-04",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "acceptance bench emulator (MPM-v2-style receive-only command set; emulator/simulated)",
+    "rates_bps": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "max_sync_bits": 32,
+    "channels": [
+     0,
+     83
+    ],
+    "channel_plan": "2400 MHz + n x 1 MHz",
+    "level_reporting": "dBm",
+    "kinds": [
+     "rxraw",
+     "rssiscan",
+     "rssitrace"
+    ]
+   },
+   "files": [
+    {
+     "file": "air.json.gz",
+     "sha256": "ed0a34b552b083170b147e382c77d21e5a8aab0b293b4c688b76f5b7140d10c6",
+     "content_sha256": "7afb1a65bab4b6bd692e543f9a16479de61d31d4a873f2f87b0222879ce43a54"
+    }
+   ],
+   "operator": {
+    "controls": [
+     [
+      "throttle",
+      "oneway"
+     ],
+     [
+      "steering",
+      "centred"
+     ]
+    ],
+    "statement": "a hand-held transmitter with a one-way throttle and a centred steering control"
+   }
+  },
+  {
+   "id": "ACC-05",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "acceptance bench emulator (MPM-v2-style receive-only command set; emulator/simulated)",
+    "rates_bps": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "max_sync_bits": 32,
+    "channels": [
+     0,
+     83
+    ],
+    "channel_plan": "2400 MHz + n x 1 MHz",
+    "level_reporting": "dBm",
+    "kinds": [
+     "rxraw",
+     "rssiscan",
+     "rssitrace"
+    ]
+   },
+   "files": [
+    {
+     "file": "air.json.gz",
+     "sha256": "f51a3e8efc5d6be031460ea9e3d2b77014bbe566b2188790d9beb4074aa05ad2",
+     "content_sha256": "7ea84db74776a46dadbb84d708296e639075d1989061c6244a959f448f0a7957"
+    }
+   ],
+   "operator": {
+    "controls": [
+     [
+      "throttle",
+      "oneway"
+     ],
+     [
+      "steering",
+      "centred"
+     ]
+    ],
+    "statement": "a hand-held transmitter with a one-way throttle and a centred steering control"
+   }
+  },
+  {
+   "id": "ACC-06",
+   "input_kind": "capture_file",
+   "provenance": "recorded-data replay",
+   "instrument": {
+    "instrument": "Sonoff ZBDongle-P (CC2652P) with the mpm-v2 bench firmware (recorded transcript)",
+    "note": "capture settings (preset, channel, sync, length) are the commands inside the transcript"
+   },
+   "files": [
+    {
+     "file": "capture.txt",
+     "sha256": "e84514f5113786991748e63948b0879e50adc79ba66c29264a7c58c0c81a7832"
+    }
+   ]
+  },
+  {
+   "id": "ACC-07",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "acceptance bench emulator (MPM-v2-style receive-only command set; emulator/simulated)",
+    "rates_bps": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "max_sync_bits": 32,
+    "channels": [
+     0,
+     83
+    ],
+    "channel_plan": "2400 MHz + n x 1 MHz",
+    "level_reporting": "dBm",
+    "kinds": [
+     "rxraw",
+     "rssiscan",
+     "rssitrace"
+    ]
+   },
+   "files": [
+    {
+     "file": "air.json.gz",
+     "sha256": "f0ffeff8161903e4436208568485cd714b1fe1247163e7bfde267c3ddbe9cb8c",
+     "content_sha256": "e43b7cef4b3d5284f284e92dd912e72385c04b643234e5b99bdd6c2dadd89c2b"
+    }
+   ],
+   "operator": {
+    "controls": [
+     [
+      "throttle",
+      "oneway"
+     ],
+     [
+      "steering",
+      "centred"
+     ]
+    ],
+    "statement": "a hand-held transmitter with a one-way throttle and a centred steering control"
+   }
+  },
+  {
+   "id": "ACC-08",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "acceptance bench emulator (MPM-v2-style receive-only command set; emulator/simulated)",
+    "rates_bps": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000
+    ],
+    "max_sync_bits": 32,
+    "channels": [
+     0,
+     83
+    ],
+    "channel_plan": "2400 MHz + n x 1 MHz",
+    "level_reporting": "dBm",
+    "kinds": [
+     "rxraw",
+     "rssiscan",
+     "rssitrace"
+    ]
+   },
+   "files": [
+    {
+     "file": "air.json.gz",
+     "sha256": "10907ea1e4074b50314a1ce09a08d503dec05fef18f0920bb6fe1ad9a5d815f2",
+     "content_sha256": "cfcdc9767e00bc881c292f2ad00122b07e340a644171c619811d44c07f5c5e21"
+    }
+   ],
+   "operator": {
+    "controls": [
+     [
+      "throttle",
+      "oneway"
+     ],
+     [
+      "steering",
+      "centred"
+     ]
+    ],
+    "statement": "a hand-held transmitter with a one-way throttle and a centred steering control"
+   }
+  },
+  {
+   "id": "ACC-09",
+   "input_kind": "capture_file",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "XN297Dump-style text output (emulator/simulated)"
+   },
+   "files": [
+    {
+     "file": "capture.txt",
+     "sha256": "838aada350e04527401064d89de8fe885889e5d63ef506a9ce8ea2ad29643401"
+    }
+   ]
+  },
+  {
+   "id": "ACC-10",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "acceptance bench emulator (MPM-v2-style receive-only command set; emulator/simulated)",
+    "rates_bps": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "max_sync_bits": 32,
+    "channels": [
+     0,
+     83
+    ],
+    "channel_plan": "2400 MHz + n x 1 MHz",
+    "level_reporting": "dBm",
+    "kinds": [
+     "rxraw",
+     "rssiscan",
+     "rssitrace"
+    ]
+   },
+   "files": [
+    {
+     "file": "air.json.gz",
+     "sha256": "7003764baa389170a4e09924397fe67fb8add0a77def51957fbce621b0984a5e",
+     "content_sha256": "03c0c7c028e46c574efdde33a106f5b0f5e9fff01af151a1ba5b5805ba002f78"
+    }
+   ],
+   "operator": {
+    "controls": [
+     [
+      "throttle",
+      "oneway"
+     ],
+     [
+      "steering",
+      "centred"
+     ]
+    ],
+    "statement": "a hand-held transmitter with a one-way throttle and a centred steering control"
+   }
+  },
+  {
+   "id": "ACC-11",
+   "input_kind": "capture_file",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "XN297Dump-style text output (emulator/simulated)"
+   },
+   "files": [
+    {
+     "file": "capture.txt",
+     "sha256": "1d4c5aee40c9707e8e3deb6f9c3155e11018f61ebd0fc1b65f4c8bc74db40457"
+    }
+   ]
+  },
+  {
+   "id": "ACC-12",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "instrument": {
+    "instrument": "acceptance bench emulator (MPM-v2-style receive-only command set; emulator/simulated)",
+    "rates_bps": [
+     31250,
+     50000,
+     125000,
+     250000,
+     500000,
+     1000000,
+     2000000
+    ],
+    "max_sync_bits": 32,
+    "channels": [
+     0,
+     83
+    ],
+    "channel_plan": "2400 MHz + n x 1 MHz",
+    "level_reporting": "dBm",
+    "kinds": [
+     "rxraw",
+     "rssiscan",
+     "rssitrace"
+    ]
+   },
+   "files": [
+    {
+     "file": "air.json.gz",
+     "sha256": "69a572493009e7b0044b153985d9cf02672bc74d18dde3380d2f7a599d55a38f",
+     "content_sha256": "195ebd78c21cbf3e6f757ff4014c79b649b026b6dd15dee0363c6baaf2d7172b"
+    }
+   ],
+   "operator": {
+    "controls": [
+     [
+      "throttle",
+      "oneway"
+     ],
+     [
+      "steering",
+      "centred"
+     ]
+    ],
+    "statement": "a hand-held transmitter with a one-way throttle and a centred steering control"
+   }
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "D4_in_database_targets_outside_third_party": {
+  "ESky": [
+   "hopdiag-ng/schema/examples/f35_v13.example.json",
+   "hopdiag-ng/schema/examples/kf8xx.example.json",
+   "hopdiag-ng/schema/examples/sgf22_f22.example.json",
+   "research/F35_SGF22_FINAL_20261217/firmware/bin/V11REF.bin",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/dec14_f35cal3/F35_CAL_CONSOLE_r3_current_driver.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/f35cal4/F35_CAL4_AETR_r2.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/f35cal4/F35_CAL4_AETR_r3.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/f35cal4/F35_CAL4_AETR_r6.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V11_AETR.bin",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V11_AETR.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V13_AETR.bin",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V13_AETR.elf",
+   "research/UPSTREAM_MOD4_CENSUS/provenance/github_issue_pr_comment_corpus_snapshot_20261217.json.gz::gunzip"
+  ],
+  "KF606": [
+   "hopdiag-ng/schema/examples/f35_v13.example.json",
+   "hopdiag-ng/schema/examples/kf8xx.example.json",
+   "hopdiag-ng/schema/examples/sgf22_f22.example.json",
+   "research/F35_SGF22_FINAL_20261217/firmware/bin/V11REF.bin",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/dec14_f35cal3/F35_CAL_CONSOLE_r3_current_driver.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/f35cal4/F35_CAL4_AETR_r2.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/f35cal4/F35_CAL4_AETR_r3.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/f35cal4/F35_CAL4_AETR_r6.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V11_AETR.bin",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V11_AETR.elf",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V13_AETR.bin",
+   "research/F35_TIMING_CALIBRATION_20261217/firmware/production_reference/F35_V13_AETR.elf",
+   "research/UPSTREAM_MOD4_CENSUS/PROTOCOL_FAMILY_APPLICABILITY_MATRIX.csv",
+   "research/UPSTREAM_MOD4_CENSUS/provenance/github_issue_pr_comment_corpus_snapshot_20261217.json.gz::gunzip",
+   "research/UPSTREAM_MOD4_CENSUS/scripts/build_refs_matrix.py",
+   "research/UPSTREAM_MOD4_CENSUS/xn297dump_auto_audit/XN297DUMP_AUTO_DEFECT_AUDIT.csv",
+   "research/UPSTREAM_MOD4_CENSUS/xn297dump_auto_audit/audit_xn297dump_auto_captures.py",
+   "research/UPSTREAM_MOD4_CENSUS/xn297dump_auto_audit/xn297dump_auto_audit_details.json"
+  ]
+ },
+ "all_disjoint": true,
+ "fixtures": {
+  "ACC-01": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": {
+    "fixture_keys": 900,
+    "in_tree": 0
+   },
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {},
+   "D5_source_in_tree_by_sha": [],
+   "D5_source_name_in_tree": []
+  },
+  "ACC-02": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": {
+    "fixture_keys": 403,
+    "in_tree": 0
+   },
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {},
+   "D5_source_in_tree_by_sha": [],
+   "D5_source_name_in_tree": []
+  },
+  "ACC-03": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": {
+    "fixture_keys": 79,
+    "in_tree": 0
+   },
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {},
+   "D5_source_in_tree_by_sha": [],
+   "D5_source_name_in_tree": []
+  },
+  "ACC-04": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {}
+  },
+  "ACC-05": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {
+    "836b43b3": []
+   }
+  },
+  "ACC-06": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": {
+    "fixture_keys": 906,
+    "in_tree": 0
+   },
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {},
+   "D5_source_in_tree_by_sha": [],
+   "D5_source_name_in_tree": []
+  },
+  "ACC-07": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {
+    "9b8452bb": [],
+    "bb52849b": []
+   }
+  },
+  "ACC-08": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {
+    "211884fdb0": []
+   }
+  },
+  "ACC-09": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": {
+    "fixture_lines": 16,
+    "in_tree": 0
+   },
+   "D4_generated_identifiers_in_tree": {}
+  },
+  "ACC-10": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {
+    "97649642dd": []
+   }
+  },
+  "ACC-11": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": {
+    "fixture_lines": 8,
+    "in_tree": 0
+   },
+   "D4_generated_identifiers_in_tree": {
+    "ce1a62ce": []
+   }
+  },
+  "ACC-12": {
+   "D1_sha_collisions": [],
+   "D2_raw_overlap": null,
+   "D3_payload_overlap": null,
+   "D4_generated_identifiers_in_tree": {}
+  }
+ },
+ "format": "hdng-acceptance-disjointness/1",
+ "tree_files_scanned": 1422,
+ "tree_payload_lines": 2386,
+ "tree_raw_packet_keys": 103748
+}

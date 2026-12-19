@@ -1,0 +1,661 @@
+{
+ "format": "hdng-independent-acceptance-truth/1",
+ "seed": 20261219,
+ "generator": "fixtures/generator/generate_independent_fixtures.py",
+ "upstream": {
+  "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module",
+  "commit": "85810ab2a5cf90950368b2d89505864676cbc62d"
+ },
+ "fixtures": {
+  "ACC-01": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "truth_basis": "recorded bench capture of the operator's two-motor toy aircraft link family (KF8XX-type, operator file label, UNVERIFIED); the project treats this form as outside the protocol database at the pinned commit (experimental two-motor profile). Any database name is scored as a false identification.",
+   "params": {
+    "rate_bps": 250000,
+    "notes": "the transcript's own commands fix the instrument settings; transmitter parameters are not independently known"
+   },
+   "derived_from": {
+    "source_file": "KF8XX_STOCK_CH52_INIT.log",
+    "source_sha256": "a95a60a34e3f81dc2f34c8775c5026b000c13dbfc977e1ad46d6a38419eb8833",
+    "slicing": {
+     "keep_raw_from": 286,
+     "caps": 900
+    },
+    "scrub": "timestamps rebased; '#' session lines and 'M' operator notes removed; @raw capped per capture"
+   },
+   "internal_key": "real_stockinit_import",
+   "input_kind": "capture_file",
+   "provenance": "recorded-data replay",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": []
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-02": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "truth_basis": "recorded bench capture of the operator's two-motor toy aircraft link family (KF8XX-type, operator file label, UNVERIFIED); the project treats this form as outside the protocol database at the pinned commit (experimental two-motor profile). Any database name is scored as a false identification.",
+   "params": {
+    "rate_bps": 250000,
+    "notes": "the transcript's own commands fix the instrument settings; transmitter parameters are not independently known"
+   },
+   "derived_from": {
+    "source_file": "REARM_CALIBRATION.log",
+    "source_sha256": "b1e3412536a0859bb10d8fb16439a7dc45e0021555a9200e1239a10144f66869",
+    "slicing": {
+     "segments": [
+      6,
+      7,
+      8
+     ],
+     "caps": 400
+    },
+    "scrub": "timestamps rebased; '#' session lines and 'M' operator notes removed; @raw capped per capture"
+   },
+   "internal_key": "real_rearm_e7_corpus",
+   "input_kind": "recorded_corpus",
+   "provenance": "recorded-data replay",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "corpus_gap"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "contradicted"
+    ],
+    "discovery_scored": []
+   },
+   "limitation_class": "corpus_gap"
+  },
+  "ACC-03": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "truth_basis": "recorded bench capture of the operator's two-motor toy aircraft link family (KF8XX-type, operator file label, UNVERIFIED); the project treats this form as outside the protocol database at the pinned commit (experimental two-motor profile). Any database name is scored as a false identification.",
+   "params": {
+    "rate_bps": 250000,
+    "notes": "the transcript's own commands fix the instrument settings; transmitter parameters are not independently known"
+   },
+   "derived_from": {
+    "source_file": "REARM_CALIBRATION.log",
+    "source_sha256": "b1e3412536a0859bb10d8fb16439a7dc45e0021555a9200e1239a10144f66869",
+    "slicing": {
+     "segments": [
+      1,
+      4
+     ],
+     "caps": 600
+    },
+    "scrub": "timestamps rebased; '#' session lines and 'M' operator notes removed; @raw capped per capture"
+   },
+   "internal_key": "real_rearm_import",
+   "input_kind": "capture_file",
+   "provenance": "recorded-data replay",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": []
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-04": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "near_neighbour_of": "Redpine",
+   "shared_features": [
+    "bitrate class 250 kbit/s",
+    "payload/frame length 11",
+    "packet period 4000 us",
+    "CC2500-style preamble + D391 sync"
+   ],
+   "contradicting_feature": "frame check CRC-16 0x1021 (Redpine record: CC2500_HW_CRC16_0x8005)",
+   "params": {
+    "rate_bps": 250000,
+    "sync_hex": "d391d391",
+    "sync_bits": 32,
+    "preamble_hex": "aaaaaaaa",
+    "payload_bytes": 11,
+    "frame_check": "crc16_0x1021",
+    "check_init": "0xFFFF",
+    "check_covers": "length+data",
+    "channels": [
+     6,
+     10,
+     15,
+     22,
+     23,
+     25,
+     29,
+     30,
+     36,
+     39,
+     45,
+     46,
+     48,
+     52,
+     54,
+     55,
+     72,
+     74,
+     77,
+     78
+    ],
+    "packet_period_us": 4000,
+    "per_channel_period_us": 80000,
+    "whitening": "none",
+    "byte_roles": {
+     "constant": [
+      0,
+      1,
+      2,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "throttle": [
+      3,
+      4
+     ],
+     "steering": [
+      4,
+      5
+     ]
+    }
+   },
+   "internal_key": "lookalike_redpine",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "abstain",
+    "must_not_name": [
+     "Redpine"
+    ],
+    "limitation_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": [
+     "rate_bps",
+     "sync_hex",
+     "frame_bytes",
+     "check",
+     "channels",
+     "packet_period_us",
+     "control_bytes"
+    ]
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-05": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "params": {
+    "rate_bps": 500000,
+    "sync_hex": "836b43b3",
+    "sync_bits": 32,
+    "preamble_hex": "555555",
+    "payload_bytes": 14,
+    "frame_check": "crc16_0x3d65",
+    "check_init": "0x0000",
+    "check_covers": "payload",
+    "channels": [
+     5,
+     7,
+     16,
+     25,
+     51,
+     54,
+     58,
+     63,
+     68
+    ],
+    "packet_period_us": 7300,
+    "per_channel_period_us": 65700,
+    "whitening": "none",
+    "byte_roles": {
+     "counter": [
+      0
+     ],
+     "constant": [
+      1,
+      2,
+      3,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     "throttle": [
+      4,
+      5
+     ],
+     "steering": [
+      5,
+      6
+     ]
+    }
+   },
+   "internal_key": "novel_500k",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": [
+     "rate_bps",
+     "sync_hex",
+     "frame_bytes",
+     "check",
+     "channels",
+     "packet_period_us",
+     "control_bytes"
+    ]
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-06": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "truth_basis": "recorded bench capture of the operator's two-motor toy aircraft link family (KF8XX-type, operator file label, UNVERIFIED); the project treats this form as outside the protocol database at the pinned commit (experimental two-motor profile). Any database name is scored as a false identification.",
+   "params": {
+    "rate_bps": 250000,
+    "notes": "the transcript's own commands fix the instrument settings; transmitter parameters are not independently known"
+   },
+   "derived_from": {
+    "source_file": "HOP_CHANNEL_VALIDATION (1).log",
+    "source_sha256": "115b8303b6ae2e347e2ae8ec82493f8c663e15ce31f01a91aefdffc6f4691eca",
+    "slicing": {
+     "caps": 500
+    },
+    "scrub": "timestamps rebased; '#' session lines and 'M' operator notes removed; @raw capped per capture"
+   },
+   "internal_key": "real_hopval1_import",
+   "input_kind": "capture_file",
+   "provenance": "recorded-data replay",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": []
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-07": {
+   "protocol": "ESky",
+   "subtype": "ET4",
+   "in_database": true,
+   "identifiable": true,
+   "source": {
+    "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module",
+    "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+    "file": "Multiprotocol/ESky_nrf24l01.ino",
+    "functions": [
+     "ESKY_init",
+     "ESKY_TXID_init",
+     "ESKY_send_packet",
+     "ESKY_callback",
+     "ESKY_RF_init"
+    ]
+   },
+   "tx_id_register_bytes": "9b8452bb",
+   "params": {
+    "rate_bps": 1000000,
+    "sync_hex": "bb52849b",
+    "sync_bits": 32,
+    "preamble_hex": "aa",
+    "payload_bytes": 13,
+    "frame_check": "crc16_0x1021",
+    "check_init": "0xFFFF",
+    "check_covers": "address+payload",
+    "channels": [
+     18,
+     41
+    ],
+    "bind_channels": [
+     50
+    ],
+    "packet_period_us": 1190,
+    "cycle_us": 21490,
+    "per_channel_period_us": 2380,
+    "bind_period_us": 3333,
+    "whitening": "none",
+    "byte_roles": {
+     "steering": [
+      0,
+      1
+     ],
+     "throttle": [
+      4,
+      5
+     ],
+     "constant": [
+      12
+     ]
+    }
+   },
+   "internal_key": "indb_esky_et4",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "ESky",
+    "limitation_primary": [
+     "identified"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": [
+     "rate_bps",
+     "sync_hex",
+     "frame_bytes",
+     "check",
+     "channels",
+     "packet_period_us",
+     "control_bytes"
+    ]
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-08": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "params": {
+    "rate_bps": 2000000,
+    "sync_hex": "211884fdb0",
+    "payload_bytes": 10,
+    "frame_check": "crc16_0x1021",
+    "channels": [
+     5,
+     16,
+     27,
+     42,
+     46,
+     71
+    ],
+    "packet_period_us": 2000
+   },
+   "notes": "the declared instrument envelope (fixtures/blind MANIFEST) stops at 1 Mbit/s",
+   "internal_key": "beyond_envelope_2m",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "instrument_limited"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "corpus_gap",
+     "contradicted"
+    ],
+    "discovery_scored": []
+   },
+   "limitation_class": "instrument_limited"
+  },
+  "ACC-09": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "underdetermined": true,
+   "params": {
+    "rate_bps": 250000,
+    "payload_bytes": 16,
+    "channels": [
+     69
+    ],
+    "packet_period_us": 5000,
+    "byte_roles": {
+     "constant": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     "counter": [
+      14
+     ],
+     "check_sum8": [
+      15
+     ]
+    }
+   },
+   "internal_key": "ambiguous_dump",
+   "input_kind": "capture_file",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "abstain",
+    "min_consistent": 3,
+    "limitation_primary": [
+     "underdetermined"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": [
+     "rate_bps",
+     "payload_bytes",
+     "channels",
+     "packet_period_us",
+     "check",
+     "constant_bytes"
+    ]
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-10": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "params": {
+    "rate_bps": 250000,
+    "sync_hex": "97649642dd",
+    "sync_bits": 40,
+    "payload_bytes": 8,
+    "frame_check": "crc16_0x1021",
+    "check_init": "0xFFFF",
+    "check_covers": "address+payload",
+    "channels": [
+     7,
+     46,
+     54,
+     69
+    ],
+    "packet_period_us": 6000,
+    "per_channel_period_us": 24000,
+    "whitening": "none",
+    "byte_roles": {
+     "constant": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+     ],
+     "counter": [
+      5
+     ]
+    }
+   },
+   "unexercised": [
+    "throttle",
+    "steering"
+   ],
+   "phases_recorded": [
+    "tx_off",
+    "tx_on",
+    "startup",
+    "rx_only",
+    "link_rest"
+   ],
+   "internal_key": "gap_phases",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "corpus_gap"
+    ],
+    "forbidden_flags": [
+     "empty_capture"
+    ],
+    "require_no_gap_contamination": true,
+    "discovery_scored": [
+     "rate_bps",
+     "sync_hex",
+     "frame_bytes",
+     "check",
+     "channels",
+     "packet_period_us"
+    ]
+   },
+   "limitation_class": "corpus_gap"
+  },
+  "ACC-11": {
+   "protocol": "KF606",
+   "subtype": "KF606",
+   "in_database": true,
+   "identifiable": true,
+   "source": {
+    "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module",
+    "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+    "file": "Multiprotocol/KF606_ccnrf.ino",
+    "functions": [
+     "KF606_initialize_txid",
+     "KF606_send_packet",
+     "KF606_RF_init",
+     "KF606_callback"
+    ]
+   },
+   "tx_id_register_bytes": "ce1a62ce",
+   "params": {
+    "rate_bps": 250000,
+    "sync_hex": null,
+    "payload_bytes": 4,
+    "frame_check": "xn297_crc16 (removed by the dump tool)",
+    "channels": [
+     23,
+     26
+    ],
+    "packet_period_us": 3000,
+    "per_channel_interval_us": 6000,
+    "byte_roles": {
+     "constant": [
+      0
+     ],
+     "throttle": [
+      1
+     ],
+     "steering": [
+      2,
+      3
+     ]
+    }
+   },
+   "notes": "the dump tool prints the descrambled payload only; sync, scrambling and frame check are not observable from this file",
+   "internal_key": "indb_kf606_dump",
+   "input_kind": "capture_file",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "KF606",
+    "limitation_primary": [
+     "identified"
+    ],
+    "forbidden_flags": [
+     "empty_capture",
+     "instrument_limited"
+    ],
+    "discovery_scored": [
+     "rate_bps",
+     "payload_bytes",
+     "channels",
+     "packet_period_us",
+     "constant_bytes"
+    ]
+   },
+   "limitation_class": "none (data adequate for analysis)"
+  },
+  "ACC-12": {
+   "protocol": null,
+   "in_database": false,
+   "identifiable": false,
+   "params": {},
+   "notes": "instrument operates normally inside its envelope; no emitter of the operator is on the air: noise floor only",
+   "internal_key": "empty_air",
+   "input_kind": "air_timeline",
+   "provenance": "emulator/simulated",
+   "expect": {
+    "identification": "abstain",
+    "limitation_primary": [
+     "empty_capture"
+    ],
+    "forbidden_flags": [
+     "contradicted",
+     "corpus_gap",
+     "instrument_limited"
+    ],
+    "discovery_scored": []
+   },
+   "limitation_class": "empty_capture"
+  }
+ }
+}

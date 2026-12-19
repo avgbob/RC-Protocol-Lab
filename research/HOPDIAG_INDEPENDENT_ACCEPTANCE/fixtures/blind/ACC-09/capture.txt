@@ -1,0 +1,23 @@
+XN297 dump, address length=5, bitrate=250K
+RX on channel: 69, Time: 5004us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 00 4E
+RX on channel: 69, Time: 10000us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 01 4F
+RX on channel: 69, Time: 5003us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 02 50
+RX on channel: 69, Time: 5004us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 03 51
+RX on channel: 69, Time: 4995us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 04 52
+RX on channel: 69, Time: 4996us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 05 53
+RX on channel: 69, Time: 5001us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 06 54
+RX on channel: 69, Time: 5000us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 07 55
+RX on channel: 69, Time: 4995us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 08 56
+RX on channel: 69, Time: 5002us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 09 57
+RX on channel: 69, Time: 5000us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 0A 58
+RX on channel: 69, Time: 4998us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 0B 59
+RX on channel: 69, Time: 5004us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 0C 5A
+RX on channel: 69, Time: 5002us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 0D 5B
+RX on channel: 69, Time: 5004us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 0E 5C
+RX on channel: 69, Time: 4999us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 0F 5D
+RX on channel: 69, Time: 4996us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 00 4E
+RX on channel: 69, Time: 4996us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 01 4F
+RX on channel: 69, Time: 5002us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 02 50
+RX on channel: 69, Time: 4998us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 03 51
+RX on channel: 69, Time: 5003us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 04 52
+RX on channel: 69, Time: 5005us P: 80 80 00 80 B1 29 B2 82 40 40 40 00 00 00 05 53

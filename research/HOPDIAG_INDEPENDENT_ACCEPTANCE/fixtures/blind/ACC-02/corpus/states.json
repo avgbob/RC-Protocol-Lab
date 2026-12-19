@@ -1,0 +1,7 @@
+{
+ "format": "hdng-corpus-states/1",
+ "default": "unannotated",
+ "meaning": "no operator phase annotation exists for this recording",
+ "controls": {},
+ "rules": []
+}

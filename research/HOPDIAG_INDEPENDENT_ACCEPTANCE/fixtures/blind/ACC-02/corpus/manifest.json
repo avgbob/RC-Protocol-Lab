@@ -1,0 +1,16 @@
+{
+ "format": "hdng-acceptance-corpus/1",
+ "name": "ACC-02",
+ "instrument": "Sonoff ZBDongle-P (CC2652P) with the mpm-v2 bench firmware (recorded transcript)",
+ "receive_only": true,
+ "sources": [
+  {
+   "id": "S1",
+   "path": "sources/S1.log.gz",
+   "sha256": "22276f9d1ead418ddfc83c52dc667bb1c742c48a4647cd44f9925fe57312cda6",
+   "bytes": 124351,
+   "provenance": "recorded-data replay (scrubbed slice; origin in the sealed ground truth)"
+  }
+ ],
+ "states": "states.json"
+}
