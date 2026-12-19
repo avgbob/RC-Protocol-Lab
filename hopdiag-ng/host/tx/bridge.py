@@ -100,7 +100,7 @@ def handoff(session, analysis):
         if status != "unresolved":
             require(finding.get("provenance") == "RECORDED" and refs, "uncited observation: " + name)
             completed = [ref for ref in refs if ref["outcome"] == "completed"]
-            require(completed and (name in ("fields", "byte_roles", "control_fields") or len(completed) == len(refs)), "incomplete evidence: " + name)
+            require(len(completed) == len(refs), "incomplete evidence: " + name)
         observations[name] = {"status": status, "source_label": label, "finding_id": name if finding else None,
                               "value": finding.get("value") if status != "unresolved" else None, "captures": refs}
     return {"format": CONTRACT, "source": {"collection": session.coll.id, "session": session.id,

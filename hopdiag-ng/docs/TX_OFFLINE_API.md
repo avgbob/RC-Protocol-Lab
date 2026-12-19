@@ -79,3 +79,8 @@ The historical fixtures remain development regression data at payload level.
 The replay/1 blind digest retains the original pre-packet-period-candidate
 projection. The additive current RX finding is exercised through current
 import assessments; existing raw source and normalized record hashes stay exact.
+
+After RX `ecc2d40`, positive handoff observations require every cited capture
+to have completed. Failed control experiments remain separate in the frozen
+RX finding and cannot support implementation. A corpus gap cited as positive
+evidence causes rejection, including fields, byte roles and control fields.

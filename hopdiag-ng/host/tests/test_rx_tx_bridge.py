@@ -34,6 +34,13 @@ assert doc["observations"]["duplicates"]["status"] == "unresolved"
 assert doc["observations"]["duplicates"]["value"] is None
 assert doc["observations"]["framing"]["status"] == bridge.observation_status(doc["observations"]["framing"]["source_label"])
 assert doc["observations"]["rate"]["status"] == "measured"
+# Claude's P0-1 fix keeps failed experiments separate from positive evidence.
+for observation in doc["observations"].values():
+    if observation["status"] != "unresolved":
+        assert observation["captures"] and all(ref["outcome"] == "completed" for ref in observation["captures"])
+gaps = {entry["id"] for entry in rx.index() if entry["outcome"] == "corpus_gap"}
+failed = doc["observations"]["control_fields"]["value"]["experiments_not_completed"]
+assert any(item["capture"] in gaps and item["outcome"] == "corpus_gap" for item in failed)
 import jsonschema
 jsonschema.Draft202012Validator(json.loads((ROOT / "schema/hdng-rx-tx-2.schema.json").read_text(encoding="utf-8"))).validate(doc)
 
@@ -129,6 +136,11 @@ try:
         fresh = freeze_mutation(mutate)
         refused(lambda: bridge.reviewed_profile(rx, analysis.name, fresh, approved(fresh)), message)
     refused(lambda: freeze_mutation(lambda f: f["rate"].update(evidence=["A999"])), "missing capture evidence")
+    gap = next(item["capture"] for item in failed if item["outcome"] == "corpus_gap")
+    for name in ("fields", "byte_roles", "control_fields"):
+        refused(lambda: freeze_mutation(lambda f: f[name]["evidence"].append(gap)), "incomplete evidence: " + name)
+    fresh = freeze_mutation(lambda f: f["rate"].update(statement="new frozen analysis statement"))
+    refused(lambda: bridge.reviewed_profile(rx, analysis.name, fresh, approval), "handoff hash mismatch")
 finally:
     result_path.write_bytes(original)
     seal_path.write_bytes(seal)
