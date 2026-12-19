@@ -149,8 +149,9 @@ def sim_identity(kv):
 
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
-                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None):
+                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None):
         super().__init__(daemon=True)
+        self.parent, self.followup_requests, self.followup_plan = parent, followup, None
         self.mpmv2_dir = mpmv2_dir
         self.session, self.mode, self.controls = session, mode, controls or []
         self.seconds, self.budget, self.port, self.world_name, self.corpus = seconds, budget, port, world, corpus
@@ -161,7 +162,7 @@ class Runner(threading.Thread):
         self._hold, self._halt, self._answer = threading.Event(), threading.Event(), None
         self._cv = threading.Condition()
         self.recovery = None
-        self._oplog = session.operator_log() if (resume or mode == "stored") else []
+        self._oplog = (parent or session).operator_log() if (resume or mode == "stored" or parent) else []
         self.link = None
 
     # ------------------------------------------------------------------ control from the application
@@ -344,7 +345,7 @@ class Runner(threading.Thread):
         s = self.session
         try:
             inner = self._make()
-            stored = Stored(s) if (self.resume or self.mode == "stored") else None
+            stored = Stored(self.parent or s) if (self.resume or self.mode == "stored" or self.parent) else None
             self._rec = Recording(self, inner, stored)
             if self.mode != "stored":
                 s.set_status("running", instrument_identity=self.identity)
@@ -357,8 +358,19 @@ class Runner(threading.Thread):
                 import extra_stages  # noqa: PLC0415
                 extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
                 res = eng.result()
+            if self.followup_requests is not None and not self._halt.is_set():
+                import followup as FU  # noqa: PLC0415
+                known = {"rate": eng.k.get("rate"), "sync": eng.k.get("sync"), "len": eng.k.get("len_link")}
+                self.followup_plan = FU.plan(self.followup_requests, self.mode, known)
+                import store as ST  # noqa: PLC0415
+                ST._write_json(os.path.join(s.dir, "followup_plan.json"), self.followup_plan, exclusive=True)
+                self.note("follow-up: %d request(s) planned, %d refused" % (len(self.followup_plan["actions"]),
+                                                                            len(self.followup_plan["refused"])))
+                FU.execute(eng, self.followup_plan)
+                res = eng.result()
             stopped = self._halt.is_set()
-            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode, "stopped_by_operator": stopped,
+            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode,
+                              "followup_of": self.parent.id if self.parent else None, "stopped_by_operator": stopped,
                               "instrument_identity": self.identity, "receive_only": True,
                               "hardware": self.mode in ("irx4", "mpmv2") and not (self.identity or {}).get("simulated"),
                               "simulated": self.mode == "sim" or bool((self.identity or {}).get("simulated")),

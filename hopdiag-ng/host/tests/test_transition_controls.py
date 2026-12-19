@@ -38,6 +38,8 @@ def run(world):
     r = RN.Runner(s, "sim", controls=ctl, seconds=4.0, world=world, auto_operator=True)
     r.run()
     res = s.load("result.json") or {"findings": []}
+    global CONTRA
+    CONTRA = res.get("contradictions")
     return r, {f["id"]: f for f in res["findings"]}
 
 
@@ -54,10 +56,13 @@ check(F["frames_startup"]["label"] == "DERIVED" and "re-captured" in F["frames_s
       "bind frames re-captured with a guided action and decoded (%s)" % F["frames_startup"]["statement"][:110])
 check(F["fields"]["value"]["assigned"] == {"throttle": [6], "steering": [7]}, "link controls attributed after the transition")
 check(sorted(F["membership_link_rest"]["value"]["hop_set"]) == sorted(w.hops), "all %d link hop channels found" % len(w.hops))
+check(any(x["subject"] == "sync" and x["scope"] == "operational link" and x["by"] == "link_transition" for x in CONTRA or []),
+      "the bind-stage sync is reported 'contradicted' for the operational link, still valid for the bind stage (%d entries)" % len(CONTRA or []))
 
 r, F = run("demo250k")
 check(F.get("link_transition", {}).get("value", {}).get("changed") is False and not any(k.startswith("bind_") for k in F),
       "single sync (demo250k): no transition, no bind_* findings (%s)" % F.get("link_transition", {}).get("statement", "")[:90])
+check(CONTRA == [], "single sync: nothing contradicted")
 
 r, F = run("packed_dev")
 cf = F.get("control_fields", {}).get("value", {})
@@ -70,14 +75,14 @@ check([x["byte"] for x in cf.get("checks", [])] == [10] and "6..9" in cf["checks
 check([x["byte"] for x in cf.get("counters", [])] == [5], "packed: frame counter at byte 5")
 check(len(cf.get("experiments_run", [])) >= 4 and not cf.get("requests") and F["control_fields"]["label"] == "MEASURED",
       "the discriminating control experiments ran automatically (%d) and nothing is left open" % len(cf.get("experiments_run", [])))
-check(all(f["status"] == "CONFIRMED" for f in cf.get("fields", [])), "every field confirmed by a repeated position")
+check(all(f["status"] == "REPRODUCED" for f in cf.get("fields", [])), "every field reproduced at a repeated position")
 
 # pure analysis: two positions only -> asks for the intermediate and repeated positions instead of guessing
 rnd = random.Random(1)
 mk = lambda v: [bytes([0x11, v + rnd.randint(-1, 1) & 0xFF, 0x22]) for _ in range(30)]
 a = CA.analyse({"rest": mk(0x80), "steering=left": mk(0x20), "steering=right": mk(0xE0)}, [("steering", "centred")], 3)
 check(a["fields"][0]["status"] == "FOLLOWS" and [q["action"] for q in a["requests"]] == ["repeat_position"],
-      "left, rest, right once each: the byte follows steering but is not confirmed; a repeated position is requested")
+      "left, rest, right once each: the byte follows steering but is not reproduced; a repeated position is requested")
 a = CA.analyse({"rest": [bytes([1, rnd.randrange(256), 2]) for _ in range(30)], "steering=left": [bytes([1, rnd.randrange(256), 2]) for _ in range(30)],
                 "steering=right": [bytes([1, rnd.randrange(256), 2]) for _ in range(30)]}, [("steering", "centred")], 3)
 check(not a["fields"] and a["unexplained_varying_bytes"] == [1], "a random byte is not attributed to a control (unexplained)")

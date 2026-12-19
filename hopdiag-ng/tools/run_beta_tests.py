@@ -9,7 +9,7 @@ import time
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 T = os.path.join(R, "host", "tests")
-BETA = ["test_irx4_link", "test_irx4_firmware_sim", "test_irx4_families", "test_report_defects", "test_collections", "test_collections_replay", "test_app_gui", "test_hypotheses", "test_identify", "test_transition_controls", "test_vendored_mpmv2", "test_contract_envelope", "test_mpmv2_session"]
+BETA = ["test_irx4_link", "test_irx4_firmware_sim", "test_irx4_families", "test_report_defects", "test_collections", "test_collections_replay", "test_app_gui", "test_hypotheses", "test_identify", "test_transition_controls", "test_vendored_mpmv2", "test_contract_envelope", "test_mpmv2_session", "test_followup"]
 CORE = ["test_real_corpus_manifest", "test_import_real_dumps", "test_byte_roles", "test_capture_analysis", "test_channel_confidence", "test_channel_confidence_corpus",
         "test_emitters_synthetic", "test_encoding_vectors", "test_fec_corpus", "test_hw_fixtures", "test_hw_forensics",
         "test_instruments", "test_live_blind1_replay", "test_rx_identity", "test_tx_profile", "test_verify_ota"]

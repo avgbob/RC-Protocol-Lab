@@ -1007,7 +1007,12 @@ class Engine:
         back), within the acquisition budget, and the analysis is repeated once."""
         import control_attrib as CA  # noqa: PLC0415
         lead = next((v[0][:1] for v in per_step.values() if v), b"")
-        res = CA.analyse(per_step, self.controls, L)
+        fd = {f["id"]: f for f in self.findings}
+        ic = (fd.get("inner_check") or {}).get("value") or {}
+        known = [{"bytes": [ic["hi"], ic["lo"]], "check": ic.get("crc"), "source": "inner_check finding"}] if "hi" in ic else []
+        bf = ((fd.get("fields") or {}).get("value") or {}).get("assigned") or {}
+        akw = {"known_checks": known, "byte_fields": bf}
+        res = CA.analyse(per_step, self.controls, L, **akw)
         ran = []
         if res["requests"] and len(self.acq) + 6 < self.budget_acq:
             kinds = dict(self.controls)
@@ -1032,11 +1037,11 @@ class Engine:
                                 "frames": len(per_step[key])})
             self.set_phase("link_rest", "All controls back to rest.")
             if ran:
-                res = CA.analyse(per_step, self.controls, L)
-        conf = [f for f in res["fields"] if f["status"] == "CONFIRMED"]
+                res = CA.analyse(per_step, self.controls, L, **akw)
+        conf = [f for f in res["fields"] if f["status"] == "REPRODUCED"]
         desc = "; ".join("%s: %d-bit %s%s%s at bit %d (bytes %s)%s" % (
             f["control"], f["width_bits"], "signed " if f["signed"] else "", "inverted " if f["inverted"] else "",
-            f["bit_order"], f["start_bit"], f["bytes"], "" if f["status"] == "CONFIRMED" else " [%s]" % f["status"].lower())
+            f["bit_order"], f["start_bit"], f["bytes"], "" if f["status"] == "REPRODUCED" else " [%s]" % f["status"].lower())
             for f in res["fields"]) or "no field follows a control"
         extra = []
         if res["mixes"]:
@@ -1047,10 +1052,15 @@ class Engine:
             extra.append("counters at bytes %s" % [c["byte"] for c in res["counters"]])
         if res["checks"]:
             extra.append("checks %s" % [(c["byte"], c["check"]) for c in res["checks"]])
+        if res["unresolved_encodings"]:
+            extra.append("encoding not explained for %s" % [(u["control"], "bytes %s" % u["bytes"]) for u in res["unresolved_encodings"]])
+        if res["repeats_not_independent"]:
+            extra.append("%d repeat(s) not independent (same recording served twice)" % len(res["repeats_not_independent"]))
         if res["unexplained_varying_bytes"]:
             extra.append("varying bytes not explained %s" % res["unexplained_varying_bytes"])
         open_q = [q for q in res["requests"]]
-        label = "MEASURED" if conf and len(conf) == len(res["fields"]) and not open_q else "INFERRED" if res["fields"] else "UNRESOLVED"
+        label = "MEASURED" if conf and len(conf) == len(res["fields"]) and not open_q and not res["unresolved_encodings"] else \
+            "INFERRED" if res["fields"] else "UNRESOLVED"
         self.find("control_fields", label, desc + ("; " + "; ".join(extra) if extra else "") +
                   ("; control experiments run: %d" % len(ran) if ran else "") +
                   ("; still needed: %s" % [(q["control"], q["action"]) for q in open_q] if open_q else ""),
@@ -1645,8 +1655,27 @@ class Engine:
         return sync2, cell2, caps2, aid2
 
     # ================================================================== result
+    def contradictions(self):
+        """claims an observation in this session contradicts (status `contradicted` in the RX-TX protocol spec):
+        - an operator-declared state whose RF content says otherwise (consistency_* findings);
+        - the bind-stage configuration as a description of the operational link (link_transition with changed=True):
+          each bind_* finding stays MEASURED/DERIVED for the bind stage and is contradicted for the link.
+        Nothing here is a probability; each entry names the finding that contradicts and its captures."""
+        out = []
+        for f in self.findings:
+            if f["id"].startswith("consistency"):
+                ph = f["id"].split("_", 1)[1].split("_ch")[0] if "_" in f["id"] else None
+                out.append({"status": "contradicted", "claim": "operator-declared state '%s'" % ph, "subject": "operator_phase",
+                            "by": f["id"], "statement": f["statement"], "evidence": f["evidence"]})
+            if f["id"] == "link_transition" and isinstance(f["value"], dict) and f["value"].get("changed"):
+                for bid in f["value"].get("bind_stage_findings") or []:
+                    out.append({"status": "contradicted", "claim": "%s also describes the operational link" % bid,
+                                "subject": bid[len("bind_"):], "scope": "operational link", "still_valid_for": "bind stage",
+                                "by": "link_transition", "statement": f["statement"], "evidence": f["evidence"]})
+        return out
+
     def result(self):
-        return {"format": ENGINE_VERSION, "supplied": {"controls": self.controls,
+        return {"format": ENGINE_VERSION, "contradictions": self.contradictions(), "supplied": {"controls": self.controls,
                                                         "note": "operator statement of which controls exist; nothing "
                                                                 "about the link"},
                 "findings": self.findings, "decisions": self.decisions, "acquisitions": self.acq,

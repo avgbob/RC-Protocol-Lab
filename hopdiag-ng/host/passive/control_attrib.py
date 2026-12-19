@@ -10,7 +10,7 @@ part follows the control is kept. A field that follows two controls is a MIX. Co
 bits that change with a control without a monotonic value (FLAGS) are reported separately, as are bytes that vary but
 are not explained.
 
-Causation vs coincidence: a field is CONFIRMED only when a repeated position (the control moved away and back) gives the
+Causation vs coincidence: a field is REPRODUCED only when a repeated position (the control moved away and back) gives the
 same cluster again; otherwise it is reported as following the control once. When the evidence cannot separate the
 readings (two positions only; signed vs offset; a mix vs a coincidence), the analysis returns the next control
 experiment that would."""
@@ -64,9 +64,21 @@ def _counter(seq, w=8):
     return n / len(d), step
 
 
-def analyse(per_step, controls, length, min_frames=5):
+def analyse(per_step, controls, length, min_frames=5, known_checks=None, byte_fields=None):
     """per_step: {"rest": [plaintexts], "throttle=half": [...], "throttle=full#2": [...], ...} (#k = a repeat)
-    controls: [(name, kind)]. Returns a dict with fields, mixes, flags, counters, checks, unexplained and requests."""
+    controls: [(name, kind)]. known_checks: [{"bytes": [...], "check": name}] established elsewhere (an embedded CRC):
+    those bytes are a check, never a control field. byte_fields: {control: [bytes]} from the whole-byte attribution:
+    a control whose bytes are known but whose encoding no rule explains is reported as unresolved, not replaced by a
+    field found in some other byte. Returns a dict with fields, mixes, flags, counters, checks, unexplained and
+    requests."""
+    per_step, dropped = dict(per_step), []
+    for key in [k for k in per_step if "#" in k]:
+        orig = per_step.get(key.split("#")[0])
+        if orig is not None and list(per_step[key]) == list(orig):
+            # a repeat that is frame-for-frame the original is the same recording served twice, not a repetition
+            dropped.append({"step": key, "reason": "identical to %s frame for frame (the same recording served twice): "
+                                                   "not an independent repetition" % key.split("#")[0]})
+            del per_step[key]
     pts_all = [p[:length] for v in per_step.values() for p in v if len(p) >= length]
     nbits = 8 * length
     steps = {}
@@ -111,6 +123,10 @@ def analyse(per_step, controls, length, min_frames=5):
             if ok >= 0.97:
                 checks.append({"byte": i, "check": name, "share": round(ok, 3)})
                 break
+    for kc in known_checks or []:
+        for bi in kc.get("bytes") or []:
+            if 0 <= bi < length and bi not in {c["byte"] for c in checks}:
+                checks.append({"byte": bi, "check": kc.get("check"), "source": kc.get("source", "established elsewhere")})
     xbytes = cbytes | {c["byte"] for c in checks}
 
     def follows(c, start, w, order, signed):
@@ -143,11 +159,14 @@ def analyse(per_step, controls, length, min_frames=5):
         if mono is False:
             return {"monotonic": False, "medians": dict(zip(map(str, xs), ms))}
         reps = [(pos, ms_) for pos, ms_ in by_pos.items() if len(ms_) >= 2]
-        confirmed = bool(reps) and all(abs(a - b) <= max(1, 0.5 * max(spreads)) for _, v in reps for a, b in zip(v, v[1:]))
+        reproduced = bool(reps) and all(abs(a - b) <= max(1, 0.5 * max(spreads)) for _, v in reps for a, b in zip(v, v[1:]))
         return {"monotonic": mono, "inverted": dec if mono else (hi < lo), "span": d, "positions": len(ms),
-                "medians": {str(x): m for x, m in zip(xs, ms)}, "confirmed": confirmed, "repeats": [p for p, _ in reps]}
+                "medians": {str(x): m for x, m in zip(xs, ms)}, "reproduced": reproduced, "repeats": [p for p, _ in reps]}
 
-    fields, flags, requests = [], [], []
+    fields, flags, requests, unresolved_enc = [], [], [], []
+
+    def have_all_extra(c, kind):
+        return all(p in {q for q, _, _, _ in steps.get(c, [])} for p, _ in EXTRA_STEPS[kind])
     for c, kind in controls:
         cands = []
         for order in ("le", "be"):
@@ -220,16 +239,39 @@ def analyse(per_step, controls, length, min_frames=5):
         for w, s, o, sg, r in chosen:
             if w == 1 or r["monotonic"] == "step":
                 flags.append({"control": c, "bit": {"byte": s >> 3, "bit": (s & 7) if o == "le" else 7 - (s & 7)},
-                              "set_at": r["medians"], "confirmed": r["confirmed"]})
+                              "set_at": r["medians"], "reproduced": r["reproduced"]})
                 continue
             byte_lo, byte_hi = s // 8, (s + w - 1) // 8
             fields.append({"control": c, "bit_order": "little-endian" if o == "le" else "big-endian (MSB first)",
                            "start_bit": s, "width_bits": w, "bytes": list(range(byte_lo, byte_hi + 1)),
                            "signed": sg, "inverted": bool(r["inverted"]), "monotonic": r["monotonic"],
                            "values_by_position": r["medians"], "positions_measured": r["positions"],
-                           "confirmed_by_repeat": r["confirmed"], "status": "CONFIRMED" if r["confirmed"] and r["monotonic"] is True else
+                           "reproduced_by_repeat": r["reproduced"], "status": "REPRODUCED" if r["reproduced"] and r["monotonic"] is True else
                            "FOLLOWS" if r["monotonic"] is True else "CHANGES (two positions)" if r["monotonic"] is None else "STEP"})
         mine = [f for f in fields if f["control"] == c]
+        own = set((byte_fields or {}).get(c) or []) - xbytes
+        if own and not any(set(f["bytes"]) & own for f in mine):
+            # the whole-byte attribution says which byte carries this control; no encoding rule explains it. Report
+            # that (with the values) instead of a field elsewhere; flags inside that byte are part of the same value
+            vals = {}
+            for pos, x, fr, rep in steps.get(c, []):
+                if not rep:
+                    vals.setdefault(pos, [Counter(p[b] for p in fr).most_common(2) for b in sorted(own)])
+            unresolved_enc.append({"control": c, "bytes": sorted(own), "values_by_position": {
+                pos: [["%02x x%d" % (v, n) for v, n in mc] for mc in v] for pos, v in vals.items()},
+                "why": "byte(s) %s change with %s, but no tested encoding (bit order, width, sign, inversion) is "
+                       "monotonic over the held positions; the step may mix frames from more than one stick position, "
+                       "or the value continues in bits outside these bytes" % (sorted(own), c)})
+            for f in [f for f in fields if f["control"] == c and not set(f["bytes"]) & own]:
+                fields.remove(f)          # a field elsewhere is not this control's value while its own byte is open
+            for x in [x for x in flags if x["control"] == c and x["bit"]["byte"] in own]:
+                flags.remove(x)
+            mine = []
+            if not have_all_extra(c, kind):
+                requests.append({"control": c, "action": "intermediate_positions", "positions": [p for p, _ in EXTRA_STEPS[kind]],
+                                 "why": "byte(s) %s follow %s but the encoding is not explained; more held positions "
+                                        "decide" % (sorted(own), c)})
+            continue
         if not mine:
             requests.append({"control": c, "action": "repeat_steps", "positions": [p for p, _ in EXTRA_STEPS[kind]],
                              "why": "no field follows %s yet" % c})
@@ -245,7 +287,7 @@ def analyse(per_step, controls, length, min_frames=5):
             requests.append({"control": c, "action": "intermediate_positions", "positions": [p for p, _ in EXTRA_STEPS[kind]],
                              "why": "adjacent bits following %s may be one packed value or two fields; an intermediate "
                                     "position decides (a carry between them shows one value)" % c})
-        if mine and not any(f["confirmed_by_repeat"] for f in mine):
+        if mine and not any(f["reproduced_by_repeat"] for f in mine):
             requests.append({"control": c, "action": "repeat_position", "positions": [_extreme(kind)],
                              "why": "a field seen once could be a coincidence (another state changing at the same "
                                     "time); moving the control away and back must give the same value again"})
@@ -257,7 +299,9 @@ def analyse(per_step, controls, length, min_frames=5):
                 mixes.append({"controls": [a["control"], b["control"]], "bytes": sorted(set(a["bytes"]) & set(b["bytes"]))})
     explained = xbytes | {i for f in fields for i in f["bytes"]} | {f["bit"]["byte"] for f in flags}
     varying = [i for i in range(length) if pts_all and len({p[i] for p in pts_all}) > 1]
+    explained |= {i for u in unresolved_enc for i in u["bytes"]}
     return {"fields": fields, "mixes": mixes, "flags": flags, "counters": counters, "checks": checks,
+            "unresolved_encodings": unresolved_enc, "repeats_not_independent": dropped,
             "unexplained_varying_bytes": [i for i in varying if i not in explained], "requests": requests,
             "frames": len(pts_all), "steps": {c: [(p, x, len(fr), rep) for p, x, fr, rep in v] for c, v in steps.items()}}
 

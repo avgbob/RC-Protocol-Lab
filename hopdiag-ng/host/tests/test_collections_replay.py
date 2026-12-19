@@ -34,6 +34,17 @@ fr = F.get("framing", {}).get("value", {})
 check(fr.get("coded_bytes") == 30 and fr.get("plaintext_bytes") == 15, "FEC framing: 30 coded bytes, 15 plaintext bytes")
 fl = F.get("fields", {}).get("value", {}).get("assigned", {})
 check(fl.get("throttle") == [5] and fl.get("steering") == [8], "throttle at byte 5, steering at byte 8 (%s)" % fl)
+cf = F.get("control_fields", {}).get("value", {})
+check(not F.get("link_transition", {}).get("value", {}).get("changed"), "no false bind/link transition on the recorded link")
+check({c["byte"] for c in cf.get("checks", [])} >= {1, 12} and not any(set(f["bytes"]) & {1, 12} for f in cf.get("fields", [])),
+      "the embedded CRC bytes 1 and 12 are a check, never a control field (%s)" % [(f["control"], f["bytes"]) for f in cf.get("fields", [])])
+check([(f["control"], f["bytes"], f["width_bits"]) for f in cf.get("fields", [])] == [("steering", [8], 8)],
+      "steering: 8-bit value at byte 8 (16 / 128 / 244 at left / rest / right)")
+check([(u["control"], u["bytes"]) for u in cf.get("unresolved_encodings", [])] == [("throttle", [5])],
+      "throttle: byte 5 follows it but its encoding is reported unexplained, not replaced by another byte")
+check(cf.get("repeats_not_independent") and all(f["status"] != "REPRODUCED" for f in cf.get("fields", [])),
+      "a repeat served from the same recording is not counted as an independent repetition")
+check(F["control_fields"]["label"] != "MEASURED", "control_fields is not MEASURED while an encoding is open (%s)" % F["control_fields"]["label"])
 inv = s.load("inventory.json")
 check(inv["captures"]["total"] == len(s.index()) > 40 and inv["captures"]["classes"].get("not recorded", 0) > 0,
       "%d requests stored; corpus gaps kept as their own class (%s)" % (len(s.index()), inv["captures"]["classes"]))

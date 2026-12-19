@@ -228,6 +228,19 @@ def api(method, path, q, body):
                 return {"status": r.status, "error": r.error}
             if method == "POST" and p[4] == "resume":
                 return start_session(c, dict(s.meta().get("settings", {}), **body, resume=s.id))
+            if method == "POST" and p[4] == "followup":
+                import followup as FU  # noqa: PLC0415
+                reqs = FU.read_requests(body.get("requests"))
+                if not reqs:
+                    raise ApiError("no acquisition requests found in that file (expected hdng-acquisition-request/3 objects)")
+                if body.get("preview"):
+                    res = s.load("result.json")
+                    return FU.plan(reqs, s.meta()["mode"], FU.known_from_result(res))
+                pm = s.meta()
+                base = {"mode": pm["mode"], **{k: v for k, v in (pm.get("instrument") or {}).items() if k in ("world", "corpus", "port")},
+                        **pm.get("settings", {})}
+                return start_session(c, dict(base, **{k: v for k, v in body.items() if k not in ("requests", "mode")},
+                                             followup_of=s.id, followup_requests=reqs))
     if p and p[0] == "session" and method == "POST":
         r = running()
         if not r:
@@ -309,13 +322,21 @@ def start_session(c, body):
             kw["port"] = inst["port"] = body["port"]
             kw["experimental"] = bool(body.get("experimental"))
             inst["checks_confirmed"] = CHECKS
+        if body.get("followup_of"):
+            parent = c.session(body["followup_of"])
+            if parent.meta()["mode"] != mode:
+                raise ApiError("a follow-up runs on the kind of instrument the session used (%s)" % parent.meta()["mode"])
+            if not parent.latest_analysis():
+                raise ApiError("the session has no finished analysis to continue from")
+            kw["parent"], kw["followup"] = parent, body["followup_requests"]
         if body.get("resume"):
             s = c.session(body["resume"])
             if s.meta()["mode"] != mode:
                 raise ApiError("a session is resumed on the kind of instrument it was started with (%s)" % s.meta()["mode"])
             kw["resume"] = True
         else:
-            s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst}})
+            s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst},
+                                           **({"followup_of": body["followup_of"]} if body.get("followup_of") else {})})
         r = RN.Runner(s, mode, **kw)
         APP["runner"] = r
         r.start()
