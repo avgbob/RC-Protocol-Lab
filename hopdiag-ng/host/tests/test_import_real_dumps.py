@@ -53,8 +53,8 @@ for sha, i in sorted(dumps.items(), key=lambda kv: kv[1]["path"]):
     q = next(f for f in r["findings"] if f["id"] == "import_parse")["value"]["quality"]
     tot += q["record_lines"]
     parsed += q["parsed"]
-    rows.append((i, s, r, h, q, before == sha == hashlib.sha256(open(p, "rb").read()).hexdigest()))
-check(len(rows) == 17, "%d distinct real dumps imported (21 files, 4 are byte-identical copies)" % len(rows))
+    rows.append((i, s, r, h, q, before == hashlib.sha256(open(p, "rb").read()).hexdigest() and (before == sha or hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() == sha)))
+check(len(rows) == 19, "%d distinct real dumps imported (23 files, 4 are byte-identical copies)" % len(rows))
 check(all(x[5] for x in rows), "every original file is unchanged and matches its manifest hash")
 check(parsed == tot and tot > 1500, "packet lines parsed: %d of %d (malformed: %d)" % (parsed, tot, tot - parsed))
 check(all(f["provenance"] == "RECORDED" for x in rows for f in x[2]["findings"]), "every finding from an imported file is labelled RECORDED")

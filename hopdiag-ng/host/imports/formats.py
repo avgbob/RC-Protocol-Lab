@@ -50,7 +50,7 @@ class XN297DumpText(Parser):
     RATE = {"250K": 250_000, "1M": 1_000_000, "2M": 2_000_000}
 
     def sniff(self, text):
-        n = len(self.RX.findall(text[:400_000]) if False else re.findall(r"RX on channel:", text[:400_000]))
+        n = len(re.findall(r"RX on channel:", text[:400_000]))
         k = len(re.findall(r"XN297 dump, address length=|Packet detected|C=\d+ S=[YN] A=", text[:400_000]))
         return 0.95 if n >= 3 else 0.7 if (n or k) else 0.0
 
@@ -109,7 +109,7 @@ class XN297DumpText(Parser):
                 "possible": (["packet families by length and constant bytes", "byte roles (constant, counter-like, variable)", "channels and channel order as visited by the tool",
                               "intervals between received packets", "checks computed over the payload bytes"] if recs else []),
                 "not_possible": ["sync word, scrambling and frame check discovery: the tool removed them before printing",
-                                 "signal level", "frames the tool rejected (failed check) are not in the file",
+                                 "FEC and hardware reception validation", "signal level", "frames the tool rejected (failed check) are not in the file",
                                  "absolute timing and true hop order when the tool was scanning channels"]}
 
 
