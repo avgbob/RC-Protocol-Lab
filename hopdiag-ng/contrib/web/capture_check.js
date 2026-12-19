@@ -190,7 +190,9 @@
       const r = SPEC.reasons[code];
       const xn = fmt && fmt.startsWith("xn297dump") && "instruction_xn297dump" in r;
       let t = xn ? r.instruction_xn297dump : r.instruction;
-      if (t) t = t.split("{control}").join(control || SPEC.control_default_name).split("{other}").join(other || "");
+      const lab = SPEC.control_labels || {};
+      const L = (c) => (Object.prototype.hasOwnProperty.call(lab, c) ? lab[c] : c);
+      if (t) t = t.split("{control}").join(control ? L(control) : SPEC.control_default_name).split("{other}").join(other ? L(other) : "");
       return t === undefined ? null : t;
     }
 

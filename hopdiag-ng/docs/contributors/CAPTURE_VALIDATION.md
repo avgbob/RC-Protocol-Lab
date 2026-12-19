@@ -1,5 +1,9 @@
 # Capture validation for guided contributor recordings (19 Dec 2026)
 
+> Superseded in part: the behaviour is now fixed by the versioned specification `CAPTURE_CHECK_SPEC.md` (2.1.0), with
+> Python and JavaScript implementations and shared golden vectors. This note keeps the development history of the
+> rules and the first measurement.
+
 `host/hdcoll/capture_check.py` judges each finished recording of a guided step, so a contributor learns before
 finishing whether a step has to be recorded again, and how. It is separate from protocol identification: it reads no
 protocol database, and an unfamiliar protocol is judged by the same rules as the F35.

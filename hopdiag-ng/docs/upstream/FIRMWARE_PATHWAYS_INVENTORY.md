@@ -53,6 +53,13 @@ drops are reported by `info` as `usbdrop=`. Firmware simulation, the Python mode
 
 ## 4. One front end: attaching to sniffer_web without duplicating it
 
+**Status 19 Dec: pathway A implemented** (`tools/build_contrib_page.py`, `contrib/sniffer_web/xn297_addon.js`):
+- the capture check runs in the page under spec 2.1.0, with shared golden vectors (`docs/contributors/CAPTURE_CHECK_SPEC.md`);
+- a simulated contributor drove the whole page with replayed F35 recordings (`host/tests/test_contrib_page.py`);
+- local test package: `tools/make_contrib_test_package.py`.
+
+Pathway B (hdng-rx in the page) follows after the IRX4 hardware gates. The design below was followed for A.
+
 sniffer_web defines each radio system as a command recipe and finds its device through `info` (`bench=1 sniffer=N`).
 
 1. **A "SAYZON / XN297 toy aircraft" system** with the six guided steps of `contrib_steps.json`, in the page's own

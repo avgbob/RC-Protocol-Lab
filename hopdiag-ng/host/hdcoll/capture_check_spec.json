@@ -1,6 +1,6 @@
 {
   "format": "hdng-capture-check-spec/2",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "result_format": "hdng-capture-check/2",
   "document": "docs/contributors/CAPTURE_CHECK_SPEC.md",
   "steps": ["tx_alone", "bind", "link_rest", "control", "switches", "rx_alone"],
@@ -66,7 +66,7 @@
                             "instruction": "The packet timing could not be measured. Record this step again for the full time."},
     "rest_irregular_scanning": {"verdict": "instrument-limited", "repeat": false, "instruction": null},
     "control_not_moved":   {"verdict": "insufficient", "repeat": true,
-                            "instruction": "No movement was seen. Move {control} all the way to one end and hold it there for 10 seconds, back to the middle for 10 seconds, then the other end for 10 seconds, while recording."},
+                            "instruction": "No movement was seen. Record again and move {control} as the prompts say: all the way, and hold it there each time."},
     "switches_not_changed": {"verdict": "insufficient", "repeat": true,
                             "instruction": "No change was seen. Press or flip each switch once, 5 seconds apart, while recording."},
     "control_same_as_other": {"verdict": "contradictory", "repeat": true,
@@ -74,5 +74,7 @@
     "rx_alone_tx_on":      {"verdict": "contradictory", "repeat": true,
                             "instruction": "The transmitter seems to be still on. Switch the transmitter OFF, leave the aircraft on, and record this step again."}
   },
-  "control_default_name": "the control"
+  "control_default_name": "the control",
+  "control_labels": {"throttle": "the throttle", "aileron": "the left/right stick", "elevator": "the up/down stick",
+                     "rudder": "the rudder stick", "steering": "the steering"}
 }

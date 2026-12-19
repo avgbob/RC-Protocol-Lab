@@ -1,4 +1,4 @@
-# Capture check: behavioural specification, version 2.0.0 (`hdng-capture-check/2`)
+# Capture check: behavioural specification, version 2.1.0 (`hdng-capture-check/2`)
 
 One specification, two implementations:
 - `host/hdcoll/capture_check.py`: the Python reference, used by HOPDIAG-NG.
@@ -79,7 +79,8 @@ lie within `near_median_tolerance` of their median.
 
 `context` holds the session's earlier results. Only results with verdict valid or instrument-limited are used. The
 first failing rule decides the outcome; its reason code supplies the verdict, `repeat` and the instruction. In an
-instruction, `{control}` is the control (else "the control") and `{other}` is the other control. A reason that has an
+instruction, `{control}` is the control's label from `control_labels` (the control's own name if it has no label; "the
+control" if none is given) and `{other}` is the other control's label. A reason that has an
 `instruction_xn297dump` text uses that text for XN297Dump inputs.
 
 **Stage 4, integrity:**
@@ -131,6 +132,12 @@ least `same_frames_share` of the frames match position by position → `same_rec
 
 **Verdicts:** valid, insufficient, contradictory, instrument-limited, and **undetermined**. Undetermined is an
 abstention: which device sent the packets cannot be established reliably. It requires no repeat and gives one hint.
+
+## History
+
+- 2.1.0: control labels in instructions ("the throttle", "the left/right stick"...), and a "not moved" instruction that
+  fits a one-way throttle too. Instruction texts only; verdicts and reason codes are unchanged.
+- 2.0.0: target-identity attribution and the undetermined verdict, reason codes, shared vectors.
 
 ## Permanent regressions in the vectors
 

@@ -160,7 +160,9 @@ def _instr(code, fmt, control=None, other=None):
     xn = fmt and fmt.startswith("xn297dump") and "instruction_xn297dump" in r
     t = r["instruction_xn297dump"] if xn else r.get("instruction")
     if t:
-        t = t.replace("{control}", control or SPEC["control_default_name"]).replace("{other}", other or "")
+        lab = SPEC.get("control_labels", {})
+        t = t.replace("{control}", lab.get(control, control) if control else SPEC["control_default_name"]) \
+             .replace("{other}", lab.get(other, other) if other else "")
     return t
 
 

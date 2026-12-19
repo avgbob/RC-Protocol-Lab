@@ -246,7 +246,7 @@ class SnifferWebCapture(Parser):
         return 0.99 if re.match(r"\A\ufeff?# fasst-capture \d+", text) else 0.0
 
     def parse(self, text):
-        header, segs, recs, marks, notes = {}, [], [], [], []
+        header, segs, recs, marks, notes, body = {}, [], [], [], [], {}
         counts = {"raw": 0, "rx": 0}
         mal = other = 0
         seg = -1
@@ -303,15 +303,40 @@ class SnifferWebCapture(Parser):
                 mal += 1
                 continue
             if st.startswith(("@rssi", "@burst", "@ok", "@err", "@end", "@restart", "@serial", "@dropped", "@lock", "@period",
-                              "@fasst", "@fh", "@map", "@part", "@gapch", "# mpm-v2 bench ready")):
-                marks.append({"line": ln, "seg": seg, "kind": "bench line", "text": st[:300]})
+                              "@fasst", "@fh", "@map", "@part", "@gapch", "@check", "# mpm-v2 bench ready")):
+                marks.append({"line": ln, "seg": seg, "kind": "check" if st.startswith("@check") else "bench line", "text": st[:2000]})
                 continue
+            if seg >= 0 and st and not st.startswith("@"):
+                body.setdefault(seg, []).append((ln, l))      # device lines (XN297Dump through a MULTI module)
             other += 1
+        # XN297Dump output recorded by the page's listen-only MULTI path: each step's device lines parsed as the dump
+        # tool's own output (payload level), its address segments kept beside the step segments
+        xn = 0
+        for sg in sorted(body):
+            items = body[sg]
+            t = "\n".join(x[1] for x in items) + "\n"
+            p = XN297EnhancedText() if XN297EnhancedText().sniff(t) else XN297DumpText() if XN297DumpText().sniff(t) >= 0.5 else None
+            if not p:
+                continue
+            d = p.parse(t)
+            base = len(segs)
+            for g in d["segments"]:
+                segs.append({"seg": base + g["seg"], "line": items[g["line"] - 1][0], "reported": g["reported"], "step_segment": sg})
+            for r in d["records"]:
+                r = dict(r, line=items[r["line"] - 1][0], seg=base + r["seg"], kind="xn297dump")
+                recs.append(r)
+                xn += 1
+            mal += d["quality"].get("malformed", 0)
+            other -= len(d["records"])
+        if xn:
+            counts["xn297dump"] = xn
+            notes.append("%d packets printed by XN297Dump on a MULTI-Module (payload as the dump tool printed it)" % xn)
         # one evidence level per import: raw air bits when the file has raw captures; otherwise the bench's decoded
         # packets. The other kind is counted and kept in the original file, never mixed into the same analysis.
         level = "raw" if counts["raw"] else "payload"
         keep = "raw" if counts["raw"] else "rx"
-        used = [r for r in recs if r["kind"] == keep]
+        used = [r for r in recs if r["kind"] == keep or (keep == "rx" and r["kind"] == "xn297dump")]
+        used.sort(key=lambda r: r["line"])
         if counts["raw"] and counts["rx"]:
             notes.append("%d decoded @rx packets are kept in the original file and not analysed with the %d raw captures"
                          % (counts["rx"], counts["raw"]))

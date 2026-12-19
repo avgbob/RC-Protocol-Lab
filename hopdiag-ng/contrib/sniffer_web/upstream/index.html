@@ -1,0 +1,1884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futaba Sniffer</title>
+<meta name="description" content="Record Futaba FASST, T-FHSS (Surface and Air), S-FHSS, Mini-Z and Sanwa / Airtronics FHSS packets with a Sonoff ZBDongle-P, in the browser">
+<!--
+  FASST / T-FHSS sniffer for helpers: flashes the radio bench (build-zbp
+  zbdongle-p-bench.bin, published next to this page as FIRMWARE) on a Sonoff
+  ZBDongle-P through the CC2652P's ROM boot loader (as tools/rom_flash.py
+  --sonoff), then records guided runs (docs/bench.md) into one text file:
+  FASST with fasstrx and T-FHSS / T-FHSS Air with tfhssrx (all follow the
+  hops; T-FHSS links from channel 1, a bind followed over the 16-channel list
+  with the receiver's reply on the next list channel; Air: tfhssrx ... 1, its link hops over the
+  list too), the others on one channel per
+  recording: S-FHSS (preset sfhss, rx 13: a known protocol, checks the helper's setup) and
+  Mini-Z (preset kyosho, rx 38 on the Kyosho FHSS bind channels: is the 4PM+'s
+  Mini-Z Evo that protocol?). Sanwa / Airtronics FHSS (Cypress DSSS: CYRF6936,
+  or WirelessUSB LS / LR without preamble in FHSS-1; protocol unknown):
+  rssiscan surveys with the transmitter off and on, then on the channel the
+  transmitter added (quiet ones first) rssitrace (burst times) and rxraw 1400 55
+  (each capture started by carrier sense) after 1-byte sync word pairs in turn,
+  with timed prompts (one stick or switch at a time, "@mark" lines), a sweep
+  over every channel (hop order), a bind; for doc/sanwa/tools/fhss1/ (and
+  ls_blind.py, cyrf_blind.py).
+  Web Serial: Chrome, Edge, Firefox 151+ (desktop).
+
+  Saved as a .zip holding the capture file (deflate with CompressionStream,
+  stored without it); "Clear the recordings" starts a new set.
+  Capture file: "# " header lines (key: value), then per recording
+  "@step <n> <title>", "@system <FASST|T-FHSS|T-FHSS Air|S-FHSS|Mini-Z|Sanwa> [ch=<n>]",
+  "@note <text>", "@time <ISO date>" and the bench's lines. FASST: "@ok fasstrx
+  ...", its "@fasst ..." lines and "@end fasstrx ...". T-FHSS: "@ok tfhssrx
+  ...", its "@rx ...", "@lock ...", "@period ..." lines and "@end tfhssrx ...".
+  Others: the "@ok" answers to preset, ch and rx, the "@rx ..." lines and
+  "@ok stop ...". T-FHSS ch is the channel n = 1..31 it starts on (follow=0:
+  stays on), the others the bench ch. Sanwa: "@rssi ..." lines (surveys) or
+  "@burst ...", "@end rssitrace ..." and "@raw ..." lines (only those at -50
+  dBm or above at the sync, "@dropped <n> ..." counts the others), an "@ok sync=..
+  alt=.." and "@ok stop ..." per sync word pair (and "@ok ch=.." per channel
+  in the sweep, ch=0-82), "@mark <ms since the start> <prompt>" lines.
+  "@restart reset=<reason>": the stick restarted (its watchdog), the next
+  phase sets it up again. "@serial <error>": a serial read error (buffer
+  overrun, framing...) the page got over, a line lost. Sanwa follow step
+  (FHSS-1, sniffer 10): "@map <json>" (the hop map loaded), the "@ok" answers
+  to fhtab / fhhop / fhcand, then fhrx's lines: "@fh ...", "@fhlock ...",
+  "@fhlost ...", "@fhcode ..." and "@end fhrx ..." (src/core/bench_fhss.h).
+  Sanwa clone step (sniffer 11): "@map <json>", fhtab / fhhop answers, then
+  per part "@ok fhtx ... header=<32 bits hex>", "@fhsweep <word>" lines, "@end fhtx ...".
+  Sanwa find + clone step (sniffer 12): "@map <json>", fhtab / fhhop answers,
+  fhrx raw's lines (as the follow step's, plus "@fhraw ..." raw captures and
+  "@fhcode ... cand=-1"; up to 120 s, ended once every missing code is
+  found), then one fhtx part with the codes found; a map without missing
+  codes: the fhtx part only. Maps: "b0" = the header's first bit (page 19).
+  Sanwa bind steps (page 20): step 9 = the follow step's lines while the
+  receiver is bound to the transmitter; step 10 = per part (A, B, C: shift
+  1, 2, 0) "@map <json>" (the made-up ID's generated map, with "shift" and
+  "part"), fhtab / fhhop answers, "@ok fhtx ...", "@fhsweep", "@end fhtx".
+  Sanwa bind signal step (page 21, sniffer 13): the follow step's lines plus,
+  each time the transmitter leaves its hops, "@fhgap ..." then RSSI sweep
+  hits "@fhgs <us> <ch> <dBm> [hop]" (part A) or raw captures "@fhgraw <us> <ch>
+  rssi= sync= <hex>" (part B), "@fhgapend ...", "@fhgapon <hop> from=<hop>";
+  part B starts with "@gapch <channels>" (the busiest in part A's sweeps).
+  Sanwa bind-with-receiver step (page 22, sniffer 13): "@map <json>", then
+  "@part A" and "@part B" (twice) each with "@ok preset ...", "@ok rssiscan
+  ...", "@rssi ..." lines, "@end rssiscan"; "@part C": fhtab / fhhop answers,
+  "@ok fhgap mode=1 ...", the bind signal step's lines (sweeps); "@part D
+  <channels>": "@ok fhgap mode=2 ...", the same with "@fhgraw" captures.
+-->
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+  --accent: #1f6feb; --accent-text: #ffffff; --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e;
+  --code: #eef1f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --card: #1b2029; --text: #e4e8ef; --muted: #98a2b3; --line: #2c3340;
+    --accent: #4c8dff; --accent-text: #0b0e13; --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+    --code: #232a35;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --card: #1b2029; --text: #e4e8ef; --muted: #98a2b3; --line: #2c3340;
+  --accent: #4c8dff; --accent-text: #0b0e13; --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+  --code: #232a35;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+p { margin: 8px 0; }
+.sub { color: var(--muted); margin-bottom: 20px; }
+section {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; margin: 16px 0;
+}
+section.off { opacity: .5; pointer-events: none; }
+.num {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-text); font-size: .85em; margin-right: 6px;
+}
+button {
+  font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-text); cursor: pointer;
+}
+button.plain { background: transparent; color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; width: 100%;
+}
+label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: .95em; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.status { margin-top: 10px; font-size: .95em; color: var(--muted); white-space: pre-wrap; }
+.status.ok { color: var(--ok); } .status.bad { color: var(--bad); } .status.warn { color: var(--warn); }
+progress { width: 100%; height: 10px; margin-top: 10px; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.step { border-top: 1px solid var(--line); padding: 12px 0; }
+.step:first-child { border-top: 0; }
+.step h3 { font-size: 1rem; margin: 0; }
+.step .what { color: var(--muted); font-size: .95em; margin: 2px 0 6px; }
+.step .prompt { font-size: 1.35rem; font-weight: 600; margin: 8px 0 2px; }
+.step .live { font-variant-numeric: tabular-nums; font-size: .9em; margin-top: 6px; }
+.badge { font-size: .8em; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; margin-left: 6px; }
+.done { color: var(--ok); }
+details { margin-top: 12px; color: var(--muted); font-size: .95em; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Futaba Sniffer</h1>
+<p class="sub">Records what a Futaba FASST, T-FHSS, S-FHSS or Mini-Z transmitter sends, with a
+Sonoff ZBDongle-P USB stick. Nothing to install: this page talks to the stick directly.
+Testing a receiver instead? The <a href="radio.html">test radio page</a> drives FASST,
+FASSTest, T-FHSS and S-FHSS receivers with the same stick.</p>
+
+<section id="unsupported" hidden>
+<h2>This browser can't talk to USB serial ports</h2>
+<p>Open this page in <b>Chrome</b>, <b>Edge</b> or <b>Firefox 151 or newer</b> on a computer
+(Windows, macOS or Linux). Phones and Safari don't work.</p>
+</section>
+
+<section id="s-connect">
+<h2><span class="num">1</span>Plug in the stick</h2>
+<p>Plug the Sonoff <b>ZBDongle-P</b> (the "Plus" with a <b>P</b>: CC2652P) into a USB port, then
+pick it in the list (<i>CP2102N USB to UART</i>, or a COM port on Windows).</p>
+<div class="row"><button id="b-connect">Choose the stick</button></div>
+<div class="status" id="st-connect"></div>
+<details><summary>Windows doesn't list it?</summary>
+<p>Windows normally installs the driver by itself after a minute. If it doesn't, install
+Silicon Labs' <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP210x driver</a>
+and plug the stick in again. Close any other program that uses it (Zigbee2MQTT, Home
+Assistant, a terminal).</p>
+</details>
+</section>
+
+<section id="s-flash" class="off">
+<h2><span class="num">2</span>Load the sniffer</h2>
+<p>This replaces the stick's Zigbee firmware with the sniffer (about 20 seconds). Skip it
+if the page says the sniffer is already there.</p>
+<div class="row">
+  <button id="b-flash">Load the sniffer</button>
+</div>
+<progress id="pr-flash" value="0" max="1" hidden></progress>
+<div class="status" id="st-flash"></div>
+<details><summary>Getting Zigbee back afterwards</summary>
+<p>Sonoff's <a href="https://dongle.sonoff.tech/sonoff-dongle-flasher/" target="_blank" rel="noopener">web flasher</a>
+puts a Zigbee firmware back on the stick. To keep the exact firmware you have now, save it
+first:</p>
+<div class="row"><button class="plain" id="b-backup">Save the current firmware</button></div>
+</details>
+</section>
+
+<section id="s-info" class="off">
+<h2><span class="num">3</span>About your transmitter</h2>
+<label for="f-radio">Radio and module (e.g. "T10CG", "8FG + TM-8")</label>
+<input id="f-radio" autocomplete="off">
+<label for="f-system">System</label>
+<select id="f-system">
+  <option value="fasst">FASST</option>
+  <option value="tfhss">T-FHSS (Surface: cars, boats)</option>
+  <option value="tfhssair">T-FHSS Air</option>
+  <option value="sfhss">S-FHSS (reference)</option>
+  <option value="miniz">Mini-Z (4PM Plus)</option>
+  <option value="sanwa">Sanwa / Airtronics FHSS (experimental)</option>
+</select>
+<label for="f-mode">Mode it is set to</label>
+<select id="f-mode"></select>
+<label for="f-area">Area (region) setting, if the radio has one</label>
+<select id="f-area">
+  <option>Don't know / no such setting</option>
+  <option>General</option>
+  <option>France</option>
+  <option>Other (write it in the notes)</option>
+</select>
+<label for="f-notes">Anything else (receiver it's bound to, failsafe settings...)</label>
+<textarea id="f-notes" rows="2"></textarea>
+<p class="status">Keep the transmitter about 1 m from the stick. Don't use a "range check"
+mode unless a step asks for it.</p>
+</section>
+
+<section id="s-record" class="off">
+<h2><span class="num">4</span>Record</h2>
+<p>Do the steps in order. Each one records for a fixed time; you can stop early or redo
+one. The counters should move while the transmitter is on.</p>
+<ul class="steps" id="steps"></ul>
+<div class="row"><button class="plain" id="b-extra">Add a free recording</button></div>
+</section>
+
+<section id="s-save" class="off">
+<h2><span class="num">5</span>Save and send</h2>
+<p>Saves all recordings in one .zip file. Send it to whoever asked you for it. Before
+the next set of recordings, clear them so the next file holds only the new ones.</p>
+<div class="row"><button id="b-save">Save the file</button>
+<button class="plain" id="b-clear">Clear the recordings</button></div>
+<div class="status" id="st-save"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const FIRMWARE = "fasst-sniffer-zbdongle-p.bin";
+const PAGE_VERSION = "22";
+const CP2102N = { usbVendorId: 0x10c4, usbProductId: 0xea60 };
+const XDS110 = { usbVendorId: 0x0451, usbProductId: 0xbef3 };  // CC2652 LaunchPad (bench tests)
+const BENCH_BAUD = 921600;
+const RX_BYTES = 48;  // fasstrx bytes per packet: unknown formats may be longer than 22
+
+// Guided recordings
+const COMMON_STEPS = [
+  { title: "Transmitter on, sticks centred", secs: 20,
+    what: "Switch the transmitter on (if it is on, leave it), sticks centred, switches as they are." },
+  { title: "Channel 1 end to end", secs: 25,
+    what: "Move only channel 1 slowly from one end to the other and back, 3 times. Check the radio's servo monitor for which stick it is." },
+  { title: "Channel 2 end to end", secs: 25, what: "The same with channel 2 only." },
+  { title: "Channel 3 end to end", secs: 25, what: "The same with channel 3 only." },
+  { title: "Channel 4 end to end", secs: 25, what: "The same with channel 4 only." },
+  { title: "Switches", secs: 30,
+    what: "Flip each switch and turn each knob, one after the other, a few seconds each. Write the order in the note." },
+  { title: "Off and on", secs: 30,
+    what: "Switch the transmitter off, wait 5 seconds, switch it on again, and leave it on until the end." },
+];
+
+// run(step): a bench command that records until a newline stops it (FASST,
+// T-FHSS), else cmds(step) starts the bench on one channel, "stop" stops it.
+// count "key" (T-FHSS: same key syndrome, i.e. same TX) or "crc" (packets
+// with crc=ok) gives the "good" counter.
+// T-FHSS: n = 1..31 at 2407.5 + 2 (n - 1) MHz (bench ch = CC2500 CHANNR =
+// 5 (n - 1)); links on n = 1. 10 and 22: between Wi-Fi channels 1/6 and 6/11
+const TFHSS_CH = 10, TFHSS_CH2 = 22, TFHSS_BIND_CH = 1;
+// S-FHSS: CHANNR 6 k + 16, 2400 + 0.25 ch MHz: 100 = 2425, 190 = 2447.5
+const SFHSS_CH = 100, SFHSS_CH2 = 190;
+// Kyosho FHSS bind (MPM Kyosho sub 0): ID 5475C52A, A7105 ch 0x0D and 0x8C in
+// turn. The data packets use the TX's own ID: only bind is heard
+const KYOSHO_BIND_CH = 13, KYOSHO_BIND_CH2 = 140;
+// Sanwa / Airtronics FHSS: Cypress DSSS (1 Mchip/s), bench ch n at 2401 + n
+// MHz (preset dsm). Surveyed with the transmitter off, then on: the raw
+// recordings go on the channels it adds (busiest first, 3 MHz apart, quiet
+// ones with the transmitter off first), else on SANWA_CH. FHSS-1 (Airtronics
+// RDS 8000, 2026-11-29) sends no CYRF preamble: WirelessUSB LS / LR, PN coded
+// bits only, 64 chips a bit from the DSM code table (doc/sanwa/README.md), on
+// each channel once per 1.21 s hop cycle for 10.4 ms. So each capture starts
+// on energy (rxraw 1400 55: RF core carrier sense at -55 dBm, then 1400 bytes
+// = 11.2 ms, the whole hop) after a 1-byte sync word, which must occur in the
+// chips: two pairs in turn, one hop cycle each (84 fd and 83 fa: 37 of the 41
+// DSM codes each, all together). Single-channel steps: rssitrace first (2 s,
+// burst times, t0= on the @raw time base). The sweep goes over channels
+// 27-70, then 14-26: rssitrace for one hop cycle (the time of the channel's
+// hop: the hop order, one 10.4 ms frame every 23.7 ms, 51 hops a cycle, page
+// 12 recordings), then raw captures for two cycles, one per sync pair (the
+// channel's code, whichever it is; the host keeps the captures whose time
+// falls on the channel's own hop); the positions step logs the prompts it shows as
+// "@mark <ms> <text>" lines
+const SANWA_SCAN = "rssiscan 0 82 150", SANWA_CH = [20, 45, 70];
+const SANWA_SYNCS = ["84 fd", "83 fa"], SANWA_RAW = "rxraw 1400 55", SANWA_HOP_S = 1.3;
+// FHSS-1 hops on 14-64 or so (5-13 empty, page 13): 27-70 first (the page-13
+// sweep stopped at 27), then 14-26 for their codes
+const SANWA_SWEEP = [...Array.from({ length: 44 }, (_, i) => 27 + i),
+                     ...Array.from({ length: 13 }, (_, i) => 14 + i)], SANWA_TRACE_S = 1.3;
+const SANWA_HOLD_S = 7;
+const SANWA_PROMPTS = [
+  "All sticks centred, switches and knobs in their usual position",
+  "Elevator: stick pushed fully forward (away from you), hold it",
+  "Elevator: stick pulled fully back (towards you), hold it",
+  "Elevator: back to centre",
+  "Aileron: stick fully right, hold it",
+  "Aileron: stick fully left, hold it",
+  "Aileron: back to centre",
+  "Throttle: stick fully up (forward), hold it",
+  "Throttle: stick fully down (back)",
+  "Throttle: to the middle",
+  "Rudder: stick fully right, hold it",
+  "Rudder: stick fully left, hold it",
+  "Rudder: back to centre",
+  "Channel 5: switch or knob to its other end (if it has none, just wait)",
+  "Channel 5: back to its usual position",
+  "Channel 6: switch or knob to its other end",
+  "Channel 6: back",
+  "Channel 7: switch or knob to its other end",
+  "Channel 7: back",
+  "Channel 8: switch or knob to its other end",
+  "Channel 8: back. Done, all centred",
+];
+// FHSS-1 follow step (sniffer 10: fhtab, fhhop, fhcand, fhrx, src/core/bench_fhss.h):
+// the transmitter's hop map (from a band sweep: doc/sanwa/maps, period_ns its
+// hop period, hops [ch, code as 8 bytes hex | null] in cycle order), loaded
+// into the stick, then fhrx hops with it: every frame as "@fh ...", the codes
+// it finds for the hops without one as "@fhcode ...". Maps of the transmitters
+// recorded so far (2026-12-07: hop order from the generator, x' = 13 x + c
+// mod 64, c from the 32 header bits; codes: one per-channel table for all
+// three, Aero #1 moved 2 channels, complete since Dave's step 8 2026-12-09;
+// b0: the header's first bit, never heard, from the clone tests (RDS 1,
+// Aero #1 0; Aero #2 1 from its hop order); header: its other 31 bits), or
+// one from a file (JSON, same fields, b0 optional)
+const SANWA_MAPS = [
+  { name: "RDS 8000 (2026-12-09)", period_ns: 23717555, b0: 1, header: "0001110010101111010101110011000", hops: [[57,"c30e01160e3206ba"],[20,"83f7a82d7a4464d3"],[51,"f4da06dbbf4e6fb3"],[61,"c92c069386b99ed7"],[23,"5f303b569645f4a1"],[26,"8817133b2dbf06d6"],[60,"62f52baafc33bfaf"],[59,"bf5498b9b7305a88"],[46,"0c3cfaf9f0f210c9"],[48,"8817133b2dbf06d6"],[31,"501433def17895ad"],[36,"f1943021a11c88a9"],[22,"b6f2e61b805a36b4"],[24,"9e08d1ae595ee8f0"],[39,"7d2d4954d08040c1"],[42,"35d1fc9723d4c988"],[17,"7d2d4954d08040c1"],[62,"e08301faab3e8fac"],[21,"0c5d24309fca6dbd"],[64,"35d1fc9723d4c988"],[47,"e1d631265fbd4093"],[18,"d0d28ebc822fe3b4"],[25,"3f2c4eaa71487ac9"],[52,"dc68089997aeaf8c"],[19,"c92c069386b99ed7"],[38,"4c979dbfb83db5be"],[29,"c0908fbb7c8e2b8e"],[40,"bc5d9a5bee7f42eb"],[55,"1e6af037527b11d4"],[58,"f1943021a11c88a9"],[33,"38b331ab2478a6bd"],[28,"03bc6e8aefbdfef8"],[27,"42ae9c1cda6705f6"],[14,"939c4e141a39cfe6"],[37,"bf5498b9b7305a88"],[16,"4c979dbfb83db5be"],[63,"f6ce0d12e366a694"],[34,"8069268008f849e7"],[41,"f6ce0d12e366a694"],[35,"8817133b2dbf06d6"],[54,"9b75f7e0148db580"],[45,"24f5ddf87a7774e7"],[56,"939c4e141a39cfe6"],[49,"42ae9c1cda6705f6"],[44,"b6f2e61b805a36b4"],[43,"0c5d24309fca6dbd"],[30,"17ff9e213690c782"],[53,"501433def17895ad"],[32,"9b75f7e0148db580"],[15,"c30e01160e3206ba"],[50,"3d707c94dc84ad95"]] },
+  { name: "Aero Sport 5 #2 (2026-12-09)", period_ns: 23645085, b0: 1, header: "1110100110110010000101011001100", hops: [[60,"62f52baafc33bfaf"],[59,"bf5498b9b7305a88"],[46,"0c3cfaf9f0f210c9"],[48,"8817133b2dbf06d6"],[31,"501433def17895ad"],[36,"f1943021a11c88a9"],[22,"b6f2e61b805a36b4"],[24,"9e08d1ae595ee8f0"],[39,"7d2d4954d08040c1"],[42,"35d1fc9723d4c988"],[17,"7d2d4954d08040c1"],[62,"e08301faab3e8fac"],[21,"0c5d24309fca6dbd"],[64,"35d1fc9723d4c988"],[47,"e1d631265fbd4093"],[18,"d0d28ebc822fe3b4"],[25,"3f2c4eaa71487ac9"],[52,"dc68089997aeaf8c"],[19,"c92c069386b99ed7"],[38,"4c979dbfb83db5be"],[29,"c0908fbb7c8e2b8e"],[40,"bc5d9a5bee7f42eb"],[55,"1e6af037527b11d4"],[58,"f1943021a11c88a9"],[33,"38b331ab2478a6bd"],[28,"03bc6e8aefbdfef8"],[27,"42ae9c1cda6705f6"],[14,"939c4e141a39cfe6"],[37,"bf5498b9b7305a88"],[16,"4c979dbfb83db5be"],[63,"f6ce0d12e366a694"],[34,"8069268008f849e7"],[41,"f6ce0d12e366a694"],[35,"8817133b2dbf06d6"],[54,"9b75f7e0148db580"],[45,"24f5ddf87a7774e7"],[56,"939c4e141a39cfe6"],[49,"42ae9c1cda6705f6"],[44,"b6f2e61b805a36b4"],[43,"0c5d24309fca6dbd"],[30,"17ff9e213690c782"],[53,"501433def17895ad"],[32,"9b75f7e0148db580"],[15,"c30e01160e3206ba"],[50,"3d707c94dc84ad95"],[57,"c30e01160e3206ba"],[20,"83f7a82d7a4464d3"],[51,"f4da06dbbf4e6fb3"],[61,"c92c069386b99ed7"],[23,"5f303b569645f4a1"],[26,"8817133b2dbf06d6"]] },
+  { name: "Aero Sport 5 #1 (2026-12-09)", period_ns: 23601500, b0: 0, header: "1011011100100111000101011001100", hops: [[47,"42ae9c1cda6705f6"],[44,"0c3cfaf9f0f210c9"],[24,"8817133b2dbf06d6"],[22,"9e08d1ae595ee8f0"],[39,"f6ce0d12e366a694"],[61,"f6ce0d12e366a694"],[34,"f1943021a11c88a9"],[48,"3d707c94dc84ad95"],[57,"bf5498b9b7305a88"],[46,"8817133b2dbf06d6"],[31,"38b331ab2478a6bd"],[28,"17ff9e213690c782"],[53,"1e6af037527b11d4"],[58,"62f52baafc33bfaf"],[59,"c92c069386b99ed7"],[49,"f4da06dbbf4e6fb3"],[23,"3f2c4eaa71487ac9"],[52,"9b75f7e0148db580"],[45,"e1d631265fbd4093"],[18,"83f7a82d7a4464d3"],[51,"501433def17895ad"],[32,"8069268008f849e7"],[41,"0c5d24309fca6dbd"],[30,"9b75f7e0148db580"],[15,"7d2d4954d08040c1"],[37,"7d2d4954d08040c1"],[42,"b6f2e61b805a36b4"],[43,"24f5ddf87a7774e7"],[56,"f1943021a11c88a9"],[33,"8817133b2dbf06d6"],[54,"939c4e141a39cfe6"],[36,"4c979dbfb83db5be"],[29,"501433def17895ad"],[35,"bf5498b9b7305a88"],[16,"d0d28ebc822fe3b4"],[25,"42ae9c1cda6705f6"],[14,"4c979dbfb83db5be"],[63,"405632d90fd95d97"],[60,"e08301faab3e8fac"],[21,"5f303b569645f4a1"],[26,"03bc6e8aefbdfef8"],[27,"c0908fbb7c8e2b8e"],[40,"35d1fc9723d4c988"],[17,"c92c069386b99ed7"],[38,"bc5d9a5bee7f42eb"],[55,"c30e01160e3206ba"],[20,"b6f2e61b805a36b4"],[50,"dc68089997aeaf8c"],[19,"0c5d24309fca6dbd"],[64,"9e08d1ae595ee8f0"],[62,"35d1fc9723d4c988"]] },
+];
+const SANWA_CANDS = ["83f7a82d7a4464d3", "3f2c4eaa71487ac9", "17ff9e213690c782", "bc5d9a5bee7f42eb", "24f5ddf87a7774e7", "3d707c94dc84ad95", "1e6af037527b11d4", "62f52baafc33bfaf", "405632d90fd95d97", "8e4ad0a9a7ff20ca", "4c979dbfb83db5be", "0c5d24309fca6dbd", "501433def17895ad", "0c3cfaf9f0f210c9", "f4da06dbbf4e6fb3", "9e08d1ae595ee8f0", "c0908fbb7c8e2b8e", "8069268008f849e7", "7d2d4954d08040c1", "b6f2e61b805a36b4", "42ae9c1cda6705f6", "9b75f7e0148db580", "bf5498b9b7305a88", "35d1fc9723d4c988", "e1d631265fbd4093", "dc68089997aeaf8c", "c30e01160e3206ba", "e08301faab3e8fac", "5cd59cb8469c7d84", "f1c6fe5c9da54fb7", "58b5b3dd0e28f1b0", "5f303b569645f4a1", "03bc6e8aefbdfef8", "8817133b2dbf06d6", "f1943021a11c88a9", "d0d28ebc822fe3b4", "8cfa479b83a566d0", "07bd9f26c8310fb8", "ef039589b471619d", "40ba97d5864fccd1", "d7a154b15e89ae86"];
+const SANWA_FOLLOW_S = 7;
+const SANWA_FOLLOW_PROMPTS = [
+  [15, "Sticks centred, hands off: the stick is finding the transmitter"],
+  [10, "Aileron: move the stick SLOWLY all the way right, then all the way left, then back to centre"],
+  [10, "Elevator: SLOWLY all the way forward, then all the way back, then centre"],
+  [10, "Throttle: SLOWLY all the way up, then all the way down, then to the middle"],
+  [10, "Rudder: SLOWLY all the way right, then all the way left, then centre"],
+  [SANWA_FOLLOW_S, "Channel 5: switch through its positions, 2 seconds each (knob: turn it slowly end to end)"],
+  [SANWA_FOLLOW_S, "Channel 6: the same"],
+  [SANWA_FOLLOW_S, "Channel 7: the same"],
+  [SANWA_FOLLOW_S, "Channel 8: the same"],
+  [10, "Trims: aileron trim a few clicks right, then back to where it was"],
+  [6, "Done: all back to centre, hands off"],
+];
+const sanwaFollow = (step) => {
+  const m = step.map, hops = m.hops;
+  const start = Math.max(0, hops.findIndex((h) => h && h[1]));
+  const cmds = [`fhtab ${hops.length}`];
+  hops.forEach((h, i) => { if (h && h[0] != null) cmds.push(`fhhop ${i} ${h[0]}${h[1] ? " " + h[1] : ""}`); });
+  if (hops.some((h) => h && h[0] != null && !h[1])) SANWA_CANDS.forEach((c, i) => cmds.push(`fhcand ${i} ${c}`));
+  cmds.push(`fhrx ${step.secs} ${m.period_ns} 162 ${start}`);
+  return [{ cmds, until: "@end fhrx", secs: step.secs + 10, blocking: true, setup: [] }];
+};
+// Clone test (sniffer 11: fhtx, src/core/bench_fhss.h): the stick sends the
+// map's transmitter's frames (its header, its hops: those without a code
+// skipped), sticks swept one after the other (@fhsweep lines), in two parts:
+// the 32-bit header's first bit as the map has it (b0; 1 if it has none),
+// then the other one (never seen: the follower syncs on it; the maps hold
+// the other 31). A receiver
+// linked to that transmitter (switched off) should move its servos
+const SANWA_CLONE_S = 50;
+const SANWA_CLONE_PROMPTS = [
+  [SANWA_CLONE_S, "Part A: watch the servos. If the receiver takes the stick for its transmitter, they move slowly end to end one after the other, 6 seconds each (elevator, aileron, throttle, rudder), over and over"],
+  [SANWA_CLONE_S, "Part B: the same with a small change in the frames. Watch again, then write in the note what moved in part A and in part B"],
+];
+const sanwaClone = (step) => {
+  const m = step.map, hops = m.hops;
+  const cmds = [`fhtab ${hops.length}`];
+  hops.forEach((h, i) => { if (h && h[0] != null && h[1]) cmds.push(`fhhop ${i} ${h[0]} ${h[1]}`); });
+  // The header's first bit is never heard (the follower syncs on it): the
+  // map's, then the other one
+  const b = m.b0 ?? 1;
+  return [b, 1 - b].map((b0, k) => ({
+    cmds: [...(k ? [] : cmds), `fhtx ${SANWA_CLONE_S} ${m.period_ns} 0x${parseInt(b0 + m.header, 2).toString(16)} 1`],
+    until: "@end fhtx", secs: SANWA_CLONE_S + 5, blocking: true, setup: cmds,
+  }));
+};
+// Find + clone (sniffer 12: fhrx raw, src/core/bench_fhss.h): the stick
+// follows the transmitter and takes the codes of the map's hops without one
+// from raw captures (the follow runs' 41 candidates don't have them), up to
+// SANWA_FIND_S, ended by the page once it has them all; then, transmitter
+// off, sends as it with the table it now has (no hop skipped, header first
+// bit b0 from the map, 1 if it has none). A map without missing codes: the
+// sending part only. Each phase shows its own prompts
+const SANWA_FIND_S = 120, SANWA_FIND_OFF_S = 15, SANWA_FIND_TX_S = 60;
+const SANWA_FIND_LEARN = "Transmitter ON, sticks centred, hands off, as close to the stick as you can (under 30 cm). The stick follows it and learns the hops it doesn't know yet, up to 2 minutes (the receiver may stay on)";
+const SANWA_FIND_SEND = [
+  [SANWA_FIND_OFF_S, "Now switch the TRANSMITTER OFF. Leave the receiver on"],
+  [SANWA_FIND_TX_S, "The stick sends as the transmitter: servos move end to end one after the other. Watch the receiver's light: steady, or does it blink? If it blinks: regularly (about once a second) or now and then? Write it in the note"],
+];
+const sanwaFind = (step) => {
+  const m = step.map, hops = m.hops;
+  const start = Math.max(0, hops.findIndex((h) => h && h[1]));
+  const missing = hops.filter((h) => h && h[0] != null && !h[1]).length;
+  const cmds = [`fhtab ${hops.length}`];
+  hops.forEach((h, i) => { if (h && h[0] != null) cmds.push(`fhhop ${i} ${h[0]}${h[1] ? " " + h[1] : ""}`); });
+  const send = { cmds: [...(missing ? [] : cmds),
+                        `fhtx ${SANWA_FIND_OFF_S + SANWA_FIND_TX_S} ${m.period_ns} 0x${parseInt((m.b0 ?? 1) + m.header, 2).toString(16)} 1`],
+                 until: "@end fhtx", secs: SANWA_FIND_OFF_S + SANWA_FIND_TX_S + 5, blocking: true, setup: cmds,
+                 prompts: SANWA_FIND_SEND };
+  if (!missing) return [send];
+  return [
+    { cmds: [...cmds, `fhrx ${SANWA_FIND_S} ${m.period_ns} 162 ${start} 1`], until: "@end fhrx",
+      secs: SANWA_FIND_S + 10, blocking: true, setup: [],
+      prompts: [[SANWA_FIND_S + 2, SANWA_FIND_LEARN]], stopAfter: { prefix: "@fhcode ", count: missing } },
+    send,
+  ];
+};
+// FHSS-1 from the ID alone (doc/sanwa/README.md): the 32 header bits (b0 +
+// 31) give c = (B0 ^ B1 ^ B2 ^ B3) & 63, bytes LSB first; hop order x' = 13 x
+// + c mod 64, x >= 51 skipped, channel 14 + x; code SANWA_CODE_TABLE[x +
+// shift] (shift 0 for the RDS 8000 and Aero #2, 2 for Aero #1; table known
+// for x 0..52, so shift 0..2). The rule from ID to shift is what step 10 looks for
+const SANWA_CODE_TABLE = ["939c4e141a39cfe6", "c30e01160e3206ba", "4c979dbfb83db5be",
+  "7d2d4954d08040c1", "d0d28ebc822fe3b4", "c92c069386b99ed7", "83f7a82d7a4464d3",
+  "0c5d24309fca6dbd", "b6f2e61b805a36b4", "5f303b569645f4a1", "9e08d1ae595ee8f0",
+  "3f2c4eaa71487ac9", "8817133b2dbf06d6", "42ae9c1cda6705f6", "03bc6e8aefbdfef8",
+  "c0908fbb7c8e2b8e", "17ff9e213690c782", "501433def17895ad", "9b75f7e0148db580",
+  "38b331ab2478a6bd", "8069268008f849e7", "8817133b2dbf06d6", "f1943021a11c88a9",
+  "bf5498b9b7305a88", "4c979dbfb83db5be", "7d2d4954d08040c1", "bc5d9a5bee7f42eb",
+  "f6ce0d12e366a694", "35d1fc9723d4c988", "0c5d24309fca6dbd", "b6f2e61b805a36b4",
+  "24f5ddf87a7774e7", "0c3cfaf9f0f210c9", "e1d631265fbd4093", "8817133b2dbf06d6",
+  "42ae9c1cda6705f6", "3d707c94dc84ad95", "f4da06dbbf4e6fb3", "dc68089997aeaf8c",
+  "501433def17895ad", "9b75f7e0148db580", "1e6af037527b11d4", "939c4e141a39cfe6",
+  "c30e01160e3206ba", "f1943021a11c88a9", "bf5498b9b7305a88", "62f52baafc33bfaf",
+  "c92c069386b99ed7", "e08301faab3e8fac", "f6ce0d12e366a694", "35d1fc9723d4c988",
+  "405632d90fd95d97", "9e08d1ae595ee8f0"];
+const sanwaC = (bits32) => {
+  let x = 0;
+  for (let k = 0; k < 4; k++)
+    for (let p = 0; p < 8; p++) x ^= Number(bits32[8 * k + p]) << p;
+  return x & 63;
+};
+const sanwaGenMap = (name, b0, header, shift, period_ns) => {
+  const c = sanwaC(b0 + header), hops = [];
+  for (let x = 0, n = 0; n < 51; n++) {
+    hops.push([14 + x, SANWA_CODE_TABLE[x + shift]]);
+    do x = (13 * x + c) % 64; while (x >= 51);
+  }
+  return { name, period_ns, b0, header, shift, hops };
+};
+// Bind with the transmitter's bind procedure while the stick follows it
+// (step 9, the follow step's commands): does the transmitter send anything
+// else while binding (other frames, other channels: the follower loses it)?
+const SANWA_BIND_PROMPTS = [
+  [15, "Transmitter ON, sticks centred, 1 to 2 m from the stick, receiver OFF: the stick is finding the transmitter"],
+  [45, "Now bind the receiver to the transmitter as you usually do (receiver's bind button while you switch it on, then the transmitter's bind button, as its manual says)"],
+  [20, "Done: switch the receiver off and on again normally. Do the servos follow the transmitter?"],
+  [10, "Hands off, transmitter on"],
+];
+// Bind the receiver to the stick (step 10, fhtx): a made-up ID (the RDS
+// 8000's header with byte 1 changed: c = 41, where the shift rules
+// disagree: (c >> 4) - 1 = 1, 2 (c >> 5) = 2), the stick sending as it in
+// three parts with shift 1, 2, then 0; the receiver bound afresh in each.
+// Binds with one shift: the shift follows from the ID (which rule); with
+// all: the receiver takes it from the codes it hears (any shift goes); with
+// none: binding needs more than these frames (step 9)
+const SANWA_OWN_ID = { b0: 1, header: "0001110001010111010101110011000" };
+const SANWA_OWN_SHIFTS = [1, 2, 0];
+const SANWA_OWN_S = 75;
+const SANWA_OWN_PROMPTS = (part) => [
+  [25, `Part ${part}: switch the receiver OFF, then put it in bind mode (92224: hold its bind button while you switch it on). Keep the transmitter OFF`],
+  [20, "Let go of the bind button. When the receiver's light shows it has bound (or after 15 seconds), switch it off and on again normally"],
+  [SANWA_OWN_S - 45, `Watch the servos: do they move end to end one after the other? Write in the note what happened in part ${part}`],
+];
+const sanwaOwn = (step) => SANWA_OWN_SHIFTS.map((shift, k) => {
+  const part = "ABC"[k];
+  const m = sanwaGenMap(`own ID, shift ${shift}`, SANWA_OWN_ID.b0, SANWA_OWN_ID.header, shift, 23717555);
+  const cmds = [`fhtab ${m.hops.length}`, ...m.hops.map((h, i) => `fhhop ${i} ${h[0]} ${h[1]}`)];
+  return {
+    log: "@map " + JSON.stringify({ ...m, part }),
+    cmds: [...(k ? ["stop"] : []), ...cmds,
+           `fhtx ${SANWA_OWN_S} ${m.period_ns} 0x${parseInt(m.b0 + m.header, 2).toString(16)} 1`],
+    until: "@end fhtx", secs: SANWA_OWN_S + 5, blocking: true, setup: cmds, prompts: SANWA_OWN_PROMPTS(part),
+  };
+});
+// The transmitter's bind signal (step 11, sniffer 13: fhgap). Step 9: the
+// bind button makes the transmitter leave its hops for ~0.57 s (24 hops),
+// its hop clock running on; step 10: a receiver in bind mode ignores normal
+// frames. The stick follows the transmitter; each time 2 hops in a row are
+// missed it surveys for SANWA_GAP_MS: part A sweeps the band (RSSI, every
+// channel at or above -SANWA_GAP_DBM: @fhgs), part B takes raw captures on
+// part A's busiest channels (@fhgraw), then follows on
+const SANWA_GAP_MS = 700, SANWA_GAP_DBM = 65, SANWA_PRESS_S = 12, SANWA_GAP_FIND_S = 15;
+const SANWA_GAP_PRESSES = [6, 8];
+const SANWA_GAP_FALLBACK = [20];  // old step-5 recordings: odd weak captures there
+// Bluetooth LE advertising (2402, 2426, 2480 MHz: phones nearby): busy in
+// every survey, taken only when fewer than 3 other channels are
+const SANWA_GAP_BLE = [1, 25, 79];
+const sanwaGapPrompts = (part, n) => [
+  [SANWA_GAP_FIND_S, `Part ${part}: transmitter ON, sticks centred, 1 to 2 m from the stick, receiver OFF. The stick is finding the transmitter`],
+  ...Array.from({ length: n }, (_, i) => [SANWA_PRESS_S,
+    `Press ${i + 1} of ${n}: press the transmitter's bind button once, now. The counter below should go up by one within a few seconds; if it doesn't, put the receiver in bind mode as usual and press again`]),
+];
+// Part A's busiest channels: per channel the sweep hits' dB above the
+// level summed (a neighbour hears a signal too, weaker; hits tagged "hop" =
+// the transmitter back on its hops left out), each the highest within 2
+// channels, up to 3 (Bluetooth advertising channels last)
+function sanwaGapChannels(lines) {
+  const hits = new Map();
+  for (const l of lines) {
+    const m = l.match(/^@fhgs \d+ (\d+) (-?\d+)( hop)?/);
+    if (m && !m[3]) hits.set(Number(m[1]), (hits.get(Number(m[1])) || 0) + Number(m[2]) + SANWA_GAP_DBM + 1);
+  }
+  const n = (c) => hits.get(c) || 0;
+  const ble = (c) => SANWA_GAP_BLE.includes(c);
+  const peaks = [...hits.keys()].filter((c) => [-2, -1, 1, 2].every((d) => n(c) >= n(c + d)))
+    .sort((a, b) => ble(a) - ble(b) || n(b) - n(a));
+  const picked = [];
+  for (const c of peaks) if (picked.length < 3 && picked.every((p) => Math.abs(p - c) > 2)) picked.push(c);
+  return picked.length ? picked : SANWA_GAP_FALLBACK;
+}
+// A map's fhtab / fhhop commands and the first hop with a code (fhrx start)
+const sanwaTable = (m) => {
+  const table = [`fhtab ${m.hops.length}`];
+  m.hops.forEach((h, i) => { if (h && h[0] != null && h[1]) table.push(`fhhop ${i} ${h[0]} ${h[1]}`); });
+  return { table, start: Math.max(0, m.hops.findIndex((h) => h && h[1])) };
+};
+const sanwaGap = (step) => {
+  const m = step.map, { table, start } = sanwaTable(m);
+  return SANWA_GAP_PRESSES.map((n, k) => {
+    const secs = SANWA_GAP_FIND_S + n * SANWA_PRESS_S + 3;
+    const fhrx = `fhrx ${secs} ${m.period_ns} 162 ${start}`;
+    const sweep = `fhgap 1 ${SANWA_GAP_MS} ${SANWA_GAP_DBM} 0 82`;
+    const raw = (lines) => `fhgap 2 ${SANWA_GAP_MS} ${SANWA_GAP_DBM} ${sanwaGapChannels(lines).join(" ")}`;
+    return {
+      ...(k ? { log: (lines) => `@gapch ${sanwaGapChannels(lines).join(" ")}` } : {}),
+      cmds: k ? (lines) => ["stop", raw(lines), fhrx] : [...table, sweep, fhrx],
+      until: "@end fhrx", secs: secs + 10, blocking: true, setup: k ? table : [],
+      prompts: sanwaGapPrompts("AB"[k], n),
+    };
+  });
+};
+// Binding with the receiver (step 12). Step 11 (Dave, page 21): while its
+// bind button is held the transmitter sends nothing at -65 dBm or above
+// anywhere in the band (the bound receiver loses it, back on release); the
+// strong bursts were Wi-Fi ch 9 beacons. So it listens (for a receiver in
+// bind mode?) or binds at a much lower power. Part A: band scan (rssiscan,
+// SANWA_RXB_MS per channel: longer than Wi-Fi's 102.4 ms beacon interval),
+// transmitter and receiver off: the baseline. Part B: the same with the
+// receiver held in bind mode, transmitter off (does the receiver send?
+// where?). Part C: the stick follows the transmitter, each press = a
+// receiver bound as usual, sweeps (fhgap 1) at -SANWA_RXB_DBM. Part D: the
+// same with raw captures (fhgap 2) on the channels parts B and C found
+const SANWA_RXB_DBM = 85, SANWA_RXB_MS = 120, SANWA_RXB_READY_S = 15, SANWA_RXB_SCAN_S = 14;
+const SANWA_RXB_SCANS = 2, SANWA_RXB_PRESSES = 4, SANWA_RXB_PRESS_S = 20, SANWA_RXB_RISE = 10;
+const SANWA_RXB_SCAN = `rssiscan 0 82 ${SANWA_RXB_MS} ${SANWA_RXB_DBM}`;
+// The channels a receiver in bind mode (part B) or the bind exchange (part
+// C) added, against part A's peak level per channel (the highest of the
+// channel and its two neighbours: Wi-Fi is wide). Part B: peak level at
+// least SANWA_RXB_RISE dB over it in every part-B scan (Wi-Fi traffic part A
+// missed is in one), 30 dB below the strongest such channel at most (a
+// strong sender's spurs: rig, 18 MHz either side at -40 dB), ranked by the
+// smallest rise. Part C (sweep hits,
+// "hop" ones out): the dB over it of the hits SANWA_RXB_RISE dB or more
+// over it, summed (Wi-Fi traffic part A missed comes and goes: few strong
+// hits; a bind signal comes back each press), 2 such hits at least (a
+// transmitter frame the tagger missed is one), a quarter of the top sum at
+// least. Each the highest within 2 channels; part B's first, up to 4,
+// Bluetooth advertising channels last
+function sanwaRxBindChannels(lines) {
+  const lvlA = new Map(), scansB = [], hitsC = [];
+  const put = (map, c, v) => map.set(c, Math.max(map.has(c) ? map.get(c) : -100, v));
+  let part = "";
+  for (const l of lines) {
+    let m = l.match(/^@part (\w)/);
+    if (m) {
+      part = m[1];
+      if (part === "B") scansB.push(new Map());
+    } else if ((m = l.match(/^@rssi (\d+) \d+ busy=\d+\/\d+ max=(-?\d+)/)) && (part === "A" || part === "B"))
+      put(part === "A" ? lvlA : scansB[scansB.length - 1], Number(m[1]), Number(m[2]));
+    else if ((m = l.match(/^@fhgs \d+ (\d+) (-?\d+)( hop)?/)) && part === "C" && !m[3])
+      hitsC.push([Number(m[1]), Number(m[2])]);
+  }
+  const at = (map, c) => (map.has(c) ? Math.max(-100, map.get(c)) : -100);
+  const base = (c) => Math.max(at(lvlA, c - 1), at(lvlA, c), at(lvlA, c + 1));
+  const scoreB = new Map(), scoreC = new Map(), nC = new Map();
+  const lvlB = (c) => Math.min(...scansB.map((s) => at(s, c)));  // every scan's
+  for (let c = 0; c <= 82 && scansB.length; c++)
+    if (lvlB(c) >= -SANWA_RXB_DBM && lvlB(c) - base(c) >= SANWA_RXB_RISE) scoreB.set(c, lvlB(c) - base(c));
+  for (const [c, dbm] of hitsC) {
+    if (dbm - base(c) < SANWA_RXB_RISE) continue;
+    scoreC.set(c, (scoreC.get(c) || 0) + dbm - base(c));
+    nC.set(c, (nC.get(c) || 0) + 1);
+  }
+  const ble = (c) => SANWA_GAP_BLE.includes(c);
+  const peaks = (score, level) => [...score.keys()]
+    .filter((c) => [-2, -1, 1, 2].every((d) => level(c) >= level(c + d)))
+    .sort((a, b) => ble(a) - ble(b) || score.get(b) - score.get(a));
+  const topB = Math.max(-100, ...[...scoreB.keys()].map(lvlB));
+  for (const c of [...scoreB.keys()]) if (lvlB(c) < topB - 30) scoreB.delete(c);
+  const topC = Math.max(0, ...scoreC.values()), picked = [];
+  // B's best 2 first, then C's (Wi-Fi traffic that came after part A can
+  // rise in both B scans: C, summed over the presses, keeps 2 places at
+  // least), the rest of B, Bluetooth advertising channels last
+  const pB = peaks(scoreB, lvlB);
+  const pC = peaks(scoreC, (c) => scoreC.get(c) || 0).filter((c) => nC.get(c) >= 2 && scoreC.get(c) >= topC / 4);
+  const order = [...pB.filter((c) => !ble(c)).slice(0, 2), ...pC.filter((c) => !ble(c)),
+                 ...pB.filter((c) => !ble(c)).slice(2), ...[...pB, ...pC].filter(ble)];
+  for (const c of order)
+    if (picked.length < 4 && picked.every((q) => Math.abs(q - c) > 2)) picked.push(c);
+  return picked.length ? picked : SANWA_GAP_FALLBACK;
+}
+const sanwaRxBind = (step) => {
+  const m = step.map, { table, start } = sanwaTable(m);
+  const scan = (part, ready, during) => [
+    { log: `@part ${part}`, cmds: ["preset dsm"], secs: SANWA_RXB_READY_S, setup: [],
+      prompts: [[SANWA_RXB_READY_S, ready]] },
+    { cmds: [SANWA_RXB_SCAN], until: "@end rssiscan", secs: SANWA_RXB_SCAN_S, blocking: true,
+      setup: ["preset dsm"], prompts: [[SANWA_RXB_SCAN_S, during]] },
+  ];
+  const secs = SANWA_GAP_FIND_S + SANWA_RXB_PRESSES * SANWA_RXB_PRESS_S + 3;
+  const fhrx = `fhrx ${secs} ${m.period_ns} 162 ${start}`;
+  const presses = (part) => [
+    [SANWA_GAP_FIND_S, `Part ${part}: ${part === "C" ? "let go of the receiver's button. " : ""}Transmitter ON, sticks centred, 1 to 2 m from the stick; receiver OFF, next to the transmitter. The stick is finding the transmitter`],
+    ...Array.from({ length: SANWA_RXB_PRESSES }, (_, i) => [SANWA_RXB_PRESS_S,
+      `Press ${i + 1} of ${SANWA_RXB_PRESSES}: bind the receiver as usual: switch it off, hold its bind button while you switch it on, then press the transmitter's bind button once. Let go of both when it has bound`]),
+  ];
+  return [
+    ...scan("A", "Part A: transmitter OFF, receiver OFF. In a few seconds the stick listens to every channel for about 10 seconds: what is on the air without them",
+            "Part A: listening. Keep the transmitter and the receiver off"),
+    ...Array.from({ length: SANWA_RXB_SCANS }, (_, k) => scan("B",
+      `Part B, ${k + 1} of ${SANWA_RXB_SCANS}: transmitter OFF. ${k ? "Let go of the receiver's bind button and switch the receiver off. Then hold" : "Hold"} the receiver's bind button while you switch the receiver on, 1 to 2 m from the stick, and keep holding the button`,
+      "Keep holding the receiver's bind button (about 10 seconds): the stick is listening")).flat(),
+    { log: "@part C", cmds: ["stop", ...table, `fhgap 1 ${SANWA_GAP_MS} ${SANWA_RXB_DBM} 0 82`, fhrx],
+      until: "@end fhrx", secs: secs + 10, blocking: true, setup: [], prompts: presses("C") },
+    { log: (lines) => `@part D ${sanwaRxBindChannels(lines).join(" ")}`,
+      cmds: (lines) => ["stop", `fhgap 2 ${SANWA_GAP_MS} ${SANWA_RXB_DBM} ${sanwaRxBindChannels(lines).join(" ")}`, fhrx],
+      until: "@end fhrx", secs: secs + 10, blocking: true, setup: table, prompts: presses("D") },
+  ];
+};
+// Raw captures with the sync pairs in turn for secs, after the given commands.
+// setup: the commands that set the stick up for a phase again after a restart
+const sanwaRaw = (first, secs, setup) => Array.from({ length: Math.max(1, Math.round(secs / SANWA_HOP_S)) },
+  (_, k) => ({ cmds: [...(k ? ["stop"] : first), `sync ${SANWA_SYNCS[k % SANWA_SYNCS.length]}`, SANWA_RAW],
+               secs: SANWA_HOP_S, setup }));
+const SANWA_PHASES = (step) => {
+  if (step.own) return sanwaOwn(step);
+  if (step.gap) return sanwaGap(step);
+  if (step.rxbind) return sanwaRxBind(step);
+  if (step.map) return step.find ? sanwaFind(step) : step.clone ? sanwaClone(step) : sanwaFollow(step);
+  if (step.sweep) {
+    // each channel: its hop time (rssitrace), then raw captures, one hop cycle each
+    return SANWA_SWEEP.flatMap((ch, i) => {
+      const setup = ["preset dsm", `ch ${ch}`];
+      return [
+        { cmds: [...(i ? ["stop"] : ["preset dsm"]), `ch ${ch}`, `rssitrace ${SANWA_TRACE_S * 1000} 65`],
+          until: "@end rssitrace", secs: SANWA_TRACE_S + 1, blocking: true, setup },
+        ...SANWA_SYNCS.map((sync, k) => (
+          { cmds: [...(k ? ["stop"] : []), `sync ${sync}`, SANWA_RAW], secs: SANWA_HOP_S, setup })),
+      ];
+    });
+  }
+  const setup = ["preset dsm", `ch ${step.ch}`];
+  return [
+    { cmds: ["preset dsm", `ch ${step.ch}`, "rssitrace 2000 65"], until: "@end rssitrace", secs: 3,
+      blocking: true, setup },
+    ...sanwaRaw([], step.secs - 3, setup),
+  ];
+};
+// Dave's RDS 8000 (page 10): its own hops at -40..-15 dBm at the sync, noise
+// mostly below -60, neighbour channels' hops -75..-50
+// The sweep keeps down to -60: neighbour channels' frames there still decode
+// (v7 recordings), the host places them on their hop by their time (a code
+// for that channel too)
+const SANWA_KEEP_DBM = -50, SANWA_SWEEP_KEEP_DBM = -60, SANWA_BURST_US = 5000;
+const sanwaLevel = (line) => {
+  const m = line.match(/ rssi=(-?\d+)/);
+  return m ? Number(m[1]) : 0;
+};
+let sanwaSurvey = { off: null, on: null };
+function rssiBusy(lines) {
+  const busy = new Map();
+  busy.max = new Map();  // peak dBm per channel
+  for (const l of lines) {
+    const m = l.match(/^@rssi (\d+) \d+ busy=(\d+)\/(\d+)(?: max=(-?\d+))?/);
+    if (m && Number(m[3])) busy.set(Number(m[1]), Number(m[2]) / Number(m[3]));
+    if (m && m[4] !== undefined) busy.max.set(Number(m[1]), Number(m[4]));
+  }
+  return busy;
+}
+// The k-th channel the transmitter added (on minus off), SANWA_CH[k] without
+// the surveys
+function sanwaCh(k) {
+  const on = sanwaSurvey.on, off = sanwaSurvey.off || new Map();
+  if (!on) return SANWA_CH[k];
+  // Wi-Fi traffic comes and goes between the surveys, its peak level stays:
+  // rank by the rise of the peak level (6 dB at least), by busy time without
+  // it; busy 1 % more of the time at least
+  const pOn = on.max || new Map(), pOff = off.max || new Map();
+  const lvl = (c) => pOn.has(c) ? pOn.get(c) : -200;
+  const byLevel = pOn.size > 0;
+  let added = [...on].map(([c, b]) => {
+    const gain = b - (off.get(c) || 0);
+    const rise = byLevel ? lvl(c) - (pOff.has(c) ? pOff.get(c) : -100) : gain;
+    return [c, gain, off.get(c) || 0, rise];
+  }).filter(([, g, , r]) => g >= 0.01 && (!byLevel || r >= 6)).sort((x, y) => y[3] - x[3]);
+  if (!byLevel && added.length) added = added.filter(([, g]) => g >= Math.max(0.01, added[0][1] / 4));
+  // A strong transmitter makes its neighbours busy too: keep the channels
+  // whose peak level is the highest within 2 channels
+  if (byLevel) added = added.filter(([c]) => [-2, -1, 1, 2].every((d) => lvl(c) >= lvl(c + d)));
+  // Quiet channels first (Wi-Fi bursts start captures too)
+  const picked = [];
+  for (const quiet of [true, false]) {
+    for (const [ch, , o] of added) {
+      if (quiet !== (o <= 0.01)) continue;
+      if (picked.every((p) => Math.abs(p - ch) >= 3)) picked.push(ch);
+      if (picked.length > k) return picked[k];
+    }
+  }
+  return SANWA_CH[k];
+}
+const SYSTEMS = {
+  fasst: {
+    name: "FASST", file: "fasst",
+    modes: ["FASST multi-channel (MULT)", "FASST 7 channels (7CH)",
+            "FASST 10 channels (TM-10 / TM-14)", "Don't know"],
+    run: () => `fasstrx 0 0 ${RX_BYTES} 100 0 1`, packet: "@fasst ",
+    steps: COMMON_STEPS,
+  },
+  tfhss: {
+    name: "T-FHSS", file: "tfhss",
+    run: (step) => `tfhssrx 0 ${step.ch} ${step.follow ? 1 : 0}`, packet: "@rx ",
+    count: "key", good: "look like real packets",
+    modes: ["T-FHSS", "T-FHSS SR", "Don't know"],
+    steps: [
+      ...COMMON_STEPS.map((s) => ({ ...s, ch: TFHSS_CH, follow: true })),
+      { title: "Link a receiver (optional)", secs: 40, ch: TFHSS_BIND_CH, follow: true,
+        what: "Only if you have a T-FHSS receiver: put it in link (bind) mode as its manual says, close to the transmitter, and link it. Skip this step if you have none." },
+      { title: "One channel only", secs: 30, ch: TFHSS_CH2,
+        what: "Transmitter on, sticks centred, nothing to do: this one stays on one channel." },
+    ],
+  },
+  tfhssair: {
+    name: "T-FHSS Air", file: "tfhssair",
+    run: (step) => `tfhssrx 0 ${step.ch} ${step.follow ? 1 : 0} 1`, packet: "@rx ",
+    count: "airkey", good: "look like real packets",
+    modes: ["T-FHSS Air", "Don't know"],
+    steps: [
+      ...COMMON_STEPS.map((s) => ({ ...s, ch: TFHSS_CH, follow: true })),
+      { title: "Link a receiver (optional)", secs: 40, ch: TFHSS_BIND_CH, follow: true,
+        what: "Only if you have a T-FHSS Air receiver: start the link in the radio's System menu and on the receiver as their manuals say, close to the transmitter. Skip this step if you have none." },
+      { title: "Failsafe (optional)", secs: 30, ch: TFHSS_CH, follow: true,
+        what: "In the Fail Safe menu, set channel 3 to F/S (failsafe) with a position, wait 5 seconds, then set it back to Hold. Write what you set in the note." },
+      { title: "One channel only", secs: 30, ch: TFHSS_CH2,
+        what: "Transmitter on, sticks centred, nothing to do: this one stays on one channel." },
+    ],
+  },
+  sfhss: {
+    name: "S-FHSS", file: "sfhss",
+    cmds: (step) => ["preset sfhss", `ch ${step.ch}`, "rx 13"], packet: "@rx ",
+    count: "crc", good: "with a good CRC",
+    modes: ["S-FHSS"],
+    steps: [
+      { ...COMMON_STEPS[0], ch: SFHSS_CH,
+        what: "A known system, to check that the stick hears your transmitter: set it to S-FHSS, switch it on, sticks centred." },
+      { ...COMMON_STEPS[1], ch: SFHSS_CH },
+      { title: "Another channel", secs: 20, ch: SFHSS_CH2,
+        what: "Transmitter on, sticks centred, nothing to do: this one listens on a second channel." },
+    ],
+  },
+  miniz: {
+    name: "Mini-Z", file: "miniz",
+    cmds: (step) => ["preset kyosho", `ch ${step.ch}`, "rx 38"], packet: "@rx ",
+    count: "crc", good: "with a good CRC",
+    modes: ["Mini-Z Evo (built in)", "Mini-Z FHSS (FS-RM005 module)", "Don't know"],
+    steps: [
+      { title: "Link (bind)", secs: 40, ch: KYOSHO_BIND_CH,
+        what: "No car needed. Set the radio to Mini-Z and start its link (bind) function as the manual says; start it again if it stops. If the manual only links with the car's button, switch the transmitter off and on a few times instead." },
+      { title: "Link (bind) again", secs: 30, ch: KYOSHO_BIND_CH2,
+        what: "The same: link (bind) once more. This one listens on a second channel." },
+      { title: "Transmitter on, not linking", secs: 20, ch: KYOSHO_BIND_CH, maybeEmpty: true,
+        what: "Stop linking, transmitter on, sticks centred. This one may record nothing: that's expected." },
+    ],
+  },
+  sanwa: {
+    name: "Sanwa", file: "sanwa",
+    cmds: (step) => ["preset dsm", "sync cccccc", SANWA_SCAN],  // surveys
+    phases: SANWA_PHASES,
+    packet: "@raw ", count: "none",
+    // Captures whose level at the sync is below SANWA_KEEP_DBM are left out:
+    // noise or a neighbour channel's hop (file size: forum upload limits);
+    // rssitrace bursts shorter than a hop too (Wi-Fi)
+    keep: (line, step) => line.startsWith("@raw ")
+      ? sanwaLevel(line) >= (step.sweep ? SANWA_SWEEP_KEEP_DBM : SANWA_KEEP_DBM)
+      : !line.startsWith("@burst ") || Number(line.split(" ")[2]) >= SANWA_BURST_US,
+    keepWhat: (step) => `@raw below ${step.sweep ? SANWA_SWEEP_KEEP_DBM : SANWA_KEEP_DBM} dBm` +
+      ` or @burst under ${SANWA_BURST_US} us`,
+    modes: ["FHSS-1", "FHSS-2", "FHSS-3", "FHSS-4T", "FH4 / FH4T", "FH5", "Other (write it in the note)",
+            "Don't know"],
+    steps: [
+      { title: "Survey, transmitter OFF", secs: 20, survey: "off", packet: "@rssi ",
+        what: "Switch the transmitter off. The stick listens to every channel to see what else is on the air (Wi-Fi...). Keep phones and other radios away." },
+      { title: "Survey, transmitter ON", secs: 20, survey: "on", packet: "@rssi ",
+        what: "Switch the transmitter on, sticks centred, 30 cm to 1 m from the stick. The stick listens to every channel again: the difference shows the channels it uses." },
+      { title: "Sticks and switches, one at a time", secs: 3 + SANWA_PROMPTS.length * SANWA_HOLD_S,
+        ch: () => sanwaCh(0), prompts: SANWA_PROMPTS.map((t) => [SANWA_HOLD_S, t]),
+        what: "Follow the instructions that appear here, large, every " + SANWA_HOLD_S + " seconds: one stick or switch at a time, held at its end until the next one. Keep the transmitter where it was for the survey." },
+      { title: "Band sweep, hands off",
+        secs: Math.ceil(SANWA_SWEEP.length * (SANWA_TRACE_S + SANWA_SYNCS.length * SANWA_HOP_S) * 1.5),
+        ch: "27-70,14-26", sweep: true, endWithPhases: true,
+        what: "About 4 minutes. Transmitter on, sticks centred, 1 to 2 m from the stick (not closer: the channels next to the one it uses then hear it almost as loud). Don't touch it and don't switch it off: the stick listens to every channel in turn, to learn the order the transmitter hops in." },
+      { title: "Link (bind) a receiver (optional)", secs: 40, ch: () => sanwaCh(0),
+        what: "Only if you have a receiver: link (bind) it as its manual says, close to the transmitter. Skip this step if you have none." },
+      { title: "Follow the transmitter, sticks slowly (FHSS-1)", packet: "@fh ", mapSel: true,
+        secs: 10 + SANWA_FOLLOW_PROMPTS.reduce((t, p) => t + p[0], 0), prompts: SANWA_FOLLOW_PROMPTS,
+        what: "Choose this transmitter's hop map below (a file if you were sent one). Transmitter on, 1 to 2 m from the stick, then follow the instructions that appear here: the stick hops along with the transmitter and catches every frame, so move each stick slowly." },
+      { title: "Pretend to be the transmitter (FHSS-1, receiver test)", packet: "@fhsweep ", mapSel: true, clone: true,
+        packetsWhat: "stick moves sent (the stick sends ~40 frames/s, one per hop)",
+        secs: 5 + SANWA_CLONE_PROMPTS.reduce((t, p) => t + p[0], 0), prompts: SANWA_CLONE_PROMPTS,
+        what: "Only with a receiver linked (bound) to this transmitter. Choose the transmitter's hop map below. Switch the TRANSMITTER OFF. Plug servos into the receiver, no motor or speed controller (the throttle channel moves too), switch the receiver on, about 1 m from the stick. The stick then sends as that transmitter, in two parts of 50 seconds: watch the servos (and the receiver's light, if it has one) and write in the note what happened in each part." },
+      { title: "Learn the missing hops, then pretend again (FHSS-1, receiver test)", packet: "@fhcode ", mapSel: true, find: true,
+        packetsWhat: "missing hops learnt", phasePrompts: true, endWithPhases: true,
+        secs: 5 + SANWA_FIND_S + 12 + SANWA_FIND_OFF_S + SANWA_FIND_TX_S + 5,
+        what: "Only with a receiver linked (bound) to this transmitter. Choose the transmitter's hop map below. Servos in the receiver as in step 7 (no motor or speed controller), receiver about 1 m from the stick. If the map still misses hops, start with the TRANSMITTER ON, close to the stick: for up to two minutes the stick follows it and learns those hops, and moves on as soon as it has them all. Then switch the transmitter off when asked (the receiver stays on): the stick sends as the transmitter for one minute, on every hop. The maps on this page are complete now: with them the stick starts sending at once, so switch the transmitter off when asked. Watch the servos and the receiver's light and write in the note what you saw." },
+      { title: "Bind a receiver while the stick follows the transmitter (FHSS-1)", packet: "@fh ", mapSel: true,
+        secs: 10 + SANWA_BIND_PROMPTS.reduce((t, p) => t + p[0], 0), prompts: SANWA_BIND_PROMPTS,
+        what: "Only with a receiver you can bind. Choose the transmitter's hop map below. Transmitter on, 1 to 2 m from the stick, receiver off. Follow the instructions that appear here: the stick follows the transmitter while you bind the receiver to it the usual way, to see whether the transmitter sends anything different while binding." },
+      { title: "Bind the receiver to the stick (FHSS-1, own ID)", packet: "@fhsweep ", own: true,
+        packetsWhat: "stick moves sent", phasePrompts: true, endWithPhases: true,
+        secs: 10 + SANWA_OWN_SHIFTS.length * (SANWA_OWN_S + 5),
+        what: "Only with a receiver you can bind, servos plugged in (no motor or speed controller). TRANSMITTER OFF the whole time. The stick sends as a transmitter that doesn't exist (its own ID), in three parts of 75 seconds; in each part you bind the receiver to the stick afresh, following the instructions that appear here, then check whether the servos move. Write in the note what happened in each part. Afterwards, bind the receiver to your transmitter again." },
+      { title: "Catch the transmitter's bind signal (FHSS-1)", packet: "@fhgap ", mapSel: true, gap: true,
+        packetsWhat: "bind signals caught", phasePrompts: true, endWithPhases: true,
+        secs: 10 + SANWA_GAP_PRESSES.reduce((t, n) => t + SANWA_GAP_FIND_S + n * SANWA_PRESS_S + 13, 0),
+        what: "Choose the transmitter's hop map below. Transmitter on, 1 to 2 m from the stick, receiver off (no receiver needed, unless the transmitter's bind button does nothing without one). In two parts the stick follows the transmitter, and each time you press the transmitter's bind button it uses the half second the transmitter leaves its channels to look for its bind signal: part A listens to the whole band, part B records on the channels part A found. Press the bind button once each time you are asked, and write in the note whether you needed the receiver in bind mode." },
+      { title: "Bind with the receiver in bind mode (FHSS-1)", packet: "@fhgap ", mapSel: true, rxbind: true,
+        packetsWhat: "bind presses caught", phasePrompts: true, endWithPhases: true,
+        secs: 10 + (1 + SANWA_RXB_SCANS) * (SANWA_RXB_READY_S + SANWA_RXB_SCAN_S) +
+              2 * (SANWA_GAP_FIND_S + SANWA_RXB_PRESSES * SANWA_RXB_PRESS_S + 13),
+        what: "Only with a receiver you can bind (servos not needed). Choose the transmitter's hop map below. About 5 minutes, in four parts; follow the instructions that appear here. Part A: transmitter and receiver off, the stick listens to the band. Part B: transmitter off, you hold the receiver's bind button while you switch it on and keep holding it while the stick listens again (twice): does the receiver send anything in bind mode? Parts C and D: transmitter on, the stick follows it, and you bind the receiver to it as usual four times in each part: the stick listens while the transmitter's bind button is pressed. At the end the receiver is bound to your transmitter as before. Write in the note anything you saw (lights, beeps, whether each bind worked)." },
+    ],
+  },
+};
+const system = () => SYSTEMS[$("f-system").value];
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function status(id, text, kind = "") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+function enable(id, on) { $(id).classList.toggle("off", !on); }
+
+// ---------------------------------------------------------------------------
+// Serial link: bytes (boot loader) or lines (bench)
+
+class Link {
+  constructor(port) {
+    this.port = port;
+    this.chunks = [];
+    this.len = 0;
+    this.wake = null;
+    this.onLine = null;
+    this.onError = null;  // a read error the link got over (its name)
+    this.text = "";
+    this.skipLine = false;
+    this.isOpen = false;
+  }
+
+  async open(baudRate) {
+    await this.port.open({ baudRate, bufferSize: 1 << 20 });
+    this.isOpen = true;
+    this.reader = this.port.readable.getReader();
+    this.writer = this.port.writable.getWriter();
+    this.chunks = [];
+    this.len = 0;
+    this.text = "";
+    this.loop = this._loop();
+  }
+
+  async close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    try { await this.reader.cancel(); } catch (e) {}
+    await this.loop;
+    this.reader.releaseLock();
+    this.writer.releaseLock();
+    await this.port.close();
+  }
+
+  async _loop() {
+    const dec = new TextDecoder();
+    while (this.isOpen) {
+      try {
+        for (;;) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          if (this.onLine) {
+            this.text += dec.decode(value, { stream: true });
+            let i;
+            while ((i = this.text.indexOf("\n")) >= 0) {
+              const line = this.text.slice(0, i).trim();
+              this.text = this.text.slice(i + 1);
+              if (this.skipLine) this.skipLine = false;  // its start was lost
+              else if (line) this.onLine(line);
+            }
+          } else {
+            this.chunks.push(value);
+            this.len += value.length;
+            this._wake();
+          }
+        }
+        break;
+      } catch (e) {
+        // A buffer overrun, framing, parity or break error ends the read
+        // stream, not the port: a new one, else the page goes deaf to a stick
+        // that still answers (Dave's 2026-12-01 recordings, Windows)
+        if (!this.isOpen || !this.port.readable ||
+            !/^(BufferOverrun|Framing|Parity|Break)Error$/.test(e.name)) {
+          this.error = e;
+          break;
+        }
+        try { this.reader.releaseLock(); } catch (e2) {}
+        this.reader = this.port.readable.getReader();
+        this.text = "";
+        this.skipLine = true;
+        if (this.onError) this.onError(e.name);
+      }
+    }
+    this._wake();
+  }
+
+  _wake() { const w = this.wake; this.wake = null; if (w) w(); }
+
+  flush() { this.chunks = []; this.len = 0; }
+
+  // n bytes, or null after ms
+  async read(n, ms) {
+    const end = performance.now() + ms;
+    while (this.len < n) {
+      const left = end - performance.now();
+      if (left <= 0 || !this.isOpen) return null;
+      await new Promise((r) => { this.wake = r; setTimeout(r, left); });
+    }
+    const out = new Uint8Array(n);
+    let k = 0;
+    while (k < n) {
+      const c = this.chunks[0];
+      const take = Math.min(c.length, n - k);
+      out.set(c.subarray(0, take), k);
+      k += take;
+      if (take === c.length) this.chunks.shift();
+      else this.chunks[0] = c.subarray(take);
+    }
+    this.len -= n;
+    return out;
+  }
+
+  write(bytes) { return this.writer.write(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)); }
+  writeText(s) { return this.write(new TextEncoder().encode(s)); }
+  signals(s) { return this.port.setSignals(s); }
+}
+
+// ---------------------------------------------------------------------------
+// CC2652 ROM boot loader (TI SWCU185 "ROM Bootloader"; tools/rom_flash.py)
+
+const PING = 0x20, DOWNLOAD = 0x21, GET_STATUS = 0x23, SEND_DATA = 0x24, RESET = 0x25;
+const SECTOR_ERASE = 0x26, CRC32 = 0x27, GET_CHIP_ID = 0x28, MEMORY_READ = 0x2a, BANK_ERASE = 0x2c;
+const BL_STATUS = { 0x40: "success", 0x41: "unknown command", 0x42: "invalid command",
+                    0x43: "invalid address", 0x44: "flash failure" };
+const SECTOR = 0x2000;
+const FLASH_SIZE_REG = 0x4003002c;
+const DATA_MAX = 252;
+
+const be32 = (x) => [x >>> 24, (x >>> 16) & 0xff, (x >>> 8) & 0xff, x & 0xff];
+
+class Bl {
+  constructor(link) { this.link = link; }
+
+  // ZBDongle-P: RTS resets, DTR holds BOOT (DIO15) low; Sonoff's sequence
+  async enter() {
+    const l = this.link;
+    await l.signals({ dataTerminalReady: false, requestToSend: true });
+    await sleep(100);
+    await l.signals({ dataTerminalReady: true, requestToSend: false });
+    await sleep(500);
+    await l.signals({ dataTerminalReady: false });
+    await sleep(50);
+    l.flush();
+    await l.write([0x55, 0x55]);
+    const r = await l.read(2, 1000);
+    if (!r || r[0] !== 0x00 || r[1] !== 0xcc) throw new Error("no answer from the stick's boot loader");
+  }
+
+  // Reset into the firmware
+  async leave() {
+    await this.link.signals({ dataTerminalReady: false, requestToSend: true });
+    await sleep(50);
+    await this.link.signals({ requestToSend: false });
+  }
+
+  async _ack(what) {
+    for (;;) {
+      const b = await this.link.read(1, 2000);
+      if (!b) throw new Error(`${what}: no answer`);
+      if (b[0] === 0x00) continue;
+      if (b[0] === 0xcc) return;
+      throw new Error(`${what}: ${b[0] === 0x33 ? "refused" : "bad answer"}`);
+    }
+  }
+
+  async cmd(c, payload = [], what = "") {
+    const data = [c, ...payload];
+    const sum = data.reduce((a, b) => a + b, 0) & 0xff;
+    await this.link.write([data.length + 2, sum, ...data]);
+    await this._ack(what || `command 0x${c.toString(16)}`);
+  }
+
+  async response() {
+    let n;
+    do {
+      n = await this.link.read(1, 2000);
+      if (!n) throw new Error("no response");
+    } while (n[0] === 0);
+    const head = await this.link.read(1, 1000);
+    const data = await this.link.read(n[0] - 2, 1000);
+    if (!head || !data || (data.reduce((a, b) => a + b, 0) & 0xff) !== head[0]) {
+      await this.link.write([0x00, 0x33]);
+      throw new Error("bad response");
+    }
+    await this.link.write([0x00, 0xcc]);
+    return data;
+  }
+
+  async status() { await this.cmd(GET_STATUS); return (await this.response())[0]; }
+
+  async check(what) {
+    const s = await this.status();
+    if (s !== 0x40) throw new Error(`${what}: ${BL_STATUS[s] || "status 0x" + s.toString(16)}`);
+  }
+
+  async chipId() {
+    await this.cmd(GET_CHIP_ID);
+    const r = await this.response();
+    return ((r[0] << 24) | (r[1] << 16) | (r[2] << 8) | r[3]) >>> 0;
+  }
+
+  async read(addr, words) {
+    await this.cmd(MEMORY_READ, [...be32(addr), 1, words]);
+    const r = await this.response();
+    if (r.length !== 4 * words) throw new Error(`read 0x${addr.toString(16)}: short answer`);
+    return r;
+  }
+
+  async read32(addr) {
+    const r = await this.read(addr, 1);
+    return (r[0] | (r[1] << 8) | (r[2] << 16) | (r[3] << 24)) >>> 0;
+  }
+
+  async crc32(addr, size) {
+    await this.cmd(CRC32, [...be32(addr), ...be32(size), 0, 0, 0, 0]);
+    const r = await this.response();
+    return ((r[0] << 24) | (r[1] << 16) | (r[2] << 8) | r[3]) >>> 0;
+  }
+
+  async eraseAll(sectors) {
+    await this.cmd(BANK_ERASE, [], "erase");
+    if ((await this.status()) === 0x40) return;
+    for (let s = 0; s < sectors; s++) {
+      await this.cmd(SECTOR_ERASE, be32(s * SECTOR), "erase");
+      await this.check("erase");
+    }
+  }
+
+  async write(addr, data, progress) {
+    await this.cmd(DOWNLOAD, [...be32(addr), ...be32(data.length)], "write");
+    await this.check(`write 0x${addr.toString(16)}`);
+    for (let off = 0; off < data.length; off += DATA_MAX) {
+      const part = data.subarray(off, off + DATA_MAX);
+      await this.cmd(SEND_DATA, Array.from(part), "write");
+      await this.check(`write 0x${(addr + off).toString(16)}`);
+      progress(part.length);
+    }
+  }
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(data) {
+  let c = 0xffffffff;
+  for (const b of data) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+// The data to write, per sector without the erased words at both ends; the
+// CCFG sector last (an interrupted write leaves no CCFG)
+function ranges(img, flashSize) {
+  const out = [];
+  for (let s = 0; s < flashSize; s += SECTOR) {
+    let a = -1, b = -1;
+    for (let i = s; i < s + SECTOR; i += 4) {
+      if (img[i] !== 0xff || img[i + 1] !== 0xff || img[i + 2] !== 0xff || img[i + 3] !== 0xff) {
+        if (a < 0) a = i;
+        b = i + 4;
+      }
+    }
+    if (a >= 0) out.push([a, img.subarray(a, b)]);
+  }
+  const last = flashSize - SECTOR;
+  return [...out.filter((r) => r[0] < last), ...out.filter((r) => r[0] >= last)];
+}
+
+// ---------------------------------------------------------------------------
+// The port: one per page, kept for flashing and recording
+
+let port = null, link = null, mode = null;  // mode: "bl" or "bench"
+let bench = { pending: null, onEvent: null, info: "" };
+
+async function openBl(baud) {
+  await closeLink();
+  link = new Link(port);
+  await link.open(baud);
+  mode = "bl";
+  const bl = new Bl(link);
+  await bl.enter();
+  return bl;
+}
+
+// The boot loader at 460800, else 115200
+async function enterBl() {
+  try {
+    return await openBl(460800);
+  } catch (e) {
+    return await openBl(115200);
+  }
+}
+
+async function closeLink() {
+  if (link) await link.close();
+  link = null;
+  mode = null;
+}
+
+async function openBench() {
+  if (mode === "bench") return true;
+  await closeLink();
+  link = new Link(port);
+  link.onLine = benchLine;
+  link.onError = (name) => { if (bench.onSerialError) bench.onSerialError(name); };
+  await link.open(BENCH_BAUD);
+  mode = "bench";
+  await link.signals({ dataTerminalReady: false, requestToSend: false });
+  // A newline ends a run left going, then: is the sniffer there?
+  await link.writeText("\n");
+  await sleep(150);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      bench.info = await benchCmd("info", 700);
+      return /bench=1/.test(bench.info);
+    } catch (e) {
+      if (attempt) break;
+      // Reset into the firmware (it may sit in the boot loader)
+      await link.signals({ requestToSend: true });
+      await sleep(50);
+      await link.signals({ requestToSend: false });
+      await sleep(600);
+    }
+  }
+  return false;
+}
+
+function benchLine(line) {
+  // The stick restarted (its watchdog: a stuck radio): the command it was
+  // given is lost, so are its settings
+  const restart = line.match(/^# mpm-v2 bench ready(?: reset=(\S+))?/);
+  if (restart) {
+    if (bench.onRestart) bench.onRestart(restart[1] || "?");
+    return;
+  }
+  if (line.startsWith("@ok") || line.startsWith("@err")) {
+    const p = bench.pending;
+    bench.pending = null;
+    if (p) p(line);
+    if (bench.onEvent && /^@ok (fasstrx|tfhssrx) /.test(line)) bench.onEvent(line);
+  } else if (line.startsWith("@") && bench.onEvent) {
+    bench.onEvent(line);
+  }
+}
+
+function benchCmd(cmd, ms = 1500) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => { bench.pending = null; reject(new Error(`no answer to ${cmd}`)); }, ms);
+    bench.pending = (line) => {
+      clearTimeout(t);
+      if (line.startsWith("@err")) reject(new Error(line.slice(5)));
+      else resolve(line.slice(4));
+    };
+    link.writeText(cmd + "\n");
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Steps 1, 2
+
+$("b-connect").onclick = async () => {
+  try {
+    port = await navigator.serial.requestPort({ filters: [CP2102N, XDS110] });
+  } catch (e) {
+    return;  // nothing chosen
+  }
+  await afterConnect();
+};
+
+async function afterConnect() {
+  enable("s-flash", true);
+  status("st-connect", "Checking the stick...");
+  try {
+    if (await openBench()) {
+      const dev = (bench.info.match(/dev=(\S+)/) || [])[1] || "?";
+      if (await sniffingWorks()) {
+        status("st-connect", `Stick ready, the sniffer is on it (${dev}).`, "ok");
+        status("st-flash", "Already loaded, you can skip this.", "ok");
+        enable("s-info", true);
+        enable("s-record", true);
+        enable("s-save", true);
+      } else {
+        status("st-connect", "Stick found, its sniffer is out of date: load it again (step 2).", "warn");
+      }
+    } else {
+      status("st-connect", "Stick found. Next: load the sniffer (step 2).", "ok");
+    }
+  } catch (e) {
+    status("st-connect", "Can't open the stick: " + e.message +
+      "\nClose other programs using it, unplug it, plug it in again and reload this page.", "bad");
+  }
+}
+
+// fasstrx and tfhssrx that stop on request (the page's needs; the sfhss and
+// kyosho presets are older), and the bench's "sniffer=" at least
+// SNIFFER_VERSION (2: tfhssrx keeps up with SR's 1.2 ms frames, 3: tfhssrx
+// air for T-FHSS Air, 4: tfhssrx follows a Surface bind over the list, 5:
+// and hears the receiver's reply on the next list channel, 6: rssiscan, 7:
+// rxraw carrier sense, sync alt word, rssitrace, 8: rxraw 1400, rssitrace t0=,
+// 9: watchdog, "# mpm-v2 bench ready reset=" after a restart, 10: fhrx
+// follower with code search, Sanwa FHSS-1), 11: fhtx sends real FHSS-1
+// frames (clone test), 12: fhrx raw (codes of the missing hops), 13: fhgap
+// (surveys while the transmitter leaves its hops: Sanwa bind)
+const SNIFFER_VERSION = 13;
+async function sniffingWorks() {
+  if (Number((bench.info.match(/sniffer=(\d+)/) || [])[1] || 0) < SNIFFER_VERSION) return false;
+  try {
+    await benchCmd("fasstrx 0 0 1");
+    await link.writeText("\n");
+    await sleep(200);
+    await benchCmd("tfhssrx 0 10 0");
+    await link.writeText("\n");
+    await sleep(200);
+    await benchCmd("tfhssrx 0 10 0 1");
+    await link.writeText("\n");
+    await sleep(200);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+$("b-flash").onclick = async () => {
+  const btn = $("b-flash"), pr = $("pr-flash");
+  btn.disabled = true;
+  pr.hidden = false;
+  pr.value = 0;
+  try {
+    status("st-flash", "Downloading the sniffer...");
+    const resp = await fetch(FIRMWARE, { cache: "no-cache" });
+    if (!resp.ok) throw new Error(`can't download ${FIRMWARE} (${resp.status})`);
+    const img = new Uint8Array(await resp.arrayBuffer());
+
+    status("st-flash", "Starting the stick's boot loader...");
+    const bl = await enterBl();
+    await bl.chipId();
+    const sectors = (await bl.read32(FLASH_SIZE_REG)) & 0xff;
+    const flashSize = sectors * SECTOR;
+    if (img.length !== flashSize)
+      throw new Error(`this stick has ${flashSize / 1024} KB of flash, the sniffer is for the ` +
+                      `ZBDongle-P (${img.length / 1024} KB): is it a ZBDongle-P?`);
+
+    const todo = ranges(img, flashSize);
+    const total = todo.reduce((a, r) => a + r[1].length, 0);
+    status("st-flash", "Erasing...");
+    await bl.eraseAll(sectors);
+    let done = 0;
+    pr.max = total;
+    for (const [addr, data] of todo) {
+      await bl.write(addr, data, (n) => {
+        done += n;
+        pr.value = done;
+        status("st-flash", `Writing ${Math.round((100 * done) / total)} %`);
+      });
+    }
+    status("st-flash", "Checking...");
+    for (const [addr, data] of todo) {
+      if ((await bl.crc32(addr, data.length)) !== crc32(data))
+        throw new Error(`check failed at 0x${addr.toString(16)}: try again`);
+    }
+    await bl.cmd(RESET);
+    await bl.leave();
+    await sleep(500);
+    if (!(await openBench())) throw new Error("written, but the sniffer doesn't answer: unplug the stick, plug it in and reload");
+    status("st-flash", "Sniffer loaded and running.", "ok");
+    status("st-connect", "Stick ready.", "ok");
+    enable("s-info", true);
+    enable("s-record", true);
+    enable("s-save", true);
+  } catch (e) {
+    status("st-flash", "Failed: " + e.message, "bad");
+    try { await closeLink(); } catch (e2) {}
+  }
+  btn.disabled = false;
+};
+
+$("b-backup").onclick = async () => {
+  const btn = $("b-backup"), pr = $("pr-flash");
+  btn.disabled = true;
+  pr.hidden = false;
+  try {
+    status("st-flash", "Starting the stick's boot loader...");
+    const bl = await enterBl();
+    const flashSize = ((await bl.read32(FLASH_SIZE_REG)) & 0xff) * SECTOR;
+    const out = new Uint8Array(flashSize);
+    pr.max = flashSize;
+    for (let a = 0; a < flashSize;) {
+      const words = Math.min(63, (flashSize - a) / 4);
+      out.set(await bl.read(a, words), a);
+      a += 4 * words;
+      pr.value = a;
+      status("st-flash", `Reading ${Math.round((100 * a) / flashSize)} %`);
+    }
+    if ((await bl.crc32(0, flashSize)) !== crc32(out)) throw new Error("the copy doesn't match: try again");
+    await bl.leave();
+    download(new Blob([intelHex(out)], { type: "text/plain" }), "zbdongle-p-backup.hex");
+    status("st-flash", "Saved zbdongle-p-backup.hex (the stick still has its firmware): Sonoff's flasher takes it back.", "ok");
+  } catch (e) {
+    status("st-flash", "Failed: " + e.message, "bad");
+  }
+  try { await closeLink(); } catch (e) {}
+  btn.disabled = false;
+};
+
+// ---------------------------------------------------------------------------
+// Steps 4, 5: recordings
+
+// FASST 10ch: whitening and CRC (core/fasst_frame.c), for the live count only
+const WHITE = [0x00, 0xc0, 0x4c, 0xed, 0xde, 0x9b, 0xff, 0xc6, 0x11, 0x77, 0x70, 0x1b, 0x0f,
+               0x08, 0x98, 0x65, 0x09, 0x95, 0x4e, 0x26, 0x57, 0xfe];
+// T-FHSS: 12 bytes XOR a key (TX ID, hop channel), CRC-16/MCRF4XX of the plain
+// bytes, low byte first. The CRC is affine, so crc(raw) ^ crc field = crc(key)
+// with a zero start: the same for all packets of one TX on one channel (0:
+// not whitened, e.g. bind). Without the channel's part (key byte 7 = n):
+// the same for all packets of one TX. The live count shows the most common value's
+function crcMcrf(bytes) {
+  let c = 0xffff;
+  for (const b of bytes) {
+    c ^= b;
+    for (let j = 0; j < 8; j++) c = c & 1 ? (c >>> 1) ^ 0x8408 : c >>> 1;
+  }
+  return c;
+}
+function tfhssSyndrome(hex, n) {
+  if (hex.length < 28) return -1;
+  const p = [];
+  for (let i = 0; i < 14; i++) p.push(parseInt(hex.substr(2 * i, 2), 16));
+  const ch = new Array(12).fill(0);
+  ch[7] = n;
+  return crcMcrf(p.slice(0, 12)) ^ (p[12] | (p[13] << 8)) ^ crcMcrf(ch) ^ crcMcrf(new Array(12).fill(0));
+}
+
+// T-FHSS Air: 17 byte TX packets (20 read), byte 0 plain, bytes 1..14 XOR a
+// key with the channel n at 6 and 12, CRC of the 15 plain bytes; row 31 =
+// a plain link frame (syndrome 0)
+function airSyndrome(hex, n) {
+  if (hex.length < 34) return -1;
+  const p = [];
+  for (let i = 0; i < 17; i++) p.push(parseInt(hex.substr(2 * i, 2), 16));
+  const raw = crcMcrf(p.slice(0, 15)) ^ (p[15] | (p[16] << 8));
+  if (p[0] >> 3 === 31) return raw;
+  const ch = new Array(15).fill(0);
+  ch[6] = ch[12] = n;
+  return raw ^ crcMcrf(ch) ^ crcMcrf(new Array(15).fill(0));
+}
+
+function crc10ch(hex) {
+  if (hex.length < 44) return false;
+  const p = [];
+  for (let i = 0; i < 22; i++) p.push(parseInt(hex.substr(2 * i, 2), 16) ^ WHITE[i]);
+  let c = 0;
+  for (let i = 0; i < 20; i++) {
+    c ^= p[i];
+    for (let j = 0; j < 8; j++) c = c & 1 ? (c >>> 1) ^ 0x8408 : c >>> 1;
+  }
+  return c === (p[20] | (p[21] << 8));
+}
+
+const recordings = [];  // { step, title, system, note, time, lines, packets, good }
+let unsaved = false;    // recordings since the last save
+let running = null;     // { rec, timer, ui, stop() }
+
+function stepUi(step, index) {
+  const li = document.createElement("li");
+  li.className = "step";
+  li.innerHTML = `<h3></h3><div class="what"></div>
+    <input class="note" placeholder="Note (optional): what you did, positions...">
+    <div class="row"><button class="go">Record ${step.secs} s</button></div>
+    <div class="live"></div>`;
+  if (step.mapSel) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<select class="map"></select> <input class="mapfile" type="file" accept=".json,application/json">`;
+    const sel = row.querySelector(".map");
+    sel.appendChild(new Option("Choose the transmitter's hop map", ""));
+    SANWA_MAPS.forEach((m, i) => sel.appendChild(new Option(m.name, String(i))));
+    sel.appendChild(new Option("From a file (choose it on the right)", "file"));
+    row.querySelector(".mapfile").onchange = () => (sel.value = "file");
+    li.querySelector(".note").before(row);
+  }
+  li.querySelector("h3").textContent = `${index + 1}. ${step.title}`;
+  li.querySelector(".what").textContent = step.what;
+  li.querySelector(".go").onclick = () => (running && running.li === li ? running.stop() : record(step, index, li));
+  $("steps").appendChild(li);
+}
+function showSteps() {
+  $("steps").textContent = "";
+  system().steps.forEach(stepUi);
+}
+function showModes() {
+  const sel = $("f-mode");
+  sel.textContent = "";
+  for (const m of system().modes) sel.appendChild(new Option(m));
+}
+// One system per file: switching drops the recordings (after asking)
+let shownSystem = $("f-system").value;
+$("f-system").onchange = () => {
+  const sel = $("f-system");
+  if (running || (recordings.length &&
+      !confirm(`Switching to ${system().name} drops the ${recordings.length} recording(s) not saved yet. Switch anyway?`))) {
+    sel.value = shownSystem;
+    return;
+  }
+  shownSystem = sel.value;
+  recordings.length = 0;
+  unsaved = false;
+  $("st-save").textContent = "";
+  showModes();
+  showSteps();
+};
+showModes();
+showSteps();
+
+$("b-extra").onclick = () => {
+  const n = $("steps").children.length;
+  stepUi({ title: "Free recording", secs: 30, ch: system().steps[0].ch, what: "Anything else: describe it in the note." }, n);
+};
+
+// The hop map chosen in a follow step: an embedded one or a file
+async function sanwaMapOf(li) {
+  const v = li.querySelector(".map").value;
+  if (v === "") throw new Error("Choose the transmitter's hop map first.");
+  if (v !== "file") return SANWA_MAPS[Number(v)];
+  const f = li.querySelector(".mapfile").files[0];
+  if (!f) throw new Error("Choose the map file first.");
+  let m;
+  try {
+    m = JSON.parse(await f.text());
+  } catch (e) {
+    throw new Error(`${f.name}: not a map (${e.message})`);
+  }
+  if (!Array.isArray(m.hops) || !m.hops.length || m.hops.length > 64 || !(m.period_ns > 0))
+    throw new Error(`${f.name}: not a map (period_ns, hops)`);
+  // Codes by DSM_pncodes name are not known here: as 16 hex digits
+  if (m.hops.some((h) => h && h[1] && !/^[0-9a-f]{16}$/i.test(h[1])))
+    throw new Error(`${f.name}: codes must be 16 hex digits`);
+  if (m.header != null && !/^[01]{31}$/.test(m.header)) throw new Error(`${f.name}: header must be 31 bits (0 and 1)`);
+  if (m.b0 != null && m.b0 !== 0 && m.b0 !== 1) throw new Error(`${f.name}: b0 must be 0 or 1`);
+  return { name: m.name || f.name, period_ns: m.period_ns, b0: m.b0, header: m.header, hops: m.hops };
+}
+
+async function record(step, index, li) {
+  if (running) return;
+  const go = li.querySelector(".go"), live = li.querySelector(".live");
+  const sys = system(), oneCh = !sys.run;
+  // Sanwa: the channel from the surveys recorded so far
+  if (typeof step.ch === "function") step = { ...step, ch: step.ch() };
+  // Sanwa follow: the hop map chosen
+  if (step.mapSel) {
+    let map = null;
+    try {
+      map = await sanwaMapOf(li);
+      if ((step.clone || step.find) && !map.header) throw new Error("This map has no header: the stick can't send as that transmitter.");
+    } catch (e) {
+      live.textContent = e.message;
+      live.className = "live status bad";
+      return;
+    }
+    step = { ...step, map };
+    // Learn step with a complete map: nothing to learn, count what is sent
+    if (step.find && !map.hops.some((h) => h && h[0] != null && !h[1]))
+      step = { ...step, packet: "@fhsweep ", packetsWhat: "stick moves sent (nothing to learn: the map is complete)" };
+  }
+  const pfx = step.packet || sys.packet;
+  const rec = { step: index + 1, title: step.title,
+                system: sys.name + (step.survey ? ` survey=${step.survey}` : "") +
+                        (step.map ? ` map=${step.map.name.replace(/\s+/g, "_")}` : "") +
+                        (step.ch ? ` ch=${step.ch}` : "") +
+                        (sys.run && step.ch ? ` follow=${step.follow ? 1 : 0}` : ""),
+                note: li.querySelector(".note").value.trim(),
+                time: new Date().toISOString(), lines: [], packets: 0, good: 0 };
+  if (step.map) rec.lines.push("@map " + JSON.stringify(step.map));
+  const syndromes = new Map();
+  try {
+    if (!(await openBench())) throw new Error("the sniffer doesn't answer: load it (step 2)");
+  } catch (e) {
+    live.textContent = e.message;
+    live.className = "live status bad";
+    return;
+  }
+  let ended;
+  const endSeen = new Promise((r) => (ended = r));
+  const t0 = performance.now();
+  let lastShown = 0, recent = [], timer = null, promptTimer = null;
+  const promptEl = li.querySelector(".prompt") || (() => {
+    const el = document.createElement("div");
+    el.className = "prompt";
+    li.querySelector(".live").before(el);
+    return el;
+  })();
+  promptEl.textContent = "";
+  const show = () => {
+    const secs = Math.round((performance.now() - t0) / 1000);
+    let text = step.packetsWhat ? `${secs} / ${step.secs} s · ${rec.packets} ${step.packetsWhat}`
+      : `${secs} / ${step.secs} s · ${rec.packets} packets · ${recent.length}/s`;
+    if (rec.good) text += ` · ${rec.good} ${sys.good || "decoded (10 channels)"}`;
+    live.textContent = text;
+    live.className = "live status" + (recent.length ? " ok" : "");
+  };
+  let phaseWait = null, tracing = false;  // Sanwa phases: the event a phase waits for
+  let curPhase = null, phaseHits = 0;  // the phase running, its stopAfter lines so far
+  let restarted = false;  // the stick restarted: the next phase sets it up again
+  let restarts = 0;
+  bench.onRestart = (reason) => {
+    rec.lines.push(`@restart reset=${reason}`);
+    restarted = true;
+    restarts++;
+  };
+  // A read error the link got over: a line lost, maybe a command's answer
+  bench.onSerialError = (name) => rec.lines.push(`@serial ${name}`);
+  let dropped = 0;  // lines the system's keep() left out (Sanwa: weak captures)
+  bench.onEvent = (line) => {
+    if (sys.keep && !step.survey && !sys.keep(line, step)) {
+      dropped++;
+      return;
+    }
+    rec.lines.push(line);
+    if (phaseWait && line.startsWith(phaseWait.prefix)) {
+      phaseWait.resolve();
+      phaseWait = null;
+    }
+    // A phase that has all it needs (stopAfter): a newline ends its command
+    const sa = curPhase && curPhase.stopAfter;
+    if (sa && tracing && line.startsWith(sa.prefix) && ++phaseHits === sa.count)
+      link.writeText("\n").catch(() => {});
+    if (line.startsWith(pfx)) {
+      rec.packets++;
+      const parts = line.split(" ");
+      if (sys.count === "crc") {
+        if (parts.includes("crc=ok")) rec.good++;
+      } else if (sys.count === "key" || sys.count === "airkey") {
+        const syn = sys.count === "key" ? tfhssSyndrome : airSyndrome;
+        const s = syn(parts[3] || "", Math.floor(Number(parts[2]) / 5) + 1);
+        if (s >= 0) syndromes.set(s, (syndromes.get(s) || 0) + 1);
+        const top = Math.max(0, ...syndromes.values());
+        rec.good = top >= 3 ? top : 0;
+      } else if (sys.count !== "none") {
+        const hex = parts.find((p, i) => i > 3 && !p.includes("="));
+        if (hex && crc10ch(hex)) rec.good++;
+      }
+      const now = performance.now();
+      recent.push(now);
+      while (recent.length && now - recent[0] > 1000) recent.shift();
+      if (now - lastShown > 200) {
+        lastShown = now;
+        show();
+      }
+    } else if (line.startsWith("@end")) {
+      ended();
+    }
+  };
+  const tick = setInterval(show, 500);
+  go.textContent = "Stop";
+  let stopped = false;
+  running = {
+    li,
+    stop: async () => {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(timer);
+      clearTimeout(promptTimer);
+      if (dropped) rec.lines.push(`@dropped ${dropped} ${sys.keepWhat ? sys.keepWhat(step) : ""}`.trim());
+      if (step.prompts || step.phasePrompts) promptEl.textContent = "";
+      if (oneCh) {
+        if (tracing) {  // a blocking command: a newline ends it
+          await link.writeText("\n");
+          await sleep(300);
+        }
+        try { rec.lines.push("@ok " + (await benchCmd("stop"))); } catch (e) {}
+      } else {
+        await link.writeText("\n");
+        await Promise.race([endSeen, sleep(2000)]);
+      }
+      clearInterval(tick);
+      bench.onEvent = null;
+      bench.onRestart = null;
+      bench.onSerialError = null;
+      running = null;
+      // Keep the latest take of each step
+      const old = recordings.findIndex((r) => r.li === li);
+      rec.li = li;
+      if (old >= 0) recordings.splice(old, 1);
+      recordings.push(rec);
+      recordings.sort((a, b) => a.step - b.step);
+      unsaved = true;
+      show();
+      if (step.survey) {
+        sanwaSurvey[step.survey] = rssiBusy(rec.lines);
+        if (step.survey === "on")
+          live.textContent += ` · channels to record: ${[0, 1, 2].map(sanwaCh).join(", ")}`;
+      }
+      live.textContent += rec.packets ? "  ✓ saved"
+        : step.maybeEmpty ? "  ✓ saved (nothing received, as expected)"
+        : `  — nothing received: is the transmitter on and in ${sys.name} mode?`;
+      live.className = "live status " + (rec.packets || step.maybeEmpty ? "ok" : "warn");
+      go.textContent = "Record again";
+      $("st-save").textContent = `${recordings.length} recording(s) ready to save.`;
+    },
+  };
+  // Timed prompts (Sanwa positions): shown large, logged as "@mark <ms> <text>";
+  // the step's from its start, or each phase's from the phase start (phasePrompts)
+  const showPrompts = (list) => {
+    clearTimeout(promptTimer);
+    const next = (i) => {
+      if (stopped || i >= list.length) return;
+      const [secs, text] = list[i];
+      promptEl.textContent = `${i + 1}/${list.length}: ${text}`;
+      rec.lines.push(`@mark ${Math.round(performance.now() - t0)} ${text}`);
+      promptTimer = setTimeout(() => next(i + 1), secs * 1000);
+    };
+    next(0);
+  };
+  // Commands in phases (Sanwa raw: rssitrace, then sync word pairs in turn):
+  // startPhase() sends a phase's commands, its end comes in { end }
+  const phases = oneCh && sys.phases && !step.survey ? sys.phases(step) : null;
+  const startPhase = async (ph) => {
+    const done = ph.until ? new Promise((r) => (phaseWait = { prefix: ph.until, resolve: r })) : null;
+    tracing = !!ph.blocking;
+    curPhase = ph;
+    phaseHits = 0;
+    if (ph.log) rec.lines.push(typeof ph.log === "function" ? ph.log(rec.lines) : ph.log);
+    if (ph.prompts && step.phasePrompts) showPrompts(ph.prompts);
+    // After a restart (before or during this phase), the stick's settings
+    // first, then the phase's commands again (once)
+    const phCmds = typeof ph.cmds === "function" ? ph.cmds(rec.lines) : ph.cmds;
+    for (let pass = 0; pass < 2; pass++) {
+      let cmds = phCmds;
+      if (restarted) {
+        restarted = false;
+        cmds = [...(ph.setup || []), ...phCmds.filter((c) => c !== "stop")];
+      }
+      for (const c of cmds) {
+        if (stopped || restarted) break;
+        let r;
+        try {
+          r = await benchCmd(c);
+        } catch (e) {
+          // An answer lost now and then (Dave's page 12 recordings, Windows),
+          // or the stick restarting: once more, then the phase is given up
+          // (the next one tries again)
+          if (!/^no answer/.test(e.message)) throw e;
+          rec.lines.push(`@err ${e.message}, again`);
+          r = await benchCmd(c, 3000);
+        }
+        rec.lines.push("@ok " + r);
+      }
+      if (!restarted || stopped) break;
+    }
+    const timeUp = sleep(ph.secs * 1000);
+    return { end: done ? Promise.race([done, timeUp]) : timeUp };
+  };
+  try {
+    if (phases) {
+      // The first phase's commands here (errors shown), the rest in the background
+      let r0 = restarts;  // restarts before the current phase
+      let { end } = await startPhase(phases[0]);
+      (async () => {
+        let failed = 0, i = 0, rerun = -1;
+        while (true) {
+          await end;
+          tracing = false;
+          if (stopped) return;
+          // A restart during phase i lost its captures (half the codes sync
+          // with one pair only): phase i once more, else the next one
+          if (restarts > r0 && rerun !== i) rerun = i;
+          else if (++i >= phases.length) break;
+          r0 = restarts;
+          try {
+            ({ end } = await startPhase(phases[i]));
+            failed = 0;
+          } catch (e) {
+            rec.lines.push("@err " + e.message);
+            if (++failed >= 3) throw new Error("the stick stopped answering");
+            end = sleep(200);
+          }
+        }
+        // The sweep ends with its last channel (secs is only an upper bound)
+        if (step.endWithPhases) {
+          await end;
+          if (!stopped && running) running.stop();
+        }
+      })().catch((e) => rec.lines.push("@err " + e.message));
+    } else if (oneCh) {
+      for (const c of sys.cmds(step)) rec.lines.push("@ok " + (await benchCmd(c)));
+    } else {
+      await benchCmd(sys.run(step));
+    }
+  } catch (e) {
+    clearInterval(tick);
+    bench.onEvent = null;
+    bench.onRestart = null;
+    bench.onSerialError = null;
+    running = null;
+    go.textContent = `Record ${step.secs} s`;
+    live.textContent = "Failed: " + e.message;
+    live.className = "live status bad";
+    return;
+  }
+  if (!stopped) timer = setTimeout(() => running && running.stop(), step.secs * 1000);
+  if (!stopped && step.prompts && !step.phasePrompts) showPrompts(step.prompts);
+}
+
+// A .zip with one file: deflated where the browser has CompressionStream
+// (the capture text shrinks about 5x), stored otherwise
+async function zipOne(name, text) {
+  const data = new TextEncoder().encode(text);
+  let body = data, method = 0;
+  if (typeof CompressionStream === "function") {
+    try {
+      const stream = new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      body = new Uint8Array(await new Response(stream).arrayBuffer());
+      method = 8;
+    } catch (e) {
+      body = data;
+      method = 0;
+    }
+  }
+  const fname = new TextEncoder().encode(name);
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const crc = crc32(data);
+  const header = (sig, central) => {
+    const h = new DataView(new ArrayBuffer(central ? 46 : 30));
+    let o = 0;
+    const u16 = (v) => { h.setUint16(o, v, true); o += 2; };
+    const u32 = (v) => { h.setUint32(o, v >>> 0, true); o += 4; };
+    u32(sig);
+    if (central) u16(20);           // made by
+    u16(20); u16(0x0800); u16(method); u16(time); u16(date);  // UTF-8 name
+    u32(crc); u32(body.length); u32(data.length); u16(fname.length); u16(0);
+    if (central) { u16(0); u16(0); u16(0); u32(0); u32(0); }  // local header at 0
+    return new Uint8Array(h.buffer);
+  };
+  const local = header(0x04034b50, false), cent = header(0x02014b50, true);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, 1, true);
+  end.setUint16(10, 1, true);
+  end.setUint32(12, cent.length + fname.length, true);
+  end.setUint32(16, local.length + fname.length + body.length, true);
+  return new Blob([local, fname, body, cent, fname, end], { type: "application/zip" });
+}
+
+// Intel HEX of a flash image from address 0: 16-byte records, erased (all
+// 0xFF) lines left out, a type 04 record at each 64 KB boundary used
+function intelHex(data) {
+  const lines = [];
+  const rec = (type, addr, bytes) => {
+    const b = [bytes.length, (addr >> 8) & 0xff, addr & 0xff, type, ...bytes];
+    const sum = (0x100 - (b.reduce((x, y) => x + y, 0) & 0xff)) & 0xff;
+    lines.push(":" + [...b, sum].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase());
+  };
+  let upper = -1;
+  for (let a = 0; a < data.length; a += 16) {
+    const line = data.subarray(a, Math.min(a + 16, data.length));
+    if (line.every((x) => x === 0xff)) continue;
+    if (a >> 16 !== upper) {
+      upper = a >> 16;
+      rec(4, 0, [upper >> 8, upper & 0xff]);
+    }
+    rec(0, a & 0xffff, [...line]);
+  }
+  rec(1, 0, []);
+  return lines.join("\r\n") + "\r\n";
+}
+
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+$("b-save").onclick = async () => {
+  if (!recordings.length) {
+    status("st-save", "Nothing recorded yet.", "warn");
+    return;
+  }
+  const one = (s) => s.replace(/[\r\n]+/g, " ");
+  const out = [
+    "# fasst-capture 2",
+    `# page: ${PAGE_VERSION}`,
+    `# device: ${one(bench.info)}`,
+    `# radio: ${one($("f-radio").value)}`,
+    `# system: ${system().name}`,
+    `# mode: ${one($("f-mode").value)}`,
+    `# area: ${one($("f-area").value)}`,
+    `# notes: ${one($("f-notes").value)}`,
+    `# saved: ${new Date().toISOString()}`,
+    `# browser: ${one(navigator.userAgent)}`,
+  ];
+  for (const r of recordings) {
+    out.push(`@step ${r.step} ${r.title}`, `@system ${r.system}`, `@note ${one(r.note)}`, `@time ${r.time}`,
+             ...r.lines);
+  }
+  const radio = $("f-radio").value.trim().replace(/[^A-Za-z0-9_-]+/g, "-") || "radio";
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `${system().file}-${radio}-${day}`;
+  download(await zipOne(`${name}.txt`, out.join("\n") + "\n"), `${name}.zip`);
+  unsaved = false;
+  status("st-save", `Saved ${recordings.length} recording(s). Send that file, thanks! ` +
+         "Clear the recordings before the next set.", "ok");
+};
+
+// A new set: the recordings and the steps' state go, free recordings too
+$("b-clear").onclick = () => {
+  if (running) return;
+  if (unsaved && !confirm(`Drop the ${recordings.length} recording(s) not saved yet?`)) return;
+  recordings.length = 0;
+  unsaved = false;
+  showSteps();
+  status("st-save", "Cleared: ready for a new set.", "ok");
+};
+
+// ---------------------------------------------------------------------------
+
+if (!("serial" in navigator)) {
+  $("unsupported").hidden = false;
+  enable("s-connect", false);
+} else {
+  // A stick allowed before: use it at once
+  navigator.serial.getPorts().then(async (ports) => {
+    if (ports.length === 1 && !port) {
+      port = ports[0];
+      await afterConnect();
+    }
+  });
+  navigator.serial.addEventListener("disconnect", (e) => {
+    if (e.target !== port) return;
+    port = null; link = null; mode = null; running = null;
+    status("st-connect", "The stick was unplugged: plug it in and choose it again.", "warn");
+    ["s-flash", "s-info", "s-record", "s-save"].forEach((id) => enable(id, false));
+  });
+}
+</script>
+</body>
+</html>
