@@ -1,5 +1,8 @@
 # Contributor firmware pathways: inventory and reuse (19 Dec 2026)
 
+> **Re-prioritised 19 Dec evening (`docs/ROADMAP.md`):** pathway A (XN297Dump recorder) is a legacy collection option,
+> frozen at capture-check spec 2.1.0. Development continues on pathway B (host-controlled `hdng-rx`).
+
 Two contributor pathways, one front end (sniffer_web), one validator (`capture_check.py`), one export (sniffer_web's
 `# fasst-capture 2` zip, already imported by `host/imports/formats.py`).
 

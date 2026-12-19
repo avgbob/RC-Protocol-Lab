@@ -1,0 +1,178 @@
+# HOPDIAG-NG roadmap: host-controlled receive-only collection (re-prioritised 19 Dec 2026, evening)
+
+**Decision.** Development centres on the dedicated, host-controlled, receive-only IRX4 firmware (`firmware/irx4_rx`,
+`hdng-rx`). The application configures its own receive settings, acquires evidence, analyses it and chooses the next
+receive-only experiment within the instrument's capabilities. Sonoff ZBDongle-P / MPM-v2 stays a first-class optional
+instrument driven by the same discovery engine.
+
+**Reason.** The operator's physical F35 capture with the XN297Dump AUTO recorder (19 Dec) exposed the limits of a
+discovery procedure that the radio controls from outside:
+- the receive settings are chosen by the dump tool, not by the application;
+- the application cannot follow up on what it sees.
+
+The recordings and notes from that session are **not yet in the repository**. They should be added as a regression
+reference (section 4), not as assumptions.
+
+**The XN297Dump recorder is legacy.** It is kept as a collection option and frozen at capture-check spec 2.1.0 and the
+test package `HOPDIAG-NG-Toy-Aircraft-Recorder-2.1.0-test (3).zip`. It is not expanded. Its capture check
+(`host/hdcoll/capture_check.py`, spec and golden vectors) is reused below for per-acquisition checks.
+
+This file supersedes `docs/beta/BETA_STATUS.md` §A4 as the roadmap. BETA_STATUS remains the record of results.
+
+Fixed rules: no automatic flashing, no RF transmission, operator approval for every hardware step. Grok and Codex
+investigations are referenced, not repeated (section 5).
+
+---
+
+## 1. Status by component
+
+Legend: **Done** = implemented and tested offline (simulation, replay, emulator). **HW** = needs hardware
+validation; nothing below has run on an IRX4 with `hdng-rx`. **Missing** = not implemented.
+
+### 1.1 Build and firmware identity
+
+| Item | Status | Evidence / where |
+|---|---|---|
+| `irx4_rx` source, 0.2.1-candidate | Done | `firmware/irx4_rx`. Receive guard, four-chip receive paths, CYRF DSM bind (`5ec1fb9`), HOPDIAG 3.4.1 non-blocking USB ring (`97f4a55`) |
+| Arduino linkage correction (`static` removed from `out_free` / `out_flush`) | Done | `0f71b87`. Source byte-identical (CRLF) to Codex's successful compile `a923ac93…`; see `results/irx4_build_linkage_fix/README.md` |
+| Compile on Windows, CLI 1.5.1 + `multi4in1:STM32F1@1.3.1` | Done once (Codex, diagnostic copy) | `codex/hopdiag-tx` `90a096b` / `951cbdb`, image `05b46c39…` (25,960 B, unsigned inspection) |
+| **Reproducible compile of the published commit** | **Missing** | Rebuild `0f71b87` with `tools/build_irx4_candidate.py` and record the image hash. Two rebuilds (ideally two hosts) must give the same image. Linux and macOS have never been compiled. This workspace cannot download the Arduino toolchain |
+| Build metadata / footer policy, `do_version` root cause, EdgeTX acceptance | Done (Grok) | `HOPDIAG_RX_FIRMWARE_COMPATIBILITY_INVESTIGATION.md` §4–7: unsigned image, flashed over USB DFU, never through the radio menu |
+| Firmware identification on the port | Done (sim, pty) | `host/irx4/identify.py`: UNIDENTIFIED / TRANSMIT-CAPABLE / RECEIVE-ONLY. RECEIVE-ONLY only from the `info` reply. HOPDIAG 3.x and MULTI debug builds are recognised |
+
+### 1.2 Flashing and recovery
+
+| Item | Status | Evidence / where |
+|---|---|---|
+| Flash route (USB DFU, `1EAF:0003`) and restore of flight firmware | Procedure Done; **HW** | `docs/hardware/IRX4_VALIDATION_SEQUENCE.md` §5; Grok §7.3 |
+| Zero-RF bootloader and USB smoke test (stop-gate) | **HW** | Grok §8.2. It names the older 25,024 / 25,048-byte images: run it with the **0.2.1 rebuild's hash** |
+| Return to HOPDIAG 3.4.1 / flight firmware over USB only (no BOOT0) | **HW** | Part of the stop-gate. Keep the current module image and its hash before the first flash |
+
+### 1.3 USB communication
+
+| Item | Status | Evidence / where |
+|---|---|---|
+| Firmware output path | Done (sim); ring HW-proven in HOPDIAG 3.x | `irx4_rx.ino` `hal_write` / `out_flush`; drops reported as `usbdrop=` in `info` |
+| Host link, receive-only command allowlist, transcript format | Done (pty, firmware-core pipes) | `host/irx4/link.py`; `test_irx4_firmware_sim` §4 drives the C firmware core as the module |
+| Port-open safety (no 1200-baud touch, no "1EAF") | Done (source) | `identify.py` docstring, board core `usb_serial.cpp` |
+| **USB throughput and loss under capture load** | **HW** | Long `rxraw` at the highest packet rate: `usbdrop=0`, `drop=0`; the `micros()` jitter checks H4–H9 |
+| Disconnect / reconnect during a session | **Missing** (host) | A session must end as `device_error` with what it had, and resume only after re-identification |
+
+### 1.4 Receive paths (per chip)
+
+Obstacles and upstream sources are tabulated in Grok's `HOPDIAG_ROADMAP_DELTA_AUDIT.md` §4–5 and are not repeated.
+
+| Chip | Done (sim) | HW | Missing |
+|---|---|---|---|
+| CC2500 | energy survey, trace, sync-matched and `sync none` raw capture | all | fractional-MHz channel plan (`chplan` is fixed at 1 MHz); faster re-arm (duplicates within a dwell) |
+| nRF24L01 | `rxraw` with a known sync at 250k / 1M / 2M; XN297 decoding on the host | all | blind discovery at 1M / 2M (2-byte preamble trick; XN297Dump `XN297Dump_RF_init` is the reference); 32-byte FIFO limit |
+| A7105 | energy survey; `rxraw` with a known 4-byte ID | all | ID-list probing (mpm-bench / upstream tables). Direct mode is blocked by board routing |
+| CYRF6936 | energy survey; DSM bind frames (`preset dsmbind`) | all | SOP / data-code bank probing beyond bind (upstream `CYRF6936_SPI.ino`, mpm-v2 `cyrf6936.c`) |
+
+### 1.5 Independent reception checks
+
+| Item | Status | Evidence / where |
+|---|---|---|
+| IRX4 emits nothing (checked on an independent receiver) | **HW** | Sonoff / MPM-v2 listening on the band while the IRX4 runs `hdng-rx` (Grok §8.1 item 3) |
+| Same transmitter seen by both instruments (channels, timing, payload) | Partly Done: comparison code; **HW** | `host/instruments/capture_analysis.py`, clock mapping `clockmap.py`; 18 Dec Sonoff fixtures as references |
+| MPM-v2 adapter (receive commands only, transmit refused) | Done (pty, emulator); **HW** through HOPDIAG-NG | `host/instruments/mpmv2_bench_adapter.py`; `docs/hardware/SONOFF_FIRST_SESSION.md` prepared, not run |
+
+### 1.6 Discovery engine and autonomous experiment selection
+
+| Item | Status | Evidence / where |
+|---|---|---|
+| Blind engine: energy → rate → sync → framing → phases (bind, link, controls), decided within a session from its own results | Done (sim, replay) | `host/passive/engine.py` (`run`, `q_*`) |
+| Capability descriptors steering what may be requested | Done | `host/instruments/caps3.py` (IRX4 / MPM-v2, hdng-instrument-caps/3) |
+| Follow-up planner: missing properties → receive-only acquisitions or explicit abstention | Done (sim) | `host/hdcoll/followup.py` (hdng-followup-plan/2), lineage replay in `runner.py` |
+| Hypothesis layer: naming rule, discriminating next experiment | Done (sim, corpus) | `host/hypotheses/hyp.py` (hypotheses/5); corpus 4 correct / 0 incorrect / 48 abstained |
+| Independent acceptance (Grok cfa5d7d, latest run by Codex at `97f4a55`) | Measured | False identifications 0 (pass); abstention 10/10 but over-abstention 2/2 (fail); limitations 4/4 (pass); integrity 2 fixtures (undeclared emulated imports); **discovery 0.447 (fail)**; correct identifications 0/2 (fail) |
+| **Closed loop across acquisitions** | **Missing** | Today a follow-up needs the operator to start it. Needed: an autonomous mode that runs the planner's next receive-only acquisitions in the same session, within a budget the operator sets once. It stops for physical state changes (operator prompt) and for any abstention |
+| **Per-acquisition quality check in the session** | **Missing** | Reuse the capture-check spec (integrity vs information, identity attribution, abstention) on each `hdng-rx` capture, to repeat or redirect automatically |
+| Engine gaps owned on the RX side | **Missing** | sync alignment (ACC-04/10), frame reconstruction for varying payloads (ACC-04/05), trivial-address rate discovery (ACC-07), identity-dependent channels (ACC-11). These are what holds discovery at 0.447 |
+| Statistical confidence model | Not ours | Grok's specification first; only conservative interim rules on the RX side |
+
+### 1.7 Guided F35 collection workflow (host-controlled)
+
+| Item | Status | Evidence / where |
+|---|---|---|
+| Operator phases with prompts (startup, bind, rest, each control), immutable captures, collections, export | Done (sim) | `host/hdcoll/runner.py`, `store.py`, GUI `app/` |
+| Safety prompts (motors disconnected, receive-only) | Done | GUI and steps |
+| **End-to-end F35 session on hardware** (IRX4 `hdng-rx`, then Sonoff) | **HW** | After the stop-gate and the H4–H9 receive checks |
+| Re-binding and identity changes handled by the session (startup vs normal) | Partly | Engine phases plus capture-check identity rules; hardware behaviour unverified |
+
+---
+
+## 2. Milestones (in order; each exits only on its criteria)
+
+**M0. Reproducible build** (operator, offline, no hardware)
+- Rebuild `0f71b87` twice with `tools/build_irx4_candidate.py`. Record CLI and core versions, source hashes and image
+  hash. Equal hashes, or a documented reason.
+- Exit: one recorded image hash for 0.2.1. Nothing is published as a flashing package.
+
+**M1. Stop-gate on the IRX4** (operator approval per step; zero RF)
+- Save the current module image first.
+- Flash over USB DFU. Check enumeration `1EAF:0004`, the LED pattern and identification `RECEIVE-ONLY`.
+- Run the `chip` probe for all four ICs, then restore flight firmware over USB only.
+- Exit: Grok §8.2 pass criterion, using the M0 hash.
+
+**M2. Receive checks** (operator; the transmitter is the operator's own, nothing transmits from the instruments)
+- The IRX4 emits nothing, checked on the Sonoff.
+- H4–H9: CC2500 survey and capture, nRF24 capture with a known sync, A7105 read, timestamp jitter, `usbdrop=0`
+  under load.
+- Cross-check against the Sonoff on the same transmitter.
+- Exit: every item recorded as passed / failed / limited; no claim beyond what was observed.
+
+**M3. Closed-loop collection** (software, while M1/M2 wait for the operator)
+- Autonomous follow-up mode with a session budget.
+- Per-acquisition capture check on `hdng-rx` captures.
+- Disconnect handling.
+- Exit: in simulation, a session completes F35-like and non-F35 worlds from start to report without operator
+  re-launches. Every follow-up and abstention appears in the record.
+
+**M4. Engine gaps** (software)
+- The four RX-owned acceptance items (section 1.6).
+- Exit: discovery mean in Grok's suite measured again, used only as a regression (the fixtures are disclosed), plus a
+  new independent set if Grok provides one.
+
+**M5. Full guided F35 collection on hardware** (operator)
+- IRX4 first, then the same engine on the Sonoff.
+- Exit: the result reproduces the regression references (section 4) without F35 assumptions in the code. Differences
+  are explained or recorded.
+
+**M6. Receive-path extensions** (software, then HW)
+- Fractional channel plan, nRF24 blind 1M/2M, A7105 ID probing, CYRF SOP probing.
+- Reuse the upstream sources Grok tabulated in §5; only once M2 shows the base paths work.
+
+The P-51 remains an independent evaluation case (`docs/contributors/P51_PREREGISTRATION.json`). It is collected
+whichever pathway is available, and nothing above depends on it.
+
+## 3. Reuse map
+
+| Need | Reused from | Status |
+|---|---|---|
+| USB output on the IRX4 | HOPDIAG 3.4.1 ring (`SGF22_nrf24l01.ino`, F35_HOPDIAG_USB) | ported |
+| USB build option, bootloader layout | HOPDIAG `mkdiag_usb.sh` → board `debug_option=native`; Codex `tools/build_irx4_candidate.py` | in use |
+| Host serial plumbing | HOPDIAG-NG `link.py` / `identify.py` (same port settings as HOPDIAG `hdlab.py`) | in use |
+| Receive register sequences | upstream MULTI drivers; mpm-bench presets (DSM bind ported); mpm-v2 `cc2500.c` / `a7105.c` / `cyrf6936.c` | per Grok §5 |
+| Second instrument | mpm-v2 bench firmware unmodified + `mpmv2_bench_adapter.py` | in use |
+| Capture quality rules | capture-check spec 2.1.0 (Python reference) | to wire into sessions (M3) |
+
+## 4. Regression references (not assumptions)
+
+- Historical corpus and payload replay: `corpus/REAL_CAPTURE_MANIFEST.json`, `corpus/PAYLOAD_REPLAY.json`.
+- 18 Dec Sonoff captures: `tests/fixtures/sonoff_f35_stock_*`.
+- October XN297Dump archive and the SGF22-family dumps (research census).
+- The capture-check golden vectors.
+- **To add:** the 19 Dec physical XN297Dump recorder session (files and notes), with SHA-256, as a frozen reference.
+
+The engine may be tested against these. It may not contain their values (addresses, channels, periods) as constants.
+
+## 5. Not repeated (completed elsewhere)
+
+- Grok: `HOPDIAG_RX_FIRMWARE_COMPATIBILITY_INVESTIGATION.md` (do_version, metadata, recovery, stop-gate);
+  `HOPDIAG_ROADMAP_DELTA_AUDIT.md` (P0–P2, four-chip obstacles, upstream implementations); confidence-math review;
+  the independent acceptance suite `cfa5d7d`.
+- Codex: `results/irx4_build_b51f266/HANDOFF.md` (compile check, linkage finding, XN297Dump artifact); TX offline API
+  and protocol-spec schema (parked).
+- Claude: `docs/upstream/MPM_BENCH_REUSE.md`, `docs/upstream/FIRMWARE_PATHWAYS_INVENTORY.md` (component inventory),
+  `docs/contributors/CAPTURE_CHECK_SPEC.md`.

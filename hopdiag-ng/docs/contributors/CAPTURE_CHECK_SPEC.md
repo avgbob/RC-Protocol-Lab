@@ -1,5 +1,8 @@
 # Capture check: behavioural specification, version 2.1.0 (`hdng-capture-check/2`)
 
+> The browser recorder that uses the JavaScript implementation is legacy (frozen; `docs/ROADMAP.md`). The Python
+> reference stays in use for per-acquisition checks in host-controlled sessions.
+
 One specification, two implementations:
 - `host/hdcoll/capture_check.py`: the Python reference, used by HOPDIAG-NG.
 - `contrib/web/capture_check.js`: JavaScript, used inside the sniffer_web page.

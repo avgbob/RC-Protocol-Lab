@@ -76,7 +76,7 @@ with both agents' history and tests.
 - **Offline TX simulation** needs a locally built `unit_host` (Codex's `tools/build_tx_offline.py`, MSVC); the
   application runs it only when started with `--unit-host`. The packaged candidate contains no executable.
 
-## A4. Roadmap, reconciled (19 Dec)
+## A4. Roadmap, reconciled (19 Dec) — superseded by `docs/ROADMAP.md` (host-controlled receive-only IRX4 first)
 
 | Item | State now |
 |---|---|
