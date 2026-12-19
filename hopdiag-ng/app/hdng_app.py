@@ -332,11 +332,25 @@ def main():
     if os.environ.get("PYTHONHASHSEED") != "0":
         # the engine breaks ties between equally strong channels in set order; a fixed hash seed makes two runs on the
         # same captures choose the same channel
+        import signal  # noqa: PLC0415
         import subprocess  # noqa: PLC0415
+        child = subprocess.Popen([sys.executable] + sys.argv, env=dict(os.environ, PYTHONHASHSEED="0"))
+
+        def _end(*_):                      # never leave the real application running behind a stopped launcher
+            child.terminate()
+        for sig in (signal.SIGTERM, getattr(signal, "SIGBREAK", signal.SIGTERM)):
+            signal.signal(sig, _end)
         try:
-            sys.exit(subprocess.call([sys.executable] + sys.argv, env=dict(os.environ, PYTHONHASHSEED="0")))
+            sys.exit(child.wait())
         except KeyboardInterrupt:
+            try:
+                child.wait(15)
+            except subprocess.TimeoutExpired:
+                child.terminate()
             sys.exit(0)
+        finally:
+            if child.poll() is None:
+                child.terminate()
     ap = argparse.ArgumentParser(description="HOPDIAG-NG Collections (local, offline, receive-only)")
     ap.add_argument("--root", default=os.environ.get("HDNG_COLLECTIONS") or default_root())
     ap.add_argument("--http-port", type=int, default=8765)

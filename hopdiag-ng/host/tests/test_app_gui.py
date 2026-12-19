@@ -32,7 +32,7 @@ root = tempfile.mkdtemp(prefix="hdng_gui_")
 PORT = 8791
 srv = subprocess.Popen([os.environ.get("HDNG_TEST_PYTHON", sys.executable), os.path.join(R, "app", "hdng_app.py"), "--root", root, "--http-port", str(PORT), "--no-browser"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-time.sleep(1.2)
+time.sleep(1.8)
 errors = []
 try:
     with sync_playwright() as p:
@@ -158,8 +158,18 @@ try:
         except Exception as e:  # noqa: BLE001
             check("403" in str(e), "API without the page token is refused")
         br.close()
-finally:
+    # stopping the launcher must also stop the application it started (no process left on the port)
     srv.terminate()
+    srv.wait(20)
+    time.sleep(1.0)
+    import socket
+    sk = socket.socket()
+    free = sk.connect_ex(("127.0.0.1", PORT)) != 0
+    sk.close()
+    check(free, "after the application is stopped nothing is left listening on its port")
+finally:
+    if srv.poll() is None:
+        srv.terminate()
     shutil.rmtree(root, ignore_errors=True)
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

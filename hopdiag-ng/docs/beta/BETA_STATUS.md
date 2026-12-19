@@ -50,13 +50,22 @@ Regression: `test_report_defects.py` (41 checks). The operator's own stored capt
 analysis is obtained with "Re-analyse from stored captures" (it can only use what was captured: the sixth hop channel
 of session S02 was never captured and stays unknown there).
 
-## Requested and NOT started
+## Requested on 19 Dec: where each stands
 
-Received 19 Dec, not begun: (a) real MultiProtocol / RC-Protocol-Lab captures as a first-class corpus with a
-manifest; (b) label-agnostic import of capture dumps; (c) a hypothesis layer with discriminating experiment
-selection; (d) CYRF6936 start-code search. First inventory: the MultiProtocol repository contains no capture logs
-(only the XN297Dump source and its document); the lab repository holds about 100 real capture files (test fixtures,
-the 18 Dec corpus, F35 timing data, the recovered upstream captures with their checksum list).
+| Request | Status |
+|---|---|
+| Real captures as a first-class corpus | **started**: `corpus/REAL_CAPTURE_MANIFEST.json` (532 files, hashes, content-detected formats, unverified labels kept apart, development/held-out split) and a check test. Not done: parsers for the 21 text dumps, simulator scenarios and impairment variants built from real packets |
+| Label-agnostic import of capture dumps | **not started** |
+| Hypothesis layer with discriminating experiment selection | **not started** |
+| CYRF6936 start-code search | **not started** |
+| A7105 direct mode | **investigated: blocked** (below) |
+
+What the inventory shows, plainly: the MultiProtocol repository (pinned a4c78ca) contains no capture logs, only the
+XN297Dump source and its document. This repository holds 69 real capture files. The 48 that have a parser all come
+from ONE link (the two-motor toy aircraft, 18 Dec), which is also the link the engine was developed on. The other 21
+are text dumps recovered from the upstream project's history, with no parser yet. The F35 folders hold transmit
+diagnostics and logic-analyzer records, not passive captures. So today there is **no held-out real capture with a
+parser**; every held-out claim in this candidate rests on simulation.
 
 **A7105 direct mode: blocked by board routing (from the driver source, schematic not inspected).** `Pins.h` defines
 only a chip-select for the A7105 on the STM32 board, and `A7105_SetTxRxMode` drives both of the chip's GIO pins as
