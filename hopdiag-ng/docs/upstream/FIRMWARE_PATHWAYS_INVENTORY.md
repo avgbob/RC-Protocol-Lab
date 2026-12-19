@@ -63,8 +63,10 @@ Pathway B (hdng-rx in the page) follows after the IRX4 hardware gates. The desig
 **Pathway A firmware (identified by Codex, 90a096b):** `mm-stm-xn297dump-usbdebug-v1.3.4.77.bin`, 59,116 bytes, SHA-256
 `dac441a3…bf9bb2`, from avgbob/DIY-Multiprotocol-TX-Module `xn297dump-auto-fixes` 0a44b6ff (Actions run 50358761601,
 artifact 17253499512). Its footer reports version 1.3.4.77, native USB debug, the bootloader flags and application base
-0x08002000. It is transmit-capable MultiProtocol firmware, used listen-only with the XN297Dump model selected. The
-recorder reports the version the module prints, and the test package checks the file's hash (it does not flash).
+0x08002000. It is transmit-capable MultiProtocol firmware, used listen-only with the XN297Dump model selected. It is the
+**expected** build, not a validated one, until a physical capture has passed. The recorder shows the version the module
+prints, but only as information: other builds can report the same version, so the version is never a gate or a proof.
+The file is identified by its SHA-256 (the package's read-only file check); nothing flashes.
 The P-51 collection does not depend on the dedicated RX firmware.
 
 sniffer_web defines each radio system as a command recipe and finds its device through `info` (`bench=1 sniffer=N`).

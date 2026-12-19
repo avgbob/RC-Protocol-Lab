@@ -53,7 +53,7 @@ FW = {"name": "mm-stm-xn297dump-usbdebug-v1.3.4.77.bin", "bytes": 59116,
       "body_sha256": "8af52eca9a292da06e52c325b852d208585de59be100fc8a5873e7c8b2bbce5a",
       "source": "avgbob/DIY-Multiprotocol-TX-Module branch xn297dump-auto-fixes, commit 0a44b6ff98868c017fbf0b0df0f4a7a47d634e8c",
       "build": "GitHub Actions run 50358761601, artifact 17253499512 (multi-test-build)", "version": "1.3.4.77"}
-CHECK_FW_PY = '''"""Checks that a firmware file is the XN297Dump USB-debug build this recorder was tested with. Reads the file only:
+CHECK_FW_PY = '''"""Checks that a firmware file is the expected XN297Dump USB-debug build for this recorder. Reads the file only:
 it never opens a serial port and never flashes anything."""
 import hashlib, os, sys
 EXPECT = %r
@@ -64,9 +64,10 @@ d = open(p, "rb").read()
 h = hashlib.sha256(d).hexdigest()
 print("file:   %%s\\nbytes:  %%d\\nsha256: %%s" %% (os.path.basename(p), len(d), h))
 if h == EXPECT["sha256"] and len(d) == EXPECT["bytes"]:
-    print("OK: this is %%s (MULTI %%s, XN297Dump with USB debug output)." %% (EXPECT["name"], EXPECT["version"]))
+    print("OK: this file is the expected build %%s (MULTI %%s, XN297Dump with USB debug output)." %% (EXPECT["name"], EXPECT["version"]))
+    print("This checks the file only, not what is installed on a module.")
     sys.exit(0)
-print("NOT the tested build. Expected %%s, %%d bytes, sha256 %%s." %% (EXPECT["name"], EXPECT["bytes"], EXPECT["sha256"]))
+print("NOT the expected build. Expected %%s, %%d bytes, sha256 %%s." %% (EXPECT["name"], EXPECT["bytes"], EXPECT["sha256"]))
 sys.exit(1)
 ''' % FW
 CHECK_FW_CMD = '''@echo off
@@ -83,7 +84,7 @@ What this is
   XN297Dump DEBUG firmware, and an automatic check of every recording as it ends. Receive only: the page opens the
   module's USB port and never writes to it (tested: zero bytes written). It installs no firmware.
 
-Firmware this recorder was prepared with (the page does not install firmware)
+Expected firmware for this recorder (the page does not install firmware)
   File:     {fw_name}   ({fw_bytes} bytes)
   SHA-256:  {fw_sha}
   Source:   {fw_source}
@@ -102,8 +103,12 @@ Firmware this recorder was prepared with (the page does not install firmware)
   flying. The dedicated HOPDIAG receive firmware is NOT needed for this recorder; its hardware validation is a separate
   track.
 
-  When the page connects while the module starts, it shows the version it reports. "Firmware 1.3.4.77: the tested
-  build" confirms the match. If the module was already running, no version is shown; that is normal.
+  "Expected", not "tested": this build has not yet been validated by a physical capture. Your F35 session is that test.
+
+  When the page connects while the module starts, it shows the version the module reports. A matching version (1.3.4.77)
+  is consistent with the expected build but does NOT prove it: other builds can report the same version. What proves
+  the file is its SHA-256 (Check-Firmware-File.cmd); what is on the module is the file you loaded. If the module was
+  already running when the page connected, no version is shown; that is normal.
 
 Before you start
   * Propellers off or motors unplugged, aircraft on the table, for the whole session.
@@ -139,7 +144,7 @@ Files
   Toy-Aircraft-Recorder.html   the page (sha256 {sha})
   Start-Recorder.cmd           fallback launcher (serves the page on 127.0.0.1 only)
   Check-Contribution.cmd       re-check a saved zip with the Python implementation
-  Check-Firmware-File.cmd      check a firmware .bin against the tested build (reads the file only)
+  Check-Firmware-File.cmd      check a firmware .bin against the expected build (reads the file only)
   checker\\                     the Python capture check (spec {ver}) and the importer it uses
   LICENSE-NOTES.txt            licences and attribution
 '''

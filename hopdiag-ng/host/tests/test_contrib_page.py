@@ -101,7 +101,9 @@ with tempfile.TemporaryDirectory() as T:
         feed(page, "Multiprotocol version: 1.3.4.77\nProtocol selected: 63, sub proto 0, rxnum 0, option 0\nXN297 dump, address length=5, bitrate=250K\n")
         page.wait_for_timeout(200)
         check("sending XN297Dump output" in page.inner_text("#st-multi"), "XN297Dump output recognised")
-        check("Firmware 1.3.4.77: the tested build" in page.inner_text("#st-multi"), "the tested firmware build is reported")
+        stx = page.inner_text("#st-multi")
+        check("reports version 1.3.4.77, the version of the expected firmware build" in stx and "doesn't prove" in stx
+              and "tested" not in stx, "the reported version is named as the expected build's version, not as proof")
         check(page.locator("#f-system").is_disabled(), "the system is fixed while a MULTI module is connected")
         page.fill("#f-aircraft", "SAYZON F35 (simulated contributor)")
         page.fill("#f-radio", "Q X7 + IRX4 Plus")
@@ -123,6 +125,18 @@ with tempfile.TemporaryDirectory() as T:
         check(page.evaluate("window.__opened.baudRate") == 115200, "opened at 115200")
         check(not errors, "no page errors: %s" % errors[:2])
 
+        # another version: shown, never a gate (recording works the same)
+        page3 = ctx.new_page()
+        page3.goto("file://" + html)
+        page3.click("#b-multi")
+        page3.wait_for_timeout(150)
+        page3.evaluate("t => window.__feed(t)", "Multiprotocol version: 1.3.4.60\nXN297 dump, address length=5, bitrate=250K\n")
+        page3.wait_for_timeout(200)
+        st3 = page3.inner_text("#st-multi")
+        check("reports version 1.3.4.60; the expected firmware build is 1.3.4.77" in st3 and "You can record" in st3,
+              "a different reported version is shown without blocking: %s" % st3[:90])
+        said = record(page3, 0, E.lines_part(E.f35("20261002-035844"), 0, 0.5))
+        check("✓ Good recording" in said, "recording and checking work the same with another reported version")
         # a HOPDIAG 3.x module is refused (it transmits whenever the radio drives it)
         page2 = ctx.new_page()
         page2.goto("file://" + html)
@@ -141,7 +155,7 @@ with tempfile.TemporaryDirectory() as T:
     res = CK.recheck(CK.read(zp))
     check(res["header"].get("aircraft") == "SAYZON F35 (simulated contributor)", "the aircraft is in the saved file")
     check(res["header"].get("capture-check", "").startswith("hdng-capture-check/2"), "the check version is in the saved file")
-    check(res["header"].get("device") == "multi-xn297dump listen-only fw=1.3.4.77", "the firmware version is in the saved file: %s" % res["header"].get("device"))
+    check(res["header"].get("device") == "multi-xn297dump listen-only fw-reported=1.3.4.77", "the firmware version is in the saved file: %s" % res["header"].get("device"))
     check(len(res["rows"]) == 6 and res["agree"], "Python re-checks all %d recordings and agrees with the page: %s" % (
         len(res["rows"]), [(x["step"], x["python"]["verdict"]) for x in res["rows"]]))
     check(res["still_needed"] == [], "nothing still needed: %s" % res["still_needed"])
