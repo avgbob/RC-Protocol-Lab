@@ -74,7 +74,7 @@ Sources: Grok's compatibility investigation (`research/hopdiag-independent-audit
 | USB route | Maple DFU (`dfu-util -a 2 -d 1eaf:0003`, `maple_upload`) writes the application at `0x08002000` and leaves the 8 KB bootloader. Flash Multi over USB additionally needs a truthful footer; producing one is an open decision for Codex (no flag the image does not implement) |
 | Bootloader re-entry | compiled in (USB CDC `1EAF:0004`, Maple DTR/1EAF and 1200-baud hooks, same as HOPDIAG341_USB); **live-unvalidated** |
 | Recovery | 1. USB DFU re-flash of the operator's known-good image; 2. unplug, start the flasher, replug to catch the bootloader window; 3. hard recovery with BOOT0 high and a 3.3 V serial adapter (`stm32flash`), bootloader at `0x08000000` then the application at `0x08002000`. Never write hdng-rx at `0x08000000` |
-| Image to flash at V4 | **none yet.** The unsigned inspection image is not a validated flashing package. Which file is flashed, and how, is decided at the operator-approved checkpoint |
+| Image to flash at V4 | the reproducible 0.2.1 image `05b46c39…` (25,960 B, Codex `973a53a`), for checkpoint H1 only and only on the operator's approval: `CHECKPOINT_H1_STOPGATE.md`. Still unsigned and inspection-only otherwise |
 
 Smallest safe stop-gate before V7 (Grok §8.2, zero RF): hash check; flash over USB; LED pattern, `1EAF:0004` and one
 `info`; then immediately restore the operator's known-good firmware over USB without BOOT0. All of it is operator-run

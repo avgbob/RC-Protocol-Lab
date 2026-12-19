@@ -36,7 +36,9 @@ validation; nothing below has run on an IRX4 with `hdng-rx`. **Missing** = not i
 | `irx4_rx` source, 0.2.1-candidate | Done | `firmware/irx4_rx`. Receive guard, four-chip receive paths, CYRF DSM bind (`5ec1fb9`), HOPDIAG 3.4.1 non-blocking USB ring (`97f4a55`) |
 | Arduino linkage correction (`static` removed from `out_free` / `out_flush`) | Done | `0f71b87`. Source byte-identical (CRLF) to Codex's successful compile `a923ac93…`; see `results/irx4_build_linkage_fix/README.md` |
 | Compile on Windows, CLI 1.5.1 + `multi4in1:STM32F1@1.3.1` | Done once (Codex, diagnostic copy) | `codex/hopdiag-tx` `90a096b` / `951cbdb`, image `05b46c39…` (25,960 B, unsigned inspection) |
-| **Reproducible compile of the published commit** | **Missing** | Rebuild `0f71b87` with `tools/build_irx4_candidate.py` and record the image hash. Two rebuilds (ideally two hosts) must give the same image. Linux and macOS have never been compiled. This workspace cannot download the Arduino toolchain |
+| Reproducible Windows compile of the published commit | **Done (M0, Codex `973a53a`)** | Two unchanged-source builds of `23af1fe` gave identical 25,960-byte images, SHA-256 `05b46c39…829a86` (`results/irx4_build_23af1fe/HANDOFF.md`). The image stays **unsigned and inspection-only** until H1 / V4–V9 pass. Linux and macOS have still never been built |
+| C firmware simulation in the build environment | **Outstanding** | `test_irx4_firmware_sim.py` was skipped on Windows (no C compiler). It passes with gcc in this Linux workspace, which does not replace running it in the build environment |
+| Command parity (11 verbs: firmware, host allowlist, simulator) | Done (Codex) | Says nothing about timing, RSSI calibration, USB loss or CYRF reception |
 | Build metadata / footer policy, `do_version` root cause, EdgeTX acceptance | Done (Grok) | `HOPDIAG_RX_FIRMWARE_COMPATIBILITY_INVESTIGATION.md` §4–7: unsigned image, flashed over USB DFU, never through the radio menu |
 | Firmware identification on the port | Done (sim, pty) | `host/irx4/identify.py`: UNIDENTIFIED / TRANSMIT-CAPABLE / RECEIVE-ONLY. RECEIVE-ONLY only from the `info` reply. HOPDIAG 3.x and MULTI debug builds are recognised |
 
@@ -104,12 +106,13 @@ Obstacles and upstream sources are tabulated in Grok's `HOPDIAG_ROADMAP_DELTA_AU
 
 ## 2. Milestones (in order; each exits only on its criteria)
 
-**M0. Reproducible build** (operator, offline, no hardware)
+**M0. Reproducible build: COMPLETE (Codex `973a53a`, image `05b46c39…`, 25,960 B).** Original plan kept below.
 - Rebuild `0f71b87` twice with `tools/build_irx4_candidate.py`. Record CLI and core versions, source hashes and image
   hash. Equal hashes, or a documented reason.
 - Exit: one recorded image hash for 0.2.1. Nothing is published as a flashing package.
 
-**M1. Stop-gate on the IRX4** (operator approval per step; zero RF)
+**M1. Stop-gate on the IRX4** (operator approval per step; zero RF). **Prepared:** `docs/hardware/CHECKPOINT_H1_STOPGATE.md`
+(exact image and hash, restore images with hashes, steps H1-0 to H1-8).
 - Save the current module image first.
 - Flash over USB DFU. Check enumeration `1EAF:0004`, the LED pattern and identification `RECEIVE-ONLY`.
 - Run the `chip` probe for all four ICs, then restore flight firmware over USB only.
