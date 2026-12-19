@@ -45,6 +45,12 @@ check([(u["control"], u["bytes"]) for u in cf.get("unresolved_encodings", [])] =
 check(cf.get("repeats_not_independent") and all(f["status"] != "REPRODUCED" for f in cf.get("fields", [])),
       "a repeat served from the same recording is not counted as an independent repetition")
 check(F["control_fields"]["label"] != "MEASURED", "control_fields is not MEASURED while an encoding is open (%s)" % F["control_fields"]["label"])
+# P0-1 (Grok roadmap delta audit 8ddbc95): an unsuccessful acquisition is never cited as positive evidence
+outc = {e["id"]: e.get("outcome") for e in s.index()}
+bad = {fid: [a for a in F[fid]["evidence"] if outc.get(a) != "completed"] for fid in ("fields", "byte_roles", "control_fields") if fid in F}
+check(not any(bad.values()), "fields, byte_roles and control_fields cite only completed acquisitions (%s)" % bad)
+gaps = cf.get("experiments_not_completed", []) + F["fields"]["value"].get("steps_not_completed", [])
+check(any(g["outcome"] == "corpus_gap" for g in gaps), "the corpus-gap experiment is recorded separately (%s)" % [(g.get("position") or g.get("step"), g["outcome"], g["capture"]) for g in gaps])
 inv = s.load("inventory.json")
 check(inv["captures"]["total"] == len(s.index()) > 40 and inv["captures"]["classes"].get("not recorded", 0) > 0,
       "%d requests stored; corpus gaps kept as their own class (%s)" % (len(s.index()), inv["captures"]["classes"]))

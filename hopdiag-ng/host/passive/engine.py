@@ -906,14 +906,18 @@ class Engine:
         nb = self.k["len_link"]
         per_step = {"rest": rest_pts}
         timed = []                      # (t, plaintext) over all guided steps, for byte roles
-        evid = []
+        evid, not_done = [], []
         for cname, kind in self.controls:
             for pos, txt in CONTROL_STEPS.get(kind, []):
                 ctl = {cname: pos}
                 phase = "link_%s_%s" % (cname, pos)
                 self.set_phase(phase, "Move %s to %s and hold it." % (cname.upper(), txt), ctl)
                 aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s" % (cname, pos))
-                evid.append(aid)
+                if res.get("outcome") == "completed":
+                    evid.append(aid)                 # positive evidence: only acquisitions that completed
+                else:                                # a corpus gap / refusal is recorded, never cited as evidence
+                    not_done.append({"step": "%s=%s" % (cname, pos), "capture": aid, "outcome": res.get("outcome"),
+                                     "note": res.get("note")})
                 out, st = self.transfer(caps)
                 timed += [(o["t"], o["plaintext"]) for o in out if "t" in o and o["plaintext"][:1] == (rest_pts[0][:1] if rest_pts else o["plaintext"][:1])]
                 per_step["%s=%s" % (cname, pos)] = [o["plaintext"] for o in out if o["plaintext"][:1] == rest_pts[0][:1]] if rest_pts else [o["plaintext"] for o in out]
@@ -989,15 +993,15 @@ class Engine:
                            "(total variation >= 0.5) and the medians of the two positions differ by at least half of the wider "
                            "interquartile range; bytes that change with more than one control are listed as checks/mixes",
                    "contrast_tvd": {str(i): d for i, d in contrast.items() if any(x >= 0.2 for x in d.values())},
-                   "frames_per_step": {k: len(v) for k, v in per_step.items()}}, evid)
-        self.control_fields(ch, nb, per_step, L, evid)
+                   "frames_per_step": {k: len(v) for k, v in per_step.items()}, "steps_not_completed": not_done}, list(evid))
+        self.control_fields(ch, nb, per_step, L, list(evid))
         # byte roles over the whole guided sequence: constant / state / dominant-with-episodic-variants / variable
         if len(timed) >= 30:
             roles = byte_roles.classify(timed)
             flagged = {i: r for i, r in roles.items() if r["role"] in ("state", "dominant")}
             self.find("byte_roles", "MEASURED" if flagged else "INFERRED",
                       byte_roles.summary(roles) + ("" if flagged else " (no held-state bytes seen during this sequence)"),
-                      {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, evid)
+                      {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, list(evid))
         self.set_phase("link_rest", "All controls back to rest.")
 
     def control_fields(self, ch, nb, per_step, L, evid):
@@ -1013,7 +1017,8 @@ class Engine:
         bf = ((fd.get("fields") or {}).get("value") or {}).get("assigned") or {}
         akw = {"known_checks": known, "byte_fields": bf}
         res = CA.analyse(per_step, self.controls, L, **akw)
-        ran = []
+        evid = list(evid)                       # own copy: the caller's evidence list is never changed here
+        ran, failed = [], []
         if res["requests"] and len(self.acq) + 6 < self.budget_acq:
             kinds = dict(self.controls)
             for q in res["requests"]:
@@ -1029,7 +1034,12 @@ class Engine:
                     self.decide("Q9b control experiment", "%s %s -> %s" % (q["action"], q["control"], pos), q["why"])
                     self.set_phase("link_%s_%s" % (q["control"], pos), "Move %s to %s and hold it." % (q["control"].upper(), txt),
                                    {q["control"]: pos})
-                    aid, caps, _ = self.raw("Q9b control experiment", ch, self.k["sync"], nb, "%s %s=%s" % (q["action"], q["control"], pos))
+                    aid, caps, r9 = self.raw("Q9b control experiment", ch, self.k["sync"], nb, "%s %s=%s" % (q["action"], q["control"], pos))
+                    if r9.get("outcome") != "completed":
+                        # an unsuccessful experiment (corpus gap, refusal, no response) is kept apart from the evidence
+                        failed.append({"control": q["control"], "action": q["action"], "position": pos, "capture": aid,
+                                       "outcome": r9.get("outcome"), "note": r9.get("note")})
+                        continue
                     evid.append(aid)
                     out, _st = self.transfer(caps)
                     per_step[key] = [o["plaintext"] for o in out if not lead or o["plaintext"][:1] == lead]
@@ -1063,8 +1073,10 @@ class Engine:
             "INFERRED" if res["fields"] else "UNRESOLVED"
         self.find("control_fields", label, desc + ("; " + "; ".join(extra) if extra else "") +
                   ("; control experiments run: %d" % len(ran) if ran else "") +
+                  ("; experiments without data: %s" % [(x["control"], x["position"], x["outcome"]) for x in failed] if failed else "") +
                   ("; still needed: %s" % [(q["control"], q["action"]) for q in open_q] if open_q else ""),
-                  dict(res, experiments_run=ran, rule=CA.__doc__.strip().split("\n\n")[0]), evid)
+                  dict(res, experiments_run=ran, experiments_not_completed=failed,
+                       rule=CA.__doc__.strip().split("\n\n")[0]), evid)
 
     # ================================================================== Q10 timing
     def q_timing(self, ch):
