@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hdng-rx-tx-1",
+  "title": "HOPDIAG-NG frozen RX to TX handoff version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "source",
+    "observations"
+  ],
+  "properties": {
+    "format": {
+      "const": "hdng-rx-tx/1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collection",
+        "session",
+        "analysis",
+        "result_sha256",
+        "provenance"
+      ],
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysis": {
+          "type": "string",
+          "pattern": "^[0-9]{3,}$"
+        },
+        "result_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "provenance": {
+          "const": "RECORDED"
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "required": [
+        "rate",
+        "framing",
+        "check_coverage",
+        "inner_check",
+        "link_channel",
+        "membership_link_rest",
+        "fields",
+        "byte_roles",
+        "identities",
+        "timing",
+        "duplicates",
+        "hop_timing",
+        "frames_startup",
+        "frames_tx_on"
+      ],
+      "propertyNames": {
+        "enum": [
+          "rate",
+          "framing",
+          "check_coverage",
+          "inner_check",
+          "link_channel",
+          "membership_link_rest",
+          "fields",
+          "byte_roles",
+          "identities",
+          "timing",
+          "duplicates",
+          "hop_timing",
+          "frames_startup",
+          "frames_tx_on",
+          "control_fields",
+          "link_transition"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/observation"
+      }
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "record_sha256",
+        "lines_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^A[0-9]{3,5}$"
+        },
+        "record_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "lines_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source_label",
+        "finding_id",
+        "value",
+        "captures"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "measured",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "source_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finding_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {},
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capture"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unknown"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "value": {
+            "type": "object"
+          },
+          "captures": {
+            "minItems": 1
+          },
+          "finding_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
