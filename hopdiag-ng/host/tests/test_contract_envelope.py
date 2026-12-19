@@ -13,7 +13,11 @@ import tempfile
 H = os.path.dirname(os.path.abspath(__file__))
 R = os.path.abspath(os.path.join(H, "..", ".."))
 sys.path[:0] = [os.path.join(R, "host", d) for d in ("hdcoll", "imports", "hypotheses", "passive")] + [os.path.join(R, "sim")]
-import jsonschema  # noqa: E402
+try:
+    import jsonschema  # noqa: E402
+except ImportError:
+    print("SKIPPED: needs the jsonschema package (development check only; the application does not use it)")
+    sys.exit(0)
 import contract as C  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402

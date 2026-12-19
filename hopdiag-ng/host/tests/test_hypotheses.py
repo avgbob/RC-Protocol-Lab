@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hypothesis layer (hdng-hypotheses/2) regression tests.
+"""Hypothesis layer (hdng-hypotheses/3) regression tests.
 
 Cases
   1. one-feature overlap: a shared 250 kbit/s rate alone never names a protocol (the S06 / Q303 defect)
@@ -81,7 +81,7 @@ s = c.new_session("sim", {"kind": "sim", "world": "demo250k"}, {"seconds": 4.0})
 r = RN.Runner(s, "sim", controls=[("throttle", "oneway"), ("steering", "centred")], seconds=4.0, world="demo250k", auto_operator=True)
 r.run()
 h = s.load("hypotheses.json")
-check(r.status == "finished" and h["format"] == "hdng-hypotheses/2" and not h["named"] and "Q303" in [x["protocol"] for x in h["contradicted"]],
+check(r.status == "finished" and h["format"] == "hdng-hypotheses/3" and not h["named"] and "Q303" in [x["protocol"] for x in h["contradicted"]],
       "demo250k now: nothing named, Q303 contradicted (%s)" % h["abstain_reason"])
 # 9 ------------------------------------------------------------------ simulator provenance
 meta = s.meta()
@@ -138,11 +138,15 @@ if dump:
     import flow  # noqa: E402
     si = flow.import_dump(c, dump[0])
     h = si.load("hypotheses.json")
-    check(h["named"] and h["leading"] == ["SGF22"], "real positive (RECORDED XN297Dump of an SGF22-family transmitter): SGF22 named (%s)" %
-          [(x["feature"]) for x in find(h, "SGF22")["supports"]])
+    # hypotheses/3: payload length and channels never name a protocol; the true protocol must be listed first and the
+    # next experiment must seek a structural feature
+    check(not h["named"] and h["consistent"][0]["protocol"] == "SGF22" and "structural" in h["abstain_reason"],
+          "real SGF22-family dump (RECORDED, payload level): not named on payload length and channels; SGF22 listed first of %d (%s)" % (
+              len(h["consistent"]), [x["feature"] for x in find(h, "SGF22")["supports"]]))
     ne = h["next_experiment"]
-    check(ne["candidates"] == ["SGF22"] and (ne["abstain"] or ne["choice"]["if_none_match"]),
-          "single named candidate: tested against the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
+    import hyp as _h  # noqa: E402
+    check(not ne["abstain"] and any(_h.STRUCTURAL & {t.get("experiment")} for t in [ne["choice"]]) and ne["choice"]["if_none_match"],
+          "the next experiment seeks structural evidence and keeps the not-in-database alternative (%s)" % ne["choice"]["experiment"])
 else:
     print("SKIP real positive: research folder not present (package without the research tree)")
 syn = {"bitrate": O([250000]), "framing_family": O(["XN297"]), "check": O(["crc16_0x1021"]), "bind_channels": O([2402])}

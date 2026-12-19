@@ -64,14 +64,14 @@ check(all("not_possible" in next(f for f in x[2]["findings"] if f["id"] == "impo
 # ---------------------------------------------------------------- scoring against the census grouping (after the freeze)
 inf = [x for x in rows if "/in_family_stock/" in x[0]["path"]]
 big = [x for x in inf if x[4]["parsed"] >= 30]
-lead = {os.path.basename(x[0]["path"])[:28]: x[3]["leading"] for x in big}
+lead = {os.path.basename(x[0]["path"])[:28]: [c["protocol"] for c in x[3]["consistent"][:1]] for x in big}   # hypotheses/3: first listed
 hit = [k for k, v in lead.items() if "SGF22" in v]
 print("     in-family dumps with >= 30 packets: %d; SGF22 among the leading candidates in %d; unique leader in %d" % (
     len(big), len(hit), sum(v == ["SGF22"] for v in lead.values())))
 for k, v in lead.items():
     if "SGF22" not in v:
         print("     MISS  %s -> leading %s" % (k, v[:6]))
-check(len(hit) >= 4, "SGF22 is a leading candidate for the in-family dumps from the bytes alone (%d of %d)" % (len(hit), len(big)))
+check(len(hit) >= 4 and not any(x[3]["named"] for x in big), "SGF22 listed first for the in-family dumps from the bytes alone (%d of %d), and never named on payload length and channels" % (len(hit), len(big)))
 out = [x for x in rows if "/out_of_family_stock/" in x[0]["path"]]
 fp = [os.path.basename(x[0]["path"])[:24] for x in out if x[3]["leading"] == ["SGF22"]]
 check(not fp, "no out-of-family dump gets SGF22 as its only leading candidate (false positives: %s)" % fp)
@@ -129,9 +129,9 @@ check(load(s, "label_comparison.json")["comparison"][0]["verdict"].startswith("u
 h = big[0][3]
 ne = h["next_experiment"]
 # hypotheses/2: a single named candidate is still tested against the not-in-database alternative
-check(h["leading"] == ["SGF22"] and (ne["abstain"] and "not-in-database" in ne["reason"] or not ne["abstain"] and ne["candidates"] == ["SGF22"] and ne["alternative"]),
-      "one named candidate: the experiment (if any) is chosen against the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
-amb = next(x for x in out if len(x[3]["leading"]) >= 3)
+check(not h["named"] and (ne["abstain"] or ne["alternative"] and ne["choice"]["if_none_match"]),
+      "nothing named: the experiment (if any) separates the listed candidates and the not-in-database alternative (%s)" % (ne.get("reason") or ne["choice"]["experiment"]))
+amb = next(x for x in out if len(x[3]["consistent"]) >= 3)
 ne = amb[3]["next_experiment"]
 check(not ne["abstain"] and ne["choice"]["separates"] and len(ne["choice"]["predictions"]) >= 2 and ne["choice"]["expected_survivors"] < len(ne["candidates"])
       and ne["choice"]["inconclusive_if"] and ne["choice"]["feasibility"],
