@@ -38,8 +38,11 @@ def _irx4(mode):
         {"chip_id": "a7105", "bitrates_bps": {"mode": "discrete", "min": None, "max": None, "values": [500000, 250000, 125000]},
          "max_capture_bytes": 64, "sync_bits_supported": [32], "limits": [src["chips"]["a7105"]["raw_capture"]],
          "evidence": {"capture": ev}},
-        {"chip_id": "cyrf6936", "bitrates_bps": {"mode": "discrete", "min": None, "max": None, "values": []}, "max_capture_bytes": None,
-         "limits": [src["chips"]["cyrf6936"]["raw_capture"]], "evidence": {"capture": "not available"}},
+        {"chip_id": "cyrf6936", "bitrates_bps": {"mode": "discrete", "min": None, "max": None, "values": []}, "max_capture_bytes": 16,
+         "limits": [src["chips"]["cyrf6936"]["raw_capture"],
+                    "packet capture only for DSM bind frames (fixed public code, preset dsmbind, firmware 0.2.1-candidate); "
+                    "data frames need the transmitter's SOP and data codes"],
+         "evidence": {"capture": "DSM bind frames only; firmware simulation (test_irx4_cyrf_dsmbind), not run on hardware"}},
     ]
     ops = [{"id": "rx.raw", "chip_id": "nrf24", "available": True, "validation_level": v},
            {"id": "rx.raw", "chip_id": "cc2500", "available": True, "validation_level": v},
@@ -48,7 +51,11 @@ def _irx4(mode):
            {"id": "survey.rssitrace", "chip_id": "cc2500", "available": True, "validation_level": v},
            {"id": "survey.rssiscan", "chip_id": "cyrf6936", "available": True, "validation_level": v},
            {"id": "rx.raw", "chip_id": "cyrf6936", "available": False, "validation_level": v,
-            "limits": ["no unsynchronised receive mode"]}]
+            "limits": ["no unsynchronised receive mode"]},
+           {"id": "rx.raw.dsm_bind", "chip_id": "cyrf6936", "available": True, "validation_level": v,
+            "limits": ["DSM bind frames only: fixed public code (PN row 0, column 8), 64-chip SDR, no SOP, no length, no CRC; "
+                       "16 bytes; the channel must be found first (bind channel is chosen by the transmitter)"],
+            "upstream": "DIY-Multiprotocol-TX-Module DSM.ino via mpm-bench preset dsmbind (cca9d64), GPL-3.0"}]
     return {"format": FORMAT, "instrument_id": "irx4-plus-hdng-rx", "display_name": src["instrument"] + (" (simulated)" if mode == "sim" else ""),
             "role": "default", "tx_policy": "never", "validation_level": v,
             "transport": {"kind": "sim" if mode == "sim" else "usb-cdc", "baud": None},

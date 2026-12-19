@@ -4,6 +4,10 @@
  *   hdrx_sim <air file>        stdin: host command lines; stdout: firmware lines
  *
  * air file, one frame per line:   <t_us> <channel> <bit rate> <dBm> <n bits> <hex, most significant bit first>
+ *   CYRF6936 DSSS frames are modelled after despreading: the first 64 bits name the 64-chip data code the transmitter used
+ *   (its 8 code bytes in transmission order), the rest are the data bits. The model receives such a frame only when the
+ *   chip is armed (RX_CTRL RX_GO), tuned to its channel, in 64-chip SDR mode with that data code loaded. It is a model of
+ *   the register interface, not of DSSS correlation.
  *
  * SAFETY ORACLE: the models abort (exit code 3, "!TX ..." on stderr) on any transmit strobe, transmit state, transmit
  * FIFO write or front-end PA setting. The tests assert the simulation never aborts and the guard counter stays 0.
@@ -148,7 +152,24 @@ static void a7_update(void)
 }
 
 /* CYRF6936 */
-static uint8_t cy[0x40];
+static uint8_t cy[0x40], cy_code[16], cy_buf[64], cy_n, cy_rd, cy_st;
+static int cy_rx; static uint64_t cy_since;
+static void cy_update(void)
+{
+	int i, j;
+	if (!cy_rx || (cy[0x03] & 0x38) != 0x38) return;              /* armed, 64-chip codes, SDR */
+	for (i = 0; i < nfr; i++) {
+		const frame_t *f = &fr[i]; uint8_t code[8];
+		if (f->t < cy_since || f->ch != cy[0x00] || f->dbm < -95 || f->nbits < 64 + 8) continue;
+		if (fend(f) > now_us) break;
+		for (j = 0; j < 64; j++) code[j / 8] = (uint8_t)((code[j / 8] << 1) | f->bits[j]);
+		if (memcmp(code, cy_code, 8)) continue;
+		cy_n = (uint8_t)((f->nbits - 64) / 8 > 64 ? 64 : (f->nbits - 64) / 8);
+		take(f, 64, cy_buf, cy_n); cy_rd = 0; cy_st = 0x02; cy_rx = 0;
+		cy[0x13] = (uint8_t)((f->dbm + 100) / 2 < 0 ? 0 : (f->dbm + 100) / 2 > 31 ? 31 : (f->dbm + 100) / 2);
+		return;
+	}
+}
 
 static uint8_t a7_pending; static int a7_reading;
 
@@ -254,11 +275,21 @@ uint8_t hal_spi(uint8_t o)
 			if (reg == 0x01 || reg == 0x20) violation("cyrf6936 transmit length or buffer write");
 			if (reg == 0x0F && (((o >> 2) & 7) == 2 || ((o >> 2) & 7) == 5)) violation("cyrf6936 end state transmit");
 			if (reg == 0x0E && (o & 0x80)) violation("cyrf6936 front end set to transmit");
-			if (reg == 0x1D && (o & 1)) { memset(cy, 0, sizeof cy); cy[0x10] = 0xA5; }
+			if (reg == 0x03 && (o & 0x07)) violation("cyrf6936 PA setting above 0");
+			if (reg == 0x1D && (o & 1)) { memset(cy, 0, sizeof cy); cy[0x10] = 0xA5; cy_rx = 0; }
+			else if (reg == 0x23) { if (k <= 16) cy_code[k - 1] = o; }
+			else if (reg == 0x05) { cy[reg] = o; if (o & 0x80) { cy_rx = 1; cy_since = now_us; cy_st = 0; cy_n = 0; } }
+			else if (reg == 0x29) { cy[reg] = o; if (o & 0x20) cy_rx = 0; }
+			else if (reg == 0x07) { if (o & 0x80) cy_st &= (uint8_t)~0x02; else cy_st = 0; }
 			else cy[reg] = o;
 		} else {
 			int reg = xcmd & 0x3F;
-			if (reg == 0x13) { int v = (air_level(cy[0] * 3) + 100) / 2; r = (uint8_t)(v < 0 ? 0 : v > 31 ? 31 : v); }
+			cy_update();
+			if (reg == 0x07) r = cy_st;
+			else if (reg == 0x09) r = cy_n;
+			else if (reg == 0x21) { r = cy_rd < cy_n ? cy_buf[cy_rd] : 0; if (k >= 1) cy_rd++; }
+			else if (reg == 0x13 && !cy_rx) r = cy[0x13];
+			else if (reg == 0x13) { int v = (air_level(cy[0] * 3) + 100) / 2; r = (uint8_t)(v < 0 ? 0 : v > 31 ? 31 : v); }
 			else r = cy[reg];
 		}
 		return r;

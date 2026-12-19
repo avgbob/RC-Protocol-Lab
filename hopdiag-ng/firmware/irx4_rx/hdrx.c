@@ -16,7 +16,7 @@ static uint32_t guard_trips, n_raw, n_drop, n_ovf;
 static uint8_t scan_ch, scan_last;
 static uint32_t scan_ms, t_end, trace_gap, burst_t0, burst_last, trace_t0;
 static int16_t burst_max;
-static uint8_t in_burst, cc_insync;
+static uint8_t in_burst, cc_insync, cyr_bind;
 static uint32_t cc_t;
 static char line[80];
 static uint8_t line_n;
@@ -320,17 +320,79 @@ static void a71_poll(void)
 	strobe(A71, 0xC0);
 }
 
-/* ------------------------------------------------------------------ CYRF6936 (energy survey only) */
+/* ------------------------------------------------------------------ CYRF6936
+ * Energy survey on any channel. Packet capture only for DSM bind frames, the one CYRF6936 transmission that uses a fixed,
+ * public DSSS code (no transmitter-specific SOP / data codes): "preset dsmbind". The receive register values and the
+ * bind code (PN row 0, column 8) are those of DSM.ino in DIY-Multiprotocol-TX-Module (GPL-3.0), as loaded by Raphael
+ * Coeffic's mpm-bench "preset dsmbind" (commit cca9d64). Of upstream's DSM_init_vals only the receive-relevant writes
+ * are used: TX_CTRL, TX_LENGTH, TX_OVERRIDE and the preamble are not written, and TX_CFG keeps the code length and data
+ * mode with the PA setting 0. Frames are emitted raw; the bind checksums and the repeated ID are checked on the host. */
+static const uint8_t dsm_bind_code[8] = { 0xD7, 0xA1, 0x54, 0xB1, 0x5E, 0x89, 0xAE, 0x86 };
+static const uint8_t dsm_rx_regs[][2] = {
+	{ 0x05, 0x00 },    /* RX_CTRL: interrupts off until armed */
+	{ 0x28, 0x02 },    /* CLK_EN: force receive clock */
+	{ 0x32, 0x3C },    /* AUTO_CAL_TIME */
+	{ 0x35, 0x14 },    /* AUTOCAL_OFFSET */
+	{ 0x26, 0x08 },    /* XTAL_CFG: start delay */
+	{ 0x06, 0x4A },    /* RX_CFG: LNA on, RX override, fast turn, RX 1 MHz below TX */
+	{ 0x39, 0x01 },    /* ANALOG_CTRL */
+	{ 0x14, 0x02 },    /* EOP_CTRL: 2 EOP symbols */
+	{ 0x12, 0x0A },    /* DATA64_THOLD */
+	{ 0x03, 0x38 },    /* TX_CFG: 64-chip codes, SDR; PA bits 0 (upstream sets the bind power here) */
+	{ 0x10, 0x4A },    /* FRAMING_CFG: SOP off, no length field */
+	{ 0x1E, 0x14 },    /* RX_OVERRIDE: no RX CRC, forced receive data rate, RX synthesiser */
+};
+
+/* the only multi-byte CYRF6936 write: the DATA_CODE register (0x23), which holds the receive correlator's code */
+static void cyr_data_code(const uint8_t *code)
+{
+	uint8_t i;
+	hal_cs(CYR, 0); hal_spi(0x80 | 0x23);
+	for (i = 0; i < 16; i++) hal_spi(code[i & 7]);              /* SDR uses the first 8 bytes; 16 are written, as upstream */
+	hal_cs(CYR, 1);
+}
+
+static void cyr_arm(void) { wr(CYR, 0x29, 0x20); wr(CYR, 0x0F, 0x2C); wr(CYR, 0x29, 0x00); wr(CYR, 0x05, 0x83); }
+
 static const char *cyr_cfg(uint8_t packets)
 {
-	if (packets) return "unsupported cyrf6936 capture needs the transmitter's DSSS codes";
+	uint8_t i;
+	if (packets && !cyr_bind) return "unsupported cyrf6936 capture needs the transmitter's DSSS codes (only preset dsmbind is receivable blind)";
+	if (packets && raw_len > 16) return "len cyrf6936 dsmbind 1..16";
 	if (ch > 98) return "ch cyrf6936 0..98";
 	if (!probe(CYR)) return "chip cyrf6936 not responding";
 	wr(CYR, 0x0E, 0x20);                                            /* front end to receive */
-	wr(CYR, 0x06, 0x4A);
-	wr(CYR, 0x0F, 0x2C);                                            /* end state RX */
+	if (packets) {
+		for (i = 0; i < sizeof dsm_rx_regs / 2; i++) wr(CYR, dsm_rx_regs[i][0], dsm_rx_regs[i][1]);
+		cyr_data_code(dsm_bind_code);
+		wr(CYR, 0x00, ch);
+		cyr_arm();
+	} else {
+		wr(CYR, 0x06, 0x4A);
+		wr(CYR, 0x0F, 0x2C);                                        /* end state RX */
+	}
 	hal_delay_us(1000);
 	return 0;
+}
+
+static void cyr_poll(void)
+{
+	uint8_t st, n, i, r;
+	uint32_t t;
+	st = rd(CYR, 0x07);
+	if ((st & 0x03) == 0x02) st |= rd(CYR, 0x07);                   /* RXC without RXE: read again (upstream debouncing) */
+	if (!(st & 0x03)) return;
+	t = hal_micros();
+	if ((st & 0x07) != 0x02) { n_drop++; cyr_arm(); return; }       /* receive error: nothing emitted */
+	wr(CYR, 0x07, 0x80);                                            /* RXOW before the buffer read */
+	n = rd(CYR, 0x09);
+	r = rd(CYR, 0x13);
+	if (n > 16) { n_ovf++; n = 16; }
+	hal_cs(CYR, 0); hal_spi(0x21);
+	for (i = 0; i < n; i++) pkt[i] = hal_spi(0x00);
+	hal_cs(CYR, 1);
+	if (n) emit_raw(t, pkt, n, (int16_t)(-100 + 2 * (r & 0x1F)), 1, " code=dsmbind t=end uncal=1");
+	cyr_arm();
 }
 
 /* ------------------------------------------------------------------ energy sampling (per chip) */
@@ -413,14 +475,19 @@ static void command(char *l)
 	if (mode != M_IDLE) { err("busy: stop first"); return; }
 	if (!strcmp(w[0], "chip") && n == 2) {
 		uint8_t c;
-		for (c = 0; c < HDRX_NCHIP; c++) if (!strcmp(w[1], chip_name(c))) { stop_all(); chip = c; ok("chip="); o_s(chip_name(c)); o_s(" present="); o_u(chip_ok[c]); o_end(); return; }
+		for (c = 0; c < HDRX_NCHIP; c++) if (!strcmp(w[1], chip_name(c))) { stop_all(); chip = c; cyr_bind = 0; ok("chip="); o_s(chip_name(c)); o_s(" present="); o_u(chip_ok[c]); o_end(); return; }
 		err("chip nrf24|cc2500|a7105|cyrf6936"); return;
 	}
 	if (!strcmp(w[0], "preset") && n == 2) {
 		if (!strcmp(w[1], "nrf250k")) { rate = 250000; dev_hz = 127000; bw_hz = 464000; }
 		else if (!strcmp(w[1], "nrf1m")) { rate = 1000000; dev_hz = 160000; bw_hz = 812000; }
 		else if (!strcmp(w[1], "nrf2m")) { rate = 2000000; dev_hz = 320000; bw_hz = 812000; }
-		else { err("preset nrf250k|nrf1m|nrf2m"); return; }
+		else if (!strcmp(w[1], "dsmbind")) {
+			if (chip != CYR) { err("preset dsmbind is cyrf6936 only"); return; }
+			cyr_bind = 1; ok("preset=dsmbind code=d7a154b15e89ae86 sdr=1 crc=none len=none"); o_end(); return;
+		}
+		else { err("preset nrf250k|nrf1m|nrf2m|dsmbind"); return; }
+		cyr_bind = 0;
 		ok("preset="); o_s(w[1]); o_s(" rate="); o_u(rate); o_end(); return;
 	}
 	if (!strcmp(w[0], "phy") && n >= 2) {
@@ -452,7 +519,7 @@ static void command(char *l)
 	if (!strcmp(w[0], "rxraw") && n == 3) {
 		uint32_t len = num(w[1], &good), t = num(w[2], &good);
 		if (!good || !len || len > 64 || t > 120) { err("rxraw <bytes> <-dBm threshold>"); return; }
-		if (!sync_bits && chip != CC) { err("sync not set (sync none is cc2500 only)"); return; }
+		if (!sync_bits && chip != CC && !(chip == CYR && cyr_bind)) { err("sync not set (sync none is cc2500 only; cyrf6936 needs preset dsmbind)"); return; }
 		raw_len = (uint8_t)len; thr_dbm = (int16_t)(-(int16_t)t);
 		e = cfg(1);
 		if (e) { stop_all(); err(e); return; }
@@ -539,7 +606,7 @@ void hdrx_poll(void)
 		else { line_n = 0; err("line too long"); }
 	}
 	switch (mode) {
-	case M_RAW:   if (chip == NRF) nrf_poll(); else if (chip == CC) cc_poll(); else if (chip == A71) a71_poll(); break;
+	case M_RAW:   if (chip == NRF) nrf_poll(); else if (chip == CC) cc_poll(); else if (chip == A71) a71_poll(); else cyr_poll(); break;
 	case M_SCAN:  scan_step(); break;
 	case M_TRACE: trace_step(); break;
 	default: break;

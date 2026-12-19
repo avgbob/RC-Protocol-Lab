@@ -64,6 +64,23 @@ and its output ring, ported with attribution.** A firmware that can transmit sta
 identification states, so an unmodified mpm-bench on an IRX4 would be usable only through a host-side command
 allowlist, which HOPDIAG does not treat as receive-only.
 
+### 4a. Ported so far (19 Dec, compile and simulation only)
+
+- **CYRF6936 DSM bind capture** (`preset dsmbind`, irx4_rx `0.2.1-candidate`). The one passive CYRF6936 capture that
+  needs no transmitter-specific codes: DSM bind frames use the public code PN row 0 / column 8, 64-chip SDR, no SOP, no
+  length, no CRC. Register values and code come from upstream `DSM.ino` as loaded by mpm-bench `preset dsmbind`.
+  Adaptation, not a copy: of `DSM_init_vals` only the receive-relevant writes are used (TX_CTRL, TX_LENGTH,
+  TX_OVERRIDE and the preamble are not written; TX_CFG keeps code length and data mode with PA bits 0, where upstream
+  writes the bind power). Frames are emitted raw; upstream's bind validity rule (two running sums, ID repeated) stays a
+  host-side known-protocol check, outside blind discovery. Tested only in the register-level simulator
+  (`test_irx4_cyrf_dsmbind.py`: 24 of 24 eligible frames received byte for byte; frames with another code or channel not
+  received; the simulator's safety oracle, which now also aborts on a CYRF PA setting, never fired; guard counter 0).
+  The packaged `0.2.0-candidate` binary is unchanged; no new binary is published.
+- Not ported: DSM data frames (need the transmitter's SOP / data codes and CRC seed, which come from its ID: a
+  follow-up after a bind capture, not blind), A7105 protocol tables (irx4_rx already uses the FLYSKY table; the others
+  differ in values the passive search sets itself), the output ring (irx4_rx's line output has not overflowed in the
+  simulator; revisit after hardware validation).
+
 ## 5. sniffer_web in the collection-first GUI
 
 Reusable, passive: Web Serial connection handling, timed prompts with `@mark` timestamps, per-step notes, the zip
@@ -85,7 +102,7 @@ access needed); recordings made with sniffer_web are imported:
 |---|---|
 | A custom browser capture page | none was written; not needed |
 | HOPDIAG-specific Sonoff firmware | none exists; the upstream bench image is used |
-| `firmware/irx4_rx` | **not retired**: it is the only receive-only firmware with blind-capture commands; extend it with upstream presets |
+| `firmware/irx4_rx` | **not retired**: it is the only receive-only firmware with blind-capture commands; extended with the upstream DSM bind preset (4a) |
 | `host/instruments/mpmv2_bench_adapter.py` | kept: it is the upstream host tool plus HOPDIAG's receive-only guard |
 | IRX4 DFU start procedure in HOPDIAG docs | replace with upstream `mpm_start.py` behaviour (reference) |
 
