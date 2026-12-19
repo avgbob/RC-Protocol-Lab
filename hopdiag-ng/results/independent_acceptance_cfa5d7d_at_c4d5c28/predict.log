@@ -1,0 +1,13 @@
+[predict] ACC-01 (capture_file, recorded-data replay)
+[predict] ACC-02 (recorded_corpus, recorded-data replay)
+[predict] ACC-03 (capture_file, recorded-data replay)
+[predict] ACC-04 (air_timeline, emulator/simulated)
+[predict] ACC-05 (air_timeline, emulator/simulated)
+[predict] ACC-06 (capture_file, recorded-data replay)
+[predict] ACC-07 (air_timeline, emulator/simulated)
+[predict] ACC-08 (air_timeline, emulator/simulated)
+[predict] ACC-09 (capture_file, emulator/simulated)
+[predict] ACC-10 (air_timeline, emulator/simulated)
+[predict] ACC-11 (capture_file, emulator/simulated)
+[predict] ACC-12 (air_timeline, emulator/simulated)
+[predict] frozen PREDICTIONS.json sha256 82cf65788dcbb7bdb052b8f39f025d4bca889f3592d75af18465ab78c6335831
