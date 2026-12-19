@@ -1,0 +1,114 @@
+{
+ "all_passed": true,
+ "deterministic": true,
+ "format": "hdng-math-continuation-tests/1",
+ "probe_values": {
+  "affine_pair_20_23": {
+   "bans": 1.7361474087900872,
+   "contradicted": false,
+   "h_phi_bits": 0.0,
+   "lr": 54.46875000000001,
+   "phi_consistent": 1,
+   "phi_total": 64
+  },
+  "caps": {
+   "OPERATOR_NO_MOVEMENT": {
+    "cap": 8,
+    "expected_requests": 1.1111111
+   },
+   "OTHER_EMITTER": {
+    "cap": 1,
+    "expected_requests": 1.0
+   },
+   "TRANSPORT_LOSS": {
+    "cap": 3,
+    "expected_requests": 1.24
+   }
+  },
+  "control_moved": {
+   "gain": 3.159332635554244,
+   "h_post": 0.010592365888068106,
+   "h_prior": 3.169925001442312,
+   "map": 1
+  },
+  "control_not_moved": {
+   "gain": 0.8449250883719275,
+   "h_post": 2.3249999130703847,
+   "h_prior": 3.169925001442312,
+   "map": "none"
+  },
+  "modular_k1_k3_k8": [
+   {
+    "bans": 0.021189299069938092,
+    "contradicted": false,
+    "h_phi_bits": 5.584962500721157,
+    "lr": 1.05,
+    "phi_consistent": 48,
+    "phi_total": 240
+   },
+   {
+    "bans": 0.8346326063360918,
+    "contradicted": false,
+    "h_phi_bits": 3.0,
+    "lr": 6.833333333333333,
+    "phi_consistent": 8,
+    "phi_total": 240
+   },
+   {
+    "bans": 5.691781846124391,
+    "contradicted": false,
+    "h_phi_bits": 0.0,
+    "lr": 491792.4375,
+    "phi_consistent": 1,
+    "phi_total": 240
+   }
+  ]
+ },
+ "run_digests": [
+  "d8616ec3d438f5e768323b09796a960be175c234ec7abf1a1a564a8b6ec74b9d",
+  "d8616ec3d438f5e768323b09796a960be175c234ec7abf1a1a564a8b6ec74b9d"
+ ],
+ "source_sha256": {
+  "identity_model.py": "1c2bf37ea64f5b664183eac607a5cc5be16ae201d960db4a2a5d55d772eb699d",
+  "sufficiency_eig.py": "9aa98fb5af25b99318a46fcbe36fd1d6feb09888ad567352d0a1644cdbbb8c67",
+  "test_math_continuation.py": "1b3b6d8b47431683b26620f49da6ac86f0c2d86df6ccf033a606c5d7f1284f05"
+ },
+ "status": "emulator/simulated (constructed inputs; no hardware, no RF)",
+ "tests": {
+  "T1_IdentityDerivedChannels.test_01_affine_pair_matches_published_predicate": "pass",
+  "T1_IdentityDerivedChannels.test_02_inconsistent_set_contradicts_family_not_null": "pass",
+  "T1_IdentityDerivedChannels.test_03_modular_progression_phi_shrinks_with_channels": "pass",
+  "T1_IdentityDerivedChannels.test_04_prediction_set_points_to_unseen_channels": "pass",
+  "T1_IdentityDerivedChannels.test_05_lfsr_family_evidence_is_finite_and_positive": "pass",
+  "T2_PhaseTransition.test_06_bind_to_operation_strong_when_op_address_inside_bind_payload": "pass",
+  "T2_PhaseTransition.test_07_interleaved_identities_are_two_emitters_not_a_transition": "pass",
+  "T2_PhaseTransition.test_08_order_only_without_tx_alone_context": "pass",
+  "T2_PhaseTransition.test_09_phase_dependent_period_is_not_pooled": "pass",
+  "T3_Mixtures.test_10_pooling_inflates_channel_coverage_033809_class": "pass",
+  "T3_Mixtures.test_11_pooled_statistic_never_below_attributed": "pass",
+  "T3_Mixtures.test_12_total_variance_decomposition": "pass",
+  "T3_Mixtures.test_13_robust_sufficiency_takes_the_minimum_attribution": "pass",
+  "T3_Mixtures.test_14_lattice_consistency_separates_one_emitter_from_two": "pass",
+  "T4_ByteRoles.test_15_rolling_counter": "pass",
+  "T4_ByteRoles.test_16_counter_with_resent_packets": "pass",
+  "T4_ByteRoles.test_17_two_bit_phase_every_second_frame": "pass",
+  "T4_ByteRoles.test_18_sequence_number_with_missed_packets": "pass",
+  "T4_ByteRoles.test_19_channel_index_byte": "pass",
+  "T4_ByteRoles.test_20_genuine_control_back_and_forth": "pass",
+  "T4_ByteRoles.test_21_byte_varying_at_rest_is_not_control": "pass",
+  "T4_ByteRoles.test_22_one_way_ramp_is_a_documented_limit": "pass",
+  "T4_ByteRoles.test_22b_switch_toggled_with_holds_is_control_not_counter": "pass",
+  "T5_Sufficiency.test_23_control_question_moved_vs_not": "pass",
+  "T5_Sufficiency.test_24_hop_question_attributed_vs_pooled": "pass",
+  "T5_Sufficiency.test_25_period_question_and_missing_time": "pass",
+  "T6_Counterfactual.test_26_tool_without_timestamps_never_asks_for_a_repeat": "pass",
+  "T6_Counterfactual.test_27_fixed_channel_tool_correction_depends_on_pathway": "pass",
+  "T6_Counterfactual.test_28_wrong_device_mode_only_the_radio_setting_helps": "pass",
+  "T6_Counterfactual.test_29_failures_bound_the_number_of_repeat_requests": "pass",
+  "T6_Counterfactual.test_30_operator_causes_allow_more_requests_than_environment": "pass",
+  "T6_Counterfactual.test_31_move_on_when_the_next_step_is_worth_more": "pass",
+  "T6_Counterfactual.test_32_decide_end_to_end": "pass"
+ },
+ "tests_passed": 33,
+ "tests_total": 33
+}

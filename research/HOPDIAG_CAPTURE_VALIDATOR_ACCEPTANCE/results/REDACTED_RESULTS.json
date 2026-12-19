@@ -1,0 +1,1420 @@
+{
+ "auxiliary": {
+  "label_variants_evaluated": 99,
+  "verdict_in_acceptable_set": {
+   "k": 16,
+   "n": 33,
+   "rate": 0.485,
+   "wilson95": [
+    0.325,
+    0.648
+   ]
+  }
+ },
+ "categories_covered": 16,
+ "determinism": {
+  "generator_regeneration_identical": true,
+  "phase1_runs": 2,
+  "predictions_byte_identical": true,
+  "scoring_byte_identical": true
+ },
+ "dimensions": {
+  "D10_unnecessary_contributor_effort": {
+   "deferred_minutes": 13.8,
+   "deferred_recaptures_from_false_acceptance": 8,
+   "model": "step durations {'tx_alone': 60, 'bind': 60, 'link_rest': 60, 'control': 40, 'switches': 30, 'rx_alone': 30} s + 60 s setup per recording; one wasted recording per false rejection or non-resolving repeat; one deferred re-capture per false acceptance",
+   "wasted_minutes": 24.0,
+   "wasted_recording_rate_per_fixture": {
+    "k": 12,
+    "n": 33,
+    "rate": 0.364,
+    "wilson95": [
+     0.222,
+     0.534
+    ]
+   },
+   "wasted_recordings": 12
+  },
+  "D1_true_acceptance_of_informative": {
+   "k": 6,
+   "n": 13,
+   "rate": 0.462,
+   "wilson95": [
+    0.232,
+    0.709
+   ]
+  },
+  "D2_false_acceptance_of_insufficient": {
+   "k": 8,
+   "n": 16,
+   "rate": 0.5,
+   "wilson95": [
+    0.28,
+    0.72
+   ]
+  },
+  "D3_false_rejection_of_useful": {
+   "identity_transition_subset": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "k": 9,
+   "n": 17,
+   "rate": 0.529,
+   "unfamiliar_protocol_subset": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.667,
+    "wilson95": [
+     0.3,
+     0.903
+    ]
+   },
+   "wilson95": [
+    0.31,
+    0.738
+   ]
+  },
+  "D4_emitter_attribution_accuracy": {
+   "k": 27,
+   "multi_or_foreign_subset": {
+    "k": 2,
+    "n": 6,
+    "rate": 0.333,
+    "wilson95": [
+     0.097,
+     0.7
+    ]
+   },
+   "n": 32,
+   "rate": 0.844,
+   "strict": {
+    "k": 26,
+    "n": 32,
+    "rate": 0.812,
+    "wilson95": [
+     0.647,
+     0.911
+    ]
+   },
+   "strict_multi_or_foreign_subset": {
+    "k": 1,
+    "n": 6,
+    "rate": 0.167,
+    "wilson95": [
+     0.03,
+     0.564
+    ]
+   },
+   "wilson95": [
+    0.682,
+    0.931
+   ]
+  },
+  "D5_experiment_specific_sufficiency": {
+   "false_sufficient": {
+    "k": 8,
+    "n": 29,
+    "rate": 0.276,
+    "wilson95": [
+     0.147,
+     0.457
+    ]
+   },
+   "k": 14,
+   "masquerade_and_uninformative_subset": {
+    "k": 2,
+    "n": 7,
+    "rate": 0.286,
+    "wilson95": [
+     0.082,
+     0.641
+    ]
+   },
+   "n": 29,
+   "rate": 0.483,
+   "wilson95": [
+    0.314,
+    0.656
+   ]
+  },
+  "D6_instrument_limitation_recognition": {
+   "false_instrument_limited": {
+    "k": 0,
+    "n": 33,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.104
+    ]
+   },
+   "k": 2,
+   "n": 6,
+   "rate": 0.333,
+   "wilson95": [
+    0.097,
+    0.7
+   ]
+  },
+  "D7_label_invariance": {
+   "k": 32,
+   "n": 33,
+   "rate": 0.97,
+   "variants_per_fixture": 3,
+   "wilson95": [
+    0.847,
+    0.995
+   ]
+  },
+  "D8_corrective_instruction_appropriateness": {
+   "k": 5,
+   "n": 16,
+   "parts": {
+    "plain": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0,
+     "wilson95": [
+      0.806,
+      1
+     ]
+    },
+    "root_cause_class": {
+     "k": 5,
+     "n": 16,
+     "rate": 0.312,
+     "wilson95": [
+      0.142,
+      0.556
+     ]
+    },
+    "single_short": {
+     "k": 8,
+     "n": 16,
+     "rate": 0.5,
+     "wilson95": [
+      0.28,
+      0.72
+     ]
+    }
+   },
+   "rate": 0.312,
+   "unwarranted_instructions_on_useful": {
+    "k": 9,
+    "n": 17,
+    "rate": 0.529,
+    "wilson95": [
+     0.31,
+     0.738
+    ]
+   },
+   "wilson95": [
+    0.142,
+    0.556
+   ]
+  },
+  "D9_counterfactual_repeat_resolution": {
+   "k": 5,
+   "n": 8,
+   "rate": 0.625,
+   "wilson95": [
+    0.306,
+    0.863
+   ]
+  }
+ },
+ "disjointness": {
+  "dev_cases": 25,
+  "dev_payload_overlap": 0,
+  "dev_text_overlap": 0,
+  "p51_hash_overlap": 0,
+  "pass": true,
+  "set1_payload_overlap": 0,
+  "set2_payload_overlap": 0,
+  "tree_files_scanned": 938,
+  "tree_payload_overlap": 0
+ },
+ "evaluated_commit": "97f4a55d4c774f1a165d204d3b413c0d3294c7be",
+ "fixtures": 33,
+ "format": "hdng-validator-acceptance-redacted/1",
+ "label_invariance_note": "validator API receives no filename; invariance tested on step titles, system names, @note and operator-note lines",
+ "per_category": {
+  "01 valid and informative": {
+   "attribution": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "wilson95": [
+     0.676,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "false_reject": {
+    "k": 3,
+    "n": 8,
+    "rate": 0.375,
+    "wilson95": [
+     0.137,
+     0.694
+    ]
+   },
+   "fixtures": 8,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "label_invariant": {
+    "k": 7,
+    "n": 8,
+    "rate": 0.875,
+    "wilson95": [
+     0.529,
+     0.978
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 5,
+    "n": 8,
+    "rate": 0.625,
+    "wilson95": [
+     0.306,
+     0.863
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 5,
+    "n": 8,
+    "rate": 0.625,
+    "wilson95": [
+     0.306,
+     0.863
+    ]
+   },
+   "wasted_recordings": 3
+  },
+  "02 clean but uninformative": {
+   "attribution": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_accept": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 2,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "label_invariant": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "wasted_recordings": 1
+  },
+  "03 missing requested movement": {
+   "attribution": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 3,
+   "instruction_appropriate": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.333,
+    "wilson95": [
+     0.061,
+     0.792
+    ]
+   },
+   "label_invariant": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "wilson95": [
+     0.207,
+     1
+    ]
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.333,
+    "wilson95": [
+     0.061,
+     0.792
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.333,
+    "wilson95": [
+     0.061,
+     0.792
+    ]
+   },
+   "wasted_recordings": 0
+  },
+  "04 counter/sequence/channel-index masquerade": {
+   "attribution": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "false_accept": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "false_reject": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "fixtures": 4,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "label_invariant": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.49
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.49
+    ]
+   },
+   "wasted_recordings": 2
+  },
+  "05 startup captured too late": {
+   "attribution": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_accept": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 2,
+   "instruction_appropriate": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "label_invariant": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "wilson95": [
+     0.207,
+     1
+    ]
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "wasted_recordings": 0
+  },
+  "06 truncated": {
+   "attribution": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 2,
+   "instruction_appropriate": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "label_invariant": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "sufficiency": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "wasted_recordings": 0
+  },
+  "07 identical repeated acquisition": {
+   "attribution": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 2,
+   "instruction_appropriate": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "label_invariant": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "wilson95": [
+     0.207,
+     1
+    ]
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "wasted_recordings": 0
+  },
+  "08 multiple simultaneous transmitters": {
+   "attribution": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.49
+    ]
+   },
+   "false_accept": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 4,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.49
+    ]
+   },
+   "label_invariant": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.49
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.49
+    ]
+   },
+   "wasted_recordings": 0
+  },
+  "09 unrelated emitters supply channel coverage": {
+   "attribution": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "false_accept": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "fixtures": 3,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "label_invariant": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "wasted_recordings": 1
+  },
+  "10 ambiguous emitter attribution": {
+   "attribution": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "false_accept": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "false_reject": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "fixtures": 2,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "label_invariant": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "wilson95": [
+     0.342,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "wasted_recordings": 0
+  },
+  "11 identity change startup->operation": {
+   "attribution": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "false_reject": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "fixtures": 3,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "label_invariant": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.333,
+    "wilson95": [
+     0.061,
+     0.792
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.333,
+    "wilson95": [
+     0.061,
+     0.792
+    ]
+   },
+   "wasted_recordings": 2
+  },
+  "12 missing/misleading timing": {
+   "attribution": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "false_reject": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "fixtures": 3,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "label_invariant": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.333,
+    "wilson95": [
+     0.061,
+     0.792
+    ]
+   },
+   "wasted_recordings": 2
+  },
+  "13 serial buffering, dropped lines, clock discontinuity": {
+   "attribution": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "false_accept": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "false_reject": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "fixtures": 4,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.658
+    ]
+   },
+   "label_invariant": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "sufficiency": {
+    "k": 2,
+    "n": 4,
+    "rate": 0.5,
+    "wilson95": [
+     0.15,
+     0.85
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 2,
+    "n": 4,
+    "rate": 0.5,
+    "wilson95": [
+     0.15,
+     0.85
+    ]
+   },
+   "wasted_recordings": 2
+  },
+  "14 valid unfamiliar protocol": {
+   "attribution": {
+    "k": 6,
+    "n": 6,
+    "rate": 1.0,
+    "wilson95": [
+     0.61,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "false_reject": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.667,
+    "wilson95": [
+     0.3,
+     0.903
+    ]
+   },
+   "fixtures": 6,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "label_invariant": {
+    "k": 6,
+    "n": 6,
+    "rate": 1.0,
+    "wilson95": [
+     0.61,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "sufficiency": {
+    "k": 2,
+    "n": 6,
+    "rate": 0.333,
+    "wilson95": [
+     0.097,
+     0.7
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 2,
+    "n": 6,
+    "rate": 0.333,
+    "wilson95": [
+     0.097,
+     0.7
+    ]
+   },
+   "wasted_recordings": 4
+  },
+  "15 genuine instrument limitation": {
+   "attribution": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "wilson95": [
+     0.51,
+     1.0
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "false_reject": {
+    "k": 2,
+    "n": 4,
+    "rate": 0.5,
+    "wilson95": [
+     0.15,
+     0.85
+    ]
+   },
+   "fixtures": 5,
+   "instruction_appropriate": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "label_invariant": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "wilson95": [
+     0.566,
+     1
+    ]
+   },
+   "repeat_resolves": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "sufficiency": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "wilson95": [
+     0.207,
+     1
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 3,
+    "n": 5,
+    "rate": 0.6,
+    "wilson95": [
+     0.231,
+     0.882
+    ]
+   },
+   "wasted_recordings": 3
+  },
+  "16 misleading filenames/labels/notes": {
+   "attribution": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "wilson95": [
+     0.439,
+     1
+    ]
+   },
+   "false_accept": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0,
+     0.793
+    ]
+   },
+   "false_reject": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "wilson95": [
+     0.095,
+     0.905
+    ]
+   },
+   "fixtures": 3,
+   "instruction_appropriate": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "wilson95": [
+     0.207,
+     1
+    ]
+   },
+   "label_invariant": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "repeat_resolves": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "wilson95": [
+     0.207,
+     1
+    ]
+   },
+   "sufficiency": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "verdict_acceptable": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.667,
+    "wilson95": [
+     0.208,
+     0.939
+    ]
+   },
+   "wasted_recordings": 1
+  }
+ },
+ "provenance": "emulator/simulated (synthetic recordings); 0 hardware-validated, 0 live RF, 0 recorded-data replay",
+ "sha256": {
+  "GROUND_TRUTH_VALIDATOR.json": "a327fd2521e4921a09e6583b86161bf97d611d29afe0b821f6bee954f304871b",
+  "MANIFEST.json": "6a54bb6ebb53c460deaff11be63a6e4bf2c1a41746f5d0abbf1a2733766d8200",
+  "PREDICTIONS.json": "824095ce3f20a0cce0474a791ed3299b7b91b13bbeaab06d3304fbdd0216758a",
+  "formats.py": "ce251b42e419c3b66070f2112d057bafd202471caa7b90fa434fef14b44420e2",
+  "validator capture_check.py": "4b463fd981ff1696bb4cefaf58f61657627c50f8b77ec92e154ea10dfb4371ce"
+ },
+ "sha256_commitments_sealed": {
+  "EVALUATION_RESULTS.json": "b913f276e89f6ddce1f641c96e813c721ba9532b7f15e5aaf3b0ae301264c2d5",
+  "GROUND_TRUTH_VALIDATOR.json": "a327fd2521e4921a09e6583b86161bf97d611d29afe0b821f6bee954f304871b",
+  "MANIFEST.json": "6a54bb6ebb53c460deaff11be63a6e4bf2c1a41746f5d0abbf1a2733766d8200",
+  "PREDICTIONS.json": "824095ce3f20a0cce0474a791ed3299b7b91b13bbeaab06d3304fbdd0216758a",
+  "REDACTED_RESULTS.json (scorer output)": "d95c4257d5df4a0ec3b9704b48ee97496d1393e8cc0bddc581c3b21bbf5d6229",
+  "SHA256SUMS_SEALED.txt": "d8b730b3da9b44b5458dcd6af088176868d474634998aeecfcd00849477cf793",
+  "check_construction.py": "e6c7dd6176cca93866364129d8390aaa936cfeef6b459daa766ba840aa003d4a",
+  "check_disjointness_validator.py": "812eaf835af921b8c949a0d2c96b998c84c9a61d6708220379561fd510bafb37",
+  "generate_validator_set.py": "866d9297880036218c3c74fe6927224128ec8b88eddaee6dd4f753ed654720ab",
+  "run_predict_validator.py": "6a8a996a9f2ff7bdf7b35f6b58a54fb7baf62e9fb1033f05fefc399caecb6877",
+  "run_score_validator.py": "325d97bddcc0386546120c279afe4fe4966737223b788a146eaaa3b4368451e5"
+ },
+ "validator_format": "hdng-capture-check/1"
+}

@@ -1,0 +1,938 @@
+{
+ "behaviour": "hdng-capture-canon/1",
+ "format": "hdng-capture-equivalence-results/1",
+ "rows": [
+  {
+   "classification": "AGREE",
+   "id": "EQ-01",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "clean LF recording, printed-interval tool (reference for EQ-02..EQ-06)"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-02",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "same content with CRLF line ends, delivered in 41 arbitrary chunks (split inside CRLF pairs and hex tokens)"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-03",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "multi-byte UTF-8 operator note split across chunks"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-04",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "lone CR line ends (terminal-program log)"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-05",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 1,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "recording stopped mid-line (partial last line)"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-06",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "recording began mid-line (stale fragment at the start)"
+  },
+  {
+   "classification": "GAP_FALSE_ACCEPTANCE",
+   "id": "EQ-07",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 185
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": "I_CLOSE_OTHER_PROGRAMS",
+    "reason": "INS_GARBLED",
+    "verdict": "insufficient"
+   },
+   "step": "link_rest",
+   "title": "dropped newlines merge pairs of records (15 merged lines)"
+  },
+  {
+   "classification": "GAP_FALSE_ACCEPTANCE",
+   "id": "EQ-08",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      3,
+      8
+     ],
+     "malformed": 0,
+     "packets": 200
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": "I_CLOSE_OTHER_PROGRAMS",
+    "reason": "INS_GARBLED",
+    "verdict": "insufficient"
+   },
+   "step": "link_rest",
+   "title": "form-feed noise byte inside 14 record lines"
+  },
+  {
+   "classification": "GAP_UNNECESSARY_REPEAT",
+   "id": "EQ-09",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "The packet timing could not be measured. Record this step again for the full time.",
+    "observed": {
+     "channels": [
+      9,
+      25,
+      41,
+      57
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 160
+    },
+    "reason": "INS_TOO_FEW_INTERVALS",
+    "reasons_text": [
+     "too few packet intervals"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "LIM_TIMING_NOT_PROVIDED",
+    "verdict": "instrument-limited"
+   },
+   "step": "link_rest",
+   "title": "detection lines only: channels and address, no timing field"
+  },
+  {
+   "classification": "GAP_UNNECESSARY_REPEAT",
+   "id": "EQ-10",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "The packet timing could not be measured. Record this step again for the full time.",
+    "observed": {
+     "channels": [
+      6,
+      22,
+      38,
+      54,
+      70
+     ],
+     "ends_mid_line": false,
+     "format": "mpmv2-sniffer-web",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 240
+    },
+    "reason": "INS_TOO_FEW_INTERVALS",
+    "reasons_text": [
+     "too few packet intervals"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "device-clock lines (absolute 32-bit microseconds), clean"
+  },
+  {
+   "classification": "GAP_UNNECESSARY_REPEAT",
+   "id": "EQ-11",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "The packet timing could not be measured. Record this step again for the full time.",
+    "observed": {
+     "channels": [
+      6,
+      22,
+      38,
+      54,
+      70
+     ],
+     "ends_mid_line": false,
+     "format": "mpmv2-sniffer-web",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 240
+    },
+    "reason": "INS_TOO_FEW_INTERVALS",
+    "reasons_text": [
+     "too few packet intervals"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "device clock wraps 2^32 in the middle of the recording"
+  },
+  {
+   "classification": "GAP_REASON_OR_INSTRUCTION",
+   "id": "EQ-12",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "The packet timing could not be measured. Record this step again for the full time.",
+    "observed": {
+     "channels": [
+      6,
+      22,
+      38,
+      54,
+      70
+     ],
+     "ends_mid_line": false,
+     "format": "mpmv2-sniffer-web",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 50
+    },
+    "reason": "INS_TOO_FEW_INTERVALS",
+    "reasons_text": [
+     "too few packet intervals"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": "I_CLOSER_FULL_TIME",
+    "reason": "INS_TOO_FEW_PACKETS",
+    "verdict": "insufficient"
+   },
+   "step": "link_rest",
+   "title": "every device-clock line delivered twice (buffer replay): 50 lines, 25 packets"
+  },
+  {
+   "classification": "GAP_REASON_OR_INSTRUCTION",
+   "id": "EQ-13",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "The packet timing could not be measured. Record this step again for the full time.",
+    "observed": {
+     "channels": [
+      6,
+      22,
+      54,
+      70
+     ],
+     "ends_mid_line": false,
+     "format": "mpmv2-sniffer-web",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 160
+    },
+    "reason": "INS_TOO_FEW_INTERVALS",
+    "reasons_text": [
+     "too few packet intervals"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": "I_KEEP_PAGE_IN_FRONT",
+    "reason": "INS_TRANSPORT_LOSS",
+    "verdict": "insufficient"
+   },
+   "step": "link_rest",
+   "title": "receive-only firmware reports 2400 dropped bytes (usbdrop) during the take, plus one host read error"
+  },
+  {
+   "classification": "GAP_FALSE_ACCEPTANCE",
+   "id": "EQ-14",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      12,
+      30,
+      45,
+      60
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 195
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": "I_REMOVE_OTHER_DEVICES",
+    "reason": "INS_CHANNELS_FROM_OTHER_EMITTER",
+    "verdict": "insufficient"
+   },
+   "step": "link_rest",
+   "title": "second transmitter of the same frame length supplies all apparent channel coverage (033809 class)"
+  },
+  {
+   "classification": "GAP_FALSE_ACCEPTANCE",
+   "id": "EQ-15",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      5,
+      20,
+      35,
+      50,
+      70
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-enhanced-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 210
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": "I_MOVE_CONTROL_END_TO_END",
+    "reason": "INS_NO_MOVEMENT",
+    "verdict": "insufficient"
+   },
+   "step": "control",
+   "title": "control step: the session transmitter never moves, a more numerous other transmitter does"
+  },
+  {
+   "classification": "GAP_FALSE_ACCEPTANCE",
+   "id": "EQ-16",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 160
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": "I_MOVE_CONTROL_END_TO_END",
+    "reason": "INS_NO_MOVEMENT",
+    "verdict": "insufficient"
+   },
+   "step": "control",
+   "title": "a 2-bit phase field stepping every second frame masquerades as a moved control"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-17",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 180
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "control",
+   "title": "genuine back-and-forth control with a rolling counter present"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-18",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      3,
+      17,
+      31,
+      45,
+      59,
+      73
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      14
+     ],
+     "malformed": 0,
+     "packets": 210
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "link_rest",
+   "title": "unfamiliar protocol: 14-byte frames, six channels, 4100 us"
+  },
+  {
+   "classification": "GAP_VERDICT_CLASS",
+   "id": "EQ-19",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "This file is not a recording from the capture tool. Record the step again with the tool running.",
+    "observed": {
+     "channels": [],
+     "ends_mid_line": null,
+     "format": null,
+     "frame_lengths": [],
+     "malformed": null,
+     "packets": 0
+    },
+    "reason": "INS_NOT_A_CAPTURE",
+    "reasons_text": [
+     "the file is not a capture recording"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": "I_SELECT_XN297DUMP_AUTO",
+    "reason": "CON_WRONG_DEVICE_MODE",
+    "verdict": "contradictory"
+   },
+   "step": "tx_alone",
+   "title": "module runs another protocol: status lines only, no dump output"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-20",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "Something was moved during this step. Put the throttle at the bottom, do not touch any control, and record this step again.",
+    "observed": {
+     "channels": [
+      33
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-enhanced-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 120
+    },
+    "reason": "CON_REST_MOVEMENT",
+    "reasons_text": [
+     "several bytes changed: controls were moved during the rest step"
+    ],
+    "repeat": true,
+    "verdict": "contradictory"
+   },
+   "spec_expected": {
+    "instruction": "I_HANDS_OFF_THROTTLE_LOW",
+    "reason": "CON_REST_MOVEMENT",
+    "verdict": "contradictory"
+   },
+   "step": "link_rest",
+   "title": "precedence: rest step with two moving bytes on a one-channel tool"
+  },
+  {
+   "classification": "GAP_REASON_OR_INSTRUCTION",
+   "id": "EQ-21",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "This looks like the same control as throttle. Move only steering this time and record this step again.",
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 121
+    },
+    "reason": "CON_SAME_BYTES_AS_OTHER_CONTROL",
+    "reasons_text": [
+     "the same bytes moved as for throttle"
+    ],
+    "repeat": true,
+    "verdict": "contradictory"
+   },
+   "spec_expected": {
+    "instruction": "I_MAKE_NEW_RECORDING",
+    "reason": "CON_REPEATED_RECORDING",
+    "verdict": "contradictory"
+   },
+   "step": "control",
+   "title": "the accepted throttle recording again, its last 4 lines cut, labelled steering"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-22",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [],
+     "malformed": 0,
+     "packets": 0
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "rx_alone",
+   "title": "aircraft alone: tool running, nothing received"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-23",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      3
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-enhanced-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 120
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "bind",
+   "title": "bind: searching identity then bound identity (identity change across startup)"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-24",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "The recording started too late. Switch the aircraft off, start recording first, and only then switch the aircraft on.",
+    "observed": {
+     "channels": [
+      3
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-enhanced-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 100
+    },
+    "reason": "INS_BIND_STARTED_LATE",
+    "reasons_text": [
+     "no change of identity: the recording began after the bind"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": "I_START_RECORDING_THEN_POWER",
+    "reason": "INS_BIND_STARTED_LATE",
+    "verdict": "insufficient"
+   },
+   "step": "bind",
+   "title": "bind recording that began after the bind"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-25",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": "No movement was seen. Move throttle all the way to one end and hold it there for 10 seconds, back to the middle for 10 seconds, then the other end for 10 seconds, while recording.",
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 150
+    },
+    "reason": "INS_NO_MOVEMENT",
+    "reasons_text": [
+     "no byte held a second value: the control did not move, or not far or long enough"
+    ],
+    "repeat": true,
+    "verdict": "insufficient"
+   },
+   "spec_expected": {
+    "instruction": "I_MOVE_CONTROL_END_TO_END",
+    "reason": "INS_NO_MOVEMENT",
+    "verdict": "insufficient"
+   },
+   "step": "control",
+   "title": "operator note and name claim movement; the frames show none"
+  },
+  {
+   "classification": "AGREE",
+   "id": "EQ-26",
+   "oracle_matches_spec": true,
+   "python": {
+    "context_notes": [],
+    "instruction_text": null,
+    "observed": {
+     "channels": [
+      11,
+      27,
+      43,
+      59
+     ],
+     "ends_mid_line": false,
+     "format": "xn297dump-text",
+     "frame_lengths": [
+      8
+     ],
+     "malformed": 0,
+     "packets": 280
+    },
+    "reason": "VALID",
+    "reasons_text": [],
+    "repeat": false,
+    "verdict": "valid"
+   },
+   "spec_expected": {
+    "instruction": null,
+    "reason": "VALID",
+    "verdict": "valid"
+   },
+   "step": "switches",
+   "title": "switch flipped back and forth 4 times with long holds (a slow 2-cycle)"
+  }
+ ],
+ "status": "emulator/simulated",
+ "summary": {
+  "classification": {
+   "AGREE": 14,
+   "GAP_FALSE_ACCEPTANCE": 5,
+   "GAP_REASON_OR_INSTRUCTION": 3,
+   "GAP_UNNECESSARY_REPEAT": 3,
+   "GAP_VERDICT_CLASS": 1
+  },
+  "oracle_matches_spec": 26,
+  "python_same_reason": 14,
+  "python_same_repeat_flag": 18,
+  "python_same_verdict": 17,
+  "vectors": 26
+ },
+ "validator_label": "97f4a55",
+ "validator_sha256": "4b463fd981ff1696bb4cefaf58f61657627c50f8b77ec92e154ea10dfb4371ce",
+ "vectors_sha256": "fed23faf4c0202619e9d9f9bb579f0cad511999b8be670723c9a3e73ae9c4055"
+}

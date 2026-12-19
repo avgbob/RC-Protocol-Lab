@@ -1,0 +1,234 @@
+{
+ "cases": 25,
+ "dev_vectors_sha256": "623ca76897719eb2a3a55d1deba42173d5d52b5bd610c710144caa9d05b4d2f5",
+ "format": "hdng-oracle-on-dev-vectors/1",
+ "rows": [
+  {
+   "case": "tx_alone",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "F35",
+   "step": "tx_alone"
+  },
+  {
+   "case": "bind",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "F35",
+   "step": "bind"
+  },
+  {
+   "case": "rest_fixed_channel",
+   "dev_expected": "instrument-limited",
+   "oracle_reason": "LIM_FIXED_CHANNEL",
+   "oracle_verdict": "instrument-limited",
+   "same": true,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "throttle",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "F35",
+   "step": "control"
+  },
+  {
+   "case": "steering",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "F35",
+   "step": "control"
+  },
+  {
+   "case": "control_not_moved_real",
+   "dev_expected": "insufficient",
+   "oracle_reason": "INS_NO_MOVEMENT",
+   "oracle_verdict": "insufficient",
+   "same": true,
+   "session": "F35",
+   "step": "control"
+  },
+  {
+   "case": "rest_with_movement",
+   "dev_expected": "contradictory",
+   "oracle_reason": "CON_REST_MOVEMENT",
+   "oracle_verdict": "contradictory",
+   "same": true,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "control_not_moved_held",
+   "dev_expected": "insufficient",
+   "oracle_reason": "INS_NO_MOVEMENT",
+   "oracle_verdict": "insufficient",
+   "same": true,
+   "session": "F35",
+   "step": "control"
+  },
+  {
+   "case": "bind_started_late",
+   "dev_expected": "insufficient",
+   "oracle_reason": "CON_REPEATED_RECORDING",
+   "oracle_verdict": "contradictory",
+   "same": false,
+   "session": "F35",
+   "step": "bind"
+  },
+  {
+   "case": "bind_never_bound",
+   "dev_expected": "insufficient",
+   "oracle_reason": "INS_BIND_NEVER_BOUND",
+   "oracle_verdict": "insufficient",
+   "same": true,
+   "session": "F35",
+   "step": "bind"
+  },
+  {
+   "case": "repeat_identical",
+   "dev_expected": "contradictory",
+   "oracle_reason": "CON_REPEATED_RECORDING",
+   "oracle_verdict": "contradictory",
+   "same": true,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "unrelated_emitter",
+   "dev_expected": "contradictory",
+   "oracle_reason": "CON_FOREIGN_EMITTER",
+   "oracle_verdict": "contradictory",
+   "same": true,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "mislabeled_control",
+   "dev_expected": "contradictory",
+   "oracle_reason": "CON_REPEATED_RECORDING",
+   "oracle_verdict": "contradictory",
+   "same": true,
+   "session": "F35",
+   "step": "control"
+  },
+  {
+   "case": "truncated_short",
+   "dev_expected": "insufficient",
+   "oracle_reason": "INS_GARBLED",
+   "oracle_verdict": "insufficient",
+   "same": true,
+   "session": "F35",
+   "step": "control"
+  },
+  {
+   "case": "garbled",
+   "dev_expected": "insufficient",
+   "oracle_reason": "INS_GARBLED",
+   "oracle_verdict": "insufficient",
+   "same": true,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "not_a_capture",
+   "dev_expected": "insufficient",
+   "oracle_reason": "INS_NOT_A_CAPTURE",
+   "oracle_verdict": "insufficient",
+   "same": true,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "rx_alone_tx_still_on",
+   "dev_expected": "contradictory",
+   "oracle_reason": "CON_RX_ALONE_TX_ON",
+   "oracle_verdict": "contradictory",
+   "same": true,
+   "session": "F35",
+   "step": "rx_alone"
+  },
+  {
+   "case": "tx_alone_aircraft_on",
+   "dev_expected": "contradictory",
+   "oracle_reason": "CON_TX_ALONE_LINK_PRESENT",
+   "oracle_verdict": "contradictory",
+   "same": true,
+   "session": "F35",
+   "step": "tx_alone"
+  },
+  {
+   "case": "rest_cut_mid_line",
+   "dev_expected": "instrument-limited",
+   "oracle_reason": "CON_REPEATED_RECORDING",
+   "oracle_verdict": "contradictory",
+   "same": false,
+   "session": "F35",
+   "step": "link_rest"
+  },
+  {
+   "case": "tx_alone",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "SGF22-family",
+   "step": "tx_alone"
+  },
+  {
+   "case": "controls",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "SGF22-family",
+   "step": "control"
+  },
+  {
+   "case": "link_rest",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "other-1",
+   "step": "link_rest"
+  },
+  {
+   "case": "link_rest",
+   "dev_expected": "instrument-limited",
+   "oracle_reason": "LIM_IRREGULAR_SCAN_TIMING",
+   "oracle_verdict": "instrument-limited",
+   "same": true,
+   "session": "other-2",
+   "step": "link_rest"
+  },
+  {
+   "case": "tx_alone",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "other-3",
+   "step": "tx_alone"
+  },
+  {
+   "case": "rx_alone_nothing",
+   "dev_expected": "valid",
+   "oracle_reason": "VALID",
+   "oracle_verdict": "valid",
+   "same": true,
+   "session": "other-3",
+   "step": "rx_alone"
+  }
+ ],
+ "same_verdict": 23,
+ "status": "emulator/simulated (recorded text replayed, no hardware)"
+}
