@@ -84,7 +84,8 @@ def build(out, cli="arduino-cli", reference=None, unsigned_inspection=True, edge
     if edgetx:
         import re
         hv = re.search(r'#define HDRX_VERSION "([^"]+)"', (ROOT / "firmware/irx4_rx/hdrx.h").read_text()).group(1)
-        sig = multi_signature((out / "build/preproc/ctags_target_for_gcc_minus_e.cpp").read_text(errors="replace"), hv)
+        preprocessed = subprocess.check_output([cli, "compile", "--preprocess", "--fqbn", FQBN, "--build-path", str(out / "build"), "--build-property", inspection_hook(), str(sketch / "irx4_rx.ino")], text=True)
+        sig = multi_signature(preprocessed, hv)
         artifact = out / ("hdng-rx-irx4plus-%s-EDGETX-UNTESTED.bin" % hv)
         artifact.write_bytes((out / "build/irx4_rx.ino.bin").read_bytes() + sig.encode("ascii"))
     else:
