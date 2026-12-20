@@ -1,0 +1,842 @@
+{
+ "antigravity_delta": {
+  "excluded_unchanged": [
+   "DEF-01",
+   "DEF-02",
+   "DEF-03",
+   "DEF-04",
+   "DEF-06",
+   "DEF-07",
+   "DEF-08",
+   "DEF-09",
+   "DEF-10",
+   "DEF-11",
+   "DEF-12",
+   "DEF-14",
+   "DEF-16",
+   "DEF-17",
+   "DEF-18",
+   "DEF-19",
+   "DEF-20",
+   "DEF-22",
+   "DEF-23",
+   "DEF-24",
+   "DEF-25",
+   "DEF-26",
+   "DEF-27"
+  ],
+  "updated": [
+   "DEF-05",
+   "DEF-13",
+   "DEF-15",
+   "DEF-21"
+  ]
+ },
+ "audit": "HOPDIAG-NG simulation-to-hardware fidelity audit",
+ "audited_sha": "56f2b5cae09cd3f99470af8f248977223683db8e",
+ "branch": "research/hopdiag-ng-irx4-beta",
+ "counts": {
+  "P0": 2,
+  "P1": 10,
+  "P2": 6
+ },
+ "defects": [
+  {
+   "acceptance_test": "verify_sim_fidelity.py probe SIM01: run Irx4Instrument rssiscan (channels 0..3, 20 ms) and rssitrace (200 ms) over pysim wrapped as a non-virtual transport (no #tick, virtual=False).",
+   "areas": [
+    1,
+    2,
+    8
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 105,
+     "must_contain": "self.l.events(seconds or 0, until_end=until_end)",
+     "path": "hopdiag-ng/host/irx4/instrument.py",
+     "start": 92
+    },
+    {
+     "end": 168,
+     "must_contain": "until_end=True",
+     "path": "hopdiag-ng/host/irx4/instrument.py",
+     "start": 142
+    },
+    {
+     "end": 150,
+     "must_contain": "max(60.0, seconds * 4)",
+     "path": "hopdiag-ng/host/irx4/link.py",
+     "start": 116
+    },
+    {
+     "end": 114,
+     "must_contain": "self.pending.append(r)",
+     "path": "hopdiag-ng/host/irx4/link.py",
+     "start": 98
+    }
+   ],
+   "consequence": "Every energy survey and airtime trace on the physical IRX4 is empty but labelled completed: q_energy sees no busy channels, q_airtime no bursts; the planner treats absence of energy as evidence. Not visible in any test because all IRX4 test transports are virtual.",
+   "epistemic": "emulator/simulated (reproduced) + source-derived",
+   "hardware_evidence": "Hardware command latency (Sonoff transcripts: command->reply median 80-108 ms; IRX4 USB under HOPDIAG 3.4.1: median 61.6 ms) and the firmware's blocking scan (hdrx.c scan_step) mean the @rssi lines always arrive after events(0) has already returned. The defect itself is reproduced on the simulator with only the virtual flag turned off.",
+   "hw_value": "SerialTransport (virtual=False): wall_end = now + 0 -> loop never entered; lines arrive later, are parked in pending by cmd('stop') and discarded by the next drain()",
+   "id": "SIM-01",
+   "pass_criterion": "PASS when the rssiscan result holds 4 @rssi lines + @end and the rssitrace result holds its @end; at the audited SHA the probe reports 0 lines (defect reproduced).",
+   "phy": [
+    "PHY-01"
+   ],
+   "priority": "P0",
+   "sim_value": "virtual transports (pysim, ProcTransport): events(0, until_end=True) waits up to 60 s for @end -> 84 @rssi lines",
+   "title": "rssiscan / rssitrace through Irx4Instrument on a real (non-virtual) serial transport return outcome=completed with zero lines"
+  },
+  {
+   "acceptance_test": "perturbation_probe conditions false_sync_25pct and false_sync_heavy (recorded); PHY-02 silent-air captures.",
+   "areas": [
+    4,
+    5,
+    6
+   ],
+   "builds_on": [
+    "RX-09",
+    "RX-12"
+   ],
+   "citations": [
+    {
+     "end": 298,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 256
+    },
+    {
+     "end": 295,
+     "must_contain": null,
+     "path": "hopdiag-ng/sim/bench_emulator.py",
+     "start": 266
+    },
+    {
+     "end": 401,
+     "must_contain": "def isolate",
+     "path": "hopdiag-ng/host/passive/engine.py",
+     "start": 391
+    }
+   ],
+   "consequence": "Probe false_sync_heavy (95% noise, the A022 level): the engine resolves nothing on either world (rate, check and link channels all lost; 0 control findings) while the 25% condition changes no finding. Engine robustness to noise is otherwise tested only by the family isolation added after the live run; with the IRX4 nRF (exact address match) noise is rare but CC2500 sync-none / 16-bit tails behave like the Sonoff. Capture counts and 'captures seen' evidence are inflated on hardware.",
+   "epistemic": "hardware-validated (Sonoff) + emulator/simulated (probe)",
+   "hardware_evidence": "Sonoff @raw: AUTO_SCAN_01 71,743 frames, 43.3% below the configured carrier-sense minimum and 25.0% at <= -90 dBm (RSSI SD 30.7 dB); live_blind1 25.7% / 11.1%; HOP_CHANNEL_VALIDATION 6.0% / 3.1%; live run A022: 795 of 798 captures random.",
+   "hw_value": "up to 99.6% of captures are noise on a 32-bit sync; RSSI of a capture stays at the sync value, so the emulator's drop rule (frames below threshold) does not exist on hardware",
+   "id": "SIM-03",
+   "pass_criterion": "PASS when the engine's findings (rate, check, link channels) under false_sync_heavy equal the clean run, or the engine reports the capture as noise-dominated/instrument-limited instead of silently resolving nothing, and PHY-02 noise rates are entered as simulator parameters.",
+   "phy": [
+    "PHY-02"
+   ],
+   "priority": "P0",
+   "sim_value": "pysim: a capture with a wrong sync word returns 0 frames; a carrier-sense capture with the transmitter off returns 0 bursts",
+   "title": "No noise captures or sync false matches in any IRX4 simulator; the Sonoff emulator filters them with a carrier-sense rule the hardware does not apply",
+   "upstream_citations": [
+    {
+     "end": 639,
+     "must_contain": null,
+     "path": "docs/bench.md",
+     "repo": "mpm-v2 bench (upstream)",
+     "sha": "374a1d4efae60e333aa310cce7857b6d252c5fe8",
+     "start": 639
+    }
+   ]
+  },
+  {
+   "acceptance_test": "PHY-01 steps 2-3 and PHY-02 step 3; offline: verifier probe SIM02 checks that a simulator can report a non-zero drop counter.",
+   "areas": [
+    1,
+    4
+   ],
+   "builds_on": [
+    "RX-05"
+   ],
+   "citations": [
+    {
+     "end": 99,
+     "must_contain": "out_drops += n",
+     "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+     "start": 77
+    },
+    {
+     "end": 336,
+     "must_contain": "hal_out_drops",
+     "path": "hopdiag-ng/firmware/irx4_rx/sim/hdrx_sim.c",
+     "start": 335
+    },
+    {
+     "end": 118,
+     "must_contain": "usbdrop=0",
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 112
+    },
+    {
+     "end": 169,
+     "must_contain": "def verify",
+     "path": "hopdiag-ng/host/irx4/link.py",
+     "start": 152
+    },
+    {
+     "end": 50,
+     "must_contain": "usbdrop",
+     "path": "hopdiag-ng/docs/hardware/CHECKPOINT_H1_STOPGATE.md",
+     "start": 50
+    }
+   ],
+   "consequence": "H1-7 (expects usbdrop=0) can fail on a healthy module; dropped lines inside a capture are indistinguishable from missed packets because the host never compares usbdrop/ovf before and after an acquisition (builds on RX-05).",
+   "epistemic": "source-derived (firmware) + hardware-validated (USB throughput bound)",
+   "hardware_evidence": "HOPDIAG 3.4.1 on the IRX4 USB path: 73,238 records over 1,168 s (9.27 KB/s, 62.7 lines/s), 0 checksum failures, 0 sequence gaps: the USB path is hardware-validated only up to ~9 KB/s with an attentive host. Maple Serial is false until DTR is asserted, so hal_write drops the boot banner whenever no host has the port open.",
+   "hw_value": "first info after a cold boot reports usbdrop>0 (banner dropped without DTR); a busy-channel rssitrace (Wi-Fi bursts) can exceed the validated ~9 KB/s",
+   "id": "SIM-02",
+   "pass_criterion": "PASS when the host records usbdrop/ovf deltas per acquisition and marks the acquisition degraded when the delta is non-zero, and PHY-01 shows the banner-drop count is explained (H1-7 compares deltas, not absolute values).",
+   "phy": [
+    "PHY-01",
+    "PHY-02"
+   ],
+   "priority": "P1",
+   "sim_value": "hdrx_sim hal_out_drops()=0, no ring, no DTR gating; pysim always reports ovf=0 usbdrop=0",
+   "title": "USB output loss and startup banner loss are never simulated; usbdrop/ovf counters are emitted but never read by the host",
+   "upstream_citations": [
+    {
+     "end": 216,
+     "must_contain": "usb_cdcacm_get_dtr",
+     "path": "source/stm32/cores/maple/usb_serial.cpp",
+     "repo": "pascallanger/DIY-Multiprotocol-TX-Module-Boards",
+     "sha": "b75740530f1b8b91dc03879c15f706352541fc98",
+     "start": 214
+    }
+   ]
+  },
+  {
+   "acceptance_test": "perturbation_probe condition ambient_replay (recorded); PHY-01 step 4 (tx_off survey through Irx4Instrument).",
+   "areas": [
+    5,
+    6
+   ],
+   "builds_on": [
+    "RX-14"
+   ],
+   "citations": [
+    {
+     "end": 254,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 244
+    },
+    {
+     "end": 204,
+     "must_contain": "SURVEYS",
+     "path": "hopdiag-ng/host/passive/engine.py",
+     "start": 201
+    }
+   ],
+   "consequence": "With the recorded per-channel ambient replayed, W1 finds 4 of 6 link channels (clean: 6 of 6); W2 is unaffected (4 of 4). Survey thresholds were tuned on an empty band, so channels in busy Wi-Fi spans are the ones lost.",
+   "epistemic": "hardware-validated (survey) + emulator/simulated (probe)",
+   "hardware_evidence": "Sonoff tx_off rssiscan, 84 channels: mean busy 16.1%, max 80.8%, 61/84 channels >= 5% busy, 79/84 with max >= -70 dBm, median max -47.5 dBm, peak -19 dBm.",
+   "hw_value": "61/84 busy, median max -47.5 dBm",
+   "id": "SIM-04",
+   "pass_criterion": "PASS when the ambient_replay run finds every link channel found in the clean run, or the engine reports the missing channels as instrument-limited rather than absent.",
+   "phy": [
+    "PHY-01"
+   ],
+   "priority": "P1",
+   "sim_value": "pysim tx_off survey: 0/84 busy, 6/84 max >= -70 dBm, median max -96 dBm",
+   "title": "Simulated ambient floor is empty: pysim has one fixed Wi-Fi block; hardware tx_off survey is busy on most channels"
+  },
+  {
+   "acceptance_test": "perturbation_probe operator_late_capture (recorded); PHY-04.",
+   "areas": [
+    2
+   ],
+   "builds_on": [
+    "RX-16"
+   ],
+   "citations": [
+    {
+     "end": 73,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 56
+    },
+    {
+     "end": 150,
+     "must_contain": null,
+     "path": "hopdiag-ng/sim/demo_worlds.py",
+     "start": 120
+    },
+    {
+     "end": 198,
+     "must_contain": "def acquire_during",
+     "path": "hopdiag-ng/host/passive/engine.py",
+     "start": 184
+    },
+    {
+     "end": 28,
+     "must_contain": null,
+     "path": "hopdiag-ng/results/live_blind1_20261218/AUDIT.md",
+     "start": 17
+    },
+    {
+     "end": 137,
+     "must_contain": null,
+     "path": "hopdiag-ng/results/live_blind1_20261218/AUDIT.md",
+     "start": 129
+    }
+   ],
+   "consequence": "Bind captures and phase-dependent questions can be empty on hardware while passing in simulation; probe operator_late_capture raises unresolved items on W2 from 2 to 3.",
+   "epistemic": "hardware-validated (live run) + emulator/simulated",
+   "hardware_evidence": "Live run 20261218: acquisition A018 (bind) got 0 captures because the operator acted before the capture was armed; the arm-then-prompt fix (R4) runs only on the live branch (thread + 1 s sleep).",
+   "hw_value": "human reaction 1-10 s, bind windows of a few seconds, start relative to arm unknown",
+   "id": "SIM-05",
+   "pass_criterion": "PASS when PHY-04 shows the first bind frame >= 0.5 s after capture arm in 5/5 trials and the virtual test suite contains a case with the phase set before arm.",
+   "phy": [
+    "PHY-04"
+   ],
+   "priority": "P1",
+   "sim_value": "the world's phase starts at the next acquisition; the link starts exactly 1.5 s after the phase",
+   "title": "Operator phase changes are aligned to capture start in simulation; the live arm-then-prompt path is untested"
+  },
+  {
+   "acceptance_test": "PHY-01 step 5 (50 x info round trip); offline check that effort reports include command overhead.",
+   "areas": [
+    2,
+    3,
+    8
+   ],
+   "builds_on": [
+    "RX-13"
+   ],
+   "citations": [
+    {
+     "end": 84,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 76
+    },
+    {
+     "end": 147,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+     "start": 124
+    },
+    {
+     "end": 306,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+     "start": 279
+    },
+    {
+     "end": 143,
+     "must_contain": "instrument_s",
+     "path": "hopdiag-ng/host/passive/engine.py",
+     "start": 121
+    }
+   ],
+   "consequence": "Effort accounting (instrument_seconds) counts requested capture time only; a 110-acquisition budget costs ~40-60 s extra on hardware, and capture windows start later than the virtual clock implies (interacts with SIM-05).",
+   "epistemic": "hardware-validated (latency) + source-derived",
+   "hardware_evidence": "IRX4 USB under HOPDIAG 3.4.1: command->reply median 61.6 ms, p95 63.4 ms (n=206); Sonoff: median 80-108 ms, p95 110-118 ms. Firmware config delays 0.3-1.7 ms plus A7105 calibration up to 3 x 20 ms.",
+   "hw_value": "~5 commands per acquisition -> 0.3-0.5 s overhead per acquisition",
+   "id": "SIM-06",
+   "pass_criterion": "PASS when the simulator's per-command cost is a parameter set from PHY-01 and effort reports wall time; PHY-01 median round trip recorded.",
+   "phy": [
+    "PHY-01"
+   ],
+   "priority": "P1",
+   "sim_value": "500 us per command",
+   "title": "Command and retune cost: simulators charge 0.5 ms per command; hardware costs ~60-110 ms per command round trip plus chip settle"
+  },
+  {
+   "acceptance_test": "PHY-03 (miss rate and jitter vs Sonoff reference).",
+   "areas": [
+    3,
+    4,
+    6
+   ],
+   "builds_on": [
+    "RX-02",
+    "RX-03"
+   ],
+   "citations": [
+    {
+     "end": 66,
+     "must_contain": null,
+     "path": "hopdiag-ng/sim/demo_worlds.py",
+     "start": 26
+    },
+    {
+     "end": 242,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 240
+    }
+   ],
+   "consequence": "Rate, membership and period estimates are tuned on perfect captures; on A7105/CC2500 an offset can turn a link channel into 'no frames' which the engine counts as non-membership.",
+   "epistemic": "hardware-validated (Sonoff, upstream) + source-derived",
+   "hardware_evidence": "Upstream interop: A7105 at ~90 kHz offset loses 25-45% without trim; CC2500 D8 needed trim -80 on one day (0% at -35/-40); Sonoff F35 flight capture: 37 doubled intervals (~0.77% missing), CRC-bad 2.05%, control RSSI SD 3.4 dB, timestamp jitter SD 5-7 us.",
+   "hw_value": "0.8-45% loss depending on chip and offset; per-board drift between days",
+   "id": "SIM-09",
+   "pass_criterion": "PASS when PHY-03 IRX4 miss rate and jitter are measured and the simulator loss/jitter parameters reproduce them within a factor of 2.",
+   "phy": [
+    "PHY-03"
+   ],
+   "priority": "P1",
+   "sim_value": "pysim: 125/125 frames, jitter 0, RSSI SD 0, integer-MHz carriers",
+   "title": "Lossless, offset-free simulated links; zero-line 'completed' acquisitions treated as negative evidence",
+   "upstream_citations": [
+    {
+     "end": 36,
+     "must_contain": null,
+     "path": "docs/interop-results.md",
+     "repo": "mpm-v2 bench (upstream)",
+     "sha": "374a1d4efae60e333aa310cce7857b6d252c5fe8",
+     "start": 26
+    },
+    {
+     "end": 243,
+     "must_contain": null,
+     "path": "docs/bench.md",
+     "repo": "mpm-v2 bench (upstream)",
+     "sha": "374a1d4efae60e333aa310cce7857b6d252c5fe8",
+     "start": 240
+    }
+   ]
+  },
+  {
+   "acceptance_test": "PHY-03 step 3 (CC2500 sync-none capture of a known transmitter: bit offset of the known sync).",
+   "areas": [
+    3,
+    4
+   ],
+   "builds_on": [
+    "RX-12",
+    "RX-15"
+   ],
+   "citations": [
+    {
+     "end": 282,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 268
+    },
+    {
+     "end": 233,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/instrument.py",
+     "start": 210
+    }
+   ],
+   "consequence": "Host correlation window (8*61 - nb - 8n) assumes the preamble/sync lies in the capture; on hardware the header may be past, so framing never anchors.",
+   "epistemic": "hardware-validated (upstream CC26xx) + source-derived (IRX4)",
+   "hardware_evidence": "Upstream CC26xx carrier-sense rxraw: capture begins ~130 us into the burst (bench.md); CC2500 sync mode 4 timing on IRX4 not measured.",
+   "hw_value": "~130 us (~32 bits at 250 kbit/s, 130 bits at 1 Mbit/s) on CC26xx",
+   "id": "SIM-10",
+   "pass_criterion": "PASS when the measured sync offset distribution lies inside the host's correlation window for >= 90% of captures.",
+   "phy": [
+    "PHY-03"
+   ],
+   "priority": "P1",
+   "sim_value": "capture starts 2-5 bits into the burst",
+   "title": "Carrier-sense capture start modelled at 2-5 bits into the burst; hardware starts ~130 us in",
+   "upstream_citations": [
+    {
+     "end": 639,
+     "must_contain": null,
+     "path": "docs/bench.md",
+     "repo": "mpm-v2 bench (upstream)",
+     "sha": "374a1d4efae60e333aa310cce7857b6d252c5fe8",
+     "start": 639
+    }
+   ]
+  },
+  {
+   "acceptance_test": "Replay at least one recorded hardware capture set per chip through the engine as a held-out case.",
+   "areas": [
+    6,
+    7
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 31,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/tests/test_irx4_heldout.py",
+     "start": 24
+    }
+   ],
+   "consequence": "'Held-out' pass rates measure generator coverage, not generalisation. No direct ground-truth leakage was found: .truth is used only in assertions.",
+   "epistemic": "source-derived",
+   "hardware_evidence": "Real transmitters in the corpora (F35 telemetry/control lengths 0/1/9, multiple emitters, bind/link sync differences) are structurally outside DemoWorld (fixed 4xAA preamble + sync + length + CRC16).",
+   "hw_value": "different framing families, emitters and ambient",
+   "id": "SIM-11",
+   "pass_criterion": "PASS when the held-out suite contains >= 1 recorded-data replay case with an expected outcome fixed before the run.",
+   "phy": [],
+   "priority": "P1",
+   "sim_value": "held-out = new seeds of the same generator",
+   "title": "Held-out worlds come from the same DemoWorld generator as development worlds; the simulated operator always succeeds"
+  },
+  {
+   "acceptance_test": "verifier probe SIM12 (recorded-data replay).",
+   "areas": [
+    9
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 155,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/hdcoll/capture_check.py",
+     "start": 148
+    },
+    {
+     "end": 293,
+     "must_contain": "def check",
+     "path": "hopdiag-ng/host/hdcoll/capture_check.py",
+     "start": 169
+    },
+    {
+     "end": 228,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/imports/formats.py",
+     "start": 181
+    }
+   ],
+   "consequence": "The operator is asked to repeat captures that are already useful, or that no repeat can fix (instrument-limited).",
+   "epistemic": "recorded-data replay",
+   "hardware_evidence": "Recorded-data replay at the audited SHA: the Sonoff F35 framed capture (9,022 @rx frames) is judged not_capture (insufficient, repeat) for every step; every bench @raw recording has 0 positive intervals -> link_rest = rest_few_channels / repeat on single-channel instruments; the 3-packet XN297Dump 1057 is correctly too_few_packets.",
+   "hw_value": "the operator's actual instrument output formats",
+   "id": "SIM-12",
+   "pass_criterion": "PASS when the framed Sonoff capture is accepted for rx/tx-alone steps and single-channel @raw link_rest returns an instrument-limited verdict without repeat=True.",
+   "phy": [],
+   "priority": "P1",
+   "sim_value": "tests use XN297Dump-format captures",
+   "title": "capture_check rejects useful hardware captures: framed @rx is 'not_capture'; bench @raw has no intervals, so link_rest asks for a repeat that cannot help"
+  },
+  {
+   "acceptance_test": "verifier probe SIM13.",
+   "areas": [
+    8
+   ],
+   "builds_on": [
+    "RX-06"
+   ],
+   "citations": [
+    {
+     "end": 33,
+     "must_contain": "preset",
+     "path": "hopdiag-ng/host/irx4/link.py",
+     "start": 21
+    },
+    {
+     "end": 135,
+     "must_contain": "dsmbind",
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 129
+    },
+    {
+     "end": 45,
+     "must_contain": "dsmbind",
+     "path": "hopdiag-ng/host/instruments/caps3.py",
+     "start": 43
+    },
+    {
+     "end": 56,
+     "must_contain": "preset dsmbind",
+     "path": "hopdiag-ng/host/tests/test_irx4_cyrf_dsmbind.py",
+     "start": 56
+    }
+   ],
+   "consequence": "The advertised CYRF DSM bind capability (caps3) is unreachable through the host on hardware.",
+   "epistemic": "source-derived",
+   "hardware_evidence": "source-derived; the firmware test drives the core directly, bypassing link.check_command.",
+   "hw_value": "link.cmd('preset dsmbind') raises CommandRejected before reaching the module",
+   "id": "SIM-13",
+   "pass_criterion": "PASS when link.check_command accepts 'preset dsmbind'.",
+   "phy": [],
+   "priority": "P1",
+   "sim_value": "firmware-level test passes",
+   "title": "Planner can request things the physical path cannot deliver: host allowlist refuses 'preset dsmbind' that firmware and simulators accept"
+  },
+  {
+   "acceptance_test": "PHY-01 step 1 (cold plug, observe USB IDs only).",
+   "areas": [
+    1
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 257,
+     "must_contain": "0x1EAF, 0x0004",
+     "path": "hopdiag-ng/host/irx4/link.py",
+     "start": 250
+    }
+   ],
+   "consequence": "A cold-plugged module may never appear as a receive-only port; the host classifies 1eaf:0003 as do-not-open with no start step.",
+   "epistemic": "hardware-validated (upstream, different board) + unverified on the operator's module",
+   "hardware_evidence": "Upstream (IRX4 Lite): at every power-up the boot loader waits in DFU (1eaf:0003) until a start request; unknown for the operator's module.",
+   "hw_value": "possibly no 1eaf:0004 port after a cold plug",
+   "id": "SIM-14",
+   "pass_criterion": "PASS when the observed post-power-up ID is documented and the host either finds 1eaf:0004 or tells the operator how to start the firmware.",
+   "phy": [
+    "PHY-01"
+   ],
+   "priority": "P1",
+   "sim_value": "port ready at once",
+   "title": "Startup: the IRX4-family boot loader stays in DFU at power-up (upstream IRX4 Lite); simulators always present a ready port",
+   "upstream_citations": [
+    {
+     "end": 36,
+     "must_contain": "1eaf:0003",
+     "path": "docs/bench.md",
+     "repo": "mpm-v2 bench (upstream)",
+     "sha": "374a1d4efae60e333aa310cce7857b6d252c5fe8",
+     "start": 28
+    }
+   ]
+  },
+  {
+   "acceptance_test": "PHY-02 step 3 compare.",
+   "areas": [
+    3,
+    4
+   ],
+   "builds_on": [
+    "RX-14"
+   ],
+   "citations": [
+    {
+     "end": 569,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+     "start": 554
+    },
+    {
+     "end": 321,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 299
+    }
+   ],
+   "consequence": "Short RC bursts are under-counted on hardware.",
+   "epistemic": "source-derived",
+   "hardware_evidence": "Sonoff rssiscan windows ~141 us; nRF RPD needs >= 170 us in RX.",
+   "hw_value": "sampled, biased for short bursts",
+   "id": "SIM-07",
+   "pass_criterion": "PASS when sim busy fractions match PHY-02 within 30% relative.",
+   "phy": [
+    "PHY-02"
+   ],
+   "priority": "P2",
+   "sim_value": "exact busy fraction",
+   "title": "Energy scan: firmware samples every ~80 us plus SPI; pysim integrates exact airtime"
+  },
+  {
+   "acceptance_test": "PHY-03 step 2.",
+   "areas": [
+    4
+   ],
+   "builds_on": [
+    "RX-15"
+   ],
+   "citations": [
+    {
+     "end": 175,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+     "start": 157
+    },
+    {
+     "end": 282,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/irx4/pysim.py",
+     "start": 282
+    }
+   ],
+   "consequence": "Probe poll_timestamps: period error 0.58 us, no finding changed (engine robust).",
+   "epistemic": "source-derived + emulator/simulated",
+   "hardware_evidence": "Sonoff device-timestamp jitter SD 5.2-6.7 us; IRX4 poll latency unmeasured.",
+   "hw_value": "poll-time + shared timestamps",
+   "id": "SIM-08",
+   "pass_criterion": "PASS when PHY-03 interval SD <= 150 us and the engine period agrees with the Sonoff reference within 1 us.",
+   "phy": [
+    "PHY-03"
+   ],
+   "priority": "P2",
+   "sim_value": "jitter 0",
+   "title": "Timestamps: firmware stamps poll time once per poll (queued frames share it); simulator stamps exact air time"
+  },
+  {
+   "acceptance_test": "PHY-01 step 6.",
+   "areas": [
+    1,
+    2
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 569,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+     "start": 554
+    },
+    {
+     "end": 614,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+     "start": 599
+    }
+   ],
+   "consequence": "cmd('stop', timeout=3 s) raises NoResponse for per-channel ms > ~2900.",
+   "epistemic": "source-derived",
+   "hardware_evidence": "source-derived",
+   "hw_value": "stop answered after the current channel (<= 5000 ms if allowed)",
+   "id": "SIM-15",
+   "pass_criterion": "PASS when stop latency <= per-channel ms + 150 ms.",
+   "phy": [
+    "PHY-01"
+   ],
+   "priority": "P2",
+   "sim_value": "stop is immediate",
+   "title": "Blocking scan delays 'stop' by up to ms per channel; 'line too long' remainder is parsed as a new command"
+  },
+  {
+   "acceptance_test": "PHY-01 step 2 (close/reopen during rssitrace).",
+   "areas": [
+    1
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 99,
+     "must_contain": null,
+     "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+     "start": 93
+    }
+   ],
+   "consequence": "Fragment ignored by the host (no '@'), but counts and digests of transcripts differ.",
+   "epistemic": "source-derived",
+   "hardware_evidence": "source-derived",
+   "hw_value": "first line after reopen may be a tail fragment",
+   "id": "SIM-16",
+   "pass_criterion": "PASS when no line after reopen fails the line grammar, or the fragment is logged as such.",
+   "phy": [
+    "PHY-01"
+   ],
+   "priority": "P2",
+   "sim_value": "never fragments",
+   "title": "Reconnect fragments: with no host the flush discards 64-byte chunks regardless of line boundaries"
+  },
+  {
+   "acceptance_test": "Offline: feed a capture with a wrap through parse_raw + period_runs.",
+   "areas": [
+    4
+   ],
+   "builds_on": [
+    "RX-15"
+   ],
+   "citations": [
+    {
+     "end": 47,
+     "must_contain": "def parse_raw",
+     "path": "hopdiag-ng/host/blindrf/analysis.py",
+     "start": 35
+    },
+    {
+     "end": 583,
+     "must_contain": "def period_runs",
+     "path": "hopdiag-ng/host/passive/engine.py",
+     "start": 566
+    }
+   ],
+   "consequence": "period_runs splits at the step back, losing the shorter run rather than corrupting it.",
+   "epistemic": "source-derived",
+   "hardware_evidence": "micros() wraps every 71.6 min of module uptime.",
+   "hw_value": "wrap possible mid-session",
+   "id": "SIM-17",
+   "pass_criterion": "PASS when the period estimate uses all frames across the wrap.",
+   "phy": [],
+   "priority": "P2",
+   "sim_value": "starts at 1,000,000 us",
+   "title": "32-bit device time never wraps in simulation; the passive parser does not unwrap"
+  },
+  {
+   "acceptance_test": "Recorded-data replay (measure_corpora).",
+   "areas": [
+    1,
+    2
+   ],
+   "builds_on": [],
+   "citations": [
+    {
+     "end": 12,
+     "must_contain": null,
+     "path": "hopdiag-ng/host/instruments/clockmap.py",
+     "start": 2
+    }
+   ],
+   "consequence": "Analysis uses host time only coarsely (clockmap), so impact is limited to operator markers vs device time.",
+   "epistemic": "hardware-validated",
+   "hardware_evidence": "Sonoff transcripts: 36-72% of received lines share the previous timestamp (max 34); monotonic deltas 100% on the 15.625 ms grid; HOPDIAG 3.4.1 log: 71.9% shared, max 15.",
+   "hw_value": "+-15.6 ms marker uncertainty",
+   "id": "SIM-18",
+   "pass_criterion": "PASS when marker-to-device-time mapping carries a >= 16 ms uncertainty.",
+   "phy": [],
+   "priority": "P2",
+   "sim_value": "no host-time effects",
+   "title": "Host receive times are quantised and batched on hardware (Windows): 15.625 ms grid, up to 34 lines per timestamp"
+  }
+ ],
+ "epistemic_labels": [
+  "hardware-validated",
+  "recorded-data replay",
+  "emulator/simulated",
+  "source-derived"
+ ],
+ "phy_minimal_set": {
+  "PHY-01": {
+   "bench_min": 15,
+   "receive_only": true,
+   "resolves": [
+    "SIM-01",
+    "SIM-02",
+    "SIM-04",
+    "SIM-06",
+    "SIM-14",
+    "SIM-15",
+    "SIM-16"
+   ],
+   "transmitter": "none"
+  },
+  "PHY-02": {
+   "bench_min": 15,
+   "receive_only": true,
+   "resolves": [
+    "SIM-02",
+    "SIM-03",
+    "SIM-04",
+    "SIM-07"
+   ],
+   "transmitter": "none"
+  },
+  "PHY-03": {
+   "bench_min": 20,
+   "receive_only": true,
+   "resolves": [
+    "SIM-08",
+    "SIM-09",
+    "SIM-10"
+   ],
+   "transmitter": "operator's stock transmitter used normally; Sonoff as reference receiver"
+  },
+  "PHY-04": {
+   "bench_min": 10,
+   "receive_only": true,
+   "resolves": [
+    "SIM-05",
+    "SIM-06"
+   ],
+   "transmitter": "operator's stock transmitter (bind)"
+  }
+ },
+ "repository": "avgbob/RC-Protocol-Lab",
+ "reuses": "four-chip receive-only discovery audit 7ebdc49 (RX-01..RX-23), cited by id in builds_on"
+}

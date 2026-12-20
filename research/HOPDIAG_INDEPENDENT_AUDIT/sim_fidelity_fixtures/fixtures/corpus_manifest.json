@@ -1,0 +1,72 @@
+{
+ "hopdiag341_usb_hw": {
+  "bytes": 12895370,
+  "path": "research/F35_V11_V13_CONFIRMATION_RUN_20261217/raw/hdagent_lab/raw_20261217_230707.log",
+  "sha256": "f8c223762ce5f4be329f8242e960d688fed31a71812a9c643a5f45069fe71bd6"
+ },
+ "hopdiag3x_sim_M_cont": {
+  "bytes": 2331265,
+  "path": "hopdiag/sim_logs_3.1_to_3.4.1/M_cont.log",
+  "sha256": "7942fc95c42abe104b177ec83d526a183a26da66506934c1041a6fb9538fe459"
+ },
+ "hopdiag3x_sim_M_iso": {
+  "bytes": 2323721,
+  "path": "hopdiag/sim_logs_3.1_to_3.4.1/M_iso.log",
+  "sha256": "1c4181d45fd994130e538a58a68c93e94e988489c75095da0dbb9c62d4f3c649"
+ },
+ "hopdiag3x_sim_X_10_0": {
+  "bytes": 3232064,
+  "path": "hopdiag/sim_logs_3.1_to_3.4.1/X_10_0.log",
+  "sha256": "8eb5b80aeee6db8fbd107c0e904645c94d646f5ac026e5b285ded6a8cb292c9d"
+ },
+ "hopdiag3x_sim_X_11_0": {
+  "bytes": 3231703,
+  "path": "hopdiag/sim_logs_3.1_to_3.4.1/X_11_0.log",
+  "sha256": "52c8fbff7c1bb86ed9255cb1c65676136e574a92e1298e63b273e36b15f7712d"
+ },
+ "sonoff_auto_scan_01": {
+  "bytes": 2457992,
+  "path": "hopdiag-ng/tests/acceptance_corpus/20261218/sources/AUTO_SCAN_01.log.gz",
+  "sha256": "9fe0e4ecce1e01ac8bfcf7c6e493ea8b4fcd79b236a7915048ba0a93342c114b"
+ },
+ "sonoff_flight_ch27": {
+  "bytes": 488879,
+  "path": "hopdiag-ng/tests/fixtures/sonoff_f35_stock_flight_ch27_20261218/capture_sanitized.txt",
+  "sha256": "584ed73729c61b64039251ebac75a9cbd87d03e6a8f9e5ebae0ff5da90dfc2e4"
+ },
+ "sonoff_hop_channel_validation": {
+  "bytes": 70237,
+  "path": "hopdiag-ng/tests/acceptance_corpus/20261218/sources/HOP_CHANNEL_VALIDATION.log.gz",
+  "sha256": "389ace8a55b4f5685fb249c733a5e0b78b737410e031e5533ab0a0cc04f180f7"
+ },
+ "sonoff_live_blind1": {
+  "bytes": 159936,
+  "path": "hopdiag-ng/tests/acceptance_corpus/20261218_live_blind1/sources/LIVE_BLIND1_transcript.log.gz",
+  "sha256": "669309601f0da4695521ce07f8b73c5a6024805aef2fa06aff100bf84c800ff9"
+ },
+ "sonoff_passive_live": {
+  "bytes": 469099,
+  "path": "hopdiag-ng/results/live_blind1_20261218/frozen_PASSIVE_LIVE_20261218_152948/transcript_dongle0.log",
+  "sha256": "7108bf439042f1039ee9d99fc5d8e331e09ad7129281de4037c039d054b271d4"
+ },
+ "sonoff_rx_id_both_aircraft": {
+  "bytes": 55242,
+  "path": "hopdiag-ng/tests/acceptance_corpus/20261218_rx_identity/sources/RX_ID_ISOLATION_150504_04_BOTH_AIRCRAFT.log.gz",
+  "sha256": "87707d21467a082327c517f05334169352feedd5f7ab1c95ad047b532d4b59a5"
+ },
+ "xn297dump_J20": {
+  "bytes": 13982,
+  "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/801_10367910_J20.log",
+  "sha256": "56293d055a6a4c747886e2f88e304ff8d4fc56556ebd2b865f9c50919324557f"
+ },
+ "xn297dump_auto": {
+  "bytes": 8788,
+  "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/542_hexwell_GiornoMessed_AUTO_dump.txt",
+  "sha256": "fee3e0887c27f0b755743feae5901ee922e30cdbf84b15344357482357b98e8d"
+ },
+ "xn297dump_su35": {
+  "bytes": 15819,
+  "path": "hopdiag-ng/tests/fixtures/historical_xn297dump/1103_19653584_su35_planeoff.txt",
+  "sha256": "71967e7f17ac620a77fde31e7043d10b7225bce62401d7ab3d5daf9719a0c1bd"
+ }
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "first": 0,
+  "kind": "rssiscan",
+  "last": 3,
+  "min_dbm": -90,
+  "ms": 20,
+  "rate": 250000
+ },
+ {
+  "ch": 10,
+  "gap": 30,
+  "kind": "rssitrace",
+  "min_dbm": -90,
+  "ms": 200,
+  "rate": 250000
+ }
+]

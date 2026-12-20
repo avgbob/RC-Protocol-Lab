@@ -1,0 +1,324 @@
+[
+ {
+  "end": 105,
+  "id": "SIM-01",
+  "must_contain": "self.l.events(seconds or 0, until_end=until_end)",
+  "path": "hopdiag-ng/host/irx4/instrument.py",
+  "start": 92
+ },
+ {
+  "end": 168,
+  "id": "SIM-01",
+  "must_contain": "until_end=True",
+  "path": "hopdiag-ng/host/irx4/instrument.py",
+  "start": 142
+ },
+ {
+  "end": 150,
+  "id": "SIM-01",
+  "must_contain": "max(60.0, seconds * 4)",
+  "path": "hopdiag-ng/host/irx4/link.py",
+  "start": 116
+ },
+ {
+  "end": 114,
+  "id": "SIM-01",
+  "must_contain": "self.pending.append(r)",
+  "path": "hopdiag-ng/host/irx4/link.py",
+  "start": 98
+ },
+ {
+  "end": 298,
+  "id": "SIM-03",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 256
+ },
+ {
+  "end": 295,
+  "id": "SIM-03",
+  "must_contain": null,
+  "path": "hopdiag-ng/sim/bench_emulator.py",
+  "start": 266
+ },
+ {
+  "end": 401,
+  "id": "SIM-03",
+  "must_contain": "def isolate",
+  "path": "hopdiag-ng/host/passive/engine.py",
+  "start": 391
+ },
+ {
+  "end": 99,
+  "id": "SIM-02",
+  "must_contain": "out_drops += n",
+  "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+  "start": 77
+ },
+ {
+  "end": 336,
+  "id": "SIM-02",
+  "must_contain": "hal_out_drops",
+  "path": "hopdiag-ng/firmware/irx4_rx/sim/hdrx_sim.c",
+  "start": 335
+ },
+ {
+  "end": 118,
+  "id": "SIM-02",
+  "must_contain": "usbdrop=0",
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 112
+ },
+ {
+  "end": 169,
+  "id": "SIM-02",
+  "must_contain": "def verify",
+  "path": "hopdiag-ng/host/irx4/link.py",
+  "start": 152
+ },
+ {
+  "end": 50,
+  "id": "SIM-02",
+  "must_contain": "usbdrop",
+  "path": "hopdiag-ng/docs/hardware/CHECKPOINT_H1_STOPGATE.md",
+  "start": 50
+ },
+ {
+  "end": 254,
+  "id": "SIM-04",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 244
+ },
+ {
+  "end": 204,
+  "id": "SIM-04",
+  "must_contain": "SURVEYS",
+  "path": "hopdiag-ng/host/passive/engine.py",
+  "start": 201
+ },
+ {
+  "end": 73,
+  "id": "SIM-05",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 56
+ },
+ {
+  "end": 150,
+  "id": "SIM-05",
+  "must_contain": null,
+  "path": "hopdiag-ng/sim/demo_worlds.py",
+  "start": 120
+ },
+ {
+  "end": 198,
+  "id": "SIM-05",
+  "must_contain": "def acquire_during",
+  "path": "hopdiag-ng/host/passive/engine.py",
+  "start": 184
+ },
+ {
+  "end": 28,
+  "id": "SIM-05",
+  "must_contain": null,
+  "path": "hopdiag-ng/results/live_blind1_20261218/AUDIT.md",
+  "start": 17
+ },
+ {
+  "end": 137,
+  "id": "SIM-05",
+  "must_contain": null,
+  "path": "hopdiag-ng/results/live_blind1_20261218/AUDIT.md",
+  "start": 129
+ },
+ {
+  "end": 84,
+  "id": "SIM-06",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 76
+ },
+ {
+  "end": 147,
+  "id": "SIM-06",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+  "start": 124
+ },
+ {
+  "end": 306,
+  "id": "SIM-06",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+  "start": 279
+ },
+ {
+  "end": 143,
+  "id": "SIM-06",
+  "must_contain": "instrument_s",
+  "path": "hopdiag-ng/host/passive/engine.py",
+  "start": 121
+ },
+ {
+  "end": 66,
+  "id": "SIM-09",
+  "must_contain": null,
+  "path": "hopdiag-ng/sim/demo_worlds.py",
+  "start": 26
+ },
+ {
+  "end": 242,
+  "id": "SIM-09",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 240
+ },
+ {
+  "end": 282,
+  "id": "SIM-10",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 268
+ },
+ {
+  "end": 233,
+  "id": "SIM-10",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/instrument.py",
+  "start": 210
+ },
+ {
+  "end": 31,
+  "id": "SIM-11",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/tests/test_irx4_heldout.py",
+  "start": 24
+ },
+ {
+  "end": 155,
+  "id": "SIM-12",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/hdcoll/capture_check.py",
+  "start": 148
+ },
+ {
+  "end": 293,
+  "id": "SIM-12",
+  "must_contain": "def check",
+  "path": "hopdiag-ng/host/hdcoll/capture_check.py",
+  "start": 169
+ },
+ {
+  "end": 228,
+  "id": "SIM-12",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/imports/formats.py",
+  "start": 181
+ },
+ {
+  "end": 33,
+  "id": "SIM-13",
+  "must_contain": "preset",
+  "path": "hopdiag-ng/host/irx4/link.py",
+  "start": 21
+ },
+ {
+  "end": 135,
+  "id": "SIM-13",
+  "must_contain": "dsmbind",
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 129
+ },
+ {
+  "end": 45,
+  "id": "SIM-13",
+  "must_contain": "dsmbind",
+  "path": "hopdiag-ng/host/instruments/caps3.py",
+  "start": 43
+ },
+ {
+  "end": 56,
+  "id": "SIM-13",
+  "must_contain": "preset dsmbind",
+  "path": "hopdiag-ng/host/tests/test_irx4_cyrf_dsmbind.py",
+  "start": 56
+ },
+ {
+  "end": 257,
+  "id": "SIM-14",
+  "must_contain": "0x1EAF, 0x0004",
+  "path": "hopdiag-ng/host/irx4/link.py",
+  "start": 250
+ },
+ {
+  "end": 569,
+  "id": "SIM-07",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+  "start": 554
+ },
+ {
+  "end": 321,
+  "id": "SIM-07",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 299
+ },
+ {
+  "end": 175,
+  "id": "SIM-08",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+  "start": 157
+ },
+ {
+  "end": 282,
+  "id": "SIM-08",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/irx4/pysim.py",
+  "start": 282
+ },
+ {
+  "end": 569,
+  "id": "SIM-15",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+  "start": 554
+ },
+ {
+  "end": 614,
+  "id": "SIM-15",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/hdrx.c",
+  "start": 599
+ },
+ {
+  "end": 99,
+  "id": "SIM-16",
+  "must_contain": null,
+  "path": "hopdiag-ng/firmware/irx4_rx/irx4_rx.ino",
+  "start": 93
+ },
+ {
+  "end": 47,
+  "id": "SIM-17",
+  "must_contain": "def parse_raw",
+  "path": "hopdiag-ng/host/blindrf/analysis.py",
+  "start": 35
+ },
+ {
+  "end": 583,
+  "id": "SIM-17",
+  "must_contain": "def period_runs",
+  "path": "hopdiag-ng/host/passive/engine.py",
+  "start": 566
+ },
+ {
+  "end": 12,
+  "id": "SIM-18",
+  "must_contain": null,
+  "path": "hopdiag-ng/host/instruments/clockmap.py",
+  "start": 2
+ }
+]
