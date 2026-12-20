@@ -2,12 +2,14 @@
 import json
 import os
 import sys
+import tempfile
 from collections import Counter
 
 H = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(H, "capture_ng"))
 import frames  # noqa: E402
 import transition  # noqa: E402
+from reader import RawStore  # noqa: E402
 
 F = os.path.join(H, "..", "tests", "fixtures", "c1_hw_20261219")
 
@@ -35,4 +37,13 @@ assert a["confirmation_responses"][0]["candidate_unobserved_a1_slot"], a
 r1, loss = load("P51-R1-20261220-100101", "A047")
 b = transition.analyse(r1, loss, [21, 52, 36, 68])
 assert b["a1_count"] == {"lower_bound": 2, "exact": None}, b
+with tempfile.TemporaryDirectory() as td:
+    path = os.path.join(td, "raw_store.jsonl")
+    store = RawStore(path)
+    store.append("link", 0.0, 1, "connected", event="connected")
+    for f in r2:
+        store.append("line", f["t_us"] / 1e6 + 0.002, 1, f["raw"])
+    store.close()
+    exported = transition.report_store(path, "550800148f", [21, 52, 36, 68])
+    assert exported["post_first_ack_a0_observed"] == 2 and exported["a1_count"]["exact"] is None, exported
 print("PASS: P-51 R1/R2 bind transitions, ACK, A0 persistence, A1 uncertainty and 51 slot")

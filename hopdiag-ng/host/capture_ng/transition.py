@@ -7,6 +7,8 @@ or capture boundary uncertainty affects the confirmation interval.
 from __future__ import annotations
 
 import statistics
+import json
+import os
 
 
 def _median_step(frames):
@@ -70,3 +72,53 @@ def analyse(frames, loss=None, hop_order=None):
         "operational_replies_observed": len(classes["operational_reply_short"]),
         "integrity": loss,
     }
+
+
+def report_store(path, operational_address=None, hop_order=None, post_a1_limit=3000):
+    """Analyze a completed raw store; bound decoding to the bind phase and early link.
+
+    This preserves the full store. A first control found after retuning is an
+    observed upper bound on when control began, never a proved first TX slot.
+    """
+    from frames import decode_line  # noqa: PLC0415
+    from clock import unwrap  # noqa: PLC0415
+    selected = []
+    after_a1 = 0
+    with open(path, encoding="utf-8") as stream:
+        for line in stream:
+            rec = json.loads(line)
+            if rec.get("kind") != "line" or rec.get("lk") != "raw":
+                continue
+            raw = rec.get("text", "")
+            words = raw.split()
+            if len(words) < 3:
+                continue
+            if after_a1 == 0 and words[2] != "28":
+                continue
+            if after_a1 > post_a1_limit:
+                break
+            if after_a1 and operational_address is None and words[2] != "28":
+                after_a1 += 1
+                continue
+            f = decode_line(raw, operational_address)
+            if f["class"] not in ("unknown", "invalid_crc_or_framing", "ambiguous", "other_identity"):
+                f["host_t"] = rec["host_t"]
+                f["epoch"] = rec["epoch"]
+                selected.append(f)
+            if f["class"] == "bind_a1" and not after_a1:
+                after_a1 = 1
+            elif after_a1:
+                after_a1 += 1
+            if after_a1 and f["class"] == "control_candidate":
+                break
+    for ep in {f["epoch"] for f in selected}:
+        same = [f for f in selected if f["epoch"] == ep]
+        for f, t in zip(same, unwrap([(f["t_us"], f["host_t"]) for f in same])):
+            f["t_us"] = t
+    epochs = {f["epoch"] for f in selected}
+    loss = {"complete": False, "source": "raw_store; module loss bracket not established here",
+            "epoch_changed": len(epochs) > 1}
+    result = analyse(selected, loss, hop_order)
+    result["source"] = os.path.basename(path)
+    result["scope"] = "bind channel and first %d post-A1 raw records, ending at first observed control" % post_a1_limit
+    return result

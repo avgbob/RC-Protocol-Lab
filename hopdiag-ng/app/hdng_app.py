@@ -31,7 +31,7 @@ import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.5.2-candidate"
+VERSION = "0.5.3-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}, "unit_host": None}
@@ -471,6 +471,19 @@ def contrib_api(method, p, body):
                     attempts=CV.view(r, r.profile)["steps"], session_status=r.status)
         with _unique_create(os.path.join(s.dir, "contributor.json")) as f:
             json.dump(meta, f, indent=1, default=str)
+        raw_store = os.path.join(s.dir, "raw_store.jsonl")
+        if os.path.isfile(raw_store):
+            sys.path.insert(0, os.path.join(ROOT, "host", "capture_ng"))
+            import transition as BT  # noqa: PLC0415
+            findings = {f["id"]: f for f in (r.engine.findings if r.engine else [])}
+            address = ((findings.get("bind_transition") or {}).get("value") or {}).get("link_address")
+            family = ((findings.get("family_model") or {}).get("value") or {}).get("confirmed") or {}
+            try:
+                transition_report = BT.report_store(raw_store, address, family.get("channels"))
+            except Exception as exc:  # preserve the raw evidence and make a failed analysis explicit
+                transition_report = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+            with open(os.path.join(s.dir, "bind_transition.json"), "w", encoding="utf-8") as f:
+                json.dump(transition_report, f, indent=1)
         z = s.coll.export()
         return {"_zip": z}
     raise ApiError("not found", 404)
