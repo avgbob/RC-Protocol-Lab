@@ -1,0 +1,11 @@
+871 306ecd1b41cb19ba9b7d05ebbe6ed56243ee39d4747db76f4bfcdd887be40314
+1836 0d37e50427b01150536a2a1a27db8d7b75bdbf6b4a31bf2b83375a64f3e86324
+875 94a1273d532673e25e5bd33885f2fac493073157ed3492107eb12ff6c3d82ac2
+XN297L_SDK_V1.0.6/01_SDK/2M_1M/3_LINE_SPI/enchanced_mode/src/rx/rf.c
+343 uint8_t BB_cal_data[]	= {0x12,0xED,0x67,0x9C,0x46};
+368 RF_WriteBuf(W_REGISTER + BB_CAL,    BB_cal_data,  sizeof(BB_cal_data));
+378 RF_WriteReg(W_REGISTER + EN_AA,     0x01);							// Enable Auto.Ack:Pipe0
+389 #if(EN_ACK_PAYLOAD == 1)
+407 uint8_t BB_cal_data[]	= {0x12,0xED,0x67,0x9C,0x46};
+425 RF_WriteBuf(W_REGISTER + BB_CAL,    BB_cal_data,  sizeof(BB_cal_data));
+303.5 literal in C/headers []

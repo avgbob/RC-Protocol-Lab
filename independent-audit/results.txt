@@ -1,0 +1,88 @@
+P050-20261220-042747 Counter({'raw': 1185, 'files': 86, 9: 9})
+P051-20261220-053251 Counter({'raw': 5916, 1: 2166, 0: 1801, 9: 518, 'files': 162})
+P052-20261220-071813 Counter({'raw': 10856, 9: 10253, 1: 142, 0: 112, 'files': 107})
+P51-R1-20261220-100101 Counter({'raw': 51734, 9: 42966, 'files': 143, 1: 23, 0: 11})
+P51-R2-20261220-105630 Counter({'raw': 26583, 9: 23373, 1: 902, 0: 674, 'files': 114})
+P051-20261220-053251 adjacent 103 short 16 channel Counter({'57': 16})
+nonmatching PID 15 noack Counter({0: 16})
+length 0 8 gap p05 median p95 318 332.5 335 unique files 5
+length 1 8 gap p05 median p95 315 325.0 335 unique files 6
+length all 16 gap p05 median p95 315 329.5 335 unique files 8
+within-pair (flight slots ~3975) Counter()
+P052-20261220-071813 adjacent 230 short 209 channel Counter({'12': 196, '27': 13})
+nonmatching PID 126 noack Counter({0: 209})
+length 0 93 gap p05 median p95 319 330 335 unique files 2
+length 1 116 gap p05 median p95 319 329.5 335 unique files 3
+length all 209 gap p05 median p95 319 330 335 unique files 3
+within-pair (flight slots ~3975) Counter({(1, 0): 30, (1, 1): 7, (0, 1): 6})
+P51-R1-20261220-100101 adjacent 32 short 27 channel Counter({'21': 27})
+nonmatching PID 20 noack Counter({0: 27})
+length 0 9 gap p05 median p95 321 331 333 unique files 3
+length 1 18 gap p05 median p95 320 331.5 333 unique files 3
+length all 27 gap p05 median p95 320 331 333 unique files 3
+within-pair (flight slots ~3975) Counter()
+P51-R2-20261220-105630 adjacent 1561 short 1532 channel Counter({'21': 1532})
+nonmatching PID 1099 noack Counter({0: 1532})
+length 0 655 gap p05 median p95 319 327 335 unique files 37
+length 1 877 gap p05 median p95 319 328 335 unique files 37
+length all 1532 gap p05 median p95 319 327.0 335 unique files 37
+within-pair (flight slots ~3975) Counter({(0, 1): 16, (1, 1): 13, (1, 0): 11})
+BB_CAL timing
+0x67ed12 7 29 3 647.5
+0x674d12 7 9 3 327.5
+0x474512 7 8 2 303.5
+f35bridge/hopdiag341/host_r2/lab/bench-1217-v341/raw_20261217_160400.log 79459
+retain 24 trial 4 cycles 63 Counter({'..': 16, 'se': 15, 's.': 8, '.e': 5, 'ss': 5, 'sx': 4, 'x.': 3, 'xe': 3, '.s': 2, 'xx': 1, '.x': 1})
+retain 24 trial 8 cycles 63 Counter({'..': 25, 'se': 12, 's.': 7, '.e': 6, 'xs': 3, 'sx': 2, 'x.': 2, '.s': 2, 'e.': 1, 'ss': 1, '.x': 1, 'es': 1})
+retain 24 trial 12 cycles 63 Counter({'..': 33, '.s': 7, 'se': 7, 'es': 4, 's.': 3, '.e': 2, 'x.': 2, 'xs': 1, '.x': 1, 'ss': 1, 'sx': 1, 'e.': 1})
+retain 39 trial 1 cycles 63 Counter({'se': 34, 'ss': 9, '..': 8, 'es': 5, '.e': 3, 's.': 2, 'sx': 1, 'ee': 1})
+retain 39 trial 6 cycles 63 Counter({'es': 36, '..': 6, 'ss': 6, 'se': 4, 's.': 3, 'e.': 3, '.s': 2, '.e': 1, 'ee': 1, 'ex': 1})
+retain 39 trial 11 cycles 63 Counter({'se': 24, 'es': 12, '..': 11, 'ss': 8, '.e': 3, 'ee': 2, 's.': 1, 'sx': 1, 'ex': 1})
+retain 55 trial 0 cycles 63 Counter({'se': 39, 'es': 10, '..': 7, 's.': 3, '.e': 3, '.s': 1})
+retain 55 trial 7 cycles 63 Counter({'es': 23, 'se': 19, 'ss': 7, '..': 5, '.s': 4, 's.': 2, '.e': 1, 'ee': 1, 'e.': 1})
+retain 55 trial 10 cycles 63 Counter({'se': 46, '..': 8, '.e': 4, 's.': 3, 'ss': 2})
+retain 71 trial 3 cycles 63 Counter({'se': 41, '..': 7, 'es': 5, 's.': 4, '.e': 2, 'ss': 1, '.s': 1, 'ee': 1, 'e.': 1})
+retain 71 trial 5 cycles 63 Counter({'se': 37, '..': 9, 'es': 7, 's.': 4, '.e': 4, 'ss': 1, 'ee': 1})
+retain 71 trial 13 cycles 63 Counter({'se': 46, '.e': 7, 's.': 5, '..': 5})
+retain 24 responding cycles 104 189
+retain 39 responding cycles 164 189
+retain 55 responding cycles 169 189
+retain 71 responding cycles 168 189
+transitions 24 Counter({('se', 'se'): 6, ('se', 'ss'): 4, ('ss', 'se'): 2})
+transitions 39 Counter({('es', 'es'): 37, ('se', 'se'): 32, ('se', 'ss'): 13, ('ss', 'se'): 12, ('ss', 'ee'): 3, ('ee', 'ss'): 2, ('ss', 'es'): 2, ('es', 'se'): 2, ('es', 'ee'): 1, ('ee', 'es'): 1})
+transitions 55 Counter({('se', 'se'): 72, ('es', 'es'): 25, ('se', 'ss'): 6, ('ss', 'se'): 5, ('es', 'se'): 1, ('ss', 'ee'): 1})
+transitions 71 Counter({('se', 'se'): 89, ('es', 'es'): 7, ('ee', 'es'): 2, ('se', 'ss'): 1, ('ss', 'es'): 1, ('es', 'ee'): 1})
+train/test fully observed transitions 225 103
+train Counter({'se': 137, 'es': 66, 'ss': 18, 'ee': 4}) test Counter({'se': 84, 'es': 9, 'ss': 8, 'ee': 2})
+iid queue test bits/pair 1.995
+pair frequencies test bits/pair 1.137
+phase memory test bits/pair 0.592
+strict alternator violations 10 fixed se violations 19
+all complete pairs Counter({'se': 324, 'es': 103, 'ss': 41, 'ee': 7})
+cycles after 10 entirely single-channel cycles, per channel
+24 [37, 28, 26]
+39 [49, 50, 46]
+55 [47, 50, 50]
+71 [49, 46, 48]
+FIFO allowed ['ee', 'se', 'ss'] excluded complete pairs 103
+FIFO allowed ['ee', 'es', 'se', 'ss'] excluded complete pairs 0
+broad <1500 P051-20261220-053251 16 gap 329.5 within 10 us of 303.5 / 327.5 [0, 15]
+broad <1500 P052-20261220-071813 209 gap 330 within 10 us of 303.5 / 327.5 [0, 206]
+broad <1500 P51-R1-20261220-100101 27 gap 331 within 10 us of 303.5 / 327.5 [0, 27]
+broad <1500 P51-R2-20261220-105630 1532 gap 327.0 within 10 us of 303.5 / 327.5 [2, 1488]
+no reported USB drops, unqueued P051-20261220-053251 16 329.5
+no reported USB drops, unqueued P052-20261220-071813 209 330
+no reported USB drops, unqueued P51-R1-20261220-100101 27 331
+no reported USB drops, unqueued P51-R2-20261220-105630 1014 327.0
+matched 24 4 last 10 full / first 10 retained 0 5
+matched 24 8 last 10 full / first 10 retained 0 7
+matched 24 12 last 10 full / first 10 retained 0 1
+matched 39 1 last 10 full / first 10 retained 0 6
+matched 39 6 last 10 full / first 10 retained 0 7
+matched 39 11 last 10 full / first 10 retained 0 6
+matched 55 0 last 10 full / first 10 retained 9 9
+matched 55 7 last 10 full / first 10 retained 0 8
+matched 55 10 last 10 full / first 10 retained 0 5
+matched 71 3 last 10 full / first 10 retained 0 7
+matched 71 5 last 10 full / first 10 retained 0 8
+matched 71 13 last 10 full / first 10 retained 9 10
