@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 COMMIT = "6a9cb5a7d3ac3492a857e80bd26a43d5c197c3c3"
 FQBN = "multi4in1:STM32F1:multistm32f103cb:debug_option=native"
 VARIANTS = {
+    "stock-handshake": ("P51_STOCK_A0_CONTINUE",),
     "generated": (),
     "stock-id": ("P51_STOCK_ID",),
     "confirm-listen": ("P51_CONFIRM_LISTEN",),

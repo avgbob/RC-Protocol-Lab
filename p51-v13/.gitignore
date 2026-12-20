@@ -3,3 +3,7 @@ buildout/
 v13-source.zip
 __pycache__/
 logs/
+contributor-kit/firmware/
+contributor-kit/captures/
+contributor-kit/P51-Diagnostic-Export-*.zip
+contributor-kit/**/__pycache__/

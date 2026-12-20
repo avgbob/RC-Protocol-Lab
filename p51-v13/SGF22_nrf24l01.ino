@@ -126,6 +126,9 @@ enum F35_State {
 static F35_State F35_state;
 static bool F35_seq_high;		// packet[0] bit 7, cleared for the session once CH6 is used
 static uint16_t F35_elapsed;	// time since the start of the current packet slot
+#ifdef P51_STOCK_A0_CONTINUE
+static uint8_t p51_post_ack_a0;
+#endif
 
 static void __attribute__((unused)) F35_build_bind_packet(uint8_t type)
 {
@@ -477,6 +480,9 @@ static uint8_t p51_read_confirm()
 static void __attribute__((unused)) F35_init()
 {
 	F35_initialize_identity();
+	#ifdef P51_STOCK_A0_CONTINUE
+		p51_post_ack_a0 = 0;
+	#endif
 	#ifdef P51_DIAG_USB
 		p51_a0_sent = 0;
 	#endif
@@ -554,9 +560,31 @@ static uint16_t __attribute__((unused)) F35_callback()
 				p51_log("A0_LISTEN", p51_a0_sent, rx ? len : 255, F35_elapsed);
 				p51_flush();
 			#endif
+			#ifdef P51_STOCK_A0_CONTINUE
+			if(p51_post_ack_a0)
+			{
+				p51_log("A0_POST_ACK", p51_post_ack_a0, ack ? 1 : 0, 0);
+				--p51_post_ack_a0;
+				if(!p51_post_ack_a0)
+				{
+					F35_state = F35_CONFIRM_A1;
+					bind_counter = SGF22_F35_A1_COUNT;
+				}
+				else F35_state = F35_ACQUIRE_SEND_A0;
+				p51_flush();
+				return F35_elapsed >= SGF22_F35_BIND_PERIOD ? F35_POLL_US : SGF22_F35_BIND_PERIOD - F35_elapsed;
+			}
+			#endif
 			if(ack)
 			{
 				p51_log("ACK_EMPTY", p51_a0_sent, F35_elapsed, 0);
+				#ifdef P51_STOCK_A0_CONTINUE
+					p51_post_ack_a0 = 2;
+					F35_state = F35_ACQUIRE_SEND_A0;
+					p51_log("A0_CONTINUE", 2, p51_a0_sent, 0);
+					p51_flush();
+					return F35_elapsed >= SGF22_F35_BIND_PERIOD ? F35_POLL_US : SGF22_F35_BIND_PERIOD - F35_elapsed;
+				#endif
 				#ifdef P51_CONFIRM_LISTEN
 					XN297_SetRXAddr((uint8_t*)"\xC7\x95\x3C\xBB\xA5", 6);
 				#endif
