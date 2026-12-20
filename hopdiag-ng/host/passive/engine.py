@@ -53,6 +53,24 @@ CONTROL_STEPS = {
 }
 
 
+# a self-centring control whose stick moves up/down (elevator / pitch): positions are still recorded as left/right
+# (the analysis only needs two opposite ends), but the operator is told FORWARD / BACK
+_UPDOWN = ("ele", "elev", "elevator", "pitch", "aile_v")
+_UD_TEXT = {"left": "fully FORWARD (stick pushed away from you)", "right": "fully BACK (stick pulled towards you)",
+            "half_left": "HALF FORWARD", "half_right": "HALF BACK"}
+
+
+def step_text(cname, pos, default):
+    """the operator's wording for one control position"""
+    if cname.lower() in _UPDOWN and pos in _UD_TEXT:
+        return _UD_TEXT[pos]
+    return default
+
+
+def move_prompt(cname, pos, default):
+    return "Move %s to %s and hold it until the next instruction." % (cname.upper(), step_text(cname, pos, default))
+
+
 def family_keys(pts, share=0.9):
     """content-family key per plaintext: the bytes at positions that are constant in >= 90 % of the frames (a
     counter or a control byte varies; identity and type bytes do not)"""
@@ -965,7 +983,7 @@ class Engine:
             for pos, txt in CONTROL_STEPS.get(kind, []):
                 ctl = {cname: pos}
                 phase = "link_%s_%s" % (cname, pos)
-                self.set_phase(phase, "Move %s to %s and hold it." % (cname.upper(), txt), ctl)
+                self.set_phase(phase, move_prompt(cname, pos, txt), ctl)
                 aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s" % (cname, pos))
                 if res.get("outcome") == "completed":
                     evid.append(aid)                 # positive evidence: only acquisitions that completed
@@ -1086,7 +1104,7 @@ class Engine:
                     if key in per_step:
                         continue
                     self.decide("Q9b control experiment", "%s %s -> %s" % (q["action"], q["control"], pos), q["why"])
-                    self.set_phase("link_%s_%s" % (q["control"], pos), "Move %s to %s and hold it." % (q["control"].upper(), txt),
+                    self.set_phase("link_%s_%s" % (q["control"], pos), move_prompt(q["control"], pos, txt),
                                    {q["control"]: pos})
                     aid, caps, r9 = self.raw("Q9b control experiment", ch, self.k["sync"], nb, "%s %s=%s" % (q["action"], q["control"], pos))
                     if r9.get("outcome") != "completed":
@@ -1474,7 +1492,7 @@ class Engine:
                                                 "range for the next 10 seconds." % cname.upper()))
             if rs.get("outcome") != "completed" or not caps_v:
                 pos, txt = CONTROL_STEPS[kind][0]
-                self.set_phase("link_%s_%s" % (cname, pos), "Move %s to %s and hold it." % (cname.upper(), txt),
+                self.set_phase("link_%s_%s" % (cname, pos), move_prompt(cname, pos, txt),
                                {cname: pos})
                 aid2, caps_v, _ = self.raw("Q7 variation", link_ch, sync, nb, "capture with a control held")
             self.set_phase("link_rest", "All controls back to rest.")

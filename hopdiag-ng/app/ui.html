@@ -171,7 +171,7 @@ const statusBadge=s=>`<span class="badge ${({finished:"b-ok",running:"b-run",sto
 function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
  w.innerHTML=`<form class="card" id="wf"><h3>New capture session</h3>
  <fieldset style="border:0;padding:0"><legend style="font-weight:700">1. Where do the captures come from?</legend>
-  <label class="in"><input type="radio" name="mode" value="sim" ${pre!=="irx4"?"checked":""}> <span><b>Simulation</b>: a simulated transmitter and a simulated module. No hardware. Shows the whole workflow.</span></label>
+  <label class="in"><input type="radio" name="mode" value="sim"> <span><b>Simulation</b>: a simulated transmitter and a simulated module. <b>Nothing from your hardware is used</b>: your transmitter and sticks have no effect. Shows the whole workflow.</span></label>
   <div class="sub" data-m="sim"><label for="world">Simulated transmitter</label><select id="world">${Object.entries(ST.sim_worlds).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("")}</select></div>
   <label class="in"><input type="radio" name="mode" value="irx4"> <span><b>IRX4 module</b> on a USB port, with the receive-only capture firmware. <span class="badge b-warn">not hardware-validated</span></span></label>
   <div class="sub" data-m="irx4" hidden>
@@ -198,14 +198,14 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
   <label for="lbud">Most follow-up captures</label><input type="number" id="lbud" min="0" max="64" value="16" style="width:6rem">
  </details>
  <p><button>Start session</button> <button type="button" class="sec" id="wc">Cancel</button></p></form>`;
- const subs=()=>{const m=w.querySelector("input[name=mode]:checked").value;w.querySelectorAll(".sub").forEach(d=>d.hidden=d.dataset.m!==m);if(m==="irx4"&&!$("#port").options.length)scan();};
+ const subs=()=>{const c=w.querySelector("input[name=mode]:checked");const m=c?c.value:"";w.querySelectorAll(".sub").forEach(d=>d.hidden=d.dataset.m!==m);if(m==="irx4"&&!$("#port").options.length)scan();};
  w.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=subs);if(pre==="irx4"){w.querySelector("input[value=irx4]").checked=true;}subs();
  async function scan(){try{const p=await api("ports");$("#port").innerHTML=p.ports.map(x=>`<option value="${esc(x.port)}">${esc(x.port)} ${esc(x.vid_pid)} ${esc(x.description)}${x.likely?" (STM32 module port: firmware not yet known)":""}</option>`).join("");
   $("#probeout").innerHTML=!p.pyserial?'<div class="note">The serial library is not installed. Run <code>py -m pip install pyserial</code> once, then start the application again.</div>':p.ports.length?"":'<div class="note">No serial port found. Connect the module by USB and choose "Look for ports".</div>';}catch(e){fail(e);}}
  $("#scan").onclick=scan;
  $("#probe").onclick=act(async()=>{const port=$("#port").value;const t=prompt(`Testing a port opens it and sends one "info" question.\nType exactly:  I approve opening ${port}`);if(t===null)return;const r=await api("probe","POST",{port,confirm:t});$("#probeout").innerHTML=r.ok?`<div class="banner">${r.identity.sim?`<b>A simulator answered on this port, not a module</b> (${esc(r.identity.sim)} ${esc(r.identity.model)})`:`<b>Receive-only firmware found</b> (module firmware ${esc(r.identity.fw)})`}. Radio chips answering: ${Object.entries(r.identity.chips).map(([k,v])=>esc(k)+(v?" yes":" NO")).join(", ")}.</div>`:`<div class="err" role="alert">${esc(r.message)}</div>`;});
  $("#wc").onclick=()=>w.innerHTML="";
- $("#wf").onsubmit=act(async()=>{const m=w.querySelector("input[name=mode]:checked").value;const b={mode:m,seconds:+$("#secs").value,autonomous:$("#auto").checked,loop_budget:+$("#lbud").value};
+ $("#wf").onsubmit=act(async()=>{const mc=w.querySelector("input[name=mode]:checked");if(!mc){alert("Choose where the captures come from: IRX4 module, MPM-v2 bench, recorded corpus or Simulation.");return;}const m=mc.value;const b={mode:m,seconds:+$("#secs").value,autonomous:$("#auto").checked,loop_budget:+$("#lbud").value};
   if(m==="sim")b.world=$("#world").value;if(m==="replay")b.corpus=$("#corpus").value;
   if(m==="mpmv2"){b.port=$("#bport").value.trim();b.mpmv2_dir=$("#bdir").value.trim();b.checks={bench_rx:$("#k_bench_rx").checked};}
   if(m==="irx4"){b.port=$("#port").value;b.checks={firmware:$("#k_firmware").checked,no_model:$("#k_no_model").checked,props:$("#k_props").checked};}
