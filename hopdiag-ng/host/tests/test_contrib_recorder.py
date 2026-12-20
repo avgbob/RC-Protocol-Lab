@@ -135,7 +135,7 @@ for a in eng.acq:
     if "=" in str(q.get("step")):
         pos_q.setdefault(q["step"], []).append(q["verdict"])
 bad = {k: v for k, v in pos_q.items() if k not in ("rudder=left", "elevator=right") and v != ["useful"]}
-check(len(pos_q) == 20 and not bad, "every other position recorded usefully at the first attempt (%d positions; %s)" % (len(pos_q), bad))
+check(len(pos_q) == 21 and not bad, "every other position recorded usefully at the first attempt (%d positions; %s)" % (len(pos_q), bad))
 # order of the profile
 order = [p.split("_")[1] for p in ph if p.startswith("ready_")]
 seen = list(dict.fromkeys(order))
