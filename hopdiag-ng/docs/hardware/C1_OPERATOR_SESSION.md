@@ -15,7 +15,22 @@ Equipment:
 - SAYZON F35 transmitter and aircraft, **propellers removed or motor unplugged**;
 - the PC with the HOPDIAG-NG checkout on `research/hopdiag-ng-irx4-beta`, pulled after the hand-off message.
 
+Words the app uses:
+- "**transmitter**" is the F35 transmitter;
+- "**receiver**" is the F35 aircraft (its receiver).
+
+The Q X7 is only the module's power supply and flashing tool in this session: it stays on throughout, with internal
+RF off.
+
 ## Part A: before anything is flashed (10 min)
+
+**A0. Update the checkout** (any time now). In `C:\RC-Protocol-Lab`:
+```
+git pull
+git log -1 --format=%h
+```
+Expected: `dd3606e` or later on `research/hopdiag-ng-irx4-beta`. Then `cd hopdiag-ng`.
+
 
 **A1. Get the candidate and check it** (reads files only)
 
@@ -34,7 +49,8 @@ Expected:
 
 STOP on any difference.
 
-**A2. Check your restore file** (the normal MultiProtocol .bin that you will put back)
+**A2. Check your restore file** (the normal MultiProtocol .bin that you will put back). You can do this now, before
+the candidate is published.
 ```
 py tools\edgetx_multi_check.py <your normal multi .bin>
 ```
@@ -70,6 +86,7 @@ In any of these cases, go to Recovery R1.
 protocol, and version 0.3.1.0 in the module status. Note exactly what it shows, and take a photo if you can.
 - This is expected: the firmware has no transmit protocol.
 - If the radio shows nothing at all, note it and continue. Telemetry is not needed for the collection.
+- The radio may sound telemetry or "no protocol" alerts. They are expected and harmless; silence them if you wish.
 
 **B3. Plug USB, then run the hardware check.** Run `Check-Hardware.cmd` (no port is opened).
 
@@ -106,11 +123,14 @@ STOP if the firmware is not found, or if a chip answers NO.
 - Tick the three checks. The radio check now reads: "the radio's own internal RF module is OFF".
 
 **C4. Follow the app's prompts one at a time.** They are, in order:
-1. everything off (baseline);
-2. transmitter on alone;
-3. power the aircraft so it binds, while a capture is already running;
+1. "everything off" (baseline): the F35 transmitter and aircraft off. The Q X7 stays on: it powers the module, and
+   its internal RF is off;
+2. transmitter on alone (throttle at minimum, as you normally switch it on);
+3. "power the RECEIVER on now": power the aircraft so it binds, as you normally do. A capture is already running;
 4. both on, controls at rest;
-5. each control to its positions and held.
+5. each control to the position the app names, held until the app moves on;
+6. the automatic follow-up may ask for one more state or one re-bind ("switch the RECEIVER off, wait 3 seconds, on
+   again"): it asks only for physical actions.
 
 Do each step when it is asked, and not before. The bind capture is armed before the prompt appears, so act only when
 you see it.
@@ -144,7 +164,7 @@ STOP at any moment if:
 ## Part D: restore from the radio and check (10 min)
 
 **D1. Restore.**
-1. Unplug USB, so the radio's power cut resets the module.
+1. Close the app, then unplug USB, so the radio's power cut resets the module.
 2. SYS → SD card → FIRMWARE → `MULTIRES.bin` → **Flash ext. Multi**.
 
 Expected: success.
