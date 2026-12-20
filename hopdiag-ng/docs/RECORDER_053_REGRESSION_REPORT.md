@@ -5,8 +5,8 @@ Branch: `codex/recorder-052-correction`. Source base: `63c8ff0a` (the exact
 cherry-picked in full. Receiver firmware: the unchanged, byte-verified 0.3.1
 image (`d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`).
 
-Candidate package: `build/recorder-correction-final-v5/SAYZON-Recorder-0.5.3-candidate.zip`,
-SHA-256 `30b41c7c097580da20a8454d1eb3970782d86b3ef9942d70f5c65a5334e1f849`.
+Candidate package: `build/recorder-correction-final-v6/SAYZON-Recorder-0.5.3-candidate.zip`,
+SHA-256 `40a83a4fe9fee2d0571380da80fd1b818a3dec2a7227298ca5f04409809b3fc7`.
 It contains one launcher, the existing recovery instructions, the unchanged
 receiver image, and the capture pipeline. The collection export includes
 `raw_store.jsonl` and `bind_transition.json` when a live raw store exists.
@@ -25,6 +25,15 @@ receiver image, and the capture pipeline. The collection export includes
 
 `test_contrib_recorder.py` passed (0 failures; 149 stored acquisitions and 25 armed action steps). `test_runner_handles.py` cannot run on Windows because its emulated serial port requires POSIX `os.openpty`. Duet's `test_ng_reader.py` and `test_ng_readerlink.py` pass. `test_ng_segments.py` passes on Windows when the virtual stream is accelerated 5x instead of 20x; the 20x stress case timed out awaiting an `info` reply on this host, so it is not used as a hardware conclusion. `test_recorder_integrity_gate.py` and `test_ng_transition_p51.py` pass.
 `test_ng_channel_validation.py` and `test_recorder_raw_export.py` also pass.
+`test_recorder_reconnect_store.py` verifies that runner recovery reuses one
+reader and raw store while rechecking the receiver identity; it does not
+simulate a physical USB unplug.
+The extracted-package test completed with zero failures on the first 0.5.3
+candidate: browser workflow, one ZIP export, firmware/EdgeTX checks, F35 S03,
+P050/P051, ACK-heavy frame scoring, continuous capture and contributor suites.
+The final ZIP includes later focused transition and channel-ranking changes;
+its 1,674 member checksums and the focused tests passed. The full extracted
+package workflow was not repeated after those changes.
 The older `test_c1_hw_p51.py` full-protocol reanalysis was stopped after its
 hash and identity checks: Stage 2 already replayed both original exports and
 the focused transition test exercised their bind frames. That stop is not a

@@ -418,6 +418,21 @@ class Runner(threading.Thread):
 
     def _open_irx4(self, reopen=False):
         import instrument as IN  # noqa: PLC0415
+        if reopen and getattr(self.link, "reader", None) is not None:
+            # ReaderLink already reconnects its transport into the same append-only store. Reuse it: opening another
+            # ReaderLink on raw_store.jsonl would reset seq/epoch and leave two transcript listeners on one session.
+            if not self.link.reader.connected:
+                self.link.reader._up.wait(5.0)
+            if not self.link.reader.connected:
+                raise RuntimeError("the continuous reader has not reconnected yet")
+            inst = IN.Irx4Instrument(self.link, experimental=self.experimental)
+            if inst.identity.get("sim") or inst.identity.get("fw") in (None, "none"):
+                raise RuntimeError("the reconnected device does not report a hardware receiver firmware version")
+            self.identity = dict(inst.identity, instrument="IRX4 Plus", provenance="LIVE-UNVALIDATED",
+                                 module_firmware=inst.identity.get("fw"), simulated=False)
+            self._rec.inner = inst
+            inst.phase = self._rec.phase
+            return inst
         if reopen and self.link:
             try:
                 self.link.t.close()
