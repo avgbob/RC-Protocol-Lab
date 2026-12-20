@@ -214,6 +214,11 @@ def xn297_collection(eng):
         out_b, stb = eng.transfer(c, bind_cell)
         new_pl = {o["plaintext"] for o in out_b} - tx_pl
         seen = bool(new_pl) or sum((stb.get("other_addresses") or {}).values()) >= 3
+        rec = next((r for r in eng.acq if r["id"] == a), None)
+        if rec is not None:
+            rec["link_quality"] = {"step": "bind", "attempt": attempt + 1, "verdict": "bind_seen" if seen else "bind_not_seen",
+                                   "identity_frames": stb["valid"], "new_payloads": len(new_pl), "raw": len(c),
+                                   "other_addresses": sum((stb.get("other_addresses") or {}).values())}
         eng.decide("X2 bind", "bind capture %d: %s" % (attempt + 1, "bind seen" if seen else "bind NOT seen"),
                    "%d frames of the transmitter-alone address, %d new payloads, other addresses %s" % (
                        stb["valid"], len(new_pl), stb.get("other_addresses")))
@@ -309,6 +314,7 @@ def xn297_collection(eng):
     mem = next((f for f in reversed(eng.findings) if f["id"] == "membership_link_rest"), None)
     per = {int(k): v for k, v in ((mem or {}).get("value") or {}).get("per_channel", {}).items()}
     if per:
+        eng.k["link_rank"] = sorted(per, key=lambda c: -per[c])
         best = max(per, key=per.get)
         if per[best] > per.get(link_ch, 0):
             eng.decide("X2 link channel", "guided steps on ch %d" % best, "ch %d carried %d link frames in the membership "
@@ -379,3 +385,47 @@ def run(eng):
                 break
             eng.find("stage_error_%s" % stage.__name__, "UNRESOLVED", "extra stage %s failed: %r" % (stage.__name__, e), {}, [])
     return eng
+
+
+def evidence_only(eng):
+    """No link could be established (no protocol identified): every guided step is still recorded, with the capture
+    armed before the action, using the XN297 chip preamble at 1 Mbit/s on the strongest channel of the transmitter's
+    energy, so the recordings can be analysed offline. Nothing is concluded from them here."""
+    import engine as E  # noqa: PLC0415
+    chans = _energy_channels(eng, 2)
+    if not chans or not eng.controls:
+        return
+    ch = chans[0]
+    eng.decide("X3 evidence only", "record the guided steps on ch %d without a decoded link" % ch,
+               "no link was established; the steps are recorded for offline analysis")
+    eng.set_phase("link_rest", "Switch the TRANSMITTER and the aircraft ON and bind them as you normally do (with its start-up "
+                  "step, for example a short throttle blip), then all controls back to rest.")
+    n = 0
+    for cname, kind in eng.controls:
+        steps = E.CONTROL_STEPS.get(kind, [])
+        if steps and cname in eng.optional:
+            nm = E.control_name(cname)
+            if not eng.set_phase("offer_%s" % cname, "Optional: %s%s. Record it, or press Skip if your transmitter has no such "
+                                 "control." % (nm[0].upper(), nm[1:])):
+                continue
+        for pos, txt in steps:
+            instr = E.action_prompt(cname, kind, pos, txt)
+            eng.set_phase("ready_%s_%s" % (cname, pos), "Next: %s Press Record: the recording starts first, then this page "
+                          "says NOW." % instr, {cname: pos})
+            aid, caps, res = eng.raw("X3 evidence", ch, XN297_PREAMBLE, 32, "evidence step %s=%s" % (cname, pos),
+                                     rate=1_000_000, seconds=max(eng.secs, eng.step_seconds.get(kind, 6)),
+                                     during=("link_%s_%s" % (cname, pos), "NOW: " + instr))
+            rec = next((r for r in eng.acq if r["id"] == aid), None)
+            if rec is not None:
+                rec["link_quality"] = {"step": "%s=%s" % (cname, pos), "verdict": "recorded" if caps else "empty",
+                                       "raw": len(caps), "identity_frames": None, "ch": ch}
+            n += 1
+    eng.find("evidence_only", "MEASURED", "no link decoded: %d guided steps recorded on ch %d with the XN297 chip preamble "
+             "for offline analysis" % (n, ch), {"ch": ch, "steps": n}, [])
+
+
+def final_baseline(eng):
+    """the closing baseline: both devices off, the same energy survey as the first baseline"""
+    ms, dbm, _ = eng.SURVEYS[0]
+    eng.set_phase("final_off", "Final baseline: switch the aircraft OFF (unplug its battery), then the transmitter OFF.")
+    eng.survey("Q1 energy", "final baseline: transmitter and aircraft off (%d ms, %d dBm)" % (ms, dbm), ms, dbm)

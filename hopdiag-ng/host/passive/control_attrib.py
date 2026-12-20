@@ -71,6 +71,10 @@ def analyse(per_step, controls, length, min_frames=5, known_checks=None, byte_fi
     a control whose bytes are known but whose encoding no rule explains is reported as unresolved, not replaced by a
     field found in some other byte. Returns a dict with fields, mixes, flags, counters, checks, unexplained and
     requests."""
+    # proportional controls only (one-way / self-centring): switches, buttons and trims are attributed at byte level by
+    # the engine's guided steps, they have no value scale here
+    controls = [(c, k) for c, k in controls if k in NORM]
+    per_step = {key: v for key, v in per_step.items() if key == "rest" or key.split("=", 1)[0] in dict(controls)}
     per_step, dropped = dict(per_step), []
     for key in [k for k in per_step if "#" in k]:
         orig = per_step.get(key.split("#")[0])

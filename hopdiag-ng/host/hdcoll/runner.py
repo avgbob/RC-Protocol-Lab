@@ -13,6 +13,7 @@ no stored capture goes to the instrument. Nothing is re-captured and nothing sto
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 import threading
@@ -34,6 +35,7 @@ SIM_WORLDS = {
     "esb1m": "Simulated 1 Mbit/s link: outside the module's blind envelope (shows the limits)",
     "spread": "Simulated spread-spectrum style transmitter: energy and timing only",
     "dualsync_dev": "Simulated link whose bind frames and operational link use different sync words",
+    "xn297_aircraft": "Simulated XN297 toy aircraft (4 sticks, switch, buttons, trims) for the contributor workflow",
 }
 
 
@@ -41,6 +43,21 @@ def make_world(name):
     import demo_worlds as dw  # noqa: PLC0415
     import synthetic_tx as stx  # noqa: PLC0415
     return (dw.WORLDS.get(name) or stx.WORLDS[name])()
+
+
+PROFILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "profiles")
+
+
+def load_profile(pid):
+    """a built-in contributor profile by id (host/hdcoll/profiles/<id>.json)"""
+    if not re.fullmatch(r"[a-z0-9_]+", pid or ""):
+        raise ValueError("bad profile id")
+    with open(os.path.join(PROFILES, pid + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def profile_controls(prof):
+    return [(c["id"], c["kind"]) for c in prof["controls"]]
 
 
 def lineage(session):
@@ -211,9 +228,12 @@ def sim_identity(kv):
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
                  auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None,
-                 autonomous=None, loop_budget=None, auto_reconnects=2, reconnect_wait_s=1.0):
+                 autonomous=None, loop_budget=None, auto_reconnects=2, reconnect_wait_s=1.0, profile=None):
         super().__init__(daemon=True)
         st = session.meta().get("settings") or {}
+        # a contributor profile (host/hdcoll/profiles): control names, optional controls, final baseline; a re-analysis
+        # uses the profile the session was recorded with
+        self.profile = load_profile(st.get("profile")) if mode == "stored" and st.get("profile") else profile
         # the autonomous loop: switched on by the caller (the application does so for new sessions by default); a
         # re-analysis repeats it exactly when the session ran it (the decision is stored in the session's settings)
         if mode == "stored":
@@ -491,6 +511,11 @@ class Runner(threading.Thread):
             eng = E.Engine(self._rec, self.operator, controls=self.controls, progress=self._progress, seconds=self.seconds,
                            budget_acq=self.budget)
             self.engine = eng
+            if self.profile:
+                E.LABELS.update({c["id"]: c["label"] for c in self.profile["controls"]})
+                eng.optional = {c["id"] for c in self.profile["controls"] if c.get("optional")}
+                if self.mode == "sim" or (self.mode == "stored" and s.meta().get("mode") == "sim"):
+                    eng.step_seconds = {k: 2 for k in eng.step_seconds}   # simulation speed only (the module is modelled)
             if self.mode in ("irx4", "sim", "stored") and self._chip_stages():
                 import extra_stages as _XS  # noqa: PLC0415
                 eng.early_family = _XS.xn297_first      # XN297 chip-family test right after the first energy survey
@@ -510,6 +535,15 @@ class Runner(threading.Thread):
                 self.loop_journal = AL.run(eng, loop_mode, note=_ln, budget=self.loop_budget, session_id=s.id,
                                            halted=self._halt.is_set)
                 self.status = "running"
+                res = eng.result()
+            if self.profile and not self._halt.is_set():
+                import extra_stages as _XS2  # noqa: PLC0415
+                try:
+                    if not any(f["id"] == "fields" and f["label"] != "UNRESOLVED" for f in eng.findings):
+                        _XS2.evidence_only(eng)       # no link decoded: the steps are still recorded
+                    _XS2.final_baseline(eng)
+                except E.BudgetExhausted:
+                    pass
                 res = eng.result()
             import followup as FU  # noqa: PLC0415
             import store as ST  # noqa: PLC0415

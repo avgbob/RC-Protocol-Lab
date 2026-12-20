@@ -1,0 +1,41 @@
+{
+  "format": "hdng-contributor-profile/1",
+  "id": "sayzon_aircraft",
+  "name": "SAYZON toy aircraft (stock transmitter)",
+  "aircraft_default": "SAYZON P-51",
+  "note": "Physical controls only. Functions of switches and buttons are not assumed: on the F-35 some are known, on the P-51 they are not confirmed, so they are named by where they are, not by what they do. Trims are listed as logical trim functions; whether two of them share one physical button pair (for example through a mode button) is recorded from the contributor's note, not assumed.",
+  "controls": [
+    {"id": "throttle", "kind": "oneway", "label": "the THROTTLE stick (rest: all the way down)", "step": "throttle", "optional": false},
+    {"id": "elevator", "kind": "centred", "label": "the ELEVATOR stick (up/down, springs back to the centre)", "step": "elevator", "optional": false},
+    {"id": "rudder", "kind": "centred", "label": "the RUDDER stick (left/right on the throttle side, springs back to the centre)", "step": "rudder", "optional": false},
+    {"id": "aileron", "kind": "centred", "label": "the AILERON stick (left/right on the elevator side, springs back to the centre)", "step": "aileron", "optional": false},
+    {"id": "switch3", "kind": "switch3", "label": "the three-position switch", "step": "switch3", "optional": true},
+    {"id": "shoulder", "kind": "press", "label": "the shoulder button (top edge of the transmitter)", "step": "shoulder", "optional": true},
+    {"id": "shoulderlong", "kind": "hold", "label": "the shoulder button, held (only if the manual gives a long press a function)", "step": "shoulderlong", "optional": true},
+    {"id": "trimthr", "kind": "trim", "label": "the THROTTLE trim", "step": "trimthr", "optional": true},
+    {"id": "trimele", "kind": "trim", "label": "the ELEVATOR trim", "step": "trimele", "optional": true},
+    {"id": "trimrud", "kind": "trim", "label": "the RUDDER trim", "step": "trimrud", "optional": true},
+    {"id": "trimail", "kind": "trim", "label": "the AILERON trim", "step": "trimail", "optional": true},
+    {"id": "other", "kind": "free", "label": "any other buttons or switches", "step": "other", "optional": true}
+  ],
+  "steps": [
+    {"id": "baseline", "title": "Baseline: everything off", "what": "Transmitter OFF, aircraft OFF. The module listens to what else is on the air (Wi-Fi and so on). Keep phones and other radios away."},
+    {"id": "tx_alone", "title": "Transmitter only", "what": "Switch the transmitter ON, throttle all the way down. Leave the aircraft OFF. The module finds your transmitter by itself."},
+    {"id": "bind", "title": "Bind the aircraft (stock procedure)", "what": "Propellers off or motors unplugged! The recording starts first; when the page says BIND NOW, switch the aircraft on and bind it the way its manual says, then do its start-up step if it has one (for example one short throttle blip), and put the throttle back down."},
+    {"id": "link", "title": "Bound, hands off", "what": "Both on and bound. Throttle down, sticks centred, don't touch anything. The module finds the channels the link uses."},
+    {"id": "throttle", "title": "Throttle", "what": "Propellers off! Move only the throttle stick when the page tells you. It stays where you put it."},
+    {"id": "elevator", "title": "Elevator (up / down)", "what": "Move only the elevator stick when the page tells you; hold it until the next instruction."},
+    {"id": "rudder", "title": "Rudder", "what": "Move only the rudder stick when the page tells you; hold it until the next instruction."},
+    {"id": "aileron", "title": "Aileron", "what": "Move only the aileron stick when the page tells you; hold it until the next instruction."},
+    {"id": "switch3", "title": "Three-position switch (optional)", "what": "If your transmitter has a switch with three positions, move it through its positions when the page tells you. Write in the note which switch it is and, if you know, what it does. Skip if there is none.", "optional": true},
+    {"id": "shoulder", "title": "Shoulder button, short press (optional)", "what": "A button on the top edge of the transmitter, if there is one. Short presses when the page tells you. Write in the note where it is and, if you know, what it does. Skip if there is none.", "optional": true},
+    {"id": "shoulderlong", "title": "Shoulder button, long press (optional)", "what": "Only if the aircraft's manual says a LONG press of that button does something (write what in the note). Otherwise skip.", "optional": true},
+    {"id": "trimthr", "title": "Throttle trim (optional)", "what": "Only if your transmitter has a trim for the throttle. Write in the note which button you pressed. If one pair of trim buttons does several trims (for example with a mode button), write that too. Skip if there is none.", "optional": true},
+    {"id": "trimele", "title": "Elevator trim (optional)", "what": "Only if your transmitter has an elevator trim. Write in the note which button you pressed. Skip if there is none.", "optional": true},
+    {"id": "trimrud", "title": "Rudder trim (optional)", "what": "Only if your transmitter has a rudder trim. Write in the note which button you pressed. Skip if there is none.", "optional": true},
+    {"id": "trimail", "title": "Aileron trim (optional)", "what": "Only if your transmitter has an aileron trim. Write in the note which button you pressed. Skip if there is none.", "optional": true},
+    {"id": "other", "title": "Other buttons or switches (optional)", "what": "Any other button or switch not covered above: press or flip each once, about 5 seconds apart, and write in the note which ones, in order. Skip if there are none.", "optional": true},
+    {"id": "auto", "title": "Automatic checks", "what": "The application may ask for a few more short recordings to settle what is still uncertain. Follow the instructions; each one says what to do."},
+    {"id": "final", "title": "Final baseline: everything off", "what": "Switch the aircraft OFF (unplug its battery), then the transmitter OFF. One last listen to the air."}
+  ]
+}

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<!-- Built by HOPDIAG-NG tools/build_recorder_page.py. Look and step interface: Raphael Coeffic's sniffer_web page (mpm-v2 tools/sniffer_web/index.html, commit 374a1d4, GPL-3.0): stylesheet and the status / enable / download helpers taken unchanged. Nothing of its serial, flashing or sending code. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAYZON aircraft recorder</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+  --accent: #1f6feb; --accent-text: #ffffff; --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e;
+  --code: #eef1f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --card: #1b2029; --text: #e4e8ef; --muted: #98a2b3; --line: #2c3340;
+    --accent: #4c8dff; --accent-text: #0b0e13; --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+    --code: #232a35;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --card: #1b2029; --text: #e4e8ef; --muted: #98a2b3; --line: #2c3340;
+  --accent: #4c8dff; --accent-text: #0b0e13; --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+  --code: #232a35;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+p { margin: 8px 0; }
+.sub { color: var(--muted); margin-bottom: 20px; }
+section {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; margin: 16px 0;
+}
+section.off { opacity: .5; pointer-events: none; }
+.num {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-text); font-size: .85em; margin-right: 6px;
+}
+button {
+  font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-text); cursor: pointer;
+}
+button.plain { background: transparent; color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; width: 100%;
+}
+label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: .95em; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.status { margin-top: 10px; font-size: .95em; color: var(--muted); white-space: pre-wrap; }
+.status.ok { color: var(--ok); } .status.bad { color: var(--bad); } .status.warn { color: var(--warn); }
+progress { width: 100%; height: 10px; margin-top: 10px; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.step { border-top: 1px solid var(--line); padding: 12px 0; }
+.step:first-child { border-top: 0; }
+.step h3 { font-size: 1rem; margin: 0; }
+.step .what { color: var(--muted); font-size: .95em; margin: 2px 0 6px; }
+.step .prompt { font-size: 1.35rem; font-weight: 600; margin: 8px 0 2px; }
+.step .live { font-variant-numeric: tabular-nums; font-size: .9em; margin-top: 6px; }
+.badge { font-size: .8em; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; margin-left: 6px; }
+.done { color: var(--ok); }
+details { margin-top: 12px; color: var(--muted); font-size: .95em; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+a { color: var(--accent); }
+
+.now { position: sticky; top: 0; z-index: 2; background: var(--card); border: 2px solid var(--accent); border-radius: 10px;
+       padding: 12px 16px; margin: 12px 0; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.now .prompt { font-size: 1.35rem; font-weight: 600; margin: 4px 0; }
+.now .prompt.go { color: var(--ok); font-size: 1.6rem; }
+.nowstep { color: var(--muted); font-size: .9em; }
+.step.current { background: var(--code); border-radius: 8px; padding-left: 8px; }
+.step.skipped { opacity: .6; }
+.step h3::after { content: attr(data-mark); margin-left: 8px; font-weight: 400; font-size: .9em; }
+.step.done h3::after { color: var(--ok); } .step.repeat h3::after { color: var(--bad); }
+#termout { max-height: 22rem; overflow: auto; font-size: .78rem; white-space: pre-wrap; background: var(--code); padding: 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>SAYZON aircraft recorder</h1>
+<p class="sub">Records what your SAYZON transmitter sends, with an iRangeX IRX4 Plus module that runs the HOPDIAG-NG
+<b>receive-only</b> firmware. The page tells you, step by step, what to do; the application on this computer does the
+listening and checks every recording as soon as it ends. Nothing is ever sent to your transmitter or your aircraft.
+Version __VERSION__.</p>
+
+<section id="s-connect">
+<h2><span class="num">1</span>Connect the module</h2>
+<p class="status warn"><b>Safety first:</b> remove the propellers (or unplug the motors) before you switch the aircraft
+on, and keep them off for every step. Keep the aircraft on the table.</p>
+<p>Plug the USB cable into the <b>module itself</b> (the IRX4 Plus at the back of the radio) and into this computer.
+Switch the radio on with the <b>HDNG</b> model selected (internal RF OFF), as the instructions show. Then choose
+the module's port and check it.</p>
+<label for="f-port">Module port</label>
+<div class="row"><select id="f-port"></select><button class="plain" id="b-ports">Look again</button>
+<button id="b-check">Check the module</button></div>
+<div class="status" id="st-port"></div>
+</section>
+
+<section id="s-info">
+<h2><span class="num">2</span>About your aircraft</h2>
+<label for="f-aircraft">Aircraft</label>
+<input id="f-aircraft" autocomplete="off">
+<label for="f-tx">Transmitter (what is written on it, its switches and buttons)</label>
+<input id="f-tx" autocomplete="off" placeholder="e.g. stock SAYZON transmitter, one 3-position switch, one shoulder button">
+<label for="f-notes">Anything else</label>
+<textarea id="f-notes" rows="2"></textarea>
+<label><input type="checkbox" id="c-props" style="width:auto"> The propellers are off (or the motors unplugged).</label>
+<label id="l-rf"><input type="checkbox" id="c-rf" style="width:auto"> The radio is on the HDNG model, with its internal RF OFF.</label>
+<details><summary>What will be recorded (already set up, nothing to choose)</summary><ul id="prof"></ul></details>
+</section>
+
+<section id="s-record" class="off">
+<h2><span class="num">3</span>Record</h2>
+<p>Press <b>Start</b>. The box below always says what to do now. Steps marked optional can be skipped when your
+transmitter has no such control. If a recording is not good enough, the page says what to change and offers to record
+that step again.</p>
+<div class="row"><button id="b-start">Start</button><button class="plain" id="b-sim" hidden>Start with the simulated aircraft (test)</button>
+<button class="plain" id="b-stop" disabled>Stop</button></div>
+<div id="now" class="now" hidden>
+  <div class="nowstep" id="now-step"></div>
+  <div class="prompt" id="now-text"></div>
+  <progress id="now-bar" max="1" value="0" hidden></progress>
+  <div class="live" id="now-live"></div>
+  <div class="row" id="now-buttons"></div>
+</div>
+<ul class="steps" id="steps"></ul>
+<details id="term"><summary>Terminal: everything the module sends (for troubleshooting)</summary>
+<pre id="termout"></pre></details>
+</section>
+
+<section id="s-save" class="off">
+<h2><span class="num">4</span>Save and send</h2>
+<p>Saves everything (every recording, every attempt and its check, your notes) in one .zip file. Send that file to whoever
+asked you for it.</p>
+<div class="row"><button id="b-save">Save the contribution file</button></div>
+<div class="status" id="st-save"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* from sniffer_web (unchanged) */
+const $ = (id) => document.getElementById(id);
+function status(id, text, kind = "") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+function enable(id, on) { $(id).classList.toggle("off", !on); }
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+/* HOPDIAG-NG */
+// HOPDIAG-NG contributor recorder (GPL-3.0-or-later, like the page it is built on): the step cards, prompts,
+// countdowns, retry buttons, terminal and save of Raphael Coeffic's sniffer_web page, driven by the HOPDIAG-NG
+// application on this computer. The page acquires nothing itself and opens no port: every recording is made and
+// checked by the application's discovery engine; the page shows its instructions, answers them, and saves the file.
+const TOKEN = "__TOKEN__";
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api/" + path, { method, headers: { "X-HDNG-Token": TOKEN, "Content-Type": "application/json" },
+                                          body: body ? JSON.stringify(body) : undefined });
+  if (r.headers.get("Content-Type") === "application/zip") return r;
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+let PROFILE = null, poll = null, answered = null, auto = null, finished = false, termNext = 0, termSess = null;
+const notes = {};
+const MARK = { done: "✓", repeat: "✗ record again", skipped: "skipped", current: "now", pending: "" };
+
+function stepUi(step, index) {
+  const li = document.createElement("li");
+  li.className = "step";
+  li.id = "step-" + step.id;
+  li.innerHTML = `<h3></h3><div class="what"></div>
+    <input class="note" placeholder="Note (optional): what you did, which button, what it does...">
+    <div class="live"></div>`;
+  li.querySelector("h3").textContent = `${index + 1}. ${step.title}`;
+  li.querySelector(".what").textContent = step.what;
+  li.querySelector(".note").oninput = (e) => { notes[step.id] = e.target.value; };
+  $("steps").appendChild(li);
+}
+
+async function ports() {
+  const sel = $("f-port");
+  sel.textContent = "";
+  try {
+    const r = await api("ports");
+    const list = r.ports.filter((p) => p.likely).concat(r.ports.filter((p) => !p.likely));
+    for (const p of list) sel.appendChild(new Option(`${p.device}${p.likely ? "  (looks like the module)" : ""}  ${p.description || ""}`, p.device));
+    status("st-port", list.length ? "Choose the module's port, then press Check the module." :
+           "No serial port found. Is the USB cable plugged into the module itself, and the radio on?", list.length ? "" : "warn");
+  } catch (e) { status("st-port", e.message, "bad"); }
+}
+
+$("b-ports").onclick = ports;
+$("b-check").onclick = async () => {
+  const port = $("f-port").value;
+  if (!port) return;
+  status("st-port", "Checking " + port + " (listening only)...");
+  try {
+    const r = await api("probe", "POST", { port, confirm: "I approve opening " + port });
+    if (r.ok) {
+      const id = r.identity || {};
+      status("st-port", `✓ The module answers: ${id.firmware || id.fw || "receive-only firmware"} ${id.version || ""}, receive-only. You can go on.`, "ok");
+      enable("s-record", true);
+    } else {
+      status("st-port", r.reason === "not_receive_only"
+        ? "✗ This module does not run the receive-only firmware. Put the HOPDIAG-NG firmware on it first (see the instructions)."
+        : "✗ " + r.message, "bad");
+    }
+  } catch (e) { status("st-port", "✗ " + e.message, "bad"); }
+};
+
+async function start(simulate) {
+  try {
+    await api("contrib/start", "POST", { port: $("f-port").value, simulate, aircraft: $("f-aircraft").value,
+      transmitter: $("f-tx").value, notes: $("f-notes").value, props_off: $("c-props").checked, radio_rf_off: $("c-rf").checked });
+  } catch (e) { $("now").hidden = false; $("now-text").textContent = e.message; return; }
+  finished = false;
+  $("b-start").disabled = $("b-sim").disabled = true;
+  $("b-stop").disabled = false;
+  $("now").hidden = false;
+  enable("s-connect", false);
+  enable("s-info", false);
+  poll = setInterval(tick, 500);
+  tick();
+}
+$("b-start").onclick = () => start(false);
+$("b-sim").onclick = () => start(true);
+$("b-stop").onclick = async () => {
+  if (!confirm("Stop the recording? Everything recorded so far is kept and can be saved.")) return;
+  await api("contrib/stop", "POST", {});
+};
+
+function answer(a) {
+  clearInterval(auto); auto = null;
+  return api("contrib/answer", "POST", { answer: a }).catch(() => {});
+}
+
+function button(text, cls, fn) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  if (cls) b.className = cls;
+  b.onclick = fn;
+  $("now-buttons").appendChild(b);
+  return b;
+}
+
+const KIND_HINT = {
+  confirm: "Do this, then press Done.",
+  ready: "",
+  armed: "",
+  retry: "",
+  offer: "",
+};
+
+function showPrompt(st) {
+  const p = st.prompt, cap = st.capture, step = st.steps.find((s) => s.id === st.current_step);
+  $("now-step").textContent = step ? step.title : "";
+  const key = p ? p.phase + "|" + p.since : null;
+  if (!p) {
+    $("now-buttons").textContent = "";
+    clearInterval(auto); auto = null; answered = null;
+    if (cap) {
+      $("now-text").textContent = cap.step === "baseline" || cap.step === "final" ? "Listening: leave everything as it is." : $("now-text").textContent;
+    } else if (!finished) {
+      $("now-text").textContent = "Working: leave everything as it is.";
+    }
+  } else if (key !== answered) {
+    answered = key;
+    $("now-buttons").textContent = "";
+    clearInterval(auto); auto = null;
+    const text = p.text.replace(" (the capture is already running)", "");
+    $("now-text").textContent = text;
+    $("now-text").className = "prompt" + (p.kind === "armed" ? " go" : "");
+    if (p.kind === "armed") {
+      answer("done");                          // the recording is already running: the page only shows the action
+    } else if (p.kind === "ready") {
+      let n = 5;
+      const b = button(`Record (starts by itself in ${n} s)`, "", () => answer("done"));
+      button("Wait", "plain", () => { clearInterval(auto); auto = null; b.textContent = "Record"; });
+      auto = setInterval(() => { n--; if (n <= 0) answer("done"); else b.textContent = `Record (starts by itself in ${n} s)`; }, 1000);
+    } else if (p.kind === "retry") {
+      button("Record again", "", () => answer("done"));
+      button("Continue (keep what was recorded)", "plain", () => answer("skip"));
+    } else if (p.kind === "offer") {
+      button("Record this", "", () => answer("done"));
+      button("Skip: my transmitter has no such control", "plain", () => answer("skip"));
+    } else {
+      button("Done", "", () => answer("done"));
+      if (p.optional) button("Skip", "plain", () => answer("skip"));
+      $("now-live").textContent = KIND_HINT.confirm;
+    }
+  }
+  if (cap && cap.seconds) {
+    $("now-bar").hidden = false;
+    $("now-bar").value = Math.min(1, cap.running_s / cap.seconds);
+    $("now-live").textContent = `Recording… ${Math.min(cap.seconds, Math.round(cap.running_s))} of ${cap.seconds} s`;
+  } else {
+    $("now-bar").hidden = true;
+    if (!p) $("now-live").textContent = "";
+  }
+}
+
+function showSteps(st) {
+  for (const s of st.steps) {
+    const li = $("step-" + s.id);
+    if (!li) continue;
+    li.className = "step " + s.status;
+    const h = li.querySelector("h3");
+    h.dataset.mark = MARK[s.status] || "";
+    const real = s.attempts.filter((a) => !a.check);
+    const lines = s.attempts.slice(-4).map((a) => (a.check ? "· " : a.good ? "✓ " : "✗ ") + (a.position ? a.position + ": " : "") + a.text);
+    li.querySelector(".live").textContent = (real.length ? `${real.length} recording(s). ` : "") + lines.join("\n");
+    li.querySelector(".live").className = "live status " + (s.status === "done" ? "ok" : s.status === "repeat" ? "bad" : "");
+  }
+}
+
+async function tick() {
+  let st;
+  try { st = await api("contrib/state"); } catch (e) { return; }
+  if (st.status === "idle") return;
+  showSteps(st);
+  showPrompt(st);
+  if ($("term").open) term();
+  if (["finished", "stopped", "error"].includes(st.status) && !finished) {
+    finished = true;
+    clearInterval(poll);
+    $("b-stop").disabled = true;
+    $("now-buttons").textContent = "";
+    $("now-bar").hidden = true;
+    const need = st.steps.filter((s) => !s.optional && !["done"].includes(s.status) && !["auto"].includes(s.id));
+    $("now-text").textContent = st.status === "error" ? "The recording stopped with an error: " + st.error +
+      ". Everything recorded so far is kept: save the file and send it." :
+      (st.status === "stopped" ? "Stopped. " : "Finished. ") + (need.length ? `Not complete: ${need.map((s) => s.title).join(", ")}. ` : "All required steps are recorded. ") +
+      "Now save the file (step 4).";
+    $("now-live").textContent = "";
+    enable("s-save", true);
+  }
+}
+
+async function term() {
+  const t = await api("terminal?after=" + termNext).catch(() => null);
+  if (!t) return;
+  const o = $("termout");
+  if (t.session !== termSess) { termSess = t.session; termNext = 0; o.textContent = ""; return; }
+  if (t.lines.length) { o.textContent += t.lines.join("\n") + "\n"; termNext = t.next; o.scrollTop = o.scrollHeight;
+    if (o.textContent.length > 400000) o.textContent = o.textContent.slice(-300000); }
+}
+$("term").ontoggle = () => { if ($("term").open) term(); };
+
+$("b-save").onclick = async () => {
+  status("st-save", "Saving...");
+  try {
+    const r = await api("contrib/export", "POST", { step_notes: notes });
+    const cd = r.headers.get("Content-Disposition") || "";
+    const name = (/filename="([^"]+)"/.exec(cd) || [])[1] || "contribution.zip";
+    download(await r.blob(), name);
+    status("st-save", `Saved ${name} to your Downloads folder. Send that file, thanks! A copy also stays in the recorder's collections folder.`, "ok");
+  } catch (e) { status("st-save", "✗ " + e.message, "bad"); }
+};
+
+(async () => {
+  const r = await api("contrib/profile");
+  PROFILE = r.profile;
+  $("f-aircraft").value = PROFILE.aircraft_default;
+  PROFILE.steps.forEach(stepUi);
+  for (const c of PROFILE.controls) {
+    const li = document.createElement("li");
+    li.textContent = c.label + (c.optional ? " (optional)" : "") + " — " + { oneway: "stays where you put it", centred: "springs back to the centre",
+      switch3: "three positions", press: "short presses", hold: "long press", trim: "trim presses one way and back", free: "each pressed or flipped once" }[c.kind];
+    $("prof").appendChild(li);
+  }
+  if (r.simulator) { $("b-sim").hidden = false; enable("s-record", true); }
+  ports();
+  const st = await api("contrib/state");
+  if (st.status && st.status !== "idle" && !["finished", "stopped", "error"].includes(st.status)) {   // page reloaded mid-session
+    $("now").hidden = false; enable("s-record", true); $("b-start").disabled = true; $("b-stop").disabled = false;
+    poll = setInterval(tick, 500);
+  }
+})();
+</script>
+</body>
+</html>

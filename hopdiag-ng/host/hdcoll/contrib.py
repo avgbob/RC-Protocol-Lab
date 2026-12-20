@@ -1,0 +1,140 @@
+"""The contributor recorder's view of a running (or finished) guided session: which profile step each engine prompt
+and each capture belongs to, the quality of every attempt in plain words, and the state of every step.
+
+Nothing here acquires or decides anything: the discovery engine runs the session (host/passive/engine.py and
+extra_stages.py); this module only maps its phases and captures onto the profile's steps for the page."""
+from __future__ import annotations
+
+ARMED = "(the capture is already running)"
+
+TEXT = {
+    "useful": "Good recording: %(identity_frames)s frames from your transmitter.",
+    "weak": "Only %(identity_frames)s frames from your transmitter.",
+    "off_channel": "Your transmitter was not picked up (only other signals or noise).",
+    "empty": "Nothing was received.",
+    "bind_seen": "Bind seen.",
+    "bind_not_seen": "The bind was not seen in this recording.",
+    "recorded": "Recorded (kept as raw evidence; no protocol identified yet).",
+}
+GOOD = ("useful", "bind_seen", "recorded")
+
+
+def prompt_kind(phase, text):
+    if (text or "").endswith(ARMED) or (text or "").startswith("NOW:"):
+        return "armed"
+    for k in ("ready", "retry", "offer"):
+        if (phase or "").startswith(k + "_"):
+            return k
+    return "confirm"
+
+
+class Mapper:
+    """phase -> profile step, with the little history it needs (tx_on before / after the bind, link_rest before /
+    after the control steps)"""
+
+    def __init__(self, profile):
+        self.ctl = {c["id"]: c["step"] for c in profile["controls"]}
+        self.startup = self.controls_started = self.fields_done = False
+
+    def see(self, phase):
+        p = phase or ""
+        if p == "startup":
+            self.startup = True
+        if p.startswith(("ready_", "offer_", "retry_")) or (p.startswith("link_") and p != "link_rest"):
+            self.controls_started = True
+        if p == "link_rest" and self.controls_started:
+            self.fields_done = True
+        if p == "final_off":
+            self.fields_done = True
+
+    def step(self, phase, reason=""):
+        p = phase or ""
+        if "start-up" in (reason or "") or "bind" in (reason or "").split(" ")[:1]:
+            return "bind"
+        if p == "tx_off":
+            return "final" if self.fields_done else "link" if self.startup else "baseline"
+        if p == "final_off":
+            return "final"
+        if p == "tx_on":
+            return "bind" if self.startup else "tx_alone"
+        if p == "startup":
+            return "bind"
+        if p == "link_rest":
+            return "auto" if self.fields_done else "link"
+        if p.startswith(("ready_", "retry_", "offer_", "link_")):
+            c = p.split("_", 1)[1].split("_")[0]
+            if c in self.ctl and not self.fields_done:
+                return self.ctl[c]
+        return "auto"
+
+
+def attempt_text(q, rec):
+    if not q:
+        return "Saved (%d lines)." % (rec.get("lines") or 0) if rec.get("outcome") == "completed" else \
+            "Not completed (%s)." % rec.get("outcome")
+    if q.get("step") == "channel re-check":
+        return "Channel check, ch %s: %s frames from your transmitter." % (q.get("ch"), q.get("identity_frames"))
+    return TEXT.get(q.get("verdict"), q.get("verdict") or "") % q if "%(" in TEXT.get(q.get("verdict"), "") else \
+        TEXT.get(q.get("verdict"), str(q.get("verdict")))
+
+
+def view(runner, profile):
+    """the page's state of the guided session"""
+    eng = runner.engine
+    m = Mapper(profile)
+    steps = {s["id"]: dict(s, status="pending", attempts=[], skipped=False) for s in profile["steps"]}
+    visits = list(eng.phases_visited) if eng else []
+    acq = list(eng.acq) if eng else []
+    vi = 0
+    for i, rec in enumerate(acq):
+        while vi < len(visits) and visits[vi]["after_acquisitions"] <= i:
+            v = visits[vi]
+            m.see(v["phase"])
+            sid = m.step(v["phase"])
+            if v["phase"].startswith("offer_") and not v["answered"]:
+                steps[sid]["skipped"] = True
+            vi += 1
+        sid = m.step(rec.get("phase"), rec.get("reason", ""))
+        q = rec.get("link_quality")
+        steps[sid]["attempts"].append({"capture": rec["id"], "verdict": (q or {}).get("verdict") or rec.get("outcome"),
+                                       "identity_frames": (q or {}).get("identity_frames"), "raw": (q or {}).get("raw"),
+                                       "check": (q or {}).get("step") == "channel re-check",
+                                       "good": (q is None and rec.get("outcome") == "completed") or (q or {}).get("verdict") in GOOD
+                                       or (q or {}).get("step") == "channel re-check",
+                                       "text": attempt_text(q, rec), "position": (q or {}).get("step")})
+    while vi < len(visits):
+        v = visits[vi]
+        m.see(v["phase"])
+        sid = m.step(v["phase"])
+        if v["phase"].startswith("offer_") and not v["answered"]:
+            steps[sid]["skipped"] = True
+        vi += 1
+    pr = runner.prompt
+    cur_step = None
+    prompt = None
+    if pr:
+        cur_step = m.step(pr["phase"])
+        prompt = {"phase": pr["phase"], "text": pr["text"], "since": pr.get("since"), "kind": prompt_kind(pr["phase"], pr["text"]), "step": cur_step,
+                  "optional": cur_step in steps and bool(steps[cur_step].get("optional"))}
+    cap = None
+    if runner.current:
+        req = runner.current["request"]
+        cap_step = m.step(eng.phase if eng else None, runner.current.get("reason", "")) if eng else None
+        cap = {"step": cur_step or cap_step, "seconds": req.get("seconds"), "kind": req.get("kind"),
+               "running_s": round(__import__("time").time() - runner.current["since"], 1)}
+        cur_step = cur_step or cap_step
+    for sid, s in steps.items():
+        real = [a for a in s["attempts"] if not a["check"]]
+        if s["skipped"] and not real:
+            s["status"] = "skipped"
+        elif real:
+            last = real[-1]
+            s["status"] = "done" if any(a["good"] for a in real) else "repeat"
+            s["last"] = last["text"]
+        if sid == cur_step and runner.status not in ("finished", "stopped", "error"):
+            s["status"] = "current"
+    return {"status": runner.status, "error": runner.error, "collection": runner.session.coll.id,
+            "session": runner.session.id, "prompt": prompt, "capture": cap, "current_step": cur_step,
+            "steps": [steps[s["id"]] for s in profile["steps"]],
+            "captures": len(acq), "findings": [{"id": f["id"], "label": f["label"], "statement": f["statement"]}
+                                               for f in (eng.findings if eng else [])][-60:]}

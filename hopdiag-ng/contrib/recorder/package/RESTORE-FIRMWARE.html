@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put your normal MULTI firmware back</title>
+<style>
+body { margin: 0; background: #f6f7f9; color: #1d2330; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
+section { background: #fff; border: 1px solid #dde1e8; border-radius: 10px; padding: 16px; margin: 16px 0; }
+code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+ol li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Put your normal MULTI firmware back</h1>
+<p>The recording firmware only listens; your module needs its normal MULTI firmware again before you fly with it.
+Flashing works exactly as for the recording firmware: from the SD card, with EdgeTX's <b>Flash ext. Multi</b>.</p>
+
+<section>
+<h2>1. Get the firmware file</h2>
+<ul>
+<li>If you kept the MULTI firmware file you had before (or the module's maker gave you one), use that file.</li>
+<li>Otherwise download the official MULTI-Module release from
+<code>https://github.com/pascallanger/DIY-Multiprotocol-TX-Module/releases</code>: choose the version you wrote down
+before flashing (or the latest), and in its file list the STM32 build for a serial-connected module with your channel
+order. Its name starts with <code>mm-stm-serial-</code> followed by the channel order (most EdgeTX models use
+<code>aetr</code>), for example <code>mm-stm-serial-aetr-v1.3.x.x.bin</code>. If you are not sure which file, ask whoever
+sent you this package before flashing.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. Flash it</h2>
+<ol>
+<li>Copy the file to the radio's SD card, folder <code>FIRMWARE</code>.</li>
+<li>On the radio: <b>SYS</b> → <b>SD card</b> → <b>FIRMWARE</b> → select the file → long press → <b>Flash ext. Multi</b>.
+Wait until it says it is done. Don't switch the radio off while it flashes.</li>
+<li>Select your normal flying model. The external module's page shows the MULTI version again and its protocol list:
+check that it is the version you wrote down.</li>
+<li>Re-enable internal RF on your normal models if you had switched it off. You can delete the HDNG model.</li>
+</ol>
+</section>
+
+<section>
+<h2>If the flash fails</h2>
+<p>EdgeTX refuses a file it does not recognise as MULTI firmware for an external module; nothing is changed then.
+Check the file name and try again with the right file. If the module no longer answers after a flash that was
+interrupted, flash the file again the same way (the module's boot loader stays in place).</p>
+</section>
+</main>
+</body>
+</html>

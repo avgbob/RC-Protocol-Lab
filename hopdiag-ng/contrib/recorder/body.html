@@ -1,0 +1,60 @@
+<main>
+<h1>SAYZON aircraft recorder</h1>
+<p class="sub">Records what your SAYZON transmitter sends, with an iRangeX IRX4 Plus module that runs the HOPDIAG-NG
+<b>receive-only</b> firmware. The page tells you, step by step, what to do; the application on this computer does the
+listening and checks every recording as soon as it ends. Nothing is ever sent to your transmitter or your aircraft.
+Version __VERSION__.</p>
+
+<section id="s-connect">
+<h2><span class="num">1</span>Connect the module</h2>
+<p class="status warn"><b>Safety first:</b> remove the propellers (or unplug the motors) before you switch the aircraft
+on, and keep them off for every step. Keep the aircraft on the table.</p>
+<p>Plug the USB cable into the <b>module itself</b> (the IRX4 Plus at the back of the radio) and into this computer.
+Switch the radio on with the <b>HDNG</b> model selected (internal RF OFF), as the instructions show. Then choose
+the module's port and check it.</p>
+<label for="f-port">Module port</label>
+<div class="row"><select id="f-port"></select><button class="plain" id="b-ports">Look again</button>
+<button id="b-check">Check the module</button></div>
+<div class="status" id="st-port"></div>
+</section>
+
+<section id="s-info">
+<h2><span class="num">2</span>About your aircraft</h2>
+<label for="f-aircraft">Aircraft</label>
+<input id="f-aircraft" autocomplete="off">
+<label for="f-tx">Transmitter (what is written on it, its switches and buttons)</label>
+<input id="f-tx" autocomplete="off" placeholder="e.g. stock SAYZON transmitter, one 3-position switch, one shoulder button">
+<label for="f-notes">Anything else</label>
+<textarea id="f-notes" rows="2"></textarea>
+<label><input type="checkbox" id="c-props" style="width:auto"> The propellers are off (or the motors unplugged).</label>
+<label id="l-rf"><input type="checkbox" id="c-rf" style="width:auto"> The radio is on the HDNG model, with its internal RF OFF.</label>
+<details><summary>What will be recorded (already set up, nothing to choose)</summary><ul id="prof"></ul></details>
+</section>
+
+<section id="s-record" class="off">
+<h2><span class="num">3</span>Record</h2>
+<p>Press <b>Start</b>. The box below always says what to do now. Steps marked optional can be skipped when your
+transmitter has no such control. If a recording is not good enough, the page says what to change and offers to record
+that step again.</p>
+<div class="row"><button id="b-start">Start</button><button class="plain" id="b-sim" hidden>Start with the simulated aircraft (test)</button>
+<button class="plain" id="b-stop" disabled>Stop</button></div>
+<div id="now" class="now" hidden>
+  <div class="nowstep" id="now-step"></div>
+  <div class="prompt" id="now-text"></div>
+  <progress id="now-bar" max="1" value="0" hidden></progress>
+  <div class="live" id="now-live"></div>
+  <div class="row" id="now-buttons"></div>
+</div>
+<ul class="steps" id="steps"></ul>
+<details id="term"><summary>Terminal: everything the module sends (for troubleshooting)</summary>
+<pre id="termout"></pre></details>
+</section>
+
+<section id="s-save" class="off">
+<h2><span class="num">4</span>Save and send</h2>
+<p>Saves everything (every recording, every attempt and its check, your notes) in one .zip file. Send that file to whoever
+asked you for it.</p>
+<div class="row"><button id="b-save">Save the contribution file</button></div>
+<div class="status" id="st-save"></div>
+</section>
+</main>

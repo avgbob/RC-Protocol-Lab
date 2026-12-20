@@ -31,7 +31,7 @@ import link as L  # noqa: E402
 import runner as RN  # noqa: E402
 import store as ST  # noqa: E402
 
-VERSION = "0.4.4-candidate"
+VERSION = "0.5.0-candidate"
 TOKEN = secrets.token_hex(16)
 LOCK = threading.Lock()
 APP = {"store": None, "runner": None, "corpora": {}, "unit_host": None}
@@ -112,6 +112,12 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
+    if APP.get("contributor"):
+        # the contributor recorder: receive-only routes only (no TX service, no MPM-v2 bench, no imports)
+        if p and p[0] == "contrib":
+            return contrib_api(method, p[1:], body)
+        if not (p in (["state"], ["terminal"], ["ports"]) or p == ["probe"] and method == "POST"):
+            raise ApiError("not available in the contributor recorder", 403)
     if p == ["state"]:
         r = running()
         return {"version": VERSION, "receive_only": True, "hardware_validated": CAPS["hardware_validated"], "root": st.root,
@@ -401,6 +407,74 @@ def tx_route(c, s, act, method, body):
     raise ApiError("unknown action", 404)
 
 
+# ---------------------------------------------------------------------------- contributor recorder (--contributor)
+# One built-in profile, one collection per recording set, one guided session driven by the discovery engine; the page
+# only shows the engine's prompts, answers them and shows each capture's quality. Receive-only.
+CONTRIB_PROFILE = "sayzon_aircraft"
+
+
+def _profile():
+    return RN.load_profile(CONTRIB_PROFILE)
+
+
+def contrib_api(method, p, body):
+    import contrib as CV  # noqa: PLC0415
+    st = APP["store"]
+    if p == ["profile"]:
+        pr = _profile()
+        return {"profile": pr, "version": VERSION, "simulator": bool(APP.get("contrib_sim"))}
+    if p == ["start"] and method == "POST":
+        sim = bool(body.get("simulate")) and bool(APP.get("contrib_sim"))
+        if not body.get("props_off"):
+            raise ApiError("confirm that the propellers are off (or the motors unplugged)")
+        if not sim and not body.get("radio_rf_off"):
+            raise ApiError("confirm that the radio's own transmitter is off (internal RF off) for the recording model")
+        pr = _profile()
+        aircraft = str(body.get("aircraft") or pr["aircraft_default"]).strip()[:80]
+        c = st.create("Contribution %s %s" % (aircraft, time.strftime("%Y-%m-%d %H%M")),
+                      "SAYZON contributor recorder, profile %s; transmitter: %s" % (CONTRIB_PROFILE, str(body.get("transmitter") or "")[:120]),
+                      [list(x) for x in RN.profile_controls(pr)])
+        req = {"mode": "sim" if sim else "irx4", "seconds": 2.0 if sim else 4.0, "profile": CONTRIB_PROFILE, "budget": 260}
+        if sim:
+            req["world"] = "xn297_aircraft"
+            req["auto_operator"] = bool(body.get("auto_operator"))
+        else:
+            req["port"] = body.get("port")
+            req["checks"] = {k: True for k in CHECKS}       # firmware: checked by the session itself (receive-only)
+        out = start_session(c, req)
+        APP["contrib_meta"] = {"aircraft": aircraft, "transmitter": str(body.get("transmitter") or "")[:200],
+                               "notes": str(body.get("notes") or "")[:2000], "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        return out
+    r = APP["runner"]
+    if p == ["state"]:
+        if r is None or not (r.session.meta().get("settings") or {}).get("profile"):
+            return {"status": "idle"}
+        return CV.view(r, r.profile)
+    if p == ["answer"] and method == "POST":
+        if not running():
+            raise ApiError("no recording is running", 409)
+        r.answer(body.get("answer") if body.get("answer") in ("done", "skip") else "done")
+        return {"ok": True}
+    if p == ["stop"] and method == "POST":
+        if running():
+            r.stop()
+        return {"ok": True}
+    if p == ["export"] and method == "POST":
+        if r is None:
+            raise ApiError("nothing recorded yet")
+        if running():
+            raise ApiError("the recording is still running: finish or stop it first", 409)
+        s = r.session
+        meta = dict(APP.get("contrib_meta") or {}, step_notes={str(k): str(v)[:1000] for k, v in (body.get("step_notes") or {}).items()},
+                    profile=CONTRIB_PROFILE, app_version=VERSION, saved=time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    attempts=CV.view(r, r.profile)["steps"])
+        with _unique_create(os.path.join(s.dir, "contributor.json")) as f:
+            json.dump(meta, f, indent=1, default=str)
+        z = s.coll.export()
+        return {"_zip": z}
+    raise ApiError("not found", 404)
+
+
 def _has_serial():
     try:
         import serial  # noqa: F401, PLC0415
@@ -443,6 +517,8 @@ def start_session(c, body):
         ctl = [tuple(x) for x in (c.meta().get("controls") or [])]
         seconds = min(20.0, max(1.0, float(body.get("seconds", 4.0))))
         kw = {"controls": ctl, "seconds": seconds, "budget": int(body.get("budget", 120)), "auto_operator": bool(body.get("auto_operator"))}
+        if body.get("profile"):
+            kw["profile"] = RN.load_profile(body["profile"])
         # autonomous follow-up loop: on unless switched off (advanced), never in an explicit follow-up session
         autonomous = mode in ("sim", "irx4", "mpmv2") and body.get("autonomous", True) is not False and not body.get("followup_of")
         loop_budget = max(0, min(64, int(body.get("loop_budget", 16))))
@@ -491,6 +567,7 @@ def start_session(c, body):
             kw["resume"] = True
         else:
             s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst},
+                                           **({"profile": body["profile"]} if body.get("profile") else {}),
                                            "autonomous": autonomous, "loop_budget": loop_budget,
                                            **({"followup_of": body["followup_of"]} if body.get("followup_of") else {})})
         r = RN.Runner(s, mode, **kw)
@@ -526,7 +603,8 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         try:
             if u.path == "/" and method == "GET":
-                page = open(os.path.join(HERE, "ui.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN).replace("__VERSION__", VERSION)
+                page = open(os.path.join(HERE, "recorder.html" if APP.get("contributor") else "ui.html"),
+                            encoding="utf-8").read().replace("__TOKEN__", TOKEN).replace("__VERSION__", VERSION)
                 return self._send(200, page, "text/html; charset=utf-8")
             if u.path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
@@ -550,7 +628,17 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.loads(raw.decode("utf-8")) if raw else {}
                 if not isinstance(body, dict):
                     raise ApiError("bad request")
-            return self._send(200, json.dumps(api(method, u.path, parse_qs(u.query), body), default=str))
+            out = api(method, u.path, parse_qs(u.query), body)
+            if isinstance(out, dict) and "_zip" in out:          # the contribution file, as a download
+                data = open(out["_zip"], "rb").read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Disposition", 'attachment; filename="%s"' % os.path.basename(out["_zip"]))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return self.wfile.write(data)
+            return self._send(200, json.dumps(out, default=str))
         except ApiError as e:
             return self._send(e.code, json.dumps({"error": str(e)}))
         except zipfile.BadZipFile:
@@ -615,7 +703,12 @@ def main():
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--unit-host", default=None, help="locally built offline TX recording simulator (unit_host); optional")
+    ap.add_argument("--contributor", action="store_true", help="the guided contributor recorder (built-in profile, receive-only)")
+    ap.add_argument("--contributor-simulator", action="store_true", help="contributor recorder: offer the simulated aircraft (tests)")
     a = ap.parse_args()
+    # the contributor package has no full application page: it always runs the recorder
+    APP["contributor"] = a.contributor or a.contributor_simulator or not os.path.isfile(os.path.join(HERE, "ui.html"))
+    APP["contrib_sim"] = a.contributor_simulator
     APP["corpora"] = find_corpora()
     if a.self_test:
         import tempfile  # noqa: PLC0415

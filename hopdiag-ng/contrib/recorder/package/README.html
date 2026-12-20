@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAYZON aircraft recorder: how to record</title>
+<style>
+body { margin: 0; background: #f6f7f9; color: #1d2330; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 6px; } h2 { font-size: 1.2rem; margin: 28px 0 8px; }
+section { background: #fff; border: 1px solid #dde1e8; border-radius: 10px; padding: 16px; margin: 16px 0; }
+.warn { border-color: #9a6700; background: #fff8e6; }
+code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+figure { margin: 12px 0; text-align: center; } figcaption { color: #5d6677; font-size: .9em; }
+svg text { font: 13px system-ui, sans-serif; fill: #1d2330; }
+ol li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>SAYZON aircraft recorder</h1>
+<p>Thank you for helping! This package records what your SAYZON transmitter sends, so that the aircraft can be
+supported by MULTI-Module radios. It only <b>listens</b>: nothing is ever sent to your transmitter or your aircraft.
+About 30 minutes in all.</p>
+
+<section class="warn"><b>Safety:</b> remove the propellers (or unplug the motors) before you switch the aircraft on, and
+keep them off until you are completely done. The aircraft stays on the table.</section>
+
+<h2>What you need</h2>
+<ul>
+<li>Your SAYZON aircraft and its stock transmitter (charged batteries).</li>
+<li>An EdgeTX radio with an <b>iRangeX IRX4 Plus</b> module at the back, and its SD card.</li>
+<li>A Windows computer with <b>Python 3</b> (from python.org; tick "Add python.exe to PATH" when you install it) and
+a USB cable for the module.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 640 190" width="100%" role="img" aria-label="The radio with the IRX4 Plus module, its USB cable to the computer, the SAYZON transmitter and the aircraft without propellers about 1 m away">
+<rect x="20" y="40" width="150" height="110" rx="14" fill="#dde6f5" stroke="#1d2330"/><text x="52" y="100">EdgeTX radio</text>
+<rect x="150" y="60" width="50" height="70" rx="6" fill="#bcd0f0" stroke="#1d2330"/><text x="152" y="150">IRX4 Plus</text>
+<path d="M200 95 C 250 95, 250 60, 300 60" fill="none" stroke="#1d2330" stroke-width="2"/><text x="214" y="56">USB on the module</text>
+<rect x="300" y="35" width="110" height="70" rx="6" fill="#eef1f5" stroke="#1d2330"/><text x="318" y="75">computer</text>
+<rect x="440" y="110" width="70" height="60" rx="10" fill="#f6e0c8" stroke="#1d2330"/><text x="438" y="185">your transmitter</text>
+<path d="M545 135 l70 0 M580 120 l0 30 M560 150 l40 0" stroke="#1d2330" stroke-width="3"/><text x="540" y="185">aircraft, no props</text>
+<path d="M205 165 L 435 165" stroke="#5d6677" stroke-dasharray="5 4"/><text x="260" y="182">about 1 m</text>
+</svg>
+<figcaption>The set-up. The module listens; the transmitter and the aircraft stay about 1 m from it.</figcaption>
+</figure>
+
+<h2>1. Put the recording firmware on the module (once)</h2>
+<p>The module needs the HOPDIAG-NG receive-only firmware for the recording. You can put your normal MULTI firmware back
+afterwards (see <a href="RESTORE-FIRMWARE.html">RESTORE-FIRMWARE.html</a>).</p>
+<ol>
+<li><b>Before anything else, note your module's current firmware</b>: on the radio, the external module's setup page
+shows its MULTI version (for example "Multi v1.3.4.x"). Write it down: you need it to restore it.</li>
+<li>Double-click <code>firmware\Check-Firmware.cmd</code>. It must say <b>OK</b>. (It only reads the file.)</li>
+<li>Copy <code>firmware\HDNG031.bin</code> to the radio's SD card, into the folder <code>FIRMWARE</code>.</li>
+<li>On the radio: <b>SYS</b> → <b>SD card</b> → <b>FIRMWARE</b> → select <code>HDNG031.bin</code> → long press → <b>Flash
+ext. Multi</b>. Wait until it says it is done.</li>
+<li>Make a new model on the radio called <b>HDNG</b>: internal RF <b>OFF</b> (the radio's own transmitter would
+disturb the recording), external RF <b>MULTI</b>, any protocol. Use only this model while you record. The recording
+firmware never transmits, whatever the radio asks.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 640 90" width="100%" role="img" aria-label="Copy HDNG031.bin to the SD card FIRMWARE folder, then SYS, SD card, FIRMWARE, long press, Flash ext. Multi">
+<g fill="#eef1f5" stroke="#1d2330"><rect x="10" y="20" width="130" height="44" rx="8"/><rect x="170" y="20" width="130" height="44" rx="8"/><rect x="330" y="20" width="130" height="44" rx="8"/><rect x="490" y="20" width="140" height="44" rx="8"/></g>
+<text x="20" y="47">HDNG031.bin</text><text x="180" y="47">SD: FIRMWARE\</text><text x="340" y="47">SYS → SD card</text><text x="497" y="47">Flash ext. Multi</text>
+<path d="M140 42 h28 M300 42 h28 M460 42 h28" stroke="#1d2330" stroke-width="2" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z"/></marker></defs>
+</svg>
+</figure>
+
+<h2>2. Start the recorder</h2>
+<ol>
+<li>Unzip this package anywhere (for example your Desktop).</li>
+<li>Plug the USB cable into the <b>module itself</b> and into the computer. Switch the radio on with the HDNG model.</li>
+<li>Double-click <code>Start-Recorder.cmd</code>. A window opens (leave it open) and the recorder page opens in your
+browser.</li>
+</ol>
+
+<h2>3. Record</h2>
+<p>The page does everything else. Choose the module's port, press <b>Check the module</b>, tick the two boxes, then
+<b>Start</b>. A box at the top always says what to do now:</p>
+<ul>
+<li><b>Done</b>: do what it says (for example switch the transmitter on), then press Done.</li>
+<li><b>Record</b>: starts by itself after a 5-second countdown. The recording starts first; when the box turns green
+and says <b>NOW</b>, do the action (move the stick, press the button).</li>
+<li><b>BIND NOW</b>: switch the aircraft on and bind it exactly as its manual says, then its start-up step (for example
+a short throttle blip) and throttle back down.</li>
+<li><b>Record again</b>: that recording was not good enough; the box says what to change.</li>
+<li><b>Skip</b>: for optional steps (switches, buttons, trims) your transmitter does not have.</li>
+</ul>
+<p>Write in a step's note anything useful: which button you pressed, what it does on the aircraft, whether one pair of
+trim buttons does several trims. Nothing is assumed about what your switches and buttons do.</p>
+
+<h2>4. Save and send</h2>
+<p>At the end press <b>Save the contribution file</b>. One .zip file goes to your Downloads folder: send that file.
+It contains only the recordings, their checks and your notes (no personal files).</p>
+
+<h2>5. Put your normal firmware back</h2>
+<p>See <a href="RESTORE-FIRMWARE.html">RESTORE-FIRMWARE.html</a>. Close the recorder window when you are done.</p>
+
+<h2>If something goes wrong</h2>
+<ul>
+<li><b>"python is not recognized"</b>: install Python 3 from python.org with "Add python.exe to PATH" ticked.</li>
+<li><b>No port listed</b>: the cable must be in the module itself, the radio on. Press Look again.</li>
+<li><b>"does not run the receive-only firmware"</b>: do part 1 again.</li>
+<li>The page's <b>Terminal</b> shows everything the module sends, for whoever helps you.</li>
+</ul>
+</main>
+</body>
+</html>

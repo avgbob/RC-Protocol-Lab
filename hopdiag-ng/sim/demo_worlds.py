@@ -19,7 +19,8 @@ import random
 import synthetic_tx as stx
 
 POS = {"rest": None, "half": 0x80, "full": 0xFF, "left": 0x12, "right": 0xEE, "quarter": 0x40, "half_left": 0x49,
-       "half_right": 0xB7}
+       "half_right": 0xB7, "p1": 0x10, "p2": 0x80, "p3": 0xF0, "press": 0x01, "hold": 0x02, "away": 0x48, "back": 0x40,
+       "any": 0x04}
 NORM = {"rest": 0.0, "quarter": 0.25, "half": 0.5, "full": 1.0, "left": -1.0, "half_left": -0.5, "half_right": 0.5, "right": 1.0}
 
 
@@ -222,3 +223,18 @@ class Xn297World(DemoWorld):
 
 
 WORLDS["xn297_1m"] = lambda: Xn297World()
+# a generic 4-stick XN297 toy aircraft with a switch, buttons and trims (contributor-workflow tests; no real product)
+AIRCRAFT_CONTROLS = (("throttle", "oneway"), ("elevator", "centred"), ("rudder", "centred"), ("aileron", "centred"),
+                     ("switch3", "switch3"), ("shoulder", "press"), ("shoulderlong", "hold"), ("trimthr", "trim"),
+                     ("trimele", "trim"), ("trimrud", "trim"), ("trimail", "trim"), ("other", "free"))
+
+
+class Xn297Aircraft(Xn297World):
+    def __init__(self):
+        super().__init__(name="xn297_aircraft", seed=37, payload_len=18)
+        DemoWorld.__init__(self, name="xn297_aircraft", rate=1_000_000, seed=37, hop=4, period_us=4000, controls=AIRCRAFT_CONTROLS)
+        self.truth = dict(self.truth if isinstance(self.truth, dict) else {}, family="xn297", address=self.addr.hex(),
+                          payload_bytes=18, link_channels=sorted(self.hops))
+
+
+WORLDS["xn297_aircraft"] = lambda: Xn297Aircraft()

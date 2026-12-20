@@ -50,7 +50,21 @@ PRE16 = ("aaaa", "5555")
 CONTROL_STEPS = {
     "centred": [("left", "full LEFT"), ("right", "full RIGHT")],
     "oneway": [("half", "HALF"), ("full", "FULL")],
+    # held switch positions, named physically (what each position does is not assumed)
+    "switch3": [("p1", "to position 1 (all the way to one end)"), ("p2", "to position 2 (the middle)"),
+                ("p3", "to position 3 (all the way to the other end)")],
+    # momentary actions: done while the capture runs (armed before the action)
+    "press": [("press", "press it briefly and let go. Wait about 2 seconds, then press it briefly once more.")],
+    "hold": [("hold", "press it and keep it pressed for about 3 seconds, then let go.")],
+    "trim": [("away", "press it 4 times in ONE direction, about 1 second apart."),
+             ("back", "press it 4 times in the OTHER direction, about 1 second apart, so it ends where it started.")],
+    "free": [("any", "press or flip each of them once, about 5 seconds apart, in any order.")],
 }
+MOMENTARY = ("press", "hold", "trim", "free")
+# capture length of one guided step of an XN297 link, by control kind (s); the action is asked for 1 s after the start
+STEP_SECONDS = {"centred": 6, "oneway": 6, "switch3": 6, "press": 8, "hold": 8, "trim": 10, "free": 25}
+# display names of controls given by an operator profile (cname -> noun phrase); empty unless a profile sets them
+LABELS = {}
 
 
 # operator wording for control positions. Positions are recorded under fixed keys (left / right / half / full ...);
@@ -82,9 +96,13 @@ def state_text(phase):
         return "Transmitter ON, aircraft ON (binding)."
     if p == "rx_only":
         return "Transmitter OFF, aircraft ON."
+    if p == "final_off":
+        return "Transmitter OFF, aircraft OFF."
+    if p.startswith(("ready_", "retry_", "offer_")):
+        return "Transmitter and aircraft both ON and bound."
     if p.startswith("link_"):
         rest = p[5:]
-        if rest in ("rest", "settle", ""):
+        if rest in ("rest", "settle", "") or rest.rsplit("_", 1)[-1] in ("press", "hold", "away", "back", "any"):
             return "Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum."
         return "Transmitter and aircraft both ON and bound, %s held where the last instruction put it." % control_name(
             rest.split("_")[0])
@@ -95,6 +113,8 @@ _STICKS = ("throttle", "rudder", "elevator", "aileron", "ail", "ele", "elev", "r
 
 
 def control_name(cname):
+    if cname in LABELS:
+        return LABELS[cname]
     n = _NAMES.get(cname.lower(), cname.upper())
     return "the %s stick" % n if cname.lower() in _STICKS else "the %s control" % n
 
@@ -115,6 +135,43 @@ def step_text(cname, pos, default):
 
 def move_prompt(cname, pos, default):
     return "Move %s %s, and hold it there until the next instruction." % (control_name(cname), step_text(cname, pos, default))
+
+
+def action_prompt(cname, kind, pos, default):
+    """the operator's wording for one guided step of any control kind"""
+    if kind in MOMENTARY:
+        n = control_name(cname)
+        return "%s: %s" % (n[0].upper() + n[1:], default[0].upper() + default[1:])
+    if kind == "switch3":
+        return "Move %s %s, and leave it there until the next instruction." % (control_name(cname), default)
+    return move_prompt(cname, pos, default)
+
+
+def link_quality(caps, st):
+    """one guided capture of a link, judged on the frames of the link's own identity (frames of other transmitters and
+    receptions that do not close the check are not counted): useful >= 10, weak 1..9, off_channel = receptions but none
+    of this link, empty = nothing received"""
+    ident = st.get("valid", 0)
+    raw = len(caps)
+    return {"raw": raw, "identity_frames": ident, "other_addresses": sum((st.get("other_addresses") or {}).values()),
+            "distinct_payloads": st.get("distinct_plaintexts"),
+            "verdict": "empty" if not raw else "useful" if ident >= 10 else "weak" if ident else "off_channel"}
+
+
+def corrective(q):
+    """one clear corrective instruction for a capture that is not useful"""
+    v = q["verdict"]
+    if v == "empty":
+        t = ("Nothing was received in that recording. Check that the transmitter and the aircraft are both still ON and "
+             "bound, and that the transmitter is about 1 m from the module.")
+    elif v == "off_channel":
+        t = ("Your transmitter was not picked up in that recording (only other signals or noise). The module has checked "
+             "again which channel to listen on. Keep the transmitter and the aircraft ON and bound, about 1 m from the "
+             "module.")
+    else:
+        t = ("Only %d frames from your transmitter were received. Bring the transmitter to about 50 cm to 1 m from the "
+             "module and keep the control steady for the whole recording." % q["identity_frames"])
+    return t + " Then record this step again (or continue and keep what was recorded)."
 
 
 def family_keys(pts, share=0.9):
@@ -140,6 +197,8 @@ class Engine:
         self.inst = inst
         self.op = operator
         self.controls = controls or []
+        self.optional = set()          # controls the operator may skip (an operator profile marks them)
+        self.step_seconds = dict(STEP_SECONDS)   # guided XN297 step lengths (a simulated session may shorten them)
         self.progress_cb = progress or (lambda r: None)
         self.budget_acq = budget_acq
         self.secs = seconds
@@ -298,6 +357,10 @@ class Engine:
         cands, used = [], None
         for k, (ms, dbm, extra) in enumerate(self.SURVEYS):
             key = ("off", ms, dbm)
+            if key not in self.k and on_phase.startswith("link") and self.phase and self.phase.startswith("link"):
+                # the link is up and a new baseline needs both devices off: say how to get the link back afterwards
+                prompt = ("Switch the transmitter and the aircraft ON again and bind them as you did before (with the "
+                          "aircraft's start-up step, for example a short throttle blip), then throttle down. " + prompt)
             if key not in self.k:
                 self.set_phase("tx_off", "Baseline: switch the TRANSMITTER OFF and the aircraft OFF.")
                 if extra:
@@ -894,7 +957,10 @@ class Engine:
         h = 2 * 3 * 33
         p1 = min(1.0, h * 2.0 ** -16 * 2.0 ** (-8 * cell["address_bytes"]))
         d = len(seen)
-        p = min(1.0, math.comb(max(tested, d), d) * p1 ** d) if d else 1.0
+        # in logs: a long capture (thousands of frames) makes the binomial coefficient too large for a float
+        n_ = max(tested, d)
+        lp = (math.lgamma(n_ + 1) - math.lgamma(d + 1) - math.lgamma(n_ - d + 1) + d * math.log(p1)) if d and p1 > 0 else 0.0
+        p = min(1.0, math.exp(min(0.0, lp))) if d else 1.0
         return out, {"valid": len(out), "tested": tested, "distinct_plaintexts": d, "p_chance_upper": p,
                      "hypothesis": "XN297 frame check, address %s (%d bytes)" % (cell["address"], cell["address_bytes"]),
                      "other_addresses": dict(other.most_common(4))}
@@ -1033,12 +1099,24 @@ class Engine:
         per_step = {"rest": rest_pts}
         timed = []                      # (t, plaintext) over all guided steps, for byte roles
         evid, not_done = [], []
+        guided = (self.k.get("cell") or {}).get("kind") == "xn297"
+        skipped = []
         for cname, kind in self.controls:
-            for pos, txt in CONTROL_STEPS.get(kind, []):
+            steps = CONTROL_STEPS.get(kind, [])
+            if guided and steps and cname in self.optional:
+                n = control_name(cname)
+                if not self.set_phase("offer_%s" % cname, "Optional: %s%s. Record it, or press Skip if your transmitter has "
+                                      "no such control." % (n[0].upper(), n[1:])):
+                    skipped.append(cname)
+                    continue
+            for pos, txt in steps:
                 ctl = {cname: pos}
                 phase = "link_%s_%s" % (cname, pos)
-                self.set_phase(phase, move_prompt(cname, pos, txt), ctl)
-                aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s" % (cname, pos))
+                if guided:
+                    aid, caps, res, ch = self.guided_step(cname, kind, pos, txt, ch, nb)
+                else:
+                    self.set_phase(phase, move_prompt(cname, pos, txt), ctl)
+                    aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s" % (cname, pos))
                 if res.get("outcome") == "completed":
                     evid.append(aid)                 # positive evidence: only acquisitions that completed
                 else:                                # a corpus gap / refusal is recorded, never cited as evidence
@@ -1119,7 +1197,8 @@ class Engine:
                            "(total variation >= 0.5) and the medians of the two positions differ by at least half of the wider "
                            "interquartile range; bytes that change with more than one control are listed as checks/mixes",
                    "contrast_tvd": {str(i): d for i, d in contrast.items() if any(x >= 0.2 for x in d.values())},
-                   "frames_per_step": {k: len(v) for k, v in per_step.items()}, "steps_not_completed": not_done}, list(evid))
+                   "frames_per_step": {k: len(v) for k, v in per_step.items()}, "steps_not_completed": not_done,
+                   **({"skipped_by_operator": skipped} if skipped else {})}, list(evid))
         self.control_fields(ch, nb, per_step, L, list(evid))
         # byte roles over the whole guided sequence: constant / state / dominant-with-episodic-variants / variable
         if len(timed) >= 30:
@@ -1129,6 +1208,54 @@ class Engine:
                       byte_roles.summary(roles) + ("" if flagged else " (no held-state bytes seen during this sequence)"),
                       {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, list(evid))
         self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
+
+    def guided_step(self, cname, kind, pos, txt, ch, nb):
+        """one guided step of an XN297 link: the capture is armed BEFORE the action is asked for; the capture is judged on
+        the link's own identity frames; a capture that is not useful gets a channel re-check (off-channel / empty), one
+        corrective instruction and the choice to record it again (at most 2 repeats). Every attempt is kept as a raw
+        capture; the attempt with the most identity frames is used."""
+        instr = action_prompt(cname, kind, pos, txt)
+        secs = max(self.secs, self.step_seconds.get(kind, 6))
+        self.set_phase("ready_%s_%s" % (cname, pos), "Next: %s Press Record: the recording starts first, then this page "
+                       "says NOW." % instr, {cname: pos})
+        best, attempt = None, 0
+        while True:
+            aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s (attempt %d)" % (cname, pos, attempt + 1),
+                                      seconds=secs, during=("link_%s_%s" % (cname, pos), "NOW: " + instr))
+            out, st = self.transfer(caps)
+            q = dict(link_quality(caps, st), ch=ch, step="%s=%s" % (cname, pos), attempt=attempt + 1)
+            rec = next((r for r in self.acq if r["id"] == aid), None)
+            if rec is not None:
+                rec["link_quality"] = q
+            if best is None or q["identity_frames"] > best[3]["identity_frames"]:
+                best = (aid, caps, res, q)
+            if q["verdict"] == "useful" or attempt >= 2 or res.get("outcome") not in ("completed", None):
+                break
+            if q["verdict"] in ("off_channel", "empty"):
+                ch = self.recheck_channel(ch, nb)
+            attempt += 1
+            if not self.set_phase("retry_%s_%s_%d" % (cname, pos, attempt), corrective(q), {cname: pos}):
+                break
+        self.decide("Q9 step quality", "%s=%s: %s" % (cname, pos, best[3]["verdict"]),
+                    "%d identity frames in the best of %d attempt(s) on ch %d" % (best[3]["identity_frames"], attempt + 1, ch))
+        return best[0], best[1], best[2], ch
+
+    def recheck_channel(self, ch, nb):
+        """reception got worse: short captures on the best-ranked link channels (membership), keep the channel with the
+        most identity frames"""
+        rank = [c for c in (self.k.get("link_rank") or []) if c != ch][:3]
+        counts = {}
+        for c in [ch] + rank:
+            aid, caps, res = self.raw("Q9 channel re-check", c, self.k["sync"], nb, "channel re-check after a poor capture",
+                                      seconds=1.5)
+            out, st = self.transfer(caps)
+            counts[c] = st.get("valid", 0)
+            rec = next((r for r in self.acq if r["id"] == aid), None)
+            if rec is not None:
+                rec["link_quality"] = dict(link_quality(caps, st), ch=c, step="channel re-check")
+        best = max(counts, key=lambda c: (counts[c], c == ch))
+        self.decide("Q9 channel re-check", "guided steps on ch %d" % best, "identity frames in 1.5 s: %s" % counts)
+        return best if counts[best] else ch
 
     def control_fields(self, ch, nb, per_step, L, evid):
         """sub-byte attribution (control_attrib): packed / signed / inverted / multi-byte values, mixes, flags,
