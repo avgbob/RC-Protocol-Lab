@@ -14,11 +14,13 @@ KEEP = ("tools/rx_diag.py", "host/irx4/", "host/xn297probe/", "host/passive/", "
         "host/third_party/mpmv2_cb6da60/lib/pyserial/")
 DROP = ("host/instruments/mpmv2_bench_adapter.py",)
 CMD = r'''@echo off
-rem Receive-only reception diagnostic (IRX4 Plus with hdng-rx 0.3.1). Usage: Run-RX-Diagnostic.cmd COM4
+rem Receive-only reception diagnostic (IRX4 Plus with hdng-rx 0.3.1), an F35 troubleshooting tool.
+rem Usage: Run-RX-Diagnostic.cmd COM4 [--channels N N ...] [--seconds S]
+rem   --channels: channels to compare in addition to the ones the tool's own inventory finds (optional)
 cd /d "%~dp0"
-if "%~1"=="" (echo Give the module's port, for example: Run-RX-Diagnostic.cmd COM4 & pause & exit /b)
+if "%~1"=="" (echo Give the module's port, for example: Run-RX-Diagnostic.cmd COM4 --channels 12 27 42 57 & pause & exit /b)
 where py >nul 2>nul
-if errorlevel 1 (python tools\rx_diag.py %* --channels 12 27 42 57) else (py -3 tools\rx_diag.py %* --channels 12 27 42 57)
+if errorlevel 1 (python tools\rx_diag.py %*) else (py -3 tools\rx_diag.py %*)
 pause
 '''
 out = sys.argv[1]
