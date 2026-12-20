@@ -29,11 +29,11 @@ FW_REFUSED = {"4287b5e85ae81353ed1dde3c8ca8003049780328fa77f639b4bd020a9a9103e8"
 STAMP = (2026, 12, 19, 0, 0, 0)
 
 KEEP = ("app/hdng_app.py", "app/recorder.html", "sim/",
-        "host/hdcoll/", "host/passive/", "host/irx4/", "host/instruments/caps3.py", "host/instruments/caps/",
+        "host/hdcoll/", "host/passive/", "host/irx4/", "host/capture_ng/", "host/instruments/caps3.py", "host/instruments/caps/",
         "host/instruments/capture_analysis.py", "host/instruments/clockmap.py", "host/imports/", "host/hypotheses/",
         "host/xn297probe/", "host/blindrf/", "host/encoding/", "host/autodiscover/", "host/hdpipeline/",
         "host/third_party/mpmv2_cb6da60/lib/pyserial/", "host/third_party/hopdiag_fingerprints/", "host/third_party/hopdiag_fingerprints_db/",
-        "host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py", "host/tests/test_contrib_evidence_only.py", "host/tests/test_c1_hw_p050.py", "host/tests/test_contrib_scan.py", "host/tests/test_irx4_continuous.py", "host/tests/test_frame_classes.py", "host/tests/test_c1_hw_p051.py", "tools/reanalyse_xn297_session.py", "tests/fixtures/c1_hw_20261219/",
+        "host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py", "host/tests/test_contrib_evidence_only.py", "host/tests/test_c1_hw_p050.py", "host/tests/test_contrib_scan.py", "host/tests/test_irx4_continuous.py", "host/tests/test_frame_classes.py", "host/tests/test_c1_hw_p051.py", "host/tests/test_ng_reader.py", "host/tests/test_ng_segments.py", "host/tests/test_ng_readerlink.py", "host/tests/test_recorder_integrity_gate.py", "host/tests/test_ng_transition_p51.py", "tools/reanalyse_xn297_session.py", "tests/fixtures/c1_hw_20261219/",
         "THIRD_PARTY.md")
 DROP = ("host/tx/", "host/hdng_tx.py", "host/mpmv2_tools/", "host/instruments/mpmv2_bench_adapter.py", "app/ui.html")
 FORBIDDEN_FILES = re.compile(r"(^|/)(tx|mpmv2_tools)/|hdng_tx\.py|mpmv2_bench_adapter|ui\.html$|\.bin$")
