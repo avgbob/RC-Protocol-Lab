@@ -1,0 +1,17 @@
+f92af562899370d7920e6f516972d80b802f8450	refs/heads/antigravity/hopdiag-qa
+3ad89dc275e37d759153befcf5700871db0ee015	refs/heads/codex/hopdiag-corpus
+03a2e056842f3355e34fb70b1a414da81d561e9c	refs/heads/codex/hopdiag-protocol-models
+eb88faaaf9535fa93d0ce814bd4409787ab5757a	refs/heads/codex/hopdiag-tx
+547b66890340cf5c2d693f2a010feeab0dd5b697	refs/heads/main
+370a175a9d1140743e5ee6f983bd3b740596090a	refs/heads/research/engineering-handoff-package
+f35ce5b6005d49c4fc1f666b1f54e6618b98117f	refs/heads/research/f35-stock-timing-completeness-20261217
+6d51b9545baa63c8afa9c4bce4374793c99993ba	refs/heads/research/hopdiag-capture-validator-acceptance
+404a7ff4a0950945d539fd61989650ba7f2fb68e	refs/heads/research/hopdiag-deterministic-discovery
+cfa5d7d9f8c0146c0268498e9afb6f483e8608ac	refs/heads/research/hopdiag-independent-acceptance
+63b3a36ad28374b4b3f03eba9ef23628095214c7	refs/heads/research/hopdiag-independent-audit
+02872938ef88123b0e05a1ffe6140bba30be0258	refs/heads/research/hopdiag-ng-auto-discover
+63c8ff0a5a84cc9e3244033c80766387421e1546	refs/heads/research/hopdiag-ng-irx4-beta
+01f25d8419d60044e30a9da0194dc381bd40d747	refs/heads/research/hopdiag-ng-phase1
+f8b09b24e8ec72fce3fa0956dbbeaac972393ac2	refs/heads/research/hopdiag-protocol-fingerprint-db
+9786c4e27ea3d234002f96aa4002ada60fe380b9	refs/heads/research/sgf22-unified-family-architecture
+e66781c705252c03e9fe7a037249616f89e16c69	refs/heads/research/v11-v13-rf-performance-audit-20261217

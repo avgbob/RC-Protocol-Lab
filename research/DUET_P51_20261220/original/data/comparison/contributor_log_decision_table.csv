@@ -1,0 +1,17 @@
+id,check,applies_to,if,reading,hypotheses_affected
+D0,"sequence gaps or invalid lines or usb.raw longer than decoded events",all,yes,"events lost; missing events are unknown; read only what is present",all
+D1,"IDENT differs from the image (STOCK_ID must be 080014)",all,yes,"wrong file flashed; run says nothing",all
+D2,"no A0_LISTEN and no A0_TX_TIMEOUT",all,yes,"no bind attempt recorded",none
+D3,"A0_TX_TIMEOUT > 0",all,yes,"A0 transmission did not complete; radio or setup problem",none of H1-H4
+D4,"A0_LISTEN > 0 and ACK_EMPTY = 0",GENERATED or STOCK_HANDSHAKE,yes,"H2 or H4; STOCK_ID also 0 -> not identity alone (H2 or aircraft not in bind); STOCK_ID acked -> H4",H2;H4
+D5,"FLIGHT_START with ACK_EMPTY = 0",all,yes,"radio ended bind (End_Bind); not a bind",none
+D6,"ACK_EMPTY >= 1 and A1_SEND < 14 before FLIGHT_START",all,yes,"radio ended bind during A1 burst; burst truncated (End_Bind caps at 2 more)",H1;H3 (run incomplete)
+D7,"A0_POST_ACK per ACK != 2",STOCK_HANDSHAKE,yes,"hand-over not as described; check local source",H1
+D8,"tick(A1_SEND #1) - tick(last A0_POST_ACK)",STOCK_HANDSHAKE,measure,"~15910 us: A1 on A0 grid like stock; ~1 ms: off grid like V13, H1 only half tested",H1
+D9,"tick(A1_SEND #1) - tick(ACK_EMPTY)",GENERATED,measure,"~100 us per source; much larger: scheduler late (diagnostic output or update)",H1
+D10,"ACK_EMPTY, 14 A1_SEND, FLIGHT_START, OP_REPLY > 0",all,yes,"RF link answers; remaining fault is activation/operational",all bind hypotheses weakened
+D11,"ACK_EMPTY, 14 A1_SEND, FLIGHT_START, OP_REPLY = 0","STOCK_HANDSHAKE succeeds, GENERATED does not",yes,H1 supported,H1
+D12,"same as D11","STOCK_ID succeeds, GENERATED does not",yes,"H4 supported (check D0 and the known-identity caveat)",H4
+D13,"A1_REPLY with 50 or 51 and OP_REPLY = 0",CONFIRM_LISTEN,yes,"aircraft confirmed; H3 weakened; fault after A1; note A1 number of first 50/51 (stock P-51: 7th)",H3
+D14,"ACK_EMPTY, 14 A1_SEND, no 50/51",CONFIRM_LISTEN,yes,"H3 or H1 (off-grid A1 not heard); needs D11 to split",H3;H1
+D15,"same outcome in every image",all,yes,"none of H1-H4 alone explains it; look at operational phase",none

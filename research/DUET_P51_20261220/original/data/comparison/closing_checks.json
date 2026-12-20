@@ -1,0 +1,220 @@
+{
+ "confirm_replies": [
+  {
+   "episode": "P051-20261220-053251.A051",
+   "payload": "5000000800b1",
+   "reply_slot": 14,
+   "offset_after_slot_us": 478.3,
+   "tx_in_reply_slot": "A1",
+   "logged_ack_slots": [],
+   "last_logged_A0_slot_before": 0,
+   "first_logged_A1_slot": 4,
+   "A1_slots_logged_before_reply": 3,
+   "A1_number_of_reply_slot_range_1based": [
+    11,
+    14
+   ],
+   "identity_bytes_in_reply": "0800b1"
+  },
+  {
+   "episode": "P051-20261220-053251.A051",
+   "payload": "5100000800b1",
+   "reply_slot": 18,
+   "offset_after_slot_us": 489.9,
+   "tx_in_reply_slot": "unobserved",
+   "logged_ack_slots": [],
+   "last_logged_A0_slot_before": 0,
+   "first_logged_A1_slot": 4,
+   "A1_slots_logged_before_reply": 4,
+   "A1_number_of_reply_slot_range_1based": [
+    15,
+    18
+   ],
+   "identity_bytes_in_reply": "0800b1"
+  },
+  {
+   "episode": "P052-20261220-071813.A049",
+   "payload": "5000000800b1",
+   "reply_slot": 632,
+   "offset_after_slot_us": 405.3,
+   "tx_in_reply_slot": "unobserved",
+   "logged_ack_slots": [],
+   "last_logged_A0_slot_before": 611,
+   "first_logged_A1_slot": null,
+   "A1_slots_logged_before_reply": 0,
+   "A1_number_of_reply_slot_range_1based": null,
+   "identity_bytes_in_reply": "0800b1"
+  },
+  {
+   "episode": "P51-R2-20261220-105630.A048",
+   "payload": "510000080014",
+   "reply_slot": 1304,
+   "offset_after_slot_us": 2281.8,
+   "tx_in_reply_slot": "unobserved",
+   "logged_ack_slots": [
+    1295
+   ],
+   "last_logged_A0_slot_before": 1297,
+   "first_logged_A1_slot": 1298,
+   "A1_slots_logged_before_reply": 6,
+   "A1_number_of_reply_slot_range_1based": [
+    7,
+    7
+   ],
+   "identity_bytes_in_reply": "080014"
+  }
+ ],
+ "kit": {
+  "sha256": "f54ea7c756e746672a08a40c8fd2fb682d4ce18fb35ca80ca3a94541f10bb372",
+  "entries": 22,
+  "unpacked_bytes": 346669,
+  "files": [
+   "P51-V13-Diagnostic/diagnostic.py",
+   "P51-V13-Diagnostic/firmware/confirm-listen.json",
+   "P51-V13-Diagnostic/firmware/generated.json",
+   "P51-V13-Diagnostic/firmware/P51_V13_CONFIRM_LISTEN_AETR.bin",
+   "P51-V13-Diagnostic/firmware/P51_V13_GENERATED_AETR.bin",
+   "P51-V13-Diagnostic/firmware/P51_V13_STOCK_HANDSHAKE_AETR.bin",
+   "P51-V13-Diagnostic/firmware/P51_V13_STOCK_ID_AETR.bin",
+   "P51-V13-Diagnostic/firmware/stock-handshake.json",
+   "P51-V13-Diagnostic/firmware/stock-id.json",
+   "P51-V13-Diagnostic/launcher.py",
+   "P51-V13-Diagnostic/README.txt",
+   "P51-V13-Diagnostic/SHA256SUMS.txt",
+   "P51-V13-Diagnostic/Start-P51-Diagnostic.cmd",
+   "P51-V13-Diagnostic/vendor/PYSERIAL_LICENSE.txt",
+   "P51-V13-Diagnostic/vendor/serial/__init__.py",
+   "P51-V13-Diagnostic/vendor/serial/serialutil.py",
+   "P51-V13-Diagnostic/vendor/serial/serialwin32.py",
+   "P51-V13-Diagnostic/vendor/serial/tools/__init__.py",
+   "P51-V13-Diagnostic/vendor/serial/tools/list_ports.py",
+   "P51-V13-Diagnostic/vendor/serial/tools/list_ports_common.py",
+   "P51-V13-Diagnostic/vendor/serial/tools/list_ports_windows.py",
+   "P51-V13-Diagnostic/vendor/serial/win32.py"
+  ],
+  "checksums": {
+   "firmware/P51_V13_STOCK_HANDSHAKE_AETR.bin": true,
+   "firmware/P51_V13_GENERATED_AETR.bin": true,
+   "firmware/P51_V13_STOCK_ID_AETR.bin": true,
+   "firmware/P51_V13_CONFIRM_LISTEN_AETR.bin": true
+  },
+  "firmware": {
+   "P51_V13_CONFIRM_LISTEN_AETR.bin": {
+    "bytes": 60460,
+    "sha256": "a3923151175a0ef88b49a191825baf5213284634a98d7063fe6774315afa0b04",
+    "events_present": [
+     "IDENT",
+     "A0_TX_TIMEOUT",
+     "A0_LISTEN",
+     "ACK_EMPTY",
+     "A1_SEND",
+     "A1_TX_TIMEOUT",
+     "A1_REPLY",
+     "FLIGHT_START",
+     "OP_REPLY"
+    ],
+    "event_line_format": [
+     "P,%u,%lu,%s,%lu,%lu,%lu"
+    ],
+    "ends_with_signature": "multi-x00001b81-01030477"
+   },
+   "P51_V13_GENERATED_AETR.bin": {
+    "bytes": 59980,
+    "sha256": "1b6247f33858792c5ce8dfe0d2b3aa6e3483d76671f2736548fdbf10869cf769",
+    "events_present": [
+     "IDENT",
+     "A0_TX_TIMEOUT",
+     "A0_LISTEN",
+     "ACK_EMPTY",
+     "A1_SEND",
+     "FLIGHT_START",
+     "OP_REPLY"
+    ],
+    "event_line_format": [
+     "P,%u,%lu,%s,%lu,%lu,%lu"
+    ],
+    "ends_with_signature": "multi-x00001b81-01030477"
+   },
+   "P51_V13_STOCK_HANDSHAKE_AETR.bin": {
+    "bytes": 60116,
+    "sha256": "ea2547ea0f10b2e1b592fc462b6cb9f80f353adb0a2e0f5ae51d98d7e915efd9",
+    "events_present": [
+     "IDENT",
+     "A0_TX_TIMEOUT",
+     "A0_LISTEN",
+     "ACK_EMPTY",
+     "A0_CONTINUE",
+     "A0_POST_ACK",
+     "A1_SEND",
+     "FLIGHT_START",
+     "OP_REPLY"
+    ],
+    "event_line_format": [
+     "P,%u,%lu,%s,%lu,%lu,%lu"
+    ],
+    "ends_with_signature": "multi-x00001b81-01030477"
+   },
+   "P51_V13_STOCK_ID_AETR.bin": {
+    "bytes": 59948,
+    "sha256": "5c2772aacfa46c056efb48ab847a1181cbd09258b63011028e1c60291a262547",
+    "events_present": [
+     "IDENT",
+     "A0_TX_TIMEOUT",
+     "A0_LISTEN",
+     "ACK_EMPTY",
+     "A1_SEND",
+     "FLIGHT_START",
+     "OP_REPLY"
+    ],
+    "event_line_format": [
+     "P,%u,%lu,%s,%lu,%lu,%lu"
+    ],
+    "ends_with_signature": "multi-x00001b81-01030477"
+   }
+  },
+  "build_manifests": {
+   "confirm-listen.json": {
+    "variant": "confirm-listen",
+    "v13_commit": "6a9cb5a7d3ac3492a857e80bd26a43d5c197c3c3",
+    "source_sha256": "06c733b44d47b2b570e577d1aa54e8cd7cb23cadf0ac01a3b30f2da70d3a0692",
+    "diagnostic_sha256": "f5547b771bc17f390949363a079d40d21fc87dd7985a945707d9365860e80e19",
+    "fqbn": "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
+    "signature": "multi-x00001b81-01030477",
+    "bytes": 60460,
+    "sha256": "a3923151175a0ef88b49a191825baf5213284634a98d7063fe6774315afa0b04"
+   },
+   "generated.json": {
+    "variant": "generated",
+    "v13_commit": "6a9cb5a7d3ac3492a857e80bd26a43d5c197c3c3",
+    "source_sha256": "06c733b44d47b2b570e577d1aa54e8cd7cb23cadf0ac01a3b30f2da70d3a0692",
+    "diagnostic_sha256": "f5547b771bc17f390949363a079d40d21fc87dd7985a945707d9365860e80e19",
+    "fqbn": "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
+    "signature": "multi-x00001b81-01030477",
+    "bytes": 59980,
+    "sha256": "1b6247f33858792c5ce8dfe0d2b3aa6e3483d76671f2736548fdbf10869cf769"
+   },
+   "stock-handshake.json": {
+    "variant": "stock-handshake",
+    "v13_commit": "6a9cb5a7d3ac3492a857e80bd26a43d5c197c3c3",
+    "source_sha256": "06c733b44d47b2b570e577d1aa54e8cd7cb23cadf0ac01a3b30f2da70d3a0692",
+    "diagnostic_sha256": "168059f34a703236194c37ffbc49ccc649ec6fb3cf234ef1aaf2adb6652eac48",
+    "fqbn": "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
+    "signature": "multi-x00001b81-01030477",
+    "bytes": 60116,
+    "sha256": "ea2547ea0f10b2e1b592fc462b6cb9f80f353adb0a2e0f5ae51d98d7e915efd9"
+   },
+   "stock-id.json": {
+    "variant": "stock-id",
+    "v13_commit": "6a9cb5a7d3ac3492a857e80bd26a43d5c197c3c3",
+    "source_sha256": "06c733b44d47b2b570e577d1aa54e8cd7cb23cadf0ac01a3b30f2da70d3a0692",
+    "diagnostic_sha256": "f5547b771bc17f390949363a079d40d21fc87dd7985a945707d9365860e80e19",
+    "fqbn": "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
+    "signature": "multi-x00001b81-01030477",
+    "bytes": 59948,
+    "sha256": "5c2772aacfa46c056efb48ab847a1181cbd09258b63011028e1c60291a262547"
+   }
+  },
+  "contains_run_logs": false,
+  "contains_firmware_source": false
+ }
+}

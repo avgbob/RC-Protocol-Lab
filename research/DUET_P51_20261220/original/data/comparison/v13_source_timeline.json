@@ -1,0 +1,38 @@
+{
+ "source": "avgbob/DIY-Multiprotocol-TX-Module @0030585a Multiprotocol/SGF22_nrf24l01.ino (V13; same blob as V11 candidate)",
+ "constants": {
+  "SGF22_F35_BIND_PERIOD": 15910,
+  "SGF22_F35_DATA_PERIOD": 3970,
+  "SGF22_F35_A1_COUNT": 14,
+  "F35_FIRST_POLL_US": 125,
+  "F35_POLL_US": 25,
+  "F35_TX_TIMEOUT_US": 600,
+  "F35_RX_WINDOW_US": 700,
+  "F35_FLIGHT_FIRST_POLL_US": 520,
+  "SGF22_F35_BIND_RF_CHANNEL": 28
+ },
+ "a1_after_ack_return_us": 100,
+ "schedule_relative_to_acked_A0_write_us": {
+  "tx_done_detected": [
+   125,
+   600
+  ],
+  "rx_window": "from tx_done to tx_done + 700",
+  "listen_end": [
+   825,
+   1300
+  ],
+  "first_A1": [
+   925,
+   1400
+  ],
+  "A1_k": "first_A1 + k * 15910, k = 0..13",
+  "first_flight_packet": "with the last A1 (F35_start_flight is called in the same callback); flight callback follows 15910 us later"
+ },
+ "a1_grid_offset_from_a0_grid_us": [
+  925,
+  1400
+ ],
+ "listens_during_A1": false,
+ "ack_rule": "zero-length enhanced payload with valid CRC on c7953cbba5 inside the RX window"
+}

@@ -1,0 +1,16 @@
+item,stock,stock_evidence,v13,v13_evidence,verdict
+bind channel / address,"ch 28, c7953cbba5 (all sessions)",OBSERVED,"ch 28, c7953cbba5",SOURCE,match
+A0 / A1 payload,a0 09 0b 81 00 + identity; a1 00 00 00 00 + identity (P-51 08 00 14; F-35 08 00 b1),OBSERVED,A0 09 0B 81 00 / A1 00 00 00 00 + rx_tx_addr[1..3],SOURCE,match in layout (identity value differs)
+identity bytes,"08 00 14 (P-51), 08 00 b1 (F-35); first byte 0x08 in every stock TX seen",OBSERVED,"id1 = MULTI rx_tx_addr[2], id2 = 00, id3 = rx_tx_addr[3]; id1 is not fixed to 0x08",SOURCE,value differs unless the identity is forced
+operational address,"550800148f (P-51), 550800b1fd (F-35) seen on the air",OBSERVED,"55 id1 00 id3 crc8(poly 07, init 00) -> 550800148f for 08 00 14",SOURCE,match
+A0 period,median adjacent 15915.0 us (R1) / 15919.0 us (R2); instrument clock uncalibrated,OBSERVED,15910 us,SOURCE,within 0.06 percent (not significant)
+PID per bind slot,advances by 1 every slot: 2928 of 2928 observed pairs (gaps up to 64 slots),OBSERVED,XN297_WriteEnhancedPayload increments pid on every write,SOURCE,match
+ACK to A0,"empty enhanced frame 2123.2 us after the A0 slot (n=1, R2 A048)",OBSERVED (direction inferred),accepted if zero-length + CRC inside 700 us window after TX done,SOURCE,compatible in principle; margin depends on TX-done time (not measurable here)
+A0 after first ACK,"2 further A0s on the grid after the first observed ACK, then A1 (R2 A048)",OBSERVED,no further A0: first A1 925-1400 us after the acked A0,SOURCE,DIVERGES (earliest)
+A1 phase alignment,A1 on the same 15.9 ms grid as A0 (A0->A1 interval 15878 us; A1 residuals < 50 us),OBSERVED,A1 grid shifted by 925-1400 us from the A0 grid,SOURCE,DIVERGES
+6-byte confirmation,"50 then 51 (F-35 P051: 50 at first-observed-A1 slot +10, 51 at +14); 51 at A1 index 6 (P-51 R2)",OBSERVED,not listened for; RX off during A1,SOURCE,DIVERGES (V13 cannot see it)
+A1 count / end condition,stock still in bind >= 15 slots after first observed A1 (P051); >= 10 A1 slots in R2 (capture ended),OBSERVED + INFERENCE,"exactly 14 A1 then flight, regardless of replies",SOURCE,differs in rule; the P-51 trace alone fits within 14
+reply offset after TX slot,"474-496 us (n=5, empty/50/51)",OBSERVED,n/a,,
+operational frame,"9 bytes; b7=10, b8=42 neutral; b5 10/14/18; idle throttle b1=01",OBSERVED,"same layout; b7=0x10, b8=0x42; b5 0x10/0x14/0x18",SOURCE,match
+operational period / hops,"slot ~3979-3981 us; channels 21,52,36,68 in that order","OBSERVED (prior report, re-verified counts)","3970 us; row 3 order 0 -> 21,52,36,68 for 08 00 14",SOURCE,match within 0.25 percent
+operational replies,"1-byte d0/e0 and empty ~489 us after control frames, mostly ch 21",OBSERVED (direction inferred),1-byte status decoded; empty ignored,SOURCE,compatible

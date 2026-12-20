@@ -1,0 +1,146 @@
+{
+ "decoder": {
+  "file": "hopdiag-ng/host/xn297probe/xn297_py.py",
+  "sha256": "d424ead073079170b143f7b4c5aa9a2693b93dc1879ffa1e698f49523e4e14c8",
+  "restriction": "enhanced, scrambled, 5-byte address"
+ },
+ "sessions": {
+  "P51-R1-20261220-100101": {
+   "captures": 143,
+   "captures_sha_ok": 143,
+   "manifest_entries": 303,
+   "manifest_ok": true,
+   "raw_lines": 51734,
+   "decoded_enh5": 44352,
+   "identity_bytes_from_bind": "080014",
+   "flight_addr_v13_rule": "550800148f",
+   "flight_addr_observed_frames": 43000,
+   "class_counts": {
+    "A0": 1350,
+    "A1": 2,
+    "CTRL": 42966,
+    "FLIGHT_EMPTY": 11,
+    "STATUS1": 23
+   },
+   "captures_lines_lost": 30,
+   "usbdrop_bytes_total": 2531430,
+   "fifo_overflows_total": 0,
+   "firmware_discards_total": 52,
+   "distinct_bind_payloads": [
+    "a0090b8100080014",
+    "a100000000080014"
+   ]
+  },
+  "P51-R2-20261220-105630": {
+   "captures": 114,
+   "captures_sha_ok": 114,
+   "manifest_entries": 245,
+   "manifest_ok": true,
+   "raw_lines": 26583,
+   "decoded_enh5": 26093,
+   "identity_bytes_from_bind": "080014",
+   "flight_addr_v13_rule": "550800148f",
+   "flight_addr_observed_frames": 24949,
+   "class_counts": {
+    "A0": 1133,
+    "A1": 9,
+    "BIND_EMPTY": 1,
+    "CONFIRM_5X": 1,
+    "CTRL": 23373,
+    "FLIGHT_EMPTY": 674,
+    "STATUS1": 902
+   },
+   "captures_lines_lost": 15,
+   "usbdrop_bytes_total": 1452420,
+   "fifo_overflows_total": 0,
+   "firmware_discards_total": 52,
+   "distinct_bind_payloads": [
+    "",
+    "510000080014",
+    "a0090b8100080014",
+    "a100000000080014"
+   ]
+  },
+  "P050-20261220-042747": {
+   "captures": 86,
+   "captures_sha_ok": 86,
+   "manifest_entries": 187,
+   "manifest_ok": false,
+   "raw_lines": 1185,
+   "decoded_enh5": 9,
+   "identity_bytes_from_bind": null,
+   "flight_addr_v13_rule": null,
+   "flight_addr_observed_frames": 0,
+   "class_counts": {
+    "OTHER_ADDR": 9
+   },
+   "captures_lines_lost": 0,
+   "usbdrop_bytes_total": 0,
+   "fifo_overflows_total": 0,
+   "firmware_discards_total": 2141,
+   "distinct_bind_payloads": []
+  },
+  "P051-20261220-053251": {
+   "captures": 162,
+   "captures_sha_ok": 162,
+   "manifest_entries": 341,
+   "manifest_ok": true,
+   "raw_lines": 5916,
+   "decoded_enh5": 4875,
+   "identity_bytes_from_bind": "0800b1",
+   "flight_addr_v13_rule": "550800b1fd",
+   "flight_addr_observed_frames": 4485,
+   "class_counts": {
+    "A0": 384,
+    "A1": 4,
+    "CONFIRM_5X": 2,
+    "CTRL": 518,
+    "FLIGHT_EMPTY": 1801,
+    "STATUS1": 2166
+   },
+   "captures_lines_lost": 0,
+   "usbdrop_bytes_total": 0,
+   "fifo_overflows_total": 0,
+   "firmware_discards_total": 61,
+   "distinct_bind_payloads": [
+    "5000000800b1",
+    "5100000800b1",
+    "a0090b81000800b1",
+    "a1000000000800b1"
+   ]
+  },
+  "P052-20261220-071813": {
+   "captures": 107,
+   "captures_sha_ok": 107,
+   "manifest_entries": 231,
+   "manifest_ok": true,
+   "raw_lines": 10856,
+   "decoded_enh5": 10573,
+   "identity_bytes_from_bind": "0800b1",
+   "flight_addr_v13_rule": "550800b1fd",
+   "flight_addr_observed_frames": 10507,
+   "class_counts": {
+    "A0": 65,
+    "CONFIRM_5X": 1,
+    "CTRL": 10253,
+    "FLIGHT_EMPTY": 112,
+    "STATUS1": 142
+   },
+   "captures_lines_lost": 0,
+   "usbdrop_bytes_total": 0,
+   "fifo_overflows_total": 0,
+   "firmware_discards_total": 40,
+   "distinct_bind_payloads": [
+    "5000000800b1",
+    "a0090b81000800b1"
+   ]
+  }
+ },
+ "decoder_validation": {
+  "compared": 4052,
+  "agree": 4052,
+  "restricted_only": 0,
+  "probe_only_enh5": 0,
+  "probe_other_framing": 0
+ }
+}

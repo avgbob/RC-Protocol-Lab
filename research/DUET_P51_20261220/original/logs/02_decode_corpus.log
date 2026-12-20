@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/project-files/p51-forensics/thread-20261220/scripts/p51_decode_corpus.py", line 94, in <module>
+    fa, ident = flight_addr_from_bind(sorted(events, key=lambda e: (e["cap"], e["line"])))
+                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/project-files/p51-forensics/thread-20261220/scripts/p51_decode_corpus.py", line 29, in flight_addr_from_bind
+    if e["cls"] in ("A0", "A1"):
+       ~^^^^^^^
+KeyError: 'cls'
