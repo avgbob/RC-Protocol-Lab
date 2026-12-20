@@ -5,8 +5,8 @@ Branch: `codex/recorder-052-correction`. Source base: `63c8ff0a` (the exact
 cherry-picked in full. Receiver firmware: the unchanged, byte-verified 0.3.1
 image (`d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`).
 
-Candidate package: `build/recorder-correction-final-v4/SAYZON-Recorder-0.5.3-candidate.zip`,
-SHA-256 `a497c244f2af7203d60415d5e54a8288ee99452bcd3989fe32a93eb640e036b2`.
+Candidate package: `build/recorder-correction-final-v5/SAYZON-Recorder-0.5.3-candidate.zip`,
+SHA-256 `30b41c7c097580da20a8454d1eb3970782d86b3ef9942d70f5c65a5334e1f849`.
 It contains one launcher, the existing recovery instructions, the unchanged
 receiver image, and the capture pipeline. The collection export includes
 `raw_store.jsonl` and `bind_transition.json` when a live raw store exists.
