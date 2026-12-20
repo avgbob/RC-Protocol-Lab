@@ -163,7 +163,22 @@ Original plan:
 - Exit: the result reproduces the regression references (section 4) without F35 assumptions in the code. Differences
   are explained or recorded.
 
-**M6. Receive-path extensions** (software, then HW)
+**C1. Contributor-ready XN297 aircraft collection** (separate milestone; **not** blocked by M6 or by the four-chip work)
+- Scope: a guided, host-controlled collection of XN297-family toy aircraft (SAYZON / Park10 class) by a non-technical
+  contributor, ending in one export. It uses only the parts it needs: the guided steps and readiness, the autonomous
+  loop (M3) and the capture-quality checks. Instrument: the IRX4 with `hdng-rx` on the nRF24 at known-format XN297
+  settings, or the Sonoff.
+- Depends on: H1 and the nRF24 part of M2 (USB, recovery, known-format nRF24/XN297 reception measured), and the R1 integrity
+  and loss counters (RX-05) so a bad capture is caught on facts. It does not depend on CC2500 trim, A7105, CYRF or blind
+  1M/2M discovery.
+- Until then, the legacy XN297Dump recorder (frozen, spec 2.1.0) remains a collection option. Today's physical
+  recorder session is to be preserved as a frozen regression reference when its files are added.
+- Exit: a non-technical contributor completes the session without help on an XN297 aircraft other than the F35. The
+  P-51 stays the independent case.
+
+**M6. Receive-path extensions** (software, then HW). Reconciled with Grok's four-chip audit (`7ebdc49`) in
+`docs/RX_REUSE_RECONCILIATION.md`: four confirmed defects (RX-03, RX-04, RX-05, RX-15), upstream-backed improvements,
+experimental capabilities, hardware limits, and batches H0 / R1 / R2 / R3. Firmware stays frozen until H1 passes.
 - Fractional channel plan, nRF24 blind 1M/2M, A7105 ID probing, CYRF SOP probing.
 - Reuse the upstream sources Grok tabulated in §5; only once M2 shows the base paths work.
 
