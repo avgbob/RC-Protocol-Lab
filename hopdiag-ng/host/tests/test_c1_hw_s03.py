@@ -78,5 +78,25 @@ check(qb["identity_frames"] >= 170 and qb["distinct_payloads"] >= 2 and ql["iden
 # follow-up planner: the XN297 chip preamble is a trustworthy sync
 ev = FU.evidence(R["findings"], {"sync": "710f55", "cell": {"kind": "xn297"}})
 check(ev.get("sync", (None,))[0] == "710f55", "follow-up planner accepts the XN297 preamble sync: %s" % (ev.get("sync"),))
+# first-byte filtering (independent review): A062 carries 105 validated frames of the link identity whose FIRST byte
+# changes (sequence-like). The guided-step frame selection for an XN297 link keeps them all (identity + framing);
+# the former rule (first byte equal to a reference frame's) kept 5.
+import xn297_py  # noqa: E402
+import engine as EN  # noqa: E402
+_p = []
+for _l in open(os.path.join(C, "A062.lines")):
+    _w = _l.split()
+    if _w and _w[0] == "@raw" and len(_w) >= 4:
+        try:
+            _x = next(iter(xn297_py.probe(bytes.fromhex(_w[3]), max_out=4)), None)
+        except ValueError:
+            continue
+        if _x and _x["addr"] == "550800b1fd":
+            _p.append({"plaintext": bytes.fromhex(_x["payload"])})
+_fake = type("E", (), {"k": {"cell": {"kind": "xn297", "address": "550800b1fd"}}})()
+_kept = EN.Engine.step_frames(_fake, _p, [_p[0]["plaintext"]])
+_old = [o for o in _p if o["plaintext"][:1] == _p[0]["plaintext"][:1]]
+check(len(_p) == 105 and len(_kept) == 105 and len(_old) <= 6,
+      "A062: %d validated link frames, all kept by the XN297 step selection (first-byte rule kept %d)" % (len(_kept), len(_old)))
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

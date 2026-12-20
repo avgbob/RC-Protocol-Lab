@@ -467,7 +467,8 @@ def contrib_api(method, p, body):
         s = r.session
         meta = dict(APP.get("contrib_meta") or {}, step_notes={str(k): str(v)[:1000] for k, v in (body.get("step_notes") or {}).items()},
                     profile=CONTRIB_PROFILE, app_version=VERSION, saved=time.strftime("%Y-%m-%dT%H:%M:%S"),
-                    attempts=CV.view(r, r.profile)["steps"])
+                    **{k: v for k, v in CV.view(r, r.profile).items() if k in ("complete", "incomplete_required")},
+                    attempts=CV.view(r, r.profile)["steps"], session_status=r.status)
         with _unique_create(os.path.join(s.dir, "contributor.json")) as f:
             json.dump(meta, f, indent=1, default=str)
         z = s.coll.export()

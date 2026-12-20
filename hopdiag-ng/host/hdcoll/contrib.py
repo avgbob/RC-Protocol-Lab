@@ -12,11 +12,12 @@ TEXT = {
     "weak": "Only %(identity_frames)s frames from your transmitter.",
     "off_channel": "Your transmitter was not picked up (only other signals or noise).",
     "empty": "Nothing was received.",
+    "no_change": "Received well, but the control did not move the frames (%(identity_frames)s frames).",
     "bind_seen": "Bind seen.",
     "bind_not_seen": "The bind was not seen in this recording.",
     "recorded": "Recorded (kept as raw evidence; no protocol identified yet).",
 }
-GOOD = ("useful", "bind_seen", "recorded")
+GOOD = ("useful", "bind_seen")
 
 
 def prompt_kind(phase, text):
@@ -78,9 +79,41 @@ def attempt_text(q, rec):
         TEXT.get(q.get("verdict"), str(q.get("verdict")))
 
 
+def positions_of(profile):
+    """the positions each profile control must be recorded in (the engine's guided steps for its kind)"""
+    import engine as E  # noqa: PLC0415
+    return {c["step"]: [p for p, _ in E.CONTROL_STEPS.get(c["kind"], [])] for c in profile["controls"]}, \
+        {c["step"]: c["id"] for c in profile["controls"]}
+
+
+def readiness(s, need, cid):
+    """complete: every required position has a sufficient recording of its own (a good capture of one position never
+    stands in for another); partial: some positions do; insufficient: recordings exist, none sufficient; skipped;
+    pending"""
+    real = [a for a in s["attempts"] if not a["check"]]
+    if need:
+        good = {p for p in need if any(a["good"] and a["position"] == "%s=%s" % (cid, p) for a in real)}
+        s["positions"] = {p: ("complete" if p in good else "unchecked" if any(a["position"] == "%s=%s" % (cid, p) and a["verdict"] == "recorded" for a in real)
+                              else "insufficient" if any(a["position"] == "%s=%s" % (cid, p) for a in real)
+                              else "pending") for p in need}
+        if s["skipped"] and not real:
+            return "skipped"
+        if not real:
+            return "pending"
+        if not good and all(a["verdict"] == "recorded" for a in real if a["position"]):
+            return "unchecked"          # recorded, but no decoded link to judge it by (protocol not identified)
+        return "complete" if len(good) == len(need) else "partial" if good else "insufficient"
+    if s["skipped"] and not real:
+        return "skipped"
+    if not real:
+        return "pending"
+    return "complete" if any(a["good"] for a in real) else "insufficient"
+
+
 def view(runner, profile):
     """the page's state of the guided session"""
     eng = runner.engine
+    need_pos, step_ctl = positions_of(profile)
     m = Mapper(profile)
     steps = {s["id"]: dict(s, status="pending", attempts=[], skipped=False) for s in profile["steps"]}
     visits = list(eng.phases_visited) if eng else []
@@ -125,16 +158,17 @@ def view(runner, profile):
         cur_step = cur_step or cap_step
     for sid, s in steps.items():
         real = [a for a in s["attempts"] if not a["check"]]
-        if s["skipped"] and not real:
-            s["status"] = "skipped"
-        elif real:
-            last = real[-1]
-            s["status"] = "done" if any(a["good"] for a in real) else "repeat"
-            s["last"] = last["text"]
+        s["status"] = s["readiness"] = readiness(s, need_pos.get(sid), step_ctl.get(sid))
+        if real:
+            s["last"] = real[-1]["text"]
         if sid == cur_step and runner.status not in ("finished", "stopped", "error"):
             s["status"] = "current"
+    required = [s for s in steps.values() if not s.get("optional") and s["id"] != "auto"]
     return {"status": runner.status, "error": runner.error, "collection": runner.session.coll.id,
             "session": runner.session.id, "prompt": prompt, "capture": cap, "current_step": cur_step,
             "steps": [steps[s["id"]] for s in profile["steps"]],
+            "complete": all(s["readiness"] == "complete" for s in required),
+            "incomplete_required": [{"id": s["id"], "title": s["title"], "readiness": s["readiness"]} for s in required
+                                    if s["readiness"] != "complete"],
             "captures": len(acq), "findings": [{"id": f["id"], "label": f["label"], "statement": f["statement"]}
                                                for f in (eng.findings if eng else [])][-60:]}

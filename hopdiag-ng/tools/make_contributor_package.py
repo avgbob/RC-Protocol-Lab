@@ -33,7 +33,7 @@ KEEP = ("app/hdng_app.py", "app/recorder.html", "sim/",
         "host/instruments/capture_analysis.py", "host/instruments/clockmap.py", "host/imports/", "host/hypotheses/",
         "host/xn297probe/", "host/blindrf/", "host/encoding/", "host/autodiscover/", "host/hdpipeline/",
         "host/third_party/mpmv2_cb6da60/lib/pyserial/", "host/third_party/hopdiag_fingerprints/",
-        "host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py", "tests/fixtures/c1_hw_20261219/",
+        "host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py", "host/tests/test_contrib_evidence_only.py", "tests/fixtures/c1_hw_20261219/",
         "THIRD_PARTY.md")
 DROP = ("host/tx/", "host/hdng_tx.py", "host/mpmv2_tools/", "host/instruments/mpmv2_bench_adapter.py", "app/ui.html")
 FORBIDDEN_FILES = re.compile(r"(^|/)(tx|mpmv2_tools)/|hdng_tx\.py|mpmv2_bench_adapter|ui\.html$|\.bin$")

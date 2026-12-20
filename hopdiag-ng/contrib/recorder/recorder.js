@@ -14,7 +14,7 @@ async function api(path, method = "GET", body) {
 
 let PROFILE = null, poll = null, answered = null, auto = null, finished = false, termNext = 0, termSess = null;
 const notes = {};
-const MARK = { done: "✓", repeat: "✗ record again", skipped: "skipped", current: "now", pending: "" };
+const MARK = { complete: "✓ complete", partial: "◐ partial", insufficient: "✗ not usable yet", unchecked: "◐ recorded, not checked", skipped: "skipped", current: "now", pending: "" };
 
 function stepUi(step, index) {
   const li = document.createElement("li");
@@ -159,9 +159,10 @@ function showSteps(st) {
     const h = li.querySelector("h3");
     h.dataset.mark = MARK[s.status] || "";
     const real = s.attempts.filter((a) => !a.check);
+    const pos = s.positions ? Object.entries(s.positions).map(([p, v]) => `${p}: ${v}`).join(", ") + "\n" : "";
     const lines = s.attempts.slice(-4).map((a) => (a.check ? "· " : a.good ? "✓ " : "✗ ") + (a.position ? a.position + ": " : "") + a.text);
-    li.querySelector(".live").textContent = (real.length ? `${real.length} recording(s). ` : "") + lines.join("\n");
-    li.querySelector(".live").className = "live status " + (s.status === "done" ? "ok" : s.status === "repeat" ? "bad" : "");
+    li.querySelector(".live").textContent = (real.length ? `${real.length} recording(s). ` : "") + pos + lines.join("\n");
+    li.querySelector(".live").className = "live status " + (s.readiness === "complete" ? "ok" : ["partial", "insufficient"].includes(s.readiness) ? "bad" : "");
   }
 }
 
@@ -178,10 +179,10 @@ async function tick() {
     $("b-stop").disabled = true;
     $("now-buttons").textContent = "";
     $("now-bar").hidden = true;
-    const need = st.steps.filter((s) => !s.optional && !["done"].includes(s.status) && !["auto"].includes(s.id));
+    const need = st.incomplete_required || [];
     $("now-text").textContent = st.status === "error" ? "The recording stopped with an error: " + st.error +
       ". Everything recorded so far is kept: save the file and send it." :
-      (st.status === "stopped" ? "Stopped. " : "Finished. ") + (need.length ? `Not complete: ${need.map((s) => s.title).join(", ")}. ` : "All required steps are recorded. ") +
+      (st.status === "stopped" ? "Stopped. " : "Finished. ") + (need.length ? `NOT COMPLETE: ${need.map((s) => s.title + " (" + s.readiness + ")").join(", ")}. The recordings are still useful: save the file and send it, saying it is partial. ` : "All required steps are recorded. ") +
       "Now save the file (step 4).";
     $("now-live").textContent = "";
     enable("s-save", true);

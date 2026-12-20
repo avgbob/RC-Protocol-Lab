@@ -29,7 +29,7 @@ EXTRA_CSS = """
 .step.current { background: var(--code); border-radius: 8px; padding-left: 8px; }
 .step.skipped { opacity: .6; }
 .step h3::after { content: attr(data-mark); margin-left: 8px; font-weight: 400; font-size: .9em; }
-.step.done h3::after { color: var(--ok); } .step.repeat h3::after { color: var(--bad); }
+.step.complete h3::after { color: var(--ok); } .step.partial h3::after, .step.insufficient h3::after { color: var(--bad); }
 #termout { max-height: 22rem; overflow: auto; font-size: .78rem; white-space: pre-wrap; background: var(--code); padding: 8px; }
 """
 

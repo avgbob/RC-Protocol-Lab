@@ -129,9 +129,9 @@ def main(zp):
         check(all(kinds.get(k) for k in ("confirm", "ready", "armed", "offer")), "prompt kinds seen: %s" % kinds)
         S = {x["id"]: x for x in st["steps"]}
         req = ("baseline", "tx_alone", "bind", "link", "throttle", "elevator", "rudder", "aileron", "final")
-        check(all(S[k]["status"] == "done" for k in req), "required steps done: %s" % {k: S[k]["status"] for k in S})
-        check(S["other"]["status"] == "skipped" and skipped, "optional step skipped")
-        check(all(S[k]["status"] == "done" for k in ("switch3", "shoulder", "shoulderlong", "trimthr", "trimele", "trimrud", "trimail")),
+        check(all(S[k]["readiness"] == "complete" for k in req) and st["complete"], "required steps complete: %s" % {k: S[k]["readiness"] for k in S})
+        check(S["other"]["readiness"] == "skipped" and skipped, "optional step skipped")
+        check(all(S[k]["readiness"] == "complete" for k in ("switch3", "shoulder", "shoulderlong", "trimthr", "trimele", "trimrud", "trimail")),
               "optional steps recorded")
         code, data, hd = api("contrib/export", {"step_notes": {"switch3": "left top switch", "trimele": "right trim pair"}}, raw=True)
         check(code == 200 and hd.get("Content-Type") == "application/zip", "one contribution ZIP downloaded (%d bytes)" % len(data))
@@ -139,6 +139,7 @@ def main(zp):
         names = zf.namelist()
         cj = [n for n in names if n.endswith("contributor.json")]
         meta = json.loads(zf.read(cj[0])) if cj else {}
+        check(meta.get("complete") is True, "the file states the contribution is complete")
         check(meta.get("step_notes", {}).get("switch3") == "left top switch" and meta.get("aircraft") == "SAYZON P-51 (test)",
               "notes and aircraft in the file")
         caps = [n for n in names if re.search(r"/captures/A\d+\.lines$", n)]
@@ -153,7 +154,7 @@ def main(zp):
             p.kill()
 
     # 5. packaged tests
-    for t in ("host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py"):
+    for t in ("host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py", "host/tests/test_contrib_evidence_only.py"):
         o = subprocess.run([sys.executable, os.path.join(top, t)], capture_output=True, text=True, cwd=top, env=env, timeout=3000)
         last = (o.stdout.strip().splitlines() or ["?"])[-1]
         check(o.returncode == 0, "packaged %s: %s" % (t, last))

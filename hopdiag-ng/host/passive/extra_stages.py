@@ -254,9 +254,11 @@ def xn297_collection(eng):
             link_ch, out_l, aid_l, caps_l = ch, out, aid, caps
             break
         others = stx["other_addresses"]
-        if others and sum(others.values()) >= 3:
-            # the check closes on another address after binding: this transmitter's link address (most common one)
-            addr = max(others, key=others.get)
+        ranked = sorted(others.items(), key=lambda kv: -kv[1]) if others else []
+        # the check closes on another address after binding: this transmitter's link address, provided it dominates
+        # (at least 3 frames and at least twice any other new address): not just the first plausible address
+        if ranked and ranked[0][1] >= 3 and (len(ranked) == 1 or ranked[0][1] >= 2 * ranked[1][1]):
+            addr = ranked[0][0]
             cell2 = dict(bind_cell, address=addr)
             out2, st2 = eng.transfer(caps, cell2)
             if st2["distinct_plaintexts"] >= 2 or st2["valid"] >= 3:
@@ -309,6 +311,26 @@ def xn297_collection(eng):
                  "link: %s" % {p.hex(): n for p, n in list(rare.items())[:6]}, {"frames": {p.hex(): n for p, n in rare.items()}},
                  [aid_s])
     eng.q_membership(cands_l, nb)
+    # corroboration of the operational identity: its frames across the membership captures (other channels, later time)
+    mem_out = eng.k.get("decoded", {}).get("membership", [])
+    chs = Counter(o.get("ch") for o in mem_out)
+    tot = sum(chs.values())
+    eng.find("link_identity", "MEASURED" if tot >= 10 and len(chs) >= 2 else "INFERRED",
+             "link identity %s %s: %d frames on %d channel(s) %s in the membership captures (taken after the link "
+             "capture)" % (cell["address"], "corroborated" if tot >= 10 and len(chs) >= 2 else "NOT corroborated", tot,
+                           len(chs), dict(chs)), {"address": cell["address"], "frames_per_channel": dict(chs),
+                                                  "corroborated": tot >= 10 and len(chs) >= 2},
+             [aid_l])
+    # short frames of the link identity (shorter than the link payload): kept as observations, not discarded (in the
+    # first hardware session 0 / 1-byte frames appeared on a link channel: possibly the aircraft's replies, unconfirmed)
+    full = Counter(len(o["plaintext"]) for o in mem_out).most_common(1)[0][0] if mem_out else None
+    short = [o for o in mem_out if full is not None and len(o["plaintext"]) < full]
+    if short:
+        eng.find("short_frames", "MEASURED", "%d frames of the link identity shorter than the link payload (%d bytes): lengths %s "
+                 "on channels %s; kept as observations (origin not established: the aircraft's replies are one possibility)"
+                 % (len(short), full, dict(Counter(len(o["plaintext"]) for o in short)), dict(Counter(o.get("ch") for o in short))),
+                 {"frames": [{"ch": o.get("ch"), "t": o.get("t"), "payload": o["plaintext"].hex()} for o in short[:200]],
+                  "link_payload_bytes": full}, [])
     # guided steps and timing run on the channel that carried the MOST link frames in the membership captures, not on
     # the first channel that showed any (first hardware session: ch 73 had 1 frame, ch 12 had 111, ch 27 had 76)
     mem = next((f for f in reversed(eng.findings) if f["id"] == "membership_link_rest"), None)
@@ -395,11 +417,13 @@ def evidence_only(eng):
     chans = _energy_channels(eng, 2)
     if not chans or not eng.controls:
         return
-    ch = chans[0]
-    eng.decide("X3 evidence only", "record the guided steps on ch %d without a decoded link" % ch,
-               "no link was established; the steps are recorded for offline analysis")
     eng.set_phase("link_rest", "Switch the TRANSMITTER and the aircraft ON and bind them as you normally do (with its start-up "
                   "step, for example a short throttle blip), then all controls back to rest.")
+    # the bound link's own energy (it may use other channels than the transmitter alone)
+    cands = eng.q_energy("link_rest", "Both ON and bound, controls at rest.") or []
+    ch = cands[0]["channel"] if cands else chans[0]
+    eng.decide("X3 evidence only", "record the guided steps on ch %d without a decoded link" % ch,
+               "no link was established; the steps are recorded for offline analysis (strongest energy of the bound link)")
     n = 0
     for cname, kind in eng.controls:
         steps = E.CONTROL_STEPS.get(kind, [])

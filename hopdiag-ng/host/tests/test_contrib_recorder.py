@@ -33,10 +33,26 @@ def check(ok, msg):
 
 
 class DeadRudderLeft(DW.Xn297Aircraft):
-    """the link goes silent while the rudder is held left (as a capture on the wrong channel would look)"""
+    """three faults at once:
+      - the link goes silent while the rudder is held left (as a capture on the wrong channel would look);
+      - the operator does not move the elevator for its right-hand position (frames as at rest);
+      - the payload's FIRST byte is a sequence counter (changes every frame), the control bytes change independently."""
 
     def frames_between(self, t0, t1):
-        return [] if self.phase == "link_rudder_left" else super().frames_between(t0, t1)
+        if self.phase == "link_rudder_left":
+            return []
+        if self.phase == "link_elevator_right":
+            self.phase = "link_rest"
+            try:
+                return super().frames_between(t0, t1)
+            finally:
+                self.phase = "link_elevator_right"
+        return super().frames_between(t0, t1)
+
+    def _frame(self, sync, payload):
+        if payload[:1] == b"\xd0" and len(payload) > 5:
+            payload = payload[4:5] + payload[1:4] + b"\xd0" + payload[5:]
+        return super()._frame(sync, payload)
 
 
 DW.WORLDS["xn297_aircraft_deadrudder"] = DeadRudderLeft
@@ -83,7 +99,11 @@ F = {f["id"]: f for f in eng.findings}
 check(F.get("bind_transition", {}).get("label") == "MEASURED", "bind and operational link distinguished")
 check(F.get("fields", {}).get("label") in ("MEASURED", "INFERRED"), "fields: %s" % F.get("fields", {}).get("statement", "")[:150])
 asg = F.get("fields", {}).get("value", {}).get("assigned", {})
-check(all(k in asg for k in ("throttle", "elevator", "aileron")), "primary controls attributed: %s" % sorted(asg))
+check(all(k in asg for k in ("throttle", "aileron")), "primary controls attributed with a sequence first byte: %s" % sorted(asg))
+fps = F["fields"]["value"]["frames_per_step"]
+q_tf = next(a["link_quality"] for a in eng.acq if (a.get("link_quality") or {}).get("step") == "throttle=full")
+check(fps.get("throttle=full", 0) >= 0.9 * q_tf["identity_frames"],
+      "no first-byte filtering: %d of %d identity frames used for throttle=full" % (fps.get("throttle=full", 0), q_tf["identity_frames"]))
 check(F["fields"]["value"].get("skipped_by_operator") == ["other"], "skipped optional control recorded")
 
 ph = [p for p, _ in answers]
@@ -101,8 +121,21 @@ check(len(rc) >= 2, "channel re-check after an empty recording (%d short capture
 retry = [t for p, t in answers if p.startswith("retry_rudder_left")]
 check(len(retry) == 2 and all("record this step again" in t for t in retry) and len({t.split("[")[0] for t in retry}) == 1,
       "one corrective instruction, repeat offered twice")
-others = [a for a in eng.acq if (a.get("link_quality") or {}).get("verdict") == "useful"]
-check(len(others) >= 20, "other steps useful (%d)" % len(others))
+er = [a["link_quality"] for a in eng.acq if (a.get("link_quality") or {}).get("step") == "elevator=right"]
+check(len(er) == 3 and all(q["verdict"] == "no_change" and q["identity_frames"] >= 10 for q in er),
+      "elevator=right not moved: good reception but judged no_change, 3 attempts (%s)" % [q["verdict"] for q in er])
+check(any("does not show the control moving" in t for p, t in answers if p.startswith("retry_elevator_right")),
+      "corrective instruction for a control that did not move")
+nr = [t for p, t in answers if p == "ready_elevator_left"]
+check(nr and nr[0].startswith("First put the THROTTLE stick (rest: all the way down) back to its rest position"),
+      "the preceding control is returned to neutral first: %s" % (nr[0][:90] if nr else None))
+pos_q = {}
+for a in eng.acq:
+    q = a.get("link_quality") or {}
+    if "=" in str(q.get("step")):
+        pos_q.setdefault(q["step"], []).append(q["verdict"])
+bad = {k: v for k, v in pos_q.items() if k not in ("rudder=left", "elevator=right") and v != ["useful"]}
+check(len(pos_q) == 20 and not bad, "every other position recorded usefully at the first attempt (%d positions; %s)" % (len(pos_q), bad))
 # order of the profile
 order = [p.split("_")[1] for p in ph if p.startswith("ready_")]
 seen = list(dict.fromkeys(order))
@@ -116,11 +149,18 @@ check(len(s.index()) == len(eng.acq), "every attempt stored as a raw capture (%d
 # the page's view
 v = CV.view(r, prof)
 S = {x["id"]: x for x in v["steps"]}
-check(S["rudder"]["status"] == "done" and any(not a["good"] for a in S["rudder"]["attempts"]),
-      "rudder: failed attempts shown, step done after the right-hand position")
-check(S["other"]["status"] == "skipped", "other: skipped")
-check(all(S[k]["status"] == "done" for k in ("baseline", "tx_alone", "bind", "link", "throttle", "elevator", "aileron", "final")),
-      "required steps done: %s" % {k: S[k]["status"] for k in S})
+check(S["rudder"]["readiness"] == "partial" and S["rudder"]["positions"] == {"left": "insufficient", "right": "complete"},
+      "rudder: a good right-hand recording does not stand in for the failed left-hand one (partial): %s" % S["rudder"].get("positions"))
+check(S["elevator"]["readiness"] == "partial" and S["elevator"]["positions"]["right"] == "insufficient",
+      "elevator: right-hand position without movement is insufficient (partial)")
+check(not v["complete"] and {x["id"] for x in v["incomplete_required"]} == {"rudder", "elevator"},
+      "contribution marked incomplete: %s" % v["incomplete_required"])
+check(S["other"]["readiness"] == "skipped", "other: skipped")
+check(any(f["id"] == "link_identity" and f["value"]["corroborated"] for f in eng.findings), "operational identity corroborated")
+tm = F.get("timing", {}).get("value", {})
+check("revisit_us" in tm and tm.get("packet_period_us") is None, "timing: single-channel revisit kept apart from the packet period")
+check(all(S[k]["readiness"] == "complete" for k in ("baseline", "tx_alone", "bind", "link", "throttle", "aileron", "final")),
+      "other required steps complete: %s" % {k: S[k]["readiness"] for k in S})
 check(any(a["verdict"] == "bind_seen" for a in S["bind"]["attempts"]), "bind capture judged")
 json.dumps(v, default=str)
 print("FAILURES: %d" % fails)

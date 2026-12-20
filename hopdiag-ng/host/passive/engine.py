@@ -161,6 +161,10 @@ def link_quality(caps, st):
 def corrective(q):
     """one clear corrective instruction for a capture that is not useful"""
     v = q["verdict"]
+    if v == "no_change":
+        return ("Your transmitter was received well, but the recording does not show the control moving. When the page "
+                "says NOW, move it all the way to the requested position and hold it there until the recording ends. Then "
+                "record this step again (or continue and keep what was recorded).")
     if v == "empty":
         t = ("Nothing was received in that recording. Check that the transmitter and the aircraft are both still ON and "
              "bound, and that the transmitter is about 1 m from the module.")
@@ -1101,6 +1105,8 @@ class Engine:
         evid, not_done = [], []
         guided = (self.k.get("cell") or {}).get("kind") == "xn297"
         skipped = []
+        self.k["rest_ref"] = list(rest_pts or [])
+        self.k["guided_prev"] = None
         for cname, kind in self.controls:
             steps = CONTROL_STEPS.get(kind, [])
             if guided and steps and cname in self.optional:
@@ -1123,8 +1129,9 @@ class Engine:
                     not_done.append({"step": "%s=%s" % (cname, pos), "capture": aid, "outcome": res.get("outcome"),
                                      "note": res.get("note")})
                 out, st = self.transfer(caps)
-                timed += [(o["t"], o["plaintext"]) for o in out if "t" in o and o["plaintext"][:1] == (rest_pts[0][:1] if rest_pts else o["plaintext"][:1])]
-                per_step["%s=%s" % (cname, pos)] = [o["plaintext"] for o in out if o["plaintext"][:1] == rest_pts[0][:1]] if rest_pts else [o["plaintext"] for o in out]
+                kept = self.step_frames(out, rest_pts)
+                timed += [(o["t"], o["plaintext"]) for o in kept if "t" in o]
+                per_step["%s=%s" % (cname, pos)] = [o["plaintext"] for o in kept]
         # attribution by CONTRAST BETWEEN THE POSITIONS OF ONE CONTROL (total-variation distance of each byte's value
         # distribution between e.g. LEFT and RIGHT): robust to a rest reference taken at another time and to frames
         # of other emitters mixed into a step (both seen on the real corpus)
@@ -1209,6 +1216,36 @@ class Engine:
                       {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, list(evid))
         self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
 
+    def step_frames(self, out, rest_pts):
+        """the frames of a guided step that belong to the link. XN297: the transfer kept only frames that close the chip
+        check AND carry the link's address (validated framing + transmitter identity); the frame class is the payload
+        length, unified later by the length rule. No constant first byte is assumed: a sequence byte can sit there (S03
+        A062: a first-byte filter kept 5 of 105 validated link frames). Other framings have no address in the cell: the
+        first byte of the rest frames stays the discriminator there."""
+        if (self.k.get("cell") or {}).get("kind") == "xn297" or not rest_pts:
+            return list(out)
+        lead = rest_pts[0][:1]
+        return [o for o in out if o["plaintext"][:1] == lead]
+
+    @staticmethod
+    def movement(step, rest, share=0.4):
+        """did the requested control change the frames? Bytes that are steady at rest (one value in >= 80 % of the rest
+        frames, at most 4 values) and take another value in >= `share` of the step's frames (and in at least 3 frames:
+        a momentary action shows in a few frames only). Bytes that vary at rest
+        (sequence, counter, check over them) are not evidence of a movement."""
+        if not step or not rest:
+            return None
+        n = min(min(map(len, step)), min(map(len, rest)))
+        out = []
+        for i in range(n):
+            rc = Counter(p[i] for p in rest)
+            top, cnt = rc.most_common(1)[0]
+            if len(rc) > 4 or cnt < 0.8 * len(rest):
+                continue
+            if sum(p[i] != top for p in step) >= max(3, share * len(step)):
+                out.append(i)
+        return out
+
     def guided_step(self, cname, kind, pos, txt, ch, nb):
         """one guided step of an XN297 link: the capture is armed BEFORE the action is asked for; the capture is judged on
         the link's own identity frames; a capture that is not useful gets a channel re-check (off-channel / empty), one
@@ -1216,18 +1253,34 @@ class Engine:
         capture; the attempt with the most identity frames is used."""
         instr = action_prompt(cname, kind, pos, txt)
         secs = max(self.secs, self.step_seconds.get(kind, 6))
-        self.set_phase("ready_%s_%s" % (cname, pos), "Next: %s Press Record: the recording starts first, then this page "
-                       "says NOW." % instr, {cname: pos})
+        prev = self.k.get("guided_prev")
+        back = ""
+        if prev and prev[0] != cname:
+            # the preceding control goes back to neutral before the next one is moved
+            back = "First put %s back to %s. " % (control_name(prev[0]), "its rest position, all the way down" if prev[1] == "oneway"
+                                                 else "the centre and let go" if prev[1] == "centred"
+                                                 else "where it was at the start" if prev[1] in ("switch3", "trim") else "rest")
+            if prev[1] in ("press", "hold", "free"):
+                back = ""
+        self.k["guided_prev"] = (cname, kind)
+        self.set_phase("ready_%s_%s" % (cname, pos), "%sNext: %s Press Record: the recording starts first, then this page "
+                       "says NOW." % (back, instr), {cname: pos})
         best, attempt = None, 0
         while True:
             aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s (attempt %d)" % (cname, pos, attempt + 1),
                                       seconds=secs, during=("link_%s_%s" % (cname, pos), "NOW: " + instr))
             out, st = self.transfer(caps)
             q = dict(link_quality(caps, st), ch=ch, step="%s=%s" % (cname, pos), attempt=attempt + 1)
+            # does the recording answer the experiment: did the requested control change the frames?
+            mv = self.movement([o["plaintext"] for o in self.step_frames(out, self.k.get("rest_ref"))], self.k.get("rest_ref") or [],
+                               0.4 if kind in ("centred", "oneway", "switch3") else 0.0)
+            q["changed_bytes"] = mv
+            if mv is not None and not mv and q["verdict"] == "useful" and kind in ("centred", "oneway"):
+                q["verdict"] = "no_change"
             rec = next((r for r in self.acq if r["id"] == aid), None)
             if rec is not None:
                 rec["link_quality"] = q
-            if best is None or q["identity_frames"] > best[3]["identity_frames"]:
+            if best is None or (q["verdict"] == "useful", q["identity_frames"]) > (best[3]["verdict"] == "useful", best[3]["identity_frames"]):
                 best = (aid, caps, res, q)
             if q["verdict"] == "useful" or attempt >= 2 or res.get("outcome") not in ("completed", None):
                 break
@@ -1263,7 +1316,7 @@ class Engine:
         field seen once), the next discriminating control experiment is run (intermediate positions, a move away and
         back), within the acquisition budget, and the analysis is repeated once."""
         import control_attrib as CA  # noqa: PLC0415
-        lead = next((v[0][:1] for v in per_step.values() if v), b"")
+        rest_ref = per_step.get("rest") or next((v for v in per_step.values() if v), [])
         fd = {f["id"]: f for f in self.findings}
         ic = (fd.get("inner_check") or {}).get("value") or {}
         known = [{"bytes": [ic["hi"], ic["lo"]], "check": ic.get("crc"), "source": "inner_check finding"}] if "hi" in ic else []
@@ -1295,7 +1348,7 @@ class Engine:
                         continue
                     evid.append(aid)
                     out, _st = self.transfer(caps)
-                    per_step[key] = [o["plaintext"] for o in out if not lead or o["plaintext"][:1] == lead]
+                    per_step[key] = [o["plaintext"] for o in self.step_frames(out, rest_ref)]
                     ran.append({"control": q["control"], "action": q["action"], "position": pos, "capture": aid,
                                 "frames": len(per_step[key])})
             self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
@@ -1351,6 +1404,9 @@ class Engine:
                   "dwell; capture busy %.0f us" % (ch, per["period_us"], per["se_us"], per["packets_per_dwell"], busy),
                   {"period": per, "revisit_us": per["period_us"], "runs": runs, "capture_bytes": n, "busy_us": round(busy),
                    "interval_classes_us": cls.most_common(8),
+                   "interval_classes_note": "intervals between consecutive decoded frames on this one channel: whole "
+                                            "multiples of the transmitter's packet period when it hops, not the period itself",
+                   "packet_period_us": None,
                    "rearm": self.model.rearm()}, [aid])
         self.hop_timing(ch, per["period_us"], aid)
         if per["packets_per_dwell"] < 1.2:
