@@ -14,7 +14,9 @@
       "name": "Config",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -51,7 +53,9 @@
       "name": "ARES",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -88,7 +92,9 @@
       "name": "Assan",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -215,7 +221,9 @@
       "name": "BlueFly",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -252,7 +260,9 @@
       "name": "BumbleB",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -289,7 +299,9 @@
       "name": "Bugs",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -326,7 +338,9 @@
       "name": "BugMini",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -372,7 +386,9 @@
       "name": "Cabell",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -472,7 +488,9 @@
       "name": "CFlie",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -509,7 +527,9 @@
       "name": "CG023",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -555,7 +575,9 @@
       "name": "Corona",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -707,7 +729,9 @@
       "name": "Devo",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -780,7 +804,9 @@
       "name": "DM002",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -916,7 +942,9 @@
       "name": "E010r5",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -953,7 +981,9 @@
       "name": "E016H",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -990,7 +1020,9 @@
       "name": "E016Hv2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1027,7 +1059,9 @@
       "name": "E01X",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1073,7 +1107,9 @@
       "name": "E129",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1119,7 +1155,9 @@
       "name": "EazyRC",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1156,7 +1194,9 @@
       "name": "ESky",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1202,7 +1242,9 @@
       "name": "Esky150",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1248,7 +1290,9 @@
       "name": "EskyV2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1462,7 +1506,9 @@
       "name": "FQ777",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1508,7 +1554,9 @@
       "name": "FrSky D",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1554,7 +1602,9 @@
       "name": "FrSky V",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1591,7 +1641,9 @@
       "name": "FrSky X",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1673,7 +1725,9 @@
       "name": "FrSkyX2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1755,7 +1809,9 @@
       "name": "FrSkyA",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1811,7 +1867,9 @@
       "name": "FrSky L",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -1857,7 +1915,9 @@
       "name": "FrSkyR9",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2029,7 +2089,9 @@
       "name": "FrSkyR9",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2056,7 +2118,9 @@
       "name": "Futaba",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2129,7 +2193,9 @@
       "name": "Futaba",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2156,7 +2222,9 @@
       "name": "FX",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2256,7 +2324,9 @@
       "name": "FY326",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2302,7 +2372,9 @@
       "name": "GD00x",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2348,7 +2420,9 @@
       "name": "GW008",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2385,7 +2459,9 @@
       "name": "H36",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2492,7 +2568,9 @@
       "name": "Height",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2538,7 +2616,9 @@
       "name": "Hisky",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2584,7 +2664,9 @@
       "name": "Hitec",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2639,7 +2721,9 @@
       "name": "Hontai",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2712,7 +2796,9 @@
       "name": "HoTT",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2758,7 +2844,9 @@
       "name": "Hubsan",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2813,7 +2901,9 @@
       "name": "Ansluta",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2850,7 +2940,9 @@
       "name": "J6 Pro",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2887,7 +2979,9 @@
       "name": "JIABAILE",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2933,7 +3027,9 @@
       "name": "JJRC345",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -2979,7 +3075,9 @@
       "name": "JOYSWAY",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3016,7 +3114,9 @@
       "name": "KAMTOM",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3053,7 +3153,9 @@
       "name": "KF606",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3158,7 +3260,9 @@
       "name": "Kyosho",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3204,7 +3308,9 @@
       "name": "Kyosho2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3241,7 +3347,9 @@
       "name": "Kyosho3",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3278,7 +3386,9 @@
       "name": "LOLI",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3315,7 +3425,9 @@
       "name": "Losi",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3352,7 +3464,9 @@
       "name": "MJXq",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3443,7 +3557,9 @@
       "name": "M-Link",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3480,7 +3596,9 @@
       "name": "MoFly",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3517,7 +3635,9 @@
       "name": "MouldKg",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3572,7 +3692,9 @@
       "name": "MT99XX",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3672,7 +3794,9 @@
       "name": "MT99XX2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3718,7 +3842,9 @@
       "name": "NCC1701",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3755,7 +3881,9 @@
       "name": "OMP",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3792,7 +3920,9 @@
       "name": "Pelikan",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3847,7 +3977,9 @@
       "name": "Potensi",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3884,7 +4016,9 @@
       "name": "Propel",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3921,7 +4055,9 @@
       "name": "Q2x2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -3976,7 +4112,9 @@
       "name": "Q303",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4040,7 +4178,9 @@
       "name": "Q90C",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4077,7 +4217,9 @@
       "name": "RadLink",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4150,7 +4292,9 @@
       "name": "Realacc",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4246,7 +4390,9 @@
       "name": "Scanner",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4283,7 +4429,9 @@
       "name": "Scorpio",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4399,7 +4547,9 @@
       "name": "Shenqi",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4436,7 +4586,9 @@
       "name": "Shenqi2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4473,7 +4625,9 @@
       "name": "Skyartc",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4510,7 +4664,9 @@
       "name": "SLT",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4610,7 +4766,9 @@
       "name": "SymaX",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4656,7 +4814,9 @@
       "name": "Traxxas",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4702,7 +4862,9 @@
       "name": "UDIRC",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4739,7 +4901,9 @@
       "name": "V2x2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4794,7 +4958,9 @@
       "name": "V761",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4849,7 +5015,9 @@
       "name": "V911S",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4895,7 +5063,9 @@
       "name": "WFLY",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4932,7 +5102,9 @@
       "name": "WFLY2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -4969,7 +5141,9 @@
       "name": "Walkera",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5039,7 +5213,9 @@
       "name": "WL91x",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5076,7 +5252,9 @@
       "name": "WPL",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5113,7 +5291,9 @@
       "name": "Xerall",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5150,7 +5330,9 @@
       "name": "XK",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5205,7 +5387,9 @@
       "name": "XK2",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5251,7 +5435,9 @@
       "name": "XN297DP",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5342,7 +5528,9 @@
       "name": "YD717",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5415,7 +5603,9 @@
       "name": "YuXiang",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5452,7 +5642,9 @@
       "name": "ZSX",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5489,7 +5681,9 @@
       "name": "Test",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {
@@ -5526,7 +5720,9 @@
       "name": "NanoRF",
       "predictor": null,
       "protocol_id": null,
-      "required_inputs": [],
+      "required_inputs": [
+        "source_rule_review_pending"
+      ],
       "reviewed_function": null,
       "reviewed_subtype_scope": [],
       "source": {

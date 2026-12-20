@@ -37,6 +37,7 @@ class Models(unittest.TestCase):
         self.assertEqual(f['prediction_evidence']['identity_evidence_id'], 'bind-1')
         self.assertFalse(f['prediction_evidence']['stock_transmitter_validated'])
         self.assertEqual(r['unknown_protocol']['status'], 'open')
+        self.assertTrue(r['unknown_protocol']['passive_requests'])
         self.assertIsNone(r['selected_protocol'])
         self.assertFalse(r['transmission_authorized'])
 
@@ -180,6 +181,7 @@ class Models(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
 
 
 

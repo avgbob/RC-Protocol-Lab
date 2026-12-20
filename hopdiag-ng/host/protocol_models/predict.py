@@ -312,7 +312,9 @@ def assess(observation: dict) -> dict:
         item['rank'] = i
     return {'schema': 'hdng-source-prediction/1', 'candidates': candidates,
             'ranked_experiments': ranked,
-            'unknown_protocol': {'status': 'open', 'reason': 'source matches cannot exclude an unmodeled protocol'},
+            'unknown_protocol': {'status': 'open', 'reason': 'source matches cannot exclude an unmodeled protocol',
+                                 'passive_requests': [{'property': 'unmodeled_rf_behavior',
+                                                       'experiment': 'retain phase-resolved raw RF or decoded packets with channel and timing provenance'}]},
             'selected_protocol': None, 'transmission_authorized': False}
 
 
@@ -322,6 +324,7 @@ if __name__ == '__main__':
     ap.add_argument('observation_json', type=Path)
     args = ap.parse_args()
     print(json.dumps(assess(json.loads(args.observation_json.read_text(encoding='utf-8-sig'))), indent=2))
+
 
 
 

@@ -41,7 +41,7 @@ def build() -> dict:
             'extractor_hints': {'hopping_status': hop['status'],
                                 'hopping_algorithm': (hop.get('value') or {}).get('hopping_algorithm'),
                                 'address_status': address['status']},
-            'required_inputs': review['required_inputs'] if review else [],
+            'required_inputs': review['required_inputs'] if review else ['source_rule_review_pending'],
             'evidence_level': 'MULTIPROTOCOL_SOURCE_DERIVED' if review else 'SOURCE_EXTRACT_ONLY',
             'stock_transmitter_validated': False,
         })
@@ -54,5 +54,6 @@ if __name__ == '__main__':
     census = build()
     OUT.write_text(json.dumps(census, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'{OUT}: {census["protocol_count"]} protocols, {census["subtype_record_count"]} subtype records')
+
 
 
