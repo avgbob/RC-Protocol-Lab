@@ -44,6 +44,10 @@ synthetic = [{"class": "control_candidate", "t_us": t, "ch": 21}
              for t in (0, 3980, 31840, 35820, 63680, 67660)]
 timing = transition.analyse(synthetic, {"complete": True}, [21, 52, 36, 68])["operational_timing"]
 assert timing["cycle_candidate_us"] == 31840 and timing["slot_candidate_us"] == 3980, timing
+operation, _ = load("P51-R2-20261220-105630", "A079")
+real_timing = transition.analyse(operation, {"complete": False}, [21, 52, 36, 68])["operational_timing"]
+assert 31_700 <= real_timing["cycle_candidate_us"] <= 32_000, real_timing
+assert 3_960 <= real_timing["slot_candidate_us"] <= 4_000, real_timing
 with tempfile.TemporaryDirectory() as td:
     path = os.path.join(td, "raw_store.jsonl")
     store = RawStore(path)
