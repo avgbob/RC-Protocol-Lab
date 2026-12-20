@@ -983,7 +983,7 @@ class Engine:
             pt = bytes.fromhex(hit["payload"])
             seen.add(pt)
             out.append({"plaintext": pt, "t": c.get("t"), "rssi": c.get("rssi"), "aid": c.get("_aid"), "pre_bits": [],
-                        "viterbi_errors": 0, "line": c.get("line")})
+                        "viterbi_errors": 0, "line": c.get("line"), "rpd": c.get("rpd")})
         # chance that random bits close the check under one of the probe's hypotheses AND carry the cell's address
         h = 2 * 3 * 33
         p1 = min(1.0, h * 2.0 ** -16 * 2.0 ** (-8 * cell["address_bytes"]))

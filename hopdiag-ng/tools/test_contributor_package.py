@@ -154,7 +154,8 @@ def main(zp):
             p.kill()
 
     # 5. packaged tests
-    for t in ("host/tests/test_c1_hw_s03.py", "host/tests/test_c1_hw_p050.py", "host/tests/test_irx4_continuous.py",
+    for t in ("host/tests/test_c1_hw_s03.py", "host/tests/test_c1_hw_p050.py", "host/tests/test_c1_hw_p051.py",
+              "host/tests/test_frame_classes.py", "host/tests/test_irx4_continuous.py",
               "host/tests/test_contrib_scan.py", "host/tests/test_contrib_recorder.py", "host/tests/test_contrib_evidence_only.py"):
         o = subprocess.run([sys.executable, os.path.join(top, t)], capture_output=True, text=True, cwd=top, env=env, timeout=3000)
         logdir = os.environ.get("HDNG_TEST_LOGS") or tempfile.gettempdir()

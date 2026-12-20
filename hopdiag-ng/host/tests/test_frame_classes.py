@@ -61,7 +61,10 @@ class Acks(DW.Xn297World):
         super().__init__(name="xn297_acks", seed=43)
         DW.DemoWorld.__init__(self, name="xn297_acks", rate=1_000_000, seed=43, hop=4, period_us=4000,
                               controls=(("throttle", "oneway"), ("elevator", "centred")))
-        self.ack_ch = self.hops[0]
+        # the channel with the short frames is a hop channel with no other hop channel within 2 MHz: the simulator
+        # receives a 1 Mbit/s link fully 1 MHz off its channel, so next to another hop the two cannot be told apart
+        # (a separate question from short frames against control frames, which this test is about)
+        self.ack_ch = next(c for c in self.hops if all(abs(c - h) > 2 for h in self.hops if h != c))
 
     def frames_between(self, t0, t1):
         out = super().frames_between(t0, t1)

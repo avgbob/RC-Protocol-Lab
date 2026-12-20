@@ -41,7 +41,8 @@ def parse_raw(lines):
             try:
                 kv = dict(x.split("=", 1) for x in p[4:] if "=" in x)
                 out.append({"line": n, "t": int(p[1]), "ch": int(p[2]), "data": bytes.fromhex(p[3]),
-                            "rssi": int(kv["rssi"]) if "rssi" in kv else None})
+                            "rssi": int(kv["rssi"]) if "rssi" in kv else None,
+                            **({"rpd": int(kv["rpd"])} if "rpd" in kv else {})})
             except ValueError:
                 out.append({"line": n, "malformed": l})
     return out

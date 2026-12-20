@@ -19,7 +19,7 @@ from collections import Counter
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..", "xn297probe"), os.path.join(HERE, "..", "blindrf")]
+sys.path[:0] = [os.path.join(HERE, "..", "xn297probe"), os.path.join(HERE, "..", "blindrf"), os.path.join(HERE, "..", "hypotheses")]
 import analysis as an  # noqa: E402
 import xn297_py  # noqa: E402
 
@@ -68,6 +68,29 @@ def best_channel(counts):
     while counts.get(hi + 1) == top:
         hi += 1
     return (lo + hi) // 2 if hi > lo else lo
+
+
+def _strong(o):
+    """a frame received above the nRF24's level flag (rpd=1, about -64 dBm): a reception off the transmitter's channel
+    is weaker, so it carries this flag less often"""
+    return o.get("rpd") == 1
+
+
+def channel_clusters(score):
+    """channels that carry the identity, grouped into runs of adjacent channels (a strong transmitter is also received
+    1-2 MHz off its channel); each run is represented by its best channel: highest score (strong frames, all frames),
+    equal scores resolved to the middle of the run of equal scores. Returns the representatives, best first."""
+    chans = sorted(c for c, v in score.items() if v[1])
+    runs, cur = [], []
+    for c in chans:
+        if cur and c - cur[-1] > 1:
+            runs.append(cur)
+            cur = []
+        cur.append(c)
+    if cur:
+        runs.append(cur)
+    reps = [best_channel({c: score[c] for c in r}) for r in runs]
+    return sorted(reps, key=lambda c: score[c], reverse=True)
 
 
 def sweep_order(priority):
@@ -379,9 +402,15 @@ def xn297_collection(eng):
             "; other addresses closing the check: %s" % stx["other_addresses"] if stx["other_addresses"] else ""),
             {"plaintexts": {k.hex(): n for k, n in pts.most_common(6)}, **stx}, [aid])
 
-    # ---- the bound link: energy, then frames on the strongest candidates
+    # ---- protocol-family models: predictions from the measured bind payloads (tested below, never taken as facts)
+    bind_pts = sorted(set(eng.families.get("tx_on", {}).get("plaintexts", {})) | set(eng.families.get("startup", {}).get("plaintexts", {})))
+    preds = family_predictions(eng, bind_pts, None)
+    pred_chs = [c for p in preds for c in p["channels"]]
+
+    # ---- the bound link: energy, then frames on the strongest candidates (a family model's channels first)
     cands_l = eng.q_energy("link_rest", "Both ON and bound, controls at rest.")
     order = [c["channel"] for c in cands_l[:4]] + ([ch0] if ch0 not in [c["channel"] for c in cands_l[:4]] else [])
+    order = [c for c in dict.fromkeys(pred_chs) if c not in order][:4] + order
     link_ch, out_l, aid_l, caps_l, moved = None, [], None, [], None
     for ch in order:
         aid, caps, res = eng.raw("X2 link", ch, XN297_PREAMBLE, nb, "bound link, XN297 frames")
@@ -443,12 +472,76 @@ def xn297_collection(eng):
     _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=[c for c in order if c not in [x["channel"] for x in cands_l]])
 
 
+def family_predictions(eng, bind_payloads, address):
+    """predictions of the protocol-family models (host/hypotheses/family_models.py) from measured bind payloads and /
+    or a validated operational address; kept in eng.k for the verification on the bound link"""
+    try:
+        import family_models as FM  # noqa: PLC0415
+    except ImportError:
+        return []
+    preds = FM.predict([bytes(p) for p in bind_payloads], address)
+    known = eng.k.setdefault("family_preds", [])
+    for p in preds:
+        if p not in known:
+            known.append(p)
+    if preds:
+        eng.find("family_prediction", "INFERRED", "family model(s) fit the measured %s: %s" % (
+            "bind payloads" if bind_payloads else "address", "; ".join("%s -> address %s, channels %s" % (
+                p["model"], p["operational_address"], p["channels"]) for p in preds)),
+            {"predictions": preds, "rule": "a prediction is a hypothesis: its channels are captured first and it is accepted "
+                                           "only when the measurements confirm it"}, [])
+    return preds
+
+
+def verify_family(eng, cell, nb):
+    """test the family predictions against the bound link: a prediction whose address differs from the measured one is
+    refuted; otherwise each predicted channel is captured (one dwell) and the operational-class frames of the link
+    identity counted. Confirmed: at least half of the predicted channels carry >= 3 such frames. Returns the confirmed
+    channels (best first) or [] (the general discovery continues)."""
+    # the measured address, and every address / payload split the framing could not tell apart (a plain XN297 frame's
+    # address length is not decidable while the first payload bytes are constant)
+    F = {f["id"]: f for f in eng.findings}
+    addrs = [cell["address"]] + [a["address"] for a in ((F.get("fast_framing") or {}).get("value") or {}).get("address_candidates", [])]
+    for ad in dict.fromkeys(addrs):
+        family_predictions(eng, [], ad)
+    preds = list(eng.k.get("family_preds") or [])
+    if not preds:
+        return []
+    measured = set(addrs)
+    dwell = 2 * ((eng.k.get("sweep_passes") or SWEEP_PASSES)[0][0])
+    results = []
+    for p in preds:
+        if p["operational_address"] and p["operational_address"] not in measured:
+            results.append(dict(p, verdict="refuted", why="predicted address %s, measured %s" % (p["operational_address"], cell["address"])))
+            continue
+        per, ev = {}, []
+        for ch in p["channels"]:
+            aid, caps, res = eng.raw("X2 family check", ch, XN297_PREAMBLE, nb, "%s predicts this channel" % p["model"],
+                                     seconds=dwell)
+            out, st = eng.transfer(caps, cell)
+            per[ch] = st.get("op_frames", st.get("valid", 0))
+            ev.append(aid)
+        ok = sum(1 for n in per.values() if n >= 3) * 2 >= len(per)
+        results.append(dict(p, verdict="confirmed" if ok else "not confirmed", measured=per, evidence=ev))
+        if ok:
+            chans = sorted(per, key=lambda c: -per[c])
+            eng.find("family_model", "MEASURED", "%s prediction CONFIRMED on the air: channels %s carry %s operational frames "
+                     "(%.1f s each); predicted address %s %s" % (p["model"], p["channels"], per, dwell, p["operational_address"],
+                                                                 "= measured" if p["operational_address"] else "(none)"),
+                     {"results": results, "confirmed": p}, ev)
+            return chans
+    eng.find("family_model", "UNRESOLVED", "no family prediction confirmed: %s" % "; ".join(
+        "%s %s (%s)" % (r["model"], r["verdict"], r.get("measured") or r.get("why")) for r in results),
+        {"results": results}, [e for r in results for e in r.get("evidence", [])])
+    return []
+
+
 def hop_inventory(eng, cell, nb):
     """every channel 0..84 captured at the link rate (one dwell each), the link identity's frames counted by class;
     returns the channels whose operational-class frames reach 2/3 of the best channel (XN297Dump AUTO's rule), plus
     any with >= 3 such frames, best first (at most 10)"""
     dwell = 2 * ((eng.k.get("sweep_passes") or SWEEP_PASSES)[0][0])
-    per, classes, ev = Counter(), {}, []
+    per, strong, classes, ev = Counter(), Counter(), {}, []
     for ch in SWEEP_CHANNELS:
         if len(eng.acq) >= eng.budget_acq - SWEEP_RESERVE:
             break
@@ -463,17 +556,21 @@ def hop_inventory(eng, cell, nb):
             ev.append(aid)
         op = cell.get("op_len")
         per[ch] = sum(n for L, n in cl.items() if op is None or L == op)
+        strong[ch] = sum(1 for o in out if (op is None or len(o["plaintext"]) == op) and _strong(o))
     if not per or not max(per.values()):
         eng.find("hop_inventory", "UNRESOLVED", "no operational-class frame of %s on any channel" % cell["address"],
                  {"classes": {str(c): v for c, v in classes.items()}}, ev)
         return []
     top = max(per.values())
-    keep = sorted([c for c, n in per.items() if n >= min(3, top) or 3 * n >= 2 * top], key=lambda c: -per[c])[:10]
+    score = {c: (strong[c], per[c]) for c in per if per[c] >= min(3, top) or 3 * per[c] >= 2 * top}
+    keep = channel_clusters(score)[:10]
     eng.find("hop_inventory", "MEASURED", "operational-class frames of %s per channel (%.1f s each): %s; kept (>= 2/3 of the "
              "best or >= 3 frames): %s; all classes seen: %s" % (cell["address"], dwell, {c: n for c, n in per.items() if n},
                                                                  keep, classes),
-             {"per_channel_op": {str(c): n for c, n in per.items() if n}, "classes": {str(c): v for c, v in classes.items()},
-              "kept": keep, "dwell_s": dwell, "op_len": cell.get("op_len")}, ev)
+             {"per_channel_op": {str(c): n for c, n in per.items() if n}, "per_channel_op_strong": {str(c): n for c, n in strong.items() if n},
+              "classes": {str(c): v for c, v in classes.items()}, "kept": keep, "dwell_s": dwell, "op_len": cell.get("op_len"),
+              "rule": "adjacent channels grouped; each group represented by the channel with the most strong (rpd=1) "
+                      "operational frames, then the most operational frames, ties to the middle"}, ev)
     return keep
 
 
@@ -515,7 +612,10 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
         eng.find("startup_rare_frames", "MEASURED", "start-up/bind frames not seen with the transmitter alone nor on the "
                  "link: %s" % {p.hex(): n for p, n in list(rare.items())[:6]}, {"frames": {p.hex(): n for p, n in rare.items()}},
                  [eng.families["startup"]["aid"]])
-    if eng.k.get("xn297_sweep"):
+    confirmed = verify_family(eng, cell, nb)
+    if confirmed:
+        cands_l = [{"channel": c} for c in confirmed] + [c for c in cands_l if c["channel"] not in confirmed]
+    elif eng.k.get("xn297_sweep"):
         # hop inventory over EVERY channel (XN297Dump AUTO's second phase): the energy candidates of a link hidden by
         # ambient traffic can miss its channels altogether (physical session P051: 12, 27 and 42 never captured)
         inv = hop_inventory(eng, cell, nb)
@@ -564,12 +664,15 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
     # the first channel that showed any (first hardware session: ch 73 had 1 frame, ch 12 had 111, ch 27 had 76)
     mem = next((f for f in reversed(eng.findings) if f["id"] == "membership_link_rest"), None)
     per = {int(c): n for c, n in chs.items() if c is not None}     # operational-class frames per channel
+    strong = Counter(o.get("ch") for o in op_out if _strong(o))
+    score = {c: (strong.get(c, 0), n) for c, n in per.items()}
     if per:
-        eng.k["link_rank"] = sorted(per, key=lambda c: -per[c])
-        best = max(per, key=per.get)
-        if per[best] > per.get(link_ch, 0):
-            eng.decide("X2 link channel", "guided steps on ch %d" % best, "ch %d carried %d link frames in the membership "
-                       "captures, ch %d only %d" % (best, per[best], link_ch, per.get(link_ch, 0)))
+        eng.k["link_rank"] = channel_clusters(score) or sorted(per, key=lambda c: -per[c])
+        best = eng.k["link_rank"][0]
+        if best != link_ch and (score[best] > score.get(link_ch, (0, 0)) or link_ch not in eng.k["link_rank"]):
+            eng.decide("X2 link channel", "guided steps on ch %d" % best, "ch %d: %d strong / %d operational frames in the "
+                       "membership captures, ch %d: %d / %d (adjacent channels grouped, the group's best channel used)" % (
+                           best, score[best][0], per[best], link_ch, *score.get(link_ch, (0, 0))))
             link_ch = best
             got = [o["plaintext"] for o in op_out if o.get("ch") == best]
             pts_l = got or pts_l

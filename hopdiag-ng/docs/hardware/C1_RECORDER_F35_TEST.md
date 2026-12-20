@@ -1,6 +1,6 @@
 # Contributor recorder: F35 end-to-end test before distribution
 
-Package: `SAYZON-Recorder-0.5.1-candidate.zip` (RF discovery correction after P050; see C1_P050_ANALYSIS.md). Receive-only: nothing in the package transmits.
+Package: `SAYZON-Recorder-0.5.2-candidate.zip` (frame classes, hop inventory and family-model prediction after P051; see C1_P051_ANALYSIS.md). Receive-only: nothing in the package transmits.
 The IRX4 Plus already runs hdng-rx 0.3.1 (the same `HDNG031.bin`, SHA-256 `d852e201…0790`), so part 1 of
 README.html is only checked, not repeated.
 
@@ -25,6 +25,14 @@ Press **Record again** and this time move the stick: the card must then show bot
 
 All other steps: do them properly. Optional steps: record the 3-position switch, the shoulder button (short), the four
 trims; skip the long press unless the F35 manual gives it a function; skip "other".
+
+## What the recorder must rediscover by itself (nothing about the F35 is given to it)
+- the bind identity c7953cbba5 and payload A0 09 0B 81 00 08 00 B1 on the bind channel (scan);
+- the operational address 550800b1fd after the bind;
+- the family model's prediction from the bind payload (channels 12, 27, 42, 57) CONFIRMED by reception, or, if not
+  confirmed, the full hop inventory;
+- the guided steps on the channel with the most strong control frames (9-byte class), not the channel with the most
+  short frames.
 
 ## Pass criteria
 - The Transmitter only and Bind steps are complete (the bind was seen), the link step complete.
