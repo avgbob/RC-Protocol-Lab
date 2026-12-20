@@ -1,0 +1,27 @@
+PASS ordinary wrap unwrapped: [-300, -100, 50, 400]
+PASS wrap count during a 172 min silence taken from the host clock
+PASS envelope map through jitter and a 10 s stall: event placement early by [0.51, 0.51, 0.52, 0.52, 0.52] ms (never late), rate 60.0 ppm
+PASS placement error within the stated uncertainty (5.1 ms)
+PASS 100 s past the last anchor: uncertainty 25.4 ms
+PASS 700 s past the last anchor: the map refuses
+FAIL old reading pattern: the old action window holds 0/0 frames from before the prompt (0%)
+PASS legacy reading: new action segment has 0 of 1200 frames from before the prompt (ground truth), prompt placed with 5.0 ms uncertainty
+PASS legacy: the loss counters show 1484550 bytes dropped around the step
+PASS continuous reading: new action segment has 0 of 1200 frames from before the prompt (ground truth), prompt placed with 5.1 ms uncertainty
+PASS continuous: loss bracketed (usbdrop 0), ring bound 270 B < 2048, coverage 1.0
+PASS instruction on screen 5 min, Record 40 s later: pre-action 400 frames (2 s), action 1201 frames (6 s), none before the prompt
+PASS ... coverage 1.0, complete, usbdrop 0, ring bound 270 B
+PASS ... action RF span 6.00 s for a 6 s action
+PASS same step with the old reading pattern (373 s decode stall): new segments still clean; old window 0/0 pre-prompt
+FAIL wrap 1 s into the action, 80 ppm drift: 1200 frames (1002 after the wrap), span 6.00 s, rate -0.0 ppm, clean
+PASS real reader thread, 6 min on screen (virtual): action 900 frames, none before the prompt, coverage 1, usbdrop 0, ring bound 1260 B
+FAIL reader's longest read gap 0.615 s (virtual)
+PASS receiver configured once for two steps (1 rxraw sent), second step clean
+PASS port lost 2 s into the action: disconnect recorded, coverage 0.33, loss bracket open (unknown, not zero)
+PASS P51-R1-20261220-100101: 30 action segments rebuilt, none holds a frame from before its prompt, RF span <= requested
+PASS P51-R1-20261220-100101: the original action captures held a median 40% pre-prompt frames (RF span median 18.7 s) - the defect
+INFO P51-R1-20261220-100101 {"clock": {"drift_bound_ppm": 199.99999999999997, "latency_bound_ms": 5.0, "points": 51734, "rate_ppm": -46.45, "resid_ms": 2.808, "used": 340, "windows": 409}, "coverage_median": 0.80545, "new_span_max_s": 8.941, "old_matched": 30, "old_pre_prompt_median": 0.39513204408400915, "old_span_median_s": 18.686957999999997, "ring_bound_below_2048": 30, "steps": 30, "u_ms_max": 8.065741697373596}
+FAIL P51-R2-20261220-105630: 14 action segments rebuilt, none holds a frame from before its prompt, RF span <= requested
+PASS P51-R2-20261220-105630: the original action captures held a median 44% pre-prompt frames (RF span median 15.5 s) - the defect
+INFO P51-R2-20261220-105630 {"clock": {"drift_bound_ppm": 199.99999999999997, "latency_bound_ms": 5.0, "points": 26583, "rate_ppm": -46.84, "resid_ms": 2.799, "used": 200, "windows": 259}, "coverage_median": 0.7988, "new_span_max_s": 5.005, "old_matched": 14, "old_pre_prompt_median": 0.4412349260064996, "old_span_median_s": 15.5135355, "ring_bound_below_2048": 14, "steps": 14, "u_ms_max": 8.008733753913475}
+RESULT FAIL 4

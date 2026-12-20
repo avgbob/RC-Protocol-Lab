@@ -1,0 +1,14 @@
+PASS pre-action capture ended by the host after 0.8 s (bound 30 s)
+PASS left running: no stop sent (commands ['chip nrf24', 'preset nrf1m', 'ch 41', 'sync 710f55', 'rxraw 32 90'])
+PASS action capture continues the running one
+PASS no setup, no retune between the two captures; only the stop at the end (['stop', 'stop'])
+PASS frames in the joined recording: 475
+PASS a retune is recorded as not continuous (new setup)
+PASS another request ends the running capture
+PASS rest frames: 197
+PASS background recorded while the instruction was read (161 identity frames), labelled pre-action
+PASS the action capture continues the background capture without a gap
+PASS the step is judged on the action capture: useful, bytes changed [5]
+PASS host timestamps on every capture
+PASS stick not moved: background-like frames judged no_change (no_change)
+FAILURES: 0
