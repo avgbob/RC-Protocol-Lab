@@ -1,0 +1,17 @@
+P051-20261220-053251 adjacent TX steps Counter()
+reply steps Counter()
+P052-20261220-071813 adjacent TX steps Counter({1: 43})
+reply steps Counter({('se', 1): 30, ('ss', 1): 7, ('es', 1): 6})
+P51-R1-20261220-100101 adjacent TX steps Counter()
+reply steps Counter()
+P51-R2-20261220-105630 adjacent TX steps Counter({1: 40})
+reply steps Counter({('es', 1): 16, ('ss', 1): 13, ('se', 1): 11})
+retained within Counter({('se', 1): 324, ('es', 1): 103, ('ss', 1): 41, ('ee', 1): 7}) across Counter({('es', 1): 225, ('se', 1): 78, ('ss', 1): 22, ('ee', 1): 3})
+full within Counter({('se', 1): 64, ('es', 1): 21, ('ee', 1): 4, ('ss', 1): 2}) across Counter({('es', 1): 39, ('se', 1): 14, ('ss', 1): 2})
+retained (intervening transmissions, PID delta) [((0, 1), 887), ((1, 1), 5), ((1, 2), 85), ((2, 2), 1), ((2, 3), 52), ((3, 0), 15), ((3, 3), 5), ((4, 0), 2), ((4, 1), 4), ((4, 3), 1), ((5, 1), 3), ((5, 2), 2), ((6, 2), 1), ((6, 3), 1), ((8, 3), 1), ((9, 0), 1), ((11, 2), 1), ((12, 3), 1)]
+full (intervening transmissions, PID delta) [((0, 1), 91), ((6, 1), 70), ((7, 2), 17), ((8, 3), 1), ((14, 3), 10)]
+R2 within Counter({1: 30799}) (other visible replies, delta) Counter({(0, 1): 21888})
+R2 (channel, delta) [(('15', 1), 14), (('24', 1), 755), (('27', 1), 328), (('39', 1), 4589), (('45', 1), 1240), (('55', 1), 3460), (('57', 1), 319), (('61', 1), 8004), (('71', 1), 3179)]
+R3 within Counter({1: 1304}) (other visible replies, delta) Counter({(0, 1): 952})
+R3 (channel, delta) [(('30', 1), 651), (('61', 1), 301)]
+one missing retained slot (code, delta) Counter({('.', 2): 75, ('x', 2): 10, ('.', 1): 5})

@@ -50,3 +50,23 @@ The SDK bytes 12 ED 67 9C 46 give fields 7,29,3 and **647.5 µs**, agreeing with
 **Controlled counterexample.** Twelve 63-cycle runs retain two slots on one channel and suppress the other six. Count a cycle only if at least one normal window reports e or s. Channels 24, 39, 55 and 71 give 104, 164, 169 and 168 responding cycles respectively out of 189 each. Even after ten suppressed cycles every run has at least 26 more responding cycles. In ten runs the retained channel went from zero responding cycles in the preceding ten full cycles to at least one in the first ten restricted cycles. This association is consistent with reacquisition or reply selection, not a measurement of the previous channel.
 
 A receiver requiring successful traversal of the three other channels before another reply predicts no sustained responses. A local responder that stays or returns on timeout can keep replying. Conversely missing ACKs can reflect selection, loss, listening windows or receiver state. The W trace records transmitter intent and observed replies, not independent RF power or receiver acceptance. It supports neither a sensitivity estimate nor an inference of zero correlation. This intervention is F35 only. No equivalent P51 intervention was established.
+
+## 4. What the reply packet ID measures
+
+Run `python3 -B pid.py | diff -u pid.txt -` with pipefail. This extends the same stock decoder and reads the R2 and R3 raw serial recordings from the checksummed archive. At 547b668, hopdiag/3.4.1/Multiprotocol/SGF22_nrf24l01.ino lines 333 and 408–410 extract the two reply PID bits from the received packet. F35_hopdiag_core.h lines 1040–1046 and 1279–1288 distinguish the received PID from the control PID, including on empty replies. All differences below are modulo four.
+
+**Direct observations.** For consecutive stock pairs with 3.8–4.15 ms reply spacing, both TX PID and reply PID advanced by one in 43/43 P052 and 40/40 R2 P51 comparisons. These include 20 SS observations. Equal increments do not imply equal values. No eligible comparisons occurred in the other sessions. On HOPDIAG the two replies within each complete normal pair differed by one in all 30,799 R2 and 1,304 R3 pairs. The 475 complete retained pairs include seven EE with the same increment. A counter driven only by one-byte status emissions cannot explain EE without additional unseen events.
+
+**Discriminating contrast.** Compare the second reply of one complete pair with the first reply at the same channel position in the next eight-slot cycle. Require four distinct doubled channels, unchanged TX and listen schedule, normal windows, consecutive tour numbers and 31,760 ±100 µs between cycle starts. Selection does not depend on PID or intermediate replies. The six intervening slots carried zero observed empty/status replies in every qualifying comparison.
+
+| Condition | Comparisons | One step per scheduled slot predicts | One step per visible reply predicts | Observed |
+|---|---:|---:|---:|---:|
+| R2 full | 21,888 | 3 | 1 | all 1 |
+| R3 full | 952 | 3 | 1 | all 1 |
+| R2 retained, six slots suppressed | 328 | 3 | 1 | all 1 |
+
+The retained comparison uses the original 12 runs. Suppression advances the transmitter PID (SGF22 line 261). Seven scheduled steps yield 3 modulo four. Thus neither a fixed TX offset nor advancing once per scheduled slot fits. Counting every emitted control frame would predict 1 under suppression but 3 in full cycles and also fails. A receiver-side counter associated with reply opportunities fits these complete comparisons, as would a separate counter per channel. Observations overlap and condition on successful replies. The earlier ten-cycle comparison is a subset, not additional replication.
+
+**Counterexample to a visible-only counter.** Across all retained transmissions with exactly one intervening unobserved reply, 85/90 PID differences were two and five were one. All ten intervening invalid/other records (x) and 75 of 80 no-packet records (.) gave two. Thus a missing log reply can coincide with a counter advance. Under a single continuous counter with at most one step per transmitted frame and one step per observed reply, these 85 gaps imply an intermediate step. Neither the reason for the step nor successful decoding on another channel is established.
+
+**Inference limit.** With six intervening transmissions a difference of one permits zero or four hidden steps under that model. A per-channel counter need not count the other channels at all. These records reject specific deterministic models while leaving aircraft FIFO implementation, cross-channel acceptance and the cause of missed replies unresolved. No P51 suppression run is inferred from the F35 logs.

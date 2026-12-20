@@ -54,7 +54,7 @@ for folder in git('ls-tree','--name-only',rev+':'+root).decode().splitlines():
                 counts[a[0]]+=1
                 if prev and h[:10]==prev[3] and a[0]<2 and prev[2][0]==9 and c==prev[1]:
                     assert meta['request']['rate']==1000000 and meta['request']['sync']=='710f55'
-                    pairs.append((folder,name,c,int(t)-prev[0],prev[2][1]==a[1],a[0],a[3],int(t),a[2],meta['integrity']['usbdrop_bytes'], 'queued=1' in row or prev[4]))
+                    pairs.append((folder,name,c,int(t)-prev[0],prev[2][1]==a[1],a[0],a[3],int(t),a[2],meta['integrity']['usbdrop_bytes'], 'queued=1' in row or prev[4],prev[2][1],a[1]))
             prev=(int(t),c,a,h[:10],'queued=1' in row) if a else None
     print(folder,counts)
 for d,g in itertools.groupby(pairs,key=lambda p:p[0]):
@@ -82,19 +82,22 @@ from operator import xor
 pkg=Path('../research/F35_SGF22_FINAL_20261217')
 archive=pkg/'raw/f35bridge_tree_20261217.tar.xz'
 assert hashlib.sha256(archive.read_bytes()).hexdigest() in (pkg/'SHA256SUMS.txt').read_text()
-with tarfile.open(archive) as z:
-    item,=[n for n in z.getnames() if n.endswith('host_r2/lab/bench-1217-v341/raw_20261217_160400.log')]
-    stream=z.extractfile(item).read().splitlines()
-windows=[]
-seq=None
-for line in stream:
-    if line.startswith(b'#') or not line:continue
-    body,h=line.split(b' ',1)[1].rsplit(b'*',1)
-    assert reduce(xor,body)==int(h,16)
-    p=body.decode().split(',')
-    assert seq is None or (int(p[1])-seq)%65536==1
-    seq=int(p[1])
-    if p[0]=='W':windows.append(p)
+def read_windows(suffix):
+    with tarfile.open(archive) as z:
+        item,=[n for n in z.getnames() if n.endswith(suffix)]
+        stream=z.extractfile(item).read().splitlines()
+    windows=[]
+    seq=None
+    for line in stream:
+        if line.startswith(b'#') or not line:continue
+        body,h=line.split(b' ',1)[1].rsplit(b'*',1)
+        assert reduce(xor,body)==int(h,16)
+        p=body.decode().split(',')
+        assert seq is None or (int(p[1])-seq)%65536==1
+        seq=int(p[1])
+        if p[0]=='W':windows.append(p)
+    return item,windows
+item,windows=read_windows('host_r2/lab/bench-1217-v341/raw_20261217_160400.log')
 print(item,len(windows))
 def pattern(w):
     return ''.join(v for m,v in zip(w[13],w[14]) if m=='n')
