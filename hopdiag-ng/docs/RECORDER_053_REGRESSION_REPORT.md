@@ -5,6 +5,12 @@ Branch: `codex/recorder-052-correction`. Source base: `63c8ff0a` (the exact
 cherry-picked in full. Receiver firmware: the unchanged, byte-verified 0.3.1
 image (`d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`).
 
+Candidate package: `build/recorder-correction-final-v3/SAYZON-Recorder-0.5.3-candidate.zip`,
+SHA-256 `5aa8de4000efdc5b9ce4e3611f3f92c1cf349e0ca3e6d68f12afc63f5724f03a`.
+It contains one launcher, the existing recovery instructions, the unchanged
+receiver image, and the capture pipeline. The collection export includes
+`raw_store.jsonl` and `bind_transition.json` when a live raw store exists.
+
 ## Reproduced defects and corrections
 
 | Evidence | Old recorder | Candidate | Status |
@@ -15,8 +21,10 @@ image (`d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`).
 | 0.5.2 contributor display | A capture with module USB loss could still say “Good recording” | The contributor view marks loss, missing counter bracket, incomplete action, malformed line, timestamp reversal or disconnect as integrity unresolved | Focused seven-case gate test |
 | Stock P-51 R2 A048 | One empty ACK 480 us after A0; two further observed A0; nine observed A1; one 51 response | Dedicated analyzer reports each separately, with A1 total as a lower bound and a missing-slot candidate explicitly inferred | Frozen physical fixture replay |
 | Stock P-51 R2 A079 | Same-channel short/long gaps 3,974/27,876 us | Complete revisit candidate 31,850 us; eight-slot candidate 3,981.25 us, reported separately from bind cadence | Frozen physical fixture replay; clock uncalibrated |
+| P-51 phase-inconsistent ch20/37/53 | CRC-valid receptions could appear in raw channel lists | Once a family prediction is corroborated on the air, only its channels enter the guided ranking; other receptions remain reported | Focused ranking test; exact artifact mechanism unresolved |
 
 `test_contrib_recorder.py` passed (0 failures; 149 stored acquisitions and 25 armed action steps). `test_runner_handles.py` cannot run on Windows because its emulated serial port requires POSIX `os.openpty`. Duet's `test_ng_reader.py` and `test_ng_readerlink.py` pass. `test_ng_segments.py` passes on Windows when the virtual stream is accelerated 5x instead of 20x; the 20x stress case timed out awaiting an `info` reply on this host, so it is not used as a hardware conclusion. `test_recorder_integrity_gate.py` and `test_ng_transition_p51.py` pass.
+`test_ng_channel_validation.py` and `test_recorder_raw_export.py` also pass.
 
 ## Integrity accounting
 

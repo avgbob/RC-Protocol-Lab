@@ -93,6 +93,14 @@ def channel_clusters(score):
     return sorted(reps, key=lambda c: score[c], reverse=True)
 
 
+def confirmed_channel_score(score, confirmed):
+    """Keep receptions outside corroborated family channels as observations, never as hop candidates."""
+    if not confirmed:
+        return score, {}
+    return ({ch: v for ch, v in score.items() if ch in confirmed},
+            {ch: v for ch, v in score.items() if ch not in confirmed})
+
+
 def sweep_order(priority):
     out = []
     for c in list(priority) + SWEEP_CHANNELS:
@@ -666,8 +674,16 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
     per = {int(c): n for c, n in chs.items() if c is not None}     # operational-class frames per channel
     strong = Counter(o.get("ch") for o in op_out if _strong(o))
     score = {c: (strong.get(c, 0), n) for c, n in per.items()}
-    if per:
-        eng.k["link_rank"] = channel_clusters(score) or sorted(per, key=lambda c: -per[c])
+    if confirmed:
+        # The family prediction has already been checked on the air. Keep CRC-valid receptions on other channels as
+        # raw observations, but do not promote adjacent/image receptions into the hop candidates or guided-step channel.
+        score, extras_score = confirmed_channel_score(score, confirmed)
+        extras = {c: per[c] for c in extras_score}
+        eng.find("validated_hop_channels", "MEASURED", "confirmed family channels with operational frames: %s; "
+                 "other-channel receptions retained as unvalidated observations: %s" % (score, extras),
+                 {"confirmed": list(confirmed), "scored": list(score), "other_receptions": extras}, [])
+    if per and (score or not confirmed):
+        eng.k["link_rank"] = channel_clusters(score) or sorted(score, key=lambda c: -score[c])
         best = eng.k["link_rank"][0]
         if best != link_ch and (score[best] > score.get(link_ch, (0, 0)) or link_ch not in eng.k["link_rank"]):
             eng.decide("X2 link channel", "guided steps on ch %d" % best, "ch %d: %d strong / %d operational frames in the "
