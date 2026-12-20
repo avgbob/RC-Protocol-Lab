@@ -56,6 +56,8 @@ class Timeline:
         self.recs = store.records() if hasattr(store, "records") else list(store)
         self.frames = {}          # epoch -> list of frame dicts sorted by device time
         self.malformed = []
+        self.bad_bytes = []
+        self.discontinuities = []
         self.partials = []
         self.links = []
         self.counters = {}        # epoch -> [(host_t, {usbdrop, drop, ovf}, seq)]
@@ -71,6 +73,8 @@ class Timeline:
             elif r["kind"] == "link":
                 self.links.append(r)
             elif r["kind"] == "line":
+                if r.get("bad_bytes"):
+                    self.bad_bytes.append(r)
                 lk = r.get("lk")
                 if lk == "raw":
                     p = parse_raw(r["text"])
@@ -91,6 +95,10 @@ class Timeline:
         self.clocks = {}
         for ep, items in by_ep.items():
             us = unwrap([(p[0], r["host_t"]) for r, p in items])
+            for (prev_r, _), (next_r, _), prev_u, next_u in zip(items, items[1:], us, us[1:]):
+                if next_u < prev_u:
+                    self.discontinuities.append({"epoch": ep, "host_t": next_r["host_t"],
+                                                 "seq": next_r["seq"], "jump_us": next_u - prev_u})
             fr = []
             for (r, p), u in zip(items, us):
                 fr.append({"seq": r["seq"], "epoch": ep, "host_t": r["host_t"], "dev_us": u, "dev32": p[0], "ch": p[1],
@@ -159,6 +167,10 @@ class Timeline:
             out["report_span_s"] = round(max(spans), 3)
         out["disconnects"] = sum(1 for l in self.links if l.get("event") == "disconnected" and host_lo <= l["host_t"] <= host_hi)
         out["partials"] = sum(1 for p in self.partials if host_lo <= p["host_t"] <= host_hi)
+        out["malformed_records"] = sum(1 for p in self.malformed if p["epoch"] == ep and host_lo <= p["host_t"] <= host_hi)
+        out["bad_byte_records"] = sum(1 for p in self.bad_bytes if p["epoch"] == ep and host_lo <= p["host_t"] <= host_hi)
+        out["timestamp_discontinuities"] = sum(1 for p in self.discontinuities if p["epoch"] == ep and host_lo <= p["host_t"] <= host_hi)
+        out["host_drops"] = None  # the serial protocol has no host-side sequence number or driver overrun counter
         out["epoch_changed"] = any(r["epoch"] != ep for r in self.recs if host_lo <= r["host_t"] <= host_hi and r["kind"] == "line")
         return out
 

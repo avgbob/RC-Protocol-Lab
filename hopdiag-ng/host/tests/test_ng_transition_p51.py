@@ -1,0 +1,38 @@
+"""Focused offline transition regression on both original P-51 exports."""
+import json
+import os
+import sys
+from collections import Counter
+
+H = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, os.path.join(H, "capture_ng"))
+import frames  # noqa: E402
+import transition  # noqa: E402
+
+F = os.path.join(H, "..", "tests", "fixtures", "c1_hw_20261219")
+
+
+def load(run, capture):
+    p = os.path.join(F, run, "captures", capture)
+    lines = open(p + ".lines", encoding="utf-8").read().splitlines()
+    decoded = [frames.decode_line(line, "550800148f") for line in lines if line.startswith("@raw")]
+    meta = json.load(open(p + ".json", encoding="utf-8"))
+    integ = meta.get("integrity") or {}
+    return decoded, {"usbdrop": integ.get("usbdrop_bytes"), "complete": False}
+
+
+r2, loss = load("P51-R2-20261220-105630", "A048")
+c = Counter(f["class"] for f in r2)
+assert c["bind_a0"] == 917 and c["bind_a1"] == 9 and c["bind_ack_empty"] == 1
+assert c["confirmation_51"] == 1
+a = transition.analyse(r2, loss, [21, 52, 36, 68])
+assert a["first_ack_delay_from_a0_us"] == 480, a
+assert a["post_first_ack_a0_observed"] == 2, a
+assert 15_800 <= a["a0_cadence_us"] <= 16_000, a
+assert a["a1_count"] == {"lower_bound": 9, "exact": None}, a
+assert a["confirmation_responses"][0]["candidate_unobserved_a1_slot"], a
+
+r1, loss = load("P51-R1-20261220-100101", "A047")
+b = transition.analyse(r1, loss, [21, 52, 36, 68])
+assert b["a1_count"] == {"lower_bound": 2, "exact": None}, b
+print("PASS: P-51 R1/R2 bind transitions, ACK, A0 persistence, A1 uncertainty and 51 slot")

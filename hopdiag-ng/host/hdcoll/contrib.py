@@ -39,7 +39,8 @@ def integrity_problems(rec):
                 out.append("action capture incomplete")
             if not loss.get("bracketed"):
                 out.append("module loss counters unbracketed")
-            if any((loss.get(k) or 0) > 0 for k in ("usbdrop", "drop", "ovf", "disconnects", "partials")):
+            if any((loss.get(k) or 0) > 0 for k in ("usbdrop", "drop", "ovf", "disconnects", "partials",
+                                                        "malformed_records", "bad_byte_records", "timestamp_discontinuities")):
                 out.append("action capture loss")
             if loss.get("epoch_changed"):
                 out.append("connection epoch changed")

@@ -10,7 +10,7 @@
   3. instruction left on screen for 5 minutes, Record pressed late: pre-action is the 2 s before NOW, the action holds
      only post-prompt frames, coverage 1, no loss (counters bracketed and ring bound below 2048 bytes);
   4. counter wrap one second into the action and 80 ppm clock drift;
-  5. real reader thread + GuidedStep on a virtual clock (speed 20): 6 minutes on screen, receiver configured once for two
+  5. real reader thread + GuidedStep on a virtual clock (speed 20, speed 5 on Windows): 6 minutes on screen, receiver configured once for two
      steps, no contamination, no loss;
   6. port lost during the action: the segment reports the disconnect, partial coverage and an open loss bracket;
   7. replay of the original P-51 sessions R1 and R2 (retrospective): every action segment free of pre-prompt frames;
@@ -170,7 +170,7 @@ check(cap["ok"] and contamination(a["frames"], true_now) == 0 and wrapped and ab
       % (a["n"], len(wrapped), a["rf_span_s"], cap["clock"]["rate_ppm"]))
 
 # 5. real thread, virtual clock --------------------------------------------------------------------------------------------
-SPEED = 20.0
+SPEED = 5.0 if os.name == "nt" else 20.0  # Windows CI cannot drain a 150 fps stream reliably at 20x wall speed
 src = SM.raw_line_source(150, 2_360_020_000, 2_360_000_000 + int(500e6), ch=36, seed=21)
 mod = SM.SimModule(src, host_buf=4096, dev0_us=2_360_000_000)
 tr = SM.SimTransport(mod, speed=SPEED)
