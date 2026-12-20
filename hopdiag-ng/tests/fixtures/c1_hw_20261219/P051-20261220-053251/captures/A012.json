@@ -1,0 +1,85 @@
+{
+ "bursts": null,
+ "bursts_without_sync": null,
+ "chip": "cc2500",
+ "id": "A012",
+ "instrument": "irx4-0",
+ "instrument_kind": "irx4",
+ "instrument_name": "IRX4 Plus (hdng-rx receive-only firmware)",
+ "integrity": {
+  "checked": true,
+  "fifo_overflows": 0,
+  "firmware_discards": 16,
+  "guard": "0",
+  "lines_lost": false,
+  "usbdrop_bytes": 0
+ },
+ "lines_sha256": "a8960dc68be870fb673afbf95ea06d39fc2c0ccf54f5836cc2517ad7ed19b996",
+ "max_len": null,
+ "n_lines": 2,
+ "note": "the CC2500 correlates the last 16 bits of the 24-bit sync: captures that only share those 16 bits are possible",
+ "outcome": "completed",
+ "path": "chip-sync",
+ "phase": "tx_on",
+ "provenance": "LIVE-UNVALIDATED",
+ "quality": {
+  "format": "hdng-acquisition-quality/1",
+  "identities": {},
+  "packets": 0,
+  "reasons": [
+   "too_few_packets"
+  ],
+  "verdict": "insufficient"
+ },
+ "replies": [
+  [
+   "chip cc2500",
+   "@ok chip=cc2500 present=1"
+  ],
+  [
+   "preset nrf250k",
+   "@ok preset=nrf250k rate=250000"
+  ],
+  [
+   "ch 72",
+   "@ok ch=72 freq=2472"
+  ],
+  [
+   "sync 0f55",
+   "@ok sync=0f55 bits=16"
+  ],
+  [
+   "rxraw 32 85",
+   "@ok rxraw len=32 syncbits=16 chip=cc2500 ch=72 rate=250000"
+  ],
+  [
+   "stop",
+   "@ok stop raw=2168 drop=2202 ovf=0"
+  ]
+ ],
+ "request": {
+  "ch": 72,
+  "kind": "rxraw",
+  "len": 32,
+  "min_dbm": -85,
+  "rate": 250000,
+  "seconds": 4.0,
+  "sync": "710f55"
+ },
+ "served_by": [
+  [
+   "irx4",
+   "irx4-0"
+  ]
+ ],
+ "session": "S01-20261220-053251",
+ "setup": [
+  "chip cc2500",
+  "preset nrf250k",
+  "ch 72",
+  "sync 0f55",
+  "rxraw 32 85"
+ ],
+ "trace_ms": null,
+ "utc": "2026-12-20T05:35:59Z"
+}

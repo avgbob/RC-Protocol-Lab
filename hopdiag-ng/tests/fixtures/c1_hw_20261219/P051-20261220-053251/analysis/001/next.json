@@ -1,0 +1,62 @@
+{
+ "format": "hdng-next-capture/1",
+ "items": [
+  {
+   "action": "Guided capture: each declared control held at two positions",
+   "alternatives": 4,
+   "basis": [
+    "fields"
+   ],
+   "information_bits_upper": 2.0,
+   "operator": "Add the transmitter's controls to the collection setup, then run a new session.",
+   "rank": 5,
+   "reduces": "which bytes follow which control",
+   "seconds": 120,
+   "title": "Declare the controls and hold each one",
+   "would_change": "Bytes that change with exactly one control are assigned to it."
+  },
+  {
+   "action": "Raw capture of 20 s on one link channel",
+   "alternatives": 2,
+   "basis": [
+    "timing"
+   ],
+   "information_bits_upper": 1.0,
+   "operator": "Link running.",
+   "rank": 6,
+   "reduces": "frame period and hop tour",
+   "seconds": 25,
+   "title": "Longer capture for the period",
+   "would_change": "A stable period gives the slot time; several periods indicate hopping."
+  },
+  {
+   "action": "Raw capture of 10 s on channel(s) 26, 46, 28, 73, 64",
+   "alternatives": 2,
+   "basis": [
+    "membership_link_rest"
+   ],
+   "information_bits_upper": 1.0,
+   "operator": "Link running.",
+   "rank": 6,
+   "reduces": "hop channel or off-channel copy",
+   "seconds": 50,
+   "title": "Longer dwell on channels with an unresolved role",
+   "would_change": "Frames at other times on the same slot grid mean a hop channel; weaker copies in step with the main channel mean leakage."
+  },
+  {
+   "action": "no field follows a control; varying bytes not explained [0]; control experiments run: 8; still needed: [('throttle', 'repeat_steps'), ('elevator', 'repeat_steps'), ('rudder', 'repeat_steps'), ('aileron', 'repeat_steps')]",
+   "alternatives": null,
+   "basis": [
+    "control_fields"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "control_fields",
+   "seconds": 0,
+   "title": "Open: control_fields",
+   "would_change": ""
+  }
+ ],
+ "method": "fixed dependency order of the engine's questions; alternatives counted explicitly; bits are log2(alternatives), an upper bound, not a measured gain"
+}

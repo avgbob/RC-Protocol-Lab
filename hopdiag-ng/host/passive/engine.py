@@ -147,13 +147,35 @@ def action_prompt(cname, kind, pos, default):
     return move_prompt(cname, pos, default)
 
 
+def frame_classes(pts):
+    """payloads of one identity grouped by length: {length: {"frames": n, "distinct": n}}"""
+    out = {}
+    for p in pts:
+        c = out.setdefault(len(p), {"frames": 0, "_d": set()})
+        c["frames"] += 1
+        c["_d"].add(bytes(p))
+    return {k: {"frames": v["frames"], "distinct": len(v["_d"])} for k, v in sorted(out.items())}
+
+
+def operational_class(pts, min_frames=3):
+    """the operational (control) frame class of one identity: the payload length whose frames carry the most distinct
+    payloads (a control frame changes with sticks, counters and checks; an acknowledgement or a status frame repeats a
+    few values). Ties: more frames. No length is assumed (not the longest, not a fixed size). Returns the length or
+    None when no class has min_frames frames. The other classes are kept by the caller as separate observations."""
+    cl = {k: v for k, v in frame_classes(pts).items() if v["frames"] >= min_frames}
+    if not cl:
+        return None
+    return max(cl, key=lambda k: (cl[k]["distinct"], cl[k]["frames"]))
+
+
 def link_quality(caps, st):
     """one guided capture of a link, judged on the frames of the link's own identity (frames of other transmitters and
     receptions that do not close the check are not counted): useful >= 10, weak 1..9, off_channel = receptions but none
     of this link, empty = nothing received"""
-    ident = st.get("valid", 0)
+    ident = st.get("op_frames", st.get("valid", 0))
     raw = len(caps)
     return {"raw": raw, "identity_frames": ident, "other_addresses": sum((st.get("other_addresses") or {}).values()),
+            "all_identity_frames": st.get("valid", 0), "frame_classes": st.get("by_len"), "op_len": st.get("op_len"),
             "distinct_payloads": st.get("distinct_plaintexts"),
             "verdict": "empty" if not raw else "useful" if ident >= 10 else "weak" if ident else "off_channel"}
 
@@ -970,9 +992,16 @@ class Engine:
         n_ = max(tested, d)
         lp = (math.lgamma(n_ + 1) - math.lgamma(d + 1) - math.lgamma(n_ - d + 1) + d * math.log(p1)) if d and p1 > 0 else 0.0
         p = min(1.0, math.exp(min(0.0, lp))) if d else 1.0
-        return out, {"valid": len(out), "tested": tested, "distinct_plaintexts": d, "p_chance_upper": p,
-                     "hypothesis": "XN297 frame check, address %s (%d bytes)" % (cell["address"], cell["address_bytes"]),
-                     "other_addresses": dict(other.most_common(4))}
+        st = {"valid": len(out), "tested": tested, "distinct_plaintexts": d, "p_chance_upper": p,
+              "hypothesis": "XN297 frame check, address %s (%d bytes)" % (cell["address"], cell["address_bytes"]),
+              "other_addresses": dict(other.most_common(4)),
+              "by_len": {str(k): v for k, v in sorted(Counter(len(o["plaintext"]) for o in out).items())}}
+        if cell.get("op_len") is not None:
+            # the operational (control) class of this identity: the frames that answer control questions; the other
+            # classes (shorter replies, status frames) are counted apart and never stand in for it
+            st["op_len"] = cell["op_len"]
+            st["op_frames"] = sum(1 for o in out if len(o["plaintext"]) == cell["op_len"])
+        return out, st
 
     def transfer_plain(self, caps, cell, sync=None):
         """uncoded frames: captures taken after the same sync (anchored), checked with the accepted CRC cell"""
@@ -1227,7 +1256,11 @@ class Engine:
         length, unified later by the length rule. No constant first byte is assumed: a sequence byte can sit there (S03
         A062: a first-byte filter kept 5 of 105 validated link frames). Other framings have no address in the cell: the
         first byte of the rest frames stays the discriminator there."""
-        if (self.k.get("cell") or {}).get("kind") == "xn297" or not rest_pts:
+        cell = self.k.get("cell") or {}
+        if cell.get("kind") == "xn297":
+            op = cell.get("op_len")
+            return [o for o in out if op is None or len(o["plaintext"]) == op]
+        if not rest_pts:
             return list(out)
         lead = rest_pts[0][:1]
         return [o for o in out if o["plaintext"][:1] == lead]
@@ -1347,7 +1380,7 @@ class Engine:
             aid, caps, res = self.raw("Q9 channel re-check", c, self.k["sync"], nb, "channel re-check after a poor capture",
                                       seconds=1.5)
             out, st = self.transfer(caps)
-            counts[c] = st.get("valid", 0)
+            counts[c] = st.get("op_frames", st.get("valid", 0))      # operational-class frames only
             rec = next((r for r in self.acq if r["id"] == aid), None)
             if rec is not None:
                 rec["link_quality"] = dict(link_quality(caps, st), ch=c, step="channel re-check")
@@ -1437,6 +1470,7 @@ class Engine:
                     "a second frame inside a dwell")
         aid, caps, res = self.raw("Q10 timing", ch, self.k["sync"], n, "timing capture", seconds=max(self.secs, 8))
         out, st = self.transfer(caps)
+        out = self.step_frames(out, None)          # the operational class only (an XN297 link's replies are not its period)
         per, runs = self.period_runs([o["t"] for o in out])
         if not per:
             self.find("timing", "UNRESOLVED", "too few decoded frames for a period", {"valid": len(out)}, [aid])

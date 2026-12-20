@@ -1,0 +1,64 @@
+{
+ "archived": false,
+ "controls": [
+  [
+   "throttle",
+   "oneway"
+  ],
+  [
+   "elevator",
+   "centred"
+  ],
+  [
+   "rudder",
+   "centred"
+  ],
+  [
+   "aileron",
+   "centred"
+  ],
+  [
+   "switch3",
+   "switch3"
+  ],
+  [
+   "shoulder",
+   "press"
+  ],
+  [
+   "shoulderlong",
+   "hold"
+  ],
+  [
+   "trimthr",
+   "trim"
+  ],
+  [
+   "trimele",
+   "trim"
+  ],
+  [
+   "trimrud",
+   "trim"
+  ],
+  [
+   "trimail",
+   "trim"
+  ],
+  [
+   "other",
+   "free"
+  ]
+ ],
+ "created": "2026-12-20T05:32:51Z",
+ "description": "SAYZON contributor recorder, profile sayzon_aircraft; transmitter: ",
+ "format": "hdng-collection/1",
+ "history": [
+  {
+   "event": "created",
+   "utc": "2026-12-20T05:32:51Z"
+  }
+ ],
+ "id": "20261220-053251-contribution-sayzon-p-51-2026-12-20-0032",
+ "name": "Contribution SAYZON P-51 2026-12-20 0032"
+}

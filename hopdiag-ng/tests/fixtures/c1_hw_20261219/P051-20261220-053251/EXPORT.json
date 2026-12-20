@@ -1,0 +1,25 @@
+{
+ "format": "hdng-collection-export/1",
+ "exported": "2026-12-20T05:57:30Z",
+ "verify": {
+  "captures": 162,
+  "altered": [],
+  "missing": [],
+  "unindexed": [],
+  "index_problems": [],
+  "analyses": 1,
+  "analysis_problems": [],
+  "ok": true,
+  "checked": "2026-12-20T05:57:29Z"
+ },
+ "files": 341,
+ "privacy_scan": {
+  "patterns": [
+   "e-mail",
+   "windows profile path",
+   "unix home path",
+   "session path"
+  ],
+  "findings": []
+ }
+}

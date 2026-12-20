@@ -443,14 +443,54 @@ def xn297_collection(eng):
     _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=[c for c in order if c not in [x["channel"] for x in cands_l]])
 
 
+def hop_inventory(eng, cell, nb):
+    """every channel 0..84 captured at the link rate (one dwell each), the link identity's frames counted by class;
+    returns the channels whose operational-class frames reach 2/3 of the best channel (XN297Dump AUTO's rule), plus
+    any with >= 3 such frames, best first (at most 10)"""
+    dwell = 2 * ((eng.k.get("sweep_passes") or SWEEP_PASSES)[0][0])
+    per, classes, ev = Counter(), {}, []
+    for ch in SWEEP_CHANNELS:
+        if len(eng.acq) >= eng.budget_acq - SWEEP_RESERVE:
+            break
+        aid, caps, res = eng.raw("X2 hop inventory", ch, XN297_PREAMBLE, nb, "hop inventory: the link identity on every "
+                                 "channel (%.1f s each)" % dwell, seconds=dwell)
+        if res.get("outcome") != "completed":
+            continue
+        out, st = eng.transfer(caps, cell)
+        cl = Counter(len(o["plaintext"]) for o in out)
+        if cl:
+            classes[ch] = dict(cl)
+            ev.append(aid)
+        op = cell.get("op_len")
+        per[ch] = sum(n for L, n in cl.items() if op is None or L == op)
+    if not per or not max(per.values()):
+        eng.find("hop_inventory", "UNRESOLVED", "no operational-class frame of %s on any channel" % cell["address"],
+                 {"classes": {str(c): v for c, v in classes.items()}}, ev)
+        return []
+    top = max(per.values())
+    keep = sorted([c for c, n in per.items() if n >= min(3, top) or 3 * n >= 2 * top], key=lambda c: -per[c])[:10]
+    eng.find("hop_inventory", "MEASURED", "operational-class frames of %s per channel (%.1f s each): %s; kept (>= 2/3 of the "
+             "best or >= 3 frames): %s; all classes seen: %s" % (cell["address"], dwell, {c: n for c, n in per.items() if n},
+                                                                 keep, classes),
+             {"per_channel_op": {str(c): n for c, n in per.items() if n}, "classes": {str(c): v for c, v in classes.items()},
+              "kept": keep, "dwell_s": dwell, "op_len": cell.get("op_len")}, ev)
+    return keep
+
+
 def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
     """the link stages once the operational identity and a channel carrying it are known: link channel, check coverage,
     inner check, rare start-up frames, membership (energy candidates plus channels the scan found), identity
     corroboration, short frames, the busiest channel for the guided steps, the guided steps, timing"""
+    import engine as E  # noqa: PLC0415
     nb = eng.k["len_link"]
     for o in out_l:
         o["ch"] = link_ch
-    pts_l = [o["plaintext"] for o in out_l]
+    # the operational frame class of the link identity (inferred, refined after membership); every count below that
+    # ranks channels or judges captures uses that class only (physical session P051: on one channel 56 short frames of
+    # the identity against 1 control frame, while another carried 12 control frames)
+    cell["op_len"] = E.operational_class([o["plaintext"] for o in out_l])
+    pts_l = [o["plaintext"] for o in out_l if cell["op_len"] is None or len(o["plaintext"]) == cell["op_len"]] or \
+        [o["plaintext"] for o in out_l]
     eng.families["link"] = {"ch": link_ch, "plaintexts": Counter(pts_l), "aid": aid_l}
     eng.k["link_id"] = cell["address"].encode()
     eng.k.setdefault("decoded", {})["link"] = out_l
@@ -475,10 +515,34 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
         eng.find("startup_rare_frames", "MEASURED", "start-up/bind frames not seen with the transmitter alone nor on the "
                  "link: %s" % {p.hex(): n for p, n in list(rare.items())[:6]}, {"frames": {p.hex(): n for p, n in rare.items()}},
                  [eng.families["startup"]["aid"]])
+    if eng.k.get("xn297_sweep"):
+        # hop inventory over EVERY channel (XN297Dump AUTO's second phase): the energy candidates of a link hidden by
+        # ambient traffic can miss its channels altogether (physical session P051: 12, 27 and 42 never captured)
+        inv = hop_inventory(eng, cell, nb)
+        if inv:
+            cands_l = [{"channel": c} for c in inv] + [c for c in cands_l if c["channel"] not in inv]
     eng.q_membership(cands_l, nb, extra=list(extra)[:10])
-    # corroboration of the operational identity: its frames across the membership captures (other channels, later time)
     mem_out = eng.k.get("decoded", {}).get("membership", [])
-    chs = Counter(o.get("ch") for o in mem_out)
+    op2 = E.operational_class([o["plaintext"] for o in mem_out + out_l])
+    if op2 is not None and op2 != cell.get("op_len"):
+        eng.decide("X2 frame class", "operational class: %d-byte payloads" % op2,
+                   "most distinct payloads of the identity over the membership captures: %s" % E.frame_classes(
+                       [o["plaintext"] for o in mem_out + out_l]))
+        cell["op_len"] = op2
+    op_len = cell.get("op_len")
+    classes = {}
+    for o in mem_out:
+        classes.setdefault(o.get("ch"), Counter())[len(o["plaintext"])] += 1
+    eng.find("frame_classes", "MEASURED", "frame classes of identity %s: %s; operational class %s-byte payloads (most "
+             "distinct payloads); per channel: %s" % (cell["address"], E.frame_classes([o["plaintext"] for o in mem_out + out_l]),
+                                                       op_len, {c: dict(v) for c, v in classes.items()}),
+             {"classes": {str(k): v for k, v in E.frame_classes([o["plaintext"] for o in mem_out + out_l]).items()},
+              "op_len": op_len, "per_channel": {str(c): {str(k): n for k, n in v.items()} for c, v in classes.items()},
+              "rule": "operational class = payload length with the most distinct payloads (ties: more frames); other classes kept apart"},
+             [])
+    op_out = [o for o in mem_out if op_len is None or len(o["plaintext"]) == op_len]
+    # corroboration of the operational identity: its frames across the membership captures (other channels, later time)
+    chs = Counter(o.get("ch") for o in op_out)
     tot = sum(chs.values())
     eng.find("link_identity", "MEASURED" if tot >= 10 and len(chs) >= 2 else "INFERRED",
              "link identity %s %s: %d frames on %d channel(s) %s in the membership captures (taken after the link "
@@ -488,7 +552,7 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
              [aid_l])
     # short frames of the link identity (shorter than the link payload): kept as observations, not discarded (in the
     # first hardware session 0 / 1-byte frames appeared on a link channel: possibly the aircraft's replies, unconfirmed)
-    full = Counter(len(o["plaintext"]) for o in mem_out).most_common(1)[0][0] if mem_out else None
+    full = op_len
     short = [o for o in mem_out if full is not None and len(o["plaintext"]) < full]
     if short:
         eng.find("short_frames", "MEASURED", "%d frames of the link identity shorter than the link payload (%d bytes): lengths %s "
@@ -499,7 +563,7 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
     # guided steps and timing run on the channel that carried the MOST link frames in the membership captures, not on
     # the first channel that showed any (first hardware session: ch 73 had 1 frame, ch 12 had 111, ch 27 had 76)
     mem = next((f for f in reversed(eng.findings) if f["id"] == "membership_link_rest"), None)
-    per = {int(k): v for k, v in ((mem or {}).get("value") or {}).get("per_channel", {}).items()}
+    per = {int(c): n for c, n in chs.items() if c is not None}     # operational-class frames per channel
     if per:
         eng.k["link_rank"] = sorted(per, key=lambda c: -per[c])
         best = max(per, key=per.get)
@@ -507,7 +571,7 @@ def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
             eng.decide("X2 link channel", "guided steps on ch %d" % best, "ch %d carried %d link frames in the membership "
                        "captures, ch %d only %d" % (best, per[best], link_ch, per.get(link_ch, 0)))
             link_ch = best
-            got = [o["plaintext"] for o in eng.k.get("decoded", {}).get("membership", []) if o.get("ch") == best]
+            got = [o["plaintext"] for o in op_out if o.get("ch") == best]
             pts_l = got or pts_l
             eng.families["link"] = {"ch": link_ch, "plaintexts": Counter(pts_l), "aid": eng.families["link"]["aid"]}
             eng.find("link_channel", "MEASURED", "bound link frames decode best on ch %d (%d frames in a 2 s membership "
