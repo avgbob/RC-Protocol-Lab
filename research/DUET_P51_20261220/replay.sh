@@ -13,8 +13,9 @@ git -C "$w/rcpl-irx4" checkout -q --detach 63c8ff0a5a84cc9e3244033c80766387421e1
 git init -q --bare "$w/diy.git"
 realpath ../../../DIY-Multiprotocol-TX-Module/.git/objects > "$w/diy.git/objects/info/alternates"
 while read -r sha ref; do git -C "$w/diy.git" update-ref "$ref" "$sha"; done < <(cat tx.heads tx.tags)
-sh original/scripts/run_all.sh "$w" "$o"
+cp -R original/scripts "$w/scripts"
+sh "$w/scripts/run_all.sh" "$w" "$o"
 unzip -q "$archive" '*/supplied/*.zip' -d "$w"
 python3 -I original/scripts/p51_verify_exports.py "$w/rcpl-irx4/hopdiag-ng/tests/fixtures/c1_hw_20261219" "$w"/*/supplied/*.zip > "$o/logs/08_verify_supplied_exports.log"
 python3 -I original/scripts/p51_closing_checks.py "$o/data" "$kit" "$o/data/comparison/closing_checks.json" > "$o/logs/09_closing_checks.log"
-diff -qr original/data "$o/data"
+python3 verification/compare.py "$o"
