@@ -1,5 +1,8 @@
 # Hardware checkpoint H1: zero-RF stop-gate for the hdng-rx image (prepared 19 Dec 2026, not run)
 
+> **To run it, follow `H1_OPERATOR_PROCEDURE.md`** (exact files, commands, expected outputs, stop conditions, recovery).
+> This file keeps the reasoning and the reconciliation with Grok §8.2.
+
 The first operator-assisted step towards a hardware-validated IRX4 receive path. It reconciles:
 - Grok's smallest safe test (`HOPDIAG_RX_FIRMWARE_COMPATIBILITY_INVESTIGATION.md` §8.2, `research/hopdiag-independent-audit`);
 - our sequence V1–V9 (`IRX4_VALIDATION_SEQUENCE.md` §4–5).
