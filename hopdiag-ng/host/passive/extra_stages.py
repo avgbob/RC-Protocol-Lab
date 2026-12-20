@@ -15,6 +15,7 @@ Both add findings with their own labels and evidence, and never change a finding
 from __future__ import annotations
 
 import os
+from collections import Counter
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -113,6 +114,123 @@ def fast_family(eng):
                  {"tried": tried, "refused": refused}, ev)
 
 
+def xn297_collection(eng):
+    """Continue the guided collection of a link whose framing was established by the chip-family stage (fast_framing):
+    the engine's own link stages (start-up / bind frames, link channel, change of address after binding, hop-channel
+    membership, guided control steps, timing) run with an XN297 decoding cell. Every value comes from the frames
+    captured in this session: the preamble 71 0F 55, the scrambler and the CRC are XN297 CHIP facts; the address,
+    payload length, channels and timing are measured. Nothing about any protocol is supplied."""
+    F = {f["id"]: f for f in eng.findings}
+    fr = F.get("fast_framing")
+    if not fr or fr["label"] == "UNRESOLVED" or eng.k.get("cell"):
+        return
+    v = fr["value"]
+    rate = F["rate"]["value"]["rate"]
+    bind_cell = {"kind": "xn297", "address": v["address"], "address_bytes": v["address_bytes"], "scrambled": v["scrambled"],
+                 "enhanced": v["enhanced"], "payload_bytes": v["payload_bytes"], "crc_bits": 16, "crc": "XN297 CRC-16"}
+    eng.k.update(rate=rate, sync=XN297_PREAMBLE, sync_alt=None, cell=bind_cell)
+    nb = eng.block_capture_bytes(bind_cell)
+    eng.k["len_tx"] = eng.k["len_link"] = nb
+    chans = F["fast_family"]["value"]["channels"]
+    ch0 = int(max(chans, key=lambda c: chans[c]))
+    eng.decide("X2 XN297 collection", "continue the guided collection on ch %d with the XN297 frame check" % ch0,
+               "the chip-family stage validated the framing (%s); the link stages decode with it" % fr["statement"][:80]
+               if "statement" in fr else "the chip-family stage validated the framing")
+
+    # ---- transmitter alone and start-up (bind), decoded with the transmitter-alone address
+    eng.set_phase("tx_on", "Transmitter ON (receiver OFF). Leave it as it starts up.")
+    aid_t, caps_t, _ = eng.raw("X2 transmitter alone", ch0, XN297_PREAMBLE, nb, "transmitter alone, XN297 frames")
+    aid_s, caps_s, rs = eng.raw("X2 start-up", ch0, XN297_PREAMBLE, nb, "bind / start-up capture", seconds=max(eng.secs, 20),
+                                during=("startup", "Power the RECEIVER on now (transmitter already on) so they bind; then "
+                                                   "leave both on."))
+    eng.k["caps_tx"] = (ch0, aid_t, caps_t)
+    eng.k["caps_startup"] = (ch0, aid_s, caps_s)
+    for name, ch, aid, cps in (("tx_on", ch0, aid_t, caps_t), ("startup", ch0, aid_s, caps_s)):
+        out, stx = eng.transfer(cps, bind_cell)
+        for o in out:
+            o["ch"] = ch
+        eng.k.setdefault("decoded", {})[name] = out
+        pts = Counter(o["plaintext"] for o in out)
+        eng.families[name] = {"ch": ch, "plaintexts": pts, "aid": aid}
+        label = "DERIVED" if stx["p_chance_upper"] < 1e-3 else "INFERRED" if stx["valid"] else "UNRESOLVED"
+        eng.find("frames_" + name, label, "%s on ch %d: %d valid XN297 frames of address %s, %d distinct payloads%s" % (
+            name, ch, stx["valid"], bind_cell["address"], stx["distinct_plaintexts"],
+            "; other addresses closing the check: %s" % stx["other_addresses"] if stx["other_addresses"] else ""),
+            {"plaintexts": {k.hex(): n for k, n in pts.most_common(6)}, **stx}, [aid])
+
+    # ---- the bound link: energy, then frames on the strongest candidates
+    cands_l = eng.q_energy("link_rest", "Both ON and bound, controls at rest.")
+    order = [c["channel"] for c in cands_l[:4]] + ([ch0] if ch0 not in [c["channel"] for c in cands_l[:4]] else [])
+    link_ch, out_l, aid_l, caps_l, moved = None, [], None, [], None
+    for ch in order:
+        aid, caps, res = eng.raw("X2 link", ch, XN297_PREAMBLE, nb, "bound link, XN297 frames")
+        if res.get("outcome") != "completed":
+            continue
+        out, stx = eng.transfer(caps, bind_cell)
+        if out:
+            link_ch, out_l, aid_l, caps_l = ch, out, aid, caps
+            break
+        others = stx["other_addresses"]
+        if others and sum(others.values()) >= 3:
+            # the check closes on another address after binding: this transmitter's link address (most common one)
+            addr = max(others, key=others.get)
+            cell2 = dict(bind_cell, address=addr)
+            out2, st2 = eng.transfer(caps, cell2)
+            if st2["distinct_plaintexts"] >= 2 or st2["valid"] >= 3:
+                moved = (addr, st2)
+                link_ch, out_l, aid_l, caps_l = ch, out2, aid, caps
+                eng.k["cell"] = cell2
+                eng.k["bind_stage"] = {"cell": bind_cell, "sync": XN297_PREAMBLE}
+                break
+    if link_ch is None:
+        eng.find("link_channel", "UNRESOLVED", "no XN297 frame of this transmitter on the bound link's energy candidates %s"
+                 % order, {"tried": order}, [])
+        return
+    cell = eng.k["cell"]
+    if moved:
+        eng.find("bind_transition", "MEASURED", "after binding the link uses XN297 address %s (transmitter alone: %s); same "
+                 "framing (%s, %s, %d payload bytes); %d valid frames on ch %d" % (
+                     cell["address"], bind_cell["address"], "scrambled" if cell["scrambled"] else "not scrambled",
+                     "enhanced" if cell["enhanced"] else "plain", cell["payload_bytes"], moved[1]["valid"], link_ch),
+                 {"changed": ["address"], "bind_address": bind_cell["address"], "link_address": cell["address"]},
+                 [aid_t, aid_l])
+    else:
+        eng.find("bind_transition", "MEASURED", "after binding the link keeps XN297 address %s and the framing of the "
+                 "transmitter alone (%d valid frames on ch %d)" % (cell["address"], len(out_l), link_ch),
+                 {"changed": [], "link_address": cell["address"]}, [aid_t, aid_l])
+    for o in out_l:
+        o["ch"] = link_ch
+    pts_l = [o["plaintext"] for o in out_l]
+    eng.families["link"] = {"ch": link_ch, "plaintexts": Counter(pts_l), "aid": aid_l}
+    eng.k["link_id"] = cell["address"].encode()
+    eng.k.setdefault("decoded", {})["link"] = out_l
+    eng.find("link_channel", "MEASURED", "bound link frames decode on ch %d (%d valid, address %s)" % (
+        link_ch, len(out_l), cell["address"]), {"ch": link_ch}, [aid_l])
+    eng.find("check_coverage", "DERIVED", "the XN297 CRC-16 covers address and payload (%s, %s): it closed on every "
+             "accepted frame of this session" % ("scrambled" if cell["scrambled"] else "not scrambled",
+                                                  "enhanced" if cell["enhanced"] else "plain"),
+             {"cover": "address+payload", "check": "XN297 CRC-16", "frames": len(out_l), "covered_hex": cell["address"],
+              "covered_prefix_bytes": cell["address_bytes"], "header_bits_seen": 24 + 8 * cell["address_bytes"],
+              "address_order": "as written to the chip's address register (de-scrambled)"}, [aid_l])
+    inner = eng.inner_check(pts_l)
+    if inner:
+        sf = inner.get("standard_form") or {"cover": inner["cover"], "init": inner["effective_init"] + " (effective)"}
+        eng.find("inner_check", "DERIVED", "embedded check: %s over payload bytes %d..%d, init %s, stored at bytes %d (hi) "
+                 "and %d (lo); consistent on %d distinct frames" % (inner["crc"], sf["cover"][0], sf["cover"][1] - 1,
+                                                                    sf["init"], inner["hi"], inner["lo"], inner["frames"]),
+                 inner, [aid_l])
+    rare = {p: n for p, n in eng.families["startup"]["plaintexts"].items() if p not in eng.families["tx_on"]["plaintexts"]
+            and p not in eng.families["link"]["plaintexts"]}
+    if rare:
+        eng.find("startup_rare_frames", "MEASURED", "start-up/bind frames not seen with the transmitter alone nor on the "
+                 "link: %s" % {p.hex(): n for p, n in list(rare.items())[:6]}, {"frames": {p.hex(): n for p, n in rare.items()}},
+                 [aid_s])
+    eng.q_membership(cands_l, nb)
+    eng.q_fields(link_ch, pts_l)
+    eng.set_phase("link_rest", "All controls back to rest.")
+    eng.q_timing(link_ch)
+
+
 def a7105_check(eng):
     k = eng.k
     cell, sync, rate = k.get("cell"), k.get("sync"), k.get("rate")
@@ -160,7 +278,7 @@ def a7105_check(eng):
 
 def run(eng):
     """called by the session runner after Engine.run(); returns the updated result dict"""
-    for stage in (fast_family, a7105_check):
+    for stage in (fast_family, xn297_collection, a7105_check):
         try:
             stage(eng)
         except Exception as e:  # noqa: BLE001  a failing extra stage must not lose the blind result

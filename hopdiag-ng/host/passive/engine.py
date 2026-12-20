@@ -587,6 +587,9 @@ class Engine:
     def block_capture_bytes(self, cell=None):
         """shortest capture (bytes after the configured sync) that holds the whole checked frame / coded block"""
         cell = cell or self.k["cell"]
+        if cell.get("kind") == "xn297":
+            # address + (packet control field) + payload + CRC-16 after the 24-bit chip preamble
+            return min(32, cell["address_bytes"] + cell["payload_bytes"] + 2 + (2 if cell["enhanced"] else 0) + 1)
         if cell.get("kind") == "plain":
             end = max([cell["frame_end_rel_bits"]] + [v["frame_end_rel_bits"] for v in self.k.get("cell_variants", [])])
             return self.model.min_capture_bytes(end + (8 if cell.get("align") == "preamble" else 0))
@@ -735,6 +738,8 @@ class Engine:
         """decode captures with an accepted configuration found elsewhere: the block is located after the anchor
         (the 24 bits before the block in the validated family) in (configured sync + captured bits)"""
         cell = cell or self.k["cell"]
+        if cell.get("kind") == "xn297":
+            return self.transfer_xn297(caps, cell)
         if cell.get("kind") == "plain":
             return self.transfer_plain(caps, cell, sync)
         anchor = [int(x) for x in cell["anchor_bits"]]
@@ -779,6 +784,46 @@ class Engine:
                      "p_chance_upper": p, "hypothesis": "pre-specified (configuration validated on another family)"}
 
     ORDER_FRAME_TYPES = True      # tests switch this off to put frames of two lengths into the guided steps
+
+    def transfer_xn297(self, caps, cell):
+        """XN297 chip-family frames (captured after the chip preamble 71 0F 55): each capture is decoded with the
+        family's own frame check (scrambled or not, plain or enhanced, address length as validated); a frame is kept
+        when its check closes AND its address is the cell's address. Frames of other addresses that close the check
+        are counted apart (another emitter, or this transmitter after a change of address). The plaintext is the
+        payload (the check is the chip's and is not part of it)."""
+        xp = os.path.join(HERE, "..", "xn297probe")
+        if xp not in sys.path:
+            sys.path.append(xp)
+        import xn297_py  # noqa: PLC0415
+        out, tested, other = [], 0, Counter()
+        seen = set()
+        for c in caps:
+            if "data" not in c:
+                continue
+            tested += 1
+            hit = None
+            for r in xn297_py.probe(bytes(c["data"]), max_out=8):
+                if r["scramble"] != cell["scrambled"] or r["enhanced"] != cell["enhanced"]:
+                    continue
+                if r["addr_len"] == cell["address_bytes"] and r["addr"] == cell["address"]:
+                    hit = r
+                    break
+                if r["addr_len"] == cell["address_bytes"]:
+                    other[r["addr"]] += 1
+            if not hit:
+                continue
+            pt = bytes.fromhex(hit["payload"])
+            seen.add(pt)
+            out.append({"plaintext": pt, "t": c.get("t"), "rssi": c.get("rssi"), "aid": c.get("_aid"), "pre_bits": [],
+                        "viterbi_errors": 0, "line": c.get("line")})
+        # chance that random bits close the check under one of the probe's hypotheses AND carry the cell's address
+        h = 2 * 3 * 33
+        p1 = min(1.0, h * 2.0 ** -16 * 2.0 ** (-8 * cell["address_bytes"]))
+        d = len(seen)
+        p = min(1.0, math.comb(max(tested, d), d) * p1 ** d) if d else 1.0
+        return out, {"valid": len(out), "tested": tested, "distinct_plaintexts": d, "p_chance_upper": p,
+                     "hypothesis": "XN297 frame check, address %s (%d bytes)" % (cell["address"], cell["address_bytes"]),
+                     "other_addresses": dict(other.most_common(4))}
 
     def transfer_plain(self, caps, cell, sync=None):
         """uncoded frames: captures taken after the same sync (anchored), checked with the accepted CRC cell"""
@@ -932,7 +977,7 @@ class Engine:
         # distribution between e.g. LEFT and RIGHT): robust to a rest reference taken at another time and to frames
         # of other emitters mixed into a step (both seen on the real corpus)
         # FEC plaintexts end with the two check bytes; uncoded plaintexts are the covered bytes only
-        L = min((len(p) for v in per_step.values() for p in v), default=2) - (0 if self.k["cell"].get("kind") == "plain" else 2)
+        L = min((len(p) for v in per_step.values() for p in v), default=2) - (0 if self.k["cell"].get("kind") in ("plain", "xn297") else 2)
 
         def tvd(a, b, i):
             ca, cb = Counter(p[i] for p in a), Counter(p[i] for p in b)
@@ -946,7 +991,7 @@ class Engine:
             keep_len = lens.most_common(1)[0][0]
             mixed = {"kept_length": keep_len, "left_out": {str(k): n for k, n in lens.items() if k != keep_len}}
             per_step = {k: [p for p in v if len(p) == keep_len] for k, v in per_step.items()}
-            L = keep_len - (0 if self.k["cell"].get("kind") == "plain" else 2)
+            L = keep_len - (0 if self.k["cell"].get("kind") in ("plain", "xn297") else 2)
 
         def separate(a, b, i):
             """do the two held positions sit at different values? A hand on a stick jitters and a step can include the
