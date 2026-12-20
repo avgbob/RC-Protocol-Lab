@@ -1,0 +1,48 @@
+{
+ "format": "hdng-next-capture/1",
+ "items": [
+  {
+   "action": "Raw capture of 10 s on channel(s) 52, 21, 68, 20",
+   "alternatives": 2,
+   "basis": [
+    "membership_link_rest"
+   ],
+   "information_bits_upper": 1.0,
+   "operator": "Link running.",
+   "rank": 6,
+   "reduces": "hop channel or off-channel copy",
+   "seconds": 40,
+   "title": "Longer dwell on channels with an unresolved role",
+   "would_change": "Frames at other times on the same slot grid mean a hop channel; weaker copies in step with the main channel mean leakage."
+  },
+  {
+   "action": "no field follows a control; flags [('throttle', 'byte 1 bit 4'), ('throttle', 'byte 1 bit 6')]; varying bytes not explained [0, 2, 3, 4, 6]; control experiments run: 7; still needed: [('throttle', 'repeat_steps'), ('elevator', 'repeat_steps'), ('rudder', 'repeat_steps'), ('aileron', 'repeat_steps')]",
+   "alternatives": null,
+   "basis": [
+    "control_fields"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "control_fields",
+   "seconds": 0,
+   "title": "Open: control_fields",
+   "would_change": ""
+  },
+  {
+   "action": "revisit time of channel 36 is 31860.0 us; hop channels found: 0 []; the packet period is not established (burst repetition from the energy trace: none). revisit / channels = 31860.0 us would be the packet period only if each channel is used once per tour",
+   "alternatives": null,
+   "basis": [
+    "hop_timing"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "hop_timing",
+   "seconds": 0,
+   "title": "Open: hop_timing",
+   "would_change": ""
+  }
+ ],
+ "method": "fixed dependency order of the engine's questions; alternatives counted explicitly; bits are log2(alternatives), an upper bound, not a measured gain"
+}

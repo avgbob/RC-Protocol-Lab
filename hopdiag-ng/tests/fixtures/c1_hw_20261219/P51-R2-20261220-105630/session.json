@@ -1,0 +1,58 @@
+{
+ "analysis": "001",
+ "captures": 114,
+ "collection": "20261220-105630-contribution-sayzon-p-51-2026-12-20-2156",
+ "created": "2026-12-20T10:56:30Z",
+ "format": "hdng-session/1",
+ "hardware_validated_path": false,
+ "id": "S01-20261220-105630",
+ "instrument": {
+  "checks_confirmed": [
+   "firmware",
+   "no_model",
+   "props"
+  ],
+  "kind": "irx4",
+  "port": "COM3"
+ },
+ "instrument_identity": {
+  "bits": "24",
+  "bw": "812000",
+  "ch": "36",
+  "chip": "cc2500",
+  "chips": {
+   "a7105": true,
+   "cc2500": true,
+   "cyrf6936": true,
+   "nrf24": true
+  },
+  "dev": "250000",
+  "drop": "52",
+  "fw": "0.3.1-candidate",
+  "guard": "0",
+  "hdng-rx": "1",
+  "instrument": "IRX4 Plus",
+  "mode": "0",
+  "module_firmware": "0.3.1-candidate",
+  "ovf": "0",
+  "provenance": "LIVE-UNVALIDATED",
+  "rate": "500000",
+  "raw": "79861",
+  "simulated": false,
+  "sync": "710f55",
+  "tx": "never",
+  "usbdrop": "2531474"
+ },
+ "mode": "irx4",
+ "receive_only": true,
+ "settings": {
+  "autonomous": true,
+  "loop_budget": 16,
+  "mode": "irx4",
+  "port": "COM3",
+  "profile": "sayzon_aircraft",
+  "seconds": 4.0
+ },
+ "status": "finished",
+ "updated": "2026-12-20T11:29:27Z"
+}

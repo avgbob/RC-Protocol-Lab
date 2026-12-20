@@ -10,3 +10,7 @@
 
 `P052-20261220-071813/`: contributor-recorder session with app 0.5.2-candidate on the F-35 bench (see its SOURCE.md);
 first physical session in which the family-model prediction was confirmed on the air. Test: host/tests/test_c1_hw_p052.py.
+
+`P51-R1-20261220-100101/`, `P51-R2-20261220-105630/`: the two SAYZON P-51 contributor sessions (app 0.5.2-candidate);
+physical protocol-family validation case, not held out. Test: host/tests/test_c1_hw_p51.py. Defects and timestamp
+evidence: docs/hardware/C1_P51_HANDOFF.md.
