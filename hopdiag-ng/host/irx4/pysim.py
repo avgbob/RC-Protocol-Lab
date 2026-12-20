@@ -20,7 +20,7 @@ CHIPS = ("nrf24", "cc2500", "a7105", "cyrf6936")
 # it never reports a module firmware version (fw=none), so a simulated session cannot be mistaken for a real module.
 SIM_NAME = "hdrx-pysim"
 SIM_VERSION = "0.3.1"                 # version of this Python model
-MODELS_FIRMWARE = "0.3.0-candidate"   # HDRX_VERSION of the firmware source (firmware/irx4_rx/hdrx.h) this model follows
+MODELS_FIRMWARE = "0.3.1-candidate"   # HDRX_VERSION of the firmware source (firmware/irx4_rx/hdrx.h) this model follows
 
 
 def _bits(b):

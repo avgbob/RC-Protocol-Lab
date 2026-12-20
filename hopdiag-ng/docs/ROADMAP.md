@@ -167,7 +167,9 @@ Original plan:
 - Status, 19 Dec:
   - guided XN297 collection offline: done (`e0473a8`, test_c1_xn297_collection);
   - module-bay compatibility source: `302edf29`;
-  - **Windows reproducible build: complete** (Codex `18c6c974`, `1a718d16…c72c`, EdgeTX 2.11.4 rule accepted);
+  - Windows reproducible build of 0.3.0 (Codex `18c6c974`, `1a718d16…c72c`): **withdrawn**. It hangs on the first
+    module-bay byte because the pinned core has no USART2/3 handlers (Grok C1-01, `63b3a36`);
+  - 0.3.1 source with register-driven USARTs and its own vectors (test_irx4_modulebay): awaiting Codex's rebuild;
   - SIM-01 real-port survey fix and SIM-02 per-acquisition integrity: done (test_irx4_nonvirtual);
   - physical session: `docs/hardware/C1_OPERATOR_SESSION.md`.
 - Acceptance, revised:

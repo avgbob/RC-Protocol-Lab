@@ -8,13 +8,15 @@
  * board layer implements, with MULTI-Module's own code (Multiprotocol.ino pollBoot / Mprotocol_serial_init,
  * Telemetry.ino multi_send_status, Pins.h), the three capabilities the MULTI firmware signature declares:
  *   - bootloader layout: linked above the MULTI STM32 bootloader (board MULTI_STM32_WITH_BOOT, 0x08002000);
- *   - CHECK_FOR_BOOTLOADER: the radio's STK500 sync (0x30 0x20 at 57600 baud on the module-bay serial input)
- *     resets the module into its bootloader, also when USB keeps it powered through the radio's power cut;
+ *   - CHECK_FOR_BOOTLOADER: after power-up, until radio traffic is seen, the radio's STK500 sync (0x30 0x20 at
+ *     57600 baud on the module-bay serial input) resets the module into its bootloader. A radio-menu update needs
+ *     the radio's power cut to reach the module: unplug USB first (as with MultiProtocol);
  *   - MULTI_TELEMETRY: MULTI status frames to the radio (wire, not RF) every 500 ms while the radio sends frames,
  *     stating this firmware's version and that no radio protocol is available (the "valid protocol" flag is never
  *     set). The radio's channel frames are read only to detect input and the telemetry polarity request; nothing
  *     in them reaches the radio chips.
- * None of this touches the radio chips.
+ * None of this touches the radio chips. The USARTs are register-driven (see mm_usart_begin): the pinned core has no
+ * USART2/USART3 interrupt handlers (C1-01).
  *
  * Build: multi4in1:STM32F1:multistm32f103cb:debug_option=native (native USB serial), see build/build_irx4_rx.sh.
  * Pin map taken from Multiprotocol/Pins.h of DIY-Multiprotocol-TX-Module (GPL-3.0). GPL-3.0-or-later.
@@ -138,9 +140,9 @@ void out_flush(void)
 } /* extern "C" */
 
 /* ================================================================== module bay (radio side), receive-only */
-#define MM_VER_MAJOR 0          /* = HDRX_VERSION 0.3.0 */
+#define MM_VER_MAJOR 0          /* = HDRX_VERSION 0.3.1 */
 #define MM_VER_MINOR 3
-#define MM_VER_REV   0
+#define MM_VER_REV   1
 #define MM_VER_PATCH 0
 #define BOOT_WAIT_30_IDLE 0
 #define BOOT_WAIT_30_DATA 1
@@ -151,43 +153,113 @@ static uint8_t mm_rx[36], mm_idx;
 static uint32_t mm_last_byte_us, mm_last_frame_ms, mm_last_status_ms;
 static uint8_t mm_protocol, mm_inv = 1;
 
-/* Mprotocol_serial_init (STM32): boot=1 -> 57600 8N1 for the bootloader check; boot=0 -> 100000 8E2, the radio's
- * frames. USART2 transmit stays disabled (MULTI never drives PA2); USART3 is transmit-only (telemetry, PB10). */
-static void mm_serial_init(uint8_t boot)
+/* The pinned core (multi4in1:STM32F1 1.3.1, usart_f1.c) leaves __irq_usart2 and __irq_usart3 commented out: they
+ * are weak aliases of the default handler, which never returns. HardwareSerial::begin() enables RXNEIE, so Serial2 /
+ * Serial3 would hang the MCU on the first module-bay byte (Grok C1-01, 63b3a36). The USARTs are therefore driven as
+ * MultiProtocol drives them (Multiprotocol.ino usart2_begin / usart3_begin, pollBoot, __irq_usart2):
+ *   - USART2 (PA3, from the radio): transmit disabled. Boot check: RXNEIE off, the status register is polled.
+ *     Normal mode: RXNEIE on, received bytes without error flags go into a ring from this file's own __irq_usart2;
+ *   - USART3 (PB10, to the radio): transmit only, no interrupt; the status frame is sent one byte per TXE poll.
+ * Both handlers are defined here, so no USART interrupt can reach the default handler. */
+#define MM_RING 64
+static volatile uint8_t mm_ring[MM_RING];
+static volatile uint8_t mm_rh, mm_rt;
+static volatile uint32_t mm_isr_last_us, mm_rx_errors;
+static uint8_t mm_tx[28], mm_tx_n, mm_tx_i;
+
+static void mm_usart_begin(usart_dev *dev, uint8_t rx_pin, uint8_t tx_pin, uint32_t baud, uint32_t config)
 {
-	if (boot) Serial2.begin(57600, SERIAL_8N1);
-	else      Serial2.begin(100000, SERIAL_8E2);
-	USART2_BASE->CR1 &= ~USART_CR1_TE;
-	Serial3.begin(100000, SERIAL_8E2);
-	USART3_BASE->CR1 &= ~(USART_CR1_RE | USART_CR1_RXNEIE);
+	usart_init(dev);
+	usart_config_gpios_async(dev, PIN_MAP[rx_pin].gpio_device, PIN_MAP[rx_pin].gpio_bit,
+	                         PIN_MAP[tx_pin].gpio_device, PIN_MAP[tx_pin].gpio_bit, config);
+	usart_set_baud_rate(dev, STM32_PCLK1, baud);
+	usart_enable(dev);                              /* sets TE, RE, RXNEIE, UE: adjusted by the callers */
 }
 
-/* pollBoot() of Multiprotocol.ino, unchanged in logic: the radio's 0x30 0x20 with no other traffic resets into the
- * bootloader; more than 4 bytes in a burst is normal radio traffic and ends the check for this power cycle. */
+/* Mprotocol_serial_init (STM32): boot=1 -> 57600 8N1, polled (pollBoot); boot=0 -> 100000 8E2, interrupt-received */
+static void mm_serial_init(uint8_t boot)
+{
+	nvic_irq_disable(NVIC_USART2);
+	mm_usart_begin(USART2, PA3, PA2, boot ? 57600 : 100000, boot ? SERIAL_8N1 : SERIAL_8E2);
+	USART2_BASE->CR1 &= ~(USART_CR1_TE | USART_CR1_RXNEIE);
+	nvic_irq_disable(NVIC_USART2);                  /* usart_init() enabled it */
+	(void)USART2_BASE->SR; (void)USART2_BASE->DR;
+	mm_rh = mm_rt = 0;
+	if (!boot) {
+		USART2_BASE->CR1 |= USART_CR1_RXNEIE;
+		nvic_irq_enable(NVIC_USART2);
+	}
+}
+
+static void mm_telemetry_init(void)
+{
+	nvic_irq_disable(NVIC_USART3);
+	mm_usart_begin(USART3, PB11, PB10, 100000, SERIAL_8E2);
+	USART3_BASE->CR1 &= ~(USART_CR1_RE | USART_CR1_RXNEIE | USART_CR1_TXEIE | USART_CR1_TCIE);
+	nvic_irq_disable(NVIC_USART3);                  /* usart_init() enabled it; USART3 is polled */
+}
+
+extern "C" {                                    /* interrupt vectors (C linkage, override the core's weak aliases) */
+void __irq_usart2(void)
+{
+	uint32_t sr = USART2_BASE->SR;
+	if (sr & USART_SR_RXNE) {
+		uint8_t b = (uint8_t)USART2_BASE->DR;            /* reading DR also clears the error flags read above */
+		if ((sr & 0x0F) == 0) {                           /* no parity / framing / noise / overrun error */
+			uint8_t h = (uint8_t)((mm_rh + 1) % MM_RING);
+			if (h != mm_rt) { mm_ring[mm_rh] = b; mm_rh = h; }
+		} else mm_rx_errors++;
+		mm_isr_last_us = micros();
+	} else if (sr & 0x0F) {
+		(void)USART2_BASE->DR;
+	}
+}
+void __irq_usart3(void)
+{
+	USART3_BASE->CR1 &= ~(USART_CR1_RXNEIE | USART_CR1_TXEIE | USART_CR1_TCIE);   /* never enabled; defensive */
+}
+}
+
+static int mm_getc(void)
+{
+	if (mm_rt == mm_rh) return -1;
+	uint8_t b = mm_ring[mm_rt];
+	mm_rt = (uint8_t)((mm_rt + 1) % MM_RING);
+	return b;
+}
+
+/* pollBoot() of Multiprotocol.ino, unchanged in logic (STM32 branch: status-register polling): the radio's 0x30 0x20
+ * with no other traffic resets into the bootloader; more than 4 bytes in a burst is normal radio traffic and ends the
+ * check for this power-up, as in MultiProtocol. While the module has seen radio traffic, it does not re-enter the
+ * check: a radio-menu firmware update needs the module to be power-cycled by the radio, so USB must be unplugged
+ * first (USB would keep it powered). */
 static void mm_poll_boot(void)
 {
 	uint8_t lState = BootState;
 	uint8_t millisTime = (uint8_t)millis();
-	if (Serial2.available()) {
-		uint8_t rxchar = (uint8_t)Serial2.read();
+	if (USART2_BASE->SR & USART_SR_RXNE) {
+		uint8_t rxchar = (uint8_t)USART2_BASE->DR;
 		BootCount += 1;
 		if (lState == BOOT_WAIT_30_IDLE || lState == BOOT_WAIT_30_DATA) {
 			if (lState == BOOT_WAIT_30_IDLE) BootTimer = millisTime;
 			lState = rxchar == 0x30 ? BOOT_WAIT_20 : BOOT_WAIT_30_DATA;
 		} else if (lState == BOOT_WAIT_20 && rxchar == 0x20) lState = BOOT_READY;
-	} else if (lState != BOOT_WAIT_30_IDLE) {
-		uint8_t time = millisTime - BootTimer;
-		if (time > 5) {
-			if (BootCount > 4) {                    /* run normally */
-				NotBootChecking = 0xFF;
-				mm_serial_init(0);
-			} else if (lState == BOOT_READY) {
-				hdrx_init();                        /* radio chips to idle before the reset (receive-only anyway) */
-				nvic_sys_reset();
-				while (1) ;
-			} else {
-				lState = BOOT_WAIT_30_IDLE;
-				BootCount = 0;
+	} else {
+		if (USART2_BASE->SR & 0x0F) (void)USART2_BASE->DR;      /* clear an error flag left without RXNE */
+		if (lState != BOOT_WAIT_30_IDLE) {
+			uint8_t time = millisTime - BootTimer;
+			if (time > 5) {
+				if (BootCount > 4) {                    /* run normally */
+					NotBootChecking = 0xFF;
+					mm_serial_init(0);
+				} else if (lState == BOOT_READY) {
+					hdrx_init();                        /* radio chips to idle before the reset (receive-only anyway) */
+					nvic_sys_reset();
+					while (1) ;
+				} else {
+					lState = BOOT_WAIT_30_IDLE;
+					BootCount = 0;
+				}
 			}
 		}
 	}
@@ -213,16 +285,15 @@ static void mm_frame(uint8_t n)
 
 static void mm_poll_frames(void)
 {
-	uint32_t now = micros();
-	if (mm_idx && !Serial2.available() && now - mm_last_byte_us > 500) {   /* pause with nothing pending: frame ended */
+	int c;
+	while ((c = mm_getc()) >= 0) {
+		if (!mm_idx && (c & 0xFC) != 0x54) continue;
+		if (mm_idx < sizeof mm_rx) mm_rx[mm_idx++] = (uint8_t)c;
+	}
+	noInterrupts(); uint32_t last = mm_isr_last_us; interrupts();
+	if (mm_idx && micros() - last > 500) {          /* the ring is empty and the line has paused: frame ended */
 		if (mm_idx >= 26) mm_frame(mm_idx);
 		mm_idx = 0;
-	}
-	while (Serial2.available()) {
-		uint8_t b = (uint8_t)Serial2.read();
-		mm_last_byte_us = micros();
-		if (!mm_idx && (b & 0xFC) != 0x54) continue;
-		if (mm_idx < sizeof mm_rx) mm_rx[mm_idx++] = b;
 	}
 }
 
@@ -234,13 +305,20 @@ static void mm_status(void)
 	uint8_t flags = 0x02;                               /* serial mode */
 	if (millis() - mm_last_frame_ms < 1000) flags |= 0x01;   /* input signal */
 	f[4] = flags; f[5] = MM_VER_MAJOR; f[6] = MM_VER_MINOR; f[7] = MM_VER_REV; f[8] = MM_VER_PATCH;
-	Serial3.write(f, sizeof f);
+	if (mm_tx_i < mm_tx_n) return;                      /* previous frame still being sent */
+	memcpy(mm_tx, f, sizeof f); mm_tx_n = sizeof f; mm_tx_i = 0;
+}
+
+static void mm_telemetry_poll(void)                     /* one byte per transmit-register-empty, never waits */
+{
+	if (mm_tx_i < mm_tx_n && (USART3_BASE->SR & USART_SR_TXE)) USART3_BASE->DR = mm_tx[mm_tx_i++];
 }
 
 static void mm_poll(void)
 {
 	if (!NotBootChecking) { mm_poll_boot(); return; }
 	mm_poll_frames();
+	mm_telemetry_poll();
 	uint32_t ms = millis();
 	if (mm_protocol && ms - mm_last_frame_ms < 1000 && ms - mm_last_status_ms > 500) {   /* MULTI_TIME */
 		mm_last_status_ms = ms;
@@ -258,6 +336,7 @@ void setup()
 	pinMode(LED_pin, OUTPUT);
 	pinMode(TX_INV_pin, OUTPUT); pinMode(RX_INV_pin, OUTPUT);
 	digitalWrite(TX_INV_pin, HIGH); digitalWrite(RX_INV_pin, HIGH);   /* INVERT_TELEMETRY: as MULTI at start-up */
+	mm_telemetry_init();
 	mm_serial_init(1);                                                 /* CHECK_FOR_BOOTLOADER: start in boot check */
 	Serial.begin(115200);
 	SPI_2.end();

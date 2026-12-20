@@ -37,7 +37,10 @@ def inspect(path):
         flags = int(match[1], 16)
         order = (flags >> 2) & 31
         signature = {"text": match[0].decode(), "flags_hex": match[1].decode(), "version": match[2].decode(),
-                     "module_type": flags & 3, "channel_order": ORDERS[order] if order < len(ORDERS) else None,
+                     "module_type": flags & 3,
+                     # 31 (11111) is what the board core's do_version writes when the source declares no channel order:
+                     # a firmware without channel mapping (the receive-only capture firmware) declares none.
+                     "channel_order": ORDERS[order] if order < len(ORDERS) else "not declared" if order == 31 else None,
                      "bootloader_support": bool(flags & (1 << 7)), "check_for_bootloader": bool(flags & (1 << 8)),
                      "invert_telemetry": bool(flags & (1 << 9)), "multi_status": bool(flags & (1 << 10)),
                      "multi_telemetry": bool(flags & (1 << 11)), "debug_serial": bool(flags & (1 << 12)),

@@ -41,14 +41,16 @@ layer `irx4_rx.ino`, MULTI-Module's own code for the three declared capabilities
 | Flag | Capability implemented | MULTI source reused |
 |---|---|---|
 | bootloader support (0x80) | linked above the MULTI STM32 bootloader (board `MULTI_STM32_WITH_BOOT`, `bootloader_20.ld`, 0x08002000), as before | board core |
-| CHECK_FOR_BOOTLOADER (0x100) | at start-up the module-bay serial input (USART2, PA3) is read at 57600 8N1. 0x30 0x20 with no other traffic → radio chips to idle, `nvic_sys_reset()` into the bootloader. More than 4 bytes in a burst is normal radio traffic: switch to 100000 8E2 for the rest of the power cycle. This also works when USB keeps the module powered through the radio's power cut. | `pollBoot()`, `Mprotocol_serial_init()` |
+| CHECK_FOR_BOOTLOADER (0x100) | at start-up the module-bay serial input (USART2, PA3) is read at 57600 8N1. 0x30 0x20 with no other traffic → radio chips to idle, `nvic_sys_reset()` into the bootloader. More than 4 bytes in a burst is normal radio traffic: switch to 100000 8E2 for the rest of the power cycle. As in MultiProtocol the check ends at the first radio traffic, so a radio-menu update needs the radio's power cut to reset the module: **unplug USB before Flash ext. Multi** (C1-02, option b; no unproven re-arm added). | `pollBoot()`, `Mprotocol_serial_init()` |
 | INVERT_TELEMETRY (0x200) | inverters TX_INV (PB3) and RX_INV (PB1) on at start-up; the radio's polarity request (frame byte 26 bit 3) honoured | `Pins.h`, `update_serial_data()` |
 | MULTI_TELEMETRY (0x800) | while the radio sends frames for a protocol: a 24-byte MULTI status frame every 500 ms on USART3 (PB10). Flags: input signal and serial mode. **The "valid protocol" flag is never set.** Version 0.3.0.0; no channel order; empty protocol fields. EdgeTX therefore shows the module with an invalid protocol. | `multi_send_status()` |
 | DEBUG_SERIAL (0x1000) | host link on the native USB port (unchanged) | — |
 
 The signature is appended by `tools/build_irx4_candidate.py --edgetx`. It uses the board core's `do_version`
 algorithm on the `firmwareFlag_` markers that survive preprocessing of this source: each marker is defined only next
-to the capability above. Channel order: none declared (code 31, as `do_version` without a marker). Version:
+to the capability above. Channel order: none declared (code 31, as `do_version` writes without a marker). EdgeTX 2.11.4 does not read the
+channel-order bits (`readV2Signature`); declaring AETR would state a channel mapping this firmware does not have, so
+`inspect_irx4_image.py` treats 31 as "not declared" instead of unknown (C1-03). Version:
 `HDRX_VERSION` 0.3.0. The core's own `do_version` hook stays disabled because it expects a `Multiprotocol.h` version
 header.
 
@@ -61,6 +63,27 @@ transmitter, would be a larger audit than reusing the two small, self-contained 
   immediately before the bootloader reset.
 - The radio's channel frames are parsed only for input presence, protocol number (for the status) and the polarity bit.
 - No radio frame reaches `hdrx.c`. USB command handling is unchanged.
+
+## 3a. C1-01 (Grok `63b3a36`): USART interrupt handlers (fixed in source; candidate `18c6c974` withdrawn)
+
+**The defect:**
+- The pinned core `multi4in1:STM32F1@1.3.1` comments out `__irq_usart2` and `__irq_usart3` (`usart_f1.c`), so both are
+  weak aliases of `__default_handler`, which never returns. Confirmed in the 0.3.0 ELF:
+  `W __irq_usart2 = W __irq_usart3 = __default_handler`.
+- `HardwareSerial::begin()` → `usart_enable()` sets RXNEIE, and `usart_init()` enables the NVIC line.
+- The 302edf29 / 18c6c974 image would therefore hang on the first module-bay byte: no USB, no telemetry, no bootloader
+  check. **Do not flash 18c6c974.**
+
+**The fix** follows MultiProtocol's own STM32 serial handling:
+- `usart_init` / `usart_config_gpios_async` / `usart_set_baud_rate` / `usart_enable`, then transmit disabled on
+  USART2.
+- Boot check by status-register polling with RXNEIE and the NVIC line off (`pollBoot`, STM32 branch).
+- Normal mode: this file's own `__irq_usart2` (error-flag check as `Multiprotocol.ino`'s handler) fills a 64-byte ring.
+- USART3 is transmit-only: no interrupt, NVIC line off, one byte per TXE poll (no blocking in `loop()`).
+- A defensive `__irq_usart3` is defined too.
+
+Linux compile check: both vectors are now strong symbols (`T __irq_usart2`, `T __irq_usart3`), and the application is
+27,360 bytes.
 
 ## 4. Checks done here (Linux, compile check only; not the reproducible build)
 

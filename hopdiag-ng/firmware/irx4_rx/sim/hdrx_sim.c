@@ -332,12 +332,16 @@ int hal_getc(void)
 	return c;
 }
 
-uint32_t hal_out_drops(void) { return 0; }
+/* USB output bytes dropped by the module's ring (hardware: no host / DTR low, or a full ring). The simulator writes
+ * every line, so this is a test injection: HDRX_SIM_OUT_DROPS sets the counter (SIM-02, Grok d497ed3). */
+static uint32_t sim_out_drops;
+uint32_t hal_out_drops(void) { return sim_out_drops; }
 void hal_write(const char *s, unsigned n) { fwrite(s, 1, n, stdout); fflush(stdout); now_us += n * 2u; }
 
 int main(int argc, char **argv)
 {
 	FILE *f; char *buf; size_t cap = 1 << 16; int quiet = 0;
+	if (getenv("HDRX_SIM_OUT_DROPS")) sim_out_drops = (uint32_t)strtoul(getenv("HDRX_SIM_OUT_DROPS"), 0, 10);
 	if (argc < 2) { fprintf(stderr, "usage: hdrx_sim <air file>\n"); return 2; }
 	if (getenv("HDRX_SIM_SPEED")) speed = atof(getenv("HDRX_SIM_SPEED"));
 	f = fopen(argv[1], "r");

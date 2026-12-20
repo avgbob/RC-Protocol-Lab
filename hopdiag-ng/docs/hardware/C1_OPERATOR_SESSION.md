@@ -19,18 +19,18 @@ Equipment:
 
 **A1. Get the candidate and check it** (reads files only)
 
-Download:
-https://github.com/avgbob/RC-Protocol-Lab/raw/18c6c974ebaea6fa9e651dce1038268807033fa0/hopdiag-ng/results/irx4_c1_302edf29/hdng-rx-irx4plus-0.3.0-candidate-EDGETX-UNTESTED.bin
+**Candidate: hdng-rx 0.3.1, Codex's reproducible rebuild** of the source commit given in the hand-off message. The
+file name, link and SHA-256 are filled in when Codex publishes it.
+- 0.3.0 (`18c6c974`, `1a718d16…`) is **withdrawn**: it hangs on the first module-bay byte (C1-01).
 
 ```
-certutil -hashfile hdng-rx-irx4plus-0.3.0-candidate-EDGETX-UNTESTED.bin SHA256
-py tools\edgetx_multi_check.py hdng-rx-irx4plus-0.3.0-candidate-EDGETX-UNTESTED.bin
+certutil -hashfile hdng-rx-irx4plus-0.3.1-candidate-EDGETX-UNTESTED.bin SHA256
+py tools\edgetx_multi_check.py hdng-rx-irx4plus-0.3.1-candidate-EDGETX-UNTESTED.bin
 ```
 
 Expected:
-- `1a718d16092511b1df5a5b981c80e45784f6038c0d4412d8514f9aa67d59c72c`;
-- 27,112 bytes;
-- `multi-x00001bfd-00030000 … ACCEPTED by EdgeTX for an external module`.
+- the published SHA-256;
+- `multi-x00001bfd-00030100 … ACCEPTED by EdgeTX for an external module`.
 
 STOP on any difference.
 
@@ -40,7 +40,7 @@ py tools\edgetx_multi_check.py <your normal multi .bin>
 ```
 Expected: `ACCEPTED by EdgeTX for an external module`. STOP if it says REFUSED. Keep this file's name and SHA-256.
 
-**A3. Put both files on the radio's SD card**, in `/FIRMWARE`. Use short names, e.g. `HDNG030.bin` and
+**A3. Put both files on the radio's SD card**, in `/FIRMWARE`. Use short names, e.g. `HDNG031.bin` and
 `MULTIRES.bin`. Then eject the card cleanly.
 
 **A4. Make a dedicated model on the radio** (e.g. "HDNG"):
@@ -55,7 +55,7 @@ radio shows for the external module (protocol, status). This is the reference fo
 ## Part B: install from the radio and check identity (10 min)
 
 **B1. Flash.** USB unplugged; the module in the bay; radio on.
-1. SYS → SD card → FIRMWARE → `HDNG030.bin`.
+1. SYS → SD card → FIRMWARE → `HDNG031.bin`.
 2. Choose **Flash ext. Multi**.
 3. Wait for the success message.
 
@@ -67,7 +67,7 @@ STOP if:
 In any of these cases, go to Recovery R1.
 
 **B2. Radio view.** With the HDNG model selected, the radio should show the module answering with an invalid / no
-protocol, and version 0.3.0.0 in the module status. Note exactly what it shows, and take a photo if you can.
+protocol, and version 0.3.1.0 in the module status. Note exactly what it shows, and take a photo if you can.
 - This is expected: the firmware has no transmit protocol.
 - If the radio shows nothing at all, note it and continue. Telemetry is not needed for the collection.
 
@@ -82,7 +82,7 @@ Expected: a `1EAF:0004` serial port.
 **B5. Identify in the app.** Start `Start-HOPDIAG-NG.cmd`, IRX4 module, choose the port, "Test this port".
 
 Expected:
-- `Receive-only firmware found (module firmware 0.3.0-candidate)`;
+- `Receive-only firmware found (module firmware 0.3.1-candidate)`;
 - all four radio chips answer "yes".
 
 STOP if the firmware is not found, or if a chip answers NO.
