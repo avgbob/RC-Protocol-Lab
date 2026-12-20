@@ -20,6 +20,32 @@ TEXT = {
 GOOD = ("useful", "bind_seen")
 
 
+def integrity_problems(rec):
+    """Unresolved capture loss cannot support an unqualified Good verdict."""
+    out = []
+    i = rec.get("integrity") or {}
+    if i.get("lines_lost") or (i.get("usbdrop_bytes") or 0) > 0:
+        out.append("module USB output loss")
+    if i.get("checked") is False:
+        out.append("module loss counters unavailable")
+    ng = rec.get("capture_ng") or {}
+    if ng:
+        if not ng.get("ok"):
+            out.append("capture boundary unresolved")
+        else:
+            a = (ng.get("segments") or {}).get("action") or {}
+            loss = a.get("loss") or {}
+            if not a.get("complete") or a.get("coverage", 0) < 1:
+                out.append("action capture incomplete")
+            if not loss.get("bracketed"):
+                out.append("module loss counters unbracketed")
+            if any((loss.get(k) or 0) > 0 for k in ("usbdrop", "drop", "ovf", "disconnects", "partials")):
+                out.append("action capture loss")
+            if loss.get("epoch_changed"):
+                out.append("connection epoch changed")
+    return out
+
+
 def prompt_kind(phase, text):
     if (text or "").endswith(ARMED) or (text or "").startswith("NOW:"):
         return "armed"
@@ -135,12 +161,16 @@ def view(runner, profile):
             vi += 1
         sid = m.step(rec.get("phase"), rec.get("reason", ""))
         q = rec.get("link_quality")
-        steps[sid]["attempts"].append({"capture": rec["id"], "verdict": (q or {}).get("verdict") or rec.get("outcome"),
+        problems = integrity_problems(rec)
+        text = attempt_text(q, rec)
+        if problems and (q or {}).get("verdict") in GOOD:
+            text = "Capture needs review (%s). " % ", ".join(problems) + text
+        steps[sid]["attempts"].append({"capture": rec["id"], "verdict": "integrity_unresolved" if problems and (q or {}).get("verdict") in GOOD else (q or {}).get("verdict") or rec.get("outcome"),
                                        "identity_frames": (q or {}).get("identity_frames"), "raw": (q or {}).get("raw"),
                                        "check": (q or {}).get("step") in ("channel re-check", "pre-action", "receiver alone"),
-                                       "good": (q is None and rec.get("outcome") == "completed") or (q or {}).get("verdict") in GOOD
-                                       or (q or {}).get("step") == "channel re-check",
-                                       "text": attempt_text(q, rec), "position": (q or {}).get("step"),
+                                       "good": not problems and ((q is None and rec.get("outcome") == "completed") or (q or {}).get("verdict") in GOOD
+                                       or (q or {}).get("step") == "channel re-check"),
+                                       "text": text, "position": (q or {}).get("step"), "integrity_problems": problems,
                                        # a listen on a channel where nothing was received: kept, shown neutrally
                                        "neutral": q is None and rec.get("outcome") == "completed" and not rec.get("lines")})
     while vi < len(visits):
