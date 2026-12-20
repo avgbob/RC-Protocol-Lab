@@ -114,9 +114,18 @@ class Link:
         raise NoResponse("no reply to %r" % line)
 
     def events(self, seconds, until_end=False, idle_timeout=5.0):
-        """yield event lines for `seconds` (device time for simulated transports, wall time for the module)"""
+        """yield event lines for `seconds` (device time for simulated transports, wall time for the module).
+        until_end: the command ends itself with @end (rssiscan, rssitrace); `seconds` is then its expected duration.
+        On the module (wall clock) the lines arrive after the command reply, so the wait runs until @end, bounded by
+        twice the expected duration plus 5 s, and by idle_timeout without any line; a missing @end raises NoResponse
+        instead of returning an empty, 'completed' result (SIM-01)."""
         virtual = getattr(self.t, "virtual", False)
-        wall_end = time.monotonic() + (seconds if not virtual else max(60.0, seconds * 4))
+        if virtual:
+            wall_end = time.monotonic() + max(60.0, seconds * 4)
+        elif until_end:
+            wall_end = time.monotonic() + 2 * seconds + 5.0
+        else:
+            wall_end = time.monotonic() + seconds
         dev_end = None                 # set from the first clock report seen during this capture
         last = time.monotonic()
         while self.pending:
@@ -133,15 +142,18 @@ class Link:
                     if r and r.startswith("@"):
                         yield r
                     return
-            if r is None:
-                if virtual and time.monotonic() - last > idle_timeout:
-                    raise NoResponse("device stopped answering")
+            if r is None or r == "":
+                if (virtual or until_end) and time.monotonic() - last > idle_timeout:
+                    raise NoResponse("device stopped answering" if virtual else
+                                     "no line for %.0f s before the end of the command" % idle_timeout)
                 continue
             last = time.monotonic()
             if r.startswith("@"):
                 yield r
                 if r.startswith("@end"):
                     return
+        if until_end and not virtual:
+            raise NoResponse("the command did not end (@end) within %.0f s" % (2 * seconds + 5.0))
 
     def drain(self, seconds=0.05):
         end = time.monotonic() + seconds

@@ -66,6 +66,33 @@ class Irx4Instrument:
         self.chips = self.identity["chips"]
         self.caps = CAPS
         self.history = []                                # one record per acquisition (chip, path, limits)
+        self._counts = self._counters(self.identity)    # cumulative firmware counters at the last check (SIM-02)
+
+    @staticmethod
+    def _counters(kv):
+        out = {}
+        for k in ("usbdrop", "ovf", "drop", "raw"):
+            try:
+                out[k] = int(kv.get(k))
+            except (TypeError, ValueError):
+                out[k] = None
+        return out
+
+    def _integrity(self):
+        """firmware counters after an acquisition, compared with those before it (cumulative since power-up):
+        usbdrop = bytes of output lines the module's USB ring dropped (lines that never reached this host),
+        ovf = receive FIFO overflows, drop = frames discarded by the firmware's own checks (level / chip status).
+        A non-zero usbdrop delta means lines of THIS acquisition are missing: its absences and gaps are not evidence."""
+        try:
+            kv = dict(x.split("=", 1) for x in self.l.cmd("info").split()[1:] if "=" in x)
+        except Exception as e:  # noqa: BLE001
+            return {"checked": False, "note": "counters not read: %s" % e}
+        now = self._counters(kv)
+        before, self._counts = self._counts, now
+        d = {k: (now[k] - before[k]) if now[k] is not None and before.get(k) is not None else None for k in now}
+        return {"checked": True, "usbdrop_bytes": d["usbdrop"], "fifo_overflows": d["ovf"],
+                "firmware_discards": d["drop"], "lines_lost": bool(d["usbdrop"]),
+                "guard": kv.get("guard")}
 
     @property
     def phase(self):
@@ -102,6 +129,11 @@ class Irx4Instrument:
             replies.append(["stop", self.l.cmd("stop")])
         except L.Refused:
             pass
+        # event lines that arrived between the end of the wait and the stop reply belong to this acquisition (on the
+        # module they arrive after the wall-clock wait; cmd() parks them): keep them instead of discarding them
+        if not lines or not lines[-1].startswith("@end"):
+            lines += [p for p in self.l.pending if p.startswith("@")]
+        self.l.pending = []
         return replies, lines
 
     def _fail(self, req, outcome, note, setup=None, max_len=None):
@@ -128,8 +160,17 @@ class Irx4Instrument:
             except Exception:  # noqa: BLE001
                 pass
         res.setdefault("served_by", [["irx4", self.id]])
+        res["integrity"] = self._integrity()
+        if res["integrity"].get("lines_lost"):
+            res["note"] = "; ".join(x for x in (res.get("note"), "the module dropped %d bytes of output lines during this "
+                                    "acquisition (USB): missing frames are not evidence of absence"
+                                    % res["integrity"]["usbdrop_bytes"]) if x)
+        if res["integrity"].get("guard") not in (None, "0"):
+            raise L.NotReceiveOnly("the firmware's transmit guard tripped (guard=%s): stop and report this"
+                                   % res["integrity"]["guard"])
         self.history.append({"request": req, "outcome": res["outcome"], "chip": res.get("chip"), "path": res.get("path"),
-                             "note": res.get("note"), "lines": len(res["lines"])})
+                             "note": res.get("note"), "lines": len(res["lines"]),
+                             "integrity": res.get("integrity")})
         return res
 
     def _energy_chip(self):
@@ -147,7 +188,7 @@ class Irx4Instrument:
         setup = ["chip %s" % chip] + (["phy %d %d 812000" % (rate, rate // 2)] if chip == "cc2500" and req["rate"] > 500_000
                                       else self._phy(rate, chip)) + ["chplan 2400000000 1000000",
                  "rssiscan %d %d %d %d" % (req["first"], last, req["ms"], -req["min_dbm"])]
-        replies, lines = self._run(setup, until_end=True)
+        replies, lines = self._run(setup, seconds=(last - req["first"] + 1) * req["ms"] / 1000.0, until_end=True)
         notes = []
         if last < req["last"]:
             notes.append("channels %d..%d are outside the %s tuning range and were not surveyed" % (last + 1, req["last"], chip))
@@ -162,7 +203,7 @@ class Irx4Instrument:
         setup = ["chip %s" % chip] + (["phy %d %d 812000" % (rate, rate // 2)] if chip == "cc2500" and req["rate"] > 500_000
                                       else self._phy(rate, chip)) + ["ch %d" % req["ch"],
                  "rssitrace %d %d %d" % (req["ms"], -req["min_dbm"], req.get("gap", 30))]
-        replies, lines = self._run(setup, until_end=True)
+        replies, lines = self._run(setup, seconds=req["ms"] / 1000.0, until_end=True)
         # burst times are quantised by the sampling loop; the sample interval is not measured on hardware yet
         return {"outcome": "completed", "lines": lines, "setup": setup, "replies": replies, "chip": chip, "path": "rssi",
                 "trace_ms": req["ms"], "note": None if chip == "cc2500" else "levels from the %s are not calibrated" % chip}

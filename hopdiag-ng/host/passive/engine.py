@@ -135,6 +135,8 @@ class Engine:
                "served_by": res.get("served_by"), "lines": len(res.get("lines", [])), "instrument_s": dur}
         if res.get("quality"):
             rec["quality"] = res["quality"]
+        if res.get("integrity"):
+            rec["integrity"] = res["integrity"]
         self.acq.append(rec)
         if res.get("outcome") == "corpus_gap":
             self.model.gap(q, res.get("note"), aid)

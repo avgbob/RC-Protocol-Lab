@@ -164,6 +164,18 @@ Original plan:
   are explained or recorded.
 
 **C1. Contributor-ready XN297 aircraft collection** (separate milestone; **not** blocked by M6 or by the four-chip work)
+- Status, 19 Dec:
+  - guided XN297 collection offline: done (`e0473a8`, test_c1_xn297_collection);
+  - module-bay compatibility source: `302edf29`;
+  - **Windows reproducible build: complete** (Codex `18c6c974`, `1a718d16…c72c`, EdgeTX 2.11.4 rule accepted);
+  - SIM-01 real-port survey fix and SIM-02 per-acquisition integrity: done (test_irx4_nonvirtual);
+  - physical session: `docs/hardware/C1_OPERATOR_SESSION.md`.
+- Acceptance, revised:
+  - install from the radio SD card with Flash ext. Multi (EdgeTX 2.11.4);
+  - HOPDIAG-NG over the module USB port;
+  - a complete guided collection;
+  - restore of normal MultiProtocol from the radio menu;
+  - no unintended RF.
 - Scope: a guided, host-controlled collection of XN297-family toy aircraft (SAYZON / Park10 class) by a non-technical
   contributor, ending in one export. It uses only the parts it needs: the guided steps and readiness, the autonomous
   loop (M3) and the capture-quality checks. Instrument: the IRX4 with `hdng-rx` on the nRF24 at known-format XN297

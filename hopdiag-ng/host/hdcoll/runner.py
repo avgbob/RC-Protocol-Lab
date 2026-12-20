@@ -169,8 +169,16 @@ class Recording:
                     res["quality"] = CQ.acquisition(res.get("lines", []), req)
                 except Exception as e:  # noqa: BLE001
                     res["quality"] = {"verdict": "not-applicable", "reasons": ["quality check failed: %s" % e]}
+                integ = res.get("integrity") or {}
+                if integ.get("lines_lost"):
+                    # lines the module dropped on USB: the capture's content is real, its gaps and absences are not
+                    q = res["quality"] = dict(res["quality"])
+                    q["reasons"] = list(q.get("reasons", [])) + ["usb_lines_lost"]
+                    q["lines_lost_bytes"] = integ.get("usbdrop_bytes")
+                    if q.get("verdict") == "useful-candidate":
+                        q["verdict"] = "degraded"
             rec = {k: res.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len",
-                                           "trace_ms", "bursts", "bursts_without_sync", "quality")}
+                                           "trace_ms", "bursts", "bursts_without_sync", "quality", "integrity")}
             rec.update(request=req, phase=self._phase, instrument=self.id, instrument_kind=r.mode,
                        instrument_name=(r.identity or {}).get("instrument") if (r.identity or {}).get("simulated") else INSTRUMENT_NAMES.get(r.mode, r.mode),
                        provenance=(r.identity or {}).get("provenance") or {"sim": "SIMULATED", "irx4": "LIVE-UNVALIDATED", "mpmv2": "LIVE-UNVALIDATED",

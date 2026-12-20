@@ -1,6 +1,7 @@
 # C1 module-bay compatibility: hdng-rx 0.3.0 for EdgeTX "Flash external Multi"
 
-Status: **source committed, not built reproducibly, not hardware-validated, not authorised for flashing.**
+Status: **source `302edf29`; reproducible Windows build by Codex at `18c6c974`: 27,112 bytes, SHA-256 `1a718d16…c72c`,
+footer `multi-x00001bfd-00030000` (C1 build milestone complete). Not hardware-validated.**
 Compatibility reference: **EdgeTX 2.11.4** (tag `v2.11.4`, commit `10270ad`). Radio: FrSky Taranis Q X7. Module:
 iRangeX IRX4 Plus (STM32F103CB, MULTI STM32 bootloader).
 
@@ -63,8 +64,10 @@ transmitter, would be a larger audit than reusing the two small, self-contained 
 
 ## 4. Checks done here (Linux, compile check only; not the reproducible build)
 
-- arduino-cli 0.32.2, core multi4in1:STM32F1 1.3.1: compiles. 27,088 bytes plus a 48-byte signature = 27,136 bytes.
-  The Linux image hash is not a reference.
+- arduino-cli 0.32.2, core multi4in1:STM32F1 1.3.1: compiles. Application body 27,088 bytes, SHA-256 `91550206…`,
+  **identical to Codex's Windows build**. On Linux the core's own footer hook (`pattern.linux`) was not disabled by
+  the builder, so a second, version-less footer was added (27,136 bytes). This is a builder issue on Linux only and
+  is reported to Codex; the published image is unaffected.
 - `tools/edgetx_multi_check.py` on the Linux image: `multi-x00001bfd-00030000`, **ACCEPTED** for an external module.
 - `test_irx4_firmware_sim`, `test_irx4_link`, `test_identify`, `test_caps3` and `test_irx4_cyrf_dsmbind` pass.
 - Host guided XN297 acquisition unchanged.
