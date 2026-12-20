@@ -1,0 +1,35 @@
+airtime E,S,bind,flight 90.0 98.0 154.0 162.0
+1245479c46 fields 7 8 2 stages [10, 30, 112, 128, 23.5] gap 303.5 start bind/flight 457.5 465.5
+same BB_CAL at PTX: RX setup, wait, condition 1, condition 2 empty/status 320 576 False [True, True]
+124d679c46 fields 7 9 3 stages [10, 30, 112, 144, 31.5] gap 327.5 start bind/flight 481.5 489.5
+same BB_CAL at PTX: RX setup, wait, condition 1, condition 2 empty/status 320 576 False [True, True]
+12ed679c46 fields 7 29 3 stages [10, 30, 112, 464, 31.5] gap 647.5 start bind/flight 801.5 809.5
+same BB_CAL at PTX: RX setup, wait, condition 1, condition 2 empty/status 320 576 True [True, True]
+303.5 field triples 62
+327.5 field triples 66
+647.5 field triples 110
+P051-20261220-053251 16 start p05/median/p95 477 491.5 497 file medians min/median/max 482 491.75 496
+median residuals [26.0, 2.0, -318.0] within 10 us [0, 15, 0]
+P052-20261220-071813 209 start p05/median/p95 481 492 497 file medians min/median/max 487 492.0 494.0
+median residuals [26.5, 2.5, -317.5] within 10 us [0, 206, 0]
+P51-R1-20261220-100101 27 start p05/median/p95 482 493 495 file medians min/median/max 489.0 493.0 494
+median residuals [27.5, 3.5, -316.5] within 10 us [0, 27, 0]
+P51-R2-20261220-105630 1532 start p05/median/p95 481 489.0 497 file medians min/median/max 488 489.0 491.0
+median residuals [23.5, -0.5, -320.5] within 10 us [2, 1488, 0]
+fold 0 counts Counter({'se': 129, 'es': 20, 'ss': 15, 'ee': 2}) bits {'independent': 0.8131, 'delayed': 0.479}
+fold 1 counts Counter({'se': 72, 'es': 67, 'ss': 15, 'ee': 3}) bits {'independent': 1.3757, 'delayed': 0.5262}
+fold 2 counts Counter({'se': 123, 'es': 16, 'ss': 11, 'ee': 2}) bits {'independent': 0.7948, 'delayed': 0.4395}
+F35 fit P(S|E),P(S|S) {'independent': (0.3039832285115304, 0.3039832285115304), 'delayed': (0.9285714285714286, 0.11444141689373297)}
+P052-20261220-071813 Counter({'se': 30, 'ss': 7, 'es': 6}) bits {'independent': 0.8841, 'delayed': 0.6463}
+P51-R2-20261220-105630 Counter({'es': 16, 'ss': 13, 'se': 11}) bits {'independent': 1.3893, 'delayed': 1.1074}
+suppression [(24, 91, 159), (39, 145, 159), (55, 147, 159), (71, 143, 159)]
+on time if queue free 0.11444141689373297 late conditional on empty 0.9193406593406593
+P052-20261220-071813 expected SS given S 4.23 actual 7
+P51-R2-20261220-105630 expected SS given S 2.75 actual 13
+R3 Counter({'es': 610, 'se': 553, 'ss': 123, 'ee': 18}) bits {'independent': 1.1946, 'delayed': 0.4719}
+cross-cycle 0 last 116 0.2341
+cross-cycle 0 both 116 0.1243
+cross-cycle 1 last 109 0.4907
+cross-cycle 1 both 109 0.2064
+cross-cycle 2 last 103 0.2995
+cross-cycle 2 both 103 0.1463

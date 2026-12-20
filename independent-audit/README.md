@@ -1,5 +1,7 @@
 # Independent RF hardware audit
 
+See [PAN2025 and XN297 timing reconciliation](RECONCILIATION.md) for source attribution, timing uncertainty and predictive tests.
+
 ## Access and reproduction
 
 Both repositories were readable. The .heads files pin the initial 17 RC-Protocol-Lab and 45 DIY-Multiprotocol-TX-Module tips. The TSVs index selected model, capture, archive and implementation paths by Git blob and branch, including 23 distinct SGF22 source versions. The snapshot predates the preservation PR. No aircraft source, radio register dump, calibrated RF edge trace or named 303.5 µs reference revision was identified.

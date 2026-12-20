@@ -1,0 +1,15 @@
+871 306ecd1b41cb19ba9b7d05ebbe6ed56243ee39d4747db76f4bfcdd887be40314
+1836 0d37e50427b01150536a2a1a27db8d7b75bdbf6b4a31bf2b83375a64f3e86324
+875 94a1273d532673e25e5bd33885f2fac493073157ed3492107eb12ff6c3d82ac2
+XN297L_SDK_V1.0.6/01_SDK/2M_1M/3_LINE_SPI/enchanced_mode/src/rx/rf.c
+343 uint8_t BB_cal_data[]	= {0x12,0xED,0x67,0x9C,0x46};
+368 RF_WriteBuf(W_REGISTER + BB_CAL,    BB_cal_data,  sizeof(BB_cal_data));
+378 RF_WriteReg(W_REGISTER + EN_AA,     0x01);							// Enable Auto.Ack:Pipe0
+389 #if(EN_ACK_PAYLOAD == 1)
+407 uint8_t BB_cal_data[]	= {0x12,0xED,0x67,0x9C,0x46};
+425 RF_WriteBuf(W_REGISTER + BB_CAL,    BB_cal_data,  sizeof(BB_cal_data));
+303.5 literal in C/headers []
+1582 6652b39a9f5081483a0752bc518a6cd6fd46043a04b6667a9aebdf1e55923c65
+105 1b2d945a31acdec3ea1efe9af96cebca66539c82224c423c696ea589821d4c57
+105 BB_CAL initializer lines Counter({(b'0x12', b'0xED', b'0x67', b'0x9C', b'0x46'): 150, (b'0x12', b'0xEC', b'0x6F', b'0xA1', b'0x46'): 50}) timing literals []
+875 BB_CAL initializer lines Counter({(b'0x12', b'0xED', b'0x67', b'0x9C', b'0x46'): 150, (b'0x12', b'0xEC', b'0x6F', b'0xA1', b'0x46'): 50}) timing literals []
