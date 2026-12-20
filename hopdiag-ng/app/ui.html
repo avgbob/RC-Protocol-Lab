@@ -190,8 +190,13 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
   ${corp.length?`<label class="in"><input type="radio" name="mode" value="replay"> <span><b>Recorded corpus</b>: replays captures of an earlier investigation (made with another instrument).</span></label>
   <div class="sub" data-m="replay" hidden><label for="corpus">Corpus</label><select id="corpus">${corp.map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>`:""}
  </fieldset>
- <label for="secs">2. Seconds per capture</label><input type="number" id="secs" min="1" max="20" value="4" style="width:6rem"> <span class="mut small">Longer captures see rarer frames; the session takes longer.</span>
- <p class="small mut">3. During the session the application asks you for each physical step (switch the transmitter on, move a control) and waits for you.</p>
+ <p class="small">2. HOPDIAG-NG chooses the channels, bit rates, sync words and capture lengths itself, from what it measures. After the guided steps it keeps taking the receive-only captures that still add information, and stops by itself.</p>
+ <p class="small mut">3. It asks you only for physical steps (switch the transmitter on, bind, move a control) and waits for you.</p>
+ <details><summary class="small">Advanced settings</summary>
+  <label for="secs">Default seconds per capture</label><input type="number" id="secs" min="1" max="20" value="4" style="width:6rem">
+  <label class="in"><input type="checkbox" id="auto" checked> Continue automatically with follow-up captures after the guided steps</label>
+  <label for="lbud">Most follow-up captures</label><input type="number" id="lbud" min="0" max="64" value="16" style="width:6rem">
+ </details>
  <p><button>Start session</button> <button type="button" class="sec" id="wc">Cancel</button></p></form>`;
  const subs=()=>{const m=w.querySelector("input[name=mode]:checked").value;w.querySelectorAll(".sub").forEach(d=>d.hidden=d.dataset.m!==m);if(m==="irx4"&&!$("#port").options.length)scan();};
  w.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=subs);if(pre==="irx4"){w.querySelector("input[value=irx4]").checked=true;}subs();
@@ -200,7 +205,7 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
  $("#scan").onclick=scan;
  $("#probe").onclick=act(async()=>{const port=$("#port").value;const t=prompt(`Testing a port opens it and sends one "info" question.\nType exactly:  I approve opening ${port}`);if(t===null)return;const r=await api("probe","POST",{port,confirm:t});$("#probeout").innerHTML=r.ok?`<div class="banner">${r.identity.sim?`<b>A simulator answered on this port, not a module</b> (${esc(r.identity.sim)} ${esc(r.identity.model)})`:`<b>Receive-only firmware found</b> (module firmware ${esc(r.identity.fw)})`}. Radio chips answering: ${Object.entries(r.identity.chips).map(([k,v])=>esc(k)+(v?" yes":" NO")).join(", ")}.</div>`:`<div class="err" role="alert">${esc(r.message)}</div>`;});
  $("#wc").onclick=()=>w.innerHTML="";
- $("#wf").onsubmit=act(async()=>{const m=w.querySelector("input[name=mode]:checked").value;const b={mode:m,seconds:+$("#secs").value};
+ $("#wf").onsubmit=act(async()=>{const m=w.querySelector("input[name=mode]:checked").value;const b={mode:m,seconds:+$("#secs").value,autonomous:$("#auto").checked,loop_budget:+$("#lbud").value};
   if(m==="sim")b.world=$("#world").value;if(m==="replay")b.corpus=$("#corpus").value;
   if(m==="mpmv2"){b.port=$("#bport").value.trim();b.mpmv2_dir=$("#bdir").value.trim();b.checks={bench_rx:$("#k_bench_rx").checked};}
   if(m==="irx4"){b.port=$("#port").value;b.checks={firmware:$("#k_firmware").checked,no_model:$("#k_no_model").checked,props:$("#k_props").checked};}
@@ -208,7 +213,12 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
  w.scrollIntoView({behavior:"smooth"});w.querySelector("input").focus();}
 /* ---------------------------------------------------------------- running session */
 let lastPrompt="";
-async function runView(){main.innerHTML=`<div id="rv"></div>`;lastPrompt="";await drawRun();timer=setInterval(()=>drawRun().catch(()=>{}),900);}
+let termNext=0,termSess=null;
+async function runView(){main.innerHTML=`<div id="rv"></div><details class="card" id="term"><summary>Live terminal (instrument transcript, for troubleshooting)</summary><pre id="termout" style="max-height:22rem;overflow:auto;font-size:.78rem;white-space:pre-wrap" aria-live="off"></pre></details>`;
+ lastPrompt="";termNext=0;termSess=null;await drawRun();timer=setInterval(()=>{drawRun().catch(()=>{});if($("#term")&&$("#term").open)drawTerm().catch(()=>{});},900);
+ $("#term").ontoggle=()=>{if($("#term").open)drawTerm().catch(()=>{});};}
+async function drawTerm(){const o=$("#termout");if(!o)return;const t=await api("terminal?after="+termNext);if(t.session!==termSess){termSess=t.session;termNext=0;o.textContent="";if(t.session&&t.next&&!t.lines.length)return;}
+ if(t.lines.length){const atEnd=o.scrollTop+o.clientHeight>=o.scrollHeight-8;o.textContent+=t.lines.join("\n")+"\n";termNext=t.next;const L=o.textContent.split("\n");if(L.length>3000)o.textContent=L.slice(-3000).join("\n");if(atEnd)o.scrollTop=o.scrollHeight;}}
 function reqText(r){if(!r)return "idle";const q=r.request;const hz=q.rate?(q.rate>=1e6?q.rate/1e6+" Mbit/s":q.rate/1000+" kbit/s"):"";
  if(q.kind==="rssiscan")return `Energy survey, ${2400+q.first} to ${2400+q.last} MHz, ${q.ms} ms per channel, threshold ${q.min_dbm} dBm`;
  if(q.kind==="rssitrace")return `Energy trace on ${2400+q.ch} MHz for ${q.ms} ms, threshold ${q.min_dbm} dBm`;
@@ -225,6 +235,7 @@ async function drawRun(){const st=await api("state");const r=st.running||st.last
  const nx=r.next?`<div class="card"><h3>Next best capture</h3><p><b>${esc(r.next.choice)}</b></p><p class="small"><span class="mut">Question:</span> ${esc(r.next.question)}<br><span class="mut">Why this one:</span> ${esc(r.next.reason)}</p></div>`:"";
  el.innerHTML=head+(r.error?`<div class="err" role="alert"><b>Stopped with an error.</b> ${esc(r.error)}<br><span class="small">Everything captured before the error is kept. You can resume the session from its results page.</span></div>`:"")+
  `<div id="pbox">${prompt}</div><div class="grid g3"><div class="tile"><span class="small mut">Elapsed</span><b>${fmtT(r.elapsed_s)}</b></div><div class="tile"><span class="small mut">Captures stored</span><b>${r.captures}</b><span class="small mut">budget ${r.budget.used} of ${r.budget.max}${r.stored_replayed?`, ${r.stored_replayed} from stored`:""}</span></div><div class="tile"><span class="small mut">Operator state</span><b style="font-size:1.05rem">${esc(r.phase||"not started")}</b></div></div>
+ ${r.autonomous&&r.autonomous.enabled?`<div class="card" style="margin-top:14px"><h3>Automatic follow-up</h3>${r.autonomous.journal?`<p><b>Done.</b> ${esc(r.autonomous.journal.established_before.length+" → "+r.autonomous.journal.established_after.length)} link properties established with ${r.autonomous.journal.acquisitions} more capture(s): ${Object.entries(r.autonomous.journal.counts).map(([k,v])=>esc(v+" "+k)).join(", ")}.<br><span class="small mut">Stopped because: ${esc(r.autonomous.journal.stop)}</span></p>`:r.autonomous.last?`<p aria-live="polite">${esc(r.autonomous.last)}</p>`:'<p class="mut">Starts after the guided steps.</p>'}${r.reconnects&&r.reconnects.length?`<p class="small">Reconnected automatically ${r.reconnects.filter(x=>x.ok).length} time(s); nothing captured was lost.</p>`:""}</div>`:""}
  <div class="card" style="margin-top:14px"><h3>Module is doing now</h3><p aria-live="polite">${esc(reqText(r.current))}${r.current?` <span class="mut small">(${fmtT(r.current.running_s)})</span>`:""}</p></div>
  <div class="grid g2">${nx}<div class="card"><h3>Findings so far</h3>${r.findings.length?`<table><tbody>${r.findings.slice(-12).reverse().map(f=>`<tr><td>${lab(f.label)}</td><td>${esc(f.statement)}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">Nothing yet.</p>'}</div></div>
  <details class="card"><summary>Activity log</summary><table><tbody>${r.progress.slice().reverse().map(p=>`<tr><td class="mut small">${esc(p.stage||"")}</td><td class="small">${esc(p.msg||"")}</td></tr>`).join("")}</tbody></table></details>`;

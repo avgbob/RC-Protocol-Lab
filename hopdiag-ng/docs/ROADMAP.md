@@ -58,7 +58,7 @@ validation; nothing below has run on an IRX4 with `hdng-rx`. **Missing** = not i
 | Host link, receive-only command allowlist, transcript format | Done (pty, firmware-core pipes) | `host/irx4/link.py`; `test_irx4_firmware_sim` §4 drives the C firmware core as the module |
 | Port-open safety (no 1200-baud touch, no "1EAF") | Done (source) | `identify.py` docstring, board core `usb_serial.cpp` |
 | **USB throughput and loss under capture load** | **HW** | Long `rxraw` at the highest packet rate: `usbdrop=0`, `drop=0`; the `micros()` jitter checks H4–H9 |
-| Disconnect / reconnect during a session | **Missing** (host) | A session must end as `device_error` with what it had, and resume only after re-identification |
+| Disconnect / reconnect during a session | Done (host, sim); **HW** | Automatic reconnect on the IRX4 re-runs identification (`_open_irx4(reopen=True)`); see 1.6 |
 
 ### 1.4 Receive paths (per chip)
 
@@ -88,8 +88,10 @@ Obstacles and upstream sources are tabulated in Grok's `HOPDIAG_ROADMAP_DELTA_AU
 | Follow-up planner: missing properties → receive-only acquisitions or explicit abstention | Done (sim) | `host/hdcoll/followup.py` (hdng-followup-plan/2), lineage replay in `runner.py` |
 | Hypothesis layer: naming rule, discriminating next experiment | Done (sim, corpus) | `host/hypotheses/hyp.py` (hypotheses/5); corpus 4 correct / 0 incorrect / 48 abstained |
 | Independent acceptance (Grok cfa5d7d, latest run by Codex at `97f4a55`) | Measured | False identifications 0 (pass); abstention 10/10 but over-abstention 2/2 (fail); limitations 4/4 (pass); integrity 2 fixtures (undeclared emulated imports); **discovery 0.447 (fail)**; correct identifications 0/2 (fail) |
-| **Closed loop across acquisitions** | **Missing** | Today a follow-up needs the operator to start it. Needed: an autonomous mode that runs the planner's next receive-only acquisitions in the same session, within a budget the operator sets once. It stops for physical state changes (operator prompt) and for any abstention |
-| **Per-acquisition quality check in the session** | **Missing** | Reuse the capture-check spec (integrity vs information, identity attribution, abstention) on each `hdng-rx` capture, to repeat or redirect automatically |
+| Closed loop across acquisitions | **Done (sim, replay); HW** | `host/hdcoll/autoloop.py` (hdng-autoloop/1). After discovery it plans and runs the receive-only captures that still add information, classifies each as useful / insufficient / failed / instrument-limited, and retries with bounds (longer captures; at most one re-bind retry). It has a hard acquisition budget and journals every choice with its reason. It prompts only for physical states, and a stored re-analysis repeats it exactly. `test_autoloop.py` |
+| Per-acquisition quality check in the session | **Done (sim)** | `capture_check.acquisition()` (hdng-acquisition-quality/1, Python extension of the spec's integrity and attribution stages), stored with every capture |
+| Disconnect recovery | **Done (sim, injected); HW** | Two automatic reconnects, then an operator prompt (a physical check); bounded retries per request; captures kept |
+| GUI: automatic settings, loop progress, live terminal | **Done** | No RF settings on the start form (advanced: capture length, loop on/off, budget); loop card; read-only transcript terminal (`/api/terminal`) |
 | Engine gaps owned on the RX side | **Missing** | sync alignment (ACC-04/10), frame reconstruction for varying payloads (ACC-04/05), trivial-address rate discovery (ACC-07), identity-dependent channels (ACC-11). These are what holds discovery at 0.447 |
 | Statistical confidence model | Not ours | Grok's specification first; only conservative interim rules on the RX side |
 
@@ -125,7 +127,26 @@ Obstacles and upstream sources are tabulated in Grok's `HOPDIAG_ROADMAP_DELTA_AU
 - Cross-check against the Sonoff on the same transmitter.
 - Exit: every item recorded as passed / failed / limited; no claim beyond what was observed.
 
-**M3. Closed-loop collection** (software, while M1/M2 wait for the operator)
+**M3. Closed-loop collection: DONE offline (checkpoint below); hardware pending M1/M2.**
+
+| Simulated world (development) | Established link properties (of 9) | Loop captures | Classes | Stop |
+|---|---|---|---|---|
+| demo250k | 5 → 8 | 2 | useful 3 | every property is established or settled |
+| single125k | 5 → 8 | 2 | useful 3 | every property is established or settled |
+| packed_dev | 5 → 7 | 5 | useful 3, insufficient 3 | no new information in 2 consecutive rounds |
+| dualsync_dev | 6 → 7 | 3 | useful 2, insufficient 2 | no feasible experiment left |
+| gfsk250k | 3 → 4 | 4 | useful 2, insufficient 3 | no new information in 2 consecutive rounds |
+| xn297_1m | 0 → 0 | 0 | insufficient 1 | no feasible experiment left |
+| esb1m | 0 → 0 | 0 | insufficient 1 | no feasible experiment left |
+| dsss1m | 0 → 0 | 0 | insufficient 1 | no feasible experiment left |
+| spread | 0 → 0 | 0 | insufficient 1 | no feasible experiment left |
+
+Transmitters whose link discovery found gain 1 to 3 properties. Where discovery finds no trustworthy bit rate and sync
+word (fast ESB, DSSS, energy-only, XN297 at 1 Mbit/s), the loop makes **no** capture and records why: that gap is M4 /
+the receive-path work, not the loop. On the real 18 Dec replay it acquires nothing and changes no finding. Source:
+`results/autoloop_20261219/eval.json`.
+
+Original plan:
 - Autonomous follow-up mode with a session budget.
 - Per-acquisition capture check on `hdng-rx` captures.
 - Disconnect handling.

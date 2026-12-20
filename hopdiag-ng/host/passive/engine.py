@@ -133,6 +133,8 @@ class Engine:
         rec = {"id": aid, "question": q, "phase": self.phase, "request": req, "reason": reason,
                "outcome": res.get("outcome"), "note": res.get("note"), "setup": res.get("setup"),
                "served_by": res.get("served_by"), "lines": len(res.get("lines", [])), "instrument_s": dur}
+        if res.get("quality"):
+            rec["quality"] = res["quality"]
         self.acq.append(rec)
         if res.get("outcome") == "corpus_gap":
             self.model.gap(q, res.get("note"), aid)

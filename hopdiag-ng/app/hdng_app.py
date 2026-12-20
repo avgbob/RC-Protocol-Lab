@@ -119,6 +119,21 @@ def api(method, path, q, body):
                 "sim_worlds": RN.SIM_WORLDS, "corpora": sorted(APP["corpora"]), "capabilities": CAPS, "checks": CHECKS,
                 "instruments": instruments(),
                 "allowlist": sorted(L.ALLOWED)}
+    if p == ["terminal"] and method == "GET":
+        # the live terminal: the current (or last) session's instrument transcript, read-only, from line `after`
+        r = APP["runner"]
+        if r is None:
+            return {"lines": [], "next": 0, "session": None}
+        try:
+            after = max(0, int((q.get("after") or ["0"])[0]))
+        except (TypeError, ValueError, AttributeError):
+            after = 0
+        path = r.session.transcript_path()
+        lines = []
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                lines = f.read().splitlines()
+        return {"session": r.session.id, "lines": lines[after:after + 400], "next": min(len(lines), after + 400), "total": len(lines)}
     if p == ["hwdiag"] and method == "POST":
         import hwdiag as HW  # noqa: PLC0415
         return HW.run(st.root)                                # opens nothing; saves the report in the Collections folder
@@ -428,6 +443,10 @@ def start_session(c, body):
         ctl = [tuple(x) for x in (c.meta().get("controls") or [])]
         seconds = min(20.0, max(1.0, float(body.get("seconds", 4.0))))
         kw = {"controls": ctl, "seconds": seconds, "budget": int(body.get("budget", 120)), "auto_operator": bool(body.get("auto_operator"))}
+        # autonomous follow-up loop: on unless switched off (advanced), never in an explicit follow-up session
+        autonomous = mode in ("sim", "irx4", "mpmv2") and body.get("autonomous", True) is not False and not body.get("followup_of")
+        loop_budget = max(0, min(64, int(body.get("loop_budget", 16))))
+        kw["autonomous"], kw["loop_budget"] = autonomous, loop_budget
         inst = {"kind": mode}
         if mode == "sim":
             if body.get("world") not in RN.SIM_WORLDS:
@@ -472,6 +491,7 @@ def start_session(c, body):
             kw["resume"] = True
         else:
             s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst},
+                                           "autonomous": autonomous, "loop_budget": loop_budget,
                                            **({"followup_of": body["followup_of"]} if body.get("followup_of") else {})})
         r = RN.Runner(s, mode, **kw)
         APP["runner"] = r

@@ -89,10 +89,15 @@ try:
         check(ports is None or ports.get("opened") == 0, "the port list is read from the device list; no port opened")
         pass
         pg.check("input[value=sim]")
+        check("chooses the channels, bit rates, sync words and capture lengths itself" in pg.inner_text("#wf")
+              and not pg.locator("#secs").is_visible(), "the start form needs no RF settings; capture length is an advanced setting")
+        pg.click("text=Advanced settings")
+        check(pg.locator("#auto").is_checked(), "automatic follow-up captures are on by default")
         pg.fill("#secs", "2")
         pg.click("#wf button:not([type=button])")
         pg.wait_for_selector("text=Capture session")
         prompts, paused, shot_run = 0, False, False
+        pg.click("#term summary")                      # the live terminal stays open across redraws
         t0 = time.time()
         while time.time() - t0 < 240:
             if pg.locator("text=View results").count():
@@ -127,6 +132,13 @@ try:
                 pg.click("#pz")
             time.sleep(0.25)
         check(pg.locator("text=View results").count() == 1 and prompts >= 6, "simulated session ran to the end with %d operator prompts" % prompts)
+        pg.wait_for_timeout(1500)
+        auto_txt = pg.inner_text("main")
+        check("Automatic follow-up" in auto_txt and "link properties established" in auto_txt and "Stopped because" in auto_txt,
+              "the automatic follow-up card reports what it established and why it stopped")
+        term = pg.inner_text("#termout")
+        check(pg.evaluate("document.getElementById('term').open") and term.count("\n") > 20 and ("rxraw" in term or "rssiscan" in term),
+              "the live terminal stayed open and shows the instrument transcript (%d lines)" % term.count("\n"))
         pg.click("text=View results")
         pg.wait_for_selector("text=Channel activity")
         body = pg.inner_text("main")

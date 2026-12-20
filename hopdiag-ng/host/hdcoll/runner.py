@@ -94,7 +94,7 @@ class Stored:
     def take(self):
         rec, lines = self.items[self.i]
         self.i += 1
-        res = {k: rec.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len", "trace_ms") if rec.get(k) is not None}
+        res = {k: rec.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len", "trace_ms", "quality") if rec.get(k) is not None}
         res["lines"] = lines
         res["stored_capture"] = rec["id"]
         return res
@@ -158,13 +158,19 @@ class Recording:
             if self.stored is not None and not r.went_live:
                 r.went_live = True
                 r.note("continuing on the instrument after %d stored captures" % self.stored.i)
-            while True:
+            for _ in range(4):                 # bounded: a request that keeps failing is recorded as failed
                 res = self.inner.acquire(req)
                 if res.get("outcome") in ("no_response", "device_error") and r.recover(res):
                     continue
                 break
+            if res.get("outcome") == "completed":       # capture quality, computed once on the raw lines (kept with the capture)
+                try:
+                    import capture_check as CQ  # noqa: PLC0415
+                    res["quality"] = CQ.acquisition(res.get("lines", []), req)
+                except Exception as e:  # noqa: BLE001
+                    res["quality"] = {"verdict": "not-applicable", "reasons": ["quality check failed: %s" % e]}
             rec = {k: res.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len",
-                                           "trace_ms", "bursts", "bursts_without_sync")}
+                                           "trace_ms", "bursts", "bursts_without_sync", "quality")}
             rec.update(request=req, phase=self._phase, instrument=self.id, instrument_kind=r.mode,
                        instrument_name=(r.identity or {}).get("instrument") if (r.identity or {}).get("simulated") else INSTRUMENT_NAMES.get(r.mode, r.mode),
                        provenance=(r.identity or {}).get("provenance") or {"sim": "SIMULATED", "irx4": "LIVE-UNVALIDATED", "mpmv2": "LIVE-UNVALIDATED",
@@ -196,8 +202,20 @@ def sim_identity(kv):
 
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
-                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None):
+                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None,
+                 autonomous=None, loop_budget=None, auto_reconnects=2, reconnect_wait_s=1.0):
         super().__init__(daemon=True)
+        st = session.meta().get("settings") or {}
+        # the autonomous loop: switched on by the caller (the application does so for new sessions by default); a
+        # re-analysis repeats it exactly when the session ran it (the decision is stored in the session's settings)
+        if mode == "stored":
+            self.autonomous = bool(st.get("autonomous"))
+            self.loop_budget = st.get("loop_budget")
+        else:
+            self.autonomous = bool(autonomous) and mode in ("irx4", "sim", "mpmv2", "replay")
+            self.loop_budget = loop_budget
+        self.loop_journal, self.loop_last = None, None
+        self.auto_reconnects, self.reconnect_wait_s, self.reconnects = auto_reconnects, reconnect_wait_s, []
         self.parent, self.followup_requests, self.followup_plan = parent, followup, None
         self.mpmv2_dir = mpmv2_dir
         self.session, self.mode, self.controls = session, mode, controls or []
@@ -300,8 +318,36 @@ class Runner(threading.Thread):
         self.note("%s -> %s" % (prompt, ans))
         return ans != "skip"
 
+    def _reopen(self):
+        """reopen the instrument after it stopped answering (the captures so far are stored and kept)"""
+        if self.mode == "irx4":
+            self._open_irx4(reopen=True)
+            return
+        if self.mode == "sim" and getattr(self, "_reopen_sim", None):
+            self._reopen_sim()
+            return
+        raise RuntimeError("automatic reconnect is not available for the %s instrument" % self.mode)
+
     def recover(self, res):
-        """the instrument stopped answering: keep everything, ask the operator, reopen the port on retry"""
+        """the instrument stopped answering: keep everything; reconnect automatically a bounded number of times, then
+        ask the operator (a cable or power check is a physical action), reopen the port on retry"""
+        if self.mode not in ("irx4", "sim", "mpmv2"):
+            return False
+        for i in range(self.auto_reconnects):
+            if self._halt.is_set():
+                return False
+            self.status = "reconnecting"
+            self.note("instrument not answering (%s); automatic reconnect %d of %d" % (res.get("outcome"), i + 1, self.auto_reconnects))
+            time.sleep(self.reconnect_wait_s)
+            try:
+                self._reopen()
+                self.reconnects.append({"t_s": round(time.time() - self.started, 1), "attempt": i + 1, "ok": True})
+                self.note("reconnected; continuing (captures so far kept)")
+                self.status = "running"
+                return True
+            except Exception as e:  # noqa: BLE001
+                self.reconnects.append({"t_s": round(time.time() - self.started, 1), "attempt": i + 1, "ok": False, "error": str(e)})
+        self.status = "running"
         if self.mode != "irx4" or self.auto:
             return False
         self.status = "disconnected"
@@ -442,6 +488,18 @@ class Runner(threading.Thread):
                 import extra_stages  # noqa: PLC0415
                 extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
                 res = eng.result()
+            if self.autonomous and not self._halt.is_set():
+                import autoloop as AL  # noqa: PLC0415
+                loop_mode = s.meta().get("mode") if self.mode == "stored" else self.mode
+
+                def _ln(m):
+                    self.loop_last = m
+                    self.note(m)
+                self.status = "running (autonomous)"
+                self.loop_journal = AL.run(eng, loop_mode, note=_ln, budget=self.loop_budget, session_id=s.id,
+                                           halted=self._halt.is_set)
+                self.status = "running"
+                res = eng.result()
             import followup as FU  # noqa: PLC0415
             import store as ST  # noqa: PLC0415
             for prior in self.prior_followups:          # earlier follow-ups of the lineage, from their stored captures
@@ -525,6 +583,11 @@ class Runner(threading.Thread):
                 "next": {"question": last["question"], "choice": last["choice"], "reason": last["reason"],
                          "info_bits": last.get("info_bits")} if last else None,
                 "budget": {"used": len(eng.acq) if eng else 0, "max": self.budget},
+                "autonomous": {"enabled": self.autonomous, "last": self.loop_last,
+                               "journal": ({k: self.loop_journal[k] for k in ("stop", "counts", "established_before",
+                                                                              "established_after", "acquisitions")}
+                                           if self.loop_journal else None)},
+                "reconnects": self.reconnects,
                 "progress": self.progress[-80:], "files": self.files}
 
 

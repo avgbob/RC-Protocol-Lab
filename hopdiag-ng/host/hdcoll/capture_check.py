@@ -311,3 +311,34 @@ def public(r):
 if __name__ == "__main__":       # capture_check.py FILE STEP [CONTROL]
     t = open(sys.argv[1], encoding="utf-8", errors="replace", newline="").read()
     print(json.dumps(public(check(t, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)), indent=1, default=str))
+
+
+# ---------------------------------------------------------------------- live acquisitions (Python-only extension)
+ACQ_FORMAT = "hdng-acquisition-quality/1"
+
+
+def acquisition(lines, request):
+    """quality of ONE host-controlled acquisition (an IRX4 / MPM-v2 capture), outside spec 2.1.0 and not mirrored in
+    JavaScript. It reuses the specification's stage-4 integrity rules and stage-2 identity attribution, without a
+    guided step: the session's experiment question is judged by the autonomous loop, not here.
+    -> {"format", "verdict": useful-candidate | insufficient | undetermined | not-applicable, "reasons", "packets",
+        "identities"}"""
+    kind = (request or {}).get("kind")
+    if kind != "rxraw":
+        return {"format": ACQ_FORMAT, "verdict": "not-applicable", "reasons": [], "packets": None, "identities": {}}
+    text = "\n".join(lines or []) + ("\n" if lines else "")
+    p, _ = formats.detect(text) if lines else (None, None)
+    if not p:
+        return {"format": ACQ_FORMAT, "verdict": "insufficient", "reasons": ["too_few_packets"], "packets": 0, "identities": {}}
+    d = p.parse(text)
+    q = d.get("quality", {})
+    frames = [{"ch": r.get("ch"), "data": r["data"], "addr": None, "dt": r.get("dt_us")} for r in d["records"]]
+    out = {"format": ACQ_FORMAT, "packets": len(frames),
+           "identities": {"%s:%s" % k: v for k, v in substantial(frames).items()}}
+    if q.get("malformed", 0) / max(1, q.get("record_lines", 0)) > T["max_malformed_share"]:
+        return dict(out, verdict="insufficient", reasons=["garbled"])
+    if len(frames) < T["min_packets"]:
+        return dict(out, verdict="insufficient", reasons=["too_few_packets"])
+    if dominant(frames) is None:
+        return dict(out, verdict="undetermined", reasons=["attribution_uncertain"])
+    return dict(out, verdict="useful-candidate", reasons=[])
