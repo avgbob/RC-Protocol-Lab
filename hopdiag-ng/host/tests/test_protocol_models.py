@@ -1,0 +1,104 @@
+﻿"""Focused offline regression for source hypotheses, abstention and provenance."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / 'protocol_models'))
+from build_census import build, OUT  # noqa: E402
+from predict import assess  # noqa: E402
+
+
+def candidate(report, family, subtype):
+    return next(c for c in report['candidates'] if c['family'] == family and c['subtype'] == subtype)
+
+
+class Models(unittest.TestCase):
+    def test_census_complete_and_reproducible(self):
+        c = build()
+        self.assertEqual((c['protocol_count'], c['subtype_record_count']), (107, 280))
+        self.assertEqual(json.loads(OUT.read_text(encoding='utf-8')), c)
+        self.assertEqual(sum(len(p['subtypes']) for p in c['protocols']), 280)
+        self.assertEqual(sum(p['source_review'] == 'function_reviewed' for p in c['protocols']), 5)
+        self.assertTrue(all(not p['stock_transmitter_validated'] for p in c['protocols']))
+
+    def test_f35_reuses_identity_rule_and_keeps_unknown(self):
+        r = assess({'bind_payload_hex': 'a0000000000800b1', 'bind_evidence_id': 'bind-1'})
+        f = candidate(r, 'SGF22/F35', 'F35')
+        self.assertEqual(f['operational_address_hex'], '550800b1fd')
+        self.assertEqual(f['predicted_traversal'], [12, 57, 42, 27])
+        self.assertEqual(f['prediction_evidence']['identity_evidence_id'], 'bind-1')
+        self.assertFalse(f['prediction_evidence']['stock_transmitter_validated'])
+        self.assertEqual(r['unknown_protocol']['status'], 'open')
+        self.assertIsNone(r['selected_protocol'])
+        self.assertFalse(r['transmission_authorized'])
+
+    def test_bayang_variants_and_changed_identity(self):
+        a = assess({'identity_hex': '1020304050', 'identity_evidence_id': 'id-a'})
+        b = assess({'identity_hex': '1020304150', 'identity_evidence_id': 'id-b'})
+        std = candidate(a, 'Bayang', 'Std')
+        self.assertEqual(std['predicted_traversal'], [0, 16, 48, 80])
+        self.assertEqual(std['operational_address_hex'], '1020304050')
+        self.assertEqual(candidate(a, 'Bayang', 'DHD D4')['predicted_traversal'][0], 1)
+        self.assertNotEqual(std['candidate_channels'], candidate(b, 'Bayang', 'Std')['candidate_channels'])
+
+    def test_cx10_h8_flysky_distinct_identities(self):
+        a = assess({'identity_hex': '12213456', 'identity_evidence_id': 'i1'})
+        b = assess({'identity_hex': '23224567', 'identity_evidence_id': 'i2'})
+        cx = candidate(a, 'CX10', 'common')
+        self.assertEqual(cx['predicted_traversal'], [5, 23, 46, 66])
+        self.assertEqual(cx['operational_address_hex'], 'cccccccccc')
+        for family, subtype in [('CX10', 'common'), ('H8 3D', 'Std'), ('FlySky', 'Std')]:
+            self.assertNotEqual(candidate(a, family, subtype)['predicted_traversal'],
+                                candidate(b, family, subtype)['predicted_traversal'])
+        self.assertEqual(len(candidate(a, 'FlySky', 'Std')['predicted_traversal']), 16)
+
+    def test_missing_incompatible_wrong_label_and_contradiction(self):
+        empty = assess({})
+        self.assertTrue(all(c['missing_inputs'] for c in empty['candidates']))
+        self.assertTrue(all(c['passive_requests'] for c in empty['candidates']))
+        obs = {'identity_hex': '12213456', 'identity_evidence_id': 'i1', 'filename': 'CX10.txt',
+               'label': 'CX10', 'channels': [{'channel': 120, 'phase': 'operational', 'evidence_id': 'rf-1'}]}
+        r = assess(obs)
+        self.assertEqual(candidate(r, 'CX10', 'common')['status'], 'contradicted')
+        self.assertEqual(candidate(r, 'CX10', 'common')['contradictions'][0]['evidence_id'], 'rf-1')
+        self.assertEqual(r, assess({k: v for k, v in obs.items() if k not in ('filename', 'label')}))
+        obs['channels'][0]['phase'] = 'bind'
+        self.assertEqual(candidate(assess(obs), 'CX10', 'common')['status'], 'hypothesis')
+        bad = assess({'identity_hex': '12513456', 'identity_evidence_id': 'i2'})
+        self.assertIn('identity_compatible_with_source_rule', candidate(bad, 'CX10', 'common')['missing_inputs'])
+
+    def test_recorded_decoded_payload_bind_is_not_rf_confirmation(self):
+        capture = HERE.parent.parent / 'research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt'
+        # The original public text is a decoded-payload log. Its filename is never model input.
+        self.assertEqual(hashlib.sha256(capture.read_bytes()).hexdigest(),
+                         'ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8')
+        import re
+        match = re.search(r'P\(8\)=\s*(A0(?:\s+[0-9A-F]{2}){7})', capture.read_text(errors='replace'))
+        self.assertIsNotNone(match)
+        r = assess({'bind_payload_hex': match.group(1).replace(' ', ''), 'bind_evidence_id': 'recorded-bind-1'})
+        f = candidate(r, 'SGF22/F35', 'F35')
+        self.assertEqual(f['operational_address_hex'], '5508009214')
+        self.assertEqual(f['predicted_traversal'], [24, 39, 55, 71])
+        self.assertEqual(f['status'], 'hypothesis')
+        self.assertFalse(f['prediction_evidence']['stock_transmitter_validated'])
+        self.assertTrue(r['ranked_experiments'])
+    def test_invalid_evidence_and_determinism(self):
+        for obs in ({'identity_hex': '1234'},
+                    {'bind_payload_hex': 'a0000000000800b1'},
+                    {'identity_hex': '12213456', 'identity_evidence_id': 'i',
+                     'channels': [{'channel': 10, 'phase': 'operational'}]}):
+            with self.assertRaises(ValueError):
+                assess(obs)
+        obs = {'identity_hex': '12213456', 'identity_evidence_id': 'i'}
+        self.assertEqual(hashlib.sha256(json.dumps(assess(obs), sort_keys=True).encode()).hexdigest(),
+                         hashlib.sha256(json.dumps(assess(obs), sort_keys=True).encode()).hexdigest())
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+
+

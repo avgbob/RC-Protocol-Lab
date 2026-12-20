@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / 'host/third_party/hopdiag_fingerprints_db/protocol_fingerprints.json'
 OUT = Path(__file__).with_name('census.json')
+REVIEWS = json.loads(Path(__file__).with_name('reviewed_rules.json').read_text(encoding='utf-8-sig'))
 
 
 def build() -> dict:
@@ -23,6 +24,7 @@ def build() -> dict:
         assigned.add(name)
         hop = p['features']['frequency_hopping']
         address = p['features']['addresses']
+        review = REVIEWS.get(name)
         records.append({
             'protocol_id': p['protocol_id'], 'name': name,
             'source': {'repository': db['metadata']['upstream_repository'], 'commit': upstream,
@@ -31,11 +33,15 @@ def build() -> dict:
             'subtypes': [{'record_id': s['record_id'], 'index': s['subtype_index'],
                           'name': s['subtype_name'], 'rf_chipset': s['rf_chipset'],
                           'emulated_chipset': s['emulated_chipset']} for s in owned],
-            'classification': ['unknown_or_unsupported'], 'source_review': 'pending',
+            'classification': review['classification'] if review else ['unknown_or_unsupported'],
+            'source_review': 'function_reviewed' if review else 'pending',
+            'reviewed_function': review['reviewed_function'] if review else None,
+            'predictor': review['predictor'] if review else None,
             'extractor_hints': {'hopping_status': hop['status'],
                                 'hopping_algorithm': (hop.get('value') or {}).get('hopping_algorithm'),
                                 'address_status': address['status']},
-            'required_inputs': [], 'evidence_level': 'SOURCE_EXTRACT_ONLY',
+            'required_inputs': review['required_inputs'] if review else [],
+            'evidence_level': 'MULTIPROTOCOL_SOURCE_DERIVED' if review else 'SOURCE_EXTRACT_ONLY',
             'stock_transmitter_validated': False,
         })
     return {'schema': 'hdng-protocol-census/1', 'source_database_sha256': hashlib.sha256(DB.read_bytes()).hexdigest(),
@@ -47,3 +53,4 @@ if __name__ == '__main__':
     census = build()
     OUT.write_text(json.dumps(census, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'{OUT}: {census["protocol_count"]} protocols, {census["subtype_record_count"]} subtype records')
+

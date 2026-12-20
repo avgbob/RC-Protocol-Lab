@@ -1,0 +1,7 @@
+﻿{
+  "SGF22": {"classification": ["identity_derived_channel_membership", "identity_derived_traversal_order", "identity_derived_operational_address"], "required_inputs": ["three identity bytes from F35 A0/A1 bind packet"], "reviewed_function": "F35_set_hops / F35_initialize_identity", "predictor": "SGF22/F35"},
+  "Bayang": {"classification": ["identity_derived_channel_membership", "identity_derived_operational_address"], "required_inputs": ["rx_tx_addr[2:4] for channels", "five-byte rx_tx_addr for operational address", "subtype for first hop"], "reviewed_function": "BAYANG_initialize_txid", "predictor": "Bayang"},
+  "CX10": {"classification": ["identity_derived_channel_membership", "fixed_operational_address"], "required_inputs": ["normalized four-byte rx_tx_addr", "subtype for framing"], "reviewed_function": "CX10_initialize_txid / CX10_RF_init", "predictor": "CX10 common"},
+  "H8 3D": {"classification": ["identity_derived_channel_membership", "subtype_dependent_hop_rule"], "required_inputs": ["four identity bytes", "subtype"], "reviewed_function": "H8_3D_initialize_txid", "predictor": "H8 3D Std"},
+  "FlySky": {"classification": ["identity_derived_channel_membership", "identity_derived_traversal_order"], "required_inputs": ["four-byte rx_tx_addr", "CX20 versus standard subtype"], "reviewed_function": "FLYSKY_init", "predictor": "FlySky Std/CX20"}
+}
