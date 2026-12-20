@@ -120,3 +120,4 @@ class ReaderLink:
 
     def close(self):
         self.reader.stop(send_stop=True)
+        self.store.close()
