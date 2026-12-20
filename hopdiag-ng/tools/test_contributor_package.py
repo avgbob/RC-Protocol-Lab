@@ -77,16 +77,22 @@ def main(zp):
                          text=True)
     base = "http://127.0.0.1:%d" % port
     try:
-        for _ in range(100):
+        html = ""
+        for _ in range(150):
+            if p.poll() is not None:
+                break
             try:
                 html = urllib.request.urlopen(base + "/").read().decode()
                 break
             except OSError:
                 time.sleep(0.2)
+        if not html:
+            print(p.stdout.read()[-3000:] if p.poll() is not None else "no answer")
+            raise SystemExit("FAIL the packaged application did not start")
         tok = re.search(r'const TOKEN = "([^"]+)"', html).group(1)
         check("SAYZON aircraft recorder" in html, "the application serves the recorder page")
 
-        def api(path, body=None, raw=False):
+        def api(path, body=None, raw=False):  # noqa: E306
             req = urllib.request.Request(base + "/api/" + path, data=json.dumps(body).encode() if body is not None else None,
                                          headers={"X-HDNG-Token": tok, "Content-Type": "application/json"},
                                          method="POST" if body is not None else "GET")
