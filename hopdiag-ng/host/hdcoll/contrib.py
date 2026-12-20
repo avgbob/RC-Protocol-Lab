@@ -71,6 +71,8 @@ class Mapper:
 
 def attempt_text(q, rec):
     if not q:
+        if rec.get("outcome") == "completed" and not rec.get("lines"):
+            return "Listened (ch %s): nothing received there." % (rec.get("request") or {}).get("ch", "?")
         return "Saved (%d lines)." % (rec.get("lines") or 0) if rec.get("outcome") == "completed" else \
             "Not completed (%s)." % rec.get("outcome")
     if q.get("step") == "channel re-check":
@@ -134,7 +136,9 @@ def view(runner, profile):
                                        "check": (q or {}).get("step") == "channel re-check",
                                        "good": (q is None and rec.get("outcome") == "completed") or (q or {}).get("verdict") in GOOD
                                        or (q or {}).get("step") == "channel re-check",
-                                       "text": attempt_text(q, rec), "position": (q or {}).get("step")})
+                                       "text": attempt_text(q, rec), "position": (q or {}).get("step"),
+                                       # a listen on a channel where nothing was received: kept, shown neutrally
+                                       "neutral": q is None and rec.get("outcome") == "completed" and not rec.get("lines")})
     while vi < len(visits):
         v = visits[vi]
         m.see(v["phase"])

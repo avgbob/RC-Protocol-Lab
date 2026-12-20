@@ -201,7 +201,7 @@ async function ports() {
   try {
     const r = await api("ports");
     const list = r.ports.filter((p) => p.likely).concat(r.ports.filter((p) => !p.likely));
-    for (const p of list) sel.appendChild(new Option(`${p.device}${p.likely ? "  (looks like the module)" : ""}  ${p.description || ""}`, p.device));
+    for (const p of list) sel.appendChild(new Option(`${p.port}${p.likely ? "  (looks like the module)" : ""}  ${p.description || p.vid_pid || ""}`, p.port));
     status("st-port", list.length ? "Choose the module's port, then press Check the module." :
            "No serial port found. Is the USB cable plugged into the module itself, and the radio on?", list.length ? "" : "warn");
   } catch (e) { status("st-port", e.message, "bad"); }
@@ -216,7 +216,7 @@ $("b-check").onclick = async () => {
     const r = await api("probe", "POST", { port, confirm: "I approve opening " + port });
     if (r.ok) {
       const id = r.identity || {};
-      status("st-port", `✓ The module answers: ${id.firmware || id.fw || "receive-only firmware"} ${id.version || ""}, receive-only. You can go on.`, "ok");
+      status("st-port", `✓ The module answers: HOPDIAG-NG receive-only firmware hdng-rx ${id.fw || "?"} (tx=${id.tx}, guard=${id.guard || "0"}). You can go on.`, "ok");
       enable("s-record", true);
     } else {
       status("st-port", r.reason === "not_receive_only"
@@ -326,7 +326,7 @@ function showSteps(st) {
     h.dataset.mark = MARK[s.status] || "";
     const real = s.attempts.filter((a) => !a.check);
     const pos = s.positions ? Object.entries(s.positions).map(([p, v]) => `${p}: ${v}`).join(", ") + "\n" : "";
-    const lines = s.attempts.slice(-4).map((a) => (a.check ? "· " : a.good ? "✓ " : "✗ ") + (a.position ? a.position + ": " : "") + a.text);
+    const lines = s.attempts.slice(-4).map((a) => (a.check || a.neutral ? "· " : a.good ? "✓ " : "✗ ") + (a.position ? a.position + ": " : "") + a.text);
     li.querySelector(".live").textContent = (real.length ? `${real.length} recording(s). ` : "") + pos + lines.join("\n");
     li.querySelector(".live").className = "live status " + (s.readiness === "complete" ? "ok" : ["partial", "insufficient"].includes(s.readiness) ? "bad" : "");
   }
