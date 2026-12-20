@@ -1,0 +1,27 @@
+PASS 20 random splits of 200 lines into reads (1..4096 bytes) give the same 200 lines, CR removed
+PASS undecodable bytes kept and flagged ('@raw 5 21 ab��cd rpd=1')
+PASS 5000 bytes without newline kept as one overlong record
+PASS unfinished line at a disconnect stored as a partial record, then the link event: [('line', '@raw 100 21 aabbcc rpd=1'), ('partial', '@raw 200 21 dd'), ('link', 'disconnected: OSError: device reports readiness to read but returned no data')]
+PASS the partial is never stored as a line
+PASS host buffer 1024 B, old reading pattern with an 8.3 s decode stall: module ring loses 3283 lines (usbdrop 295470 B)
+PASS host buffer 1024 B, continuous reader at 400 lines/s: 8000 of 8000 lines stored, usbdrop 0, longest read gap 0.010 s
+PASS host buffer 4096 B, old reading pattern with an 8.3 s decode stall: module ring loses 3249 lines (usbdrop 292410 B)
+PASS host buffer 4096 B, continuous reader at 400 lines/s: 8000 of 8000 lines stored, usbdrop 0, longest read gap 0.010 s
+PASS host buffer 65536 B, old reading pattern with an 8.3 s decode stall: module ring loses 2567 lines (usbdrop 231030 B)
+PASS host buffer 65536 B, continuous reader at 400 lines/s: 8000 of 8000 lines stored, usbdrop 0, longest read gap 0.010 s
+PASS 6 minutes with the instruction on screen at 150 lines/s: 54000 lines stored, none lost
+PASS the 32-bit device counter wrapped once during those 6 minutes and the lines around it are kept
+PASS reader connected (epoch 1)
+PASS UI thread idle 3 s: reader stored 5999 lines at 2000 lines/s, longest read gap 0.005 s
+PASS info answered while streaming: '@ok hdng-rx=1 fw=sim raw=5999 usbdrop=0'
+PASS no @raw line consumed by the command: 6404 consecutive lines, none missing
+PASS transmit-type command refused before anything was written or recorded as sent
+PASS port lost mid-line: partial kept ('@raw 9999 21 0011'), reconnected as epoch 2
+PASS link events recorded in order: ['connected', 'disconnected', 'connected']
+PASS lines after the reconnect carry epoch 2 (610)
+PASS commands work after the reconnect
+PASS waiting command told the link was lost after 0.30 s
+PASS command while disconnected refused (NoResponse), nothing written
+PASS JSON-lines copy reloads identically (38 records)
+PASS reader stopped
+RESULT PASS

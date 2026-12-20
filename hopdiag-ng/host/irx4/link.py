@@ -217,6 +217,16 @@ class SerialTransport:
                 return None
             self.buf += self.s.read(4096)
 
+    def read_chunk(self, timeout):
+        """raw bytes for the continuous reader (capture_ng/reader.py): whatever arrived within about `timeout`
+        (b'' when nothing did). A vanished port raises (pyserial SerialException is an OSError) so the reader can
+        record the disconnect and reconnect. Bytes already buffered by readline() are returned first."""
+        if self.buf:
+            b, self.buf = self.buf, b""
+            return b
+        self.s.timeout = max(0.0, timeout)
+        return self.s.read(max(1, self.s.in_waiting or 1)) + (self.s.read(self.s.in_waiting) if self.s.in_waiting else b"")
+
     def close(self):
         self.s.close()
 
