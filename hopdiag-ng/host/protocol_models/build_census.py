@@ -37,6 +37,7 @@ def build() -> dict:
             'source_review': 'function_reviewed' if review else 'pending',
             'reviewed_function': review['reviewed_function'] if review else None,
             'predictor': review['predictor'] if review else None,
+            'reviewed_subtype_scope': review['subtype_scope'] if review else [],
             'extractor_hints': {'hopping_status': hop['status'],
                                 'hopping_algorithm': (hop.get('value') or {}).get('hopping_algorithm'),
                                 'address_status': address['status']},
@@ -53,4 +54,5 @@ if __name__ == '__main__':
     census = build()
     OUT.write_text(json.dumps(census, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'{OUT}: {census["protocol_count"]} protocols, {census["subtype_record_count"]} subtype records')
+
 

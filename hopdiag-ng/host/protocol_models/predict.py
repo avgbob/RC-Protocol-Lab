@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'instruments'))
 from f35_observe import flight_from_identity  # reuse the existing F35 oracle-checked rule
+from seeded import kn_wltoys, redpine, dsmx
 
 SOURCE_REPO = 'https://github.com/pascallanger/DIY-Multiprotocol-TX-Module'
 SOURCE_COMMIT = '85810ab2a5cf90950368b2d89505864676cbc62d'
@@ -112,7 +113,7 @@ def assess(observation: dict) -> dict:
     for entry in channels:
         if not isinstance(entry.get('channel'), int) or not 0 <= entry['channel'] <= 255 or not entry.get('evidence_id'):
             raise ValueError('each channel requires a 0..255 integer and evidence_id')
-        if entry.get('domain') not in ('NRF24_1MHZ_INDEX', 'A7105_REGISTER_CHANNEL', 'CC2500_REGISTER_CHANNEL'):
+        if entry.get('domain') not in ('NRF24_1MHZ_INDEX', 'A7105_REGISTER_CHANNEL', 'CC2500_REGISTER_CHANNEL', 'CYRF6936_REGISTER_CHANNEL'):
             raise ValueError('channel domain required')
         if entry.get('phase') not in ('operational', 'bind', 'unknown'):
             raise ValueError('channel phase must be operational, bind, or unknown')
@@ -209,6 +210,69 @@ def assess(observation: dict) -> dict:
                                              'reason': 'capture table-bearing bind phase' if bind_missing else 'test advertised channels independently',
                                              'experiment': 'passively retain bind phases 1-3' if bind_missing else
                                              'passively check a phase-resolved operational packet on an advertised channel'}]})
+    seed_hex = observation.get('mprotocol_seed_hex')
+    seed_ev = observation.get('mprotocol_seed_evidence_id')
+    if seed_hex is not None:
+        if not seed_ev or len(seed_hex) != 8:
+            raise ValueError('MProtocol_id seed requires 8 hex digits and evidence ID')
+        seed = int(seed_hex, 16)
+    else:
+        seed = None
+    mfg_hex = observation.get('cyrf_mfg_id_hex')
+    mfg_ev = observation.get('cyrf_mfg_evidence_id')
+    if mfg_hex is not None:
+        if not mfg_ev or len(mfg_hex) != 8:
+            raise ValueError('CYRF manufacturer ID requires 8 hex digits and evidence ID')
+        mfg = bytes.fromhex(mfg_hex)
+    else:
+        mfg = None
+    seeded_specs = (
+        ('KN', 'WL Toys', 'KN_nrf24l01.ino', 'kn_calculate_freqency_hopping_channels',
+         'NRF24_1MHZ_INDEX', seed, seed_ev, kn_wltoys, 'MProtocol_id_seed'),
+        ('Redpine', 'source seeded', 'Redpine_cc2500.ino', 'REDPINE_init',
+         'CC2500_REGISTER_CHANNEL', seed, seed_ev, redpine, 'MProtocol_id_seed'),
+        ('DSMX', 'DSMX', 'DSM.ino', 'DSM_calc_dsmx_channel / DSM_set_sop_data_crc',
+         'CYRF6936_REGISTER_CHANNEL', mfg, mfg_ev, dsmx, 'CYRF_manufacturer_ID'),
+    )
+    for family, subtype, file, function, domain, supplied, evidence_id, rule, needed in seeded_specs:
+        missing = [needed] if supplied is None else []
+        extra = None
+        if supplied is not None:
+            try:
+                result = rule(supplied)
+            except ValueError as exc:
+                missing.append(str(exc))
+                result = None
+            if isinstance(result, dict):
+                extra = {key: val for key, val in result.items() if key != 'channels'}
+                hops = result['channels']
+            else:
+                hops = result
+        else:
+            hops = None
+        contradictions = []
+        if hops is not None:
+            for entry in channels:
+                if entry['phase'] == 'operational' and entry['domain'] == domain and entry['channel'] not in hops:
+                    contradictions.append({'property': 'operational_channel_membership', 'evidence_id': entry['evidence_id'],
+                                           'observed': entry['channel'], 'predicted': sorted(hops)})
+        candidates.append({'family': family, 'subtype': subtype,
+                           'status': 'contradicted' if contradictions else 'hypothesis',
+                           'source': {'repository': SOURCE_REPO, 'commit': SOURCE_COMMIT,
+                                      'file': 'Multiprotocol/' + file, 'function': function},
+                           'prediction_evidence': {'kind': 'SOURCE_DERIVED', 'identity_evidence_id': evidence_id,
+                                                   'capture_id': observation.get('capture_id'),
+                                                   'data_level': observation.get('data_level', 'UNKNOWN'),
+                                                   'stock_transmitter_validated': False},
+                           'missing_inputs': missing, 'operational_address_hex': None,
+                           'candidate_channels': sorted(set(hops)) if hops else None,
+                           'channel_domain': domain, 'predicted_traversal': hops,
+                           'source_properties': extra, 'framing_note': 'source seed rule; packet format needs separate review',
+                           'contradictions': contradictions,
+                           'passive_requests': [{'property': needed if missing else 'operational_channel_membership',
+                                                 'reason': missing[0] if missing else 'independent RF confirmation needed',
+                                                 'experiment': 'retain seed-bearing identity/bind evidence' if missing else
+                                                 'passively check phase-resolved predicted and off-table channels'}]})
     eligible = [c for c in candidates if c['candidate_channels'] and not c['contradictions']]
     ranked = []
     if not eligible:
@@ -249,6 +313,7 @@ if __name__ == '__main__':
     ap.add_argument('observation_json', type=Path)
     args = ap.parse_args()
     print(json.dumps(assess(json.loads(args.observation_json.read_text())), indent=2))
+
 
 
 

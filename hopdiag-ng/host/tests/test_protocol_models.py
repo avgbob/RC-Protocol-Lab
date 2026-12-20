@@ -21,7 +21,7 @@ class Models(unittest.TestCase):
         self.assertEqual((c['protocol_count'], c['subtype_record_count']), (107, 280))
         self.assertEqual(json.loads(OUT.read_text(encoding='utf-8')), c)
         self.assertEqual(sum(len(p['subtypes']) for p in c['protocols']), 280)
-        self.assertEqual(sum(p['source_review'] == 'function_reviewed' for p in c['protocols']), 6)
+        self.assertEqual(sum(p['source_review'] == 'function_reviewed' for p in c['protocols']), 9)
         self.assertTrue(all(not p['stock_transmitter_validated'] for p in c['protocols']))
 
     def test_f35_reuses_identity_rule_and_keeps_unknown(self):
@@ -116,6 +116,32 @@ class Models(unittest.TestCase):
         del obs['channels'][0]['domain']
         with self.assertRaises(ValueError):
             assess(obs)
+    def test_seeded_models_require_evidenced_internal_values(self):
+        r = assess({})
+        for family, subtype in [('KN', 'WL Toys'), ('Redpine', 'source seeded'), ('DSMX', 'DSMX')]:
+            self.assertTrue(candidate(r, family, subtype)['missing_inputs'])
+            self.assertIsNone(candidate(r, family, subtype)['candidate_channels'])
+        obs = {'mprotocol_seed_hex': '12345678', 'mprotocol_seed_evidence_id': 'seed-a',
+               'cyrf_mfg_id_hex': '12345678', 'cyrf_mfg_evidence_id': 'mfg-a'}
+        r = assess(obs)
+        kn = candidate(r, 'KN', 'WL Toys')
+        red = candidate(r, 'Redpine', 'source seeded')
+        dsm = candidate(r, 'DSMX', 'DSMX')
+        self.assertEqual(kn['predicted_traversal'], [49, 7, 15, 3])
+        self.assertEqual(len(red['predicted_traversal']), 49)
+        self.assertEqual(red['predicted_traversal'][:6], [224, 93, 252, 62, 114, 2])
+        self.assertEqual(len(dsm['predicted_traversal']), 23)
+        self.assertEqual(dsm['predicted_traversal'][:8], [66, 16, 40, 54, 52, 8, 4, 48])
+        self.assertEqual(dsm['source_properties']['crc_seed_ch1'], 0xEDCB)
+        self.assertEqual(dsm['source_properties']['sop_column'], 6)
+        self.assertEqual(kn['prediction_evidence']['identity_evidence_id'], 'seed-a')
+        obs['mprotocol_seed_hex'] = '12345679'
+        self.assertNotEqual(candidate(assess(obs), 'KN', 'WL Toys')['predicted_traversal'], kn['predicted_traversal'])
+        obs['cyrf_mfg_id_hex'] = '06000000'
+        self.assertIn('sop_zero_mutation_requires_rx_tx_addr0', candidate(assess(obs), 'DSMX', 'DSMX')['missing_inputs'])
+        del obs['mprotocol_seed_evidence_id']
+        with self.assertRaises(ValueError):
+            assess(obs)
     def test_invalid_evidence_and_determinism(self):
         for obs in ({'identity_hex': '1234'},
                     {'bind_payload_hex': 'a0000000000800b1'},
@@ -130,6 +156,7 @@ class Models(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
 
 
 

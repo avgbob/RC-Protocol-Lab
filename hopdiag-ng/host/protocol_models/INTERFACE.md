@@ -13,9 +13,14 @@ Run `python host/protocol_models/predict.py host/protocol_models/examples/record
 | CX10 common | normalized 4-byte ID | 4 channels, fixed XN297 address | subtype framing unresolved; Q2X2 branch not modeled |
 | H8 3D Std | 4-byte ID | 4-channel order | H20H/H20Mini/H30Mini stock maps not modeled |
 | FlySky AFHDS2A | table-bearing 38-byte bind packet from phases 1-3 | 16 advertised A7105 register channels | phase 4 clears table; start phase unknown |
+| KN WL Toys | evidence-linked 32-bit `MProtocol_id` seed | 4 nRF channel indices | seed is not assumed from ordinary packet identity |
+| Redpine | evidence-linked 32-bit `MProtocol_id` seed | 49 CC2500 register channels | RF frequency mapping and seed recovery unresolved |
+| DSMX | 4-byte CYRF manufacturer ID | 23 CYRF channel indices, CRC seeds, PN row/column indices | SOP-column-zero ID mutation requires another input; code bytes not ported |
 | FlySky Std, CX20 | 4-byte ID and subtype hypothesis | 16-channel order | A7105 channel mapping needs receiver-side validation |
 
-The full census lists 107 MultiProtocol declaration records and 280 subtype rows. Six families have reviewed channel functions; all other rows retain `unknown_or_unsupported`. AFHDS2A seed reconstruction, KN and Redpine seeded hopping, DSMX channel/SOP/CRC rules, and negotiated or adaptive behavior remain pending source review and independent evidence. The fingerprint extract may miss computed rules: its Bayang constant bind channel is not an operational hop table. Source-derived predictions describe the MultiProtocol implementation, not independently demonstrated stock transmitters.
+The full census lists 107 MultiProtocol declaration records and 280 subtype rows. Nine protocol records have reviewed source functions; all other rows retain `unknown_or_unsupported`. AFHDS2A seed reconstruction, KN/Redpine internal seed recovery, DSMX SOP-column-zero mutation and actual spreading-code bytes, and negotiated or adaptive behavior remain pending source review and independent evidence. The fingerprint extract may miss computed rules: its Bayang constant bind channel is not an operational hop table. Source-derived predictions describe the MultiProtocol implementation, not independently demonstrated stock transmitters.
 
 Focused regression: `python host/tests/test_protocol_models.py`. It tests the recorded bind text separately from synthetic identities, changed and incomplete identities, wrong labels, contradictions, phase ambiguity, abstention, and deterministic census generation. It does not test physical reception.
 
+
+`mprotocol_seed_hex` and `cyrf_mfg_id_hex` are separate, evidence-linked inputs (`mprotocol_seed_evidence_id`, `cyrf_mfg_evidence_id`). The predictor never derives an internal seed from a coincidentally similar packet ID. KN/Redpine seeded channels and DSMX channel/CRC/code indices are source-derived candidates only. A DSMX manufacturer ID that triggers the source's SOP-column-zero mutation abstains until the additional `rx_tx_addr[0]` relationship is handled. All channel comparisons require matching `domain`; CYRF6936 uses `CYRF6936_REGISTER_CHANNEL`.

@@ -16,6 +16,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "CONFIG_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -52,6 +53,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "ARES_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -88,6 +90,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "ASSAN_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -129,6 +132,10 @@
         "subtype for first hop"
       ],
       "reviewed_function": "BAYANG_initialize_txid",
+      "reviewed_subtype_scope": [
+        "Std",
+        "DHD D4"
+      ],
       "source": {
         "callback_function": "BAYANG_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -210,6 +217,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "BLUEFLY_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -246,6 +254,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "BUMBLEB_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -282,6 +291,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "BUGS_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -318,6 +328,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "BUGSMINI_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -363,6 +374,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "CABELL_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -462,6 +474,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "CFLIE_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -498,6 +511,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "CG023_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -543,6 +557,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "CORONA_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -601,6 +616,9 @@
         "subtype for framing"
       ],
       "reviewed_function": "CX10_initialize_txid / CX10_RF_init",
+      "reviewed_subtype_scope": [
+        "common channel rule"
+      ],
       "source": {
         "callback_function": "CX10_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -691,6 +709,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "DEVO_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -763,6 +782,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "DM002_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -786,19 +806,28 @@
     },
     {
       "classification": [
-        "unknown_or_unsupported"
+        "identity_derived_channel_membership",
+        "identity_derived_crc_seed",
+        "identity_derived_spreading_code_indices"
       ],
-      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "evidence_level": "MULTIPROTOCOL_SOURCE_DERIVED",
       "extractor_hints": {
         "address_status": "RUNTIME_GENERATED",
         "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
         "hopping_status": "UNKNOWN"
       },
       "name": "DSM",
-      "predictor": null,
+      "predictor": "DSMX",
       "protocol_id": null,
-      "required_inputs": [],
-      "reviewed_function": null,
+      "required_inputs": [
+        "four CYRF manufacturer ID bytes",
+        "rx_tx_addr[0] when SOP column is zero"
+      ],
+      "reviewed_function": "DSM_calc_dsmx_channel / DSM_set_sop_data_crc",
+      "reviewed_subtype_scope": [
+        "DSMX 1F",
+        "DSMX 2F"
+      ],
       "source": {
         "callback_function": "DSM_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -806,7 +835,7 @@
         "init_function": "DSM_init",
         "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
       },
-      "source_review": "pending",
+      "source_review": "function_reviewed",
       "stock_transmitter_validated": false,
       "subtypes": [
         {
@@ -889,6 +918,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "E010R5_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -925,6 +955,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "E016H_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -961,6 +992,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "E016HV2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -997,6 +1029,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "E01X_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1042,6 +1075,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "E129_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1087,6 +1121,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "EAZYRC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1123,6 +1158,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "ESKY_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1168,6 +1204,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "ESKY150_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1213,6 +1250,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "ESKY150V2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1253,6 +1291,10 @@
         "CX20 versus standard subtype"
       ],
       "reviewed_function": "FLYSKY_init",
+      "reviewed_subtype_scope": [
+        "Std",
+        "CX20"
+      ],
       "source": {
         "callback_function": "FLYSKY_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1329,6 +1371,9 @@
         "MProtocol_id seed for generating the table without bind"
       ],
       "reviewed_function": "AFHDS2A_calc_channels / AFHDS2A_build_bind_packet",
+      "reviewed_subtype_scope": [
+        "bind phases 1-3"
+      ],
       "source": {
         "callback_function": "AFHDS2A_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1419,6 +1464,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FQ777_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1464,6 +1510,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYD_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1509,6 +1556,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYV_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1545,6 +1593,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1626,6 +1675,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1707,6 +1757,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYA_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1762,6 +1813,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYL_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1807,6 +1859,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYR9_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1978,6 +2031,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FRSKYR9_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2004,6 +2058,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FUTABA_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2076,6 +2131,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SFHSS_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2102,6 +2158,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2201,6 +2258,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "FY326_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2246,6 +2304,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "GD00X_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2291,6 +2350,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "GW008_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2327,6 +2387,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "H36_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2367,6 +2428,9 @@
         "subtype"
       ],
       "reviewed_function": "H8_3D_initialize_txid",
+      "reviewed_subtype_scope": [
+        "Std"
+      ],
       "source": {
         "callback_function": "H8_3D_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2430,6 +2494,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "HEIGHT_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2475,6 +2540,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "HISKY_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2520,6 +2586,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "HITEC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2574,6 +2641,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "HONTAI_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2646,6 +2714,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "HOTT_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2691,6 +2760,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "HUBSAN_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2745,6 +2815,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "IKEAANSLUTA_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2781,6 +2852,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "J6PRO_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2817,6 +2889,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "JIABAILE_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2862,6 +2935,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "JJRC345_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2907,6 +2981,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "JOYSWAY_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2943,6 +3018,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "KAMTOM_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -2979,6 +3055,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "KF606_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3020,19 +3097,24 @@
     },
     {
       "classification": [
-        "unknown_or_unsupported"
+        "identity_seeded_pseudorandom_hopping"
       ],
-      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "evidence_level": "MULTIPROTOCOL_SOURCE_DERIVED",
       "extractor_hints": {
         "address_status": "RUNTIME_GENERATED",
         "hopping_algorithm": "PER_ID_DERIVED_TABLE",
         "hopping_status": "RUNTIME_GENERATED"
       },
       "name": "KN",
-      "predictor": null,
+      "predictor": "KN WL Toys",
       "protocol_id": null,
-      "required_inputs": [],
-      "reviewed_function": null,
+      "required_inputs": [
+        "evidence-linked MProtocol_id seed; do not infer it from a filename or ordinary identity"
+      ],
+      "reviewed_function": "kn_calculate_freqency_hopping_channels",
+      "reviewed_subtype_scope": [
+        "WL Toys"
+      ],
       "source": {
         "callback_function": "KN_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3040,7 +3122,7 @@
         "init_function": "KN_init",
         "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
       },
-      "source_review": "pending",
+      "source_review": "function_reviewed",
       "stock_transmitter_validated": false,
       "subtypes": [
         {
@@ -3078,6 +3160,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "KYOSHO_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3123,6 +3206,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "KYOSHO2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3159,6 +3243,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "KYOSHO3_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3195,6 +3280,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "LOLI_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3231,6 +3317,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "LOSI_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3267,6 +3354,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "MJXQ_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3357,6 +3445,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "MLINK_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3393,6 +3482,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "XK_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3429,6 +3519,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "MOULDKG_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3483,6 +3574,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "MT99XX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3582,6 +3674,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "MT99XX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3627,6 +3720,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "NCC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3663,6 +3757,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "OMP_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3699,6 +3794,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "PELIKAN_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3753,6 +3849,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "POTENSIC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3789,6 +3886,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "PROPEL_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3825,6 +3923,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "CX10_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3879,6 +3978,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "Q303_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3942,6 +4042,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "Q90C_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -3978,6 +4079,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "RLINK_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4050,6 +4152,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "REALACC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4082,19 +4185,24 @@
     },
     {
       "classification": [
-        "unknown_or_unsupported"
+        "identity_seeded_pseudorandom_hopping"
       ],
-      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "evidence_level": "MULTIPROTOCOL_SOURCE_DERIVED",
       "extractor_hints": {
         "address_status": "RUNTIME_GENERATED",
         "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
         "hopping_status": "CONFIRMED_CONSTANT"
       },
       "name": "Redpine",
-      "predictor": null,
+      "predictor": "Redpine source seeded",
       "protocol_id": null,
-      "required_inputs": [],
-      "reviewed_function": null,
+      "required_inputs": [
+        "evidence-linked MProtocol_id seed"
+      ],
+      "reviewed_function": "REDPINE_init",
+      "reviewed_subtype_scope": [
+        "source seed rule"
+      ],
       "source": {
         "callback_function": "REDPINE_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4102,7 +4210,7 @@
         "init_function": "REDPINE_init",
         "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
       },
-      "source_review": "pending",
+      "source_review": "function_reviewed",
       "stock_transmitter_validated": false,
       "subtypes": [
         {
@@ -4140,6 +4248,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SCANNER_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4176,6 +4285,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SCORPIO_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4216,6 +4326,9 @@
         "three identity bytes from F35 A0/A1 bind packet"
       ],
       "reviewed_function": "F35_set_hops / F35_initialize_identity",
+      "reviewed_subtype_scope": [
+        "F35"
+      ],
       "source": {
         "callback_function": "SGF22_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4288,6 +4401,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SHENQI_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4324,6 +4438,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SHENQI2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4360,6 +4475,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SKYARTEC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4396,6 +4512,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SLT_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4495,6 +4612,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "SYMAX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4540,6 +4658,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "TRAXXAS_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4585,6 +4704,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "UDIRC_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4621,6 +4741,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "V2X2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4675,6 +4796,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "V761_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4729,6 +4851,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "V911S_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4774,6 +4897,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "WFLY_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4810,6 +4934,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "WFLY2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4846,6 +4971,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "WK_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4915,6 +5041,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "WL91X_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4951,6 +5078,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "WPL_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -4987,6 +5115,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "XERALL_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5023,6 +5152,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "XK_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5077,6 +5207,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "XK2_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5122,6 +5253,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "XN297Dump_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5212,6 +5344,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "YD717_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5284,6 +5417,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "YUXIANG_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5320,6 +5454,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "ZSX_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5356,6 +5491,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "TEST_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -5392,6 +5528,7 @@
       "protocol_id": null,
       "required_inputs": [],
       "reviewed_function": null,
+      "reviewed_subtype_scope": [],
       "source": {
         "callback_function": "NANORF_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",

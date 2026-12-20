@@ -1,10 +1,138 @@
-﻿{
-  "SGF22": {"classification": ["identity_derived_channel_membership", "identity_derived_traversal_order", "identity_derived_operational_address"], "required_inputs": ["three identity bytes from F35 A0/A1 bind packet"], "reviewed_function": "F35_set_hops / F35_initialize_identity", "predictor": "SGF22/F35"},
-  "Bayang": {"classification": ["identity_derived_channel_membership", "identity_derived_operational_address"], "required_inputs": ["rx_tx_addr[2:4] for channels", "five-byte rx_tx_addr for operational address", "subtype for first hop"], "reviewed_function": "BAYANG_initialize_txid", "predictor": "Bayang"},
-  "CX10": {"classification": ["identity_derived_channel_membership", "fixed_operational_address"], "required_inputs": ["normalized four-byte rx_tx_addr", "subtype for framing"], "reviewed_function": "CX10_initialize_txid / CX10_RF_init", "predictor": "CX10 common"},
-  "H8 3D": {"classification": ["identity_derived_channel_membership", "subtype_dependent_hop_rule"], "required_inputs": ["four identity bytes", "subtype"], "reviewed_function": "H8_3D_initialize_txid", "predictor": "H8 3D Std"},
-  "FlSky2A": {"classification": ["bind_advertised_channel_table", "identity_seeded_pseudorandom_hopping"], "required_inputs": ["table-bearing bind packet from phases 1-3 for direct prediction", "MProtocol_id seed for generating the table without bind"], "reviewed_function": "AFHDS2A_calc_channels / AFHDS2A_build_bind_packet", "predictor": "FlySky AFHDS2A bind table"},
-  "FlySky": {"classification": ["identity_derived_channel_membership", "identity_derived_traversal_order"], "required_inputs": ["four-byte rx_tx_addr", "CX20 versus standard subtype"], "reviewed_function": "FLYSKY_init", "predictor": "FlySky Std/CX20"}
+{
+  "Bayang": {
+    "classification": [
+      "identity_derived_channel_membership",
+      "identity_derived_operational_address"
+    ],
+    "predictor": "Bayang",
+    "required_inputs": [
+      "rx_tx_addr[2:4] for channels",
+      "five-byte rx_tx_addr for operational address",
+      "subtype for first hop"
+    ],
+    "reviewed_function": "BAYANG_initialize_txid",
+    "subtype_scope": [
+      "Std",
+      "DHD D4"
+    ]
+  },
+  "CX10": {
+    "classification": [
+      "identity_derived_channel_membership",
+      "fixed_operational_address"
+    ],
+    "predictor": "CX10 common",
+    "required_inputs": [
+      "normalized four-byte rx_tx_addr",
+      "subtype for framing"
+    ],
+    "reviewed_function": "CX10_initialize_txid / CX10_RF_init",
+    "subtype_scope": [
+      "common channel rule"
+    ]
+  },
+  "DSM": {
+    "classification": [
+      "identity_derived_channel_membership",
+      "identity_derived_crc_seed",
+      "identity_derived_spreading_code_indices"
+    ],
+    "predictor": "DSMX",
+    "required_inputs": [
+      "four CYRF manufacturer ID bytes",
+      "rx_tx_addr[0] when SOP column is zero"
+    ],
+    "reviewed_function": "DSM_calc_dsmx_channel / DSM_set_sop_data_crc",
+    "subtype_scope": [
+      "DSMX 1F",
+      "DSMX 2F"
+    ]
+  },
+  "FlSky2A": {
+    "classification": [
+      "bind_advertised_channel_table",
+      "identity_seeded_pseudorandom_hopping"
+    ],
+    "predictor": "FlySky AFHDS2A bind table",
+    "required_inputs": [
+      "table-bearing bind packet from phases 1-3 for direct prediction",
+      "MProtocol_id seed for generating the table without bind"
+    ],
+    "reviewed_function": "AFHDS2A_calc_channels / AFHDS2A_build_bind_packet",
+    "subtype_scope": [
+      "bind phases 1-3"
+    ]
+  },
+  "FlySky": {
+    "classification": [
+      "identity_derived_channel_membership",
+      "identity_derived_traversal_order"
+    ],
+    "predictor": "FlySky Std/CX20",
+    "required_inputs": [
+      "four-byte rx_tx_addr",
+      "CX20 versus standard subtype"
+    ],
+    "reviewed_function": "FLYSKY_init",
+    "subtype_scope": [
+      "Std",
+      "CX20"
+    ]
+  },
+  "H8 3D": {
+    "classification": [
+      "identity_derived_channel_membership",
+      "subtype_dependent_hop_rule"
+    ],
+    "predictor": "H8 3D Std",
+    "required_inputs": [
+      "four identity bytes",
+      "subtype"
+    ],
+    "reviewed_function": "H8_3D_initialize_txid",
+    "subtype_scope": [
+      "Std"
+    ]
+  },
+  "KN": {
+    "classification": [
+      "identity_seeded_pseudorandom_hopping"
+    ],
+    "predictor": "KN WL Toys",
+    "required_inputs": [
+      "evidence-linked MProtocol_id seed; do not infer it from a filename or ordinary identity"
+    ],
+    "reviewed_function": "kn_calculate_freqency_hopping_channels",
+    "subtype_scope": [
+      "WL Toys"
+    ]
+  },
+  "Redpine": {
+    "classification": [
+      "identity_seeded_pseudorandom_hopping"
+    ],
+    "predictor": "Redpine source seeded",
+    "required_inputs": [
+      "evidence-linked MProtocol_id seed"
+    ],
+    "reviewed_function": "REDPINE_init",
+    "subtype_scope": [
+      "source seed rule"
+    ]
+  },
+  "SGF22": {
+    "classification": [
+      "identity_derived_channel_membership",
+      "identity_derived_traversal_order",
+      "identity_derived_operational_address"
+    ],
+    "predictor": "SGF22/F35",
+    "required_inputs": [
+      "three identity bytes from F35 A0/A1 bind packet"
+    ],
+    "reviewed_function": "F35_set_hops / F35_initialize_identity",
+    "subtype_scope": [
+      "F35"
+    ]
+  }
 }
-
-
