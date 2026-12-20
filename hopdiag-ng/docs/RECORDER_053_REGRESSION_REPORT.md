@@ -5,8 +5,8 @@ Branch: `codex/recorder-052-correction`. Source base: `63c8ff0a` (the exact
 cherry-picked in full. Receiver firmware: the unchanged, byte-verified 0.3.1
 image (`d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`).
 
-Candidate package: `build/recorder-correction-final-v3/SAYZON-Recorder-0.5.3-candidate.zip`,
-SHA-256 `5aa8de4000efdc5b9ce4e3611f3f92c1cf349e0ca3e6d68f12afc63f5724f03a`.
+Candidate package: `build/recorder-correction-final-v4/SAYZON-Recorder-0.5.3-candidate.zip`,
+SHA-256 `a497c244f2af7203d60415d5e54a8288ee99452bcd3989fe32a93eb640e036b2`.
 It contains one launcher, the existing recovery instructions, the unchanged
 receiver image, and the capture pipeline. The collection export includes
 `raw_store.jsonl` and `bind_transition.json` when a live raw store exists.
@@ -25,6 +25,10 @@ receiver image, and the capture pipeline. The collection export includes
 
 `test_contrib_recorder.py` passed (0 failures; 149 stored acquisitions and 25 armed action steps). `test_runner_handles.py` cannot run on Windows because its emulated serial port requires POSIX `os.openpty`. Duet's `test_ng_reader.py` and `test_ng_readerlink.py` pass. `test_ng_segments.py` passes on Windows when the virtual stream is accelerated 5x instead of 20x; the 20x stress case timed out awaiting an `info` reply on this host, so it is not used as a hardware conclusion. `test_recorder_integrity_gate.py` and `test_ng_transition_p51.py` pass.
 `test_ng_channel_validation.py` and `test_recorder_raw_export.py` also pass.
+The older `test_c1_hw_p51.py` full-protocol reanalysis was stopped after its
+hash and identity checks: Stage 2 already replayed both original exports and
+the focused transition test exercised their bind frames. That stop is not a
+pass for the full test.
 
 ## Integrity accounting
 

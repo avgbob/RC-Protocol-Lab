@@ -9,6 +9,7 @@ from __future__ import annotations
 import statistics
 import json
 import os
+import re
 
 
 def _median_step(frames):
@@ -101,9 +102,14 @@ def report_store(path, operational_address=None, hop_order=None, post_a1_limit=3
     from clock import ClockMap, unwrap  # noqa: PLC0415
     selected = []
     after_a1 = 0
+    counters = []
     with open(path, encoding="utf-8") as stream:
         for line in stream:
             rec = json.loads(line)
+            if rec.get("kind") == "line" and rec.get("lk") == "reply_ok":
+                values = {k: int(v) for k, v in re.findall(r"\b(usbdrop|drop|ovf)=(\d+)", rec.get("text", ""))}
+                if values:
+                    counters.append((rec["host_t"], rec["epoch"], values))
             if rec.get("kind") != "line" or rec.get("lk") != "raw":
                 continue
             raw = rec.get("text", "")
@@ -113,7 +119,7 @@ def report_store(path, operational_address=None, hop_order=None, post_a1_limit=3
             if after_a1 == 0 and words[2] != "28":
                 continue
             if after_a1 > post_a1_limit:
-                break
+                continue
             if after_a1 and operational_address is None and words[2] != "28":
                 after_a1 += 1
                 continue
@@ -132,7 +138,17 @@ def report_store(path, operational_address=None, hop_order=None, post_a1_limit=3
             f["t_us"] = t
     epochs = {f["epoch"] for f in selected}
     loss = {"complete": False, "source": "raw_store; module loss bracket not established here",
-            "epoch_changed": len(epochs) > 1}
+            "epoch_changed": len(epochs) > 1, "host_drops": None}
+    bind = [f for f in selected if f["class"].startswith("bind_") or f["class"].startswith("confirmation_")]
+    if bind and len(epochs) == 1:
+        start, end = min(f["host_t"] for f in bind), max(f["host_t"] for f in bind)
+        before = [c for c in counters if c[1] in epochs and c[0] <= start]
+        after = [c for c in counters if c[1] in epochs and c[0] >= end]
+        if before and after:
+            loss.update({k: after[0][2][k] - before[-1][2][k] for k in ("usbdrop", "drop", "ovf")
+                         if k in before[-1][2] and k in after[0][2]})
+            loss["counter_bracket_s"] = round(after[0][0] - before[-1][0], 3)
+            loss["source"] = "module counter reports bracketing the observed bind interval"
     result = analyse(selected, loss, hop_order)
     clock = ClockMap([(f["t_us"], f["host_t"]) for f in selected]) if selected else None
     result["clock_calibration"] = clock.summary() if clock else None

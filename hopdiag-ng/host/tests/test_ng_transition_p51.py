@@ -55,9 +55,12 @@ with tempfile.TemporaryDirectory() as td:
     path = os.path.join(td, "raw_store.jsonl")
     store = RawStore(path)
     store.append("link", 0.0, 1, "connected", event="connected")
+    store.append("line", r2[0]["t_us"] / 1e6 - 1, 1, "@ok info usbdrop=0 drop=0 ovf=0")
     for f in r2:
         store.append("line", f["t_us"] / 1e6 + 0.002, 1, f["raw"])
+    store.append("line", r2[-1]["t_us"] / 1e6 + 1, 1, "@ok info usbdrop=1170 drop=0 ovf=0")
     store.close()
     exported = transition.report_store(path, "550800148f", [21, 52, 36, 68])
     assert exported["post_first_ack_a0_observed"] == 2 and exported["a1_count"]["exact"] is None, exported
+    assert exported["integrity"]["usbdrop"] == 1170, exported
 print("PASS: P-51 R1/R2 bind transitions, ACK, A0 persistence, A1 uncertainty and 51 slot")
