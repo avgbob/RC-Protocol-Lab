@@ -133,6 +133,39 @@ REBIND_PROMPT = ("BIND AGAIN (the bind was not seen in the last capture): the tr
                  "throttle back to minimum, and leave both ON.")
 
 
+def xn297_capture_quality(lines, address=None):
+    """one XN297 preamble capture, judged on what matters for the link (not on raw line counts):
+    raw receptions, frames closing the XN297 check, frames of the link identity (address), level flags (nRF24 RPD:
+    above / below about -64 dBm), payload diversity and lengths. verdict:
+      useful       >= 10 identity frames
+      weak         identity frames present but few (< 10)
+      off_channel  raw receptions but (almost) none close the check for the identity, mostly below the RPD level:
+                   noise, another emitter, or this link received off its channel
+      empty        no reception"""
+    from collections import Counter as _C
+    raw, valid, ident, rpd1, pays, lens = 0, 0, 0, 0, set(), _C()
+    for l in lines:
+        w = l.split()
+        if not w or w[0] != "@raw" or len(w) < 4:
+            continue
+        raw += 1
+        rpd1 += "rpd=1" in l
+        try:
+            d = bytes.fromhex(w[3])
+        except ValueError:
+            continue
+        r = next(iter(xn297_py.probe(d, max_out=4)), None)
+        if r:
+            valid += 1
+            if address is None or r["addr"] == address:
+                ident += 1
+                pays.add(r["payload"])
+                lens[len(r["payload"]) // 2] += 1
+    verdict = ("empty" if not raw else "useful" if ident >= 10 else "weak" if ident else "off_channel")
+    return {"raw": raw, "crc_valid": valid, "identity_frames": ident, "rpd_above": rpd1, "distinct_payloads": len(pays),
+            "payload_lengths": dict(lens), "verdict": verdict}
+
+
 def xn297_first(eng):
     """called by the engine right after the transmitter-alone energy survey: the XN297 chip-family test first; when it
     establishes the framing, the guided collection continues with it and the blind search is skipped"""

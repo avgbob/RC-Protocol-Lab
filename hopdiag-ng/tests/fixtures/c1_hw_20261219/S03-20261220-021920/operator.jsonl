@@ -1,0 +1,24 @@
+{"answer": "done", "controls": null, "phase": "tx_off", "prompt": "Everything OFF (transmitter and receiver). Baseline.", "utc": "2026-12-20T02:19:23Z"}
+{"answer": "done", "controls": null, "phase": "tx_on", "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up.", "utc": "2026-12-20T02:19:44Z"}
+{"answer": "done", "controls": null, "phase": "tx_off", "prompt": "Everything OFF (transmitter and receiver). Baseline.", "utc": "2026-12-20T02:20:08Z"}
+{"answer": "done", "controls": null, "phase": "tx_off", "prompt": "Move the transmitter you are studying (and the aircraft, if it is on) to about 30 cm from the module's antenna.", "utc": "2026-12-20T02:20:22Z"}
+{"answer": "done", "controls": null, "phase": "tx_on", "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up.", "utc": "2026-12-20T02:20:59Z"}
+{"answer": "done", "controls": null, "phase": "tx_on", "prompt": "Move the transmitter you are studying (and the aircraft, if it is on) to about 30 cm from the module's antenna.", "utc": "2026-12-20T02:21:06Z"}
+{"answer": "done", "controls": null, "phase": "tx_on", "prompt": "Move the transmitter (and the aircraft) back to about 1 m from the module, where they were for the first survey, before the next captures.", "utc": "2026-12-20T02:21:41Z"}
+{"answer": "done", "controls": null, "phase": "startup", "prompt": "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on. (the capture is already running)", "utc": "2026-12-20T02:25:13Z"}
+{"answer": "done", "controls": null, "phase": "link_rest", "prompt": "Both ON and bound, controls at rest.", "utc": "2026-12-20T02:25:27Z"}
+{"answer": "done", "controls": {"thr": "half"}, "phase": "link_thr_half", "prompt": "Move THR to HALF and hold it until the next instruction.", "utc": "2026-12-20T02:26:59Z"}
+{"answer": "done", "controls": {"thr": "full"}, "phase": "link_thr_full", "prompt": "Move THR to FULL and hold it until the next instruction.", "utc": "2026-12-20T02:27:10Z"}
+{"answer": "done", "controls": {"ele": "left"}, "phase": "link_ele_left", "prompt": "Move ELE to fully FORWARD (stick pushed away from you) and hold it until the next instruction.", "utc": "2026-12-20T02:27:23Z"}
+{"answer": "done", "controls": {"ele": "right"}, "phase": "link_ele_right", "prompt": "Move ELE to fully BACK (stick pulled towards you) and hold it until the next instruction.", "utc": "2026-12-20T02:27:31Z"}
+{"answer": "done", "controls": {"rudd": "left"}, "phase": "link_rudd_left", "prompt": "Move RUDD to full LEFT and hold it until the next instruction.", "utc": "2026-12-20T02:27:43Z"}
+{"answer": "done", "controls": {"rudd": "right"}, "phase": "link_rudd_right", "prompt": "Move RUDD to full RIGHT and hold it until the next instruction.", "utc": "2026-12-20T02:27:51Z"}
+{"answer": "done", "controls": {"ail": "half"}, "phase": "link_ail_half", "prompt": "Move AIL to HALF and hold it until the next instruction.", "utc": "2026-12-20T02:28:21Z"}
+{"answer": "done", "controls": {"ail": "full"}, "phase": "link_ail_full", "prompt": "Move AIL to FULL and hold it until the next instruction.", "utc": "2026-12-20T02:28:45Z"}
+{"answer": "done", "controls": {"thr": "quarter"}, "phase": "link_thr_quarter", "prompt": "Move THR to a QUARTER and hold it until the next instruction.", "utc": "2026-12-20T02:28:56Z"}
+{"answer": "done", "controls": {"ele": "half_left"}, "phase": "link_ele_half_left", "prompt": "Move ELE to HALF FORWARD and hold it until the next instruction.", "utc": "2026-12-20T02:29:09Z"}
+{"answer": "done", "controls": {"ele": "half_right"}, "phase": "link_ele_half_right", "prompt": "Move ELE to HALF BACK and hold it until the next instruction.", "utc": "2026-12-20T02:29:19Z"}
+{"answer": "done", "controls": {"rudd": "half_left"}, "phase": "link_rudd_half_left", "prompt": "Move RUDD to HALF LEFT and hold it until the next instruction.", "utc": "2026-12-20T02:29:31Z"}
+{"answer": "done", "controls": {"rudd": "half_right"}, "phase": "link_rudd_half_right", "prompt": "Move RUDD to HALF RIGHT and hold it until the next instruction.", "utc": "2026-12-20T02:29:38Z"}
+{"answer": "done", "controls": {"ail": "quarter"}, "phase": "link_ail_quarter", "prompt": "Move AIL to a QUARTER and hold it until the next instruction.", "utc": "2026-12-20T02:30:07Z"}
+{"answer": "done", "controls": null, "phase": "link_rest", "prompt": "All controls back to rest.", "utc": "2026-12-20T02:30:14Z"}

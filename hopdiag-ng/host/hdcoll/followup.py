@@ -116,6 +116,10 @@ def evidence(findings, k=None):
             ev["sync"] = (m.group(1), "framing (re-anchored sync)")
         elif ok("sync") and val("sync").get("sync"):
             ev["sync"] = (val("sync")["sync"], "sync")
+        elif (k or {}).get("sync") and ok("fast_framing") and ((k or {}).get("cell") or {}).get("kind") == "xn297":
+            # XN297 chip-family framing: frames are captured after the chip preamble and decoded with the session's
+            # validated cell (first hardware session: the loop abstained from every experiment without this)
+            ev["sync"] = (k["sync"], "fast_framing (XN297 chip preamble; frames checked with the validated cell)")
     if ok("link_channel") and val("link_channel").get("ch") is not None:
         ev["link_ch"] = (int(val("link_channel")["ch"]), "link_channel")
     elif ok("membership_link_rest") and val("membership_link_rest").get("hop_set"):

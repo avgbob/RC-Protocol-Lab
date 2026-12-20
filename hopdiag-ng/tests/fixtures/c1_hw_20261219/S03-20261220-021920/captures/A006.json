@@ -1,0 +1,115 @@
+{
+ "bursts": null,
+ "bursts_without_sync": null,
+ "chip": "cc2500",
+ "id": "A006",
+ "instrument": "irx4-0",
+ "instrument_kind": "irx4",
+ "instrument_name": "IRX4 Plus (hdng-rx receive-only firmware)",
+ "integrity": {
+  "checked": true,
+  "fifo_overflows": 0,
+  "firmware_discards": 13,
+  "guard": "0",
+  "lines_lost": false,
+  "usbdrop_bytes": 0
+ },
+ "lines_sha256": "588ec0a19cd5df2eff5d6b3448c895471fd33a684a3ab63a38d9d7d7fb2812e0",
+ "max_len": null,
+ "n_lines": 2,
+ "note": "two sync words captured one after the other (2.0 s each): one correlator",
+ "outcome": "completed",
+ "path": "chip-sync",
+ "phase": "tx_on",
+ "provenance": "LIVE-UNVALIDATED",
+ "quality": {
+  "format": "hdng-acquisition-quality/1",
+  "identities": {},
+  "packets": 0,
+  "reasons": [
+   "too_few_packets"
+  ],
+  "verdict": "insufficient"
+ },
+ "replies": [
+  [
+   "chip cc2500",
+   "@ok chip=cc2500 present=1"
+  ],
+  [
+   "phy 500000 250000",
+   "@ok rate=500000 dev=250000 bw=812000"
+  ],
+  [
+   "ch 28",
+   "@ok ch=28 freq=2428"
+  ],
+  [
+   "sync aaaa",
+   "@ok sync=aaaa bits=16"
+  ],
+  [
+   "rxraw 32 75",
+   "@ok rxraw len=32 syncbits=16 chip=cc2500 ch=28 rate=500000"
+  ],
+  [
+   "stop",
+   "@ok stop raw=4875 drop=4980 ovf=0"
+  ],
+  [
+   "chip cc2500",
+   "@ok chip=cc2500 present=1"
+  ],
+  [
+   "phy 500000 250000",
+   "@ok rate=500000 dev=250000 bw=812000"
+  ],
+  [
+   "ch 28",
+   "@ok ch=28 freq=2428"
+  ],
+  [
+   "sync 5555",
+   "@ok sync=5555 bits=16"
+  ],
+  [
+   "rxraw 32 75",
+   "@ok rxraw len=32 syncbits=16 chip=cc2500 ch=28 rate=500000"
+  ],
+  [
+   "stop",
+   "@ok stop raw=4876 drop=4986 ovf=0"
+  ]
+ ],
+ "request": {
+  "alt": "5555",
+  "ch": 28,
+  "kind": "rxraw",
+  "len": 32,
+  "min_dbm": -75,
+  "rate": 500000,
+  "seconds": 4.0,
+  "sync": "aaaa"
+ },
+ "served_by": [
+  [
+   "irx4",
+   "irx4-0"
+  ]
+ ],
+ "session": "S03-20261220-021920",
+ "setup": [
+  "chip cc2500",
+  "phy 500000 250000",
+  "ch 28",
+  "sync aaaa",
+  "rxraw 32 75",
+  "chip cc2500",
+  "phy 500000 250000",
+  "ch 28",
+  "sync 5555",
+  "rxraw 32 75"
+ ],
+ "trace_ms": null,
+ "utc": "2026-12-20T02:21:50Z"
+}

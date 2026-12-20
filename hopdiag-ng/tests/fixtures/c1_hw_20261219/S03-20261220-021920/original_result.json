@@ -1,0 +1,6427 @@
+{
+ "acquisitions": [
+  {
+   "id": "A001",
+   "instrument_s": 12.6,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_off",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q1 energy",
+   "reason": "baseline: nothing of the operator's switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A002",
+   "instrument_s": 12.6,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A003",
+   "instrument_s": 25.2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_off",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q1 energy",
+   "reason": "baseline: nothing of the operator's switched on (300 ms, -45 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -45,
+    "ms": 300,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ]
+  },
+  {
+   "id": "A004",
+   "instrument_s": 25.2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (300 ms, -45 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -45,
+    "ms": 300,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 300 45"
+   ]
+  },
+  {
+   "id": "A005",
+   "instrument_s": 3.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 2341,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q2 airtime",
+   "reason": "burst lengths give the bit-rate prior; burst starts the repetition",
+   "request": {
+    "ch": 28,
+    "gap": 30,
+    "kind": "rssitrace",
+    "min_dbm": -70,
+    "ms": 3000,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "ch 28",
+    "rssitrace 3000 70 30"
+   ]
+  },
+  {
+   "id": "A006",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 13,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 2,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 500k",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 500000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 28",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 28",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A007",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 7,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 28",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 28",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A008",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 1M",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A009",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 9,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 125k",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 125000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 28",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 28",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A010",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 1M",
+   "request": {
+    "alt": "55",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A011",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 2M",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 2000000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A012",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 301,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 174,
+   "note": "carrier-sense capture (485 bursts, 311 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 174
+    },
+    "packets": 174,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 500k",
+   "request": {
+    "alt": "55",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 500000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 28",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A013",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 303,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 4,
+   "note": "carrier-sense capture (17 bursts, 13 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 4,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "55",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 28",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A014",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 2M",
+   "request": {
+    "alt": "55",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 2000000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A015",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 5,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 50k",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 50000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 28",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 28",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A016",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 258,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 4,
+   "note": "carrier-sense capture (8 bursts, 4 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 4,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 125k",
+   "request": {
+    "alt": "55",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 125000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 28",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A017",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 2,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 31k",
+   "request": {
+    "alt": "5555",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 31250,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 28",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 28",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A018",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 192,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "carrier-sense capture (0 bursts, 0 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 50k",
+   "request": {
+    "alt": "55",
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 50000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 28",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A019",
+   "instrument_s": 3.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 513,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q2 airtime",
+   "reason": "burst lengths give the bit-rate prior; burst starts the repetition",
+   "request": {
+    "ch": 2,
+    "gap": 30,
+    "kind": "rssitrace",
+    "min_dbm": -70,
+    "ms": 3000,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "ch 2",
+    "rssitrace 3000 70 30"
+   ]
+  },
+  {
+   "id": "A020",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 18,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 2,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 500k",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 500000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 2",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 2",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A021",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 9,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 2",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 2",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A022",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 1M",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A023",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 1M",
+   "request": {
+    "alt": "55",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A024",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 4,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 125k",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 125000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 2",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 2",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A025",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 2M",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 2000000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A026",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 2M",
+   "request": {
+    "alt": "55",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 2000000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A027",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 249,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 233,
+   "note": "carrier-sense capture (516 bursts, 283 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 233
+    },
+    "packets": 233,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 500k",
+   "request": {
+    "alt": "55",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 500000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 2",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A028",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 251,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 130,
+   "note": "carrier-sense capture (250 bursts, 120 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 130
+    },
+    "packets": 130,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "55",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 2",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A029",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 1,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 31k",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 31250,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 2",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 2",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A030",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 3,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 50k",
+   "request": {
+    "alt": "5555",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 50000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 2",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 2",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A031",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 190,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 25,
+   "note": "carrier-sense capture (41 bursts, 16 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 25
+    },
+    "packets": 25,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 125k",
+   "request": {
+    "alt": "55",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 125000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 2",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A032",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 121,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "carrier-sense capture (0 bursts, 0 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 31k",
+   "request": {
+    "alt": "55",
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 31250,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 2",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A033",
+   "instrument_s": 3.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 2032,
+   "note": null,
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q2 airtime",
+   "reason": "burst lengths give the bit-rate prior; burst starts the repetition",
+   "request": {
+    "ch": 72,
+    "gap": 30,
+    "kind": "rssitrace",
+    "min_dbm": -70,
+    "ms": 3000,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "ch 72",
+    "rssitrace 3000 70 30"
+   ]
+  },
+  {
+   "id": "A034",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 2M",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 2000000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A035",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 2M",
+   "request": {
+    "alt": "55",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 2000000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A036",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 1M",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A037",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "outcome": "refused",
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 1M",
+   "request": {
+    "alt": "55",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": []
+  },
+  {
+   "id": "A038",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 19,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 45,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 45
+    },
+    "packets": 45,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 500k",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 500000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 72",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 72",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A039",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 6,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 72",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 72",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A040",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 523,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 76,
+   "note": "carrier-sense capture (167 bursts, 91 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 76
+    },
+    "packets": 76,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 500k",
+   "request": {
+    "alt": "55",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 500000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000",
+    "ch 72",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A041",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 10,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 125k",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 125000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 72",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 72",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A042",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 1,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 31k",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 31250,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 72",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 72",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A043",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 4,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "two sync words captured one after the other (2.0 s each): one correlator",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 50k",
+   "request": {
+    "alt": "5555",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 50000,
+    "seconds": 4.0,
+    "sync": "aaaa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 72",
+    "sync aaaa",
+    "rxraw 32 75",
+    "chip cc2500",
+    "phy 50000 25000",
+    "ch 72",
+    "sync 5555",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A044",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 120,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "carrier-sense capture (0 bursts, 0 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 250k",
+   "request": {
+    "alt": "55",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 72",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A045",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 36,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "carrier-sense capture (0 bursts, 0 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 125k",
+   "request": {
+    "alt": "55",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 125000,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 125000 62500",
+    "ch 72",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A046",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 2,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "carrier-sense capture (0 bursts, 0 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q3 rate",
+   "reason": "preamble-synchronised capture at 31k",
+   "request": {
+    "alt": "55",
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 31250,
+    "seconds": 4.0,
+    "sync": "aa"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 31250 15625",
+    "ch 72",
+    "sync none",
+    "rxraw 61 75"
+   ]
+  },
+  {
+   "id": "A047",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 15,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 15
+    },
+    "packets": 15,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 1000000 bit/s on ch 28: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 28",
+    "sync 710f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A048",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 1000000 bit/s on ch 2: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 2",
+    "sync 710f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A049",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 1000000 bit/s on ch 72: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 72",
+    "sync 710f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A050",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 1000000 bit/s on ch 77: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 77,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 77",
+    "sync 710f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A051",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 13,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "the CC2500 correlates the last 16 bits of the 24-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 250000 bit/s on ch 28: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 28",
+    "sync 0f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A052",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 11,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 5,
+   "note": "the CC2500 correlates the last 16 bits of the 24-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 5
+    },
+    "packets": 5,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 250000 bit/s on ch 2: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 2,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 2",
+    "sync 0f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A053",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 19,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "the CC2500 correlates the last 16 bits of the 24-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 250000 bit/s on ch 72: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 72",
+    "sync 0f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A054",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 10,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 4,
+   "note": "the CC2500 correlates the last 16 bits of the 24-bit sync: captures that only share those 16 bits are possible",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 4,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X1 chip-family preamble",
+   "reason": "XN297 preamble as sync at 250000 bit/s on ch 77: the blind steps found energy here but no bit rate; this module has no short correlator above 500 kbit/s",
+   "request": {
+    "ch": 77,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -85,
+    "rate": 250000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "preset nrf250k",
+    "ch 77",
+    "sync 0f55",
+    "rxraw 32 85"
+   ]
+  },
+  {
+   "id": "A055",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 9,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "tx_on",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 9
+    },
+    "packets": 9,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X2 transmitter alone",
+   "reason": "transmitter alone, XN297 frames",
+   "request": {
+    "alt": null,
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 28",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A056",
+   "instrument_s": 20,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 184,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "startup",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 184
+    },
+    "packets": 184,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "X2 start-up",
+   "reason": "bind / start-up capture (armed before the operator action)",
+   "request": {
+    "alt": null,
+    "ch": 28,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 20,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 28",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A057",
+   "instrument_s": 12.6,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 85,
+   "note": null,
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": null,
+    "reasons": [],
+    "verdict": "not-applicable"
+   },
+   "question": "Q1 energy",
+   "reason": "same survey with the operator's device switched on (150 ms, -70 dBm)",
+   "request": {
+    "first": 0,
+    "kind": "rssiscan",
+    "last": 83,
+    "min_dbm": -70,
+    "ms": 150,
+    "rate": 1000000
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip cc2500",
+    "phy 500000 250000 812000",
+    "chplan 2400000000 1000000",
+    "rssiscan 0 83 150 70"
+   ]
+  },
+  {
+   "id": "A058",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "X2 link",
+   "reason": "bound link, XN297 frames",
+   "request": {
+    "alt": null,
+    "ch": 48,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 48",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A059",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 45,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 45
+    },
+    "packets": 45,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "X2 link",
+   "reason": "bound link, XN297 frames",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A060",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 48,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 48",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A061",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 29,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 29
+    },
+    "packets": 29,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A062",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 111,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 111
+    },
+    "packets": 111,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 12,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 12",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A063",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 76,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 76
+    },
+    "packets": 76,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 27,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 27",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A064",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 24,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 24",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A065",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 32,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 32",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A066",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 57,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 57",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A067",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 4,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 4,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 52,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 52",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A068",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 3,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 3,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 61,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 61",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A069",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 36,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 36",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A070",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 46,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 46",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A071",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 47,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 47",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A072",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 49,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 49",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A073",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 50,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 50",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A074",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 71,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 71",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A075",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 72,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 72",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A076",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 74,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 74",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A077",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 3,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 3,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 10,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 10",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A078",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 14,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 14",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A079",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 1,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 22,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 22",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A080",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 23,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 23",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A081",
+   "instrument_s": 2,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q6 membership",
+   "reason": "membership",
+   "request": {
+    "alt": null,
+    "ch": 26,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 2,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 26",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A082",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 32,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_thr_half",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 32
+    },
+    "packets": 32,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step thr=half",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A083",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 36,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_thr_full",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 36
+    },
+    "packets": 36,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step thr=full",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A084",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 2,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ele_left",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step ele=left",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A085",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ele_right",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step ele=right",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A086",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 5,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rudd_left",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 5
+    },
+    "packets": 5,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step rudd=left",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A087",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 4,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rudd_right",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 4,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step rudd=right",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A088",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 30,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ail_half",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 30
+    },
+    "packets": 30,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step ail=half",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A089",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ail_full",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9 fields",
+   "reason": "guided step ail=full",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A090",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 54,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_thr_quarter",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 54
+    },
+    "packets": 54,
+    "reasons": [],
+    "verdict": "useful-candidate"
+   },
+   "question": "Q9b control experiment",
+   "reason": "repeat_steps thr=quarter",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A091",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 8,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ele_half_left",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 8
+    },
+    "packets": 8,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9b control experiment",
+   "reason": "repeat_steps ele=half_left",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A092",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 9,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ele_half_right",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 9
+    },
+    "packets": 9,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9b control experiment",
+   "reason": "repeat_steps ele=half_right",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A093",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 12,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rudd_half_left",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 12
+    },
+    "packets": 12,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9b control experiment",
+   "reason": "repeat_steps rudd=half_left",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A094",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 23,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rudd_half_right",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {
+     "len:32": 23
+    },
+    "packets": 23,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9b control experiment",
+   "reason": "repeat_steps rudd=half_right",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A095",
+   "instrument_s": 4.0,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_ail_quarter",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q9b control experiment",
+   "reason": "repeat_steps ail=quarter",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 4.0,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  },
+  {
+   "id": "A096",
+   "instrument_s": 8,
+   "integrity": {
+    "checked": true,
+    "fifo_overflows": 0,
+    "firmware_discards": 0,
+    "guard": "0",
+    "lines_lost": false,
+    "usbdrop_bytes": 0
+   },
+   "lines": 0,
+   "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+   "outcome": "completed",
+   "phase": "link_rest",
+   "quality": {
+    "format": "hdng-acquisition-quality/1",
+    "identities": {},
+    "packets": 0,
+    "reasons": [
+     "too_few_packets"
+    ],
+    "verdict": "insufficient"
+   },
+   "question": "Q10 timing",
+   "reason": "timing capture",
+   "request": {
+    "alt": null,
+    "ch": 73,
+    "kind": "rxraw",
+    "len": 32,
+    "min_dbm": -75,
+    "rate": 1000000,
+    "seconds": 8,
+    "sync": "710f55"
+   },
+   "served_by": [
+    [
+     "irx4",
+     "irx4-0"
+    ]
+   ],
+   "setup": [
+    "chip nrf24",
+    "preset nrf1m",
+    "ch 73",
+    "sync 710f55",
+    "rxraw 32 75"
+   ]
+  }
+ ],
+ "contradictions": [],
+ "decisions": [
+  {
+   "after_acquisitions": 2,
+   "choice": "close-range survey",
+   "n": 1,
+   "phase": "tx_on",
+   "question": "Q1 energy",
+   "reason": "on/off contrast unclear at -70 dBm (top: ['50:+11dB', '54:+14dB', '80:+15dB']): Wi-Fi and other users dominate; a closer device and a -45 dBm threshold separate it"
+  },
+  {
+   "after_acquisitions": 4,
+   "choice": "restore normal distance",
+   "n": 2,
+   "phase": "tx_on",
+   "question": "Q1 energy",
+   "reason": "close range was only for the energy survey: demodulation captures are taken at the normal distance (level changes between captures would otherwise be confounded with the link)"
+  },
+  {
+   "after_acquisitions": 4,
+   "choice": "trace ch 28",
+   "n": 3,
+   "phase": "tx_on",
+   "question": "Q2 airtime",
+   "reason": "next candidate: quiet when off, most added busy time"
+  },
+  {
+   "after_acquisitions": 5,
+   "choice": "pre16 at 500k",
+   "n": 4,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4677 bits, P(positive) 0.218"
+  },
+  {
+   "after_acquisitions": 6,
+   "choice": "pre16 at 250k",
+   "n": 5,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.5056 bits, P(positive) 0.2586"
+  },
+  {
+   "after_acquisitions": 7,
+   "choice": "pre16 at 1M",
+   "n": 6,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4568 bits, P(positive) 0.2084"
+  },
+  {
+   "after_acquisitions": 8,
+   "choice": "pre16 at 125k",
+   "n": 7,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4302 bits, P(positive) 0.1875"
+  },
+  {
+   "after_acquisitions": 9,
+   "choice": "pre8 at 1M",
+   "n": 8,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.5858 bits, P(positive) 0.2835"
+  },
+  {
+   "after_acquisitions": 10,
+   "choice": "pre16 at 2M",
+   "n": 9,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.2485 bits, P(positive) 0.0922"
+  },
+  {
+   "after_acquisitions": 11,
+   "choice": "pre8 at 500k",
+   "n": 10,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.3067 bits, P(positive) 0.12"
+  },
+  {
+   "after_acquisitions": 12,
+   "choice": "pre8 at 250k",
+   "n": 11,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.3203 bits, P(positive) 0.1254"
+  },
+  {
+   "after_acquisitions": 13,
+   "choice": "pre8 at 2M",
+   "n": 12,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.3276 bits, P(positive) 0.1284"
+  },
+  {
+   "after_acquisitions": 14,
+   "choice": "pre16 at 50k",
+   "n": 13,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.1661 bits, P(positive) 0.0631"
+  },
+  {
+   "after_acquisitions": 15,
+   "choice": "pre8 at 125k",
+   "n": 14,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.2196 bits, P(positive) 0.0888"
+  },
+  {
+   "after_acquisitions": 16,
+   "choice": "pre16 at 31k",
+   "n": 15,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0712 bits, P(positive) 0.0362"
+  },
+  {
+   "after_acquisitions": 17,
+   "choice": "pre8 at 50k",
+   "n": 16,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0495 bits, P(positive) 0.0411"
+  },
+  {
+   "after_acquisitions": 18,
+   "choice": "trace ch 2",
+   "n": 17,
+   "phase": "tx_on",
+   "question": "Q2 airtime",
+   "reason": "next candidate: quiet when off, most added busy time"
+  },
+  {
+   "after_acquisitions": 19,
+   "choice": "pre16 at 500k",
+   "n": 18,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4748 bits, P(positive) 0.2247"
+  },
+  {
+   "after_acquisitions": 20,
+   "choice": "pre16 at 250k",
+   "n": 19,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4799 bits, P(positive) 0.2296"
+  },
+  {
+   "after_acquisitions": 21,
+   "choice": "pre16 at 1M",
+   "n": 20,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4939 bits, P(positive) 0.2444"
+  },
+  {
+   "after_acquisitions": 22,
+   "choice": "pre8 at 1M",
+   "n": 21,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.5825 bits, P(positive) 0.2803"
+  },
+  {
+   "after_acquisitions": 23,
+   "choice": "pre16 at 125k",
+   "n": 22,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.3523 bits, P(positive) 0.1394"
+  },
+  {
+   "after_acquisitions": 24,
+   "choice": "pre16 at 2M",
+   "n": 23,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.3056 bits, P(positive) 0.1163"
+  },
+  {
+   "after_acquisitions": 25,
+   "choice": "pre8 at 2M",
+   "n": 24,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.3492 bits, P(positive) 0.1374"
+  },
+  {
+   "after_acquisitions": 26,
+   "choice": "pre8 at 500k",
+   "n": 25,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.2944 bits, P(positive) 0.1153"
+  },
+  {
+   "after_acquisitions": 27,
+   "choice": "pre8 at 250k",
+   "n": 26,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.2687 bits, P(positive) 0.1058"
+  },
+  {
+   "after_acquisitions": 28,
+   "choice": "pre16 at 31k",
+   "n": 27,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.1169 bits, P(positive) 0.0484"
+  },
+  {
+   "after_acquisitions": 29,
+   "choice": "pre16 at 50k",
+   "n": 28,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.1199 bits, P(positive) 0.0492"
+  },
+  {
+   "after_acquisitions": 30,
+   "choice": "pre8 at 125k",
+   "n": 29,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.1557 bits, P(positive) 0.0691"
+  },
+  {
+   "after_acquisitions": 31,
+   "choice": "pre8 at 31k",
+   "n": 30,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0324 bits, P(positive) 0.0371"
+  },
+  {
+   "after_acquisitions": 32,
+   "choice": "trace ch 72",
+   "n": 31,
+   "phase": "tx_on",
+   "question": "Q2 airtime",
+   "reason": "next candidate: quiet when off, most added busy time"
+  },
+  {
+   "after_acquisitions": 33,
+   "choice": "pre16 at 2M",
+   "n": 32,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.5469 bits, P(positive) 0.3489"
+  },
+  {
+   "after_acquisitions": 34,
+   "choice": "pre8 at 2M",
+   "n": 33,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.6589 bits, P(positive) 0.3968"
+  },
+  {
+   "after_acquisitions": 35,
+   "choice": "pre16 at 1M",
+   "n": 34,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.4881 bits, P(positive) 0.2381"
+  },
+  {
+   "after_acquisitions": 36,
+   "choice": "pre8 at 1M",
+   "n": 35,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.5749 bits, P(positive) 0.2732"
+  },
+  {
+   "after_acquisitions": 37,
+   "choice": "pre16 at 500k",
+   "n": 36,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.2678 bits, P(positive) 0.0999"
+  },
+  {
+   "after_acquisitions": 38,
+   "choice": "pre16 at 250k",
+   "n": 37,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0767 bits, P(positive) 0.0376"
+  },
+  {
+   "after_acquisitions": 39,
+   "choice": "pre8 at 500k",
+   "n": 38,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0863 bits, P(positive) 0.0502"
+  },
+  {
+   "after_acquisitions": 40,
+   "choice": "pre16 at 125k",
+   "n": 39,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0348 bits, P(positive) 0.0275"
+  },
+  {
+   "after_acquisitions": 41,
+   "choice": "pre16 at 31k",
+   "n": 40,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0351 bits, P(positive) 0.0276"
+  },
+  {
+   "after_acquisitions": 42,
+   "choice": "pre16 at 50k",
+   "n": 41,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "expected information 0.0353 bits, P(positive) 0.0276"
+  },
+  {
+   "after_acquisitions": 43,
+   "choice": "pre8 at 250k",
+   "n": 42,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "coverage sweep (planner below its information threshold)"
+  },
+  {
+   "after_acquisitions": 44,
+   "choice": "pre8 at 125k",
+   "n": 43,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "coverage sweep (planner below its information threshold)"
+  },
+  {
+   "after_acquisitions": 45,
+   "choice": "pre8 at 31k",
+   "n": 44,
+   "phase": "tx_on",
+   "question": "Q3 rate",
+   "reason": "coverage sweep (planner below its information threshold)"
+  },
+  {
+   "after_acquisitions": 54,
+   "choice": "continue the guided collection on ch 28 with the XN297 frame check",
+   "n": 45,
+   "phase": "tx_on",
+   "question": "X2 XN297 collection",
+   "reason": "the chip-family stage validated the framing (XN297 framing: scrambled, enhanced (with packet control field), address plus pay); the link stages decode with it"
+  },
+  {
+   "after_acquisitions": 59,
+   "choice": "derived configuration on [48, 73, 12, 27, 24, 32, 57, 52, 61, 36, 46, 47, 49, 50, 71, 72, 74, 10, 14, 22, 23, 26]",
+   "n": 46,
+   "phase": "link_rest",
+   "question": "Q6 membership",
+   "reason": "which energy candidates carry the same frames, and whether they are hop channels or copies; [46, 47, 49, 50, 71, 72, 74, 10, 14, 22, 23, 26] added: beside a candidate and about as strong"
+  },
+  {
+   "after_acquisitions": 89,
+   "choice": "repeat_steps thr -> quarter",
+   "n": 47,
+   "phase": "link_ail_full",
+   "question": "Q9b control experiment",
+   "reason": "no field follows thr yet"
+  },
+  {
+   "after_acquisitions": 90,
+   "choice": "repeat_steps ele -> half_left",
+   "n": 48,
+   "phase": "link_thr_quarter",
+   "question": "Q9b control experiment",
+   "reason": "no field follows ele yet"
+  },
+  {
+   "after_acquisitions": 91,
+   "choice": "repeat_steps ele -> half_right",
+   "n": 49,
+   "phase": "link_ele_half_left",
+   "question": "Q9b control experiment",
+   "reason": "no field follows ele yet"
+  },
+  {
+   "after_acquisitions": 92,
+   "choice": "repeat_steps rudd -> half_left",
+   "n": 50,
+   "phase": "link_ele_half_right",
+   "question": "Q9b control experiment",
+   "reason": "no field follows rudd yet"
+  },
+  {
+   "after_acquisitions": 93,
+   "choice": "repeat_steps rudd -> half_right",
+   "n": 51,
+   "phase": "link_rudd_half_left",
+   "question": "Q9b control experiment",
+   "reason": "no field follows rudd yet"
+  },
+  {
+   "after_acquisitions": 94,
+   "choice": "repeat_steps ail -> quarter",
+   "n": 52,
+   "phase": "link_rudd_half_right",
+   "question": "Q9b control experiment",
+   "reason": "no field follows ail yet"
+  },
+  {
+   "after_acquisitions": 95,
+   "choice": "capture 32 bytes on ch 73",
+   "n": 53,
+   "phase": "link_rest",
+   "question": "Q10 timing",
+   "reason": "shortest capture holding the whole block (instrument model): least busy time, best chance to see a second frame inside a dwell"
+  }
+ ],
+ "effort": {
+  "acquisitions": 96,
+  "corpus_gaps": 0,
+  "instrument_seconds": 425.2,
+  "operator_actions": 21,
+  "wall_s": 662.2
+ },
+ "findings": [
+  {
+   "after_acquisitions": 4,
+   "evidence": [
+    "A003",
+    "A004"
+   ],
+   "id": "energy_tx_on",
+   "label": "INFERRED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "energy that appears in phase tx_on: channels [28, 2, 72, 77] (survey 300 ms, -45 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "busy_gain": 0.011,
+      "busy_off": 0.01,
+      "channel": 28,
+      "max_on": -17,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 11
+     },
+     {
+      "busy_gain": 0.009,
+      "busy_off": 0.001,
+      "channel": 2,
+      "max_on": -23,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 9
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 72,
+      "max_on": -35,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 20
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 77,
+      "max_on": -45,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 15
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 80,
+      "max_on": -31,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 15
+     },
+     {
+      "busy_gain": 0.0,
+      "busy_off": 0.0,
+      "channel": 58,
+      "max_on": -37,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 8
+     }
+    ],
+    "clear": false
+   }
+  },
+  {
+   "after_acquisitions": 5,
+   "evidence": [
+    "A005"
+   ],
+   "id": "airtime_ch28",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "ch 28 bursts: [432.3, 405.6, 466.6] us (largest classes); repetition 15912.4",
+   "value": {
+    "classes": [
+     {
+      "count": 93,
+      "length_us": 432.3,
+      "share": 0.492
+     },
+     {
+      "count": 48,
+      "length_us": 405.6,
+      "share": 0.254
+     },
+     {
+      "count": 19,
+      "length_us": 466.6,
+      "share": 0.101
+     },
+     {
+      "count": 6,
+      "length_us": 577.8,
+      "share": 0.032
+     }
+    ],
+    "period": {
+     "n": 188,
+     "packets_per_dwell": 1.0,
+     "period_us": 15912.367021276596,
+     "sd_us": 38.025018187925404,
+     "se_us": 2.7732594773445127,
+     "shortest_interval_us": 15737,
+     "start_intervals_off_grid": 0,
+     "within_dwell_us": null
+    },
+    "weaker_population": 2151
+   }
+  },
+  {
+   "after_acquisitions": 19,
+   "evidence": [
+    "A019"
+   ],
+   "id": "airtime_ch2",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "ch 2 bursts: [353.9, 1189.4, 86.0] us (largest classes); repetition 9631.6",
+   "value": {
+    "classes": [
+     {
+      "count": 38,
+      "length_us": 353.9,
+      "share": 0.1
+     },
+     {
+      "count": 34,
+      "length_us": 1189.4,
+      "share": 0.089
+     },
+     {
+      "count": 27,
+      "length_us": 86.0,
+      "share": 0.071
+     },
+     {
+      "count": 26,
+      "length_us": 9582.0,
+      "share": 0.068
+     }
+    ],
+    "period": {
+     "n": 32,
+     "packets_per_dwell": 2.12,
+     "period_us": 9631.556770833333,
+     "sd_us": 137.3966356912422,
+     "se_us": 24.288523202373746,
+     "shortest_interval_us": 100,
+     "start_intervals_off_grid": 209,
+     "within_dwell_us": 455
+    },
+    "weaker_population": 0
+   }
+  },
+  {
+   "after_acquisitions": 33,
+   "evidence": [
+    "A033"
+   ],
+   "id": "airtime_ch72",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "ch 72 bursts: [70.0] us (largest classes); repetition n/a",
+   "value": {
+    "classes": [
+     {
+      "count": 1,
+      "length_us": 70.0,
+      "share": 1.0
+     }
+    ],
+    "period": null,
+    "weaker_population": 2030
+   }
+  },
+  {
+   "after_acquisitions": 54,
+   "evidence": [
+    "A047"
+   ],
+   "id": "fast_family",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "frames that follow the XN297 preamble 71 0F 55 at 1000000 bit/s pass the XN297 16-bit frame check: 13 receptions of 15 distinct captures (1 distinct payloads) on channel(s) [28]",
+   "value": {
+    "channels": {
+     "28": 13
+    },
+    "distinct_captures": 15,
+    "rate": 1000000,
+    "tried": [
+     {
+      "capture": "A047",
+      "captures": 15,
+      "channel": 28,
+      "rate": 1000000
+     },
+     {
+      "capture": "A048",
+      "captures": 1,
+      "channel": 2,
+      "rate": 1000000
+     },
+     {
+      "capture": "A049",
+      "captures": 0,
+      "channel": 72,
+      "rate": 1000000
+     },
+     {
+      "capture": "A050",
+      "captures": 1,
+      "channel": 77,
+      "rate": 1000000
+     },
+     {
+      "capture": "A051",
+      "captures": 0,
+      "channel": 28,
+      "rate": 250000
+     },
+     {
+      "capture": "A052",
+      "captures": 5,
+      "channel": 2,
+      "rate": 250000
+     },
+     {
+      "capture": "A053",
+      "captures": 1,
+      "channel": 72,
+      "rate": 250000
+     },
+     {
+      "capture": "A054",
+      "captures": 4,
+      "channel": 77,
+      "rate": 250000
+     }
+    ],
+    "valid_distinct": 1,
+    "valid_receptions": 13
+   }
+  },
+  {
+   "after_acquisitions": 54,
+   "evidence": [
+    "A047"
+   ],
+   "id": "fast_framing",
+   "label": "DERIVED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "XN297 framing: scrambled, enhanced (with packet control field), address plus payload 13 bytes. Address/payload split not decidable from these captures: 5-byte address c7953cbba5. With the longest address: 5-byte address c7953cbba5, 8 payload bytes; constant payload bytes: [0, 1, 2, 3, 4, 5, 6, 7]",
+   "value": {
+    "address": "c7953cbba5",
+    "address_bytes": 5,
+    "address_candidates": [
+     {
+      "address": "c7953cbba5",
+      "bytes": 5
+     }
+    ],
+    "block_bytes": 13,
+    "constant_payload_bytes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "enhanced": true,
+    "example_payloads": [
+     "a0090b81000800b1"
+    ],
+    "payload_bytes": 8,
+    "rule": "accepted: >= 5 independent receptions (or >= 3 with >= 3 distinct payloads) closing the frame check with one address, at least half of the distinct captures",
+    "scrambled": true
+   }
+  },
+  {
+   "after_acquisitions": 54,
+   "evidence": [
+    "A047"
+   ],
+   "id": "rate",
+   "label": "MEASURED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "bit rate 1000000 bit/s (frames validated after the XN297 preamble; not found by the blind rate search, which this module cannot run above 500 kbit/s)",
+   "value": {
+    "method": "chip-family preamble",
+    "rate": 1000000
+   }
+  },
+  {
+   "after_acquisitions": 56,
+   "evidence": [
+    "A055"
+   ],
+   "id": "frames_tx_on",
+   "label": "DERIVED",
+   "phase": "startup",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "tx_on on ch 28: 9 valid XN297 frames of address c7953cbba5, 1 distinct payloads",
+   "value": {
+    "distinct_plaintexts": 1,
+    "hypothesis": "XN297 frame check, address c7953cbba5 (5 bytes)",
+    "other_addresses": {},
+    "p_chance_upper": 2.4730217873525362e-14,
+    "plaintexts": {
+     "a0090b81000800b1": 9
+    },
+    "tested": 9,
+    "valid": 9
+   }
+  },
+  {
+   "after_acquisitions": 56,
+   "evidence": [
+    "A056"
+   ],
+   "id": "frames_startup",
+   "label": "DERIVED",
+   "phase": "startup",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "startup on ch 28: 172 valid XN297 frames of address c7953cbba5, 3 distinct payloads; other addresses closing the check: {'550800b1fd': 1}",
+   "value": {
+    "distinct_plaintexts": 3,
+    "hypothesis": "XN297 frame check, address c7953cbba5 (5 bytes)",
+    "other_addresses": {
+     "550800b1fd": 1
+    },
+    "p_chance_upper": 2.1190702265178465e-38,
+    "plaintexts": {
+     "": 1,
+     "a0090b81000800b1": 162,
+     "a1000000000800b1": 9
+    },
+    "tested": 184,
+    "valid": 172
+   }
+  },
+  {
+   "after_acquisitions": 57,
+   "evidence": [
+    "A001",
+    "A057"
+   ],
+   "id": "energy_link_rest",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "energy that appears in phase link_rest: channels [48, 73, 12, 27] (survey 150 ms, -70 dBm)",
+   "value": {
+    "candidates": [
+     {
+      "busy_gain": 0.037,
+      "busy_off": 0.003,
+      "channel": 48,
+      "max_on": -39,
+      "plateau": [
+       47,
+       48,
+       49
+      ],
+      "quiet_when_off": true,
+      "rise_db": 23
+     },
+     {
+      "busy_gain": 0.022,
+      "busy_off": 0.005,
+      "channel": 73,
+      "max_on": -43,
+      "plateau": null,
+      "quiet_when_off": true,
+      "rise_db": 7
+     },
+     {
+      "busy_gain": 0.494,
+      "busy_off": 0.355,
+      "channel": 12,
+      "max_on": -21,
+      "plateau": null,
+      "quiet_when_off": false,
+      "rise_db": 12
+     },
+     {
+      "busy_gain": 0.227,
+      "busy_off": 0.069,
+      "channel": 27,
+      "max_on": -16,
+      "plateau": null,
+      "quiet_when_off": false,
+      "rise_db": 17
+     },
+     {
+      "busy_gain": 0.123,
+      "busy_off": 0.389,
+      "channel": 24,
+      "max_on": -23,
+      "plateau": null,
+      "quiet_when_off": false,
+      "rise_db": 14
+     },
+     {
+      "busy_gain": 0.056,
+      "busy_off": 0.145,
+      "channel": 32,
+      "max_on": -31,
+      "plateau": null,
+      "quiet_when_off": false,
+      "rise_db": 14
+     }
+    ],
+    "clear": true
+   }
+  },
+  {
+   "after_acquisitions": 59,
+   "evidence": [
+    "A055",
+    "A059"
+   ],
+   "id": "bind_transition",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "after binding the link uses XN297 address 550800b1fd (transmitter alone: c7953cbba5); same framing (scrambled, enhanced, 8 payload bytes); 6 valid frames on ch 73",
+   "value": {
+    "bind_address": "c7953cbba5",
+    "changed": [
+     "address"
+    ],
+    "link_address": "550800b1fd"
+   }
+  },
+  {
+   "after_acquisitions": 59,
+   "evidence": [
+    "A059"
+   ],
+   "id": "link_channel",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "bound link frames decode on ch 73 (6 valid, address 550800b1fd)",
+   "value": {
+    "ch": 73
+   }
+  },
+  {
+   "after_acquisitions": 59,
+   "evidence": [
+    "A059"
+   ],
+   "id": "check_coverage",
+   "label": "DERIVED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "the XN297 CRC-16 covers address and payload (scrambled, enhanced): it closed on every accepted frame of this session",
+   "value": {
+    "address_order": "as written to the chip's address register (de-scrambled)",
+    "check": "XN297 CRC-16",
+    "cover": "address+payload",
+    "covered_hex": "550800b1fd",
+    "covered_prefix_bytes": 5,
+    "frames": 6,
+    "header_bits_seen": 64
+   }
+  },
+  {
+   "after_acquisitions": 59,
+   "evidence": [
+    "A056"
+   ],
+   "id": "startup_rare_frames",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "start-up/bind frames not seen with the transmitter alone nor on the link: {'a1000000000800b1': 9, '': 1}",
+   "value": {
+    "frames": {
+     "": 1,
+     "a1000000000800b1": 9
+    }
+   }
+  },
+  {
+   "after_acquisitions": 81,
+   "evidence": [
+    "A060",
+    "A061",
+    "A062",
+    "A063",
+    "A064",
+    "A065",
+    "A066",
+    "A067",
+    "A068",
+    "A069",
+    "A070",
+    "A071",
+    "A072",
+    "A073",
+    "A074",
+    "A075",
+    "A076",
+    "A077",
+    "A078",
+    "A079",
+    "A080",
+    "A081"
+   ],
+   "id": "membership_link_rest",
+   "label": "MEASURED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "frames of the link on [12, 27, 46, 57, 61, 73]; roles {12: 'hop_channel', 27: 'hop_channel'}; nothing on [10, 14, 22, 23, 24, 26, 32, 36, 47, 48, 49, 50, 52, 71, 72, 74]; channels whose level rose with the link but were NOT tested: [1, 7, 9, 11, 15, 28, 29, 30, 33, 34, 37, 39, 41, 42, 43, 44, 51, 54, 55, 56, 58, 59, 64, 68, 75, 82]",
+   "value": {
+    "added_beside_candidates": [
+     46,
+     47,
+     49,
+     50,
+     71,
+     72,
+     74,
+     10,
+     14,
+     22,
+     23,
+     26
+    ],
+    "devices": {
+     "devices": [
+      {
+       "base_intervals_us": [
+        3966.0
+       ],
+       "device": "D1",
+       "families": [
+        "@"
+       ],
+       "label": "MEASURED",
+       "primary_channels": [
+        12
+       ]
+      }
+     ],
+     "pairwise": []
+    },
+    "hop_set": [
+     12,
+     27
+    ],
+    "per_channel": {
+     "10": 0,
+     "12": 105,
+     "14": 0,
+     "22": 0,
+     "23": 0,
+     "24": 0,
+     "26": 0,
+     "27": 72,
+     "32": 0,
+     "36": 0,
+     "46": 1,
+     "47": 0,
+     "48": 0,
+     "49": 0,
+     "50": 0,
+     "52": 0,
+     "57": 1,
+     "61": 1,
+     "71": 0,
+     "72": 0,
+     "73": 1,
+     "74": 0
+    },
+    "roles": [
+     {
+      "channel": 12,
+      "label": "MEASURED",
+      "role": "hop_channel",
+      "why": "strongest member of a hopping set"
+     },
+     {
+      "channel": 27,
+      "delta_db": null,
+      "gating_period_us": null,
+      "label": "INFERRED",
+      "role": "hop_channel",
+      "why": "no level from this instrument; frames at other times on the same slot grid, and 3 or more channels from every other channel carrying them (not adjacent-channel leakage)"
+     }
+    ],
+    "rose_not_tested": [
+     1,
+     7,
+     9,
+     11,
+     15,
+     28,
+     29,
+     30,
+     33,
+     34,
+     37,
+     39,
+     41,
+     42,
+     43,
+     44,
+     51,
+     54,
+     55,
+     56,
+     58,
+     59,
+     64,
+     68,
+     75,
+     82
+    ],
+    "tested": [
+     10,
+     12,
+     14,
+     22,
+     23,
+     24,
+     26,
+     27,
+     32,
+     36,
+     46,
+     47,
+     48,
+     49,
+     50,
+     52,
+     57,
+     61,
+     71,
+     72,
+     73,
+     74
+    ]
+   }
+  },
+  {
+   "after_acquisitions": 89,
+   "evidence": [
+    "A082",
+    "A083",
+    "A084",
+    "A085",
+    "A086",
+    "A087",
+    "A088",
+    "A089"
+   ],
+   "id": "fields",
+   "label": "UNRESOLVED",
+   "phase": "link_ail_full",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "bytes following each control: {}; bytes changing with several controls (checks / mixes): []",
+   "value": {
+    "assigned": {},
+    "contrast_tvd": {},
+    "frames_per_step": {
+     "ail=full": 0,
+     "ail=half": 0,
+     "ele=left": 0,
+     "ele=right": 0,
+     "rest": 6,
+     "rudd=left": 0,
+     "rudd=right": 0,
+     "thr=full": 0,
+     "thr=half": 0
+    },
+    "mixed_lengths": {},
+    "multi_control_bytes": [],
+    "rule": "a byte is assigned to a control when its value distribution differs between two held positions (total variation >= 0.5) and the medians of the two positions differ by at least half of the wider interquartile range; bytes that change with more than one control are listed as checks/mixes",
+    "steps_not_completed": [],
+    "varying_not_attributed": []
+   }
+  },
+  {
+   "after_acquisitions": 95,
+   "evidence": [
+    "A082",
+    "A083",
+    "A084",
+    "A085",
+    "A086",
+    "A087",
+    "A088",
+    "A089",
+    "A090",
+    "A091",
+    "A092",
+    "A093",
+    "A094",
+    "A095"
+   ],
+   "id": "control_fields",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "no field follows a control; varying bytes not explained [0]; control experiments run: 6; still needed: [('thr', 'repeat_steps'), ('ele', 'repeat_steps'), ('rudd', 'repeat_steps'), ('ail', 'repeat_steps')]",
+   "value": {
+    "checks": [],
+    "counters": [],
+    "experiments_not_completed": [],
+    "experiments_run": [
+     {
+      "action": "repeat_steps",
+      "capture": "A090",
+      "control": "thr",
+      "frames": 0,
+      "position": "quarter"
+     },
+     {
+      "action": "repeat_steps",
+      "capture": "A091",
+      "control": "ele",
+      "frames": 0,
+      "position": "half_left"
+     },
+     {
+      "action": "repeat_steps",
+      "capture": "A092",
+      "control": "ele",
+      "frames": 0,
+      "position": "half_right"
+     },
+     {
+      "action": "repeat_steps",
+      "capture": "A093",
+      "control": "rudd",
+      "frames": 0,
+      "position": "half_left"
+     },
+     {
+      "action": "repeat_steps",
+      "capture": "A094",
+      "control": "rudd",
+      "frames": 0,
+      "position": "half_right"
+     },
+     {
+      "action": "repeat_steps",
+      "capture": "A095",
+      "control": "ail",
+      "frames": 0,
+      "position": "quarter"
+     }
+    ],
+    "fields": [],
+    "flags": [],
+    "frames": 6,
+    "mixes": [],
+    "repeats_not_independent": [],
+    "requests": [
+     {
+      "action": "repeat_steps",
+      "control": "thr",
+      "positions": [
+       "quarter"
+      ],
+      "why": "no field follows thr yet"
+     },
+     {
+      "action": "repeat_steps",
+      "control": "ele",
+      "positions": [
+       "half_left",
+       "half_right"
+      ],
+      "why": "no field follows ele yet"
+     },
+     {
+      "action": "repeat_steps",
+      "control": "rudd",
+      "positions": [
+       "half_left",
+       "half_right"
+      ],
+      "why": "no field follows rudd yet"
+     },
+     {
+      "action": "repeat_steps",
+      "control": "ail",
+      "positions": [
+       "quarter"
+      ],
+      "why": "no field follows ail yet"
+     }
+    ],
+    "rule": "Control attribution below the byte level (deterministic, receive-only analysis of frames captured while the operator\nholds each control at stated positions).",
+    "steps": {
+     "ail": [
+      [
+       "rest",
+       0.0,
+       6,
+       false
+      ]
+     ],
+     "ele": [
+      [
+       "rest",
+       0.0,
+       6,
+       false
+      ]
+     ],
+     "rudd": [
+      [
+       "rest",
+       0.0,
+       6,
+       false
+      ]
+     ],
+     "thr": [
+      [
+       "rest",
+       0.0,
+       6,
+       false
+      ]
+     ]
+    },
+    "unexplained_varying_bytes": [
+     0
+    ],
+    "unresolved_encodings": []
+   }
+  },
+  {
+   "after_acquisitions": 96,
+   "evidence": [
+    "A096"
+   ],
+   "id": "timing",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "too few decoded frames for a period",
+   "value": {
+    "valid": 0
+   }
+  },
+  {
+   "after_acquisitions": 96,
+   "evidence": [],
+   "id": "autonomous_collection",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "autonomous receive-only loop: 1 round(s), 0 acquisition(s); established 5 -> 5 of 9 properties; useful 0, insufficient 0, failed 0, instrument-limited 0; stopped: no feasible experiment left: timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), inner_check (abstained/refused)",
+   "value": {
+    "abstained": [
+     "byte_roles",
+     "fields",
+     "inner_check",
+     "timing"
+    ],
+    "acquisitions": 0,
+    "config": {
+     "budget": 16,
+     "max_retries": 2,
+     "max_retries_physical": 1,
+     "max_rounds": 5,
+     "stall_rounds": 2
+    },
+    "counts": {
+     "failed": 0,
+     "instrument-limited": 0,
+     "insufficient": 0,
+     "useful": 0
+    },
+    "established_after": [
+     "bind_transition",
+     "check_coverage",
+     "frames_startup",
+     "link_channel",
+     "membership_link_rest"
+    ],
+    "established_before": [
+     "bind_transition",
+     "check_coverage",
+     "frames_startup",
+     "link_channel",
+     "membership_link_rest"
+    ],
+    "final": {
+     "bind_transition": {
+      "label": "MEASURED",
+      "state": "established"
+     },
+     "byte_roles": {
+      "label": null,
+      "state": "missing"
+     },
+     "check_coverage": {
+      "label": "DERIVED",
+      "state": "established"
+     },
+     "fields": {
+      "label": "UNRESOLVED",
+      "state": "weak"
+     },
+     "frames_startup": {
+      "label": "DERIVED",
+      "state": "established"
+     },
+     "inner_check": {
+      "label": null,
+      "state": "missing"
+     },
+     "link_channel": {
+      "label": "MEASURED",
+      "state": "established"
+     },
+     "membership_link_rest": {
+      "label": "MEASURED",
+      "state": "established"
+     },
+     "timing": {
+      "label": "UNRESOLVED",
+      "state": "weak"
+     }
+    },
+    "format": "hdng-autoloop/1",
+    "mode": "irx4",
+    "rounds": [
+     {
+      "abstained": [
+       {
+        "property": "timing",
+        "why": "no trustworthy sync in the parent result (a MEASURED or DERIVED finding is needed); a raw capture cannot be set up without it and it is not guessed. A full discovery session establishes it"
+       },
+       {
+        "property": "fields",
+        "why": "no trustworthy sync in the parent result (a MEASURED or DERIVED finding is needed); a raw capture cannot be set up without it and it is not guessed. A full discovery session establishes it"
+       },
+       {
+        "property": "byte_roles",
+        "why": "no trustworthy sync in the parent result (a MEASURED or DERIVED finding is needed); a raw capture cannot be set up without it and it is not guessed. A full discovery session establishes it"
+       },
+       {
+        "property": "inner_check",
+        "why": "no trustworthy sync in the parent result (a MEASURED or DERIVED finding is needed); a raw capture cannot be set up without it and it is not guessed. A full discovery session establishes it"
+       }
+      ],
+      "open": {
+       "byte_roles": {
+        "label": null,
+        "state": "missing"
+       },
+       "fields": {
+        "label": "UNRESOLVED",
+        "state": "weak"
+       },
+       "inner_check": {
+        "label": null,
+        "state": "missing"
+       },
+       "timing": {
+        "label": "UNRESOLVED",
+        "state": "weak"
+       }
+      },
+      "refused": [],
+      "round": 1,
+      "selected": []
+     }
+    ],
+    "start": {
+     "bind_transition": {
+      "label": "MEASURED",
+      "state": "established"
+     },
+     "byte_roles": {
+      "label": null,
+      "state": "missing"
+     },
+     "check_coverage": {
+      "label": "DERIVED",
+      "state": "established"
+     },
+     "fields": {
+      "label": "UNRESOLVED",
+      "state": "weak"
+     },
+     "frames_startup": {
+      "label": "DERIVED",
+      "state": "established"
+     },
+     "inner_check": {
+      "label": null,
+      "state": "missing"
+     },
+     "link_channel": {
+      "label": "MEASURED",
+      "state": "established"
+     },
+     "membership_link_rest": {
+      "label": "MEASURED",
+      "state": "established"
+     },
+     "timing": {
+      "label": "UNRESOLVED",
+      "state": "weak"
+     }
+    },
+    "stop": "no feasible experiment left: timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), inner_check (abstained/refused)"
+   }
+  }
+ ],
+ "format": "hdng-passive/1",
+ "instrument_model": {
+  "blocked": [],
+  "capture_intervals": [
+   {
+    "busy_us": 2048,
+    "bytes": 32,
+    "evidence": "A031",
+    "label": "MEASURED",
+    "min_interval_us": 10354,
+    "rate": 125000
+   },
+   {
+    "busy_us": 1024,
+    "bytes": 32,
+    "evidence": "A028",
+    "label": "MEASURED",
+    "min_interval_us": 1388,
+    "rate": 250000
+   },
+   {
+    "busy_us": 512,
+    "bytes": 32,
+    "evidence": "A027",
+    "label": "MEASURED",
+    "min_interval_us": 691,
+    "rate": 500000
+   },
+   {
+    "busy_us": 256,
+    "bytes": 32,
+    "evidence": "A063",
+    "label": "MEASURED",
+    "min_interval_us": 483,
+    "rate": 1000000
+   }
+  ],
+  "capture_window_limits": [],
+  "clock": {
+   "absolute_accuracy": "UNRESOLVED: one instrument, no time reference; a period measured here and on another instrument differ by the two clocks' ppm offsets",
+   "label": null,
+   "periods_us": []
+  },
+  "frame_level_dbm": {
+   "label": "MEASURED",
+   "max": -19,
+   "min": -75
+  },
+  "instrument": "irx4-0",
+  "max_raw_bytes_accepted": {
+   "label": "MEASURED",
+   "value": 32
+  },
+  "noise_floor_dbm": {
+   "label": "MEASURED",
+   "median_max": -45.0,
+   "samples": 168
+  },
+  "offchannel_response": [],
+  "rearm": {
+   "assumed_us": 200,
+   "bound_evidence": "A027",
+   "label": "ASSUMED",
+   "upper_bound_label": "BOUND",
+   "upper_bound_us": 179
+  },
+  "settings": [
+   {
+    "evidence": "A037",
+    "ok": false,
+    "setting": "rate",
+    "value": "1M"
+   },
+   {
+    "evidence": "A035",
+    "ok": false,
+    "setting": "rate",
+    "value": "2M"
+   },
+   {
+    "evidence": "A096",
+    "ok": true,
+    "setting": "rxraw_len",
+    "value": "32"
+   }
+  ],
+  "sync_equivalence": []
+ },
+ "phases": [
+  {
+   "after_acquisitions": 0,
+   "answered": true,
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline."
+  },
+  {
+   "after_acquisitions": 1,
+   "answered": true,
+   "phase": "tx_on",
+   "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up."
+  },
+  {
+   "after_acquisitions": 2,
+   "answered": true,
+   "phase": "tx_off",
+   "prompt": "Everything OFF (transmitter and receiver). Baseline."
+  },
+  {
+   "after_acquisitions": 3,
+   "answered": true,
+   "phase": "tx_on",
+   "prompt": "Transmitter ON (receiver OFF). Leave it as it starts up."
+  },
+  {
+   "after_acquisitions": 56,
+   "answered": true,
+   "phase": "startup",
+   "prompt": "Power the RECEIVER on now (transmitter already on) so they bind; then leave both on. (the capture is already running)"
+  },
+  {
+   "after_acquisitions": 56,
+   "answered": true,
+   "phase": "link_rest",
+   "prompt": "Both ON and bound, controls at rest."
+  },
+  {
+   "after_acquisitions": 81,
+   "answered": true,
+   "phase": "link_thr_half",
+   "prompt": "Move THR to HALF and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 82,
+   "answered": true,
+   "phase": "link_thr_full",
+   "prompt": "Move THR to FULL and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 83,
+   "answered": true,
+   "phase": "link_ele_left",
+   "prompt": "Move ELE to fully FORWARD (stick pushed away from you) and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 84,
+   "answered": true,
+   "phase": "link_ele_right",
+   "prompt": "Move ELE to fully BACK (stick pulled towards you) and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 85,
+   "answered": true,
+   "phase": "link_rudd_left",
+   "prompt": "Move RUDD to full LEFT and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 86,
+   "answered": true,
+   "phase": "link_rudd_right",
+   "prompt": "Move RUDD to full RIGHT and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 87,
+   "answered": true,
+   "phase": "link_ail_half",
+   "prompt": "Move AIL to HALF and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 88,
+   "answered": true,
+   "phase": "link_ail_full",
+   "prompt": "Move AIL to FULL and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 89,
+   "answered": true,
+   "phase": "link_thr_quarter",
+   "prompt": "Move THR to a QUARTER and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 90,
+   "answered": true,
+   "phase": "link_ele_half_left",
+   "prompt": "Move ELE to HALF FORWARD and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 91,
+   "answered": true,
+   "phase": "link_ele_half_right",
+   "prompt": "Move ELE to HALF BACK and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 92,
+   "answered": true,
+   "phase": "link_rudd_half_left",
+   "prompt": "Move RUDD to HALF LEFT and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 93,
+   "answered": true,
+   "phase": "link_rudd_half_right",
+   "prompt": "Move RUDD to HALF RIGHT and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 94,
+   "answered": true,
+   "phase": "link_ail_quarter",
+   "prompt": "Move AIL to a QUARTER and hold it until the next instruction."
+  },
+  {
+   "after_acquisitions": 95,
+   "answered": true,
+   "phase": "link_rest",
+   "prompt": "All controls back to rest."
+  }
+ ],
+ "provenance": {
+  "meaning": "Captured by the IRX4 module with firmware that has not been validated on hardware.",
+  "tag": "LIVE-UNVALIDATED"
+ },
+ "session": {
+  "collection": "20261220-015917-f35",
+  "followup_of": null,
+  "hardware": true,
+  "instrument": "IRX4 Plus (hdng-rx receive-only firmware)",
+  "instrument_identity": {
+   "bits": "24",
+   "bw": "812000",
+   "ch": "57",
+   "chip": "cc2500",
+   "chips": {
+    "a7105": true,
+    "cc2500": true,
+    "cyrf6936": true,
+    "nrf24": true
+   },
+   "dev": "250000",
+   "drop": "4973",
+   "fw": "0.3.1-candidate",
+   "guard": "0",
+   "hdng-rx": "1",
+   "instrument": "IRX4 Plus",
+   "mode": "0",
+   "module_firmware": "0.3.1-candidate",
+   "ovf": "0",
+   "provenance": "LIVE-UNVALIDATED",
+   "rate": "500000",
+   "raw": "4874",
+   "simulated": false,
+   "sync": "710f55",
+   "tx": "never",
+   "usbdrop": "44"
+  },
+  "lineage": [
+   "S03-20261220-021920"
+  ],
+  "mode": "irx4",
+  "reanalysis_from_stored_captures": false,
+  "receive_only": true,
+  "session": "S03-20261220-021920",
+  "simulated": false,
+  "stopped_by_operator": false
+ },
+ "supplied": {
+  "controls": [
+   [
+    "thr",
+    "oneway"
+   ],
+   [
+    "ele",
+    "centred"
+   ],
+   [
+    "rudd",
+    "centred"
+   ],
+   [
+    "ail",
+    "oneway"
+   ]
+  ],
+  "note": "operator statement of which controls exist; nothing about the link"
+ }
+}

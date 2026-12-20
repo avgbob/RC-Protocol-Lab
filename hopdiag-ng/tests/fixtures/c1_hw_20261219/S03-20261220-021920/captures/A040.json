@@ -1,0 +1,86 @@
+{
+ "bursts": 167,
+ "bursts_without_sync": 91,
+ "chip": "cc2500",
+ "id": "A040",
+ "instrument": "irx4-0",
+ "instrument_kind": "irx4",
+ "instrument_name": "IRX4 Plus (hdng-rx receive-only firmware)",
+ "integrity": {
+  "checked": true,
+  "fifo_overflows": 0,
+  "firmware_discards": 523,
+  "guard": "0",
+  "lines_lost": false,
+  "usbdrop_bytes": 0
+ },
+ "lines_sha256": "68208d5243afafce1fe15abbb8d2c1f25dd6779cd12d91a9f37d3b6b698e4788",
+ "max_len": null,
+ "n_lines": 76,
+ "note": "carrier-sense capture (167 bursts, 91 without the sync): bursts weaker than the chip's carrier-sense threshold are not captured",
+ "outcome": "completed",
+ "path": "carrier-sense+host-sync",
+ "phase": "tx_on",
+ "provenance": "LIVE-UNVALIDATED",
+ "quality": {
+  "format": "hdng-acquisition-quality/1",
+  "identities": {
+   "len:32": 76
+  },
+  "packets": 76,
+  "reasons": [],
+  "verdict": "useful-candidate"
+ },
+ "replies": [
+  [
+   "chip cc2500",
+   "@ok chip=cc2500 present=1"
+  ],
+  [
+   "phy 500000 250000",
+   "@ok rate=500000 dev=250000 bw=812000"
+  ],
+  [
+   "ch 72",
+   "@ok ch=72 freq=2472"
+  ],
+  [
+   "sync none",
+   "@ok sync=none bits=0"
+  ],
+  [
+   "rxraw 61 75",
+   "@ok rxraw len=61 syncbits=0 chip=cc2500 ch=72 rate=500000"
+  ],
+  [
+   "stop",
+   "@ok stop raw=6411 drop=7457 ovf=0"
+  ]
+ ],
+ "request": {
+  "alt": "55",
+  "ch": 72,
+  "kind": "rxraw",
+  "len": 32,
+  "min_dbm": -75,
+  "rate": 500000,
+  "seconds": 4.0,
+  "sync": "aa"
+ },
+ "served_by": [
+  [
+   "irx4",
+   "irx4-0"
+  ]
+ ],
+ "session": "S03-20261220-021920",
+ "setup": [
+  "chip cc2500",
+  "phy 500000 250000",
+  "ch 72",
+  "sync none",
+  "rxraw 61 75"
+ ],
+ "trace_ms": null,
+ "utc": "2026-12-20T02:23:36Z"
+}

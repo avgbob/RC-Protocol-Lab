@@ -1,0 +1,47 @@
+{
+ "bursts": null,
+ "bursts_without_sync": null,
+ "chip": null,
+ "id": "A035",
+ "instrument": "irx4-0",
+ "instrument_kind": "irx4",
+ "instrument_name": "IRX4 Plus (hdng-rx receive-only firmware)",
+ "integrity": {
+  "checked": true,
+  "fifo_overflows": 0,
+  "firmware_discards": 0,
+  "guard": "0",
+  "lines_lost": false,
+  "usbdrop_bytes": 0
+ },
+ "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "max_len": null,
+ "n_lines": 0,
+ "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+ "outcome": "refused",
+ "path": null,
+ "phase": "tx_on",
+ "provenance": "LIVE-UNVALIDATED",
+ "quality": null,
+ "replies": null,
+ "request": {
+  "alt": "55",
+  "ch": 72,
+  "kind": "rxraw",
+  "len": 32,
+  "min_dbm": -75,
+  "rate": 2000000,
+  "seconds": 4.0,
+  "sync": "aa"
+ },
+ "served_by": [
+  [
+   "irx4",
+   "irx4-0"
+  ]
+ ],
+ "session": "S03-20261220-021920",
+ "setup": [],
+ "trace_ms": null,
+ "utc": "2026-12-20T02:23:21Z"
+}
