@@ -257,14 +257,19 @@ class Engine:
         if req["kind"] == "rxraw":
             req.setdefault("seconds", self.secs)
             req.setdefault("min_dbm", -75)
+        h0 = time.time()
         res = self.inst.acquire(req)
+        h1 = time.time()
         aid = "A%03d" % (len(self.acq) + 1)
         dur = req.get("seconds") or (req.get("ms", 0) / 1000.0 * ((req.get("last", 0) - req.get("first", 0) + 1)
                                                                   if req["kind"] == "rssiscan" else 1))
         self.instrument_s += dur
         rec = {"id": aid, "question": q, "phase": self.phase, "request": req, "reason": reason,
                "outcome": res.get("outcome"), "note": res.get("note"), "setup": res.get("setup"),
-               "served_by": res.get("served_by"), "lines": len(res.get("lines", [])), "instrument_s": dur}
+               "served_by": res.get("served_by"), "lines": len(res.get("lines", [])), "instrument_s": dur,
+               "host_start": round(h0, 3), "host_end": round(h1, 3)}
+        if res.get("continuous"):
+            rec["continuous"] = res["continuous"]
         if res.get("quality"):
             rec["quality"] = res["quality"]
         if res.get("integrity"):
@@ -278,7 +283,7 @@ class Engine:
                                                  rec["lines"], (" note: " + res["note"]) if res.get("note") else ""))
         return aid, res.get("lines", []), res
 
-    def raw(self, q, ch, sync, nbytes, reason, alt=None, rate=None, seconds=None, min_dbm=-75, during=None):
+    def raw(self, q, ch, sync, nbytes, reason, alt=None, rate=None, seconds=None, min_dbm=-75, during=None, extra=None):
         """rxraw; a corpus gap caused by a long sync is retried once with the sync shortened from the front to
         24 bits (a live bench answers the long one; the recording cannot).
         during=(phase, prompt): the operator action is requested AFTER the capture has started (arm, then prompt), so a
@@ -286,7 +291,7 @@ class Engine:
         if alt is None and sync == self.k.get("sync"):
             alt = self.k.get("sync_alt")
         req = {"kind": "rxraw", "rate": rate or self.k["rate"], "ch": ch, "sync": sync, "alt": alt, "len": nbytes,
-               "seconds": seconds or self.secs, "min_dbm": min_dbm}
+               "seconds": seconds or self.secs, "min_dbm": min_dbm, **(extra or {})}
         if during:
             aid, lines, res = self.acquire_during(q, req, reason, during)
         else:
@@ -1246,6 +1251,43 @@ class Engine:
                 out.append(i)
         return out
 
+    PRE_MAX_S = 90          # bound of one continuous pre-action recording (operator reading the instruction)
+
+    def _continuous(self):
+        inner = getattr(self.inst, "inner", self.inst)
+        return inner if hasattr(inner, "stop_when") and not getattr(self.inst, "virtual_time", True) else None
+
+    def waiting_prompt(self, phase, prompt, ch, nb, label, controls=None):
+        """an instruction the operator reads before an action. On a live module the link keeps being recorded while it
+        is shown (pre-action / neutral interval, kept as its own labelled capture, never counted as the action), and
+        the capture is left running so the action's capture continues it without a gap. Returns (answer, continuing)."""
+        inner = self._continuous()
+        if inner is None:
+            return self.set_phase(phase, prompt, controls), False
+        import threading  # noqa: PLC0415
+        ev, box = threading.Event(), {}
+        inner.stop_when = ev.is_set
+        req = {"kind": "rxraw", "rate": self.k["rate"], "ch": ch, "sync": self.k["sync"], "alt": None, "len": nb,
+               "seconds": self.PRE_MAX_S, "min_dbm": -75, "keep_running": True, "segment": "pre-action"}
+        th = threading.Thread(target=lambda: box.update(r=self.acquire("Q9 pre-action", req, "%s: recording while the "
+                                                                       "instruction is read (pre-action, controls as before)" % label)))
+        th.start()
+        time.sleep(0.3)
+        try:
+            ok = self.set_phase(phase, prompt, controls)
+        finally:
+            ev.set()
+            th.join()
+            inner.stop_when = None
+        aid, lines, res = box.get("r", (None, [], {}))
+        if aid:
+            caps = an.parse_raw(lines)
+            out, st = self.transfer(caps)
+            rec = next((r for r in self.acq if r["id"] == aid), None)
+            if rec is not None:
+                rec["link_quality"] = dict(link_quality(caps, st), step="pre-action", label=label, ch=ch)
+        return ok, bool(res.get("continuous", {}).get("left_running"))
+
     def guided_step(self, cname, kind, pos, txt, ch, nb):
         """one guided step of an XN297 link: the capture is armed BEFORE the action is asked for; the capture is judged on
         the link's own identity frames; a capture that is not useful gets a channel re-check (off-channel / empty), one
@@ -1263,12 +1305,13 @@ class Engine:
             if prev[1] in ("press", "hold", "free"):
                 back = ""
         self.k["guided_prev"] = (cname, kind)
-        self.set_phase("ready_%s_%s" % (cname, pos), "%sNext: %s Press Record: the recording starts first, then this page "
-                       "says NOW." % (back, instr), {cname: pos})
+        _ok, cont = self.waiting_prompt("ready_%s_%s" % (cname, pos), "%sNext: %s Press Record: the recording starts first, "
+                                        "then this page says NOW." % (back, instr), ch, nb, "%s=%s" % (cname, pos), {cname: pos})
         best, attempt = None, 0
         while True:
             aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s (attempt %d)" % (cname, pos, attempt + 1),
-                                      seconds=secs, during=("link_%s_%s" % (cname, pos), "NOW: " + instr))
+                                      seconds=secs, during=("link_%s_%s" % (cname, pos), "NOW: " + instr),
+                                      extra={"continue_previous": True, "segment": "action"} if cont else None)
             out, st = self.transfer(caps)
             q = dict(link_quality(caps, st), ch=ch, step="%s=%s" % (cname, pos), attempt=attempt + 1)
             # does the recording answer the experiment: did the requested control change the frames?
@@ -1287,7 +1330,9 @@ class Engine:
             if q["verdict"] in ("off_channel", "empty"):
                 ch = self.recheck_channel(ch, nb)
             attempt += 1
-            if not self.set_phase("retry_%s_%s_%d" % (cname, pos, attempt), corrective(q), {cname: pos}):
+            ok, cont = self.waiting_prompt("retry_%s_%s_%d" % (cname, pos, attempt), corrective(q), ch, nb,
+                                           "%s=%s retry %d" % (cname, pos, attempt), {cname: pos})
+            if not ok:
                 break
         self.decide("Q9 step quality", "%s=%s: %s" % (cname, pos, best[3]["verdict"]),
                     "%d identity frames in the best of %d attempt(s) on ch %d" % (best[3]["identity_frames"], attempt + 1, ch))
@@ -1670,6 +1715,11 @@ class Engine:
         # an XN297-family link before the long blind rate search; on success the guided collection continues there
         early = getattr(self, "early_family", None)
         if early is not None and early(self):
+            return
+        if early is not None and getattr(self, "skip_blind", False):
+            # guided contributor workflow: the general blind search is not repeated here (it needs minutes and the
+            # XN297 scan already covered every channel); the session continues with the bound-link discovery
+            self.decide("Q2 airtime", "blind search skipped", "contributor workflow: XN297 discovery continues after the bind")
             return
         r = None
         for c in cands[:3]:

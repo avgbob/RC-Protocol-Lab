@@ -1,0 +1,86 @@
+{
+ "bursts": null,
+ "bursts_without_sync": null,
+ "chip": "nrf24",
+ "id": "A066",
+ "instrument": "irx4-0",
+ "instrument_kind": "irx4",
+ "instrument_name": "IRX4 Plus (hdng-rx receive-only firmware)",
+ "integrity": {
+  "checked": true,
+  "fifo_overflows": 0,
+  "firmware_discards": 0,
+  "guard": "0",
+  "lines_lost": false,
+  "usbdrop_bytes": 0
+ },
+ "lines_sha256": "4665093bd7226c12c5b26caea994b1f70bd0796c59bb49b634ef3c45cd2927d4",
+ "max_len": null,
+ "n_lines": 1,
+ "note": "no level reading on the nRF24L01 (rpd=1: above about -64 dBm)",
+ "outcome": "completed",
+ "path": "address-sync",
+ "phase": "link_throttle_full",
+ "provenance": "LIVE-UNVALIDATED",
+ "quality": {
+  "format": "hdng-acquisition-quality/1",
+  "identities": {},
+  "packets": 0,
+  "reasons": [
+   "too_few_packets"
+  ],
+  "verdict": "insufficient"
+ },
+ "replies": [
+  [
+   "chip nrf24",
+   "@ok chip=nrf24 present=1"
+  ],
+  [
+   "preset nrf1m",
+   "@ok preset=nrf1m rate=1000000"
+  ],
+  [
+   "ch 39",
+   "@ok ch=39 freq=2439"
+  ],
+  [
+   "sync 710f55",
+   "@ok sync=710f55 bits=24"
+  ],
+  [
+   "rxraw 32 75",
+   "@ok rxraw len=32 syncbits=24 chip=nrf24 ch=39 rate=1000000"
+  ],
+  [
+   "stop",
+   "@ok stop raw=1836 drop=2141 ovf=0"
+  ]
+ ],
+ "request": {
+  "alt": null,
+  "ch": 39,
+  "kind": "rxraw",
+  "len": 32,
+  "min_dbm": -75,
+  "rate": 1000000,
+  "seconds": 6,
+  "sync": "710f55"
+ },
+ "served_by": [
+  [
+   "irx4",
+   "irx4-0"
+  ]
+ ],
+ "session": "S01-20261220-042747",
+ "setup": [
+  "chip nrf24",
+  "preset nrf1m",
+  "ch 39",
+  "sync 710f55",
+  "rxraw 32 75"
+ ],
+ "trace_ms": null,
+ "utc": "2026-12-20T04:35:03Z"
+}

@@ -514,8 +514,11 @@ class Runner(threading.Thread):
             if self.profile:
                 E.LABELS.update({c["id"]: c["label"] for c in self.profile["controls"]})
                 eng.optional = {c["id"] for c in self.profile["controls"] if c.get("optional")}
+                eng.k["xn297_sweep"] = True      # XN297Dump-AUTO style scan when the energy-ranked channels fail
+                eng.skip_blind = True            # no general blind search in the contributor workflow
                 if self.mode == "sim" or (self.mode == "stored" and s.meta().get("mode") == "sim"):
                     eng.step_seconds = {k: 2 for k in eng.step_seconds}   # simulation speed only (the module is modelled)
+                    eng.k["sweep_passes"] = [(0.2, (1_000_000, 250_000, 2_000_000)), (0.4, (1_000_000, 250_000))]
             if self.mode in ("irx4", "sim", "stored") and self._chip_stages():
                 import extra_stages as _XS  # noqa: PLC0415
                 eng.early_family = _XS.xn297_first      # XN297 chip-family test right after the first energy survey
@@ -540,7 +543,9 @@ class Runner(threading.Thread):
                 import extra_stages as _XS2  # noqa: PLC0415
                 try:
                     if not any(f["id"] == "fields" and f["label"] != "UNRESOLVED" for f in eng.findings):
-                        _XS2.evidence_only(eng)       # no link decoded: the steps are still recorded
+                        _XS2.xn297_link_discovery(eng)   # bind attempts, then the bound link searched on every channel
+                    if not any(f["id"] == "fields" and f["label"] != "UNRESOLVED" for f in eng.findings):
+                        _XS2.evidence_only(eng)       # no link decoded: the steps are still recorded (and re-analysed)
                     _XS2.final_baseline(eng)
                 except E.BudgetExhausted:
                     pass

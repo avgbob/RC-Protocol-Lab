@@ -1,0 +1,1233 @@
+{
+ "aircraft": "SAYZON P-51",
+ "transmitter": "",
+ "notes": "",
+ "started": "2026-12-19T23:27:47",
+ "step_notes": {},
+ "profile": "sayzon_aircraft",
+ "app_version": "0.5.0-candidate",
+ "saved": "2026-12-19T23:41:31",
+ "complete": false,
+ "incomplete_required": [
+  {
+   "id": "bind",
+   "title": "Bind the aircraft (stock procedure)",
+   "readiness": "pending"
+  },
+  {
+   "id": "throttle",
+   "title": "Throttle",
+   "readiness": "unchecked"
+  },
+  {
+   "id": "elevator",
+   "title": "Elevator (up / down)",
+   "readiness": "unchecked"
+  },
+  {
+   "id": "rudder",
+   "title": "Rudder",
+   "readiness": "unchecked"
+  },
+  {
+   "id": "aileron",
+   "title": "Aileron",
+   "readiness": "insufficient"
+  }
+ ],
+ "attempts": [
+  {
+   "id": "baseline",
+   "title": "Baseline: everything off",
+   "what": "Transmitter OFF, aircraft OFF. The module listens to what else is on the air (Wi-Fi and so on). Keep phones and other radios away.",
+   "status": "complete",
+   "attempts": [
+    {
+     "capture": "A001",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (85 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A003",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (85 lines).",
+     "position": null,
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "readiness": "complete",
+   "last": "Saved (85 lines)."
+  },
+  {
+   "id": "tx_alone",
+   "title": "Transmitter only",
+   "what": "Switch the transmitter ON, throttle all the way down. Leave the aircraft OFF. The module finds your transmitter by itself.",
+   "status": "complete",
+   "attempts": [
+    {
+     "capture": "A002",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (85 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A004",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (85 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A005",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A006",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 34): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A007",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A008",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 37): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A009",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (2 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A010",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (5 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A011",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (5 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A012",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (4 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A013",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (544 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A014",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A015",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A016",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A017",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A018",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A019",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A020",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A021",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A022",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A023",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A024",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A025",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A026",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A027",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (641 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A028",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A029",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A030",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A031",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A032",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (1 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A033",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (1 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A034",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 34): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A035",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 34): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A036",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 34): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A037",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (232 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A038",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (39 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A039",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (95 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A040",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 34): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A041",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (1096 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A042",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A043",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (1 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A044",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A045",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A046",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A047",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (19 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A048",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (190 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A049",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (18 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A050",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A051",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A052",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (236 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A053",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A054",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A055",
+     "verdict": "refused",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": false,
+     "text": "Not completed (refused).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A056",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 79): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A057",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 34): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A058",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 8): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A059",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Listened (ch 37): nothing received there.",
+     "position": null,
+     "neutral": true
+    },
+    {
+     "capture": "A060",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (3 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A061",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (2 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A062",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (4 lines).",
+     "position": null,
+     "neutral": false
+    },
+    {
+     "capture": "A063",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (1 lines).",
+     "position": null,
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "readiness": "complete",
+   "last": "Saved (1 lines)."
+  },
+  {
+   "id": "bind",
+   "title": "Bind the aircraft (stock procedure)",
+   "what": "Propellers off or motors unplugged! The recording starts first; when the page says BIND NOW, switch the aircraft on and bind it the way its manual says, then do its start-up step if it has one (for example one short throttle blip), and put the throttle back down.",
+   "status": "pending",
+   "attempts": [],
+   "skipped": false,
+   "readiness": "pending"
+  },
+  {
+   "id": "link",
+   "title": "Bound, hands off",
+   "what": "Both on and bound. Throttle down, sticks centred, don't touch anything. The module finds the channels the link uses.",
+   "status": "complete",
+   "attempts": [
+    {
+     "capture": "A064",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (85 lines).",
+     "position": null,
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "readiness": "complete",
+   "last": "Saved (85 lines)."
+  },
+  {
+   "id": "throttle",
+   "title": "Throttle",
+   "what": "Propellers off! Move only the throttle stick when the page tells you. It stays where you put it.",
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A065",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 2,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "throttle=half",
+     "neutral": false
+    },
+    {
+     "capture": "A066",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 1,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "throttle=full",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "half": "unchecked",
+    "full": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "elevator",
+   "title": "Elevator (up / down)",
+   "what": "Move only the elevator stick when the page tells you; hold it until the next instruction.",
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A067",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 22,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "elevator=left",
+     "neutral": false
+    },
+    {
+     "capture": "A068",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 10,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "elevator=right",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "left": "unchecked",
+    "right": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "rudder",
+   "title": "Rudder",
+   "what": "Move only the rudder stick when the page tells you; hold it until the next instruction.",
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A069",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 2,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "rudder=left",
+     "neutral": false
+    },
+    {
+     "capture": "A070",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 1,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "rudder=right",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "left": "unchecked",
+    "right": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "aileron",
+   "title": "Aileron",
+   "what": "Move only the aileron stick when the page tells you; hold it until the next instruction.",
+   "status": "insufficient",
+   "attempts": [
+    {
+     "capture": "A071",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 1,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "aileron=left",
+     "neutral": false
+    },
+    {
+     "capture": "A072",
+     "verdict": "empty",
+     "identity_frames": null,
+     "raw": 0,
+     "check": false,
+     "good": false,
+     "text": "Nothing was received.",
+     "position": "aileron=right",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "left": "unchecked",
+    "right": "insufficient"
+   },
+   "readiness": "insufficient",
+   "last": "Nothing was received."
+  },
+  {
+   "id": "switch3",
+   "title": "Three-position switch (optional)",
+   "what": "If your transmitter has a switch with three positions, move it through its positions when the page tells you. Write in the note which switch it is and, if you know, what it does. Skip if there is none.",
+   "optional": true,
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A073",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 104,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "switch3=p1",
+     "neutral": false
+    },
+    {
+     "capture": "A074",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 82,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "switch3=p2",
+     "neutral": false
+    },
+    {
+     "capture": "A075",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 69,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "switch3=p3",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "p1": "unchecked",
+    "p2": "unchecked",
+    "p3": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "shoulder",
+   "title": "Shoulder button, short press (optional)",
+   "what": "A button on the top edge of the transmitter, if there is one. Short presses when the page tells you. Write in the note where it is and, if you know, what it does. Skip if there is none.",
+   "optional": true,
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A076",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 2,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "shoulder=press",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "press": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "shoulderlong",
+   "title": "Shoulder button, long press (optional)",
+   "what": "Only if the aircraft's manual says a LONG press of that button does something (write what in the note). Otherwise skip.",
+   "optional": true,
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A077",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 23,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "shoulderlong=hold",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "hold": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "trimthr",
+   "title": "Throttle trim (optional)",
+   "what": "Only if your transmitter has a trim for the throttle. Write in the note which button you pressed. If one pair of trim buttons does several trims (for example with a mode button), write that too. Skip if there is none.",
+   "optional": true,
+   "status": "insufficient",
+   "attempts": [
+    {
+     "capture": "A078",
+     "verdict": "empty",
+     "identity_frames": null,
+     "raw": 0,
+     "check": false,
+     "good": false,
+     "text": "Nothing was received.",
+     "position": "trimthr=away",
+     "neutral": false
+    },
+    {
+     "capture": "A079",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 1,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "trimthr=back",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "away": "insufficient",
+    "back": "unchecked"
+   },
+   "readiness": "insufficient",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "trimele",
+   "title": "Elevator trim (optional)",
+   "what": "Only if your transmitter has an elevator trim. Write in the note which button you pressed. Skip if there is none.",
+   "optional": true,
+   "status": "insufficient",
+   "attempts": [
+    {
+     "capture": "A080",
+     "verdict": "empty",
+     "identity_frames": null,
+     "raw": 0,
+     "check": false,
+     "good": false,
+     "text": "Nothing was received.",
+     "position": "trimele=away",
+     "neutral": false
+    },
+    {
+     "capture": "A081",
+     "verdict": "empty",
+     "identity_frames": null,
+     "raw": 0,
+     "check": false,
+     "good": false,
+     "text": "Nothing was received.",
+     "position": "trimele=back",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "away": "insufficient",
+    "back": "insufficient"
+   },
+   "readiness": "insufficient",
+   "last": "Nothing was received."
+  },
+  {
+   "id": "trimrud",
+   "title": "Rudder trim (optional)",
+   "what": "Only if your transmitter has a rudder trim. Write in the note which button you pressed. Skip if there is none.",
+   "optional": true,
+   "status": "insufficient",
+   "attempts": [
+    {
+     "capture": "A082",
+     "verdict": "empty",
+     "identity_frames": null,
+     "raw": 0,
+     "check": false,
+     "good": false,
+     "text": "Nothing was received.",
+     "position": "trimrud=away",
+     "neutral": false
+    },
+    {
+     "capture": "A083",
+     "verdict": "empty",
+     "identity_frames": null,
+     "raw": 0,
+     "check": false,
+     "good": false,
+     "text": "Nothing was received.",
+     "position": "trimrud=back",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "away": "insufficient",
+    "back": "insufficient"
+   },
+   "readiness": "insufficient",
+   "last": "Nothing was received."
+  },
+  {
+   "id": "trimail",
+   "title": "Aileron trim (optional)",
+   "what": "Only if your transmitter has an aileron trim. Write in the note which button you pressed. Skip if there is none.",
+   "optional": true,
+   "status": "unchecked",
+   "attempts": [
+    {
+     "capture": "A084",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 6,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "trimail=away",
+     "neutral": false
+    },
+    {
+     "capture": "A085",
+     "verdict": "recorded",
+     "identity_frames": null,
+     "raw": 1,
+     "check": false,
+     "good": false,
+     "text": "Recorded (kept as raw evidence; no protocol identified yet).",
+     "position": "trimail=back",
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "positions": {
+    "away": "unchecked",
+    "back": "unchecked"
+   },
+   "readiness": "unchecked",
+   "last": "Recorded (kept as raw evidence; no protocol identified yet)."
+  },
+  {
+   "id": "other",
+   "title": "Other buttons or switches (optional)",
+   "what": "Any other button or switch not covered above: press or flip each once, about 5 seconds apart, and write in the note which ones, in order. Skip if there are none.",
+   "optional": true,
+   "status": "skipped",
+   "attempts": [],
+   "skipped": true,
+   "positions": {
+    "any": "pending"
+   },
+   "readiness": "skipped"
+  },
+  {
+   "id": "auto",
+   "title": "Automatic checks",
+   "what": "The application may ask for a few more short recordings to settle what is still uncertain. Follow the instructions; each one says what to do.",
+   "status": "pending",
+   "attempts": [],
+   "skipped": false,
+   "readiness": "pending"
+  },
+  {
+   "id": "final",
+   "title": "Final baseline: everything off",
+   "what": "Switch the aircraft OFF (unplug its battery), then the transmitter OFF. One last listen to the air.",
+   "status": "complete",
+   "attempts": [
+    {
+     "capture": "A086",
+     "verdict": "completed",
+     "identity_frames": null,
+     "raw": null,
+     "check": false,
+     "good": true,
+     "text": "Saved (85 lines).",
+     "position": null,
+     "neutral": false
+    }
+   ],
+   "skipped": false,
+   "readiness": "complete",
+   "last": "Saved (85 lines)."
+  }
+ ],
+ "session_status": "finished"
+}

@@ -141,7 +141,10 @@ function showPrompt(st) {
       $("now-live").textContent = KIND_HINT.confirm;
     }
   }
-  if (cap && cap.seconds) {
+  if (cap && cap.segment === "pre-action") {
+    $("now-bar").hidden = true;
+    if (!p || p.kind !== "ready") $("now-live").textContent = "Listening: the recording continues while you read.";
+  } else if (cap && cap.seconds) {
     $("now-bar").hidden = false;
     $("now-bar").value = Math.min(1, cap.running_s / cap.seconds);
     $("now-live").textContent = `Recording… ${Math.min(cap.seconds, Math.round(cap.running_s))} of ${cap.seconds} s`;

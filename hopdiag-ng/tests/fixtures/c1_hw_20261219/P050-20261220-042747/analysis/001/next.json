@@ -1,0 +1,91 @@
+{
+ "format": "hdng-next-capture/1",
+ "items": [
+  {
+   "action": "nRF24L01 capture at 1 Mbit/s with the XN297 preamble 71 0F 55 as a 24-bit sync on the strongest channel",
+   "alternatives": 3,
+   "basis": [
+    "rate unresolved",
+    "instrument limit at 1 or 2 Mbit/s"
+   ],
+   "information_bits_upper": 1.58,
+   "operator": "Transmitter on, same position.",
+   "rank": 2,
+   "reduces": "whether the link is an XN297-family link at 1 Mbit/s",
+   "seconds": 20,
+   "title": "Fast link: capture with the XN297 chip-family preamble as the sync",
+   "would_change": "Frames with a common structure confirm the family and the rate; none leaves nRF24-native, 2 Mbit/s or a non-GFSK modulation, which this module cannot capture blind."
+  },
+  {
+   "action": "nRF24L01 capture with an operator-supplied 3 to 5 byte address",
+   "alternatives": 2,
+   "basis": [
+    "instrument limit: the nRF24L01 needs a sync of at least 24 bits"
+   ],
+   "information_bits_upper": 1.0,
+   "operator": "Enter the address in the session setup (it is recorded as SUPPLIED, never as discovered).",
+   "rank": 3,
+   "reduces": "content of a 1 or 2 Mbit/s link",
+   "seconds": 20,
+   "title": "Supply an address if one is known from another source (not implemented)",
+   "would_change": "Frames received on the supplied address are preserved raw and analysed offline."
+  },
+  {
+   "action": "autonomous receive-only loop: 1 round(s), 0 acquisition(s); established 0 -> 0 of 9 properties; useful 0, insufficient 1, failed 0, instrument-limited 0; stopped: no feasible experiment left: link_channel (abstained/refused), membership_link_rest (abstained/refused), timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), check_coverage (insufficient), inner_check (abstained/refused), frames_startup (abstained/refused), bind_transition (abstained/refused)",
+   "alternatives": null,
+   "basis": [
+    "autonomous_collection"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "autonomous_collection",
+   "seconds": 0,
+   "title": "Open: autonomous_collection",
+   "would_change": ""
+  },
+  {
+   "action": "no XN297 link established: 10 captures after the preamble 71 0F 55 on channel(s) [79, 34, 8, 37], none passed the frame check. Not excluded: nRF24-native framing (8-bit preamble, needs the address), 2 Mbit/s, or a modulation these chips do not demodulate",
+   "alternatives": null,
+   "basis": [
+    "fast_family"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "fast_family",
+   "seconds": 0,
+   "title": "Open: fast_family",
+   "would_change": ""
+  },
+  {
+   "action": "follow-up for missing evidence: 0 of 1 planned observations obtained data; findings produced or updated: none; 0 refused, 8 abstained",
+   "alternatives": null,
+   "basis": [
+    "followup_evidence"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "followup_evidence",
+   "seconds": 0,
+   "title": "Open: followup_evidence",
+   "would_change": ""
+  },
+  {
+   "action": "no tested bit rate gave bit-synchronous structure",
+   "alternatives": null,
+   "basis": [
+    "rate"
+   ],
+   "information_bits_upper": null,
+   "operator": "",
+   "rank": 9,
+   "reduces": "rate",
+   "seconds": 0,
+   "title": "Open: rate",
+   "would_change": ""
+  }
+ ],
+ "method": "fixed dependency order of the engine's questions; alternatives counted explicitly; bits are log2(alternatives), an upper bound, not a measured gain"
+}

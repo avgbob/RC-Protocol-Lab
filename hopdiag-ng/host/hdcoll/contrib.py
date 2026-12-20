@@ -39,7 +39,7 @@ class Mapper:
 
     def see(self, phase):
         p = phase or ""
-        if p == "startup":
+        if p in ("startup", "rx_only"):
             self.startup = True
         if p.startswith(("ready_", "offer_", "retry_")) or (p.startswith("link_") and p != "link_rest"):
             self.controls_started = True
@@ -58,8 +58,8 @@ class Mapper:
             return "final"
         if p == "tx_on":
             return "bind" if self.startup else "tx_alone"
-        if p == "startup":
-            return "bind"
+        if p in ("startup", "rx_only"):
+            return "bind" if not self.fields_done else "auto"
         if p == "link_rest":
             return "auto" if self.fields_done else "link"
         if p.startswith(("ready_", "retry_", "offer_", "link_")):
@@ -75,6 +75,10 @@ def attempt_text(q, rec):
             return "Listened (ch %s): nothing received there." % (rec.get("request") or {}).get("ch", "?")
         return "Saved (%d lines)." % (rec.get("lines") or 0) if rec.get("outcome") == "completed" else \
             "Not completed (%s)." % rec.get("outcome")
+    if q.get("step") == "pre-action":
+        return "Background while the instruction was read: %s frames from your transmitter (kept, not counted)." % q.get("identity_frames")
+    if q.get("step") == "receiver alone":
+        return "Receiver alone (transmitter off): %s receptions." % q.get("raw")
     if q.get("step") == "channel re-check":
         return "Channel check, ch %s: %s frames from your transmitter." % (q.get("ch"), q.get("identity_frames"))
     return TEXT.get(q.get("verdict"), q.get("verdict") or "") % q if "%(" in TEXT.get(q.get("verdict"), "") else \
@@ -133,7 +137,7 @@ def view(runner, profile):
         q = rec.get("link_quality")
         steps[sid]["attempts"].append({"capture": rec["id"], "verdict": (q or {}).get("verdict") or rec.get("outcome"),
                                        "identity_frames": (q or {}).get("identity_frames"), "raw": (q or {}).get("raw"),
-                                       "check": (q or {}).get("step") == "channel re-check",
+                                       "check": (q or {}).get("step") in ("channel re-check", "pre-action", "receiver alone"),
                                        "good": (q is None and rec.get("outcome") == "completed") or (q or {}).get("verdict") in GOOD
                                        or (q or {}).get("step") == "channel re-check",
                                        "text": attempt_text(q, rec), "position": (q or {}).get("step"),
@@ -157,7 +161,7 @@ def view(runner, profile):
     if runner.current:
         req = runner.current["request"]
         cap_step = m.step(eng.phase if eng else None, runner.current.get("reason", "")) if eng else None
-        cap = {"step": cur_step or cap_step, "seconds": req.get("seconds"), "kind": req.get("kind"),
+        cap = {"step": cur_step or cap_step, "seconds": req.get("seconds"), "kind": req.get("kind"), "segment": req.get("segment"),
                "running_s": round(__import__("time").time() - runner.current["since"], 1)}
         cur_step = cur_step or cap_step
     for sid, s in steps.items():
@@ -167,6 +171,10 @@ def view(runner, profile):
             s["last"] = real[-1]["text"]
         if sid == cur_step and runner.status not in ("finished", "stopped", "error"):
             s["status"] = "current"
+    if steps.get("bind") and not steps["bind"]["attempts"] and steps.get("link", {}).get("readiness") == "complete":
+        steps["bind"]["readiness"] = "unchecked"      # the link was found after the bind, the bind itself not observed
+        if steps["bind"]["status"] != "current":
+            steps["bind"]["status"] = "unchecked"
     required = [s for s in steps.values() if not s.get("optional") and s["id"] != "auto"]
     return {"status": runner.status, "error": runner.error, "collection": runner.session.coll.id,
             "session": runner.session.id, "prompt": prompt, "capture": cap, "current_step": cur_step,

@@ -24,6 +24,7 @@ import analysis as an  # noqa: E402
 import xn297_py  # noqa: E402
 
 XN297_PREAMBLE = "710f55"
+BIND_ATTEMPTS = 4
 A7105_RATES = {500_000 // n for n in range(1, 257) if 500_000 % n == 0}
 
 
@@ -46,13 +47,102 @@ def _acq(eng, q, req, reason):
         raise
 
 
+# XN297Dump AUTO (MULTI XN297Dump_nrf24l01.ino): the nRF24 address is the XN297 preamble (55 0F 71 on air), CRC off,
+# 32-byte payload; channels 0..84 one after the other (5 s each: XN297DUMP_PERIOD_FAST_SCAN = 50000 x 100 us), bit rate
+# 1M -> 250K -> 2M after each full pass; every reception is checked in software (address length, scrambling, enhanced,
+# CRC); the first valid frame ends the search, then the found address is searched on every channel (10 s or 50 packets
+# each) and channels with >= 2/3 of the best count are kept. The same method here, with the module's own capture per
+# channel: energy-ranked channels FIRST (priority, never elimination), then every channel 0..84; a short first pass
+# (a beacon or a hopping link repeats within tens of ms) and a bounded second pass with a longer dwell.
+SWEEP_CHANNELS = list(range(0, 85))
+SWEEP_PASSES = [(0.5, (1_000_000, 250_000, 2_000_000)), (2.0, (1_000_000, 250_000))]
+SWEEP_RESERVE = 40          # acquisitions kept for the steps after the scan
+
+
+def sweep_order(priority):
+    out = []
+    for c in list(priority) + SWEEP_CHANNELS:
+        if c not in out:
+            out.append(c)
+    return out
+
+
+def _probe_into(hits, caps, rate, ch, aid):
+    distinct = {bytes(c["data"]) for c in caps}
+    for d in distinct:
+        for r in xn297_py.probe(d, max_out=4):
+            key = (rate, r["addr"], r["addr_len"], r["scramble"], r["enhanced"], len(r["payload"]) // 2)
+            h = hits.setdefault(key, {"payloads": set(), "channels": {}, "captures": set(), "distinct": {}, "frames": 0})
+            h["payloads"].add(r["payload"])
+            h["frames"] += 1
+            h["channels"][ch] = h["channels"].get(ch, 0) + 1
+            h["captures"].add(aid)
+    for h in hits.values():
+        h["distinct"][aid] = len(distinct)
+
+
+def _accepted(hits, exclude_addr=None):
+    """the acceptance rule of the chip-family stage (see fast_family); returns (key, hit) or None"""
+    cand = {k: h for k, h in hits.items() if k[1] != exclude_addr}
+    best = max(cand.items(), key=lambda kv: (kv[1]["frames"], len(kv[1]["payloads"])), default=None)
+    if not best:
+        return None
+    total = sum(best[1]["distinct"].get(a, 0) for a in best[1]["captures"])
+    enough = best[1]["frames"] >= 5 or (best[1]["frames"] >= 3 and len(best[1]["payloads"]) >= 3)
+    return best if enough and 2 * best[1]["frames"] >= total else None
+
+
+def xn297_sweep(eng, q, rates, priority, why, stop=None, passes=None):
+    """XN297Dump-AUTO style preamble scan (see SWEEP_PASSES). Returns hits, tried, raw receptions per (rate, channel),
+    and how it ended (accepted / exhausted / budget)."""
+    passes = passes or eng.k.get("sweep_passes") or SWEEP_PASSES
+    hits, tried, raw = {}, [], {}
+    for pi, (dwell, prates) in enumerate(passes):
+        for rate in [r for r in rates if r in prates]:
+            for ch in sweep_order(priority):
+                if len(eng.acq) >= eng.budget_acq - SWEEP_RESERVE:
+                    return hits, tried, raw, "budget"
+                req = {"kind": "rxraw", "rate": rate, "ch": ch, "sync": XN297_PREAMBLE, "len": 32, "min_dbm": -85,
+                       "seconds": dwell}
+                aid, lines, res = _acq(eng, q, req, "%s: XN297 preamble scan pass %d (%.1f s per channel) at %d bit/s, ch %d"
+                                       % (why, pi + 1, dwell, rate, ch))
+                if res.get("outcome") == "budget":
+                    return hits, tried, raw, "budget"
+                if res.get("outcome") != "completed":
+                    continue
+                caps = [c for c in an.parse_raw(lines) if "data" in c]
+                raw[(rate, ch)] = raw.get((rate, ch), 0) + len(caps)
+                tried.append({"capture": aid, "rate": rate, "channel": ch, "captures": len(caps), "pass": pi + 1})
+                _probe_into(hits, caps, rate, ch, aid)
+                if stop and stop(hits):
+                    # as XN297Dump AUTO's second phase, but local: the identity is also received off its channel (a
+                    # neighbour within 2 MHz hears a strong transmitter); the neighbours are captured with the same
+                    # dwell and the channel with the most frames is the one used afterwards
+                    done = {t["channel"] for t in tried if t["rate"] == rate and t["pass"] == pi + 1}
+                    for nch in (ch - 2, ch - 1, ch + 1, ch + 2):
+                        if 0 <= nch <= 84 and nch not in done and len(eng.acq) < eng.budget_acq - SWEEP_RESERVE:
+                            req = dict(req, ch=nch)
+                            aid, lines, res = _acq(eng, q, req, "%s: neighbour of ch %d where the identity was accepted" % (why, ch))
+                            if res.get("outcome") == "completed":
+                                caps = [c for c in an.parse_raw(lines) if "data" in c]
+                                raw[(rate, nch)] = raw.get((rate, nch), 0) + len(caps)
+                                tried.append({"capture": aid, "rate": rate, "channel": nch, "captures": len(caps), "pass": pi + 1})
+                                _probe_into(hits, caps, rate, nch, aid)
+                    eng.decide(q, "scan stopped at ch %d (pass %d, %d bit/s), neighbours checked" % (ch, pi + 1, rate),
+                               "frames of one XN297 identity accepted (%d scan captures)" % len(tried))
+                    return hits, tried, raw, "accepted"
+    return hits, tried, raw, "exhausted"
+
+
 def fast_family(eng):
     F = {f["id"]: f for f in eng.findings}
+    if eng.k.get("xn297_sweep") and "fast_family" in F:
+        return                               # already run (contributor workflow: no second identical search)
     known = F["rate"]["value"].get("rate") if "rate" in F and F["rate"]["label"] != "UNRESOLVED" else None
     if known and (eng.k.get("cell") or known not in (1_000_000, 250_000)):
         return                               # the blind engine validated a framing, or the rate is not an XN297 rate
     chans = _energy_channels(eng)
-    if not chans:
+    if not chans and not eng.k.get("xn297_sweep"):
         return
     if eng.phase in (None, "tx_off", "rx_only"):
         eng.set_phase("tx_on", "Switch the TRANSMITTER ON (receiver off)")
@@ -69,18 +159,26 @@ def fast_family(eng):
                 continue
             caps = [c for c in an.parse_raw(lines) if "data" in c]
             tried.append({"capture": aid, "rate": rate, "channel": ch, "captures": len(caps)})
-            distinct = {bytes(c["data"]) for c in caps}
-            for d in distinct:
-                for r in xn297_py.probe(d, max_out=4):
-                    key = (rate, r["addr"], r["addr_len"], r["scramble"], r["enhanced"], len(r["payload"]) // 2)
-                    h = hits.setdefault(key, {"payloads": set(), "channels": {}, "captures": set(), "distinct": {},
-                                              "frames": 0})
-                    h["payloads"].add(r["payload"])
-                    h["frames"] += 1           # one independent reception (distinct raw capture) closing the check
-                    h["channels"][ch] = h["channels"].get(ch, 0) + 1
-                    h["captures"].add(aid)
-            for h in hits.values():
-                h["distinct"][aid] = len(distinct)
+            _probe_into(hits, caps, rate, ch, aid)       # one independent reception (distinct raw capture) = one frame
+    if eng.k.get("xn297_sweep") and not _accepted(hits):
+        # the energy ranking prioritises, it does not eliminate: ambient traffic on the transmitter's own channel (busy
+        # in the baseline too) can hide it from the on-minus-off ranking (physical session P050)
+        eng.decide("X1 XN297 scan", "scan every channel 0..84 (energy-ranked first)",
+                   "no XN297 frame on the energy-ranked channels %s" % chans)
+        h2, t2, _raw, how = xn297_sweep(eng, "X1 chip-family scan", (known,) if known else (1_000_000, 250_000, 2_000_000),
+                                        chans, "transmitter alone", stop=_accepted)
+        for k, h in h2.items():
+            if k in hits:
+                x = hits[k]
+                x["payloads"] |= h["payloads"]
+                x["frames"] += h["frames"]
+                x["captures"] |= h["captures"]
+                x["distinct"].update(h["distinct"])
+                for c, n in h["channels"].items():
+                    x["channels"][c] = x["channels"].get(c, 0) + n
+            else:
+                hits[k] = h
+        tried += t2
     ev = [t["capture"] for t in tried]
     # Acceptance (corrected after the first hardware session, 19 Dec: a transmitter alone repeats ONE bind payload, so
     # 42 receptions that all closed the XN297 check were rejected for having < 3 distinct payloads). Evidence is the
@@ -90,8 +188,7 @@ def fast_family(eng):
     # distinct captures of the acquisitions they came from.
     best = max(hits.items(), key=lambda kv: (kv[1]["frames"], len(kv[1]["payloads"])), default=None)
     total = sum(best[1]["distinct"].get(a, 0) for a in best[1]["captures"]) if best else 0
-    enough = best and (best[1]["frames"] >= 5 or (best[1]["frames"] >= 3 and len(best[1]["payloads"]) >= 3))
-    if enough and 2 * best[1]["frames"] >= total:
+    if _accepted(hits):
         (rate, addr, alen, scr, enh, plen), h = best
         # the check covers address + payload as one block: where the address ends cannot be told while the first payload
         # bytes are constant. Every split that validated is listed.
@@ -128,6 +225,11 @@ def fast_family(eng):
 BIND_PROMPT = ("BIND NOW: the transmitter stays ON. Switch the aircraft ON (plug in its battery) and bind it the way you "
                "normally do. When it is bound, do your aircraft's start-up step if it has one (for example one short "
                "throttle blip), then put the throttle back to minimum and leave both ON.")
+RXFIRST_PROMPT = ("Bind attempt with the AIRCRAFT FIRST: switch the TRANSMITTER OFF and the aircraft OFF. Then switch the "
+                  "aircraft ON (plug in its battery) and leave the transmitter OFF for now.")
+RXFIRST_BIND_PROMPT = ("BIND NOW: the aircraft stays ON. Switch the TRANSMITTER ON and bind the way the manual says (bind "
+                       "button if it has one), then the aircraft's start-up step (for example one short throttle blip), "
+                       "throttle back to minimum, and leave both ON.")
 REBIND_PROMPT = ("BIND AGAIN (the bind was not seen in the last capture): the transmitter stays ON. Switch the aircraft ON "
                  "and bind it the way you normally do, then do its start-up step (for example one short throttle blip), "
                  "throttle back to minimum, and leave both ON.")
@@ -205,10 +307,22 @@ def xn297_collection(eng):
     aid_t, caps_t, _ = eng.raw("X2 transmitter alone", ch0, XN297_PREAMBLE, nb, "transmitter alone, XN297 frames")
     tx_pl = {o["plaintext"] for o in eng.transfer(caps_t, bind_cell)[0]}
     aid_s = caps_s = None
-    for attempt in range(3):
-        prompt = BIND_PROMPT if attempt == 0 else REBIND_PROMPT
-        a, c, rs = eng.raw("X2 start-up", ch0, XN297_PREAMBLE, nb, "bind / start-up capture (attempt %d)" % (attempt + 1),
-                           seconds=max(eng.secs, 30), during=("startup", prompt))
+    # several bind attempts, alternating the order (transmitter first / aircraft first), each armed before the action;
+    # the aircraft-first attempt also records the receiver alone (transmitter off)
+    for attempt in range(BIND_ATTEMPTS):
+        rx_first = attempt % 2 == 1
+        if rx_first:
+            eng.set_phase("rx_only", RXFIRST_PROMPT)
+            ar, cr, _ = eng.raw("X2 receiver alone", ch0, XN297_PREAMBLE, nb, "receiver alone (aircraft on, transmitter off)")
+            rec = next((r for r in eng.acq if r["id"] == ar), None)
+            if rec is not None:
+                rec["link_quality"] = {"step": "receiver alone", "verdict": "recorded" if cr else "empty", "raw": len(cr),
+                                       "identity_frames": None}
+            prompt = RXFIRST_BIND_PROMPT
+        else:
+            prompt = BIND_PROMPT if attempt == 0 else REBIND_PROMPT
+        a, c, rs = eng.raw("X2 start-up", ch0, XN297_PREAMBLE, nb, "bind / start-up capture (attempt %d, %s first)" % (
+            attempt + 1, "aircraft" if rx_first else "transmitter"), seconds=max(eng.secs, 30), during=("startup", prompt))
         if aid_s is None or c:
             aid_s, caps_s = a, c
         out_b, stb = eng.transfer(c, bind_cell)
@@ -225,7 +339,8 @@ def xn297_collection(eng):
         if seen:
             aid_s, caps_s = a, c
             break
-        eng.set_phase("tx_on", "Switch the aircraft OFF (unplug its battery). Transmitter stays ON.")
+        if attempt + 1 < BIND_ATTEMPTS and attempt % 2 == 1:
+            eng.set_phase("tx_on", "Switch the aircraft OFF (unplug its battery). Transmitter stays ON.")
     eng.k["caps_tx"] = (ch0, aid_t, caps_t)
     eng.k["caps_startup"] = (ch0, aid_s, caps_s)
     for name, ch, aid, cps in (("tx_on", ch0, aid_t, caps_t), ("startup", ch0, aid_s, caps_s)):
@@ -267,6 +382,25 @@ def xn297_collection(eng):
                 eng.k["cell"] = cell2
                 eng.k["bind_stage"] = {"cell": bind_cell, "sync": XN297_PREAMBLE}
                 break
+    if link_ch is None and eng.k.get("xn297_sweep"):
+        # the bound link's channels may hide behind ambient traffic too: scan every channel, energy-ranked first
+        eng.decide("X2 link scan", "scan every channel for the bound link", "no XN297 frame on the energy candidates %s" % order)
+        hits, tried, _raw, how = xn297_sweep(eng, "X2 link scan", (rate,), order, "bound link",
+                                             stop=lambda h: _accepted(h, exclude_addr=None) is not None)
+        acc = _accepted(hits)
+        if acc:
+            (_r, addr, alen, scr, enh, plen), h = acc
+            best_ch = max(h["channels"], key=h["channels"].get)
+            cell2 = dict(bind_cell, address=addr, address_bytes=alen, scrambled=scr, enhanced=enh, payload_bytes=plen)
+            aid, caps, res = eng.raw("X2 link", best_ch, XN297_PREAMBLE, nb, "bound link, XN297 frames (channel from the scan)")
+            out2, st2 = eng.transfer(caps, cell2)
+            if out2:
+                link_ch, out_l, aid_l, caps_l = best_ch, out2, aid, caps
+                eng.k["cell"] = cell2
+                if addr != bind_cell["address"]:
+                    moved = (addr, st2)
+                    eng.k["bind_stage"] = {"cell": bind_cell, "sync": XN297_PREAMBLE}
+                order = order + [c for c in sorted(h["channels"], key=lambda c: -h["channels"][c]) if c not in order]
     if link_ch is None:
         eng.find("link_channel", "UNRESOLVED", "no XN297 frame of this transmitter on the bound link's energy candidates %s"
                  % order, {"tried": order}, [])
@@ -283,6 +417,14 @@ def xn297_collection(eng):
         eng.find("bind_transition", "MEASURED", "after binding the link keeps XN297 address %s and the framing of the "
                  "transmitter alone (%d valid frames on ch %d)" % (cell["address"], len(out_l), link_ch),
                  {"changed": [], "link_address": cell["address"]}, [aid_t, aid_l])
+    _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=[c for c in order if c not in [x["channel"] for x in cands_l]])
+
+
+def _link_tail(eng, cell, link_ch, out_l, aid_l, cands_l, extra=()):
+    """the link stages once the operational identity and a channel carrying it are known: link channel, check coverage,
+    inner check, rare start-up frames, membership (energy candidates plus channels the scan found), identity
+    corroboration, short frames, the busiest channel for the guided steps, the guided steps, timing"""
+    nb = eng.k["len_link"]
     for o in out_l:
         o["ch"] = link_ch
     pts_l = [o["plaintext"] for o in out_l]
@@ -305,12 +447,12 @@ def xn297_collection(eng):
                                                                     sf["init"], inner["hi"], inner["lo"], inner["frames"]),
                  inner, [aid_l])
     rare = {p: n for p, n in eng.families["startup"]["plaintexts"].items() if p not in eng.families["tx_on"]["plaintexts"]
-            and p not in eng.families["link"]["plaintexts"]}
+            and p not in eng.families["link"]["plaintexts"]} if "startup" in eng.families and "tx_on" in eng.families else {}
     if rare:
         eng.find("startup_rare_frames", "MEASURED", "start-up/bind frames not seen with the transmitter alone nor on the "
                  "link: %s" % {p.hex(): n for p, n in list(rare.items())[:6]}, {"frames": {p.hex(): n for p, n in rare.items()}},
-                 [aid_s])
-    eng.q_membership(cands_l, nb)
+                 [eng.families["startup"]["aid"]])
+    eng.q_membership(cands_l, nb, extra=list(extra)[:10])
     # corroboration of the operational identity: its frames across the membership captures (other channels, later time)
     mem_out = eng.k.get("decoded", {}).get("membership", [])
     chs = Counter(o.get("ch") for o in mem_out)
@@ -409,6 +551,78 @@ def run(eng):
     return eng
 
 
+LINK_BIND_PROMPTS = [
+    ("startup", "Bind the aircraft: the TRANSMITTER ON first (throttle at minimum), then switch the aircraft ON and bind it "
+                "the way its manual says, then its start-up step (for example one short throttle blip), throttle back to "
+                "minimum, leave both ON. Press Done when it is bound."),
+    ("rx_only", RXFIRST_PROMPT),
+]
+
+
+def _establish_link(eng, acc, hits, why):
+    """an XN297 identity accepted on the bound link (scan): framing, cell, the channel with most of its frames, then the
+    link stages (membership, guided steps, timing)"""
+    (rate, addr, alen, scr, enh, plen), h = acc
+    cell = {"kind": "xn297", "address": addr, "address_bytes": alen, "scrambled": scr, "enhanced": enh, "payload_bytes": plen,
+            "crc_bits": 16, "crc": "XN297 CRC-16"}
+    eng.k.update(rate=rate, sync=XN297_PREAMBLE, sync_alt=None, cell=cell)
+    nb = eng.block_capture_bytes(cell)
+    eng.k["len_tx"] = eng.k["len_link"] = nb
+    pl = sorted(h["payloads"])
+    eng.find("fast_family", "MEASURED", "frames that follow the XN297 preamble 71 0F 55 at %d bit/s pass the XN297 16-bit frame "
+             "check on the BOUND link (%s): %d receptions, %d distinct payloads, channels %s" % (
+                 rate, why, h["frames"], len(pl), dict(h["channels"])),
+             {"rate": rate, "channels": h["channels"], "valid_receptions": h["frames"], "valid_distinct": len(pl),
+              "phase": "link"}, sorted(h["captures"]))
+    eng.find("fast_framing", "DERIVED", "XN297 framing (bound link): %s, %s, %d-byte address %s, %d payload bytes" % (
+        "scrambled" if scr else "not scrambled", "enhanced (with packet control field)" if enh else "plain", alen, addr, plen),
+        {"address": addr, "address_bytes": alen, "scrambled": scr, "enhanced": enh, "payload_bytes": plen,
+         "block_bytes": alen + plen, "example_payloads": pl[:6], "found_on": "bound link"}, sorted(h["captures"]))
+    eng.find("rate", "MEASURED", "bit rate %d bit/s (frames validated after the XN297 preamble on the bound link)" % rate,
+             {"rate": rate, "method": "chip-family preamble scan"}, sorted(h["captures"]))
+    eng.find("bind_transition", "UNRESOLVED", "the bind itself was not observed (the transmitter alone was not decoded); the "
+             "bound link uses XN297 address %s" % addr, {"link_address": addr}, sorted(h["captures"]))
+    ranked = sorted(h["channels"], key=lambda c: -h["channels"][c])
+    for ch in ranked[:3]:
+        aid, caps, res = eng.raw("X4 link", ch, XN297_PREAMBLE, nb, "bound link, XN297 frames (channel from the scan)")
+        out, st = eng.transfer(caps, cell)
+        if out:
+            cands = [{"channel": c} for c in ranked]
+            _link_tail(eng, cell, ch, out, aid, cands)
+            return True
+    return False
+
+
+def xn297_link_discovery(eng):
+    """The transmitter alone was not decoded: bind (several attempts, transmitter first / aircraft first), then find the
+    bound link with the XN297Dump-AUTO style scan (energy-ranked channels first, every channel 0..84, bounded longer
+    second pass). A validated identity continues into the normal link stages."""
+    F = {f["id"]: f for f in eng.findings}
+    if F.get("fast_framing") and F["fast_framing"]["label"] != "UNRESOLVED":
+        return True
+    for attempt in range(len(LINK_BIND_PROMPTS)):
+        phase, prompt = LINK_BIND_PROMPTS[attempt]
+        eng.set_phase(phase, prompt)
+        if phase == "rx_only":
+            eng.set_phase("startup", RXFIRST_BIND_PROMPT.replace("BIND NOW: ", "") + " Press Done when it is bound.")
+        eng.set_phase("link_rest", "Both ON and bound: sticks centred, throttle at minimum. Don't touch anything while the "
+                      "module looks for the link.")
+        cands = eng.q_energy("link_rest", "Both ON and bound, controls at rest.") or []
+        passes = (eng.k.get("sweep_passes") or SWEEP_PASSES)[: (None if attempt == 0 else 1)]
+        hits, tried, raw, how = xn297_sweep(eng, "X4 link discovery", (1_000_000, 250_000, 2_000_000),
+                                            [c["channel"] for c in cands], "bound link (bind attempt %d)" % (attempt + 1),
+                                            stop=_accepted, passes=passes)
+        eng.k["sweep_raw"] = raw
+        acc = _accepted(hits)
+        eng.decide("X4 link discovery", "bind attempt %d: %s" % (attempt + 1, "identity %s accepted" % acc[0][1] if acc else how),
+                   "%d scan captures" % len(tried))
+        if acc and _establish_link(eng, acc, hits, "after bind attempt %d" % (attempt + 1)):
+            return True
+        if how == "budget":
+            break
+    return False
+
+
 def evidence_only(eng):
     """No link could be established (no protocol identified): every guided step is still recorded, with the capture
     armed before the action, using the XN297 chip preamble at 1 Mbit/s on the strongest channel of the transmitter's
@@ -421,7 +635,10 @@ def evidence_only(eng):
                   "step, for example a short throttle blip), then all controls back to rest.")
     # the bound link's own energy (it may use other channels than the transmitter alone)
     cands = eng.q_energy("link_rest", "Both ON and bound, controls at rest.") or []
-    ch = cands[0]["channel"] if cands else chans[0]
+    raw = {c: n for (r, c), n in (eng.k.get("sweep_raw") or {}).items() if r == 1_000_000}
+    # the channel with the most preamble receptions in the link scan (if one ran), else the strongest energy
+    ch = max(raw, key=raw.get) if raw and max(raw.values()) else cands[0]["channel"] if cands else chans[0]
+    seen = {}
     eng.decide("X3 evidence only", "record the guided steps on ch %d without a decoded link" % ch,
                "no link was established; the steps are recorded for offline analysis (strongest energy of the bound link)")
     n = 0
@@ -444,6 +661,21 @@ def evidence_only(eng):
                 rec["link_quality"] = {"step": "%s=%s" % (cname, pos), "verdict": "recorded" if caps else "empty",
                                        "raw": len(caps), "identity_frames": None, "ch": ch}
             n += 1
+            # re-analysed as it arrives: frames of one identity closing the XN297 check promote the session back into
+            # the decoded workflow (physical session P050: 9 such frames were in the evidence recordings)
+            _probe_into(seen, [c for c in caps if "data" in c], 1_000_000, ch, aid)
+            sig = max(seen.items(), key=lambda kv: kv[1]["frames"], default=None)
+            if sig and sig[1]["frames"] >= 3:
+                eng.decide("X3 promotion", "identity %s seen in the evidence recordings (%d frames)" % (sig[0][1], sig[1]["frames"]),
+                           "a validated identity: look for the link again and return to the decoded steps")
+                hits, tried, raw2, how = xn297_sweep(eng, "X3 promotion scan", (sig[0][0],), [ch] + list(raw), "promotion",
+                                                     stop=_accepted)
+                acc = _accepted(hits)
+                if acc and _establish_link(eng, acc, hits, "identity first seen in the evidence recordings"):
+                    eng.find("evidence_promoted", "MEASURED", "evidence-only recording promoted to the decoded workflow after "
+                             "%d steps: identity %s" % (n, acc[0][1]), {"after_steps": n, "address": acc[0][1]}, [aid])
+                    return
+                seen = {}
     eng.find("evidence_only", "MEASURED", "no link decoded: %d guided steps recorded on ch %d with the XN297 chip preamble "
              "for offline analysis" % (n, ch), {"ch": ch, "steps": n}, [])
 

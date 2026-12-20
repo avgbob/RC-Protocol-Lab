@@ -1,0 +1,77 @@
+{
+ "bursts": null,
+ "bursts_without_sync": null,
+ "chip": "cc2500",
+ "id": "A041",
+ "instrument": "irx4-0",
+ "instrument_kind": "irx4",
+ "instrument_name": "IRX4 Plus (hdng-rx receive-only firmware)",
+ "integrity": {
+  "checked": true,
+  "fifo_overflows": 0,
+  "firmware_discards": 0,
+  "guard": "0",
+  "lines_lost": false,
+  "usbdrop_bytes": 0
+ },
+ "lines_sha256": "360eb486bd300bc5a2bb125414155c9b389a4e32595ad3112ac46781be66c1c3",
+ "max_len": null,
+ "n_lines": 1096,
+ "note": null,
+ "outcome": "completed",
+ "path": "rssi",
+ "phase": "tx_on",
+ "provenance": "LIVE-UNVALIDATED",
+ "quality": {
+  "format": "hdng-acquisition-quality/1",
+  "identities": {},
+  "packets": null,
+  "reasons": [],
+  "verdict": "not-applicable"
+ },
+ "replies": [
+  [
+   "chip cc2500",
+   "@ok chip=cc2500 present=1"
+  ],
+  [
+   "phy 500000 250000 812000",
+   "@ok rate=500000 dev=250000 bw=812000"
+  ],
+  [
+   "ch 8",
+   "@ok ch=8 freq=2408"
+  ],
+  [
+   "rssitrace 3000 70 30",
+   "@ok rssitrace chip=cc2500 ch=8 t0=412960730"
+  ],
+  [
+   "stop",
+   "@ok stop raw=898 drop=1199 ovf=0"
+  ]
+ ],
+ "request": {
+  "ch": 8,
+  "gap": 30,
+  "kind": "rssitrace",
+  "min_dbm": -70,
+  "ms": 3000,
+  "rate": 1000000
+ },
+ "served_by": [
+  [
+   "irx4",
+   "irx4-0"
+  ]
+ ],
+ "session": "S01-20261220-042747",
+ "setup": [
+  "chip cc2500",
+  "phy 500000 250000 812000",
+  "ch 8",
+  "rssitrace 3000 70 30"
+ ],
+ "trace_ms": 3000,
+ "utc": "2026-12-20T04:32:19Z"
+}

@@ -1,0 +1,20 @@
+{
+ "format": "hdng-known-protocol-comparison/1",
+ "label": "Similarity to known protocols and chip families. Computed after the blind result was frozen. A high rank is NOT a confirmation: missing evidence is neutral, incompatible evidence is listed as a contradiction.",
+ "observation": {
+  "bitrate_kbps": null,
+  "capture_id": "20261220-042747-contribution-sayzon-p-51-2026-12-19-2327/S01-20261220-042747",
+  "detected_crc": null,
+  "detected_fec": null,
+  "detected_scrambling": null,
+  "operational_freqs_mhz": [],
+  "operational_period_us": null,
+  "raw_prefix_hex": null,
+  "signal_disappears_on_tx_off": true,
+  "startup_freqs_mhz": [
+   2479.0
+  ]
+ },
+ "result_sha256": "d78092d015b3c2c17bbfd7dc50adfba8e680e626912426af50bd49778c4a13b8",
+ "status": "comparison not available: FileNotFoundError(2, 'No such file or directory')"
+}

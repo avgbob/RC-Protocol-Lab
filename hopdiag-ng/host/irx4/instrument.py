@@ -66,6 +66,11 @@ class Irx4Instrument:
         self.chips = self.identity["chips"]
         self.caps = CAPS
         self.history = []                                # one record per acquisition (chip, path, limits)
+        # continuous reception (host-only, firmware unchanged: rxraw runs until "stop"): an nRF24 capture asked with
+        # keep_running is left running; the next capture with continue_previous and the SAME settings goes on reading
+        # it without stop / retune (no gap). stop_when ends a wall-clock capture early (operator answered).
+        self._open = None
+        self.stop_when = None
         self._counts = self._counters(self.identity)    # cumulative firmware counters at the last check (SIM-02)
 
     @staticmethod
@@ -116,15 +121,18 @@ class Irx4Instrument:
             return ["preset %s" % PRESET[rate]]
         return ["phy %d %d" % (rate, rate // 2)]
 
-    def _run(self, setup, seconds=None, until_end=False):
+    def _run(self, setup, seconds=None, until_end=False, cont=False, keep=False):
         replies, lines = [], []
-        self.l.drain()
-        for s in setup:
-            replies.append([s, self.l.cmd(s)])
-        for ev in self.l.events(seconds or 0, until_end=until_end):
+        if not cont:
+            self.l.drain()
+            for s in setup:
+                replies.append([s, self.l.cmd(s)])
+        for ev in self.l.events(seconds or 0, until_end=until_end, stop_when=None if until_end else self.stop_when):
             lines.append(ev)
             if ev.startswith("@end"):
                 break
+        if keep:
+            return replies, lines
         try:
             replies.append(["stop", self.l.cmd("stop")])
         except L.Refused:
@@ -136,6 +144,13 @@ class Irx4Instrument:
         self.l.pending = []
         return replies, lines
 
+    def _end_open(self):
+        self._open = None
+        try:
+            self.l.cmd("stop")
+        except Exception:  # noqa: BLE001
+            pass
+
     def _fail(self, req, outcome, note, setup=None, max_len=None):
         r = {"outcome": outcome, "lines": [], "note": note, "setup": setup or [], "served_by": [["irx4", self.id]]}
         if max_len:
@@ -144,6 +159,8 @@ class Irx4Instrument:
 
     def acquire(self, req):
         self.l.marker("operator: [%s] request %s" % (self.phase, json.dumps(req, sort_keys=True)))
+        if not (req.get("kind") == "rxraw" and req.get("continue_previous")) and self._open:
+            self._end_open()                             # any other request ends a running capture first
         try:
             res = getattr(self, "_" + req["kind"])(req)
         except L.Refused as e:
@@ -155,10 +172,12 @@ class Irx4Instrument:
         except Exception as e:  # noqa: BLE001
             res = self._fail(req, "device_error", "%s: %s" % (type(e).__name__, e))
         finally:
-            try:
-                self.l.cmd("stop")
-            except Exception:  # noqa: BLE001
-                pass
+            if not (self._open and req.get("keep_running")):
+                self._open = None
+                try:
+                    self.l.cmd("stop")
+                except Exception:  # noqa: BLE001
+                    pass
         res.setdefault("served_by", [["irx4", self.id]])
         res["integrity"] = self._integrity()
         if res["integrity"].get("lines_lost"):
@@ -282,11 +301,20 @@ class Irx4Instrument:
                               "capture at %d bit/s is not possible on this module" % (nb, rate))
         base = ["chip nrf24"] + self._phy(rate, "nrf24") + ["ch %d" % req["ch"]]
         out, setup, replies = [], [], []
+        cont_note = None
         for w in words:
             hw = {"aa": "00aa", "55": "0055"}.get(w, w[-10:])
             st = base + ["sync %s" % hw, "rxraw %d %d" % (n, thr)]
-            r, lines = self._run(st, secs / len(words))
-            setup += st
+            single = len(words) == 1
+            cont = single and req.get("continue_previous") and self._open == tuple(st)
+            if single and req.get("continue_previous") and not cont:
+                cont_note = "not continuous with the previous capture (settings differ or it had ended): a new capture started"
+            if not cont and self._open:
+                self._end_open()
+            keep = single and bool(req.get("keep_running"))
+            r, lines = self._run(st, secs / len(words), cont=cont, keep=keep)
+            self._open = tuple(st) if keep else None
+            setup += st if not cont else ["(continued: no stop, no retune)"]
             replies += r
             out += lines
         note = ["no level reading on the nRF24L01 (rpd=1: above about -64 dBm)"]
@@ -296,5 +324,9 @@ class Irx4Instrument:
             note.append("the last 40 bits of the sync are used as the address")
         if len(words) > 1:
             note.append("two sync words captured one after the other (%.1f s each)" % (secs / 2))
+        if cont_note:
+            note.append(cont_note)
         return {"outcome": "completed", "lines": out, "setup": setup, "replies": replies, "chip": "nrf24",
-                "path": "address-sync", "note": "; ".join(note)}
+                "path": "address-sync", "note": "; ".join(note),
+                "continuous": {"continued_previous": bool(req.get("continue_previous")) and not cont_note,
+                               "left_running": bool(req.get("keep_running"))}}

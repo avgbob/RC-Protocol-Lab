@@ -113,7 +113,7 @@ class Link:
                 self.pending.append(r)
         raise NoResponse("no reply to %r" % line)
 
-    def events(self, seconds, until_end=False, idle_timeout=5.0):
+    def events(self, seconds, until_end=False, idle_timeout=5.0, stop_when=None):
         """yield event lines for `seconds` (device time for simulated transports, wall time for the module).
         until_end: the command ends itself with @end (rssiscan, rssitrace); `seconds` is then its expected duration.
         On the module (wall clock) the lines arrive after the command reply, so the wait runs until @end, bounded by
@@ -134,6 +134,8 @@ class Link:
             if l.startswith("@end"):
                 return
         while time.monotonic() < wall_end:
+            if stop_when is not None and not virtual and stop_when():
+                return                     # ended early by the host (an operator answer), not by the device
             r = self._read(0.05)
             if virtual and not until_end and self.device_us is not None:
                 if dev_end is None:

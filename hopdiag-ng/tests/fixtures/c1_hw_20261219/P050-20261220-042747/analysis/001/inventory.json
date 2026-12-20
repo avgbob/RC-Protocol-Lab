@@ -1,0 +1,379 @@
+{
+ "captures": {
+  "classes": {
+   "energy trace": 3,
+   "frames": 7,
+   "inconclusive": 14,
+   "no sync": 32,
+   "noise only": 12,
+   "refused setting": 12,
+   "survey": 6
+  },
+  "distinct": 86,
+  "outcomes": {
+   "completed": 74,
+   "refused": 12
+  },
+  "total": 86
+ },
+ "format": "hdng-inventory/1",
+ "instrument": {
+  "chips_used": {
+   "cc2500": 45,
+   "nrf24": 29
+  },
+  "limits": [
+   "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+   "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+   "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module"
+  ],
+  "not_completed": [
+   {
+    "capture": "A014",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 79,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 2000000,
+     "sync": "aaaa"
+    }
+   },
+   {
+    "capture": "A015",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 79,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 2000000,
+     "sync": "aa"
+    }
+   },
+   {
+    "capture": "A016",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 79,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 1000000,
+     "sync": "aaaa"
+    }
+   },
+   {
+    "capture": "A017",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 79,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 1000000,
+     "sync": "aa"
+    }
+   },
+   {
+    "capture": "A028",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 34,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 2000000,
+     "sync": "aaaa"
+    }
+   },
+   {
+    "capture": "A029",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 34,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 2000000,
+     "sync": "aa"
+    }
+   },
+   {
+    "capture": "A030",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 34,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 1000000,
+     "sync": "aaaa"
+    }
+   },
+   {
+    "capture": "A031",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 34,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 1000000,
+     "sync": "aa"
+    }
+   },
+   {
+    "capture": "A050",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 1000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 8,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 1000000,
+     "sync": "aaaa"
+    }
+   },
+   {
+    "capture": "A051",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 1000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 8,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 1000000,
+     "sync": "aa"
+    }
+   },
+   {
+    "capture": "A053",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 16-bit preamble capture at 2000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 8,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 2000000,
+     "sync": "aaaa"
+    }
+   },
+   {
+    "capture": "A055",
+    "note": "instrument limit: the nRF24L01 needs a sync of at least 24 bits; a 8-bit preamble capture at 2000000 bit/s is not possible on this module",
+    "outcome": "refused",
+    "request": {
+     "ch": 8,
+     "kind": "rxraw",
+     "len": 32,
+     "rate": 2000000,
+     "sync": "aa"
+    }
+   }
+  ]
+ },
+ "labels": {
+  "MEASURED": 6,
+  "UNRESOLVED": 4
+ },
+ "note": null,
+ "provenance": {
+  "meaning": "Captured by the IRX4 module with firmware that has not been validated on hardware.",
+  "tag": "LIVE-UNVALIDATED"
+ },
+ "result_sha256": "d78092d015b3c2c17bbfd7dc50adfba8e680e626912426af50bd49778c4a13b8",
+ "sections": {
+  "framing": {
+   "items": [],
+   "title": "Sync, framing, checks and coding"
+  },
+  "other": {
+   "items": [
+    {
+     "evidence": [],
+     "evidence_missing": [],
+     "id": "evidence_only",
+     "label": "MEASURED",
+     "phase": "offer_other",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "no link decoded: 21 guided steps recorded on ch 39 with the XN297 chip preamble for offline analysis"
+    }
+   ],
+   "title": "Other findings"
+  },
+  "packets": {
+   "items": [],
+   "title": "Packet types, fields and identities"
+  },
+  "phy": {
+   "items": [],
+   "title": "Bit rate and modulation"
+  },
+  "rf": {
+   "items": [
+    {
+     "evidence": [
+      "A003",
+      "A004"
+     ],
+     "evidence_missing": [],
+     "id": "energy_tx_on",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "energy that appears in phase tx_on: channels [79, 34, 8, 37] (survey 300 ms, -45 dBm)"
+    },
+    {
+     "evidence": [
+      "A013"
+     ],
+     "evidence_missing": [],
+     "id": "airtime_ch79",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "ch 79 bursts: [50.7, 67.9, 83.0] us (largest classes); repetition 15913.3"
+    },
+    {
+     "evidence": [
+      "A027"
+     ],
+     "evidence_missing": [],
+     "id": "airtime_ch34",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "ch 34 bursts: [51.2, 67.8, 1207.3] us (largest classes); repetition 10415.8"
+    },
+    {
+     "evidence": [
+      "A041"
+     ],
+     "evidence_missing": [],
+     "id": "airtime_ch8",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "ch 8 bursts: [1208.2, 331.4, 67.8] us (largest classes); repetition 3117.3"
+    },
+    {
+     "evidence": [
+      "A001",
+      "A064"
+     ],
+     "evidence_missing": [],
+     "id": "energy_link_rest",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "energy that appears in phase link_rest: channels [39, 63, 49, 12] (survey 150 ms, -70 dBm)"
+    }
+   ],
+   "title": "Frequencies, channels and activity"
+  },
+  "timing": {
+   "items": [],
+   "title": "Timing and hopping"
+  }
+ },
+ "session": "S01-20261220-042747",
+ "summary": {
+  "channels": {
+   "79": {
+    "label": "MEASURED",
+    "role": "transmitter alone (bind)"
+   }
+  }
+ },
+ "unresolved": [
+  {
+   "evidence": [
+    "A014",
+    "A015",
+    "A016",
+    "A017",
+    "A018",
+    "A019",
+    "A020",
+    "A021",
+    "A022",
+    "A023",
+    "A024",
+    "A025",
+    "A026",
+    "A028",
+    "A029",
+    "A030",
+    "A031",
+    "A032",
+    "A033",
+    "A034",
+    "A035",
+    "A036",
+    "A037",
+    "A038",
+    "A039",
+    "A040",
+    "A042",
+    "A043",
+    "A044",
+    "A045",
+    "A046",
+    "A047",
+    "A048",
+    "A049",
+    "A050",
+    "A051",
+    "A052",
+    "A053",
+    "A054",
+    "A055"
+   ],
+   "evidence_missing": [],
+   "id": "rate",
+   "label": "UNRESOLVED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "no tested bit rate gave bit-synchronous structure"
+  },
+  {
+   "evidence": [
+    "A056",
+    "A057",
+    "A058",
+    "A059",
+    "A060",
+    "A061",
+    "A062",
+    "A063"
+   ],
+   "evidence_missing": [],
+   "id": "fast_family",
+   "label": "UNRESOLVED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "no XN297 link established: 10 captures after the preamble 71 0F 55 on channel(s) [79, 34, 8, 37], none passed the frame check. Not excluded: nRF24-native framing (8-bit preamble, needs the address), 2 Mbit/s, or a modulation these chips do not demodulate"
+  },
+  {
+   "evidence": [],
+   "evidence_missing": [],
+   "id": "followup_evidence",
+   "label": "UNRESOLVED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "follow-up for missing evidence: 0 of 1 planned observations obtained data; findings produced or updated: none; 0 refused, 8 abstained"
+  },
+  {
+   "evidence": [],
+   "evidence_missing": [],
+   "id": "autonomous_collection",
+   "label": "UNRESOLVED",
+   "phase": "tx_on",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "autonomous receive-only loop: 1 round(s), 0 acquisition(s); established 0 -> 0 of 9 properties; useful 0, insufficient 1, failed 0, instrument-limited 0; stopped: no feasible experiment left: link_channel (abstained/refused), membership_link_rest (abstained/refused), timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), check_coverage (insufficient), inner_check (abstained/refused), frames_startup (abstained/refused), bind_transition (abstained/refused)"
+  }
+ ]
+}

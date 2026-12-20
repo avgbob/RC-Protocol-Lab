@@ -434,7 +434,7 @@ def contrib_api(method, p, body):
         c = st.create("Contribution %s %s" % (aircraft, time.strftime("%Y-%m-%d %H%M")),
                       "SAYZON contributor recorder, profile %s; transmitter: %s" % (CONTRIB_PROFILE, str(body.get("transmitter") or "")[:120]),
                       [list(x) for x in RN.profile_controls(pr)])
-        req = {"mode": "sim" if sim else "irx4", "seconds": 2.0 if sim else 4.0, "profile": CONTRIB_PROFILE, "budget": 260}
+        req = {"mode": "sim" if sim else "irx4", "seconds": 2.0 if sim else 4.0, "profile": CONTRIB_PROFILE, "budget": 900}
         if sim:
             req["world"] = "xn297_aircraft"
             req["auto_operator"] = bool(body.get("auto_operator"))
