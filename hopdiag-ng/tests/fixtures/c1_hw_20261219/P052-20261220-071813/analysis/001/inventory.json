@@ -1,0 +1,457 @@
+{
+ "captures": {
+  "classes": {
+   "frames": 51,
+   "inconclusive": 7,
+   "no sync": 39,
+   "noise only": 3,
+   "survey": 7
+  },
+  "distinct": 107,
+  "outcomes": {
+   "completed": 107
+  },
+  "total": 107
+ },
+ "format": "hdng-inventory/1",
+ "instrument": {
+  "chips_used": {
+   "cc2500": 11,
+   "nrf24": 96
+  },
+  "limits": [],
+  "not_completed": []
+ },
+ "labels": {
+  "DERIVED": 4,
+  "INFERRED": 4,
+  "MEASURED": 16,
+  "UNRESOLVED": 1
+ },
+ "note": null,
+ "provenance": {
+  "meaning": "Captured by the IRX4 module with firmware that has not been validated on hardware.",
+  "tag": "LIVE-UNVALIDATED"
+ },
+ "result_sha256": "d96675115a37b25bd60769997c138212d1533a23a313370c3763f43388e0069c",
+ "sections": {
+  "framing": {
+   "items": [
+    {
+     "evidence": [
+      "A052"
+     ],
+     "evidence_missing": [],
+     "id": "check_coverage",
+     "label": "DERIVED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "the XN297 CRC-16 covers address and payload (scrambled, enhanced): it closed on every accepted frame of this session"
+    },
+    {
+     "evidence": [
+      "A104",
+      "A052"
+     ],
+     "evidence_missing": [],
+     "id": "inner_check",
+     "label": "INFERRED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "no embedded check found: none of the tested CRC-16 forms (any contiguous cover, result in any two varying bytes) holds on 38 distinct link frames (follow-up); an untested form cannot be excluded"
+    }
+   ],
+   "title": "Sync, framing, checks and coding"
+  },
+  "other": {
+   "items": [
+    {
+     "evidence": [
+      "A007",
+      "A008",
+      "A029",
+      "A045"
+     ],
+     "evidence_missing": [],
+     "id": "fast_family",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "frames that follow the XN297 preamble 71 0F 55 at 1000000 bit/s pass the XN297 16-bit frame check: 10 receptions of 18 distinct captures (1 distinct payloads) on channel(s) [12, 28, 61, 72]"
+    },
+    {
+     "evidence": [
+      "A007",
+      "A008",
+      "A029",
+      "A045"
+     ],
+     "evidence_missing": [],
+     "id": "fast_framing",
+     "label": "DERIVED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "XN297 framing: scrambled, enhanced (with packet control field), address plus payload 13 bytes. Address/payload split not decidable from these captures: 5-byte address c7953cbba5. With the longest address: 5-byte address c7953cbba5, 8 payload bytes; constant payload bytes: [0, 1, 2, 3, 4, 5, 6, 7]"
+    },
+    {
+     "evidence": [
+      "A048",
+      "A052"
+     ],
+     "evidence_missing": [],
+     "id": "bind_transition",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "after binding the link uses XN297 address 550800b1fd (transmitter alone: c7953cbba5); same framing (scrambled, enhanced, 8 payload bytes); 211 valid frames on ch 12"
+    },
+    {
+     "evidence": [
+      "A049"
+     ],
+     "evidence_missing": [],
+     "id": "startup_rare_frames",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "start-up/bind frames not seen with the transmitter alone nor on the link: {'5000000800b1': 1}"
+    },
+    {
+     "evidence": [],
+     "evidence_missing": [],
+     "id": "family_prediction",
+     "label": "INFERRED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "family model(s) fit the measured address: sgf22-v13-identity -> address 550800b1fd, channels [12, 42, 27, 57]"
+    },
+    {
+     "evidence": [
+      "A053",
+      "A054",
+      "A055",
+      "A056"
+     ],
+     "evidence_missing": [],
+     "id": "family_model",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "sgf22-v13-identity prediction CONFIRMED on the air: channels [12, 42, 27, 57] carry {12: 51, 42: 8, 27: 23, 57: 0} operational frames (1.0 s each); predicted address 550800b1fd = measured"
+    },
+    {
+     "evidence": [],
+     "evidence_missing": [],
+     "id": "frame_classes",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "frame classes of identity 550800b1fd: {0: {'frames': 17, 'distinct': 1}, 1: {'frames': 20, 'distinct': 1}, 9: {'frames': 446, 'distinct': 36}}; operational class 9-byte payloads (most distinct payloads); per channel: {12: {9: 108}, 27: {1: 20, 9: 47, 0: 17}, 42: {9: 7}, 39: {9: 1}, 65: {9: 2}, 68: {9: 2}, 28: {9: 5}, 10: {9: 1}, 11: {9: 2}, 25: {9: 3}, 26: {9: 1}, 43: {9: 34}, 44: {9: 21}, 56: {9: 1}}"
+    },
+    {
+     "evidence": [],
+     "evidence_missing": [],
+     "id": "short_frames",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "37 frames of the link identity shorter than the link payload (9 bytes): lengths {1: 20, 0: 17} on channels {27: 37}; kept as observations (origin not established: the aircraft's replies are one possibility)"
+    },
+    {
+     "evidence": [
+      "A081",
+      "A083",
+      "A085",
+      "A087",
+      "A089",
+      "A091",
+      "A093",
+      "A095",
+      "A096",
+      "A097",
+      "A098",
+      "A099",
+      "A100",
+      "A101"
+     ],
+     "evidence_missing": [],
+     "id": "control_fields",
+     "label": "INFERRED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "throttle: 8-bit little-endian at bit 8 (bytes [1]); rudder: 8-bit little-endian at bit 16 (bytes [2]); encoding not explained for [('elevator', 'bytes [3]'), ('aileron', 'bytes [4]')]; varying bytes not explained [0]; control experiments run: 6"
+    },
+    {
+     "evidence": [
+      "A106"
+     ],
+     "evidence_missing": [],
+     "id": "followup_evidence",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "follow-up for missing evidence: 1 of 1 planned observations obtained data; findings produced or updated: none; 0 refused, 0 abstained"
+    },
+    {
+     "evidence": [
+      "A103",
+      "A104",
+      "A105",
+      "A106"
+     ],
+     "evidence_missing": [],
+     "id": "autonomous_collection",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "autonomous receive-only loop: 3 round(s), 4 acquisition(s); established 7 -> 7 of 9 properties; useful 1, insufficient 3, failed 0, instrument-limited 0; stopped: no new information in 2 consecutive rounds"
+    }
+   ],
+   "title": "Other findings"
+  },
+  "packets": {
+   "items": [
+    {
+     "chance": 4.671263376110365e-14,
+     "evidence": [
+      "A048"
+     ],
+     "evidence_missing": [],
+     "id": "frames_tx_on",
+     "label": "DERIVED",
+     "phase": "startup",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "tx_on on ch 28: 17 valid XN297 frames of address c7953cbba5, 1 distinct payloads"
+    },
+    {
+     "chance": 1.8188951551324041e-25,
+     "evidence": [
+      "A049"
+     ],
+     "evidence_missing": [],
+     "id": "frames_startup",
+     "label": "DERIVED",
+     "phase": "startup",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "startup on ch 28: 39 valid XN297 frames of address c7953cbba5, 2 distinct payloads; other addresses closing the check: {'550800b1fd': 80}"
+    },
+    {
+     "evidence": [
+      "A052"
+     ],
+     "evidence_missing": [],
+     "id": "link_identity",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "link identity 550800b1fd corroborated: 235 frames on 14 channel(s) {12: 108, 27: 47, 42: 7, 39: 1, 65: 2, 68: 2, 28: 5, 10: 1, 11: 2, 25: 3, 26: 1, 43: 34, 44: 21, 56: 1} in the membership captures (taken after the link capture)"
+    },
+    {
+     "evidence": [
+      "A081",
+      "A083",
+      "A085",
+      "A087",
+      "A089",
+      "A091",
+      "A093",
+      "A095"
+     ],
+     "evidence_missing": [],
+     "id": "fields",
+     "label": "MEASURED",
+     "phase": "offer_other",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "bytes following each control: {'rudder': [2], 'elevator': [3], 'aileron': [4]}; bytes changing with several controls (checks / mixes): [1]"
+    },
+    {
+     "evidence": [
+      "A081",
+      "A083",
+      "A085",
+      "A087",
+      "A089",
+      "A091",
+      "A093",
+      "A095"
+     ],
+     "evidence_missing": [],
+     "id": "byte_roles",
+     "label": "INFERRED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "constant [5, 6, 7, 8]; variable [0, 1, 2, 3, 4]; state none; dominant-with-variants none (no held-state bytes seen during this sequence)"
+    }
+   ],
+   "title": "Packet types, fields and identities"
+  },
+  "phy": {
+   "items": [
+    {
+     "evidence": [
+      "A007",
+      "A008",
+      "A029",
+      "A045"
+     ],
+     "evidence_missing": [],
+     "id": "rate",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "bit rate 1000000 bit/s (frames validated after the XN297 preamble; not found by the blind rate search, which this module cannot run above 500 kbit/s)"
+    }
+   ],
+   "title": "Bit rate and modulation"
+  },
+  "rf": {
+   "items": [
+    {
+     "evidence": [
+      "A003",
+      "A004"
+     ],
+     "evidence_missing": [],
+     "id": "energy_tx_on",
+     "label": "MEASURED",
+     "phase": "tx_on",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "energy that appears in phase tx_on: channels [57, 78, 72, 61] (survey 300 ms, -45 dBm)"
+    },
+    {
+     "evidence": [
+      "A003",
+      "A051"
+     ],
+     "evidence_missing": [],
+     "id": "energy_link_rest",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "energy that appears in phase link_rest: channels [57, 39, 65, 74] (survey 300 ms, -45 dBm)"
+    },
+    {
+     "evidence": [
+      "A052"
+     ],
+     "evidence_missing": [],
+     "id": "link_channel",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "bound link frames decode on ch 12 (211 valid, address 550800b1fd)"
+    },
+    {
+     "evidence": [
+      "A057",
+      "A058",
+      "A059",
+      "A060",
+      "A061",
+      "A062",
+      "A063",
+      "A064",
+      "A065",
+      "A066",
+      "A067",
+      "A068",
+      "A069",
+      "A070",
+      "A071",
+      "A072",
+      "A073",
+      "A074",
+      "A075",
+      "A076",
+      "A077",
+      "A078",
+      "A079"
+     ],
+     "evidence_missing": [],
+     "id": "membership_link_rest",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "frames of the link on [10, 11, 12, 25, 26, 27, 28, 39, 42, 43, 44, 56, 65, 68]; roles {12: 'primary', 27: 'unresolved', 42: 'unresolved', 28: 'unresolved', 25: 'unresolved', 43: 'unresolved', 44: 'unresolved'}; nothing on [13, 14, 32, 36, 40, 41, 55, 57, 74]; channels whose level rose with the link but were NOT tested: [5, 6, 29, 31, 35, 37, 38, 45, 46, 47, 48, 49, 50, 51, 53, 54, 59, 60, 61, 62, 63, 66, 67, 69, 71, 72, 73, 75, 78, 79, 80, 81, 82, 83]"
+    }
+   ],
+   "title": "Frequencies, channels and activity"
+  },
+  "timing": {
+   "items": [
+    {
+     "evidence": [
+      "A102"
+     ],
+     "evidence_missing": [],
+     "id": "timing",
+     "label": "MEASURED",
+     "phase": "link_rest",
+     "provenance": "LIVE-UNVALIDATED",
+     "statement": "ch 12: revisit time 31829.0 +- 0.4 us (interval between frames on this ONE channel, instrument clock; this is not the packet period when the link hops), 1.83 decoded frames per dwell; capture busy 256 us"
+    }
+   ],
+   "title": "Timing and hopping"
+  }
+ },
+ "session": "S01-20261220-071813",
+ "summary": {
+  "address_before_block": {
+   "label": "DERIVED",
+   "value": "550800B1FD"
+  },
+  "bit_rate": {
+   "label": "MEASURED",
+   "value": 1000000
+  },
+  "channels": {
+   "12": {
+    "label": "MEASURED",
+    "role": "link (operational)"
+   },
+   "57": {
+    "label": "MEASURED",
+    "role": "transmitter alone (bind)"
+   }
+  },
+  "fields": {
+   "label": "MEASURED",
+   "value": {
+    "aileron": [
+     4
+    ],
+    "elevator": [
+     3
+    ],
+    "rudder": [
+     2
+    ]
+   }
+  },
+  "inner_check": {
+   "label": "INFERRED",
+   "value": {
+    "distinct_frames": 38,
+    "present": false
+   }
+  },
+  "link_period_us": {
+   "label": "MEASURED (instrument clock)",
+   "value": 31829.0
+  }
+ },
+ "unresolved": [
+  {
+   "evidence": [
+    "A102",
+    "A057"
+   ],
+   "evidence_missing": [],
+   "id": "hop_timing",
+   "label": "UNRESOLVED",
+   "phase": "link_rest",
+   "provenance": "LIVE-UNVALIDATED",
+   "statement": "revisit time of channel 12 is 31829.0 us; hop channels found: 0 []; the packet period is not established (burst repetition from the energy trace: none). revisit / channels = 31829.0 us would be the packet period only if each channel is used once per tour"
+  }
+ ]
+}

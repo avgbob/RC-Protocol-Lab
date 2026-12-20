@@ -7,3 +7,6 @@
   constant payload.
 - At 0.4.0 the chip-family stage rejected them: its rule required >= 3 distinct payloads.
 - Regression reference only. No value from it is used by the engine.
+
+`P052-20261220-071813/`: contributor-recorder session with app 0.5.2-candidate on the F-35 bench (see its SOURCE.md);
+first physical session in which the family-model prediction was confirmed on the air. Test: host/tests/test_c1_hw_p052.py.
