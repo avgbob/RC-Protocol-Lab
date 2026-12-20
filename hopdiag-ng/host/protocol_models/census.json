@@ -1,0 +1,5182 @@
+{
+  "protocol_count": 107,
+  "protocols": [
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Config",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CONFIG_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Multi_Config.ino",
+        "init_function": "CONFIG_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "UNKNOWN"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_CONFIG::0:DEFAULT",
+          "rf_chipset": "NONE_UTILITY"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "ARES",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "ARES_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Ares_cc2500.ino",
+        "init_function": "ARES_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_ARES::0:DEFAULT",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Assan",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "ASSAN_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/ASSAN_nrf24l01.ino",
+        "init_function": "ASSAN_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_ASSAN::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Bayang",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "BAYANG_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Bayang_nrf24l01.ino",
+        "init_function": "BAYANG_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_BAYANG::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "H8S3D",
+          "record_id": "PROTO_BAYANG::1:H8S3D",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "X16 AH",
+          "record_id": "PROTO_BAYANG::2:X16 AH",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "IRDrone",
+          "record_id": "PROTO_BAYANG::3:IRDrone",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 4,
+          "name": "DHD D4",
+          "record_id": "PROTO_BAYANG::4:DHD D4",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 5,
+          "name": "QX100",
+          "record_id": "PROTO_BAYANG::5:QX100",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "BlueFly",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "BLUEFLY_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Bluefly_ccnrf.ino",
+        "init_function": "BLUEFLY_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_BLUEFLY::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "BumbleB",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "BUMBLEB_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/BUMBLEB_ccnrf.ino",
+        "init_function": "BUMBLEB_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_BUMBLEB::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": "STATIC_TABLE_CYCLIC",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Bugs",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "BUGS_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Bugs_a7105.ino",
+        "init_function": "BUGS_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_BUGS::0:DEFAULT",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "BugMini",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "BUGSMINI_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/BUGSMINI_nrf24l01.ino",
+        "init_function": "BUGSMINI_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_BUGSMINI::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "Bugs3H",
+          "record_id": "PROTO_BUGSMINI::1:Bugs3H",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Cabell",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CABELL_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/CABELL_nrf224l01.ino",
+        "init_function": "CABELL_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "V3",
+          "record_id": "PROTO_CABELL::0:V3",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 1,
+          "name": "V3 Telm",
+          "record_id": "PROTO_CABELL::1:V3 Telm",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 2,
+          "name": "-",
+          "record_id": "PROTO_CABELL::2:-",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 3,
+          "name": "-",
+          "record_id": "PROTO_CABELL::3:-",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 4,
+          "name": "-",
+          "record_id": "PROTO_CABELL::4:-",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 5,
+          "name": "-",
+          "record_id": "PROTO_CABELL::5:-",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 6,
+          "name": "F-Safe",
+          "record_id": "PROTO_CABELL::6:F-Safe",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 7,
+          "name": "Unbind",
+          "record_id": "PROTO_CABELL::7:Unbind",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "CFlie",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CFLIE_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/CFlie_nrf24l01.ino",
+        "init_function": "CFLIE_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_CFLIE::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "CG023",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CG023_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/CG023_nrf24l01.ino",
+        "init_function": "CG023_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_CG023::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "YD829",
+          "record_id": "PROTO_CG023::1:YD829",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Corona",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CORONA_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Corona_cc2500.ino",
+        "init_function": "CORONA_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "V1",
+          "record_id": "PROTO_CORONA::0:V1",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "V2",
+          "record_id": "PROTO_CORONA::1:V2",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 2,
+          "name": "FD V3",
+          "record_id": "PROTO_CORONA::2:FD V3",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "CX10",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CX10_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/CX10_nrf24l01.ino",
+        "init_function": "CX10_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Green",
+          "record_id": "PROTO_CX10::0:Green",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "Blue",
+          "record_id": "PROTO_CX10::1:Blue",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "DM007",
+          "record_id": "PROTO_CX10::2:DM007",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "-",
+          "record_id": "PROTO_CX10::3:-",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 4,
+          "name": "JC3015a",
+          "record_id": "PROTO_CX10::4:JC3015a",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 5,
+          "name": "JC3015b",
+          "record_id": "PROTO_CX10::5:JC3015b",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 6,
+          "name": "MK33041",
+          "record_id": "PROTO_CX10::6:MK33041",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Devo",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "DEVO_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Devo_cyrf6936.ino",
+        "init_function": "DEVO_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "8ch\b",
+          "record_id": "PROTO_DEVO::0:8ch\b",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 1,
+          "name": "ch12",
+          "record_id": "PROTO_DEVO::1:ch12",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 2,
+          "name": "ch6c",
+          "record_id": "PROTO_DEVO::2:ch6c",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 3,
+          "name": "h\u0007ch",
+          "record_id": "PROTO_DEVO::3:h\u0007ch",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 4,
+          "name": "",
+          "record_id": "PROTO_DEVO::4:",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "DM002",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "DM002_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/DM002_nrf24l01.ino",
+        "init_function": "DM002_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_DM002::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "DSM",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "DSM_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/DSM_cyrf6936.ino",
+        "init_function": "DSM_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "--->",
+          "record_id": "PROTO_DSM::0:--->",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 1,
+          "name": "--->",
+          "record_id": "PROTO_DSM::1:--->",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 2,
+          "name": "X 1F",
+          "record_id": "PROTO_DSM::2:X 1F",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 3,
+          "name": "X 2F",
+          "record_id": "PROTO_DSM::3:X 2F",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 4,
+          "name": "Auto",
+          "record_id": "PROTO_DSM::4:Auto",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 5,
+          "name": "R 1F",
+          "record_id": "PROTO_DSM::5:R 1F",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 6,
+          "name": "----",
+          "record_id": "PROTO_DSM::6:----",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "E010r5",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "E010R5_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/E010R5_cyrf6936.ino",
+        "init_function": "E010R5_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "RF2500"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_E010R5::0:DEFAULT",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "E016H",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "E016H_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/E016H_nrf24l01.ino",
+        "init_function": "E016H_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_E016H::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "E016Hv2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "E016HV2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/E016HV2_cc2500.ino",
+        "init_function": "E016HV2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_E016HV2::0:DEFAULT",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "E01X",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "E01X_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/E01X_cyrf6936.ino",
+        "init_function": "E01X_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "HS6200"
+          ],
+          "index": 0,
+          "name": "E012",
+          "record_id": "PROTO_E01X::0:E012",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "HS6200"
+          ],
+          "index": 1,
+          "name": "E015",
+          "record_id": "PROTO_E01X::1:E015",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "E129",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "E129_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/E129_cyrf6936.ino",
+        "init_function": "E129_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "RF2500"
+          ],
+          "index": 0,
+          "name": "E129",
+          "record_id": "PROTO_E129::0:E129",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "RF2500"
+          ],
+          "index": 1,
+          "name": "C186",
+          "record_id": "PROTO_E129::1:C186",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "EazyRC",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "EAZYRC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/EazyRC_nrf24l01.ino",
+        "init_function": "EAZYRC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_EAZYRC::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "ESky",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "ESKY_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/ESky_nrf24l01.ino",
+        "init_function": "ESKY_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_ESKY::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 1,
+          "name": "ET4",
+          "record_id": "PROTO_ESKY::1:ET4",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Esky150",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "ESKY150_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/ESky150_nrf24l01.ino",
+        "init_function": "ESKY150_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "4ch",
+          "record_id": "PROTO_ESKY150::0:4ch",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 1,
+          "name": "7ch",
+          "record_id": "PROTO_ESKY150::1:7ch",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "EskyV2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "ESKY150V2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/ESky150v2_cc2500.ino",
+        "init_function": "ESKY150V2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 0,
+          "name": "150V2",
+          "record_id": "PROTO_ESKY150V2::0:150V2",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "FlySky",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FLYSKY_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FlySky_a7105.ino",
+        "init_function": "FLYSKY_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_FLYSKY::0:Std",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 1,
+          "name": "V9x9",
+          "record_id": "PROTO_FLYSKY::1:V9x9",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 2,
+          "name": "V6x6",
+          "record_id": "PROTO_FLYSKY::2:V6x6",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 3,
+          "name": "V912",
+          "record_id": "PROTO_FLYSKY::3:V912",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 4,
+          "name": "CX20",
+          "record_id": "PROTO_FLYSKY::4:CX20",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "FlSky2A",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "AFHDS2A_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/AFHDS2A_a7105.ino",
+        "init_function": "AFHDS2A_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "PWM,IBUS",
+          "record_id": "PROTO_AFHDS2A::0:PWM,IBUS",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 1,
+          "name": "PPM,IBUS",
+          "record_id": "PROTO_AFHDS2A::1:PPM,IBUS",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 2,
+          "name": "PWM,SBUS",
+          "record_id": "PROTO_AFHDS2A::2:PWM,SBUS",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 3,
+          "name": "PPM,SBUS",
+          "record_id": "PROTO_AFHDS2A::3:PPM,SBUS",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 4,
+          "name": "Gyro_Off",
+          "record_id": "PROTO_AFHDS2A::4:Gyro_Off",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 5,
+          "name": "Gyro_On",
+          "record_id": "PROTO_AFHDS2A::5:Gyro_On",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 6,
+          "name": "G_On_Rev",
+          "record_id": "PROTO_AFHDS2A::6:G_On_Rev",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "FQ777",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FQ777_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FQ777_nrf24l01.ino",
+        "init_function": "FQ777_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "SSV7241"
+          ],
+          "index": 0,
+          "name": "124",
+          "record_id": "PROTO_FQ777::0:124",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "SSV7241"
+          ],
+          "index": 1,
+          "name": "XBM37",
+          "record_id": "PROTO_FQ777::1:XBM37",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSky D",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYD_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyD_cc2500.ino",
+        "init_function": "FRSKYD_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "D8",
+          "record_id": "PROTO_FRSKYD::0:D8",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "Cloned",
+          "record_id": "PROTO_FRSKYD::1:Cloned",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSky V",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYV_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyV_cc2500.ino",
+        "init_function": "FRSKYV_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_FRSKYV::0:DEFAULT",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSky X",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyX_cc2500.ino",
+        "init_function": "FRSKYX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "--->",
+          "record_id": "PROTO_FRSKYX::0:--->",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "--->",
+          "record_id": "PROTO_FRSKYX::1:--->",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 2,
+          "name": "LBT(EU)",
+          "record_id": "PROTO_FRSKYX::2:LBT(EU)",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 3,
+          "name": "LBT 8ch",
+          "record_id": "PROTO_FRSKYX::3:LBT 8ch",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 4,
+          "name": "Cloned",
+          "record_id": "PROTO_FRSKYX::4:Cloned",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 5,
+          "name": "Clo 8ch",
+          "record_id": "PROTO_FRSKYX::5:Clo 8ch",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSkyX2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyX_cc2500.ino",
+        "init_function": "FRSKYX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "--->",
+          "record_id": "PROTO_FRSKYX2::0:--->",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "--->",
+          "record_id": "PROTO_FRSKYX2::1:--->",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 2,
+          "name": "LBT(EU)",
+          "record_id": "PROTO_FRSKYX2::2:LBT(EU)",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 3,
+          "name": "LBT 8ch",
+          "record_id": "PROTO_FRSKYX2::3:LBT 8ch",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 4,
+          "name": "Cloned",
+          "record_id": "PROTO_FRSKYX2::4:Cloned",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 5,
+          "name": "Clo 8ch",
+          "record_id": "PROTO_FRSKYX2::5:Clo 8ch",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": null,
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSkyA",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYA_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Multi_Protos.ino",
+        "init_function": "FRSKYA_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": null,
+          "index": 0,
+          "name": "--->",
+          "record_id": "PROTO_FRSKYA::0:--->",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 1,
+          "name": "--->",
+          "record_id": "PROTO_FRSKYA::1:--->",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 2,
+          "name": "EU16ch",
+          "record_id": "PROTO_FRSKYA::2:EU16ch",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 3,
+          "name": "EU 8ch",
+          "record_id": "PROTO_FRSKYA::3:EU 8ch",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSky L",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYL_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyL_cc2500.ino",
+        "init_function": "FRSKYL_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "LR12",
+          "record_id": "PROTO_FRSKYL::0:LR12",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "LR12 6ch",
+          "record_id": "PROTO_FRSKYL::1:LR12 6ch",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSkyR9",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYR9_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyR9_sx1276.ino",
+        "init_function": "FRSKYR9_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 0,
+          "name": "915MHz",
+          "record_id": "PROTO_FRSKY_R9::0:915MHz",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 1,
+          "name": "868MHz",
+          "record_id": "PROTO_FRSKY_R9::1:868MHz",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 2,
+          "name": "915 8ch",
+          "record_id": "PROTO_FRSKY_R9::2:915 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 3,
+          "name": "868 8ch",
+          "record_id": "PROTO_FRSKY_R9::3:868 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 4,
+          "name": "FCC",
+          "record_id": "PROTO_FRSKY_R9::4:FCC",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 5,
+          "name": "--",
+          "record_id": "PROTO_FRSKY_R9::5:--",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 6,
+          "name": "FCC 8ch",
+          "record_id": "PROTO_FRSKY_R9::6:FCC 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 7,
+          "name": "-- 8ch",
+          "record_id": "PROTO_FRSKY_R9::7:-- 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 0,
+          "name": "915MHz",
+          "record_id": "PROTO_FRSKY_R9::0:915MHz",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 1,
+          "name": "868MHz",
+          "record_id": "PROTO_FRSKY_R9::1:868MHz",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 2,
+          "name": "915 8ch",
+          "record_id": "PROTO_FRSKY_R9::2:915 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 3,
+          "name": "868 8ch",
+          "record_id": "PROTO_FRSKY_R9::3:868 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 4,
+          "name": "FCC",
+          "record_id": "PROTO_FRSKY_R9::4:FCC",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 5,
+          "name": "--",
+          "record_id": "PROTO_FRSKY_R9::5:--",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 6,
+          "name": "FCC 8ch",
+          "record_id": "PROTO_FRSKY_R9::6:FCC 8ch",
+          "rf_chipset": "SX1276"
+        },
+        {
+          "emulated_chipset": [
+            "SX1276_LORA"
+          ],
+          "index": 7,
+          "name": "-- 8ch",
+          "record_id": "PROTO_FRSKY_R9::7:-- 8ch",
+          "rf_chipset": "SX1276"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "FrSkyR9",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FRSKYR9_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FrSkyR9_sx1276.ino",
+        "init_function": "FRSKYR9_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": []
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Futaba",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FUTABA_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Futaba_cc2500.ino",
+        "init_function": "FUTABA_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "SFHSS",
+          "record_id": "PROTO_FUTABA::0:SFHSS",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "SUB_1",
+          "record_id": "PROTO_FUTABA::1:SUB_1",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 2,
+          "name": "SUB_2",
+          "record_id": "PROTO_FUTABA::2:SUB_2",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 3,
+          "name": "SUB_3",
+          "record_id": "PROTO_FUTABA::3:SUB_3",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "SFHSS",
+          "record_id": "PROTO_FUTABA::0:SFHSS",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Futaba",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SFHSS_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Futaba_cc2500.ino",
+        "init_function": "SFHSS_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": []
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "FX",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FX_nrf24l01.ino",
+        "init_function": "FX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "FX816",
+          "record_id": "PROTO_FX::0:FX816",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "FX620",
+          "record_id": "PROTO_FX::1:FX620",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "9630",
+          "record_id": "PROTO_FX::2:9630",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "Q560",
+          "record_id": "PROTO_FX::3:Q560",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 4,
+          "name": "QF012",
+          "record_id": "PROTO_FX::4:QF012",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 5,
+          "name": "BM26",
+          "record_id": "PROTO_FX::5:BM26",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 6,
+          "name": "A570",
+          "record_id": "PROTO_FX::6:A570",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 7,
+          "name": "FX8820",
+          "record_id": "PROTO_FX::7:FX8820",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "FY326",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "FY326_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/FY326_nrf24l01.ino",
+        "init_function": "FY326_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_FY326::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 1,
+          "name": "FY319",
+          "record_id": "PROTO_FY326::1:FY319",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "GD00x",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "GD00X_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/GD00X_ccnrf.ino",
+        "init_function": "GD00X_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "GD_V1",
+          "record_id": "PROTO_GD00X::0:GD_V1",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "GD_V2",
+          "record_id": "PROTO_GD00X::1:GD_V2",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "GW008",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "GW008_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/GW008_nrf24l01.ino",
+        "init_function": "GW008_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_GW008::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "H36",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "H36_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/H36_nrf24l01.ino",
+        "init_function": "H36_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_H36::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "H8 3D",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "H8_3D_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/H8_3D_nrf24l01.ino",
+        "init_function": "H8_3D_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_H8_3D::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "H20H",
+          "record_id": "PROTO_H8_3D::1:H20H",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "H20Mini",
+          "record_id": "PROTO_H8_3D::2:H20Mini",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "H30Mini",
+          "record_id": "PROTO_H8_3D::3:H30Mini",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Height",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "HEIGHT_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Height_a7105.ino",
+        "init_function": "HEIGHT_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "5ch",
+          "record_id": "PROTO_HEIGHT::0:5ch",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 1,
+          "name": "8ch",
+          "record_id": "PROTO_HEIGHT::1:8ch",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Hisky",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "HISKY_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Hisky_nrf24l01.ino",
+        "init_function": "HISKY_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_HISKY::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 1,
+          "name": "HK310",
+          "record_id": "PROTO_HISKY::1:HK310",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Hitec",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "HITEC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Hitec_cc2500.ino",
+        "init_function": "HITEC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "Optima",
+          "record_id": "PROTO_HITEC::0:Optima",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "Opt Hub",
+          "record_id": "PROTO_HITEC::1:Opt Hub",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 2,
+          "name": "Minima",
+          "record_id": "PROTO_HITEC::2:Minima",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Hontai",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "HONTAI_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Hontai_nrf24l01.ino",
+        "init_function": "HONTAI_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_HONTAI::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "JJRCX1",
+          "record_id": "PROTO_HONTAI::1:JJRCX1",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "X5C1",
+          "record_id": "PROTO_HONTAI::2:X5C1",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "FQ_951",
+          "record_id": "PROTO_HONTAI::3:FQ_951",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 4,
+          "name": "XKK170",
+          "record_id": "PROTO_HONTAI::4:XKK170",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "HoTT",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "HOTT_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/HOTT_cc2500.ino",
+        "init_function": "HOTT_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "Sync",
+          "record_id": "PROTO_HOTT::0:Sync",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "No_Sync",
+          "record_id": "PROTO_HOTT::1:No_Sync",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Hubsan",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "HUBSAN_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Hubsan_a7105.ino",
+        "init_function": "HUBSAN_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "H107",
+          "record_id": "PROTO_HUBSAN::0:H107",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 1,
+          "name": "H301",
+          "record_id": "PROTO_HUBSAN::1:H301",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 2,
+          "name": "H501",
+          "record_id": "PROTO_HUBSAN::2:H501",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Ansluta",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "IKEAANSLUTA_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/IKEA_Ansluta_cc2500.ino",
+        "init_function": "IKEAANSLUTA_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_IKEAANSLUTA::0:DEFAULT",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "J6 Pro",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "J6PRO_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/J6Pro_cyrf6936.ino",
+        "init_function": "J6PRO_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_J6PRO::0:DEFAULT",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "JIABAILE",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "JIABAILE_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/JIABAILE_nrf24l01.ino",
+        "init_function": "JIABAILE_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_JIABAILE::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "Gyro",
+          "record_id": "PROTO_JIABAILE::1:Gyro",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "JJRC345",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "JJRC345_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/JJRC345_nrf24l01.ino",
+        "init_function": "JJRC345_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "JJRC345",
+          "record_id": "PROTO_JJRC345::0:JJRC345",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "SkyTmblr",
+          "record_id": "PROTO_JJRC345::1:SkyTmblr",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "JOYSWAY",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "JOYSWAY_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Joysway_a7105.ino",
+        "init_function": "JOYSWAY_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_JOYSWAY::0:DEFAULT",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "KAMTOM",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "KAMTOM_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Kamtom_nrf24l01.ino",
+        "init_function": "KAMTOM_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_KAMTOM::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "KF606",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "KF606_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/KF606_ccnrf.ino",
+        "init_function": "KF606_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "KF606",
+          "record_id": "PROTO_KF606::0:KF606",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "MIG320",
+          "record_id": "PROTO_KF606::1:MIG320",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "ZCZ50",
+          "record_id": "PROTO_KF606::2:ZCZ50",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "KN",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "KN_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/KN_nrf24l01.ino",
+        "init_function": "KN_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "WLtoys",
+          "record_id": "PROTO_KN::0:WLtoys",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 1,
+          "name": "FeiLun",
+          "record_id": "PROTO_KN::1:FeiLun",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Kyosho",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "KYOSHO_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Kyosho_a7105.ino",
+        "init_function": "KYOSHO_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "FHSS",
+          "record_id": "PROTO_KYOSHO::0:FHSS",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 1,
+          "name": "Hype",
+          "record_id": "PROTO_KYOSHO::1:Hype",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Kyosho2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "KYOSHO2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Kyosho2_nrf24l01.ino",
+        "init_function": "KYOSHO2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "KT-17",
+          "record_id": "PROTO_KYOSHO2::0:KT-17",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "SINGLE_CHANNEL",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Kyosho3",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "KYOSHO3_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Kyosho3_cyrf6936.ino",
+        "init_function": "KYOSHO3_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "ASF",
+          "record_id": "PROTO_KYOSHO3::0:ASF",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "LOLI",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "LOLI_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/LOLI_nrf24l01.ino",
+        "init_function": "LOLI_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_LOLI::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Losi",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "LOSI_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Losi_cyrf6936.ino",
+        "init_function": "LOSI_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_LOSI::0:DEFAULT",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "MJXq",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "MJXQ_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/MJXQ_ccnrf.ino",
+        "init_function": "MJXQ_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "WLH08",
+          "record_id": "PROTO_MJXQ::0:WLH08",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "X600",
+          "record_id": "PROTO_MJXQ::1:X600",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "X800",
+          "record_id": "PROTO_MJXQ::2:X800",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "H26D",
+          "record_id": "PROTO_MJXQ::3:H26D",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 4,
+          "name": "E010",
+          "record_id": "PROTO_MJXQ::4:E010",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 5,
+          "name": "H26WH",
+          "record_id": "PROTO_MJXQ::5:H26WH",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 6,
+          "name": "Phoenix",
+          "record_id": "PROTO_MJXQ::6:Phoenix",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "M-Link",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "MLINK_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/MLINK_cyrf6936.ino",
+        "init_function": "MLINK_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_MLINK::0:DEFAULT",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "MoFly",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "XK_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/XK_ccnrf.ino",
+        "init_function": "XK_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_MOFLY::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "MouldKg",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "MOULDKG_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/MouldKg_nrf24l01.ino",
+        "init_function": "MOULDKG_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "A4444",
+          "record_id": "PROTO_MOULDKG::0:A4444",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "D4444",
+          "record_id": "PROTO_MOULDKG::1:D4444",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "A664",
+          "record_id": "PROTO_MOULDKG::2:A664",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "MT99XX",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "MT99XX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/MT99xx_ccnrf.ino",
+        "init_function": "MT99XX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "MT99",
+          "record_id": "PROTO_MT99XX::0:MT99",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "H7",
+          "record_id": "PROTO_MT99XX::1:H7",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "YZ",
+          "record_id": "PROTO_MT99XX::2:YZ",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "LS",
+          "record_id": "PROTO_MT99XX::3:LS",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 4,
+          "name": "FY805",
+          "record_id": "PROTO_MT99XX::4:FY805",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 5,
+          "name": "A180",
+          "record_id": "PROTO_MT99XX::5:A180",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 6,
+          "name": "Dragon",
+          "record_id": "PROTO_MT99XX::6:Dragon",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 7,
+          "name": "F949G",
+          "record_id": "PROTO_MT99XX::7:F949G",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "MT99XX2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "MT99XX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/MT99xx_ccnrf.ino",
+        "init_function": "MT99XX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "PA18",
+          "record_id": "PROTO_MT99XX2::0:PA18",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "SU35",
+          "record_id": "PROTO_MT99XX2::1:SU35",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "NCC1701",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "NCC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/NCC1701_nrf24l01.ino",
+        "init_function": "NCC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_NCC1701::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "OMP",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "OMP_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/OMP_ccnrf.ino",
+        "init_function": "OMP_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_OMP::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Pelikan",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "PELIKAN_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Pelikan_a7105.ino",
+        "init_function": "PELIKAN_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "Pro",
+          "record_id": "PROTO_PELIKAN::0:Pro",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 1,
+          "name": "Lite",
+          "record_id": "PROTO_PELIKAN::1:Lite",
+          "rf_chipset": "A7105"
+        },
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 2,
+          "name": "SCX24",
+          "record_id": "PROTO_PELIKAN::2:SCX24",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Potensi",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "POTENSIC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/POTENSIC_nrf24l01.ino",
+        "init_function": "POTENSIC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "A20",
+          "record_id": "PROTO_POTENSIC::0:A20",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Propel",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "PROPEL_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Propel_nrf24l01.ino",
+        "init_function": "PROPEL_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "74-Z",
+          "record_id": "PROTO_PROPEL::0:74-Z",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Q2x2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "CX10_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/CX10_nrf24l01.ino",
+        "init_function": "CX10_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Q222",
+          "record_id": "PROTO_Q2X2::0:Q222",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "Q242",
+          "record_id": "PROTO_Q2X2::1:Q242",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "Q282",
+          "record_id": "PROTO_Q2X2::2:Q282",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Q303",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "Q303_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Q303_ccnrf.ino",
+        "init_function": "Q303_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_Q303::0:Std",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "CX35",
+          "record_id": "PROTO_Q303::1:CX35",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "CX10D",
+          "record_id": "PROTO_Q303::2:CX10D",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 3,
+          "name": "CX10WD",
+          "record_id": "PROTO_Q303::3:CX10WD",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Q90C",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "Q90C_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Q90C_ccnrf.ino",
+        "init_function": "Q90C_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_Q90C::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "RadLink",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "RLINK_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/RadioLink_cc2500.ino",
+        "init_function": "RLINK_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "Surface",
+          "record_id": "PROTO_RLINK::0:Surface",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "Air",
+          "record_id": "PROTO_RLINK::1:Air",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 2,
+          "name": "DumboRC",
+          "record_id": "PROTO_RLINK::2:DumboRC",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 3,
+          "name": "RC4G",
+          "record_id": "PROTO_RLINK::3:RC4G",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 4,
+          "name": "Dumbo_P",
+          "record_id": "PROTO_RLINK::4:Dumbo_P",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Realacc",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "REALACC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/REALACC_nrf24l01.ino",
+        "init_function": "REALACC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "R11",
+          "record_id": "PROTO_REALACC::0:R11",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 1,
+          "name": "WLV8TX",
+          "record_id": "PROTO_REALACC::1:WLV8TX",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Redpine",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "REDPINE_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Redpine_cc2500.ino",
+        "init_function": "REDPINE_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "Fast",
+          "record_id": "PROTO_REDPINE::0:Fast",
+          "rf_chipset": "CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 1,
+          "name": "Slow",
+          "record_id": "PROTO_REDPINE::1:Slow",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Scanner",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SCANNER_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Scanner_cc2500.ino",
+        "init_function": "SCANNER_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_SCANNER::0:DEFAULT",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "Scorpio",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SCORPIO_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Scorpio_cyrf6936.ino",
+        "init_function": "SCORPIO_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_SCORPIO::0:DEFAULT",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "STATIC_TABLE",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "SGF22",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SGF22_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/SGF22_nrf24l01.ino",
+        "init_function": "SGF22_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "F22",
+          "record_id": "PROTO_SGF22::0:F22",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 1,
+          "name": "F22S",
+          "record_id": "PROTO_SGF22::1:F22S",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 2,
+          "name": "J20",
+          "record_id": "PROTO_SGF22::2:J20",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 3,
+          "name": "CX10",
+          "record_id": "PROTO_SGF22::3:CX10",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 4,
+          "name": "T28",
+          "record_id": "PROTO_SGF22::4:T28",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Shenqi",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SHENQI_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/SHENQI_nrf24l01.ino",
+        "init_function": "SHENQI_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "LT8900"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_SHENQI::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Shenqi2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SHENQI2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/SHENQI2_nrf24l01.ino",
+        "init_function": "SHENQI2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_SHENQI2::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Skyartc",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SKYARTEC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Skyartec_cc2500.ino",
+        "init_function": "SKYARTEC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CC2500_NATIVE"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_SKYARTEC::0:DEFAULT",
+          "rf_chipset": "CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "SLT",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SLT_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/SLT_ccnrf.ino",
+        "init_function": "SLT_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 0,
+          "name": "V1_6ch",
+          "record_id": "PROTO_SLT::0:V1_6ch",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 1,
+          "name": "V2_8ch",
+          "record_id": "PROTO_SLT::1:V2_8ch",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 2,
+          "name": "Q100",
+          "record_id": "PROTO_SLT::2:Q100",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 3,
+          "name": "Q200",
+          "record_id": "PROTO_SLT::3:Q200",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 4,
+          "name": "MR100",
+          "record_id": "PROTO_SLT::4:MR100",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 5,
+          "name": "V1_4ch",
+          "record_id": "PROTO_SLT::5:V1_4ch",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 6,
+          "name": "RF_SIM",
+          "record_id": "PROTO_SLT::6:RF_SIM",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "NRF250K_EMU"
+          ],
+          "index": 7,
+          "name": "SLT6TX",
+          "record_id": "PROTO_SLT::7:SLT6TX",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "SymaX",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "SYMAX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Symax_nrf24l01.ino",
+        "init_function": "SYMAX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_SYMAX::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 1,
+          "name": "X5C",
+          "record_id": "PROTO_SYMAX::1:X5C",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Traxxas",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "TRAXXAS_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/TRAXXAS_cyrf6936.ino",
+        "init_function": "TRAXXAS_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "TQ2",
+          "record_id": "PROTO_TRAXXAS::0:TQ2",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 1,
+          "name": "TQ1",
+          "record_id": "PROTO_TRAXXAS::1:TQ1",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "UDIRC",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "UDIRC_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/UDIRC_ccnrf.ino",
+        "init_function": "UDIRC_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_UDIRC::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "V2x2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "V2X2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/V2X2_nrf24l01.ino",
+        "init_function": "V2X2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_V2X2::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 1,
+          "name": "JXD506",
+          "record_id": "PROTO_V2X2::1:JXD506",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 2,
+          "name": "MR101",
+          "record_id": "PROTO_V2X2::2:MR101",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "V761",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "V761_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/V761_nrf24l01.ino",
+        "init_function": "V761_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "3ch",
+          "record_id": "PROTO_V761::0:3ch",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "4ch",
+          "record_id": "PROTO_V761::1:4ch",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "TOPRC",
+          "record_id": "PROTO_V761::2:TOPRC",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "V911S",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "V911S_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/V911S_ccnrf.ino",
+        "init_function": "V911S_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "V911S",
+          "record_id": "PROTO_V911S::0:V911S",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 1,
+          "name": "E119",
+          "record_id": "PROTO_V911S::1:E119",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "WFLY",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "WFLY_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/WFLY_cyrf6936.ino",
+        "init_function": "WFLY_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "CYRF6936_NATIVE"
+          ],
+          "index": 0,
+          "name": "WFR0x",
+          "record_id": "PROTO_WFLY::0:WFR0x",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "WFLY2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "WFLY2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/WFLY2_a7105.ino",
+        "init_function": "WFLY2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "A7105_NATIVE"
+          ],
+          "index": 0,
+          "name": "RF20x",
+          "record_id": "PROTO_WFLY2::0:RF20x",
+          "rf_chipset": "A7105"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "UNKNOWN",
+        "hopping_algorithm": null,
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "Walkera",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "WK_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Multi_Protos.ino",
+        "init_function": "WK_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": null,
+          "index": 0,
+          "name": "WK2801",
+          "record_id": "PROTO_WK2x01::0:WK2801",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 1,
+          "name": "WK2401",
+          "record_id": "PROTO_WK2x01::1:WK2401",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 2,
+          "name": "W6_5_1",
+          "record_id": "PROTO_WK2x01::2:W6_5_1",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 3,
+          "name": "W6_6_1",
+          "record_id": "PROTO_WK2x01::3:W6_6_1",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 4,
+          "name": "W6_HeL",
+          "record_id": "PROTO_WK2x01::4:W6_HeL",
+          "rf_chipset": "CYRF6936"
+        },
+        {
+          "emulated_chipset": null,
+          "index": 5,
+          "name": "W6_HeI",
+          "record_id": "PROTO_WK2x01::5:W6_HeI",
+          "rf_chipset": "CYRF6936"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "WL91x",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "WL91X_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/WL91X_ccnrf.ino",
+        "init_function": "WL91X_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_WL91X::0:DEFAULT",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "WPL",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "WPL_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/WPL_nrf24l01.ino",
+        "init_function": "WPL_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_WPL::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Xerall",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "XERALL_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/XERALL_nrf24l01.ino",
+        "init_function": "XERALL_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_XERALL::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "XK",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "XK_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/XK_ccnrf.ino",
+        "init_function": "XK_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "X450",
+          "record_id": "PROTO_XK::0:X450",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "X420",
+          "record_id": "PROTO_XK::1:X420",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 2,
+          "name": "Cars",
+          "record_id": "PROTO_XK::2:Cars",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "XK2",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "XK2_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/XK2_ccnrf.ino",
+        "init_function": "XK2_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "X4",
+          "record_id": "PROTO_XK2::0:X4",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        },
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 1,
+          "name": "P10",
+          "record_id": "PROTO_XK2::1:P10",
+          "rf_chipset": "NRF24L01_OR_CC2500"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "XN297DP",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "XN297Dump_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/XN297Dump_nrf24l01.ino",
+        "init_function": "XN297Dump_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 0,
+          "name": "250Kbps",
+          "record_id": "PROTO_XN297DUMP::0:250Kbps",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 1,
+          "name": "1Mbps",
+          "record_id": "PROTO_XN297DUMP::1:1Mbps",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 2,
+          "name": "2Mbps",
+          "record_id": "PROTO_XN297DUMP::2:2Mbps",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 3,
+          "name": "Auto",
+          "record_id": "PROTO_XN297DUMP::3:Auto",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 4,
+          "name": "NRF",
+          "record_id": "PROTO_XN297DUMP::4:NRF",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 5,
+          "name": "CC2500",
+          "record_id": "PROTO_XN297DUMP::5:CC2500",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "XN297L_ENHANCED"
+          ],
+          "index": 6,
+          "name": "XN297",
+          "record_id": "PROTO_XN297DUMP::6:XN297",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "SINGLE_CHANNEL",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "YD717",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "YD717_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/YD717_nrf24l01.ino",
+        "init_function": "YD717_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 0,
+          "name": "Std",
+          "record_id": "PROTO_YD717::0:Std",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 1,
+          "name": "SkyWlkr",
+          "record_id": "PROTO_YD717::1:SkyWlkr",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 2,
+          "name": "Syma X4",
+          "record_id": "PROTO_YD717::2:Syma X4",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 3,
+          "name": "XINXUN",
+          "record_id": "PROTO_YD717::3:XINXUN",
+          "rf_chipset": "NRF24L01"
+        },
+        {
+          "emulated_chipset": [
+            "NRF24_ESB"
+          ],
+          "index": 4,
+          "name": "NIHUI",
+          "record_id": "PROTO_YD717::4:NIHUI",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "PER_ID_DERIVED_TABLE",
+        "hopping_status": "RUNTIME_GENERATED"
+      },
+      "name": "YuXiang",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "YUXIANG_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/Yuxiang_nrf24l01.ino",
+        "init_function": "YUXIANG_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_YUXIANG::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "RUNTIME_GENERATED",
+        "hopping_algorithm": "UNKNOWN",
+        "hopping_status": "UNKNOWN"
+      },
+      "name": "ZSX",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "ZSX_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/ZSX_nrf24l01.ino",
+        "init_function": "ZSX_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "XN297"
+          ],
+          "index": 0,
+          "name": "280JJRC",
+          "record_id": "PROTO_ZSX::0:280JJRC",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "CONFIRMED_CONSTANT",
+        "hopping_algorithm": "LINEAR_OR_MODULAR_HOP",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "Test",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "TEST_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/TEST_cc2500.ino",
+        "init_function": "TEST_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_TEST::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    },
+    {
+      "classification": [
+        "unknown_or_unsupported"
+      ],
+      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "extractor_hints": {
+        "address_status": "CONFIRMED_CONSTANT",
+        "hopping_algorithm": "SINGLE_CHANNEL",
+        "hopping_status": "CONFIRMED_CONSTANT"
+      },
+      "name": "NanoRF",
+      "protocol_id": null,
+      "required_inputs": [],
+      "source": {
+        "callback_function": "NANORF_callback",
+        "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+        "file": "Multiprotocol/NanoRF_nrf24l01.ino",
+        "init_function": "NANORF_init",
+        "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
+      },
+      "source_review": "pending",
+      "stock_transmitter_validated": false,
+      "subtypes": [
+        {
+          "emulated_chipset": [
+            "NRF24_SB"
+          ],
+          "index": 0,
+          "name": "DEFAULT",
+          "record_id": "PROTO_NANORF::0:DEFAULT",
+          "rf_chipset": "NRF24L01"
+        }
+      ]
+    }
+  ],
+  "schema": "hdng-protocol-census/1",
+  "source_commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+  "source_database_sha256": "085886bca655d9c86f84b5f9fc44e5ac734f6e38affa56d63f9e85e1baa8fd69",
+  "subtype_record_count": 280
+}
