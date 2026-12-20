@@ -1,0 +1,17 @@
+﻿# C1 0.3.1 Windows inspection build
+
+Source: integration `dd3606e848ed4504c4bfd76bd556df2007a7b01b`. Build tool: `18c6c974ebaea6fa9e651dce1038268807033fa0`, SHA-256 `ea57906597cddae809ca1f813b1e87d9b2f6134f75a0056847beae7de1b3b476`. The only build-tool change from integration is the Windows preprocessing correction: invoke `arduino-cli compile --preprocess` instead of reading `build/preproc/ctags_target_for_gcc_minus_e.cpp`, which is not produced on Windows. No firmware source was changed. Arduino CLI 1.5.1, `multi4in1:STM32F1@1.3.1`, FQBN `multi4in1:STM32F1:multistm32f103cb:debug_option=native`. Offline compile only.
+
+Two clean builds in separate directories yielded identical 27,400-byte BINs: SHA-256 `d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`. Their unstripped ELFs differ because absolute build paths appear in debug data (A `ca3dced57ae07ea523ed2b344063f2176b8c4e9c399f6fb51697aed08b5551c4`, B `f9e6aa57104e86a15c383d853f0b9a2c8f852ed14e7f50b893bd4ced3960d636`). After `arm-none-eabi-objcopy --strip-debug`, both linked ELFs are byte-identical: `dde84b40619b31c1317dfc220a44055f5cb2520ffabab5a1970dcac9946178ca`. The published unstripped ELF is build A; the stripped ELF is the reproducible linked image.
+
+The unsigned application body is 27,376 bytes, SHA-256 `a19d924694f63a8a211934dc5c75f98e6d7a251a40e98f9080b53ccad7be3fce`. Exactly one 24-byte footer occurs, at EOF: `multi-x00001bfd-00030100`. `inspect_irx4_image.py` found no image findings; `edgetx_multi_check.py` reports accepted for an external module under its EdgeTX 2.11.4 rule. This is metadata compatibility, not a flash test. Initial SP `0x20005000`, reset vector `0x08004a81`, application base `0x08002000`. GNU size: text 25,176, data 2,200, bss 3,800 bytes; flash initialized sections 27,376 bytes and RAM data+bss 6,000 bytes. No compiler warning/error lines were found.
+
+## C1-01 linked vector verification
+
+The actual BIN vector table, derived from the linked ELF, has USART2 at offset `0xd8`: `0x080041e9` (Thumb address of strong `__irq_usart2` at `0x080041e8`), and USART3 at `0xdc`: `0x08004251` (Thumb address of strong `__irq_usart3` at `0x08004250`). Both differ from `__default_handler` at `0x080052e0`. `arm-none-eabi-nm` marks both handlers `T`, not weak aliases. In `mm_serial_init` disassembly at `0x08003f7c`, USART2 NVIC is disabled, CR1 bits TE and RXNEIE are cleared (`bic #0x28`), then RXNEIE and NVIC are enabled only for normal mode. Boot check polls USART2 SR/DR. USART3 is transmit-only: initialization clears RE, RXNEIE, TXEIE, TCIE and disables its NVIC line; output polls TXE and writes DR. Thus the C1-01 unavailable-handler dependency is absent from the linked firmware.
+
+Focused checks: `test_irx4_modulebay.py` static assertions pass (0 failures); its executable register-model cases were skipped because native `g++` is unavailable. `test_irx4_link.py` passes 45 rejected-command checks and receive-only identification. `test_irx4_firmware_sim.py` passes its Python checks; its C simulator cases were skipped because a native C compiler is unavailable. No hardware was flashed or operated; hardware validation and live RF transmission remain unauthorized.
+
+## Status
+
+This 0.3.1 candidate supersedes the 0.3.0 candidate from `18c6c974` due to C1-01. 0.3.0 must not be used for hardware validation. The 0.3.1 image remains `EDGETX-UNTESTED`: physical bootloader entry, USB operation, recovery, and receive-only behavior require an explicitly authorized operator session.
