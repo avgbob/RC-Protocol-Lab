@@ -204,7 +204,7 @@ class Engine:
     # ================================================================== Q1 / Q2 energy
     SURVEYS = [  # (dwell ms, threshold dBm, operator instruction): the second is taken only if the first is unclear
         (150, -70, None),
-        (300, -45, "Place the operator's device within about 30 cm of the instrument (close range)."),
+        (300, -45, "Move the transmitter you are studying (and the aircraft, if it is on) to about 30 cm from the module's antenna."),
     ]
 
     def survey(self, q, reason, ms=150, dbm=-70):
@@ -251,7 +251,7 @@ class Engine:
                         "users dominate; a closer device and a %d dBm threshold separate it" % (
                             dbm, ["%d:+%ddB" % (c["channel"], c["rise_db"]) for c in cands[:3]], self.SURVEYS[k + 1][1]))
         if used and used[3] != self.SURVEYS[0][1]:
-            self.op(on_phase, "Return the devices to their NORMAL positions (as for the first survey) before the next "
+            self.op(on_phase, "Move the transmitter (and the aircraft) back to about 1 m from the module, where they were for the first survey, before the next "
                     "captures.", None)
             self.decide("Q1 energy", "restore normal distance", "close range was only for the energy survey: "
                         "demodulation captures are taken at the normal distance (level changes between captures "

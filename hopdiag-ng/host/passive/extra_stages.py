@@ -73,16 +73,25 @@ def fast_family(eng):
             for d in distinct:
                 for r in xn297_py.probe(d, max_out=4):
                     key = (rate, r["addr"], r["addr_len"], r["scramble"], r["enhanced"], len(r["payload"]) // 2)
-                    h = hits.setdefault(key, {"payloads": set(), "channels": {}, "captures": set(), "distinct": {}})
+                    h = hits.setdefault(key, {"payloads": set(), "channels": {}, "captures": set(), "distinct": {},
+                                              "frames": 0})
                     h["payloads"].add(r["payload"])
+                    h["frames"] += 1           # one independent reception (distinct raw capture) closing the check
                     h["channels"][ch] = h["channels"].get(ch, 0) + 1
                     h["captures"].add(aid)
             for h in hits.values():
                 h["distinct"][aid] = len(distinct)
     ev = [t["capture"] for t in tried]
-    best = max(hits.items(), key=lambda kv: len(kv[1]["payloads"]), default=None)
+    # Acceptance (corrected after the first hardware session, 19 Dec: a transmitter alone repeats ONE bind payload, so
+    # 42 receptions that all closed the XN297 check were rejected for having < 3 distinct payloads). Evidence is the
+    # number of independent receptions (distinct raw captures) that close the 16-bit check with the same address and
+    # settings: each one has chance <= 198 * 2^-16 under the probe's hypotheses, and sharing the address is a further
+    # 2^-24..2^-40. Accepted: >= 5 such receptions (or >= 3 with >= 3 distinct payloads), making up at least half of the
+    # distinct captures of the acquisitions they came from.
+    best = max(hits.items(), key=lambda kv: (kv[1]["frames"], len(kv[1]["payloads"])), default=None)
     total = sum(best[1]["distinct"].get(a, 0) for a in best[1]["captures"]) if best else 0
-    if best and len(best[1]["payloads"]) >= 3 and 2 * len(best[1]["payloads"]) >= total:
+    enough = best and (best[1]["frames"] >= 5 or (best[1]["frames"] >= 3 and len(best[1]["payloads"]) >= 3))
+    if enough and 2 * best[1]["frames"] >= total:
         (rate, addr, alen, scr, enh, plen), h = best
         # the check covers address + payload as one block: where the address ends cannot be told while the first payload
         # bytes are constant. Every split that validated is listed.
@@ -91,8 +100,10 @@ def fast_family(eng):
         pl = sorted(h["payloads"])
         const = [i for i in range(plen) if len({p[2 * i:2 * i + 2] for p in pl}) == 1]
         eng.find("fast_family", "MEASURED", "frames that follow the XN297 preamble 71 0F 55 at %d bit/s pass the XN297 16-bit frame check: "
-                 "%d distinct payloads of %d distinct captures on channel(s) %s" % (rate, len(pl), total, sorted(h["channels"])),
-                 {"rate": rate, "channels": h["channels"], "valid_distinct": len(pl), "distinct_captures": total, "tried": tried}, sorted(h["captures"]))
+                 "%d receptions of %d distinct captures (%d distinct payloads) on channel(s) %s" % (
+                     rate, h["frames"], total, len(pl), sorted(h["channels"])),
+                 {"rate": rate, "channels": h["channels"], "valid_receptions": h["frames"], "valid_distinct": len(pl),
+                  "distinct_captures": total, "tried": tried}, sorted(h["captures"]))
         eng.find("fast_framing", "DERIVED", "XN297 framing: %s, %s, address plus payload %d bytes. Address/payload split not decidable from "
                  "these captures: %s. With the longest address: %d-byte address %s, %d payload bytes; constant payload bytes: %s"
                  % ("scrambled" if scr else "not scrambled", "enhanced (with packet control field)" if enh else "plain", alen + plen,
@@ -100,7 +111,7 @@ def fast_family(eng):
                  {"address": addr, "address_bytes": alen, "scrambled": scr, "enhanced": enh, "payload_bytes": plen,
                   "block_bytes": alen + plen, "address_candidates": [{"bytes": a_, "address": ad} for a_, ad in splits],
                                             "constant_payload_bytes": const, "example_payloads": pl[:6],
-                                            "rule": "accepted: frame check valid on >= 3 distinct frames and on at least half of the distinct captures"},
+                                            "rule": "accepted: >= 5 independent receptions (or >= 3 with >= 3 distinct payloads) closing the frame check with one address, at least half of the distinct captures"},
                  sorted(h["captures"]))
         if not known:
             eng.find("rate", "MEASURED", "bit rate %d bit/s (frames validated after the XN297 preamble; not found by the blind rate search, "
@@ -110,7 +121,7 @@ def fast_family(eng):
         eng.find("fast_family", "UNRESOLVED", "no XN297 link established: %d captures after the preamble 71 0F 55 on channel(s) %s, %s. "
                  "Not excluded: nRF24-native framing (8-bit preamble, needs the address), 2 Mbit/s, or a modulation these chips do not "
                  "demodulate" % (n_caps, chans, "none passed the frame check" if not best else
-                                 "%d passed the frame check, below the acceptance rule" % len(best[1]["payloads"])),
+                                 "%d receptions passed the frame check, below the acceptance rule" % best[1]["frames"]),
                  {"tried": tried, "refused": refused}, ev)
 
 
