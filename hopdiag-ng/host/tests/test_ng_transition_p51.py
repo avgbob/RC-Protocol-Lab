@@ -35,6 +35,9 @@ assert a["a1_count"] == {"lower_bound": 9, "exact": None}, a
 assert a["confirmation_responses"][0]["candidate_unobserved_a1_slot"], a
 assert a["confirmation_slots"]["observed_frames"] == 9
 assert a["confirmation_slots"]["response_aligned_missing_slot_candidates"] == 1, a
+partial = transition.analyse([f for f in r2 if f["class"] in ("bind_a0", "bind_ack_empty")],
+                             {"complete": False, "usbdrop": 1170}, [21, 52, 36, 68])
+assert partial["a1_count"] == {"lower_bound": 0, "exact": None} and partial["first_control"] is None, partial
 
 r1, loss = load("P51-R1-20261220-100101", "A047")
 b = transition.analyse(r1, loss, [21, 52, 36, 68])
