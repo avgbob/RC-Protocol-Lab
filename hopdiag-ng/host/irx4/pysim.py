@@ -20,7 +20,7 @@ CHIPS = ("nrf24", "cc2500", "a7105", "cyrf6936")
 # it never reports a module firmware version (fw=none), so a simulated session cannot be mistaken for a real module.
 SIM_NAME = "hdrx-pysim"
 SIM_VERSION = "0.3.1"                 # version of this Python model
-MODELS_FIRMWARE = "0.2.0-candidate"   # HDRX_VERSION of the firmware source (firmware/irx4_rx/hdrx.h) this model follows
+MODELS_FIRMWARE = "0.3.0-candidate"   # HDRX_VERSION of the firmware source (firmware/irx4_rx/hdrx.h) this model follows
 
 
 def _bits(b):
@@ -112,7 +112,7 @@ class PySim:
             return self._ok("stop raw=%d drop=%d ovf=0" % (self.n_raw, self.n_drop))
         if w[0] == "info":
             return self._ok("hdng-rx=1 fw=none sim=%s model=%s models-fw=%s device=simulated tx=never chip=%s rate=%d dev=%d bw=%d ch=%d sync=%s bits=%d mode=%d "
-                            "guard=0 raw=%d drop=%d ovf=0 chips=%s"
+                            "guard=0 raw=%d drop=%d ovf=0 usbdrop=0 chips=%s"
                             % (SIM_NAME, SIM_VERSION, MODELS_FIRMWARE, self.chip, self.rate, self.dev, self.bw, self.ch, self.sync.hex(), self.sync_bits,
                                0 if not self.mode else 1, self.n_raw, self.n_drop,
                                ",".join("%s:%d" % (c, self.present[c]) for c in CHIPS)))
@@ -122,11 +122,18 @@ class PySim:
             if w[1] not in CHIPS:
                 return self._err("chip nrf24|cc2500|a7105|cyrf6936")
             self.chip = w[1]
+            self.cyr_bind = False
             return self._ok("chip=%s present=%d" % (w[1], self.present[w[1]]))
         if w[0] == "preset" and len(w) == 2:
             p = {"nrf250k": (250000, 127000, 464000), "nrf1m": (1000000, 160000, 812000), "nrf2m": (2000000, 320000, 812000)}
+            if w[1] == "dsmbind":
+                if self.chip != "cyrf6936":
+                    return self._err("preset dsmbind is cyrf6936 only")
+                self.cyr_bind = True
+                return self._ok("preset=dsmbind code=d7a154b15e89ae86 sdr=1 crc=none len=none")
             if w[1] not in p:
-                return self._err("preset nrf250k|nrf1m|nrf2m")
+                return self._err("preset nrf250k|nrf1m|nrf2m|dsmbind")
+            self.cyr_bind = False
             self.rate, self.dev, self.bw = p[w[1]]
             return self._ok("preset=%s rate=%d" % (w[1], self.rate))
         if w[0] == "phy" and len(w) >= 2 and all(x.isdigit() for x in w[1:]) and int(w[1]):
@@ -157,8 +164,8 @@ class PySim:
             return self._ok("sync=%s bits=%d" % (s.hex(), self.sync_bits))
         if w[0] == "rxraw" and len(w) == 3 and w[1].isdigit() and w[2].isdigit() and 0 < int(w[1]) <= 64:
             n, thr = int(w[1]), -int(w[2])
-            if not self.sync_bits and self.chip != "cc2500":
-                return self._err("sync not set (sync none is cc2500 only)")
+            if not self.sync_bits and self.chip != "cc2500" and not (self.chip == "cyrf6936" and getattr(self, "cyr_bind", False)):
+                return self._err("sync not set (sync none is cc2500 only; cyrf6936 needs preset dsmbind)")
             e = self._cfg(True, n)
             if e:
                 return self._err(e)
@@ -221,8 +228,10 @@ class PySim:
             if packets and not 1 <= n <= 64:
                 return "len a7105 1..64"
         else:
-            if packets:
-                return "unsupported cyrf6936 capture needs the transmitter's DSSS codes"
+            if packets and not getattr(self, "cyr_bind", False):
+                return "unsupported cyrf6936 capture needs the transmitter's DSSS codes (only preset dsmbind is receivable blind)"
+            if packets and n > 16:
+                return "len cyrf6936 dsmbind 1..16"
             if self.ch > 98:
                 return "ch cyrf6936 0..98"
         return None
@@ -246,6 +255,9 @@ class PySim:
 
     def _step(self):
         m = self.mode
+        if m["kind"] == "raw" and self.chip == "cyrf6936":
+            m["t"] += self.chunk                         # the worlds hold no DSSS frames: nothing to receive (model limit)
+            return
         if m["kind"] == "raw":
             t0, t1 = m["t"], m["t"] + self.chunk
             for f in self.w.frames_between(t0, t1):

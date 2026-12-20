@@ -26,12 +26,17 @@ FORMAT = "hdng-followup-plan/2"
 REQUEST_FORMAT = "hdng-acquisition-request/3"
 KINDS = ("rssiscan", "rssitrace", "rxraw", "rx_protocol_decode", "import")
 
-# what each instrument kind can receive (receive-only operations only)
-RATES = {"irx4": (250_000, 1_000_000, 2_000_000), "sim": (250_000, 1_000_000, 2_000_000),
-         "mpmv2": (250_000, 1_000_000)}
-MAX_LEN = {"irx4": 32, "sim": 32, "mpmv2": 32}
+import os  # noqa: E402
+import sys  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instruments"))
+import caps3  # noqa: E402  the one capability source (operation level)
+
 MAX_SECONDS = 30.0
-LIVE_MODES = tuple(RATES)
+LIVE_MODES = ("irx4", "sim", "mpmv2")
+
+
+def _rates_text(mode):
+    return caps3.rates_text(mode)
 TRUSTED = ("MEASURED", "DERIVED")
 REBIND = "Switch the RECEIVER off, wait 3 seconds, and switch it on again so it binds again; then leave both on."
 
@@ -169,8 +174,9 @@ def plan(requests, mode, known=None, findings=None, k=None):
                                                    "needed); a raw capture cannot be set up without it and it is not guessed. "
                                                    "A full discovery session establishes it" % " and ".join(missing)))
                 continue
-            if ev["rate"][0] not in RATES[mode]:
-                refused.append(dict(base, reason="the link's bit rate %d is not receivable by this instrument" % ev["rate"][0]))
+            if not caps3.can_receive(mode, ev["rate"][0]):
+                refused.append(dict(base, reason="the link's bit rate %d is not receivable by this instrument (%s)" % (
+                    ev["rate"][0], _rates_text(mode))))
                 continue
             key = {"link": "link_ch", "startup": "startup_ch"}.get(spec["channel"])
             ch, prereq = None, None
@@ -184,7 +190,7 @@ def plan(requests, mode, known=None, findings=None, k=None):
                 abstained.append(dict(base, reason="no trustworthy %s channel in the parent result, and no prerequisite "
                                                    "observation establishes it" % spec["channel"]))
                 continue
-            n = min(max(int(ev.get("len", (32, None))[0]), 16), MAX_LEN[mode])
+            n = min(max(int(ev.get("len", (32, None))[0]), 16), caps3.max_capture_bytes(mode, ev["rate"][0]))
             resolved.update(rate=ev["rate"][1], sync=ev["sync"][1], len=ev.get("len", (None, "instrument maximum"))[1])
             act = {"engine": "rxraw", "ch": ch, "rate": ev["rate"][0], "sync": ev["sync"][0], "len": n,
                    "seconds": spec.get("seconds", 6.0), "min_dbm": -75, "analysis": spec["analysis"]}
@@ -219,9 +225,9 @@ def plan(requests, mode, known=None, findings=None, k=None):
                 refused.append(dict(base, reason="a raw capture needs one channel (params.ch, 0-125)"))
                 continue
             rate = int(p.get("rate_bps") or ev.get("rate", (0,))[0] or 0)
-            if rate not in RATES[mode]:
-                refused.append(dict(base, reason="bit rate %s is not receivable by this instrument (it supports %s)" % (
-                    rate or "unstated", ", ".join("%d kbit/s" % (x // 1000) for x in RATES[mode]))))
+            if not rate or not caps3.can_receive(mode, rate):
+                refused.append(dict(base, reason="bit rate %s is not receivable by this instrument (%s)" % (
+                    rate or "unstated", _rates_text(mode))))
                 continue
             sync = (p.get("sync_hex") or ev.get("sync", ("",))[0] or "").lower()
             if not sync or any(c not in "0123456789abcdef" for c in sync) or len(sync) % 2:
@@ -229,9 +235,10 @@ def plan(requests, mode, known=None, findings=None, k=None):
                                                  "parent result"))
                 continue
             n = int(p.get("len_bytes") or ev.get("len", (32,))[0] or 32)
-            if n > MAX_LEN[mode]:
-                changed.append("len_bytes %d -> %d (instrument limit)" % (n, MAX_LEN[mode]))
-                n = MAX_LEN[mode]
+            lim = caps3.max_capture_bytes(mode, rate)
+            if n > lim:
+                changed.append("len_bytes %d -> %d (instrument limit at %d bit/s)" % (n, lim, rate))
+                n = lim
             act = {"engine": "rxraw", "ch": int(ch), "rate": rate, "sync": sync, "len": n, "seconds": secs,
                    "min_dbm": _num(p.get("min_dbm"), -75), "analysis": (PROPERTIES.get(prop) or {}).get("analysis", "frames")}
         actions.append(dict(base, action=act, changed=changed, resolved_from={"note": "settings supplied by the request"}))
@@ -243,9 +250,21 @@ def plan(requests, mode, known=None, findings=None, k=None):
 
 def _summ(caps):
     good = [c for c in caps if c.get("data") is not None]
+    rssi = sorted(c["rssi"] for c in good if c.get("rssi") is not None)
     return {"frames": len(good), "malformed": len(caps) - len(good), "captured_bytes": sorted({len(c["data"]) for c in good})[:6],
-            "rssi_dbm_median": sorted(c["rssi"] for c in good if c.get("rssi") is not None)[len(good) // 2] if any(
-                c.get("rssi") is not None for c in good) else None}
+            "rssi_dbm_median": rssi[len(rssi) // 2] if rssi else None, "frames_with_rssi": len(rssi)}
+
+
+def _obtained(kind, summ):
+    """data was actually obtained (DEF-05): valid frames for a raw capture, channels with energy for a survey, trace
+    lines for a trace; malformed lines and a signal level alone are not evidence"""
+    if kind == "rxraw":
+        return (summ.get("frames") or 0) > 0
+    if kind == "survey":
+        return (summ.get("channels_with_energy") or 0) > 0
+    if kind == "rssitrace":
+        return (summ.get("lines") or 0) > 0
+    return False
 
 
 # ------------------------------------------------------------------ analyses run on the follow-up evidence
@@ -316,7 +335,7 @@ def _bind_capture(eng, caps, aid):
     return f1
 
 
-def execute(eng, fplan, prompt=None, budget=24):
+def execute(eng, fplan, prompt=None, budget=24, session_id=None):
     """run the planned actions on the engine (after it replayed the parent) and their analyses; the finding
     `followup_evidence` records each request: settings and where they came from, capture, outcome, finding produced"""
     eng.budget_acq = max(eng.budget_acq, len(eng.acq) + budget)
@@ -373,7 +392,7 @@ def execute(eng, fplan, prompt=None, budget=24):
                     eng.pool_add(caps)
             ok = res.get("outcome") == "completed"
             row.update(acquisition=aid, outcome=res.get("outcome"), note=res.get("note"), summary=summ,
-                       evidence_obtained=bool(ok and any(v for v in summ.values() if isinstance(v, (int, float)))),
+                       evidence_obtained=bool(ok and _obtained(act["engine"], summ)),
                        produced=produced and {"id": produced["id"], "label": produced["label"]})
         except Exception as e:  # noqa: BLE001  (budget exhausted, stop, instrument error): recorded, not hidden
             row.update(outcome="not_run", note="%s: %s" % (type(e).__name__, e), evidence_obtained=False)
@@ -384,12 +403,17 @@ def execute(eng, fplan, prompt=None, budget=24):
         out.append(row)
     got = sum(1 for o in out if o["evidence_obtained"])
     prod = [o["produced"] for o in out if o.get("produced")]
+    prev = next((f for f in eng.findings if f["id"] == "followup_evidence"), None)
+    earlier = []
+    if prev:                                    # a chained follow-up keeps the record of the earlier ones (DEF-04)
+        pv = dict(prev["value"])
+        earlier = pv.pop("earlier_followups", []) + [dict(pv, evidence=prev["evidence"])]
     eng.find("followup_evidence", "MEASURED" if got else "UNRESOLVED",
              "follow-up for missing evidence: %d of %d planned observations obtained data; findings produced or updated: %s; "
              "%d refused, %d abstained" % (got, len(fplan["actions"]), ", ".join("%s %s" % (p["id"], p["label"]) for p in prod) or "none",
                                           len(fplan["refused"]), len(fplan.get("abstained", []))),
-             {"plan_sha256": fplan["plan_sha256"], "results": out, "refused": fplan["refused"],
-              "abstained": fplan.get("abstained", []), "evidence_used": fplan.get("evidence_used")},
+             {"session": session_id, "plan_sha256": fplan["plan_sha256"], "results": out, "refused": fplan["refused"],
+              "abstained": fplan.get("abstained", []), "evidence_used": fplan.get("evidence_used"), "earlier_followups": earlier},
              [o.get("acquisition") for o in out if o.get("acquisition")])
     return out
 

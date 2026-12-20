@@ -47,21 +47,32 @@ spec = {"format": "hdng-protocol-spec/1 (draft shape)", "properties": {
     "hop_timing": {"status": "unresolved", "missing": [{"observation_id": "OBS-hop",
                                                         "request": REQ("R2", "rssitrace", None, ch=52, seconds=2)}]},
     "fields": {"status": "unresolved", "request": REQ("R3", "rx_protocol_decode", "OBS-fields", ch=52)},
-    "rate": {"status": "unresolved", "request": REQ("R4", "rxraw", "OBS-2m", ch=40, rate_bps=2_000_000, sync_hex="aabbccdd")},
-    "long": {"status": "unresolved", "request": REQ("R5", "rxraw", "OBS-long", ch=52, len_bytes=60, seconds=90)},
+    "rate": {"status": "unresolved", "request": REQ("R4", "rxraw", "OBS-125k", ch=40, rate_bps=125_000, sync_hex="aabbccdd")},
+    "long": {"status": "unresolved", "request": REQ("R5", "rxraw", "OBS-long", ch=52, len_bytes=2000, seconds=90)},
 }}
 reqs = FU.read_requests(spec)
-check(len(reqs) == 5 and {r["resolves"] for r in reqs} == {"OBS-check", "OBS-hop", "OBS-fields", "OBS-2m", "OBS-long"},
+check(len(reqs) == 5 and {r["resolves"] for r in reqs} == {"OBS-check", "OBS-hop", "OBS-fields", "OBS-125k", "OBS-long"},
       "requests read from a nested protocol-spec draft with their observation ids (%s)" % sorted(str(r["resolves"]) for r in reqs))
 pm = FU.plan(reqs, "mpmv2", {"rate": 250_000, "sync": "5b6e01df", "len": 16})
 why = {r["request_id"]: r["reason"] for r in pm["refused"]}
-check(set(why) == {"R3", "R4"} and "receive-only" in why["R3"] and "2000 kbit" not in why["R4"] and "not receivable" in why["R4"],
-      "MPM-v2 plan refuses on-instrument decoding and an unsupported 2 Mbit/s rate, with reasons (%s)" % why)
+check(set(why) == {"R3", "R4"} and "receive-only" in why["R3"] and "not receivable" in why["R4"] and "2000 kbit/s" in why["R4"],
+      "MPM-v2 plan refuses on-instrument decoding and a rate outside its presets (125 kbit/s), naming what it can receive (%s)" % why)
 act = {a["request_id"]: a for a in pm["actions"]}
 check(act["R1"]["action"]["sync"] == "5b6e01df" and act["R1"]["action"]["rate"] == 250_000,
       "open parameters are filled from what the parent derived (sync, rate)")
-check(act["R5"]["action"]["len"] == 32 and act["R5"]["action"]["seconds"] == 30 and len(act["R5"]["changed"]) == 2,
+check(act["R5"]["action"]["len"] == 1400 and act["R5"]["action"]["seconds"] == 30 and len(act["R5"]["changed"]) == 2,
       "limits are applied and recorded, not silently (%s)" % act["R5"]["changed"])
+import caps3  # noqa: E402
+pi = FU.plan(reqs, "irx4", {"rate": 250_000, "sync": "5b6e01df", "len": 16})
+ai = {a["request_id"]: a for a in pi["actions"]}
+check(ai["R5"]["action"]["len"] == 61 and ai["R4"]["action"]["rate"] == 125_000 and caps3.max_capture_bytes("irx4", 2_000_000) == 32,
+      "the same requests on the IRX4: 125 kbit/s receivable (CC2500), 61 bytes at 250 kbit/s, 32 at 2 Mbit/s (nRF24) - one capability source")
+# DEF-05: malformed lines and a signal level alone are not evidence; a partial RSSI list does not crash the summary
+sm = FU._summ([{"data": None, "rssi": None} for _ in range(5)])
+check(not FU._obtained("rxraw", sm) and FU._obtained("rxraw", FU._summ([{"data": b"\x01", "rssi": None}])),
+      "DEF-05: 5 malformed lines are not evidence_obtained; one valid frame is (%s)" % sm)
+sm2 = FU._summ([{"data": b"\x01", "rssi": -40}] + [{"data": b"\x02", "rssi": None}] * 5)
+check(sm2["rssi_dbm_median"] == -40 and sm2["frames_with_rssi"] == 1, "DEF-05: median over the frames that carry RSSI (%s)" % sm2)
 pr = FU.plan(reqs, "replay")
 check(not pr["actions"] and len(pr["refused"]) == 5, "a recorded corpus cannot answer new requests: all refused")
 

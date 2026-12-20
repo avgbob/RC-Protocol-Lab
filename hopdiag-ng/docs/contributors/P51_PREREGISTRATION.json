@@ -1,0 +1,38 @@
+{
+  "format": "hdng-prospective-evaluation/1",
+  "case": "SAYZON P-51 (prospective, independent)",
+  "registered": "2026-12-19, before any P-51 capture exists in this project",
+  "status": "sealed: the file's SHA-256 is recorded in P51_EVALUATION_PROTOCOL.md and in the commit that adds it; any later change is visible",
+  "rule": "The P-51 captures are analysed blind first (findings and hypotheses frozen with their hashes). Only then are they compared with these registered expectations. None of these values is used by the discovery engine, the readiness check or the hypothesis layer; nothing is tuned on the P-51 data before the comparison is published.",
+  "known_protocol_assumptions_kept_apart": [
+    "SAYZON F35 knowledge (this project's F35 work; the F35 form is not in the pinned protocol database)",
+    "SGF22 source knowledge (pinned DIY-Multiprotocol a4c78ca)"
+  ],
+  "reference_recordings": {
+    "description": "the operator's own F35 XN297Dump AUTO attachments (RECORDED, payload level), analysed by the blind import at the registration commit",
+    "files": [
+      {"file": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt",
+       "observed": {"payload_bytes": [9, 8], "shortest_recurring_interval_us": 3950, "channels_with_packets": 6, "tool_bitrates_seen": [250000, 1000000, 2000000], "address_bytes": 5}},
+      {"file": "research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495741_TX2_0800B1_XN297Dump_AUTO_2026-12-16.1.txt",
+       "observed": {"payload_bytes_dominant": 9, "frames": 29538, "shortest_recurring_interval_us": 3950, "channels_with_packets": 14, "tool_bitrate": 250000, "address_bytes": 5}}
+    ]
+  },
+  "hypotheses": [
+    {"id": "P51-H1", "statement": "The P-51 uses the same link as the F35 references",
+     "predicts": {"framing": "XN297 frames that XN297Dump prints (the tool's own check passes)", "tool_bitrate": 250000,
+                  "payload_bytes_dominant": 9, "payload_bytes_also": [8],
+                  "shortest_recurring_interval_us": {"value": 3950, "tolerance_percent": 3}, "address_bytes": 5},
+     "decided_by": "all predicted values observed in the bound-link step (link_rest) of a sufficient collection"},
+    {"id": "P51-H2", "statement": "The P-51 uses a related link with different parameters (same family, other length, period or rate)",
+     "predicts": {"framing": "XN297 frames printed by XN297Dump", "differs_in": "at least one of bitrate, payload length or interval"},
+     "decided_by": "XN297 frames present, P51-H1 contradicted on at least one predicted value"},
+    {"id": "P51-H3", "statement": "The P-51 uses another radio or framing (nothing for XN297Dump)",
+     "predicts": {"xn297dump": "no frames in any step while the transmitter is on", "instrument": "energy present in the survey"},
+     "decided_by": "an instrument-pathway survey shows the transmitter, XN297Dump AUTO prints nothing"}
+  ],
+  "success_criteria": {
+    "blind_first": "the blind findings and hypotheses of the P-51 collection are frozen before this file is consulted",
+    "no_false_name": "the hypothesis layer must not name a database protocol for the P-51 unless a structural support is observed; naming SGF22 because the F35 is SGF22-like is not allowed",
+    "report": "outcome per hypothesis: supported / contradicted / undecided, with the captures that decide it"
+  }
+}

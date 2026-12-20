@@ -58,9 +58,14 @@ CHECK_MAP = {"crc16_0x8005": {"CC2500_HW_CRC16_0x8005"},
              "crc16_0x1021": {"XN297_CRC16_CCITT_0x1021", "NRF24_HW_CRC16_CCITT", "SSV7241_CRC16_CCITT_INIT_0x3C18"},
              "crc8": {"NRF24_HW_CRC8"}}
 HW_CHECKS = set().union(*CHECK_MAP.values())          # frame-level checks the database names precisely
+# the init each database check uses. The XN297 emulation's CRC runs over the on-air (scrambled) bytes with its own init
+# and output XOR, so a plain decode cannot show it (None: never matched by a polynomial-and-init observation).
+CHECK_INIT = {"NRF24_HW_CRC16_CCITT": "0xFFFF", "CC2500_HW_CRC16_0x8005": "0xFFFF", "SSV7241_CRC16_CCITT_INIT_0x3C18": "0x3C18",
+              "XN297_CRC16_CCITT_0x1021": None, "NRF24_HW_CRC8": None}
 SCRAMBLERS = {"XN297_LFSR_X7_X3_1_SEED_0x71", "CYRF6936_DSSS_PN_CODE", "RF2500_SCRAMBLE_TABLE", "HS6200_SCRAMBLE_TABLE",
               "SSV7241_XOR_TABLE_30B", "A7105_HARDWARE_WHITENING"}
 # features too common to name a protocol on their own (a shared 250 kbit/s rate says little)
+FRAMING_BLOCK = {"check", "fec", "whitening", "framing_family", "rf_chip", "frame_bytes"}
 COARSE = {"bitrate", "framing_family", "rf_chip", "frame_bytes"}   # frame_bytes: compared within 1 byte, so shared by many
 # Structural features fix how a protocol builds and schedules its frames: a check, a whitening or coding, a sync word,
 # a packet period, the bind channels. Payload length and a channel subset are only consistency: many unrelated
@@ -68,6 +73,8 @@ COARSE = {"bitrate", "framing_family", "rf_chip", "frame_bytes"}   # frame_bytes
 # support (hypotheses/3); otherwise the uncontradicted ones are listed, ranked, never named.
 STRUCTURAL = {"check", "whitening", "fec", "sync_word", "packet_period_us", "bind_channels"}
 CHANCE_MAX = 0.02
+MAX_PERIODS = 2          # a protocol citing many periods matches some interval by chance (DEF-02)
+MIN_CHANNELS = 3         # two channels in a small table are not a corroboration (DEF-02)
 ALL_FEATURES = ("bitrate", "framing_family", "rf_chip", "payload_bytes", "frame_bytes", "check", "whitening", "fec", "sync_word",
                 "channels", "packet_period_us", "bind_channels")
 
@@ -130,7 +137,10 @@ def observation(result, channel_base_mhz=2400):
 
     def put(k, vals, frm, ev, note=None):
         if vals:
-            o[k] = {"values": sorted(set(vals)), "from": frm, "evidence": ev, "note": note}
+            # evidence block: every feature read off the one framing decode (check, coding, whitening, family, chip,
+            # length) is one piece of evidence, however many features it fills (Grok cfa5d7d)
+            o[k] = {"values": sorted(set(vals)), "from": frm, "evidence": ev, "note": note,
+                    "block": "framing" if k in FRAMING_BLOCK else k}
     fams = [f for f in result.get("findings", []) if f["id"].startswith("family_") and f["id"].count("_") == 1 and f["label"] in RELIABLE]
     put("payload_bytes", [f["value"]["bytes"] for f in fams if f["value"].get("level") == "payload"], "capture", sorted({e for f in fams for e in f["evidence"]}),
         "payload bytes as printed by the dump tool; whether a protocol's source counts the same bytes is an assumption")
@@ -170,7 +180,10 @@ def observation(result, channel_base_mhz=2400):
                 put("check", ["software:" + crc], "capture", ev, "a %s inside FEC-coded frames: not the CC2500's own CRC (0x8005), so computed by the "
                     "transmitter's software" % crc)
             else:
-                put("check", [crc], "capture", ev, "frame check validated on the captured frames")
+                # the measurement includes the init: a polynomial alone does not identify a check (Grok cfa5d7d, M3)
+                init = str(v.get("init") or v.get("effective_init") or "").upper().replace("0X", "0x")
+                put("check", [crc + ("@" + init if init else "")], "capture", ev, "frame check validated on the captured frames "
+                    "(polynomial and init)")
         if ti_fec:
             put("rf_chip", ["CC2500"], "capture", ev, "TI convolutional FEC with interleaving and PN9 is produced by the CC2500 packet engine; "
                 "an nRF24L01, XN297, A7105 or CYRF6936 cannot send it")
@@ -237,9 +250,16 @@ def _compare(feature, obs, pred):
             if pv & {"SOFTWARE_CRC"}:
                 return None           # the database does not give the polynomial of a software CRC: neutral
             return "contradiction" if pv & {"CC2500_HW_CRC16_0x8005"} and not (pv - {"CC2500_HW_CRC16_0x8005", "NONE_OR_HW_DEFAULT"}) else None
-        same = set().union(*(CHECK_MAP.get(x, set()) for x in ov))
+        same, poly_only = set(), set()
+        for x in ov:
+            poly, _, init = x.partition("@")
+            for mech in CHECK_MAP.get(poly, set()):
+                want = CHECK_INIT.get(mech)
+                (same if init and want and init.upper() == want.upper() else poly_only).add(mech)
         if same & pv:
-            return "support"
+            return "support"                           # polynomial AND init
+        if poly_only & pv:
+            return None                                # polynomial only: not an identification (interim, pending the review)
         named = pv & HW_CHECKS
         return "contradiction" if named and "SOFTWARE_CRC" not in pv else None
     if feature == "whitening":
@@ -255,11 +275,15 @@ def _compare(feature, obs, pred):
             return "contradiction"       # a CC2500 or nRF24 demodulated it without de-spreading / the RF2500 code
         return None
     if feature == "sync_word":
+        # DEF-02: only a sync word of the SAME length supports; a shorter cited word that matches the observed word's
+        # tail is neutral (16 bits match by chance far too often to name a protocol); a tail that differs contradicts
         o = next(iter(ov))
         for q in pv:
-            tail = o[-len(q):] if len(q) <= len(o) else None
-            if tail is not None:
-                return "support" if tail == q else "contradiction"
+            if len(q) == len(o):
+                return "support" if o == q else "contradiction"
+        for q in pv:
+            if len(q) < len(o):
+                return None if o[-len(q):] == q else "contradiction"
         return None
     return None
 
@@ -309,14 +333,23 @@ def rank(obs):
         tool_only = [x for x in c["supports"] if x["feature"] in STRUCTURAL and x.get("observed_from") == "tool-interval"]
         if tool_only and len(tool_only) == len(c["structural_supports"]):
             ch = next((x for x in c["supports"] if x["feature"] == "channels"), None)
-            chance = (len(ch["source_says"]) / 84.0) ** len(ch["observed"]) if ch else 1.0
-            c["corroboration"] = {"channels_support": bool(ch), "chance_of_channel_match": round(chance, 5), "max": CHANCE_MAX}
-            if chance > CHANCE_MAX:
+            per = next((x for x in c["supports"] if x["feature"] == "packet_period_us"), None)
+            m = len(per["source_says"]) if per else 1          # cited periods: each is a chance to match (DEF-02)
+            k = len(ch["observed"]) if ch else 0
+            chance = min(1.0, m * (len(ch["source_says"]) / 84.0) ** k) if ch else 1.0      # clamped (DEF-22)
+            c["corroboration"] = {"channels_support": bool(ch), "observed_channels": k, "cited_periods": m,
+                                  "chance_of_channel_match": round(chance, 5), "max": CHANCE_MAX,
+                                  "rule": "interim (pending the statistical review): at most %d cited periods, at least %d "
+                                          "observed channels, m*(n/84)^k <= %g" % (MAX_PERIODS, MIN_CHANNELS, CHANCE_MAX)}
+            if chance > CHANCE_MAX or m > MAX_PERIODS or k < MIN_CHANNELS:
                 c["structural_supports"] = []
-                c["structural_not_counted"] = ("the only structural support (%s) was observed by the dump tool and no improbable "
-                                               "channel-table match corroborates it (chance %.3g > %g)" % (
-                                                   ", ".join(x["feature"] for x in tool_only), chance, CHANCE_MAX))
-    eligible = [c for c in cons if len(c["supports"]) >= 2 and c["distinctive_supports"] and c["structural_supports"]]
+                c["structural_not_counted"] = ("the only structural support (%s) was observed by the dump tool and is not "
+                                               "corroborated: chance %.3g (limit %g), %d cited period(s) (limit %d), %d observed "
+                                               "channel(s) (minimum %d)" % (", ".join(x["feature"] for x in tool_only), chance,
+                                                                             CHANCE_MAX, m, MAX_PERIODS, k, MIN_CHANNELS))
+    for c in cons:
+        c["independent_blocks"] = sorted({obs[x["feature"]].get("block", x["feature"]) for x in c["supports"] if x["feature"] not in COARSE})
+    eligible = [c for c in cons if len(c["independent_blocks"]) >= 2 and c["structural_supports"]]
     lead = [c for c in eligible if key(c)[:3] == key(eligible[0])[:3]] if eligible else []
     distinct_obs = [k for k in obs if k not in COARSE]
     if not obs:
@@ -327,8 +360,8 @@ def rank(obs):
         why = ("no structural feature (check, whitening/coding, sync word, packet period, bind channels) supports any protocol: payload "
                "length and channels alone fit many protocols; the %d supported, uncontradicted protocol(s) are listed, none is named" % len(cons))
     elif not lead and cons:
-        why = ("no protocol is supported on a structural feature as well as another: the %d supported, uncontradicted protocol(s) are "
-               "listed, none is named" % len(cons))
+        why = ("no protocol is supported by a structural feature and by a second, independent non-coarse observation (features "
+               "read off one framing decode count once): the %d supported, uncontradicted protocol(s) are listed, none is named" % len(cons))
     elif not lead:
         why = "every protocol in the database with a comparable value is contradicted by at least one observation"
     else:
@@ -341,13 +374,15 @@ def rank(obs):
                                 if not cons else
                                 "an open alternative beside the named candidate(s)" if lead else "an open alternative; no database protocol is named")}
     top = (len(lead[0]["supports"]), len(lead[0]["distinctive_supports"])) if lead else (0, 0)
-    return {"format": "hdng-hypotheses/4",
+    return {"format": "hdng-hypotheses/5",
             "database": {k: db()["metadata"].get(k) for k in ("upstream_repository", "upstream_commit", "protocol_count")},
             "observations": obs, "leading": [c["protocol"] for c in lead], "named": bool(lead),
             "consistent": cons, "contradicted": contra, "untestable": [{"protocol": c["protocol"], "not_comparable": c["not_comparable"]} for c in untestable],
             "unknown_alternative": unknown,
-            "naming_rule": "a protocol is named only if it is uncontradicted and supported on at least two features, one of them "
-                           "structural (%s); payload length and channels alone never name a protocol; a structural support "
+            "naming_rule": "a protocol is named only if it is uncontradicted and supported by at least two independent, non-coarse "
+                           "evidence blocks (every feature read off one framing decode is one block; bit rate, chip family, framing "
+                           "family and frame length are coarse), one of them structural (%s); a check matches only on polynomial "
+                           "and init; payload length and channels alone never name a protocol; a structural support "
                            "observed only by a dump tool (packet intervals) counts only with a channel-table match whose chance "
                            "is at most %g" % (", ".join(sorted(STRUCTURAL)), CHANCE_MAX),
             "confidence_statement": "no probability is given: the database is a list of protocols in one firmware project, not a census of "

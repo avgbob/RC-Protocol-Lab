@@ -1,3 +1,6 @@
+if not hasattr(__import__("os"), "openpty"):
+    print("SKIPPED: needs a POSIX pseudo-terminal (os.openpty) for the emulated serial device; not available on this platform")
+    raise SystemExit(0)
 #!/usr/bin/env python3
 """Firmware identification and device states (host/irx4/identify.py), hardware check (hwdiag.py), on pseudo-terminals.
 SIMULATED devices: a HOPDIAG 3.4.1-style logger, a silent MultiProtocol-like port, a port answering like hdng-rx, the
@@ -92,5 +95,17 @@ check(rep["ports_opened"] == 0 and os.path.isfile(rep["saved_to"]) and rep["form
       "hardware check: report saved (%s), no port opened" % os.path.basename(rep["saved_to"]))
 check([c.get("name") for c in st.list()] == ["x"], "the hardware-checks folder is not taken for a collection")
 shutil.rmtree(T, ignore_errors=True)
+# pathway A: a MultiProtocol debug build printing XN297Dump output is recognised while listening (nothing sent)
+import identify as _I  # noqa: E402
+_a = _I.classify(["Protocol selected: 63, sub proto 0, rxnum 0, option 0", "XN297 dump, address length=5, bitrate=250K",
+                  "RX on channel: 69, Time: 5004us P: 80 80 00 80"])
+check(_a["state"] == _I.TRANSMIT_CAPABLE and _a.get("passive_recording") and not _a["receive_only"],
+      "MultiProtocol debug build with XN297Dump output: transmit-capable firmware, passive recording only")
+_b = _I.classify(["Protocol selected: 86, sub proto 0, rxnum 0, option 0"])
+check(_b["state"] == _I.TRANSMIT_CAPABLE and not _b.get("passive_recording") and "XN297Dump" in _b["note"],
+      "debug build running another protocol: not recordable, the radio setting is explained")
+_c = _I.classify(["RX: 27853us C=24 Enhanced pid=0 S=Y A= 55 08 00 92 14 P(9)= B0 01 7F FF 7F 10 00 10 42"])
+check(_c.get("passive_recording"), "the enhanced (fixed-channel) dump output is recognised too")
+
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

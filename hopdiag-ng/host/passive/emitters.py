@@ -31,6 +31,7 @@ from collections import Counter, defaultdict
 GAP_FACTOR = 2.5         # a gap longer than this many base intervals ends an activity window
 RAYLEIGH_Z_MIN = 12.0    # n R^2 >= 12  ->  p = exp(-z) < 1e-5 for a periodic window-start process
 R_MIN = 0.6
+NO_LEVEL_MIN_SPACING = 3        # channels (1 MHz steps); adjacent-channel leakage of GFSK stays within +-2
 COPY_DB = 15.0           # a same-content channel this much weaker than the primary is a copy
 HOP_DB = 8.0             # within this of the primary (and sparse on the slot grid) it may be a hop channel
 LOCK_R = 0.5             # arrivals of family B locked to family A's base interval -> same clock
@@ -297,6 +298,19 @@ def analyse_session(observations, min_frames=5):
                 role = "hop_channel"
                 why.append("level within %.0f dB of the primary, frames at %s" % (
                     abs(d), "other times on the same slot grid" if timing == "other_slots" else "another repeat interval"))
+            elif d is None and timing in ("other_slots", "other_interval") and \
+                    min(abs(f["channel"] - g["channel"]) for g in feats if g is not f) >= NO_LEVEL_MIN_SPACING:
+                # an instrument without a level (nRF24: RPD only) cannot tell a copy from a hop channel by level. A
+                # channel at least NO_LEVEL_MIN_SPACING channels from every other channel carrying the family, with the
+                # family's frames at other times, is not adjacent-channel leakage: a hop channel, by inference only
+                role = "hop_channel"
+                why.append("no level from this instrument; frames at %s, and %d or more channels from every other "
+                           "channel carrying them (not adjacent-channel leakage)" % (
+                               "other times on the same slot grid" if timing == "other_slots" else "another repeat interval",
+                               NO_LEVEL_MIN_SPACING))
+                roles.append({"channel": f["channel"], "role": role, "delta_db": None, "gating_period_us": None,
+                              "why": "; ".join(why), "label": "INFERRED"})
+                continue
             else:
                 role = "unresolved"
                 why.append("level %s dB, not gated, timing %s" % (None if d is None else round(d, 1), timing))

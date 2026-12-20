@@ -132,11 +132,11 @@ def next_captures(res, inv):
             ["no energy finding"])
     if "rate" not in F or F["rate"]["label"] == "UNRESOLVED":
         if "24 bits" in limits or "receives" in limits:
-            add(2, "Fast link: capture with a chip-family preamble as the sync (planned; not in this beta)", "nRF24L01 capture at 1 Mbit/s with the XN297 preamble 71 0F 55 as a 24-bit sync on the strongest channel",
+            add(2, "Fast link: capture with the XN297 chip-family preamble as the sync", "nRF24L01 capture at 1 Mbit/s with the XN297 preamble 71 0F 55 as a 24-bit sync on the strongest channel",
                 "Transmitter on, same position.", 20, "whether the link is an XN297-family link at 1 Mbit/s", 3,
                 "Frames with a common structure confirm the family and the rate; none leaves nRF24-native, 2 Mbit/s or a non-GFSK modulation, which this module cannot capture blind.",
                 ["rate unresolved", "instrument limit at 1 or 2 Mbit/s"])
-            add(3, "Supply an address if one is known from another source (planned; not in this beta)", "nRF24L01 capture with an operator-supplied 3 to 5 byte address",
+            add(3, "Supply an address if one is known from another source (not implemented)", "nRF24L01 capture with an operator-supplied 3 to 5 byte address",
                 "Enter the address in the session setup (it is recorded as SUPPLIED, never as discovered).", 20,
                 "content of a 1 or 2 Mbit/s link", 2, "Frames received on the supplied address are preserved raw and analysed offline.",
                 ["instrument limit: the nRF24L01 needs a sync of at least 24 bits"])
@@ -199,10 +199,12 @@ PROVENANCE = {"sim": ("SIMULATED", "Every value comes from a simulated transmitt
                                             "validated on hardware.")}
 
 # experiments each instrument can run (hypothesis layer): None = the IRX4 table in hyp.EXPERIMENTS
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instruments"))
+import caps3 as _C3  # noqa: E402  single operation-level capability source
 FEASIBLE = {
     "mpmv2": ("MPM-v2 bench (Sonoff ZBDongle-P)", {
         "payload_bytes": "rxraw after the known sync, up to 1400 air bytes, sync of 1 to 4 bytes (capability descriptor: upstream-measured)",
-        "bitrate": "rxraw at the bench presets (250k, 1M, 2M) and phy rates; the CC2652P alone, no second chip",
+        "bitrate": "rxraw at the bench presets (" + _C3.rates_text("mpmv2") + "); the CC2652P alone, no second chip",
         "channels": "test each channel with the validated framing, one channel at a time",
         "packet_period_us": "rssitrace (13 us samples, up to 600 bursts) then the revisit time of one link channel",
         "bind_channels": "rssiscan survey with the transmitter alone (128 us window per channel)"}),
@@ -217,6 +219,14 @@ def provenance(session):
     if m.get("mode") == "mpmv2" and ident.get("simulated"):
         return ("SIMULATED", "Captured from the MPM-v2 bench EMULATOR (%s): the adapter and the line protocol are real, the bench and the "
                              "air are simulated. Nothing here was received by hardware." % ident.get("device"))
+    if m.get("mode") == "import":
+        d = (m.get("instrument") or {}).get("declared_provenance")
+        if d == "SIMULATED":
+            return ("SIMULATED", "Imported file that the importer declared SIMULATED (written by an emulator or generator, not "
+                                 "received from a transmitter). Nothing here was received by hardware.")
+        if d is None:
+            return ("RECORDED", PROVENANCE["import"][1] + " The importer did not declare the file's origin, and a dump carries no "
+                                "marker of it: RECORDED is the file format's claim, not a verified one.")
     return PROVENANCE.get(m.get("mode"), ("UNKNOWN", "origin of the captures not recorded"))
 
 

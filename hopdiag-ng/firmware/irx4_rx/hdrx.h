@@ -17,7 +17,7 @@
 #define HDRX_H
 #include <stdint.h>
 
-#define HDRX_VERSION "0.2.0-candidate"
+#define HDRX_VERSION "0.3.0-candidate"
 
 enum { HDRX_NRF = 0, HDRX_CC2500 = 1, HDRX_A7105 = 2, HDRX_CYRF = 3, HDRX_NCHIP = 4 };
 
@@ -38,7 +38,8 @@ void hal_delay_us(uint32_t us);
 void hal_antenna(uint8_t chip);          /* antenna switch to this chip */
 void hal_cyrf_reset(uint8_t level);
 int hal_getc(void);                      /* next host byte or -1 */
-void hal_write(const char *s, unsigned n);
+void hal_write(const char *s, unsigned n);  /* queue one whole line; never blocks (dropped and counted if no room) */
+uint32_t hal_out_drops(void);            /* bytes of output lines dropped because the host was not reading */
 
 #ifdef __cplusplus
 }

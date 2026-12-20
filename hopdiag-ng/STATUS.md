@@ -1,6 +1,20 @@
 # HOPDIAG-NG status (2026-12-19)
 
-## IRX4-only beta candidate (added 2026-12-19): HOPDIAG-NG Collections 0.2.0-candidate
+## Current: HOPDIAG-NG 0.4.0-candidate (integrated RX + TX + corpus)
+
+**The current state is in `docs/beta/BETA_STATUS.md` Part A.** Everything below this section is history and may be
+superseded (for example the 0.2.0 build size of 25,016 bytes: the packaged image is 25,048 bytes, a 25,024-byte body
+plus a fallback footer; see `docs/hardware/IRX4_VALIDATION_SEQUENCE.md` §5).
+
+- Receive-only collection application; protocol assessment, review and offline simulation through Codex's
+  `hdng-tx-service/1`; missing-evidence follow-up and reassessment.
+- **Hardware-verified: nothing in the 0.3/0.4 line.** No port opened, nothing flashed or transmitted.
+- Audit items fixed in this line (Grok `8ddbc95`): P0-1 corpus-gap evidence (`ecc2d40`), P0-2 handle leak (`39f38ea`),
+  P1-2 outcome projection and P1-3 single capability source (`a45ef7d`).
+
+# History (superseded where the current section differs)
+
+## IRX4-only beta candidate (2026-12-19 morning): HOPDIAG-NG Collections 0.2.0-candidate [superseded]
 
 Receive-only, offline, collection-based application with the IRX4 Plus as the only capture instrument. See
 `docs/beta/BETA_STATUS.md` (criteria, evidence, known issues), `docs/beta/USER_GUIDE.md`,

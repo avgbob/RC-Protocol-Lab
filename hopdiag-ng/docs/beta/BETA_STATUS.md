@@ -40,6 +40,20 @@ with both agents' history and tests.
 | Held-out worlds H1-H6 (re-run) | H3, H4 now correct, no wrong assertion, H5/H6 abstain. **No longer held out**: their earlier failures were examined | sim |
 | Combined test suites | see `results/integrated_20261219/` (run on a clean checkout; MPM-v2 and TX groups included) | sim, rec |
 
+## A2b. Independent-audit items (Grok roadmap delta audit `8ddbc95`)
+
+| Item | State |
+|---|---|
+| P0-1 corpus-gap capture cited as evidence of `fields` / `byte_roles` / `control_fields` | **fixed at the source** (`ecc2d40`): only completed acquisitions are evidence; unsuccessful steps are listed separately. Codex's strict bridge check passes on the 18 Dec replay with its exemption removed (verified in a scratch copy; the removal is Codex's) |
+| P0-2 MPM-v2 serial port / transcript handle leak | **fixed** (`39f38ea`): closed on completion, exception, operator stop and failed identification; consecutive sessions on one port tested (emulator) |
+| P0-3 no hardware validation | open: needs the operator-approved Sonoff and IRX4 sessions |
+| P0-4 no independent held-out fixtures | open: needs fixtures never seen during development (new captures, or the unindexed bench logs named by Grok, sealed before any run) |
+| P1-1 `DERIVED` meaning differs between `hdng-rx-tx/1` and `hdng-protocol-spec/1` | open, Codex's schemas; raised in `docs/contract/RX_TX_INTERFACE.md` |
+| P1-2 corpus gap flattened to `no_response` | **fixed** (`a45ef7d`) |
+| P1-3 capabilities duplicated | **fixed** (`a45ef7d`): `host/instruments/caps3.py` generates `hdng-instrument-caps/3` descriptors (validated against the proposed schema) read by the planner, the hypothesis feasibility and the application. It exposed and corrected a real inconsistency (the planner under-stated the MPM-v2 path) |
+| P1-4 bridge limited to replay and one template | open, Codex's |
+| P1-5 stale docs, git-coupled tests | `STATUS.md` and this file updated; `test_historical_tx_assessment.py` and `test_payload_replay.py` call `git show` (Codex's) and are not shipped in the package |
+
 ## A3. Current limitations
 
 - **No hardware evidence.** IRX4 receive firmware, USB transport, bootloader re-entry and recovery are compiled in and
@@ -62,7 +76,7 @@ with both agents' history and tests.
 - **Offline TX simulation** needs a locally built `unit_host` (Codex's `tools/build_tx_offline.py`, MSVC); the
   application runs it only when started with `--unit-host`. The packaged candidate contains no executable.
 
-## A4. Roadmap, reconciled (19 Dec)
+## A4. Roadmap, reconciled (19 Dec) — superseded by `docs/ROADMAP.md` (host-controlled receive-only IRX4 first)
 
 | Item | State now |
 |---|---|

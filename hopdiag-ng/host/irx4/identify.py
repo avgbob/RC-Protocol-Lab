@@ -77,6 +77,17 @@ def classify(lines, probed=False):
         return {"state": TRANSMIT_CAPABLE, "firmware": "MPM-v2 bench", "evidence": bench[-1:],
                 "basis": "bench ready line / info reply", "receive_only": False,
                 "note": "the bench firmware can transmit; HOPDIAG-NG's adapter sends it receive commands only"}
+    # MultiProtocol DEBUG build (native-USB debug option): it prints its protocol selection, and the XN297Dump protocol
+    # prints what it receives. The firmware can transmit (any other protocol selected on the radio does), so it is
+    # TRANSMIT-CAPABLE; pathway A only records what it prints and never sends it anything.
+    dump = [l for l in lines if l.startswith("XN297 dump,") or l.startswith("RX on channel:") or re.match(r"^RX:\s*\d+us C=\d+", l)]
+    multi = [l for l in lines if l.startswith("Protocol selected:") or l.startswith("Proto=")]
+    if dump or multi:
+        return {"state": TRANSMIT_CAPABLE, "firmware": "MultiProtocol debug build" + (" (XN297Dump output)" if dump else ""),
+                "evidence": (dump or multi)[:3], "basis": "MultiProtocol debug prints", "receive_only": False,
+                "passive_recording": bool(dump),
+                "note": "listen only: HOPDIAG-NG records what this module prints and sends it nothing" if dump else
+                        "the module runs another protocol: on the radio, select protocol XN297Dump, sub-protocol AUTO"}
     return {"state": UNIDENTIFIED, "firmware": "unknown", "evidence": lines[:3],
             "basis": "nothing identifying %s" % ("after the info probe" if probed else "while listening"),
             "receive_only": False, "note": "MultiProtocol release builds print nothing on USB" if not lines else ""}

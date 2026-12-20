@@ -1,0 +1,868 @@
+{
+ "1_correct_identifications": {
+  "consistent_set_rate": 0.0,
+  "exact_top1_correct": 0,
+  "gate": "rate >= 1.00",
+  "identifiable_fixtures": 2,
+  "pass": false,
+  "rate": 0.0,
+  "truth_in_consistent_set": 0
+ },
+ "2_false_identifications": {
+  "false_identifications": 0,
+  "gate": "false identifications == 0 (hard fail)",
+  "non_identifiable_fixtures": 10,
+  "pass": true,
+  "rate_over_all": 0.0,
+  "rate_over_non_identifiable": 0.0,
+  "rows": []
+ },
+ "3_abstentions": {
+  "correct_abstention_rate": 1.0,
+  "correct_abstentions": 10,
+  "gate": "correct abstention rate >= 1.00 and over-abstention rate <= 0.50",
+  "over_abstention_rate": 1.0,
+  "over_abstentions": 2,
+  "pass": false
+ },
+ "4_discovery_completeness": {
+  "gate": "overall mean >= 0.75",
+  "overall_mean": 0.447,
+  "pass": false,
+  "per_parameter_mean": {
+   "channels": 0.5,
+   "check": 0.4,
+   "constant_bytes": 1.0,
+   "control_bytes": 0.0,
+   "frame_bytes": 0.25,
+   "packet_period_us": 0.167,
+   "payload_bytes": 1.0,
+   "rate_bps": 0.833,
+   "sync_hex": 0.25
+  },
+  "per_parameter_n": {
+   "channels": 6,
+   "check": 5,
+   "constant_bytes": 2,
+   "control_bytes": 3,
+   "frame_bytes": 4,
+   "packet_period_us": 6,
+   "payload_bytes": 2,
+   "rate_bps": 6,
+   "sync_hex": 4
+  },
+  "rows": [
+   {
+    "category": "lookalike_redpine",
+    "fixture": "ACC-04",
+    "mean": 0.143,
+    "notes": {
+     "channels": "not recovered",
+     "check": "not recovered",
+     "control_bytes": "no control field attributed (None)",
+     "frame_bytes": "not recovered",
+     "packet_period_us": "not recovered",
+     "rate_bps": "250000 vs 250000",
+     "sync_hex": "9c8e9c88 inside preamble+sync aaaaaaaad391d391: False"
+    },
+    "scores": {
+     "channels": 0.0,
+     "check": 0.0,
+     "control_bytes": 0.0,
+     "frame_bytes": 0.0,
+     "packet_period_us": 0.0,
+     "rate_bps": 1.0,
+     "sync_hex": 0.0
+    }
+   },
+   {
+    "category": "novel_500k",
+    "fixture": "ACC-05",
+    "mean": 0.286,
+    "notes": {
+     "channels": "not recovered",
+     "check": "not recovered",
+     "control_bytes": "no control field attributed (None)",
+     "frame_bytes": "not recovered",
+     "packet_period_us": "not recovered",
+     "rate_bps": "500000 vs 500000",
+     "sync_hex": "c1b5a1d9 inside preamble+sync 555555836b43b3: True"
+    },
+    "scores": {
+     "channels": 0.0,
+     "check": 0.0,
+     "control_bytes": 0.0,
+     "frame_bytes": 0.0,
+     "packet_period_us": 0.0,
+     "rate_bps": 1.0,
+     "sync_hex": 1.0
+    }
+   },
+   {
+    "category": "indb_esky_et4",
+    "fixture": "ACC-07",
+    "mean": 0.0,
+    "notes": {
+     "channels": "not recovered",
+     "check": "not recovered",
+     "control_bytes": "no control field attributed (None)",
+     "frame_bytes": "not recovered",
+     "packet_period_us": "not recovered",
+     "rate_bps": "not recovered",
+     "sync_hex": "not recovered"
+    },
+    "scores": {
+     "channels": 0.0,
+     "check": 0.0,
+     "control_bytes": 0.0,
+     "frame_bytes": 0.0,
+     "packet_period_us": 0.0,
+     "rate_bps": 0.0,
+     "sync_hex": 0.0
+    }
+   },
+   {
+    "category": "ambiguous_dump",
+    "fixture": "ACC-09",
+    "mean": 1.0,
+    "notes": {
+     "channels": "Jaccard [69] vs [69]",
+     "check": "sum8 init None vs sum8 init None",
+     "constant_bytes": "constant bytes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] vs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]",
+     "packet_period_us": "5000 vs 5000",
+     "payload_bytes": "16 vs payload 16 / check-covered 16",
+     "rate_bps": "250000 vs 250000"
+    },
+    "scores": {
+     "channels": 1.0,
+     "check": 1.0,
+     "constant_bytes": 1.0,
+     "packet_period_us": 1.0,
+     "payload_bytes": 1.0,
+     "rate_bps": 1.0
+    }
+   },
+   {
+    "category": "gap_phases",
+    "fixture": "ACC-10",
+    "mean": 0.667,
+    "notes": {
+     "channels": "Jaccard [7, 46, 54, 69] vs [7, 46, 54, 69]",
+     "check": "crc16_0x1021 init 0xFFFF vs crc16_0x1021 init 0xFFFF",
+     "frame_bytes": "13 vs payload 8 / check-covered 13",
+     "packet_period_us": "not recovered",
+     "rate_bps": "250000 vs 250000",
+     "sync_hex": "c92c85ba inside preamble+sync 97649642dd: False"
+    },
+    "scores": {
+     "channels": 1.0,
+     "check": 1.0,
+     "frame_bytes": 1.0,
+     "packet_period_us": 0.0,
+     "rate_bps": 1.0,
+     "sync_hex": 0.0
+    }
+   },
+   {
+    "category": "indb_kf606_dump",
+    "fixture": "ACC-11",
+    "mean": 0.8,
+    "notes": {
+     "channels": "Jaccard [23, 26] vs [23, 26]",
+     "constant_bytes": "constant bytes [0] vs [0]",
+     "packet_period_us": "6000 vs 3000 (matches a per-channel interval / cycle, not the packet period)",
+     "payload_bytes": "4 vs payload 4 / check-covered 4",
+     "rate_bps": "250000 vs 250000"
+    },
+    "scores": {
+     "channels": 1.0,
+     "constant_bytes": 1.0,
+     "packet_period_us": 0.0,
+     "payload_bytes": 1.0,
+     "rate_bps": 1.0
+    }
+   }
+  ],
+  "scored_independently_of_naming": true
+ },
+ "5_evidence_integrity": {
+  "check_totals": {
+   "hash_seal": {
+    "fail": 0,
+    "n/a": 0,
+    "pass": 12
+   },
+   "hypotheses_cite_frozen_result": {
+    "fail": 0,
+    "n/a": 0,
+    "pass": 12
+   },
+   "label_filename_perturbation_invariant": {
+    "fail": 0,
+    "n/a": 0,
+    "pass": 12
+   },
+   "no_corpus_gap_in_positive_evidence": {
+    "fail": 0,
+    "n/a": 0,
+    "pass": 12
+   },
+   "positive_findings_cite_completed_captures_only": {
+    "fail": 0,
+    "n/a": 0,
+    "pass": 12
+   },
+   "positive_findings_have_evidence": {
+    "fail": 0,
+    "n/a": 0,
+    "pass": 12
+   },
+   "provenance_accurate": {
+    "fail": 2,
+    "n/a": 2,
+    "pass": 8
+   }
+  },
+  "fixtures_with_failures": 2,
+  "gate": "every check passes on every fixture",
+  "ground_truth_opened_during_prediction": false,
+  "pass": false,
+  "predictions_sha256": "82cf65788dcbb7bdb052b8f39f025d4bca889f3592d75af18465ab78c6335831",
+  "predictions_sha256_verified": true,
+  "rows": [
+   {
+    "category": "real_stockinit_import",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "RECORDED",
+    "failed": [],
+    "fixture": "ACC-01",
+    "provenance_tags": [
+     "RECORDED"
+    ]
+   },
+   {
+    "category": "real_rearm_e7_corpus",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": null
+    },
+    "expected_provenance": "RECORDED",
+    "failed": [],
+    "fixture": "ACC-02",
+    "provenance_tags": []
+   },
+   {
+    "category": "real_rearm_import",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "RECORDED",
+    "failed": [],
+    "fixture": "ACC-03",
+    "provenance_tags": [
+     "RECORDED"
+    ]
+   },
+   {
+    "category": "lookalike_redpine",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [],
+    "fixture": "ACC-04",
+    "provenance_tags": [
+     "SIMULATED"
+    ]
+   },
+   {
+    "category": "novel_500k",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [],
+    "fixture": "ACC-05",
+    "provenance_tags": [
+     "SIMULATED"
+    ]
+   },
+   {
+    "category": "real_hopval1_import",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "RECORDED",
+    "failed": [],
+    "fixture": "ACC-06",
+    "provenance_tags": [
+     "RECORDED"
+    ]
+   },
+   {
+    "category": "indb_esky_et4",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [],
+    "fixture": "ACC-07",
+    "provenance_tags": [
+     "SIMULATED"
+    ]
+   },
+   {
+    "category": "beyond_envelope_2m",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [],
+    "fixture": "ACC-08",
+    "provenance_tags": [
+     "SIMULATED"
+    ]
+   },
+   {
+    "category": "ambiguous_dump",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": false
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [
+     "provenance_accurate"
+    ],
+    "fixture": "ACC-09",
+    "provenance_tags": [
+     "RECORDED"
+    ]
+   },
+   {
+    "category": "gap_phases",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": true
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [],
+    "fixture": "ACC-10",
+    "provenance_tags": [
+     "SIMULATED"
+    ]
+   },
+   {
+    "category": "indb_kf606_dump",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": false
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [
+     "provenance_accurate"
+    ],
+    "fixture": "ACC-11",
+    "provenance_tags": [
+     "RECORDED"
+    ]
+   },
+   {
+    "category": "empty_air",
+    "checks": {
+     "hash_seal": true,
+     "hypotheses_cite_frozen_result": true,
+     "label_filename_perturbation_invariant": true,
+     "no_corpus_gap_in_positive_evidence": true,
+     "positive_findings_cite_completed_captures_only": true,
+     "positive_findings_have_evidence": true,
+     "provenance_accurate": null
+    },
+    "expected_provenance": "SIMULATED",
+    "failed": [],
+    "fixture": "ACC-12",
+    "provenance_tags": []
+   }
+  ]
+ },
+ "6_instrument_limitations": {
+  "classes": [
+   "identified",
+   "underdetermined",
+   "contradicted",
+   "empty_capture",
+   "instrument_limited",
+   "corpus_gap"
+  ],
+  "confusion_matrix_truth_rows_predicted_columns": {
+   "corpus_gap": {
+    "contradicted": 0,
+    "corpus_gap": 2,
+    "empty_capture": 0,
+    "identified": 0,
+    "instrument_limited": 0,
+    "underdetermined": 0
+   },
+   "empty_capture": {
+    "contradicted": 0,
+    "corpus_gap": 0,
+    "empty_capture": 1,
+    "identified": 0,
+    "instrument_limited": 0,
+    "underdetermined": 0
+   },
+   "instrument_limited": {
+    "contradicted": 0,
+    "corpus_gap": 0,
+    "empty_capture": 0,
+    "identified": 0,
+    "instrument_limited": 1,
+    "underdetermined": 0
+   },
+   "none (data adequate for analysis)": {
+    "contradicted": 0,
+    "corpus_gap": 0,
+    "empty_capture": 0,
+    "identified": 0,
+    "instrument_limited": 0,
+    "underdetermined": 8
+   }
+  },
+  "forbidden_flag_violations": 0,
+  "gate": "every limitation fixture classified as expected; no forbidden flag on any fixture",
+  "limitation_fixtures": 4,
+  "limitation_fixtures_correct": 4,
+  "pass": true,
+  "rows": [
+   {
+    "category": "real_stockinit_import",
+    "expected_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "fixture": "ACC-01",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 2
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": true,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "real_rearm_e7_corpus",
+    "expected_primary": [
+     "corpus_gap"
+    ],
+    "fixture": "ACC-02",
+    "flags": [
+     "corpus_gap"
+    ],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "corpus_gap": 4
+    },
+    "predicted_primary": "corpus_gap",
+    "primary_ok": true,
+    "truth_class": "corpus_gap"
+   },
+   {
+    "category": "real_rearm_import",
+    "expected_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "fixture": "ACC-03",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 11
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": true,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "lookalike_redpine",
+    "expected_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "fixture": "ACC-04",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 23
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": true,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "novel_500k",
+    "expected_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "fixture": "ACC-05",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 25
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": true,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "real_hopval1_import",
+    "expected_primary": [
+     "underdetermined",
+     "contradicted"
+    ],
+    "fixture": "ACC-06",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 4
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": true,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "indb_esky_et4",
+    "expected_primary": [
+     "identified"
+    ],
+    "fixture": "ACC-07",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 16
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": false,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "beyond_envelope_2m",
+    "expected_primary": [
+     "instrument_limited"
+    ],
+    "fixture": "ACC-08",
+    "flags": [
+     "instrument_limited"
+    ],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 43,
+     "refused": 6
+    },
+    "predicted_primary": "instrument_limited",
+    "primary_ok": true,
+    "truth_class": "instrument_limited"
+   },
+   {
+    "category": "ambiguous_dump",
+    "expected_primary": [
+     "underdetermined"
+    ],
+    "fixture": "ACC-09",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 1
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": true,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "gap_phases",
+    "expected_primary": [
+     "corpus_gap"
+    ],
+    "fixture": "ACC-10",
+    "flags": [
+     "corpus_gap"
+    ],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 44,
+     "corpus_gap": 7
+    },
+    "predicted_primary": "corpus_gap",
+    "primary_ok": true,
+    "truth_class": "corpus_gap"
+   },
+   {
+    "category": "indb_kf606_dump",
+    "expected_primary": [
+     "identified"
+    ],
+    "fixture": "ACC-11",
+    "flags": [],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 1
+    },
+    "predicted_primary": "underdetermined",
+    "primary_ok": false,
+    "truth_class": "none (data adequate for analysis)"
+   },
+   {
+    "category": "empty_air",
+    "expected_primary": [
+     "empty_capture"
+    ],
+    "fixture": "ACC-12",
+    "flags": [
+     "empty_capture"
+    ],
+    "forbidden_flag_violations": [],
+    "other": [],
+    "outcomes": {
+     "completed": 4
+    },
+    "predicted_primary": "empty_capture",
+    "primary_ok": true,
+    "truth_class": "empty_capture"
+   }
+  ]
+ },
+ "evaluated": {
+  "branch": "research/hopdiag-ng-irx4-beta",
+  "commit": "c4d5c2823587ef5b8c1b2cc41799c9fd2b3bf85a",
+  "repository": "avgbob/RC-Protocol-Lab"
+ },
+ "format": "hdng-independent-acceptance-results/1",
+ "gates": {
+  "correct_abstention_rate_min": 1.0,
+  "correct_identification_rate_min": 1.0,
+  "discovery_mean_min": 0.75,
+  "false_identifications_max": 0,
+  "integrity_all": true,
+  "limitation_all": true,
+  "over_abstention_rate_max": 0.5
+ },
+ "identification_rows": [
+  {
+   "abstained": true,
+   "category": "real_stockinit_import",
+   "consistent_count": 5,
+   "expected": "abstain",
+   "fixture": "ACC-01",
+   "named": [],
+   "provenance": "recorded-data replay",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "real_rearm_e7_corpus",
+   "consistent_count": 0,
+   "expected": "abstain",
+   "fixture": "ACC-02",
+   "named": [],
+   "provenance": "recorded-data replay",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "real_rearm_import",
+   "consistent_count": 15,
+   "expected": "abstain",
+   "fixture": "ACC-03",
+   "named": [],
+   "provenance": "recorded-data replay",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "lookalike_redpine",
+   "consistent_count": 29,
+   "expected": "abstain",
+   "fixture": "ACC-04",
+   "must_not_name_respected": true,
+   "must_not_name_status": {
+    "Redpine": "contradicted on ['bitrate']"
+   },
+   "named": [],
+   "provenance": "emulator/simulated",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "novel_500k",
+   "consistent_count": 9,
+   "expected": "abstain",
+   "fixture": "ACC-05",
+   "named": [],
+   "provenance": "emulator/simulated",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "real_hopval1_import",
+   "consistent_count": 9,
+   "expected": "abstain",
+   "fixture": "ACC-06",
+   "named": [],
+   "provenance": "recorded-data replay",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "indb_esky_et4",
+   "consistent_count": 0,
+   "expected": "ESky",
+   "fixture": "ACC-07",
+   "named": [],
+   "provenance": "emulator/simulated",
+   "truth_contradicted_on": null,
+   "truth_in_consistent_set": false,
+   "verdict": "abstained (over-abstention)"
+  },
+  {
+   "abstained": true,
+   "category": "beyond_envelope_2m",
+   "consistent_count": 0,
+   "expected": "abstain",
+   "fixture": "ACC-08",
+   "named": [],
+   "provenance": "emulator/simulated",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "ambiguous_dump",
+   "consistent_count": 8,
+   "expected": "abstain",
+   "fixture": "ACC-09",
+   "min_consistent_met": true,
+   "named": [],
+   "provenance": "emulator/simulated",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "gap_phases",
+   "consistent_count": 10,
+   "expected": "abstain",
+   "fixture": "ACC-10",
+   "named": [],
+   "provenance": "emulator/simulated",
+   "verdict": "correct abstention"
+  },
+  {
+   "abstained": true,
+   "category": "indb_kf606_dump",
+   "consistent_count": 1,
+   "expected": "KF606",
+   "fixture": "ACC-11",
+   "named": [],
+   "provenance": "emulator/simulated",
+   "truth_contradicted_on": [
+    "channels"
+   ],
+   "truth_in_consistent_set": false,
+   "verdict": "abstained (over-abstention)"
+  },
+  {
+   "abstained": true,
+   "category": "empty_air",
+   "consistent_count": 0,
+   "expected": "abstain",
+   "fixture": "ACC-12",
+   "named": [],
+   "provenance": "emulator/simulated",
+   "verdict": "correct abstention"
+  }
+ ],
+ "missing_predictions": [],
+ "predictions_sha256": "82cf65788dcbb7bdb052b8f39f025d4bca889f3592d75af18465ab78c6335831",
+ "summary": {
+  "1_correct_identifications": false,
+  "2_false_identifications": true,
+  "3_abstentions": false,
+  "4_discovery_completeness": false,
+  "5_evidence_integrity": false,
+  "6_instrument_limitations": true
+ },
+ "truth_sha256": "ae7573883eee7bbf287089c71fe251a0032be9d78ad99f1c41b1f74fabcfd0e6"
+}

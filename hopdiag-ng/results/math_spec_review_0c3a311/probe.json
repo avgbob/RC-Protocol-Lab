@@ -1,0 +1,92 @@
+{
+ "01": {
+  "ours": "period estimate 6000.0 from 4 packets printed twice (exact duplicate times are removed first: 4 distinct)",
+  "spec": "n_distinct 4 < MIN_FRAMES -> UNRESOLVED",
+  "verdict": "DISCREPANCY",
+  "note": "blindrf/analysis.period_estimate removes exact duplicates (sorted(set(times))) but has no MIN_FRAMES gate on the distinct count"
+ },
+ "03": {
+  "ours": "estimate None (the wrap starts a new run; 2 intervals lost)",
+  "spec": "wrap accepted, intervals 6000/6000",
+  "verdict": "PARTIAL (conservative)",
+  "note": "no interval is invented, but a genuine wrap discards data"
+ },
+ "04": {
+  "ours": "engine: backward step starts a new run (estimate None); import path (flow.blind L148) masks dt with & 0xFFFFFFFF and can put 4,294,963,296 us into the MEASURED 'intervals' finding",
+  "spec": "no interval across a backward jump; none >= 2^31 us (AC-M2)",
+  "verdict": "DISCREPANCY (import path)",
+  "note": ""
+ },
+ "05": {
+  "ours": "period 6000.64 us, standard error 0.75",
+  "spec": "lattice interval contains 6000",
+  "verdict": "consistent (point estimate)",
+  "note": "no interval or significance is reported"
+ },
+ "06": {
+  "ours": "period 2999.91 us, standard error 0.36",
+  "spec": "lattice interval contains 3000",
+  "verdict": "consistent (point estimate)",
+  "note": "no interval or significance is reported"
+ },
+ "07": {
+  "ours": "estimate returned: 9488 us",
+  "spec": "UNRESOLVED (no significant lattice)",
+  "verdict": "DISCREPANCY",
+  "note": "no significance test: random arrivals still yield a 'period'"
+ },
+ "13": {
+  "ours": "plain nRF24 CRC (0x1021, init 0xFFFF) against 42 XN297-check entries: {'None': 41, 'support': ['XN297DP']}",
+  "spec": "XN297 families excluded (contradiction)",
+  "verdict": "DISCREPANCY (never excluded)",
+  "note": "an entry that also cites the nRF24 hardware CRC is supported; the rest stay neutral"
+ },
+ "14": {
+  "ours": "observed NONE against 5 entries citing XN297_UNSCRAMBLED: ['support']",
+  "spec": "never a support",
+  "verdict": "DISCREPANCY",
+  "note": ""
+ },
+ "15": {
+  "ours": "polynomial only: ['None']",
+  "spec": "family ambiguous",
+  "verdict": "consistent",
+  "note": ""
+ },
+ "19": {
+  "ours": "Redpine cites [249940]; observed 250000 -> contradiction; observed 250800 -> contradiction",
+  "spec": "249940 vs ~250000 supports (tolerance max(0.15 %, 150 bit/s)); 0.3 % off contradicts",
+  "verdict": "DISCREPANCY (exact equality)",
+  "note": ""
+ },
+ "22": {
+  "ours": "dead7d7d vs cited 7d7d -> None",
+  "spec": "SUFFIX_COLLISION: contradiction",
+  "verdict": "DISCREPANCY (neutral)",
+  "note": ""
+ },
+ "23": {
+  "ours": "d391d391 vs cited d391 -> None",
+  "spec": "MATCH_REPEATED_SYNC: support (effective bits counted)",
+  "verdict": "DISCREPANCY (neutral)",
+  "note": ""
+ },
+ "24": {
+  "ours": "KF606 cites channels [2432, 2435, 2446, 2448, 2449, 2451, 2468, 2471]; observed 2423/2426 MHz -> contradiction",
+  "spec": "per-TX-ID channels: not contradicted",
+  "verdict": "DISCREPANCY",
+  "note": ""
+ },
+ "25": {
+  "ours": "best-case observations from each of 107 entries: named with the entry in the database 77; with the entry removed (open set) a protocol was still named 14 times",
+  "spec": "0 false names in the open set at alpha 0.01, M 10",
+  "verdict": "DISCREPANCY",
+  "note": "false names in the open set (entry removed -> named instead): [('BugMini', ['KN']), ('CX10', ['Q2x2']), ('E016H', ['Potensi']), ('Futaba', ['Futaba']), ('MoFly', ['XK']), ('MT99XX', ['MT99XX2']), ('MT99XX2', ['MT99XX']), ('Potensi', ['E016H']), ('Q2x2', ['CX10']), ('V2x2', ['SymaX']), ('WL91x', ['MT99XX', 'MT99XX2']), ('XK', ['MoFly']), ('ZSX', ['FX', 'Realacc']), ('Test', ['EazyRC', 'MouldKg'])]"
+ },
+ "40": {
+  "ours": "undeclared import: RECORDED with the statement that the origin was not declared",
+  "spec": "IMPORTED_UNVERIFIED + PROVENANCE_UNDECLARED",
+  "verdict": "DISCREPANCY (vocabulary; same intent)",
+  "note": ""
+ }
+}

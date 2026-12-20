@@ -43,13 +43,47 @@ def make_world(name):
     return (dw.WORLDS.get(name) or stx.WORLDS[name])()
 
 
+def lineage(session):
+    """the chain of sessions a session's evidence comes from, root first: a follow-up session replays its parent, which
+    may itself be a follow-up (chained follow-ups are allowed; DEF-04)"""
+    chain, seen, cur = [], set(), session
+    while cur is not None and cur.id not in seen:
+        seen.add(cur.id)
+        chain.append(cur)
+        pid = (cur.meta().get("settings") or {}).get("followup_of")
+        cur = cur.coll.session(pid) if pid else None
+    return list(reversed(chain))
+
+
+def followup_requests_of(session):
+    """the requests a follow-up session was started with (saved at its start); for sessions made before that file
+    existed, the requests are rebuilt from its plan (request id, kind, operator phase, observation; no settings, which is
+    how the TX side states them)"""
+    p = os.path.join(session.dir, "followup_requests.json")
+    if os.path.isfile(p):
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    p = os.path.join(session.dir, "followup_plan.json")
+    if not os.path.isfile(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        plan = json.load(f)
+    out = []
+    for group in ("actions", "refused", "abstained"):
+        for a in plan.get(group, []):
+            out.append({"request": {"format": "hdng-acquisition-request/3", "request_id": a["request_id"], "kind": a.get("kind"),
+                                    "operator_phase": a.get("operator_phase"), "params": {}}, "resolves": a.get("resolves")})
+    return out
+
+
 class Stored:
-    """the session's stored captures as an instrument (read-only)"""
+    """stored captures as an instrument (read-only): one session's, or a whole lineage's in recorded order"""
     live = False
 
     def __init__(self, session):
-        self.s = session
-        self.items = [session.capture(e["id"]) for e in session.index()]
+        sessions = session if isinstance(session, list) else [session]
+        self.s = sessions[-1]
+        self.items = [x.capture(e["id"]) for x in sessions for e in x.index()]
         self.i = 0
         self.phase = None
         self.id = "stored"
@@ -60,7 +94,7 @@ class Stored:
     def take(self):
         rec, lines = self.items[self.i]
         self.i += 1
-        res = {k: rec.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len", "trace_ms") if rec.get(k) is not None}
+        res = {k: rec.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len", "trace_ms", "quality") if rec.get(k) is not None}
         res["lines"] = lines
         res["stored_capture"] = rec["id"]
         return res
@@ -74,9 +108,9 @@ class Stored:
 def _canon(x):
     """numbers compared by value (2 and 2.0 are the same request setting)"""
     if isinstance(x, bool) or x is None or isinstance(x, str):
-        return x
+        return x                                    # a flag is not a number: True != 1 (agreed with the TX side, DEF-23)
     if isinstance(x, (int, float)):
-        return float(x)
+        return float(x)                             # numbers by value: 2 == 2.0
     if isinstance(x, dict):
         return {k: _canon(v) for k, v in x.items()}
     if isinstance(x, (list, tuple)):
@@ -124,15 +158,21 @@ class Recording:
             if self.stored is not None and not r.went_live:
                 r.went_live = True
                 r.note("continuing on the instrument after %d stored captures" % self.stored.i)
-            while True:
+            for _ in range(4):                 # bounded: a request that keeps failing is recorded as failed
                 res = self.inner.acquire(req)
                 if res.get("outcome") in ("no_response", "device_error") and r.recover(res):
                     continue
                 break
+            if res.get("outcome") == "completed":       # capture quality, computed once on the raw lines (kept with the capture)
+                try:
+                    import capture_check as CQ  # noqa: PLC0415
+                    res["quality"] = CQ.acquisition(res.get("lines", []), req)
+                except Exception as e:  # noqa: BLE001
+                    res["quality"] = {"verdict": "not-applicable", "reasons": ["quality check failed: %s" % e]}
             rec = {k: res.get(k) for k in ("outcome", "note", "setup", "replies", "chip", "path", "served_by", "max_len",
-                                           "trace_ms", "bursts", "bursts_without_sync")}
+                                           "trace_ms", "bursts", "bursts_without_sync", "quality")}
             rec.update(request=req, phase=self._phase, instrument=self.id, instrument_kind=r.mode,
-                       instrument_name=INSTRUMENT_NAMES.get(r.mode, r.mode),
+                       instrument_name=(r.identity or {}).get("instrument") if (r.identity or {}).get("simulated") else INSTRUMENT_NAMES.get(r.mode, r.mode),
                        provenance=(r.identity or {}).get("provenance") or {"sim": "SIMULATED", "irx4": "LIVE-UNVALIDATED", "mpmv2": "LIVE-UNVALIDATED",
                                                                           "replay": "RECORDED"}.get(r.mode, "UNKNOWN"))
             e = r.session.add_capture(rec, res.get("lines", []))
@@ -162,8 +202,20 @@ def sim_identity(kv):
 
 class Runner(threading.Thread):
     def __init__(self, session, mode, controls=None, seconds=4.0, budget=120, port=None, world=None, corpus=None,
-                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None):
+                 auto_operator=False, resume=False, experimental=False, mpmv2_dir=None, parent=None, followup=None,
+                 autonomous=None, loop_budget=None, auto_reconnects=2, reconnect_wait_s=1.0):
         super().__init__(daemon=True)
+        st = session.meta().get("settings") or {}
+        # the autonomous loop: switched on by the caller (the application does so for new sessions by default); a
+        # re-analysis repeats it exactly when the session ran it (the decision is stored in the session's settings)
+        if mode == "stored":
+            self.autonomous = bool(st.get("autonomous"))
+            self.loop_budget = st.get("loop_budget")
+        else:
+            self.autonomous = bool(autonomous) and mode in ("irx4", "sim", "mpmv2", "replay")
+            self.loop_budget = loop_budget
+        self.loop_journal, self.loop_last = None, None
+        self.auto_reconnects, self.reconnect_wait_s, self.reconnects = auto_reconnects, reconnect_wait_s, []
         self.parent, self.followup_requests, self.followup_plan = parent, followup, None
         self.mpmv2_dir = mpmv2_dir
         self.session, self.mode, self.controls = session, mode, controls or []
@@ -175,8 +227,22 @@ class Runner(threading.Thread):
         self._hold, self._halt, self._answer = threading.Event(), threading.Event(), None
         self._cv = threading.Condition()
         self.recovery = None
-        self._oplog = (parent or session).operator_log() if (resume or mode == "stored" or parent) else []
+        # the sessions whose captures are replayed before anything new is acquired, root first
+        if parent is not None:
+            self.replay_chain = lineage(parent)
+        elif mode == "stored":
+            self.replay_chain = lineage(session)
+        elif resume:
+            self.replay_chain = [session]
+        else:
+            self.replay_chain = []
+        # follow-ups inside that chain are executed again, in order, from their stored captures
+        self.prior_followups = [x for x in self.replay_chain if (x.meta().get("settings") or {}).get("followup_of")]
+        self._oplog = [o for x in self.replay_chain for o in x.operator_log()]
         self.link = None
+        self._bench = None
+        self._handles = []          # every file / port this runner opened, closed exactly once in run()'s finally
+        self.released = []          # what was closed (diagnostics and tests): [(kind, ok, error)]
 
     # ------------------------------------------------------------------ control from the application
     def pause(self):
@@ -252,8 +318,36 @@ class Runner(threading.Thread):
         self.note("%s -> %s" % (prompt, ans))
         return ans != "skip"
 
+    def _reopen(self):
+        """reopen the instrument after it stopped answering (the captures so far are stored and kept)"""
+        if self.mode == "irx4":
+            self._open_irx4(reopen=True)
+            return
+        if self.mode == "sim" and getattr(self, "_reopen_sim", None):
+            self._reopen_sim()
+            return
+        raise RuntimeError("automatic reconnect is not available for the %s instrument" % self.mode)
+
     def recover(self, res):
-        """the instrument stopped answering: keep everything, ask the operator, reopen the port on retry"""
+        """the instrument stopped answering: keep everything; reconnect automatically a bounded number of times, then
+        ask the operator (a cable or power check is a physical action), reopen the port on retry"""
+        if self.mode not in ("irx4", "sim", "mpmv2"):
+            return False
+        for i in range(self.auto_reconnects):
+            if self._halt.is_set():
+                return False
+            self.status = "reconnecting"
+            self.note("instrument not answering (%s); automatic reconnect %d of %d" % (res.get("outcome"), i + 1, self.auto_reconnects))
+            time.sleep(self.reconnect_wait_s)
+            try:
+                self._reopen()
+                self.reconnects.append({"t_s": round(time.time() - self.started, 1), "attempt": i + 1, "ok": True})
+                self.note("reconnected; continuing (captures so far kept)")
+                self.status = "running"
+                return True
+            except Exception as e:  # noqa: BLE001
+                self.reconnects.append({"t_s": round(time.time() - self.started, 1), "attempt": i + 1, "ok": False, "error": str(e)})
+        self.status = "running"
         if self.mode != "irx4" or self.auto:
             return False
         self.status = "disconnected"
@@ -273,6 +367,27 @@ class Runner(threading.Thread):
             return self.recover({"note": "reconnect failed: %s" % e})
 
     # ------------------------------------------------------------------ instruments
+    def _own(self, kind, obj):
+        self._handles.append((kind, obj))
+        return obj
+
+    def _release(self):
+        """close every handle this runner opened: the instrument link (stop, then its transport), the MPM-v2 bench
+        (its reader thread and serial port) and the transcript files. Runs on normal completion, on an exception, on a
+        stop by the operator, and when opening failed half-way; a second call does nothing."""
+        while self._handles:
+            kind, obj = self._handles.pop()
+            try:
+                if kind == "file":
+                    obj.close()
+                elif kind == "link":
+                    obj.close()
+                elif kind == "bench":
+                    obj.close()
+                self.released.append((kind, True, None))
+            except Exception as e:  # noqa: BLE001
+                self.released.append((kind, False, "%s: %s" % (type(e).__name__, e)))
+
     def _open_irx4(self, reopen=False):
         import instrument as IN  # noqa: PLC0415
         if reopen and self.link:
@@ -280,8 +395,9 @@ class Runner(threading.Thread):
                 self.link.t.close()
             except Exception:  # noqa: BLE001
                 pass
-        tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+        tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
         self.link = L.Link(L.SerialTransport(self.port), tf)
+        self._own("link", self.link)
         inst = IN.Irx4Instrument(self.link, experimental=self.experimental)      # raises unless receive-only firmware
         if inst.identity.get("sim") or inst.identity.get("fw") in (None, "none"):
             raise RuntimeError("the device on %s identifies as a simulator or reports no firmware version: a module session needs the module" % self.port)
@@ -309,11 +425,12 @@ class Runner(threading.Thread):
         if q not in sys.path:
             sys.path.insert(0, q)
         import instruments as I  # noqa: PLC0415
-        tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
+        tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
         caps = os.path.join(HOST, "instruments", "caps", "mpmv2-bench-zbdongle-p.json")
-        b = AD.Mpmv2Bench(AD.open_bench(self.port, tf), "mpmv2", caps)
-        info = b.identify()                    # raises unless an mpm-v2 bench with a sniffer version it accepts
+        raw = self._own("bench", AD.open_bench(self.port, tf))   # owned before identify(): closed even if it raises
+        b = AD.Mpmv2Bench(raw, "mpmv2", caps)
         self._bench = b
+        info = b.identify()                    # raises unless an mpm-v2 bench with a sniffer version it accepts
         c = json.load(open(caps, encoding="utf-8"))
         emulated = info.get("simulated") == "1" or "emulator" in info
         self.identity = {"mpmv2_host_files": d, "instrument": "MPM-v2 bench" + (" EMULATOR" if emulated else ""), "device": c["device"] if not emulated else
@@ -330,8 +447,8 @@ class Runner(threading.Thread):
         if self.mode == "sim":
             import instrument as IN  # noqa: PLC0415
             import pysim  # noqa: PLC0415
-            tf = open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1)
-            self.link = L.Link(pysim.PySim(make_world(self.world_name)), tf)
+            tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
+            self.link = self._own("link", L.Link(pysim.PySim(make_world(self.world_name)), tf))
             inst = IN.Irx4Instrument(self.link, inst_id="irx4-sim", experimental=self.experimental)
             self.identity = sim_identity(inst.identity)
             return inst
@@ -358,7 +475,7 @@ class Runner(threading.Thread):
         s = self.session
         try:
             inner = self._make()
-            stored = Stored(self.parent or s) if (self.resume or self.mode == "stored" or self.parent) else None
+            stored = Stored(self.replay_chain) if self.replay_chain else None
             self._rec = Recording(self, inner, stored)
             if self.mode != "stored":
                 s.set_status("running", instrument_identity=self.identity)
@@ -371,22 +488,51 @@ class Runner(threading.Thread):
                 import extra_stages  # noqa: PLC0415
                 extra_stages.run(eng)          # chip-family preamble capture, second-chip check: own findings
                 res = eng.result()
+            if self.autonomous and not self._halt.is_set():
+                import autoloop as AL  # noqa: PLC0415
+                loop_mode = s.meta().get("mode") if self.mode == "stored" else self.mode
+
+                def _ln(m):
+                    self.loop_last = m
+                    self.note(m)
+                self.status = "running (autonomous)"
+                self.loop_journal = AL.run(eng, loop_mode, note=_ln, budget=self.loop_budget, session_id=s.id,
+                                           halted=self._halt.is_set)
+                self.status = "running"
+                res = eng.result()
+            import followup as FU  # noqa: PLC0415
+            import store as ST  # noqa: PLC0415
+            for prior in self.prior_followups:          # earlier follow-ups of the lineage, from their stored captures
+                if self._halt.is_set():
+                    break
+                pmode = prior.meta().get("mode")
+                pplan = FU.plan(followup_requests_of(prior), pmode, findings=eng.findings, k=eng.k)
+                self.note("replaying follow-up %s: %d planned observation(s)" % (prior.id, len(pplan["actions"])))
+                FU.execute(eng, pplan, session_id=prior.id)
+                res = eng.result()
             if self.followup_requests is not None and not self._halt.is_set():
-                import followup as FU  # noqa: PLC0415
+                ST._write_json(os.path.join(s.dir, "followup_requests.json"), self.followup_requests, exclusive=True)
                 self.followup_plan = FU.plan(self.followup_requests, self.mode, findings=eng.findings, k=eng.k)
-                import store as ST  # noqa: PLC0415
                 ST._write_json(os.path.join(s.dir, "followup_plan.json"), self.followup_plan, exclusive=True)
                 self.note("follow-up: %d request(s) planned, %d refused, %d abstained" % (
                     len(self.followup_plan["actions"]), len(self.followup_plan["refused"]), len(self.followup_plan["abstained"])))
-                FU.execute(eng, self.followup_plan)
+                FU.execute(eng, self.followup_plan, session_id=s.id)
                 res = eng.result()
             stopped = self._halt.is_set()
-            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": self.mode,
-                              "followup_of": self.parent.id if self.parent else None, "stopped_by_operator": stopped,
-                              "instrument_identity": self.identity, "receive_only": True,
-                              "hardware": self.mode in ("irx4", "mpmv2") and not (self.identity or {}).get("simulated"),
-                              "simulated": self.mode == "sim" or bool((self.identity or {}).get("simulated")),
-                              "instrument": INSTRUMENT_NAMES.get(self.mode, self.mode)}
+            # a re-analysis from stored captures keeps the session's own instrument mode and identity: the frozen result
+            # describes the same captures, only analysed again (it is marked as such, never as another instrument)
+            meta = s.meta()
+            src_mode = meta.get("mode") if self.mode == "stored" else self.mode
+            ident = self.identity if self.mode != "stored" else meta.get("instrument_identity")
+            res["session"] = {"collection": s.coll.id, "session": s.id, "mode": src_mode,
+                              "reanalysis_from_stored_captures": self.mode == "stored",
+                              "lineage": [x.id for x in self.replay_chain if x.id != s.id] + [s.id],
+                              "followup_of": self.parent.id if self.parent else (meta.get("settings") or {}).get("followup_of"),
+                              "stopped_by_operator": stopped,
+                              "instrument_identity": ident, "receive_only": True,
+                              "hardware": src_mode in ("irx4", "mpmv2") and not (ident or {}).get("simulated"),
+                              "simulated": src_mode == "sim" or bool((ident or {}).get("simulated")),
+                              "instrument": INSTRUMENT_NAMES.get(src_mode, src_mode)}
             self.status = "analysing"
             n, d = AN.finish(s, res, note="stopped by the operator: partial result" if stopped else None)
             try:
@@ -410,11 +556,7 @@ class Runner(threading.Thread):
                 pass
             self._fail("error", "%s: %s" % (type(e).__name__, e))
         finally:
-            try:
-                if self.link:
-                    self.link.close()
-            except Exception:  # noqa: BLE001
-                pass
+            self._release()
 
     def _fail(self, status, msg):
         self.error = msg
@@ -441,6 +583,11 @@ class Runner(threading.Thread):
                 "next": {"question": last["question"], "choice": last["choice"], "reason": last["reason"],
                          "info_bits": last.get("info_bits")} if last else None,
                 "budget": {"used": len(eng.acq) if eng else 0, "max": self.budget},
+                "autonomous": {"enabled": self.autonomous, "last": self.loop_last,
+                               "journal": ({k: self.loop_journal[k] for k in ("stop", "counts", "established_before",
+                                                                              "established_after", "acquisitions")}
+                                           if self.loop_journal else None)},
+                "reconnects": self.reconnects,
                 "progress": self.progress[-80:], "files": self.files}
 
 

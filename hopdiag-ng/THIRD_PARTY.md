@@ -10,3 +10,15 @@
 
 Binaries of upstream images are distributed only with their pinned commit and build recipe (GPL-3.0 §6).
 Changes to upstream files, if any are ever needed, are proposed upstream first and marked where carried.
+
+## mpm-v2 sniffer page recordings (format only)
+
+`host/imports/formats.py` (`mpmv2-sniffer-web`) reads files saved by `tools/sniffer_web/index.html` of
+https://github.com/raphaelcoeffic/mpmv2 (GPL-3.0, Raphael Coeffic), inspected at `374a1d4`. No code of the page is
+copied; the parser follows the file layout documented in the page's header comment. Comparison and reuse plan:
+`docs/upstream/MPM_BENCH_REUSE.md` (also covers `raphaelcoeffic/DIY-Multiprotocol-TX-Module` branch `mpm-bench` @ `cca9d64`).
+
+`firmware/irx4_rx/hdrx.c` (`preset dsmbind`): the CYRF6936 DSM bind data code (PN row 0, column 8) and the receive
+register values are taken from `Multiprotocol/DSM.ino` of DIY-Multiprotocol-TX-Module (GPL-3.0), in the selection used by
+Raphael Coeffic's `mpm-bench` branch (`preset dsmbind`, commit cca9d64). The transmit-related register writes of the
+original are left out; see `docs/upstream/MPM_BENCH_REUSE.md` §4a.

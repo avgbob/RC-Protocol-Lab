@@ -119,6 +119,21 @@ def api(method, path, q, body):
                 "sim_worlds": RN.SIM_WORLDS, "corpora": sorted(APP["corpora"]), "capabilities": CAPS, "checks": CHECKS,
                 "instruments": instruments(),
                 "allowlist": sorted(L.ALLOWED)}
+    if p == ["terminal"] and method == "GET":
+        # the live terminal: the current (or last) session's instrument transcript, read-only, from line `after`
+        r = APP["runner"]
+        if r is None:
+            return {"lines": [], "next": 0, "session": None}
+        try:
+            after = max(0, int((q.get("after") or ["0"])[0]))
+        except (TypeError, ValueError, AttributeError):
+            after = 0
+        path = r.session.transcript_path()
+        lines = []
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                lines = f.read().splitlines()
+        return {"session": r.session.id, "lines": lines[after:after + 400], "next": min(len(lines), after + 400), "total": len(lines)}
     if p == ["hwdiag"] and method == "POST":
         import hwdiag as HW  # noqa: PLC0415
         return HW.run(st.root)                                # opens nothing; saves the report in the Collections folder
@@ -140,8 +155,7 @@ def api(method, path, q, body):
         APP.setdefault("identified", {})[port] = ident
         d = os.path.join(st.root, "hardware-checks")
         os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "identify-%s-%s-%s.json" % (re.sub(r"\W", "_", port), step, time.strftime("%Y%m%d-%H%M%S"))), "x",
-                  encoding="utf-8") as f:
+        with _unique_create(os.path.join(d, "identify-%s-%s-%s.json" % (re.sub(r"\W", "_", port), step, time.strftime("%Y%m%d-%H%M%S")))) as f:
             json.dump({"format": "hdng-identify/1", "port": port, "step": step, "sent": [] if step == "listen" else ["info"],
                        "lines": lines[:200], "identification": ident}, f, indent=1)
         return ident
@@ -153,8 +167,13 @@ def api(method, path, q, body):
     if p == ["probe"] and method == "POST":
         if running():
             raise ApiError("a session is running: stop it before testing a port")
+        port = str(body.get("port") or "")
+        if not re.fullmatch(r"[A-Za-z0-9/._-]+", port):
+            raise ApiError("choose the module's serial port")
+        if body.get("confirm") != "I approve opening %s" % port:   # opening a port is an approved step, as on the hardware page
+            raise ApiError("not confirmed: type the confirmation exactly as shown")
         try:
-            lk = L.Link(L.SerialTransport(body["port"]))
+            lk = L.Link(L.SerialTransport(port))
             try:
                 ident = lk.verify()
             finally:
@@ -203,8 +222,24 @@ def api(method, path, q, body):
                 raise ApiError("no such file: type the full path of a capture dump on this computer")
             if os.path.getsize(path) > 64 << 20:
                 raise ApiError("file larger than 64 MB")
-            s = flow.import_dump(c, path, user_labels=str(body.get("labels", ""))[:200], source_note=str(body.get("source", ""))[:300])
+            import readiness as RD  # noqa: PLC0415
+            ids = {x["id"] for x in RD.steps_spec()["steps"]}
+            step = body.get("step") or None
+            if step is not None and step not in ids:
+                raise ApiError("unknown step")
+            ctl = str(body.get("control") or "")[:40] or None
+            if step == "control" and not ctl:
+                raise ApiError("say which control moved in this file")
+            s = flow.import_dump(c, path, user_labels=str(body.get("labels", ""))[:200], source_note=str(body.get("source", ""))[:300],
+                                 step=step, control=ctl if step == "control" else None,
+                                 provenance=body.get("provenance") if body.get("provenance") in ("RECORDED", "SIMULATED") else None)
             return {"collection": c.id, "session": s.id}
+        if p[2] == "contribution" and method == "POST":
+            import readiness as RD  # noqa: PLC0415
+            return RD.contribution(c)
+        if p[2] == "readiness" and method == "GET":
+            import readiness as RD  # noqa: PLC0415
+            return dict(RD.assess(c), spec=RD.steps_spec())
         if p[2] == "sessions" and len(p) == 3 and method == "POST":
             return start_session(c, body)
         if p[2] == "sessions" and len(p) >= 4:
@@ -282,19 +317,33 @@ def _txdir(s):
     return d
 
 
+def _unique_create(path):
+    """open a new file for writing, never replacing one: name.json, name-2.json, name-3.json, ..."""
+    base, ext = os.path.splitext(path)
+    n = 1
+    while True:
+        try:
+            return open(path, "x", encoding="utf-8")
+        except FileExistsError:
+            n += 1
+            path = "%s-%d%s" % (base, n, ext)
+
+
 def _txsave(s, name, obj):
-    path = os.path.join(_txdir(s), name)
-    with open(path, "x", encoding="utf-8") as f:          # never overwritten: a new report gets a new name
+    with _unique_create(os.path.join(_txdir(s), name)) as f:   # never overwritten: a new report gets a new name
         json.dump(obj, f, indent=1, default=str)
-    return os.path.basename(path)
+        return os.path.basename(f.name)
 
 
 def _txload(s, prefix):
     d = os.path.join(s.dir, "tx")
     if not os.path.isdir(d):
         return None, None
-    names = sorted(n for n in os.listdir(d) if n.startswith(prefix))
-    return (json.load(open(os.path.join(d, names[-1]), encoding="utf-8")), names[-1]) if names else (None, None)
+    names = sorted((os.path.getmtime(os.path.join(d, n)), n) for n in os.listdir(d) if n.startswith(prefix))
+    if not names:
+        return None, None
+    with open(os.path.join(d, names[-1][1]), encoding="utf-8") as f:      # DEF-24: closed
+        return json.load(f), names[-1][1]
 
 
 def tx_route(c, s, act, method, body):
@@ -371,7 +420,17 @@ def instruments():
                       "not_available": "the IRX4's second-chip check (A7105), the CYRF6936 survey, and the IRX4 firmware's chip routing; "
                                        "its transmit functions are refused by the adapter",
                       "checkout": bool(d and os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py"))),
-                      "hardware_validated_in_this_application": False}}
+                      "hardware_validated_in_this_application": False},
+            # operation-level capabilities from the single source (host/instruments/caps3.py), the same the planner uses
+            "capabilities": {m: _caps3().descriptor(m) for m in ("irx4", "mpmv2", "sim")}}
+
+
+def _caps3():
+    p = os.path.join(ROOT, "host", "instruments")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import caps3  # noqa: PLC0415
+    return caps3
 
 
 def start_session(c, body):
@@ -384,6 +443,10 @@ def start_session(c, body):
         ctl = [tuple(x) for x in (c.meta().get("controls") or [])]
         seconds = min(20.0, max(1.0, float(body.get("seconds", 4.0))))
         kw = {"controls": ctl, "seconds": seconds, "budget": int(body.get("budget", 120)), "auto_operator": bool(body.get("auto_operator"))}
+        # autonomous follow-up loop: on unless switched off (advanced), never in an explicit follow-up session
+        autonomous = mode in ("sim", "irx4", "mpmv2") and body.get("autonomous", True) is not False and not body.get("followup_of")
+        loop_budget = max(0, min(64, int(body.get("loop_budget", 16))))
+        kw["autonomous"], kw["loop_budget"] = autonomous, loop_budget
         inst = {"kind": mode}
         if mode == "sim":
             if body.get("world") not in RN.SIM_WORLDS:
@@ -428,6 +491,7 @@ def start_session(c, body):
             kw["resume"] = True
         else:
             s = c.new_session(mode, inst, {"seconds": seconds, "mode": mode, **{k: inst[k] for k in ("world", "corpus", "port") if k in inst},
+                                           "autonomous": autonomous, "loop_budget": loop_budget,
                                            **({"followup_of": body["followup_of"]} if body.get("followup_of") else {})})
         r = RN.Runner(s, mode, **kw)
         APP["runner"] = r

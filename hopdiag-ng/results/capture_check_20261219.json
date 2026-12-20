@@ -1,0 +1,628 @@
+{
+ "format": "hdng-capture-check-eval/1",
+ "validator": "hdng-capture-check/2",
+ "thresholds": {
+  "min_packets": 30,
+  "max_malformed_share": 0.05,
+  "min_channels_hop": 3,
+  "min_intervals": 10,
+  "near_median_share": 0.3,
+  "near_median_tolerance": 0.05,
+  "sustain": 5,
+  "counter_change_share": 0.5,
+  "counter_min_runs": 8,
+  "counter_min_values": 6,
+  "counter_step_share": 0.6,
+  "channel_byte_min_channels": 3,
+  "channel_byte_share": 0.9,
+  "min_regime_frames": 5,
+  "dominance": 0.8,
+  "bind_overlap_max": 0.1,
+  "same_frames_share": 0.9,
+  "rest_moving_bytes_max": 1
+ },
+ "metrics": {
+  "cases": 36,
+  "verdict_exact": 36,
+  "useful_accepted": 19,
+  "useful_total": 19,
+  "insufficient_rejected": 17,
+  "insufficient_total": 17,
+  "false_rejections": 0,
+  "false_acceptances": 0
+ },
+ "rows": [
+  {
+   "session": "F35",
+   "case": "tx_alone",
+   "step": "tx_alone",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "bind beacon (c795...) alone",
+   "packets": 506
+  },
+  {
+   "session": "F35",
+   "case": "bind",
+   "step": "bind",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "c795... then 5508... (README: clear A0 to A1 transition)",
+   "packets": 971
+  },
+  {
+   "session": "F35",
+   "case": "rest_fixed_channel",
+   "step": "link_rest",
+   "control": null,
+   "expected": "instrument-limited",
+   "verdict": "instrument-limited",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Optional: on the radio choose XN297Dump sub-protocol AUTO and record this step once more, so the channels can be seen.",
+   "reasons": [
+    "rest_single_channel_tool"
+   ],
+   "why": "still frames on C=24 only: hop order not observable with this tool mode",
+   "packets": 2685
+  },
+  {
+   "session": "F35",
+   "case": "throttle",
+   "step": "control",
+   "control": "throttle",
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "README: stick/trim capture with varying payload",
+   "packets": 4042
+  },
+  {
+   "session": "F35",
+   "case": "steering",
+   "step": "control",
+   "control": "steering",
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "another byte varies",
+   "packets": 4799
+  },
+  {
+   "session": "F35",
+   "case": "control_not_moved_real",
+   "step": "control",
+   "control": "aileron",
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "No movement was seen. Move aileron all the way to one end and hold it there for 10 seconds, back to the middle for 10 seconds, then the other end for 10 seconds, while recording.",
+   "reasons": [
+    "control_not_moved"
+   ],
+   "why": "real recording, every byte constant",
+   "packets": 997
+  },
+  {
+   "session": "F35",
+   "case": "rest_with_movement",
+   "step": "link_rest",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "Something was moved during this step. Put the throttle at the bottom, do not touch any control, and record this step again.",
+   "reasons": [
+    "rest_moved"
+   ],
+   "why": "bytes 3-6 take many values: controls moved",
+   "packets": 3352
+  },
+  {
+   "session": "F35",
+   "case": "control_not_moved_held",
+   "step": "control",
+   "control": "aileron",
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "No movement was seen. Move aileron all the way to one end and hold it there for 10 seconds, back to the middle for 10 seconds, then the other end for 10 seconds, while recording.",
+   "reasons": [
+    "control_not_moved"
+   ],
+   "why": "a real control recording with its moving bytes held: clean packets, no movement",
+   "packets": 3463
+  },
+  {
+   "session": "F35",
+   "case": "bind_started_late",
+   "step": "bind",
+   "control": null,
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The recording started too late. Switch the aircraft off, start recording first, and only then switch the aircraft on.",
+   "reasons": [
+    "bind_started_late"
+   ],
+   "why": "bind recording begun after the bind",
+   "packets": 203
+  },
+  {
+   "session": "F35",
+   "case": "bind_never_bound",
+   "step": "bind",
+   "control": null,
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The aircraft did not bind while recording. Start recording, then switch the aircraft on and keep recording until it is bound.",
+   "reasons": [
+    "bind_not_bound"
+   ],
+   "why": "README: A0 only, no A1: aircraft never bound",
+   "packets": 505
+  },
+  {
+   "session": "F35",
+   "case": "repeat_identical",
+   "step": "link_rest",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "This is the same recording as an earlier step. Record this step again as a new recording.",
+   "reasons": [
+    "same_recording"
+   ],
+   "why": "the link_rest file submitted again",
+   "packets": 2685
+  },
+  {
+   "session": "F35",
+   "case": "unrelated_emitter",
+   "step": "link_rest",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "These packets come from another device, not your transmitter. Switch off other 2.4 GHz devices nearby, keep your transmitter about 1 m from the capture device, and record this step again.",
+   "reasons": [
+    "other_emitter"
+   ],
+   "why": "another transmitter's link",
+   "packets": 85
+  },
+  {
+   "session": "F35",
+   "case": "mislabeled_control",
+   "step": "control",
+   "control": "steering",
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "This looks like the same control as throttle. Move only steering this time and record this step again.",
+   "reasons": [
+    "control_same_as_other"
+   ],
+   "why": "throttle recording labelled steering",
+   "packets": 2022
+  },
+  {
+   "session": "F35",
+   "case": "truncated_short",
+   "step": "control",
+   "control": "aileron",
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "Too few packets were received. Keep the transmitter about 1 m from the device, switched on, and record this step again for the full time.",
+   "reasons": [
+    "too_few_packets"
+   ],
+   "why": "stopped after 20 lines",
+   "packets": 18
+  },
+  {
+   "session": "F35",
+   "case": "garbled",
+   "step": "link_rest",
+   "control": null,
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The recording is garbled. Close other programs that use the device, then record this step again.",
+   "reasons": [
+    "garbled"
+   ],
+   "why": "every 8th line cut short",
+   "packets": 2349
+  },
+  {
+   "session": "F35",
+   "case": "not_a_capture",
+   "step": "link_rest",
+   "control": null,
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "Too few packets were received. Keep the transmitter about 1 m from the device, switched on, and record this step again for the full time.",
+   "reasons": [
+    "too_few_packets"
+   ],
+   "why": "notes, not a recording",
+   "packets": 1
+  },
+  {
+   "session": "F35",
+   "case": "rx_alone_tx_still_on",
+   "step": "rx_alone",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The transmitter seems to be still on. Switch the transmitter OFF, leave the aircraft on, and record this step again.",
+   "reasons": [
+    "rx_alone_tx_on"
+   ],
+   "why": "the link is still in the air",
+   "packets": 3799
+  },
+  {
+   "session": "F35",
+   "case": "tx_alone_aircraft_on",
+   "step": "tx_alone",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The aircraft seems to be on already. Switch the aircraft OFF, then record this step again with only the transmitter on.",
+   "reasons": [
+    "tx_alone_link_present"
+   ],
+   "why": "bound link frames in the transmitter-alone step",
+   "packets": 3799
+  },
+  {
+   "session": "F35",
+   "case": "rest_cut_mid_line",
+   "step": "link_rest",
+   "control": null,
+   "expected": "instrument-limited",
+   "verdict": "instrument-limited",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Optional: on the radio choose XN297Dump sub-protocol AUTO and record this step once more, so the channels can be seen.",
+   "reasons": [
+    "rest_single_channel_tool"
+   ],
+   "why": "stopped mid-line but still thousands of packets: only the fixed channel limits it",
+   "packets": 1611
+  },
+  {
+   "session": "F35",
+   "case": "regression_033809",
+   "step": "link_rest",
+   "control": null,
+   "expected": "instrument-limited",
+   "verdict": "instrument-limited",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Optional: on the radio choose XN297Dump sub-protocol AUTO and record this step once more, so the channels can be seen.",
+   "reasons": [
+    "rest_single_channel_tool"
+   ],
+   "why": "PERMANENT REGRESSION: the target is on one channel; other identities' channels must not count",
+   "packets": 997
+  },
+  {
+   "session": "F35",
+   "case": "regression_foreign_channels",
+   "step": "link_rest",
+   "control": null,
+   "expected": "instrument-limited",
+   "verdict": "instrument-limited",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Optional: on the radio choose XN297Dump sub-protocol AUTO and record this step once more, so the channels can be seen.",
+   "reasons": [
+    "rest_single_channel_tool"
+   ],
+   "why": "target on one channel, another emitter on three: still one channel for the target",
+   "packets": 2786
+  },
+  {
+   "session": "F35",
+   "case": "multi_emitter_session_target",
+   "step": "link_rest",
+   "control": null,
+   "expected": "instrument-limited",
+   "verdict": "instrument-limited",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Optional: on the radio choose XN297Dump sub-protocol AUTO and record this step once more, so the channels can be seen.",
+   "reasons": [
+    "rest_single_channel_tool"
+   ],
+   "why": "half the frames from a moving foreign emitter: the session's transmitter is judged alone",
+   "packets": 5371
+  },
+  {
+   "session": "F35",
+   "case": "control_foreign_moves",
+   "step": "control",
+   "control": "aileron",
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "No movement was seen. Move aileron all the way to one end and hold it there for 10 seconds, back to the middle for 10 seconds, then the other end for 10 seconds, while recording.",
+   "reasons": [
+    "control_not_moved"
+   ],
+   "why": "the target did not move; only a foreign emitter's bytes moved",
+   "packets": 2093
+  },
+  {
+   "session": "F35",
+   "case": "bind_interleaved",
+   "step": "bind",
+   "control": null,
+   "expected": "undetermined",
+   "verdict": "undetermined",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Packets from more than one device were received, so this recording could not be checked. If other 2.4 GHz devices are on nearby, switch them off and record this step again.",
+   "reasons": [
+    "attribution_uncertain"
+   ],
+   "why": "two identities interleaved throughout: no separable change",
+   "packets": 1212
+  },
+  {
+   "session": "F35",
+   "case": "bind_reversed",
+   "step": "bind",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The aircraft seems to have been switched off during the recording. Start recording, switch the aircraft on, and leave it on until the step ends.",
+   "reasons": [
+    "bind_reversed"
+   ],
+   "why": "the link identity first, then the transmitter's search identity: aircraft switched off",
+   "packets": 903
+  },
+  {
+   "session": "F35",
+   "case": "tx_alone_aircraft_switched_on",
+   "step": "tx_alone",
+   "control": null,
+   "expected": "contradictory",
+   "verdict": "contradictory",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "The aircraft seems to be on already. Switch the aircraft OFF, then record this step again with only the transmitter on.",
+   "reasons": [
+    "tx_alone_link_present"
+   ],
+   "why": "the session's link identity appears in the transmitter-alone step",
+   "packets": 1104
+  },
+  {
+   "session": "F35",
+   "case": "rx_alone_foreign_only",
+   "step": "rx_alone",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "another device's packets with the transmitter off: not the transmitter (could be the aircraft)",
+   "packets": 298
+  },
+  {
+   "session": "ident-nc",
+   "case": "two_emitters_no_context",
+   "step": "link_rest",
+   "control": null,
+   "expected": "undetermined",
+   "verdict": "undetermined",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Packets from more than one device were received, so this recording could not be checked. If other 2.4 GHz devices are on nearby, switch them off and record this step again.",
+   "reasons": [
+    "attribution_uncertain"
+   ],
+   "why": "two emitters in equal share and no session yet: abstain",
+   "packets": 5370
+  },
+  {
+   "session": "ident-nc",
+   "case": "tx_alone_identity_change",
+   "step": "tx_alone",
+   "control": null,
+   "expected": "undetermined",
+   "verdict": "undetermined",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": "Packets from more than one device were received, so this recording could not be checked. If other 2.4 GHz devices are on nearby, switch them off and record this step again.",
+   "reasons": [
+    "attribution_uncertain"
+   ],
+   "why": "a change of identity during the transmitter-alone step, nothing known yet: abstain",
+   "packets": 1004
+  },
+  {
+   "session": "ident-auto",
+   "case": "regression_auto_foreign_channels",
+   "step": "link_rest",
+   "control": null,
+   "expected": "insufficient",
+   "verdict": "insufficient",
+   "match": true,
+   "expected_useful": false,
+   "accepted": false,
+   "instruction": "Packets came from too few channels. Check that the radio is set to XN297Dump sub-protocol AUTO, then record this step again without touching the controls.",
+   "reasons": [
+    "rest_few_channels"
+   ],
+   "why": "AUTO output: target on one channel, another identity on several: too few channels for the target",
+   "packets": 50
+  },
+  {
+   "session": "SGF22-family",
+   "case": "tx_alone",
+   "step": "tx_alone",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "only TX powered on",
+   "packets": 167
+  },
+  {
+   "session": "SGF22-family",
+   "case": "controls",
+   "step": "control",
+   "control": "all",
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "all controls moved once",
+   "packets": 119
+  },
+  {
+   "session": "other-1",
+   "case": "link_rest",
+   "step": "link_rest",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "4 channels, regular timing",
+   "packets": 73
+  },
+  {
+   "session": "other-2",
+   "case": "link_rest",
+   "step": "link_rest",
+   "control": null,
+   "expected": "instrument-limited",
+   "verdict": "instrument-limited",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [
+    "rest_irregular_scanning"
+   ],
+   "why": "8 channels; a scanning tool's intervals are irregular",
+   "packets": 168
+  },
+  {
+   "session": "other-3",
+   "case": "tx_alone",
+   "step": "tx_alone",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "F35 transmitter, AUTO mode",
+   "packets": 273
+  },
+  {
+   "session": "other-3",
+   "case": "rx_alone_nothing",
+   "step": "rx_alone",
+   "control": null,
+   "expected": "valid",
+   "verdict": "valid",
+   "match": true,
+   "expected_useful": true,
+   "accepted": true,
+   "instruction": null,
+   "reasons": [],
+   "why": "tool output, no packets: nothing transmitted, as can be",
+   "packets": 0
+  }
+ ]
+}

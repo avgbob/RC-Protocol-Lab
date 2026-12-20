@@ -1,0 +1,114 @@
+{
+ "format": "hdng-autoloop-eval/1",
+ "worlds": {
+  "demo250k": {
+   "before": 5,
+   "after": 8,
+   "acq": 2,
+   "counts": {
+    "useful": 3,
+    "insufficient": 0,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "every property is established or settled"
+  },
+  "single125k": {
+   "before": 5,
+   "after": 8,
+   "acq": 2,
+   "counts": {
+    "useful": 3,
+    "insufficient": 0,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "every property is established or settled"
+  },
+  "packed_dev": {
+   "before": 5,
+   "after": 7,
+   "acq": 5,
+   "counts": {
+    "useful": 3,
+    "insufficient": 3,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no new information in 2 consecutive rounds"
+  },
+  "dualsync_dev": {
+   "before": 6,
+   "after": 7,
+   "acq": 3,
+   "counts": {
+    "useful": 2,
+    "insufficient": 2,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no feasible experiment left: bind_transition (insufficient)"
+  },
+  "gfsk250k": {
+   "before": 3,
+   "after": 4,
+   "acq": 4,
+   "counts": {
+    "useful": 2,
+    "insufficient": 3,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no new information in 2 consecutive rounds"
+  },
+  "xn297_1m": {
+   "before": 0,
+   "after": 0,
+   "acq": 0,
+   "counts": {
+    "useful": 0,
+    "insufficient": 1,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no feasible experiment left: link_channel (abstained/refused), membership_link_rest (abstained/refused), timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), check_coverage (insufficient), inner_check (abstained/refused), frames_startup (abstained/refused), bind_transition (abstained/refused)"
+  },
+  "esb1m": {
+   "before": 0,
+   "after": 0,
+   "acq": 0,
+   "counts": {
+    "useful": 0,
+    "insufficient": 1,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no feasible experiment left: link_channel (abstained/refused), membership_link_rest (abstained/refused), timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), check_coverage (insufficient), inner_check (abstained/refused), frames_startup (abstained/refused), bind_transition (abstained/refused)"
+  },
+  "dsss1m": {
+   "before": 0,
+   "after": 0,
+   "acq": 0,
+   "counts": {
+    "useful": 0,
+    "insufficient": 1,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no feasible experiment left: link_channel (abstained/refused), membership_link_rest (abstained/refused), timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), check_coverage (insufficient), inner_check (abstained/refused), frames_startup (abstained/refused), bind_transition (abstained/refused)"
+  },
+  "spread": {
+   "before": 0,
+   "after": 0,
+   "acq": 0,
+   "counts": {
+    "useful": 0,
+    "insufficient": 1,
+    "failed": 0,
+    "instrument-limited": 0
+   },
+   "stop": "no feasible experiment left: link_channel (abstained/refused), membership_link_rest (abstained/refused), timing (abstained/refused), fields (abstained/refused), byte_roles (abstained/refused), check_coverage (insufficient), inner_check (abstained/refused), frames_startup (abstained/refused), bind_transition (abstained/refused)"
+  }
+ },
+ "note": "development simulated worlds (not Grok's sealed fixtures); before/after = established link properties of 9 (autoloop.PROPERTY_FINDING); acq = loop acquisitions"
+}

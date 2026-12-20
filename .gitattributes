@@ -1,0 +1,11 @@
+# Hash-checked and vendored files must keep their exact bytes on every platform (DEF-10): no CRLF conversion
+# on a Windows checkout. The repository already stores them with LF; this only stops git from rewriting them.
+hopdiag-ng/host/third_party/** -text
+hopdiag-ng/corpus/** -text
+hopdiag-ng/tests/** -text
+hopdiag-ng/results/** -text
+hopdiag-ng/firmware/irx4_rx/bin/** -text
+hopdiag-ng/schema/** -text
+hopdiag-ng/profiles/** -text
+research/** -text
+*.cmd text eol=crlf

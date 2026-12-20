@@ -230,6 +230,130 @@ class BenchLines(Parser):
                 "not_possible": ["bits before the sync word the instrument was set to", "frames that did not match that sync"]}
 
 
+@register
+class SnifferWebCapture(Parser):
+    """recordings saved by mpm-v2's browser sniffer page (raphaelcoeffic/mpmv2 tools/sniffer_web/index.html, GPL-3.0):
+    "# fasst-capture <n>" header lines ("# key: value"), then per recording "@step <n> <title>", "@system <name>",
+    "@note <text>", "@time <ISO>" and the bench's own lines. Raw captures after a sync ("@raw <us> <ch> <hex> ...")
+    are air bits; "@rx <us> <ch> <hex> ..." are packets the bench decoded with a preset (payload level). Operator
+    prompts ("@mark <ms> <text>"), surveys ("@rssi ..."), resets ("# mpm-v2 bench ready ...", "@restart ...") and the
+    bench's answers are kept as annotations, never discarded. Bytes as in the file; nothing is inferred from the page's
+    system names (they are the contributor's statement)."""
+    name = "mpmv2-sniffer-web"
+    REC = re.compile(r"@(raw|rx) (\d+) (\d+) ((?:%s)+)((?: \S+=\S+| \S+)*)\s*$" % HEXB)
+
+    def sniff(self, text):
+        return 0.99 if re.match(r"\A\ufeff?# fasst-capture \d+", text) else 0.0
+
+    def parse(self, text):
+        header, segs, recs, marks, notes, body = {}, [], [], [], [], {}
+        counts = {"raw": 0, "rx": 0}
+        mal = other = 0
+        seg = -1
+        cur = {}
+        lines = text.splitlines()
+        for ln, l in enumerate(lines, 1):
+            st = l.strip()
+            if ln == 1 and st.startswith("# fasst-capture"):
+                header["format_version"] = st.split()[-1]
+                continue
+            if st.startswith("# ") and ":" in st and seg < 0:
+                k, v = st[2:].split(":", 1)
+                header[k.strip()] = v.strip()
+                continue
+            if st.startswith("@step "):
+                p = st.split(" ", 2)
+                cur = {"step": p[1] if len(p) > 1 else None, "title": p[2] if len(p) > 2 else ""}
+                seg = len(segs)
+                # "statements": what the page or the contributor wrote (step title, system name, note): annotations only.
+                # "reported": settings the bench itself acknowledged (preset, channel, sync): the tool's settings
+                segs.append({"seg": seg, "line": ln, "reported": {}, "statements": dict(cur)})
+                continue
+            if st.startswith(("@system ", "@note ", "@time ")) and seg >= 0:
+                k, v = st[1:].split(" ", 1)
+                segs[seg]["statements"][k] = v
+                continue
+            if seg >= 0 and st.startswith("@ok "):
+                w = st[4:].split()
+                if w and w[0] in ("preset", "ch", "phy") and len(w) > 1:
+                    segs[seg]["reported"][w[0]] = " ".join(w[1:])
+                elif w and w[0].startswith("sync="):
+                    segs[seg]["reported"]["sync"] = " ".join(w)
+            if st.startswith("@mark "):
+                p = st.split(" ", 2)
+                marks.append({"line": ln, "seg": seg, "ms": int(p[1]) if len(p) > 1 and p[1].isdigit() else None,
+                              "text": (p[2] if len(p) > 2 else "")[:300], "kind": "operator prompt"})
+                continue
+            m = self.REC.match(st)
+            if m:
+                if seg < 0:
+                    seg = 0
+                    segs.append({"seg": 0, "line": ln, "reported": {}})
+                kv = dict(x.split("=", 1) for x in m.group(5).split() if "=" in x)
+                try:
+                    lv = int(float(kv["rssi"])) if "rssi" in kv else None
+                except ValueError:
+                    lv = None
+                counts[m.group(1)] += 1
+                recs.append({"line": ln, "seg": seg, "ch": int(m.group(3)), "t_us": int(m.group(2)), "dt_us": None,
+                             "data": m.group(4).lower(), "level_dbm": lv, "kind": m.group(1),
+                             "crc": kv.get("crc")})
+                continue
+            if st.startswith(("@raw", "@rx ")):
+                mal += 1
+                continue
+            if st.startswith(("@rssi", "@burst", "@ok", "@err", "@end", "@restart", "@serial", "@dropped", "@lock", "@period",
+                              "@fasst", "@fh", "@map", "@part", "@gapch", "@check", "# mpm-v2 bench ready")):
+                marks.append({"line": ln, "seg": seg, "kind": "check" if st.startswith("@check") else "bench line", "text": st[:2000]})
+                continue
+            if seg >= 0 and st and not st.startswith("@"):
+                body.setdefault(seg, []).append((ln, l))      # device lines (XN297Dump through a MULTI module)
+            other += 1
+        # XN297Dump output recorded by the page's listen-only MULTI path: each step's device lines parsed as the dump
+        # tool's own output (payload level), its address segments kept beside the step segments
+        xn = 0
+        for sg in sorted(body):
+            items = body[sg]
+            t = "\n".join(x[1] for x in items) + "\n"
+            p = XN297EnhancedText() if XN297EnhancedText().sniff(t) else XN297DumpText() if XN297DumpText().sniff(t) >= 0.5 else None
+            if not p:
+                continue
+            d = p.parse(t)
+            base = len(segs)
+            for g in d["segments"]:
+                segs.append({"seg": base + g["seg"], "line": items[g["line"] - 1][0], "reported": g["reported"], "step_segment": sg})
+            for r in d["records"]:
+                r = dict(r, line=items[r["line"] - 1][0], seg=base + r["seg"], kind="xn297dump")
+                recs.append(r)
+                xn += 1
+            mal += d["quality"].get("malformed", 0)
+            other -= len(d["records"])
+        if xn:
+            counts["xn297dump"] = xn
+            notes.append("%d packets printed by XN297Dump on a MULTI-Module (payload as the dump tool printed it)" % xn)
+        # one evidence level per import: raw air bits when the file has raw captures; otherwise the bench's decoded
+        # packets. The other kind is counted and kept in the original file, never mixed into the same analysis.
+        level = "raw" if counts["raw"] else "payload"
+        keep = "raw" if counts["raw"] else "rx"
+        used = [r for r in recs if r["kind"] == keep or (keep == "rx" and r["kind"] == "xn297dump")]
+        used.sort(key=lambda r: r["line"])
+        if counts["raw"] and counts["rx"]:
+            notes.append("%d decoded @rx packets are kept in the original file and not analysed with the %d raw captures"
+                         % (counts["rx"], counts["raw"]))
+        if any(m["text"].startswith(("@restart", "# mpm-v2 bench ready")) for m in marks if m["kind"] == "bench line"):
+            notes.append("the bench restarted during the recording (watchdog): settings were re-applied by the page")
+        return {"format": self.name, "level": level, "records": used, "segments": segs, "markers": marks, "channel_order": [],
+                "source_header": header, "counts": dict(counts, malformed=mal, other=other),
+                "quality": {"lines": len(lines), "record_lines": len(used) + mal, "parsed": len(used), "malformed": mal,
+                            "other": other, "timing": "bench clock in microseconds (one device per recording)",
+                            "level": "dBm where the bench reports it", "notes": notes or ([] if used else ["no packet or raw capture line"])},
+                "possible": (["packet families by constant bytes", "byte roles", "channels", "intervals on the bench clock",
+                              "frame check search over the captured bytes"] if used else []),
+                "not_possible": (["bits before the sync word the bench was set to", "frames that did not match that sync"]
+                                 if level == "raw" else ["sync, whitening and frame check discovery: the bench decoded these "
+                                                         "packets with a preset, which is an assumption of the recording"])}
+
+
 def detect(text):
     """-> (best parser or None, [(name, confidence)])"""
     sc = sorted(((p.sniff(text), p.name, p) for p in PARSERS), key=lambda x: -x[0])
