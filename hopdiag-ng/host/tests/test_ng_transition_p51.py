@@ -33,10 +33,17 @@ assert a["post_first_ack_a0_observed"] == 2, a
 assert 15_800 <= a["a0_cadence_us"] <= 16_000, a
 assert a["a1_count"] == {"lower_bound": 9, "exact": None}, a
 assert a["confirmation_responses"][0]["candidate_unobserved_a1_slot"], a
+assert a["confirmation_slots"]["observed_frames"] == 9
+assert a["confirmation_slots"]["response_aligned_missing_slot_candidates"] == 1, a
 
 r1, loss = load("P51-R1-20261220-100101", "A047")
 b = transition.analyse(r1, loss, [21, 52, 36, 68])
 assert b["a1_count"] == {"lower_bound": 2, "exact": None}, b
+assert b["operational_replies_observed"] == 1, b
+synthetic = [{"class": "control_candidate", "t_us": t, "ch": 21}
+             for t in (0, 3980, 31840, 35820, 63680, 67660)]
+timing = transition.analyse(synthetic, {"complete": True}, [21, 52, 36, 68])["operational_timing"]
+assert timing["cycle_candidate_us"] == 31840 and timing["slot_candidate_us"] == 3980, timing
 with tempfile.TemporaryDirectory() as td:
     path = os.path.join(td, "raw_store.jsonl")
     store = RawStore(path)

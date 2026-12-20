@@ -31,13 +31,19 @@ unknown rather than inferred from RF silence.
 ## Limits of the candidate
 
 The transition export is bounded to bind-channel observations and early
-post-A1 frames. A first observed control frame, if found after retuning, is an
-upper bound on the start delay. The analyzer does not claim to prove reply
+post-A1 frames. It reports A0/A1 cadence, ACK delay, post-ACK A0 count,
+confirmation responses, observed versus response-aligned inferred versus
+unknown confirmation slots, first observed control time and hop position, and a
+same-channel complete-revisit timing candidate when enough control frames
+exist. Its host-relative clock fit reports rate and uncertainty separately
+from bind cadence; there is no external RF clock calibration. A first observed
+control frame, if found after retuning, is an upper bound on the start delay.
+The analyzer does not claim to prove reply
 direction or exact A1 count when lines were lost. The current hop inventory
 already scores the operational payload class and groups adjacent channels;
 the four P-51 channels and traversal remain independently established by the
 published forensic report, not by new hardware validation of this candidate.
-This correction does not claim an independent host-drop count, a fully
+This correction does not claim an independent host-drop count, an externally
 calibrated RF clock, or complete automatic hop traversal reconstruction.
 
 The candidate is for offline/package review. No hardware was flashed, no RF

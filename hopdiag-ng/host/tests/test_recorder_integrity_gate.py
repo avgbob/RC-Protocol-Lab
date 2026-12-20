@@ -40,4 +40,5 @@ assert (loss["malformed_records"], loss["bad_byte_records"], loss["timestamp_dis
         loss["partials"]) == (1, 1, 1, 1), loss
 assert loss["host_drops"] is None, loss  # the serial protocol cannot independently count host driver overrun
 assert RxConfig(ch=36, min_dbm=-75).commands()[-1] == "rxraw 32 75"
+assert RxConfig(ch=36, min_dbm=-75).key() != RxConfig(ch=36, min_dbm=-60).key()
 print("PASS: recorder integrity gate (7 cases) and independent integrity counters")

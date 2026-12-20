@@ -32,7 +32,7 @@ class RxConfig:
         return c
 
     def key(self):
-        return (self.chip, self.preset, self.ch, self.sync, self.length)
+        return (self.chip, self.preset, self.ch, self.sync, self.length, self.min_dbm)
 
 
 class GuidedStep:
