@@ -5,11 +5,13 @@ Branch: `codex/recorder-052-correction`. Source base: `63c8ff0a` (the exact
 cherry-picked in full. Receiver firmware: the unchanged, byte-verified 0.3.1
 image (`d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`).
 
-Candidate package: `build/recorder-correction-final-v6/SAYZON-Recorder-0.5.3-candidate.zip`,
-SHA-256 `40a83a4fe9fee2d0571380da80fd1b818a3dec2a7227298ca5f04409809b3fc7`.
+Candidate package: `build/recorder-correction-final-v7/SAYZON-Recorder-0.5.3-candidate.zip`,
+SHA-256 `35d1e4ede199f0249e6e94ae4ad86933cc5cde168d0b89f63e8c4da0b2381ca0`.
 It contains one launcher, the existing recovery instructions, the unchanged
 receiver image, and the capture pipeline. The collection export includes
 `raw_store.jsonl` and `bind_transition.json` when a live raw store exists.
+Two builds from the same checked-out tree and firmware image produced the
+same ZIP SHA-256.
 
 ## Reproduced defects and corrections
 
@@ -32,8 +34,12 @@ The extracted-package test completed with zero failures on the first 0.5.3
 candidate: browser workflow, one ZIP export, firmware/EdgeTX checks, F35 S03,
 P050/P051, ACK-heavy frame scoring, continuous capture and contributor suites.
 The final ZIP includes later focused transition and channel-ranking changes;
-its 1,674 member checksums and the focused tests passed. The full extracted
+its 1,675 member checksums and the focused tests passed. The full extracted
 package workflow was not repeated after those changes.
+On the final source, `test_contrib_scan.py` and `test_frame_classes.py` both
+passed with zero failures after the channel-ranking change. A second run of
+`test_contrib_recorder.py` was stopped as redundant after its extracted-package
+run had passed; it is not counted as a final-source pass.
 The older `test_c1_hw_p51.py` full-protocol reanalysis was stopped after its
 hash and identity checks: Stage 2 already replayed both original exports and
 the focused transition test exercised their bind frames. That stop is not a
