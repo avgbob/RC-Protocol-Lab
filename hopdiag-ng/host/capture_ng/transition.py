@@ -57,6 +57,11 @@ def analyse(frames, loss=None, hop_order=None):
     short_gaps = [g for g in op_gaps if 1_000 <= g <= 10_000]
     long_gaps = [g for g in op_gaps if 15_000 <= g <= 45_000]
     cycle = (statistics.median(short_gaps) + statistics.median(long_gaps)) if short_gaps and long_gaps else None
+    a0_period = _median_step(a0)
+    op_slot = cycle / (2 * len(hop_order)) if cycle and hop_order else None
+    # This is a descriptive comparison of separately measured schedules. The module clock may have drifted between
+    # them; a small delta does not prove the transmitter used the same scheduling path in both phases.
+    four_slots = 4 * op_slot if op_slot else None
     unresolved = any((loss.get(k) or 0) > 0 for k in ("usbdrop", "drop", "ovf", "host_drops",
                                                        "malformed_records", "timestamp_discontinuities")) or \
                  not loss.get("complete", False)
@@ -65,7 +70,7 @@ def analyse(frames, loss=None, hop_order=None):
     unobserved_slots = max(0, span_slots - len(a1))
     return {
         "evidence": "observed frames; inferred timing hypotheses labelled separately",
-        "a0_observed": len(a0), "a0_cadence_us": _median_step(a0),
+        "a0_observed": len(a0), "a0_cadence_us": a0_period,
         "empty_ack_observed": len(ack),
         "first_ack_delay_from_a0_us": ack_delay,
         "post_first_ack_a0_observed": len(post_ack_a0),
@@ -86,8 +91,11 @@ def analyse(frames, loss=None, hop_order=None):
         "operational_timing": {"same_channel_short_gap_us": statistics.median(short_gaps) if short_gaps else None,
                                "same_channel_long_gap_us": statistics.median(long_gaps) if long_gaps else None,
                                "cycle_candidate_us": cycle,
-                               "slot_candidate_us": cycle / (2 * len(hop_order)) if cycle and hop_order else None,
+                               "slot_candidate_us": op_slot,
                                "basis": "paired gaps over a complete same-channel revisit, separate from bind cadence"},
+        "bind_vs_operational": {"a0_cadence_us": a0_period, "four_operational_slots_us": four_slots,
+                                "difference_us": a0_period - four_slots if a0_period and four_slots else None,
+                                "interpretation": "descriptive only; separate capture intervals and scheduling paths"},
         "integrity": loss,
     }
 

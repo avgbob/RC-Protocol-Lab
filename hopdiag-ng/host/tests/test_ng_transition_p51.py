@@ -51,6 +51,8 @@ operation, _ = load("P51-R2-20261220-105630", "A079")
 real_timing = transition.analyse(operation, {"complete": False}, [21, 52, 36, 68])["operational_timing"]
 assert 31_700 <= real_timing["cycle_candidate_us"] <= 32_000, real_timing
 assert 3_960 <= real_timing["slot_candidate_us"] <= 4_000, real_timing
+comparison = transition.analyse(r2 + operation, {"complete": False}, [21, 52, 36, 68])["bind_vs_operational"]
+assert abs(comparison["difference_us"]) < 100, comparison
 with tempfile.TemporaryDirectory() as td:
     path = os.path.join(td, "raw_store.jsonl")
     store = RawStore(path)
