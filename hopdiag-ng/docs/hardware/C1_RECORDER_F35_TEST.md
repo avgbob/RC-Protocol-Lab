@@ -1,6 +1,6 @@
 # Contributor recorder: F35 end-to-end test before distribution
 
-Package: `SAYZON-Recorder-0.5.0-candidate.zip` (built from 8e66601). Receive-only: nothing in the package transmits.
+Package: `SAYZON-Recorder-0.5.1-candidate.zip` (RF discovery correction after P050; see C1_P050_ANALYSIS.md). Receive-only: nothing in the package transmits.
 The IRX4 Plus already runs hdng-rx 0.3.1 (the same `HDNG031.bin`, SHA-256 `d852e201…0790`), so part 1 of
 README.html is only checked, not repeated.
 
@@ -9,6 +9,10 @@ README.html is only checked, not repeated.
 2. Radio: Q X7, HDNG model (internal RF OFF, external MULTI). USB into the IRX4 itself. F35 propellers off.
 3. Double-click `Start-Recorder.cmd`. In the page: choose COM4, **Check the module** (expect receive-only hdng-rx 0.3.1),
    tick both boxes, aircraft "SAYZON F-35 (validation)", **Start**.
+
+Leave the bench Wi-Fi as it was for P050: the run must find the transmitter despite it. Expect the "Transmitter only"
+step to take longer if the first channels are empty: the recorder then listens on every channel (up to a few minutes).
+Bind prompts may come up to four times, alternating "transmitter first" and "aircraft first"; do exactly what each says.
 
 ## During the run
 Follow the box at the top. Prompts with a 5-second countdown start by themselves; the green **NOW** text is the moment to
@@ -23,6 +27,7 @@ All other steps: do them properly. Optional steps: record the 3-position switch,
 trims; skip the long press unless the F35 manual gives it a function; skip "other".
 
 ## Pass criteria
+- The Transmitter only and Bind steps are complete (the bind was seen), the link step complete.
 - Throttle, Elevator, Rudder, Aileron cards: **✓ complete** (every position complete).
 - The deliberate elevator fault was caught before the next step, with the corrective instruction.
 - The final message says all required steps are recorded.

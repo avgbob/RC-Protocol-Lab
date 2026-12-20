@@ -59,6 +59,17 @@ SWEEP_PASSES = [(0.5, (1_000_000, 250_000, 2_000_000)), (2.0, (1_000_000, 250_00
 SWEEP_RESERVE = 40          # acquisitions kept for the steps after the scan
 
 
+def best_channel(counts):
+    """the channel with the most frames of an identity; equal counts on adjacent channels (a strong transmitter heard
+    1-2 MHz off its channel) are resolved to the middle of that run"""
+    counts = {int(c): n for c, n in counts.items()}
+    top = max(counts.values())
+    lo = hi = min(c for c, n in counts.items() if n == top)
+    while counts.get(hi + 1) == top:
+        hi += 1
+    return (lo + hi) // 2 if hi > lo else lo
+
+
 def sweep_order(priority):
     out = []
     for c in list(priority) + SWEEP_CHANNELS:
@@ -118,16 +129,23 @@ def xn297_sweep(eng, q, rates, priority, why, stop=None, passes=None):
                     # as XN297Dump AUTO's second phase, but local: the identity is also received off its channel (a
                     # neighbour within 2 MHz hears a strong transmitter); the neighbours are captured with the same
                     # dwell and the channel with the most frames is the one used afterwards
-                    done = {t["channel"] for t in tried if t["rate"] == rate and t["pass"] == pi + 1}
-                    for nch in (ch - 2, ch - 1, ch + 1, ch + 2):
-                        if 0 <= nch <= 84 and nch not in done and len(eng.acq) < eng.budget_acq - SWEEP_RESERVE:
+                    key = max(hits, key=lambda k: hits[k]["frames"])
+                    for step in (-1, 1):            # walk outwards while the identity is still received (at most 4 MHz)
+                        for d in range(1, 5):
+                            nch = ch + step * d
+                            if not 0 <= nch <= 84 or len(eng.acq) >= eng.budget_acq - SWEEP_RESERVE:
+                                break
+                            before = hits[key]["channels"].get(nch, 0)
                             req = dict(req, ch=nch)
                             aid, lines, res = _acq(eng, q, req, "%s: neighbour of ch %d where the identity was accepted" % (why, ch))
-                            if res.get("outcome") == "completed":
-                                caps = [c for c in an.parse_raw(lines) if "data" in c]
-                                raw[(rate, nch)] = raw.get((rate, nch), 0) + len(caps)
-                                tried.append({"capture": aid, "rate": rate, "channel": nch, "captures": len(caps), "pass": pi + 1})
-                                _probe_into(hits, caps, rate, nch, aid)
+                            if res.get("outcome") != "completed":
+                                break
+                            caps = [c for c in an.parse_raw(lines) if "data" in c]
+                            raw[(rate, nch)] = raw.get((rate, nch), 0) + len(caps)
+                            tried.append({"capture": aid, "rate": rate, "channel": nch, "captures": len(caps), "pass": pi + 1})
+                            _probe_into(hits, caps, rate, nch, aid)
+                            if hits[key]["channels"].get(nch, 0) <= before:
+                                break
                     eng.decide(q, "scan stopped at ch %d (pass %d, %d bit/s), neighbours checked" % (ch, pi + 1, rate),
                                "frames of one XN297 identity accepted (%d scan captures)" % len(tried))
                     return hits, tried, raw, "accepted"
@@ -297,14 +315,18 @@ def xn297_collection(eng):
     nb = eng.block_capture_bytes(bind_cell)
     eng.k["len_tx"] = eng.k["len_link"] = nb
     chans = F["fast_family"]["value"]["channels"]
-    ch0 = int(max(chans, key=lambda c: chans[c]))
+    ch0 = best_channel(chans)
     eng.decide("X2 XN297 collection", "continue the guided collection on ch %d with the XN297 frame check" % ch0,
                "the chip-family stage validated the framing (%s); the link stages decode with it" % fr["statement"][:80]
                if "statement" in fr else "the chip-family stage validated the framing")
 
     # ---- transmitter alone and start-up (bind), decoded with the transmitter-alone address
     eng.set_phase("tx_on", "Switch the TRANSMITTER ON (throttle at minimum). Leave the aircraft OFF.")
-    aid_t, caps_t, _ = eng.raw("X2 transmitter alone", ch0, XN297_PREAMBLE, nb, "transmitter alone, XN297 frames")
+    live = eng._continuous() is not None
+    # on a live module the transmitter-alone capture is left running and the first bind capture continues it: reception
+    # is armed before the aircraft is switched on and runs through the bind without a gap
+    aid_t, caps_t, _ = eng.raw("X2 transmitter alone", ch0, XN297_PREAMBLE, nb, "transmitter alone, XN297 frames",
+                               extra={"keep_running": True, "segment": "transmitter alone"} if live else None)
     tx_pl = {o["plaintext"] for o in eng.transfer(caps_t, bind_cell)[0]}
     aid_s = caps_s = None
     # several bind attempts, alternating the order (transmitter first / aircraft first), each armed before the action;
@@ -322,7 +344,8 @@ def xn297_collection(eng):
         else:
             prompt = BIND_PROMPT if attempt == 0 else REBIND_PROMPT
         a, c, rs = eng.raw("X2 start-up", ch0, XN297_PREAMBLE, nb, "bind / start-up capture (attempt %d, %s first)" % (
-            attempt + 1, "aircraft" if rx_first else "transmitter"), seconds=max(eng.secs, 30), during=("startup", prompt))
+            attempt + 1, "aircraft" if rx_first else "transmitter"), seconds=max(eng.secs, 30), during=("startup", prompt),
+            extra={"continue_previous": True, "segment": "bind"} if live and attempt == 0 else None)
         if aid_s is None or c:
             aid_s, caps_s = a, c
         out_b, stb = eng.transfer(c, bind_cell)
@@ -390,7 +413,7 @@ def xn297_collection(eng):
         acc = _accepted(hits)
         if acc:
             (_r, addr, alen, scr, enh, plen), h = acc
-            best_ch = max(h["channels"], key=h["channels"].get)
+            best_ch = best_channel(h["channels"])
             cell2 = dict(bind_cell, address=addr, address_bytes=alen, scrambled=scr, enhanced=enh, payload_bytes=plen)
             aid, caps, res = eng.raw("X2 link", best_ch, XN297_PREAMBLE, nb, "bound link, XN297 frames (channel from the scan)")
             out2, st2 = eng.transfer(caps, cell2)
@@ -582,7 +605,8 @@ def _establish_link(eng, acc, hits, why):
              {"rate": rate, "method": "chip-family preamble scan"}, sorted(h["captures"]))
     eng.find("bind_transition", "UNRESOLVED", "the bind itself was not observed (the transmitter alone was not decoded); the "
              "bound link uses XN297 address %s" % addr, {"link_address": addr}, sorted(h["captures"]))
-    ranked = sorted(h["channels"], key=lambda c: -h["channels"][c])
+    first = best_channel(h["channels"])
+    ranked = [first] + [c for c in sorted(h["channels"], key=lambda c: -h["channels"][c]) if c != first]
     for ch in ranked[:3]:
         aid, caps, res = eng.raw("X4 link", ch, XN297_PREAMBLE, nb, "bound link, XN297 frames (channel from the scan)")
         out, st = eng.transfer(caps, cell)
