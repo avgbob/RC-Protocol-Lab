@@ -156,6 +156,11 @@ def main(zp):
     # 5. packaged tests
     for t in ("host/tests/test_c1_hw_s03.py", "host/tests/test_contrib_recorder.py", "host/tests/test_contrib_evidence_only.py"):
         o = subprocess.run([sys.executable, os.path.join(top, t)], capture_output=True, text=True, cwd=top, env=env, timeout=3000)
+        logdir = os.environ.get("HDNG_TEST_LOGS") or tempfile.gettempdir()
+        lp = os.path.join(logdir, "package_" + os.path.basename(t).replace(".py", ".log"))
+        with open(lp, "w", encoding="utf-8") as lf:      # full output kept for every run
+            lf.write(o.stdout + "\n--- stderr ---\n" + o.stderr)
+        print("     full log: %s" % lp)
         last = (o.stdout.strip().splitlines() or ["?"])[-1]
         check(o.returncode == 0, "packaged %s: %s" % (t, last))
         if o.returncode:
