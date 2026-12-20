@@ -1,0 +1,29 @@
+P050-20261220-042747 recorded 9 missing 0 extra 0
+A051 50 98504021 previous (98503547, 0, 'a1') delta 474
+A051 51 98567676 previous (98535368, 2, 'a1') delta 32308
+P051-20261220-053251 recorded 4875 missing 0 extra 0
+PID residuals Counter({0: 384}) A0 n, median, p05, p95 73 15913 15901 15921
+off channel A007 72
+off channel A007 72
+off channel A008 61
+off channel A008 61
+off channel A029 12
+off channel A029 12
+A049 50 251092825 previous (250758156, 2, 'a0') delta 334669
+P052-20261220-071813 recorded 10573 missing 0 extra 0
+PID residuals Counter({0: 57}) A0 n, median, p05, p95 5 15909 15908 15920
+A045 1180 span at 15915 2084
+P51-R1-20261220-100101 recorded 44352 missing 0 extra 0
+PID residuals Counter({0: 1348}) A0 n, median, p05, p95 742 15915.0 15906 15918
+A048 empty 1351788625 previous (1351788145, 2, 'a0') delta 480
+next [(1351804067, 3, 'a0'), (1351820019, 0, 'a0'), (1351835897, 1, 'a1')]
+A048 51 1351931897 previous (1351915501, 2, 'a1') delta 16396
+A048 926 span at 15915 1307
+P51-R2-20261220-105630 recorded 26093 missing 0 extra 0
+PID residuals Counter({0: 1139}) A0 n, median, p05, p95 810 15919.0 15911 15927
+interval 16396 slots 1 residual at 15913,15915,15919 [483, 481, 477]
+interval 32308 slots 2 residual at 15913,15915,15919 [482, 478, 470]
+interval 334669 slots 21 residual at 15913,15915,15919 [496, 454, 370]
+A1 nominal deadlines [925, 950, 975, 1000, 1025, 1050, 1075, 1100, 1125, 1150, 1175, 1200, 1225, 1250, 1275, 1300, 1325, 1350, 1375, 1400]
+Multiprotocol/Multiprotocol.ino e1bcf2a773b97776dd3fd37e1fc8f4efdca8fff1
+Multiprotocol/SGF22_nrf24l01.ino 5b1602aadd09c58b64dfbd6857e1d7ea0621603f
