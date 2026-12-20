@@ -1312,19 +1312,23 @@
     },
     {
       "classification": [
-        "unknown_or_unsupported"
+        "bind_advertised_channel_table",
+        "identity_seeded_pseudorandom_hopping"
       ],
-      "evidence_level": "SOURCE_EXTRACT_ONLY",
+      "evidence_level": "MULTIPROTOCOL_SOURCE_DERIVED",
       "extractor_hints": {
         "address_status": "RUNTIME_GENERATED",
         "hopping_algorithm": "PER_ID_DERIVED_TABLE",
         "hopping_status": "RUNTIME_GENERATED"
       },
       "name": "FlSky2A",
-      "predictor": null,
+      "predictor": "FlySky AFHDS2A bind table",
       "protocol_id": null,
-      "required_inputs": [],
-      "reviewed_function": null,
+      "required_inputs": [
+        "table-bearing bind packet from phases 1-3 for direct prediction",
+        "MProtocol_id seed for generating the table without bind"
+      ],
+      "reviewed_function": "AFHDS2A_calc_channels / AFHDS2A_build_bind_packet",
       "source": {
         "callback_function": "AFHDS2A_callback",
         "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
@@ -1332,7 +1336,7 @@
         "init_function": "AFHDS2A_init",
         "repository": "https://github.com/pascallanger/DIY-Multiprotocol-TX-Module"
       },
-      "source_review": "pending",
+      "source_review": "function_reviewed",
       "stock_transmitter_validated": false,
       "subtypes": [
         {

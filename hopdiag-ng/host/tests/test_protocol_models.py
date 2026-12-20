@@ -21,7 +21,7 @@ class Models(unittest.TestCase):
         self.assertEqual((c['protocol_count'], c['subtype_record_count']), (107, 280))
         self.assertEqual(json.loads(OUT.read_text(encoding='utf-8')), c)
         self.assertEqual(sum(len(p['subtypes']) for p in c['protocols']), 280)
-        self.assertEqual(sum(p['source_review'] == 'function_reviewed' for p in c['protocols']), 5)
+        self.assertEqual(sum(p['source_review'] == 'function_reviewed' for p in c['protocols']), 6)
         self.assertTrue(all(not p['stock_transmitter_validated'] for p in c['protocols']))
 
     def test_f35_reuses_identity_rule_and_keeps_unknown(self):
@@ -60,7 +60,7 @@ class Models(unittest.TestCase):
         self.assertTrue(all(c['missing_inputs'] for c in empty['candidates']))
         self.assertTrue(all(c['passive_requests'] for c in empty['candidates']))
         obs = {'identity_hex': '12213456', 'identity_evidence_id': 'i1', 'filename': 'CX10.txt',
-               'label': 'CX10', 'channels': [{'channel': 120, 'phase': 'operational', 'evidence_id': 'rf-1'}]}
+               'label': 'CX10', 'channels': [{'channel': 120, 'phase': 'operational', 'domain': 'NRF24_1MHZ_INDEX', 'evidence_id': 'rf-1'}]}
         r = assess(obs)
         self.assertEqual(candidate(r, 'CX10', 'common')['status'], 'contradicted')
         self.assertEqual(candidate(r, 'CX10', 'common')['contradictions'][0]['evidence_id'], 'rf-1')
@@ -85,11 +85,42 @@ class Models(unittest.TestCase):
         self.assertEqual(f['status'], 'hypothesis')
         self.assertFalse(f['prediction_evidence']['stock_transmitter_validated'])
         self.assertTrue(r['ranked_experiments'])
+    def test_afhds2a_bind_advertised_table_and_abstention(self):
+        packet = bytearray(38)
+        packet[0] = 0xBB
+        packet[1:5] = bytes.fromhex('11223344')
+        table = list(range(1, 97, 6))
+        packet[11:27] = bytes(table)
+        obs = {'afhds2a_bind_packet_hex': packet.hex(), 'afhds2a_bind_evidence_id': 'bind-a',
+               'capture_id': 'cap-a', 'data_level': 'DECODED_PAYLOAD'}
+        model = candidate(assess(obs), 'FlySky AFHDS2A', 'bind-advertised table')
+        self.assertEqual(model['predicted_traversal'], table)
+        self.assertEqual(model['prediction_evidence']['capture_id'], 'cap-a')
+        self.assertFalse(model['sequence_phase_known'])
+        obs['channels'] = [{'channel': 120, 'phase': 'operational', 'domain': 'A7105_REGISTER_CHANNEL', 'evidence_id': 'rf-a'}]
+        self.assertEqual(candidate(assess(obs), 'FlySky AFHDS2A', 'bind-advertised table')['status'], 'contradicted')
+        packet[11:27] = b'\xff' * 16
+        obs['afhds2a_bind_packet_hex'] = packet.hex()
+        model = candidate(assess(obs), 'FlySky AFHDS2A', 'bind-advertised table')
+        self.assertIn('bind_phase_1_to_3_channel_table', model['missing_inputs'])
+        self.assertIsNone(model['candidate_channels'])
+    def test_channel_domains_are_not_compared(self):
+        obs = {'identity_hex': '12213456', 'identity_evidence_id': 'id-1',
+               'channels': [{'channel': 120, 'phase': 'operational',
+                             'domain': 'NRF24_1MHZ_INDEX', 'evidence_id': 'nrf-1'}]}
+        r = assess(obs)
+        self.assertEqual(candidate(r, 'CX10', 'common')['status'], 'contradicted')
+        self.assertEqual(candidate(r, 'FlySky', 'Std')['status'], 'hypothesis')
+        self.assertTrue(all(x.get('channel_domain') in ('NRF24_1MHZ_INDEX', 'A7105_REGISTER_CHANNEL')
+                            for x in r['ranked_experiments']))
+        del obs['channels'][0]['domain']
+        with self.assertRaises(ValueError):
+            assess(obs)
     def test_invalid_evidence_and_determinism(self):
         for obs in ({'identity_hex': '1234'},
                     {'bind_payload_hex': 'a0000000000800b1'},
                     {'identity_hex': '12213456', 'identity_evidence_id': 'i',
-                     'channels': [{'channel': 10, 'phase': 'operational'}]}):
+                     'channels': [{'channel': 10, 'phase': 'operational', 'domain': 'NRF24_1MHZ_INDEX'}]}):
             with self.assertRaises(ValueError):
                 assess(obs)
         obs = {'identity_hex': '12213456', 'identity_evidence_id': 'i'}
@@ -99,6 +130,10 @@ class Models(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+
+
 
 
 

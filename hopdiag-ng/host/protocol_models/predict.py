@@ -110,8 +110,10 @@ def assess(observation: dict) -> dict:
         raise ValueError('invalid data_level')
     channels = observation.get('channels', [])
     for entry in channels:
-        if not isinstance(entry.get('channel'), int) or not 0 <= entry['channel'] <= 125 or not entry.get('evidence_id'):
-            raise ValueError('each channel requires a 0..125 integer and evidence_id')
+        if not isinstance(entry.get('channel'), int) or not 0 <= entry['channel'] <= 255 or not entry.get('evidence_id'):
+            raise ValueError('each channel requires a 0..255 integer and evidence_id')
+        if entry.get('domain') not in ('NRF24_1MHZ_INDEX', 'A7105_REGISTER_CHANNEL', 'CC2500_REGISTER_CHANNEL'):
+            raise ValueError('channel domain required')
         if entry.get('phase') not in ('operational', 'bind', 'unknown'):
             raise ValueError('channel phase must be operational, bind, or unknown')
     candidates = []
@@ -125,10 +127,11 @@ def assess(observation: dict) -> dict:
         if identity is not None and not missing and pred is None:
             missing.append('identity_compatible_with_source_rule')
         address, hops = pred if pred else (None, None)
+        domain = 'A7105_REGISTER_CHANNEL' if name == 'FlySky' else 'NRF24_1MHZ_INDEX'
         contradiction = []
         if hops is not None:
             for entry in channels:
-                if entry['phase'] == 'operational' and entry['channel'] not in hops:
+                if entry['phase'] == 'operational' and entry['domain'] == domain and entry['channel'] not in hops:
                     contradiction.append({'property': 'operational_channel_membership', 'evidence_id': entry['evidence_id'],
                                           'observed': entry['channel'], 'predicted': sorted(set(hops))})
         requests = []
@@ -152,35 +155,88 @@ def assess(observation: dict) -> dict:
                                                    'data_level': observation.get('data_level', 'UNKNOWN'),
                                                    'stock_transmitter_validated': False},
                            'missing_inputs': missing, 'operational_address_hex': address,
-                           'candidate_channels': sorted(set(hops)) if hops else None,
+                           'candidate_channels': sorted(set(hops)) if hops else None, 'channel_domain': domain,
                            'predicted_traversal': hops, 'framing_note': framing,
                            'contradictions': contradiction, 'passive_requests': requests})
+    # AFHDS2A publishes the 16-channel table in bind phases 1-3. Phase 4
+    # clears those bytes to 0xff; it is not an operational table.
+    bind_hex = observation.get('afhds2a_bind_packet_hex')
+    bind_ev = observation.get('afhds2a_bind_evidence_id')
+    bind_missing = []
+    bind_contradictions = []
+    bind_hops = None
+    if bind_hex is None:
+        bind_missing.append('AFHDS2A_bind_phase_1_to_3_packet')
+    elif not bind_ev:
+        raise ValueError('afhds2a_bind_evidence_id required')
+    else:
+        packet = bytes.fromhex(bind_hex)
+        if len(packet) < 38 or packet[0] not in (0xBB, 0xBC):
+            bind_contradictions.append({'property': 'bind_packet_structure', 'evidence_id': bind_ev,
+                                        'reason': 'not a 38-byte AFHDS2A bind packet'})
+        else:
+            table = list(packet[11:27])
+            if all(ch == 0xFF for ch in table):
+                bind_missing.append('bind_phase_1_to_3_channel_table')
+            elif len(set(table)) != 16 or not all(1 <= ch <= 164 for ch in table):
+                bind_contradictions.append({'property': 'bind_channel_table', 'evidence_id': bind_ev,
+                                            'reason': 'source rule requires 16 distinct channels in 1..164'})
+            else:
+                bind_hops = table
+    if bind_hops is not None:
+        for entry in channels:
+            if entry['phase'] == 'operational' and entry['domain'] == 'A7105_REGISTER_CHANNEL' and entry['channel'] not in bind_hops:
+                bind_contradictions.append({'property': 'operational_channel_membership',
+                                            'evidence_id': entry['evidence_id'], 'observed': entry['channel'],
+                                            'predicted': sorted(bind_hops)})
+    candidates.append({'family': 'FlySky AFHDS2A', 'subtype': 'bind-advertised table',
+                       'status': 'contradicted' if bind_contradictions else 'hypothesis',
+                       'source': {'repository': SOURCE_REPO, 'commit': SOURCE_COMMIT,
+                                  'file': 'Multiprotocol/AFHDS2A_a7105.ino',
+                                  'function': 'AFHDS2A_build_bind_packet / AFHDS2A_callback'},
+                       'prediction_evidence': {'kind': 'SOURCE_DERIVED_FROM_OBSERVED_BIND',
+                                               'identity_evidence_id': bind_ev,
+                                               'capture_id': observation.get('capture_id'),
+                                               'data_level': observation.get('data_level', 'UNKNOWN'),
+                                               'stock_transmitter_validated': False},
+                       'missing_inputs': bind_missing, 'operational_address_hex': None,
+                       'candidate_channels': sorted(bind_hops) if bind_hops else None,
+                       'channel_domain': 'A7105_REGISTER_CHANNEL',
+                       'predicted_traversal': bind_hops, 'sequence_phase_known': False,
+                       'framing_note': 'A7105; 38-byte bind packet; bytes 11..26 advertise 16 channels in bind phases 1-3',
+                       'contradictions': bind_contradictions,
+                       'passive_requests': [{'property': 'bind_channel_table' if bind_missing else 'operational_channel_membership',
+                                             'reason': 'capture table-bearing bind phase' if bind_missing else 'test advertised channels independently',
+                                             'experiment': 'passively retain bind phases 1-3' if bind_missing else
+                                             'passively check a phase-resolved operational packet on an advertised channel'}]})
     eligible = [c for c in candidates if c['candidate_channels'] and not c['contradictions']]
     ranked = []
     if not eligible:
-        ranked.append({'rank': 1, 'property': 'transmitter_identity',
+        ranked.append({'property': 'transmitter_identity',
                        'experiment': 'passively retain a bind or repeated identity-bearing packet',
-                       'reason': 'identity is needed before source rules can distinguish channels'})
+                       'reason': 'identity or table is needed before source rules can predict channels'})
     else:
-        names = [c['family'] + '/' + c['subtype'] for c in eligible]
-        universe = sorted({ch for c in eligible for ch in c['candidate_channels']})
-        for ch in universe:
-            yes = [names[i] for i, c in enumerate(eligible) if ch in c['candidate_channels']]
-            no = [n for n in names if n not in yes]
-            if yes and no:
-                ranked.append({'property': 'operational_channel_membership', 'channel': ch,
-                               'discrimination_score': min(len(yes), len(no)),
-                               'supports_if_present': yes, 'contradicts_if_present': no,
-                               'experiment': 'passively seek a phase-resolved packet at this channel'})
-        ranked.sort(key=lambda x: (-x['discrimination_score'], x['channel']))
+        for domain in sorted({c['channel_domain'] for c in eligible}):
+            group = [c for c in eligible if c['channel_domain'] == domain]
+            names = [c['family'] + '/' + c['subtype'] for c in group]
+            universe = sorted({ch for c in group for ch in c['candidate_channels']})
+            for ch in universe:
+                yes = [names[i] for i, c in enumerate(group) if ch in c['candidate_channels']]
+                no = [n for n in names if n not in yes]
+                if yes and no:
+                    ranked.append({'property': 'operational_channel_membership', 'channel_domain': domain,
+                                   'channel': ch, 'discrimination_score': min(len(yes), len(no)),
+                                   'supports_if_present': yes, 'contradicts_if_present': no,
+                                   'experiment': 'passively seek a phase-resolved packet at this channel'})
+            if len(group) == 1:
+                ranked.append({'property': 'operational_channel_membership', 'channel_domain': domain,
+                               'channels': group[0]['candidate_channels'], 'discrimination_score': 0,
+                               'experiment': 'passively verify predicted channels and an off-table channel',
+                               'reason': 'one source model in this channel domain needs independent confirmation'})
+        ranked.sort(key=lambda x: (-x['discrimination_score'], x['channel_domain'], x.get('channel', -1)))
         ranked = ranked[:8]
-        if not ranked:
-            ranked = [{'property': 'operational_channel_membership',
-                       'channels': eligible[0]['candidate_channels'],
-                       'experiment': 'passively verify predicted operational channels and an off-table channel',
-                       'reason': 'source model needs independent RF confirmation'}]
-        for i, item in enumerate(ranked, 1):
-            item['rank'] = i
+    for i, item in enumerate(ranked, 1):
+        item['rank'] = i
     return {'schema': 'hdng-source-prediction/1', 'candidates': candidates,
             'ranked_experiments': ranked,
             'unknown_protocol': {'status': 'open', 'reason': 'source matches cannot exclude an unmodeled protocol'},
@@ -193,6 +249,10 @@ if __name__ == '__main__':
     ap.add_argument('observation_json', type=Path)
     args = ap.parse_args()
     print(json.dumps(assess(json.loads(args.observation_json.read_text())), indent=2))
+
+
+
+
 
 
 
