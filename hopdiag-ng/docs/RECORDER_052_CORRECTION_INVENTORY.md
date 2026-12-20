@@ -15,14 +15,16 @@ source members, nine generated package members, and one package-specific
 This correction branch starts at that source revision. The known working
 receiver firmware is outside the proposed change scope.
 
-## Duet integration status
+## Duet integration
 
-The visible `research/duet-p51-forensics-20261220` branch contains historical
-P-51 analysis artifacts, not Stage 1 continuous-reader or Stage 2
-capture-boundary source. No branch named for those stages is advertised by
-`origin`; no local Stage 1/2 patch or package was found in Downloads. Their
-source location has been requested from the user. Integration must use those
-implementations when located, rather than recoding them independently.
+The handoff branch `research/hopdiag-duet-milestone1` is based directly on the
+0.5.2 source revision. Stage 1 commit `2fe17266739ef3c52ccee1b4cfbc77caa28765d0`
+and Stage 2 commit `407bdfacd8f2c54f2257550ec0102f3f17a97b08` were
+cherry-picked without code conflicts. Their source is `host/capture_ng/` plus
+small changes to `irx4/link.py`, `passive/engine.py` and `hdcoll/runner.py`.
+The legacy link is available with `HDNG_LEGACY_LINK=1`. The module firmware
+and serial protocol are unchanged. A Windows file-handle fix closes the new
+raw store when the reader link closes.
 
 ## Baseline defects to reproduce
 

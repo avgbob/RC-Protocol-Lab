@@ -21,14 +21,14 @@ from segments import Timeline  # noqa: E402
 
 
 class RxConfig:
-    def __init__(self, ch, length=32, sync=None, chip="nrf24", preset="nrf1m", min_dbm=None):
-        self.ch, self.length, self.sync, self.chip, self.preset = ch, length, sync, chip, preset
+    def __init__(self, ch, length=32, sync=None, chip="nrf24", preset="nrf1m", min_dbm=-75):
+        self.ch, self.length, self.sync, self.chip, self.preset, self.min_dbm = ch, length, sync, chip, preset, min_dbm
 
     def commands(self):
         c = ["chip %s" % self.chip, "preset %s" % self.preset, "ch %d" % self.ch]
         if self.sync:
             c.append("sync %s" % self.sync)
-        c.append("rxraw %d %d" % (self.length, self.ch))
+        c.append("rxraw %d %d" % (self.length, -self.min_dbm))
         return c
 
     def key(self):

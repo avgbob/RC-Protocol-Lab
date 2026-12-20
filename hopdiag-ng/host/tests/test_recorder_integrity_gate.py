@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "capture_ng"))
 import contrib  # noqa: E402
 from reader import RawStore  # noqa: E402
 from segments import Timeline  # noqa: E402
+from guided import RxConfig  # noqa: E402
 
 
 def check(rec, expected):
@@ -38,4 +39,5 @@ assert (loss["usbdrop"], loss["drop"], loss["ovf"]) == (10, 2, 1), loss
 assert (loss["malformed_records"], loss["bad_byte_records"], loss["timestamp_discontinuities"],
         loss["partials"]) == (1, 1, 1, 1), loss
 assert loss["host_drops"] is None, loss  # the serial protocol cannot independently count host driver overrun
+assert RxConfig(ch=36, min_dbm=-75).commands()[-1] == "rxraw 32 75"
 print("PASS: recorder integrity gate (7 cases) and independent integrity counters")
