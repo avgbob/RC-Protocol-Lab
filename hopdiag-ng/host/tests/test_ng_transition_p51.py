@@ -63,4 +63,13 @@ with tempfile.TemporaryDirectory() as td:
     exported = transition.report_store(path, "550800148f", [21, 52, 36, 68])
     assert exported["post_first_ack_a0_observed"] == 2 and exported["a1_count"]["exact"] is None, exported
     assert exported["integrity"]["usbdrop"] == 1170, exported
+    store2 = RawStore(path + ".reconnect")
+    store2.append("link", 0.0, 1, "connected", event="connected")
+    for f in r2:
+        store2.append("line", f["t_us"] / 1e6 + 0.002, 1, f["raw"])
+    store2.append("link", r2[-1]["t_us"] / 1e6 + 2, 2, "connected", event="connected")
+    store2.append("line", r2[-1]["t_us"] / 1e6 + 3, 2, r2[0]["raw"])
+    store2.close()
+    interrupted = transition.report_store(path + ".reconnect", "550800148f")
+    assert interrupted["integrity"]["epoch_changed"] and interrupted["a1_observed"] == 9, interrupted
 print("PASS: P-51 R1/R2 bind transitions, ACK, A0 persistence, A1 uncertainty and 51 slot")

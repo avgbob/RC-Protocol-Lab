@@ -137,6 +137,9 @@ def report_store(path, operational_address=None, hop_order=None, post_a1_limit=3
         for f, t in zip(same, unwrap([(f["t_us"], f["host_t"]) for f in same])):
             f["t_us"] = t
     epochs = {f["epoch"] for f in selected}
+    if len(epochs) > 1:
+        first_epoch = selected[0]["epoch"]
+        selected = [f for f in selected if f["epoch"] == first_epoch]
     loss = {"complete": False, "source": "raw_store; module loss bracket not established here",
             "epoch_changed": len(epochs) > 1, "host_drops": None}
     bind = [f for f in selected if f["class"].startswith("bind_") or f["class"].startswith("confirmation_")]
