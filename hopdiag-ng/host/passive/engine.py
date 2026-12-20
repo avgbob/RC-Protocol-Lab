@@ -53,22 +53,68 @@ CONTROL_STEPS = {
 }
 
 
-# a self-centring control whose stick moves up/down (elevator / pitch): positions are still recorded as left/right
-# (the analysis only needs two opposite ends), but the operator is told FORWARD / BACK
-_UPDOWN = ("ele", "elev", "elevator", "pitch", "aile_v")
-_UD_TEXT = {"left": "fully FORWARD (stick pushed away from you)", "right": "fully BACK (stick pulled towards you)",
-            "half_left": "HALF FORWARD", "half_right": "HALF BACK"}
+# operator wording for control positions. Positions are recorded under fixed keys (left / right / half / full ...);
+# the operator is told the stick movement in plain words. A self-centring control whose stick moves up/down
+# (elevator / pitch) is told FORWARD / BACK instead of LEFT / RIGHT.
+_UPDOWN = ("ele", "elev", "elevator", "pitch")
+_NAMES = {"ail": "AILERON", "ail.": "AILERON", "ele": "ELEVATOR", "elev": "ELEVATOR", "rud": "RUDDER", "thr": "THROTTLE",
+          "ms": "MODE SWITCH", "sh": "SWITCH SH"}
+_POS_TEXT = {"left": "all the way to the LEFT (end of its travel)", "right": "all the way to the RIGHT (end of its travel)",
+             "half_left": "halfway to the LEFT (about half of its travel from the centre)",
+             "half_right": "halfway to the RIGHT (about half of its travel from the centre)",
+             "full": "all the way UP (end of its travel)", "half": "halfway UP (about half of its travel)",
+             "quarter": "a quarter of the way UP (about a quarter of its travel)"}
+_UD_TEXT = {"left": "all the way FORWARD (stick pushed away from you, end of its travel)",
+            "right": "all the way BACK (stick pulled towards you, end of its travel)",
+            "half_left": "halfway FORWARD (pushed away from you, about half of its travel)",
+            "half_right": "halfway BACK (pulled towards you, about half of its travel)"}
+
+
+def state_text(phase):
+    """what the operator's devices should be doing in a phase, in plain words (repeated in every prompt that only asks
+    for a position change, so that a distance prompt never leaves the power state to guess)"""
+    p = phase or ""
+    if p == "tx_off":
+        return "Transmitter OFF, aircraft OFF."
+    if p == "tx_on":
+        return "Transmitter ON, aircraft OFF."
+    if p == "startup":
+        return "Transmitter ON, aircraft ON (binding)."
+    if p == "rx_only":
+        return "Transmitter OFF, aircraft ON."
+    if p.startswith("link_"):
+        rest = p[5:]
+        if rest in ("rest", "settle", ""):
+            return "Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum."
+        return "Transmitter and aircraft both ON and bound, %s held where the last instruction put it." % control_name(
+            rest.split("_")[0])
+    return "Leave everything as it is now."
+
+
+_STICKS = ("throttle", "rudder", "elevator", "aileron", "ail", "ele", "elev", "rud", "thr", "pitch", "steering")
+
+
+def control_name(cname):
+    n = _NAMES.get(cname.lower(), cname.upper())
+    return "the %s stick" % n if cname.lower() in _STICKS else "the %s control" % n
+
+
+_ONEWAY_OTHER = {"full": "all the way to the end OPPOSITE its rest position (end of its travel)",
+                 "half": "halfway between its rest position and the other end",
+                 "quarter": "a quarter of the way from its rest position towards the other end"}
 
 
 def step_text(cname, pos, default):
     """the operator's wording for one control position"""
     if cname.lower() in _UPDOWN and pos in _UD_TEXT:
         return _UD_TEXT[pos]
-    return default
+    if pos in _ONEWAY_OTHER and cname.lower() not in ("throttle", "thr"):
+        return _ONEWAY_OTHER[pos]          # a one-way control that is not a throttle: no up/down assumed
+    return _POS_TEXT.get(pos, default)
 
 
 def move_prompt(cname, pos, default):
-    return "Move %s to %s and hold it until the next instruction." % (cname.upper(), step_text(cname, pos, default))
+    return "Move %s %s, and hold it there until the next instruction." % (control_name(cname), step_text(cname, pos, default))
 
 
 def family_keys(pts, share=0.9):
@@ -131,6 +177,11 @@ class Engine:
             return True
         self.phase = phase
         self.inst.phase = phase            # an operator back-end may map it (replay: to the recorded phase)
+        # every phase prompt ends with the complete state of both devices, so no instruction leaves the other device's
+        # power state to guess (operator feedback, first hardware sessions)
+        st = state_text(phase)
+        if st and st not in prompt:
+            prompt = prompt.rstrip() + "  [State now: " + st + "]"
         ok = self.op(phase, prompt, controls)
         self.phases_visited.append({"phase": phase, "prompt": prompt, "answered": bool(ok),
                                     "after_acquisitions": len(self.acq)})
@@ -222,7 +273,8 @@ class Engine:
     # ================================================================== Q1 / Q2 energy
     SURVEYS = [  # (dwell ms, threshold dBm, operator instruction): the second is taken only if the first is unclear
         (150, -70, None),
-        (300, -45, "Move the transmitter you are studying (and the aircraft, if it is on) to about 30 cm from the module's antenna."),
+        (300, -45, "Move the transmitter you are studying and the aircraft to about 30 cm from the module's antenna "
+                   "(a closer survey). Do not switch anything on or off:"),
     ]
 
     def survey(self, q, reason, ms=150, dbm=-70):
@@ -247,16 +299,16 @@ class Engine:
         for k, (ms, dbm, extra) in enumerate(self.SURVEYS):
             key = ("off", ms, dbm)
             if key not in self.k:
-                self.set_phase("tx_off", "Everything OFF (transmitter and receiver). Baseline.")
+                self.set_phase("tx_off", "Baseline: switch the TRANSMITTER OFF and the aircraft OFF.")
                 if extra:
-                    self.op("tx_off", extra, None)
+                    self.op("tx_off", extra + " " + state_text("tx_off"), None)
                 aid, off, res = self.survey("Q1 energy", "baseline: nothing of the operator's switched on (%d ms, %d dBm)"
                                             % (ms, dbm), ms, dbm)
                 self.k[key] = (aid, off)
                 self.model.survey_noise([v["max"] for v in off.values()])
             self.set_phase(on_phase, prompt)
             if extra:
-                self.op(on_phase, extra, None)
+                self.op(on_phase, extra + " " + state_text(on_phase), None)
             aid, on, res = self.survey("Q1 energy", "same survey with the operator's device switched on (%d ms, %d dBm)"
                                        % (ms, dbm), ms, dbm)
             offaid, off = self.k[key]
@@ -269,8 +321,8 @@ class Engine:
                         "users dominate; a closer device and a %d dBm threshold separate it" % (
                             dbm, ["%d:+%ddB" % (c["channel"], c["rise_db"]) for c in cands[:3]], self.SURVEYS[k + 1][1]))
         if used and used[3] != self.SURVEYS[0][1]:
-            self.op(on_phase, "Move the transmitter (and the aircraft) back to about 1 m from the module, where they were for the first survey, before the next "
-                    "captures.", None)
+            self.op(on_phase, "Move the transmitter and the aircraft back to about 1 m from the module, where they were for the "
+                    "first survey. Do not switch anything on or off: " + state_text(on_phase), None)
             self.decide("Q1 energy", "restore normal distance", "close range was only for the energy survey: "
                         "demodulation captures are taken at the normal distance (level changes between captures "
                         "would otherwise be confounded with the link)")
@@ -1076,7 +1128,7 @@ class Engine:
             self.find("byte_roles", "MEASURED" if flagged else "INFERRED",
                       byte_roles.summary(roles) + ("" if flagged else " (no held-state bytes seen during this sequence)"),
                       {"roles": {str(i): r for i, r in roles.items()}, "frames": len(timed)}, list(evid))
-        self.set_phase("link_rest", "All controls back to rest.")
+        self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
 
     def control_fields(self, ch, nb, per_step, L, evid):
         """sub-byte attribution (control_attrib): packed / signed / inverted / multi-byte values, mixes, flags,
@@ -1100,7 +1152,7 @@ class Engine:
                     txt = dict(CA.EXTRA_STEPS.get(kinds[q["control"]], [])).get(pos) or pos.upper()
                     key = "%s=%s" % (q["control"], pos)
                     if q["action"] == "repeat_position":
-                        self.set_phase("link_rest", "All controls back to rest.")
+                        self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
                         txt = {"full": "FULL", "right": "full RIGHT", "left": "full LEFT", "half": "HALF"}.get(pos, pos.upper())
                         key += "#2"
                     if key in per_step:
@@ -1119,7 +1171,7 @@ class Engine:
                     per_step[key] = [o["plaintext"] for o in out if not lead or o["plaintext"][:1] == lead]
                     ran.append({"control": q["control"], "action": q["action"], "position": pos, "capture": aid,
                                 "frames": len(per_step[key])})
-            self.set_phase("link_rest", "All controls back to rest.")
+            self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
             if ran:
                 res = CA.analyse(per_step, self.controls, L, **akw)
         conf = [f for f in res["fields"] if f["status"] == "REPRODUCED"]
@@ -1428,8 +1480,13 @@ class Engine:
 
     def _run(self):
         # ---- transmitter alone
-        cands = self.q_energy("tx_on", "Transmitter ON (receiver OFF). Leave it as it starts up.")
+        cands = self.q_energy("tx_on", "Switch the TRANSMITTER ON (throttle at minimum). Leave the aircraft OFF.")
         if not cands:
+            return
+        # chip-family test first (as XN297Dump's automatic mode): a few preamble captures on the energy channels settle
+        # an XN297-family link before the long blind rate search; on success the guided collection continues there
+        early = getattr(self, "early_family", None)
+        if early is not None and early(self):
             return
         r = None
         for c in cands[:3]:
@@ -1465,8 +1522,9 @@ class Engine:
                      "bind frames for transfer decoding") + "; a bind can complete in under a second, so the capture "
                     "runs before and during the operator action")
         aid, caps_st, res = self.raw("Q7 variation", ch0, sync, nb, "bind / start-up capture", seconds=max(self.secs, 20),
-                                     during=("startup", "Power the RECEIVER on now (transmitter already on) so they "
-                                                        "bind; then leave both on."))
+                                     during=("startup", "BIND NOW: the transmitter stays ON. Switch the aircraft ON (plug in its battery) and bind it "
+                                                        "the way you normally do, do its start-up step if it has one (for example one short "
+                                                        "throttle blip), then throttle to minimum and leave both ON."))
         self.k["caps_startup"] = (ch0, aid, caps_st)
         cands_l = self.q_energy("link_rest", "Both ON and bound, controls at rest.")
         known = {ch0}
@@ -1497,7 +1555,7 @@ class Engine:
                 self.set_phase("link_%s_%s" % (cname, pos), move_prompt(cname, pos, txt),
                                {cname: pos})
                 aid2, caps_v, _ = self.raw("Q7 variation", link_ch, sync, nb, "capture with a control held")
-            self.set_phase("link_rest", "All controls back to rest.")
+            self.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
             caps_l = caps_l + caps_v
             cell = self.q_framing("link_varied", caps_l, aid2)
         if not cell:
@@ -1574,7 +1632,7 @@ class Engine:
                         n2 = max(self.k.get("len_tx", 32), self.block_capture_bytes(bstage["cell"]) + 1)
                         a3, cps3, r3 = self.raw("Q7c bind re-capture", ch, bstage["sync"], n2, "bind re-capture after "
                                                 "re-acquisition", seconds=max(self.secs, 20),
-                                                during=("startup", "Switch the RECEIVER off, wait 3 seconds, and switch "
+                                                during=("startup", "Switch the aircraft (its RECEIVER) off, wait 3 seconds, and switch "
                                                                    "it on again so it binds again; then leave both on."))
                         self.set_phase("link_rest", "Both ON and bound, controls at rest.")
                         if r3.get("outcome") != "completed" or not cps3:

@@ -125,6 +125,25 @@ def fast_family(eng):
                  {"tried": tried, "refused": refused}, ev)
 
 
+BIND_PROMPT = ("BIND NOW: the transmitter stays ON. Switch the aircraft ON (plug in its battery) and bind it the way you "
+               "normally do. When it is bound, do your aircraft's start-up step if it has one (for example one short "
+               "throttle blip), then put the throttle back to minimum and leave both ON.")
+REBIND_PROMPT = ("BIND AGAIN (the bind was not seen in the last capture): the transmitter stays ON. Switch the aircraft ON "
+                 "and bind it the way you normally do, then do its start-up step (for example one short throttle blip), "
+                 "throttle back to minimum, and leave both ON.")
+
+
+def xn297_first(eng):
+    """called by the engine right after the transmitter-alone energy survey: the XN297 chip-family test first; when it
+    establishes the framing, the guided collection continues with it and the blind search is skipped"""
+    fast_family(eng)
+    F = {f["id"]: f for f in eng.findings}
+    if F.get("fast_framing") and F["fast_framing"]["label"] != "UNRESOLVED":
+        xn297_collection(eng)
+        return True
+    return False
+
+
 def xn297_collection(eng):
     """Continue the guided collection of a link whose framing was established by the chip-family stage (fast_framing):
     the engine's own link stages (start-up / bind frames, link channel, change of address after binding, hop-channel
@@ -149,11 +168,26 @@ def xn297_collection(eng):
                if "statement" in fr else "the chip-family stage validated the framing")
 
     # ---- transmitter alone and start-up (bind), decoded with the transmitter-alone address
-    eng.set_phase("tx_on", "Transmitter ON (receiver OFF). Leave it as it starts up.")
+    eng.set_phase("tx_on", "Switch the TRANSMITTER ON (throttle at minimum). Leave the aircraft OFF.")
     aid_t, caps_t, _ = eng.raw("X2 transmitter alone", ch0, XN297_PREAMBLE, nb, "transmitter alone, XN297 frames")
-    aid_s, caps_s, rs = eng.raw("X2 start-up", ch0, XN297_PREAMBLE, nb, "bind / start-up capture", seconds=max(eng.secs, 20),
-                                during=("startup", "Power the RECEIVER on now (transmitter already on) so they bind; then "
-                                                   "leave both on."))
+    tx_pl = {o["plaintext"] for o in eng.transfer(caps_t, bind_cell)[0]}
+    aid_s = caps_s = None
+    for attempt in range(3):
+        prompt = BIND_PROMPT if attempt == 0 else REBIND_PROMPT
+        a, c, rs = eng.raw("X2 start-up", ch0, XN297_PREAMBLE, nb, "bind / start-up capture (attempt %d)" % (attempt + 1),
+                           seconds=max(eng.secs, 30), during=("startup", prompt))
+        if aid_s is None or c:
+            aid_s, caps_s = a, c
+        out_b, stb = eng.transfer(c, bind_cell)
+        new_pl = {o["plaintext"] for o in out_b} - tx_pl
+        seen = bool(new_pl) or sum((stb.get("other_addresses") or {}).values()) >= 3
+        eng.decide("X2 bind", "bind capture %d: %s" % (attempt + 1, "bind seen" if seen else "bind NOT seen"),
+                   "%d frames of the transmitter-alone address, %d new payloads, other addresses %s" % (
+                       stb["valid"], len(new_pl), stb.get("other_addresses")))
+        if seen:
+            aid_s, caps_s = a, c
+            break
+        eng.set_phase("tx_on", "Switch the aircraft OFF (unplug its battery). Transmitter stays ON.")
     eng.k["caps_tx"] = (ch0, aid_t, caps_t)
     eng.k["caps_startup"] = (ch0, aid_s, caps_s)
     for name, ch, aid, cps in (("tx_on", ch0, aid_t, caps_t), ("startup", ch0, aid_s, caps_s)):
@@ -237,8 +271,23 @@ def xn297_collection(eng):
                  "link: %s" % {p.hex(): n for p, n in list(rare.items())[:6]}, {"frames": {p.hex(): n for p, n in rare.items()}},
                  [aid_s])
     eng.q_membership(cands_l, nb)
+    # guided steps and timing run on the channel that carried the MOST link frames in the membership captures, not on
+    # the first channel that showed any (first hardware session: ch 73 had 1 frame, ch 12 had 111, ch 27 had 76)
+    mem = next((f for f in reversed(eng.findings) if f["id"] == "membership_link_rest"), None)
+    per = {int(k): v for k, v in ((mem or {}).get("value") or {}).get("per_channel", {}).items()}
+    if per:
+        best = max(per, key=per.get)
+        if per[best] > per.get(link_ch, 0):
+            eng.decide("X2 link channel", "guided steps on ch %d" % best, "ch %d carried %d link frames in the membership "
+                       "captures, ch %d only %d" % (best, per[best], link_ch, per.get(link_ch, 0)))
+            link_ch = best
+            got = [o["plaintext"] for o in eng.k.get("decoded", {}).get("membership", []) if o.get("ch") == best]
+            pts_l = got or pts_l
+            eng.families["link"] = {"ch": link_ch, "plaintexts": Counter(pts_l), "aid": eng.families["link"]["aid"]}
+            eng.find("link_channel", "MEASURED", "bound link frames decode best on ch %d (%d frames in a 2 s membership "
+                     "capture, address %s)" % (best, per[best], cell["address"]), {"ch": best}, (mem or {}).get("evidence", []))
     eng.q_fields(link_ch, pts_l)
-    eng.set_phase("link_rest", "All controls back to rest.")
+    eng.set_phase("link_rest", "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.")
     eng.q_timing(link_ch)
 
 
@@ -250,7 +299,7 @@ def a7105_check(eng):
     if link is None:
         return
     if not (eng.phase or "").startswith("link"):
-        if not eng.set_phase("link_rest", "Switch the TRANSMITTER and the RECEIVER ON again (link running, controls at rest)"):
+        if not eng.set_phase("link_rest", "Switch the TRANSMITTER and the aircraft (its RECEIVER) ON again and let them bind: sticks centred, throttle at minimum."):
             return
     if not cell or not sync or len(sync) != 8 or rate not in A7105_RATES or link is None:
         return

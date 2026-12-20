@@ -38,7 +38,7 @@ LIVE_MODES = ("irx4", "sim", "mpmv2")
 def _rates_text(mode):
     return caps3.rates_text(mode)
 TRUSTED = ("MEASURED", "DERIVED")
-REBIND = "Switch the RECEIVER off, wait 3 seconds, and switch it on again so it binds again; then leave both on."
+REBIND = "Switch the aircraft (its RECEIVER) off, wait 3 seconds, and switch it on again so it binds again; then leave both on."
 
 # property (TX observation id) -> how the RX side can produce it
 #   analysis: the RX analysis run on the follow-up evidence;  channel: where it is observed
@@ -354,8 +354,9 @@ def execute(eng, fplan, prompt=None, budget=24, session_id=None):
                 out.append(row)
                 continue
             if a.get("operator_phase") and not act.get("during"):
-                eng.set_phase(a["operator_phase"], (prompt or "Follow-up for %s: put the transmitter in state '%s', then press Done.")
-                              % (a.get("resolves") or a["request_id"], a["operator_phase"]))
+                import engine as _E  # noqa: PLC0415
+                eng.set_phase(a["operator_phase"], prompt or ("Follow-up capture: set this state, then press Done. %s"
+                                                              % _E.state_text(a["operator_phase"])))
             if act["engine"] == "survey":
                 aid, pts, res = eng.survey(q, reason, ms=act["ms"], dbm=act["min_dbm"])
                 summ = {"channels_with_energy": len(pts) if hasattr(pts, "__len__") else None}

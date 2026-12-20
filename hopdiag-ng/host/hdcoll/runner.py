@@ -491,6 +491,9 @@ class Runner(threading.Thread):
             eng = E.Engine(self._rec, self.operator, controls=self.controls, progress=self._progress, seconds=self.seconds,
                            budget_acq=self.budget)
             self.engine = eng
+            if self.mode in ("irx4", "sim", "stored") and self._chip_stages():
+                import extra_stages as _XS  # noqa: PLC0415
+                eng.early_family = _XS.xn297_first      # XN297 chip-family test right after the first energy survey
             res = eng.run()
             if self.mode in ("irx4", "sim", "stored") and not self._halt.is_set() and self._chip_stages():
                 import extra_stages  # noqa: PLC0415

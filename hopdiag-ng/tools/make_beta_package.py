@@ -8,7 +8,7 @@ import zipfile
 from corpus_sources import manifest, external_payload_sources, verified_bytes
 
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-V = "0.4.3-candidate"
+V = "0.4.4-candidate"
 KEEP = ("requirements-test.txt", "app/", "corpus/", "tests/fixtures/historical_xn297dump/", "host/", "sim/", "docs/beta/", "docs/hardware/", "docs/contract/", "docs/upstream/", "docs/contributors/", "docs/PASSIVE_DISCOVERY.md", "firmware/irx4_rx/", "tests/acceptance_corpus/20261218/",
         "tools/", "profiles/", "schema/", "tests/fixtures/encoding_vectors/", "firmware/hdng.c", "firmware/hdng.h",
         "firmware/hd_rf_xn297_mpm.h", "docs/TX_HANDOFF.md", "docs/TX_OFFLINE_API.md", "Start-HOPDIAG-NG.cmd", "Check-Hardware.cmd", "THIRD_PARTY.md", "results/irx4_candidate_20261219/")
