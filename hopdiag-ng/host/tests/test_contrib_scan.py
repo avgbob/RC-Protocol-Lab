@@ -76,7 +76,7 @@ check(r.status == "finished" and not r.error, "1: session finished (%s %s)" % (r
 scan = [a for a in eng.acq if a["question"] == "X1 chip-family scan"]
 check(scan and F.get("fast_framing", {}).get("label") == "DERIVED", "1: the scan found the transmitter alone after %d scan captures" % len(scan))
 bind_ch = DW.WORLDS["xn297_weakbind"]().bind_ch
-ch_used = max(F["fast_family"]["value"]["channels"], key=F["fast_family"]["value"]["channels"].get)
+ch_used = eng.k["caps_tx"][0]             # the channel the transmitter-alone and bind captures used
 nb_ = sorted(int(c) for c in F["fast_family"]["value"]["channels"])
 check(abs(int(ch_used) - bind_ch) <= 1 and bind_ch in nb_,
       "1: neighbours of the first hit were captured (%s) and the channel used is the bind channel or its 1 MHz neighbour (%s; bind %d). "
