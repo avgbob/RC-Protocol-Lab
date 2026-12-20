@@ -169,7 +169,8 @@ Original plan:
   - module-bay compatibility source: `302edf29`;
   - Windows reproducible build of 0.3.0 (Codex `18c6c974`, `1a718d16…c72c`): **withdrawn**. It hangs on the first
     module-bay byte because the pinned core has no USART2/3 handlers (Grok C1-01, `63b3a36`);
-  - 0.3.1 source with register-driven USARTs and its own vectors (test_irx4_modulebay): awaiting Codex's rebuild;
+  - 0.3.1 (source `dd3606e`, register-driven USARTs with their own vectors, test_irx4_modulebay): **Windows reproducible
+    build complete** (Codex `eb88faa`, `d852e201…0790`, 27,400 bytes; vectors verified in the linked image);
   - SIM-01 real-port survey fix and SIM-02 per-acquisition integrity: done (test_irx4_nonvirtual);
   - physical session: `docs/hardware/C1_OPERATOR_SESSION.md`.
 - Acceptance, revised:

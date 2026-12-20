@@ -34,9 +34,12 @@ Expected: `dd3606e` or later on `research/hopdiag-ng-irx4-beta`. Then `cd hopdia
 
 **A1. Get the candidate and check it** (reads files only)
 
-**Candidate: hdng-rx 0.3.1, Codex's reproducible rebuild** of the source commit given in the hand-off message. The
-file name, link and SHA-256 are filled in when Codex publishes it.
+**Candidate: hdng-rx 0.3.1.** Codex's reproducible Windows build (`eb88faa`) of source `dd3606e`. Two clean builds
+were identical. A Linux build of the same source gives the same 27,376-byte application body.
 - 0.3.0 (`18c6c974`, `1a718d16…`) is **withdrawn**: it hangs on the first module-bay byte (C1-01).
+
+Download:
+https://github.com/avgbob/RC-Protocol-Lab/raw/eb88faaaf9535fa93d0ce814bd4409787ab5757a/hopdiag-ng/results/irx4_c1_dd3606e/hdng-rx-irx4plus-0.3.1-candidate-EDGETX-UNTESTED.bin
 
 ```
 certutil -hashfile hdng-rx-irx4plus-0.3.1-candidate-EDGETX-UNTESTED.bin SHA256
@@ -44,8 +47,9 @@ py tools\edgetx_multi_check.py hdng-rx-irx4plus-0.3.1-candidate-EDGETX-UNTESTED.
 ```
 
 Expected:
-- the published SHA-256;
-- `multi-x00001bfd-00030100 … ACCEPTED by EdgeTX for an external module`.
+- SHA-256 `d852e201b1afcae492f6a38d81d88d95423b6fec57dd28274f92416e846c0790`;
+- 27,400 bytes;
+- `multi-x00001bfd-00030100 … version 0.3.1.0 … ACCEPTED by EdgeTX for an external module`.
 
 STOP on any difference.
 
