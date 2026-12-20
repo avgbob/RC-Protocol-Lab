@@ -1,6 +1,8 @@
 ﻿{
   "capture_id": "recorded-f35-bind-tx1-080092",
+  "capture_sha256": "ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8",
   "data_level": "DECODED_PAYLOAD",
   "bind_evidence_id": "recorded-bind-1",
   "bind_payload_hex": "a0090b8100080092"
 }
+

@@ -11,7 +11,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'instruments'))
 from f35_observe import flight_from_identity  # reuse the existing F35 oracle-checked rule
-from seeded import kn_wltoys, redpine, dsmx
+if __package__:
+    from .seeded import kn_wltoys, redpine, dsmx
+else:
+    from seeded import kn_wltoys, redpine, dsmx
 
 SOURCE_REPO = 'https://github.com/pascallanger/DIY-Multiprotocol-TX-Module'
 SOURCE_COMMIT = '85810ab2a5cf90950368b2d89505864676cbc62d'
@@ -107,6 +110,9 @@ def assess(observation: dict) -> dict:
     narrowly parsed as an F35 candidate. Neither permits automatic protocol selection.
     """
     identity, evidence, kind = _identity(observation)
+    capture_sha = observation.get('capture_sha256')
+    if capture_sha is not None and (len(capture_sha) != 64 or any(c not in '0123456789abcdefABCDEF' for c in capture_sha)):
+        raise ValueError('capture_sha256 must be 64 hex digits')
     if observation.get('data_level', 'UNKNOWN') not in ('RAW_RF', 'DECODED_PAYLOAD', 'SIMULATED', 'UNKNOWN'):
         raise ValueError('invalid data_level')
     channels = observation.get('channels', [])
@@ -153,6 +159,7 @@ def assess(observation: dict) -> dict:
                                       'file': 'Multiprotocol/' + file, 'function': function},
                            'prediction_evidence': {'kind': 'SOURCE_DERIVED', 'identity_evidence_id': evidence,
                                                    'identity_kind': kind, 'capture_id': observation.get('capture_id'),
+                                                   'capture_sha256': capture_sha,
                                                    'data_level': observation.get('data_level', 'UNKNOWN'),
                                                    'stock_transmitter_validated': False},
                            'missing_inputs': missing, 'operational_address_hex': address,
@@ -198,6 +205,7 @@ def assess(observation: dict) -> dict:
                        'prediction_evidence': {'kind': 'SOURCE_DERIVED_FROM_OBSERVED_BIND',
                                                'identity_evidence_id': bind_ev,
                                                'capture_id': observation.get('capture_id'),
+                                                   'capture_sha256': capture_sha,
                                                'data_level': observation.get('data_level', 'UNKNOWN'),
                                                'stock_transmitter_validated': False},
                        'missing_inputs': bind_missing, 'operational_address_hex': None,
@@ -262,6 +270,7 @@ def assess(observation: dict) -> dict:
                                       'file': 'Multiprotocol/' + file, 'function': function},
                            'prediction_evidence': {'kind': 'SOURCE_DERIVED', 'identity_evidence_id': evidence_id,
                                                    'capture_id': observation.get('capture_id'),
+                                                   'capture_sha256': capture_sha,
                                                    'data_level': observation.get('data_level', 'UNKNOWN'),
                                                    'stock_transmitter_validated': False},
                            'missing_inputs': missing, 'operational_address_hex': None,
@@ -312,7 +321,10 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('observation_json', type=Path)
     args = ap.parse_args()
-    print(json.dumps(assess(json.loads(args.observation_json.read_text())), indent=2))
+    print(json.dumps(assess(json.loads(args.observation_json.read_text(encoding='utf-8-sig'))), indent=2))
+
+
+
 
 
 

@@ -16,6 +16,11 @@ def candidate(report, family, subtype):
 
 
 class Models(unittest.TestCase):
+    def test_stable_host_package_import(self):
+        sys.path.insert(0, str(HERE))
+        from protocol_models import assess as service_assess
+        self.assertEqual(service_assess({'identity_hex': '12213456', 'identity_evidence_id': 'id'})['schema'],
+                         'hdng-source-prediction/1')
     def test_census_complete_and_reproducible(self):
         c = build()
         self.assertEqual((c['protocol_count'], c['subtype_record_count']), (107, 280))
@@ -71,7 +76,7 @@ class Models(unittest.TestCase):
         self.assertIn('identity_compatible_with_source_rule', candidate(bad, 'CX10', 'common')['missing_inputs'])
 
     def test_recorded_decoded_payload_bind_is_not_rf_confirmation(self):
-        capture = HERE.parent.parent / 'research/UPSTREAM_MOD4_CENSUS/NEWLY_RECOVERED_PRIMARY_CAPTURES/user_own_f35_public_attachments/1231_36495742_TX1_080092_XN297Dump_AUTO_2026-10-02.1.txt'
+        capture = HERE / 'protocol_models/fixtures/recorded_bind_ad513d4f.txt'
         # The original public text is a decoded-payload log. Its filename is never model input.
         self.assertEqual(hashlib.sha256(capture.read_bytes()).hexdigest(),
                          'ad513d4f3d6cfb2c1a52537a004b840e68ae23d70731f249b08fbfd899f3c2a8')
@@ -142,6 +147,25 @@ class Models(unittest.TestCase):
         del obs['mprotocol_seed_evidence_id']
         with self.assertRaises(ValueError):
             assess(obs)
+    def test_feedback_requires_resolution_not_just_more_acquisition(self):
+        base = {'identity_hex': '12213456', 'identity_evidence_id': 'id-1',
+                'capture_id': 'capture-1', 'data_level': 'DECODED_PAYLOAD'}
+        first = assess(base)
+        self.assertEqual(candidate(first, 'CX10', 'common')['status'], 'hypothesis')
+        self.assertTrue(first['ranked_experiments'])
+        with_support = dict(base, channels=[{'channel': 5, 'phase': 'operational',
+                                             'domain': 'NRF24_1MHZ_INDEX', 'evidence_id': 'rf-1'}])
+        supported = assess(with_support)
+        self.assertEqual(candidate(supported, 'CX10', 'common')['status'], 'hypothesis')
+        self.assertIsNone(supported['selected_protocol'])
+        with_conflict = dict(base, channels=with_support['channels'] +
+                             [{'channel': 120, 'phase': 'operational',
+                               'domain': 'NRF24_1MHZ_INDEX', 'evidence_id': 'rf-2'}])
+        contradicted = assess(with_conflict)
+        cx = candidate(contradicted, 'CX10', 'common')
+        self.assertEqual(cx['status'], 'contradicted')
+        self.assertEqual(cx['contradictions'][0]['evidence_id'], 'rf-2')
+        self.assertEqual(contradicted['unknown_protocol']['status'], 'open')
     def test_invalid_evidence_and_determinism(self):
         for obs in ({'identity_hex': '1234'},
                     {'bind_payload_hex': 'a0000000000800b1'},
@@ -156,6 +180,10 @@ class Models(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+
+
 
 
 
