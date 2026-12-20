@@ -608,8 +608,10 @@ class Engine:
         """shortest capture (bytes after the configured sync) that holds the whole checked frame / coded block"""
         cell = cell or self.k["cell"]
         if cell.get("kind") == "xn297":
-            # address + (packet control field) + payload + CRC-16 after the 24-bit chip preamble
-            return min(32, cell["address_bytes"] + cell["payload_bytes"] + 2 + (2 if cell["enhanced"] else 0) + 1)
+            # the nRF24's whole 32-byte window: the frame length was measured on the frames that established the framing
+            # (often the transmitter alone / bind), and the bound link can send longer payloads (first hardware session:
+            # an 8-byte bind payload; 12-byte link payloads are usual in this family). A shorter capture would cut them.
+            return 32
         if cell.get("kind") == "plain":
             end = max([cell["frame_end_rel_bits"]] + [v["frame_end_rel_bits"] for v in self.k.get("cell_variants", [])])
             return self.model.min_capture_bytes(end + (8 if cell.get("align") == "preamble" else 0))
