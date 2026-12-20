@@ -1,0 +1,76 @@
+ok   allowed: 'info'
+ok   allowed: 'stop'
+ok   allowed: 'chip cc2500'
+ok   allowed: 'chip nrf24'
+ok   allowed: 'preset nrf250k'
+ok   allowed: 'phy 250000'
+ok   allowed: 'phy 125000 62500 232000'
+ok   allowed: 'ch 52'
+ok   allowed: 'chplan 2400000000 1000000'
+ok   allowed: 'sync e7e7e7e7'
+ok   allowed: 'sync none'
+ok   allowed: 'sync 710f55'
+ok   allowed: 'rxraw 32 75'
+ok   allowed: 'rssiscan 0 83 150 70'
+ok   allowed: 'rssitrace 3000 70 30'
+ok   rejected: 'tx 1'
+ok   rejected: 'txp 10'
+ok   rejected: 'txraw aabb'
+ok   rejected: 'txrxraw aa'
+ok   rejected: 'timing 1'
+ok   rejected: 'fasst'
+ok   rejected: 'fasstest'
+ok   rejected: 'sfhss'
+ok   rejected: 'tfhss'
+ok   rejected: 'fhtx'
+ok   rejected: 'ack 1'
+ok   rejected: 'pwr 7'
+ok   rejected: 'peek 0'
+ok   rejected: 'poke 0 1'
+ok   rejected: 'ovr 1'
+ok   rejected: 'hang'
+ok   rejected: 'sched 1'
+ok   rejected: 'START'
+ok   rejected: 'BIND 3'
+ok   rejected: 'INIT'
+ok   rejected: 'SET mode LIVE'
+ok   rejected: 'MOTORS_DISCONNECTED CONFIRMED'
+ok   rejected: 'xn 1 1 0 0 1'
+ok   rejected: 'xaddr c7953cbba5'
+ok   rejected: 'nrf 1'
+ok   rejected: 'esb 1'
+ok   rejected: 'rx'
+ok   rejected: 'rx 32'
+ok   rejected: 'info; tx 1'
+ok   rejected: 'stop\ntx 1'
+ok   rejected: 'chip cc2500 tx'
+ok   rejected: 'sync e7e7e7e7 cfcfcfcf'
+ok   rejected: 'rxraw 32 75 tx'
+ok   rejected: 'ch 52\rtx'
+ok   rejected: ''
+ok   rejected: ' info'
+ok   rejected: 'INFO'
+ok   rejected: 'chip sx1276'
+ok   rejected: 'preset nrf2mble'
+ok   rejected: 'rxraw 100 75'
+ok   rejected: 'sync zz'
+ok   rejected: 'bind'
+ok   rejected: 'reset'
+ok   rejected: 'dfu'
+ok   rejected: 'reboot'
+ok   no rejected line reached the transport (45 attempts)
+ok   refused: mpm-v2 bench
+ok   refused: firmware reporting tx=maybe
+ok   refused: tripped transmit guard
+ok   silent port -> NoResponse
+ok   simulated module identifies as receive-only
+ok   1 Mbit/s preamble capture: refused as an instrument limit, not 'nothing on air'
+ok   64-byte capture: refused as an instrument limit
+ok   quiet channel: completed with no captures (no sync), not refused
+ok   active channel: frames through carrier-sense + host correlator (10)
+ok   energy survey 0..83 completed on the CC2500
+ok   CC2500 absent: 125 kbit/s refused (no chip for it)
+ok   CC2500 absent: survey falls back to the nRF24L01 with its limit stated
+ok   module unplugged during a run: no_response (got no_response)
+ok   every line sent in this test is on the allowlist (45 lines)
+FAILURES: 0

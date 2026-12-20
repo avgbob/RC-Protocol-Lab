@@ -34,6 +34,17 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "blindrf"), os.path.join(HERE, "..", "third_party")]
 import analysis as an  # noqa: E402
+
+
+def _capture_ng():
+    """capture_ng.engine_bridge, or None when the package is not there (engine copies without it keep working)"""
+    d = os.path.join(HERE, "..", "capture_ng")
+    if not os.path.isdir(d):
+        return None
+    if d not in sys.path:
+        sys.path.append(d)
+    import engine_bridge  # noqa: PLC0415
+    return engine_bridge
 import fec_search as fs  # noqa: E402
 import session as bs  # noqa: E402
 from calibration import InstrumentModel  # noqa: E402
@@ -352,13 +363,42 @@ class Engine:
             self.set_phase(phase, prompt)
             return self.acquire(q, req, reason + " (operator action during the capture)")
         import threading
+        nb = _capture_ng()
+        ng = nb is not None and nb.store_of(self.inst) is not None
+        if ng:      # continuous reader: the capture must still cover the full action after the prompt
+            req = dict(req, seconds=(req.get("seconds") or self.secs) + nb.ARM_LEAD_S)
         box = {}
         th = threading.Thread(target=lambda: box.update(r=self.acquire(q, req, reason + " (armed before the operator action)")))
         th.start()
         time.sleep(1.0)
+        self._now_host = nb.mark_prompt(self.inst, phase, prompt) if ng else None
         self.set_phase(phase, prompt + " (the capture is already running)")
         th.join()
         return box["r"]
+
+    def ng_action(self, aid, ch, secs):
+        """with the continuous reader: the action frames cut on the module clock from the prompt on (capture_ng), with
+        the evidence state on the acquisition record; None on other instruments (the capture's own lines are used)"""
+        nb = _capture_ng()
+        now = getattr(self, "_now_host", None)
+        self._now_host = None
+        if nb is None or now is None:
+            return None
+        got = nb.action_segment(self.inst, now, secs, ch)
+        if got is None:
+            return None
+        lines, pre_lines, ev = got
+        rec = next((r for r in self.acq if r["id"] == aid), None)
+        if rec is not None:
+            rec["capture_ng"] = ev
+            rec["lines_capture_flow"] = rec.get("lines")
+            rec["lines"] = len(lines)
+        caps = an.parse_raw(lines)
+        for c in caps:
+            c["_sync"] = self.k.get("sync")
+            c["_alt"] = self.k.get("sync_alt")
+            c["_aid"] = aid
+        return caps
 
     # ================================================================== Q1 / Q2 energy
     SURVEYS = [  # (dwell ms, threshold dBm, operator instruction): the second is taken only if the first is unclear
@@ -1345,6 +1385,9 @@ class Engine:
             aid, caps, res = self.raw("Q9 fields", ch, self.k["sync"], nb, "guided step %s=%s (attempt %d)" % (cname, pos, attempt + 1),
                                       seconds=secs, during=("link_%s_%s" % (cname, pos), "NOW: " + instr),
                                       extra={"continue_previous": True, "segment": "action"} if cont else None)
+            ng_caps = self.ng_action(aid, ch, secs)
+            if ng_caps is not None:
+                caps = ng_caps
             out, st = self.transfer(caps)
             q = dict(link_quality(caps, st), ch=ch, step="%s=%s" % (cname, pos), attempt=attempt + 1)
             # does the recording answer the experiment: did the requested control change the frames?

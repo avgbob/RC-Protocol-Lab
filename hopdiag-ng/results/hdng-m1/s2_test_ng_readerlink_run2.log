@@ -1,0 +1,11 @@
+PASS legacy Link: receive-only firmware identified
+PASS legacy Link, host busy 8 s between pre-action and action: the module dropped 124290 bytes of lines
+PASS ReaderLink: receive-only firmware identified through the same commands
+PASS ReaderLink capture of 2 s: 365 @raw lines, outcome completed
+PASS ReaderLink, host busy 8 s: usbdrop 0 in both captures (the reader kept reading)
+PASS engine recut: 1080 action frames, none on the air before NOW (ground truth)
+PASS the capture flow's own action lines still start with 1648 frames from before NOW (backlog)
+FAIL evidence on the acquisition record: coverage 1.00, usbdrop None, pre-prompt 0
+PASS legacy transcript written from the store: 3622 lines in both
+PASS the transcript replays through the segmenter to the same action segment (1080 frames)
+RESULT FAIL 1

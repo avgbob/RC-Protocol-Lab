@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/user/work/rcpl-baseline/hopdiag-ng/host/tests/test_engine.py", line 18, in <module>
+    UNIT = sys.argv[1]
+           ~~~~~~~~^^^
+IndexError: list index out of range

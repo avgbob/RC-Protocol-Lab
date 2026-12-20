@@ -143,3 +143,63 @@ def host_with_stalls(mod, core, until_t, stalls, poll_s=0.01):
         mod.advance(nt)
         if not any(a <= nt < b for a, b in stalls):
             core.feed(mod.host_read(), mod.t)
+
+
+class SimTransport:
+    """a SimModule behind the transport interface of the continuous reader, running on a virtual clock that advances
+    `speed` times faster than real time (so a 6-minute wait takes 18 s at speed 20). Pass `clock` to the reader so the
+    store's host times are virtual too. `cut()` makes the next read fail (port lost); `factory()` hands out the same
+    module again for a reconnect (the module keeps running, as a USB re-enumeration without reset would)."""
+
+    def __init__(self, mod, speed=1.0, read_stall=None):
+        import threading
+        self.mod = mod
+        self.speed = speed
+        self.t0 = time_monotonic()
+        self.v0 = mod.t
+        self.lock = threading.RLock()
+        self.cut_pending = False
+        self.closed = False
+        self.read_stall = read_stall          # callable(virtual_t) -> True while the host must not read
+
+    def clock(self):
+        return self.v0 + (time_monotonic() - self.t0) * self.speed
+
+    def read_chunk(self, timeout):
+        import time as _t
+        _t.sleep(min(timeout, 0.002))
+        with self.lock:
+            if self.closed:
+                raise OSError("port closed")
+            self.mod.advance(self.clock())
+            if self.cut_pending:
+                self.cut_pending = False
+                self.closed = True
+                self.mod.host_read()          # what the host-side buffer held is gone with the port
+                raise OSError("device disconnected")
+            if self.read_stall and self.read_stall(self.mod.t):
+                return b""
+            return self.mod.host_read()
+
+    def write(self, b):
+        with self.lock:
+            if self.closed:
+                raise OSError("port closed")
+            for line in b.decode("ascii").splitlines():
+                self.mod.host_write(line)
+
+    def close(self):
+        self.closed = True
+
+    def cut(self):
+        self.cut_pending = True
+
+    def factory(self):
+        with self.lock:
+            self.closed = False
+            return self
+
+
+def time_monotonic():
+    import time as _t
+    return _t.monotonic()

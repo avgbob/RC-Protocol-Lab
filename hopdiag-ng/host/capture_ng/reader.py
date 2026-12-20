@@ -64,6 +64,7 @@ class RawStore:
         self._recs = []
         self._cv = threading.Condition()
         self._sink = open(sink_path, "a", encoding="utf-8") if sink_path else None
+        self._listeners = []
         if self._sink and self._sink.tell() == 0:
             self._sink.write(json.dumps({"format": STORE_FORMAT}) + "\n")
 
@@ -76,8 +77,18 @@ class RawStore:
             if self._sink:
                 self._sink.write(json.dumps(rec, sort_keys=True) + "\n")
                 self._sink.flush()
+            for fn in self._listeners:
+                try:
+                    fn(rec)
+                except Exception:  # noqa: BLE001  (a failing transcript writer must not stop the reader)
+                    pass
             self._cv.notify_all()
             return rec
+
+    def add_listener(self, fn):
+        """fn(record) is called for every new record, in store order, from the appending thread"""
+        with self._cv:
+            self._listeners.append(fn)
 
     def __len__(self):
         with self._cv:

@@ -424,7 +424,16 @@ class Runner(threading.Thread):
             except Exception:  # noqa: BLE001
                 pass
         tf = self._own("file", open(self.session.transcript_path(), "a", encoding="utf-8", buffering=1))
-        self.link = L.Link(L.SerialTransport(self.port), tf)
+        if os.environ.get("HDNG_LEGACY_LINK") == "1":
+            self.link = L.Link(L.SerialTransport(self.port), tf)
+        else:
+            # one reader thread owns the port and stores every line (capture_ng); the instrument and the engine use the
+            # same Link interface on top of it. The raw store is kept next to the transcript.
+            sys.path.append(os.path.join(HOST, "capture_ng"))
+            import readerlink as RL  # noqa: PLC0415
+            port = self.port
+            store = os.path.join(os.path.dirname(self.session.transcript_path()), "raw_store.jsonl")
+            self.link = RL.ReaderLink(lambda: L.SerialTransport(port), tf, store_path=store)
         self._own("link", self.link)
         inst = IN.Irx4Instrument(self.link, experimental=self.experimental)      # raises unless receive-only firmware
         if inst.identity.get("sim") or inst.identity.get("fw") in (None, "none"):

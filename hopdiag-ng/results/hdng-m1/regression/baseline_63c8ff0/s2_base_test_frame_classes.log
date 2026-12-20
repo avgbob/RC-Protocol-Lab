@@ -1,0 +1,14 @@
+PASS operational class among 700 short and 20 control frames: 9-byte ({0: {'frames': 300, 'distinct': 1}, 1: {'frames': 400, 'distinct': 3}, 9: {'frames': 20, 'distinct': 20}})
+PASS a longer constant class does not win
+PASS too few frames: no class
+PASS step frames: the operational class only
+PASS quality counts the operational class (20), the 700 short frames are reported apart
+PASS a capture of 700 short frames and 6 control frames is weak, not good (weak)
+PASS movement compares operational frames: byte 1 moved
+PASS session finished (finished None)
+PASS frame classes: operational 10-byte, 1-byte frames kept apart: {'1': {'frames': 2854, 'distinct': 2}, '10': {'frames': 750, 'distinct': 192}}
+PASS hop inventory over every channel: operational-class frames of d13b5ac273 per channel (0.4 s each): {51: 35, 52: 37, 53: 267, 54: 267, 55: 266}; kept (>= 2/3 of the best or >= 3 frames): [53]; al
+PASS guided steps not on the channel full of short frames (ch 53): [36]
+PASS every position useful and moved: [('throttle=half', 'useful'), ('throttle=full', 'useful'), ('elevator=left', 'useful'), ('elevator=right', 'useful')]
+PASS controls attributed: bytes following each control: {'throttle': [5], 'elevator': [6]}; bytes changing with several controls (checks / mixes):
+FAILURES: 0
