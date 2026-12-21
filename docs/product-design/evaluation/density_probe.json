@@ -1,0 +1,58 @@
+{
+ "current_app_caps": {
+  "base_font_px": 15,
+  "median_row_px": 76.25,
+  "rows": 10,
+  "chrome_top_px": 48,
+  "nav_destinations": 7
+ },
+ "current_app_hw": {
+  "base_font_px": 15,
+  "median_row_px": null,
+  "rows": 0,
+  "chrome_top_px": 48,
+  "nav_destinations": 7
+ },
+ "concept_a_inventory": {
+  "base_font_px": 13,
+  "median_row_px": 26.390625,
+  "rows": 9,
+  "chrome_top_px": 44,
+  "nav_destinations": 12
+ },
+ "concept_a_firmware": {
+  "base_font_px": 13,
+  "median_row_px": 29.5,
+  "rows": 7,
+  "chrome_top_px": 44,
+  "nav_destinations": 12
+ },
+ "concept_b_inventory": {
+  "base_font_px": 13.5,
+  "median_row_px": 29.125,
+  "rows": 9,
+  "chrome_top_px": 74,
+  "nav_destinations": 12
+ },
+ "concept_b_firmware": {
+  "base_font_px": 13.5,
+  "median_row_px": 47.25,
+  "rows": 7,
+  "chrome_top_px": 74,
+  "nav_destinations": 12
+ },
+ "concept_c_inventory": {
+  "base_font_px": 14,
+  "median_row_px": 33.84375,
+  "rows": 9,
+  "chrome_top_px": 46,
+  "nav_destinations": 12
+ },
+ "concept_c_firmware": {
+  "base_font_px": 14,
+  "median_row_px": 36.25,
+  "rows": 7,
+  "chrome_top_px": 46,
+  "nav_destinations": 12
+ }
+}

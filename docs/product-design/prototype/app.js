@@ -13,7 +13,7 @@ const store = {get(k, d) {try {return JSON.parse(localStorage.getItem("pl." + k)
 /* ------------------------------------------------------------------ state (survives preset/concept switches) */
 const S = {
   concept: new URLSearchParams(location.search).get("concept") || store.get("concept", "a"),
-  theme: new URLSearchParams(location.search).get("theme") || store.get("theme", "dark"),
+  theme: new URLSearchParams(location.search).get("theme") || store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   preset: new URLSearchParams(location.search).get("preset") || store.get("preset", "research"),
   project: store.get("project", "P-ALIGN"),
   inv: {view: "list", kind: "all", q: ""},
@@ -350,7 +350,7 @@ function wire() {
   $$("[data-kind]").forEach(b => b.onclick = () => {S.inv.kind = b.dataset.kind; render()});
   $$("[data-view]").forEach(b => b.onclick = () => {S.inv.view = b.dataset.view; render()});
   const ex = $("#expDev"); if (ex) ex.onclick = () => {const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(L.devices, null, 1)], {type: "application/json"})); a.download = "inventory-export.json"; a.click()};
-  const rec = $("#caprec"); if (rec) rec.onclick = () => authorize("Start receive-only capture", `I approve receive-only capture on ${S.cap.inst}`, () => {S.cap.running = true; S.cap.t = 0; S.cap.frames = []; S.cap.timer = setInterval(capTick, 250); render()});
+  const rec = $("#caprec"); if (rec) rec.onclick = () => authorize("Start receive-only capture", `I approve receive-only capture on ${S.cap.inst}`, () => {S.cap.running = true; S.cap.t = 0; S.cap.frames = []; S.cap.timer = setInterval(capTick, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1000 : 250); render()});
   const ch = $("#capch"); if (ch) ch.onchange = e => {S.cap.ch = +e.target.value; render()};
   const nx = $("#expnext"); if (nx) nx.onclick = () => S.exp.step === 2 ? authorize("Authorize recording step", "I approve receive-only capture on INS-0001 and INS-0002", () => {S.exp.step++; render()}) : (S.exp.step++, render());
   $$("[data-chk]").forEach(c => c.onchange = () => {S.exp.checks["w" + c.dataset.chk] = c.checked});

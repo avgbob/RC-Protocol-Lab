@@ -226,3 +226,4 @@ body:not([data-preset=learn]) .p-learn{display:none!important}
 }
 .skip{position:absolute;left:8px;top:-40px;z-index:200;background:var(--panel);color:var(--ink);border:2px solid var(--focus);padding:6px 10px;border-radius:var(--r)}
 .skip:focus{top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

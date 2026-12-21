@@ -17,12 +17,12 @@ window.LAB = {
        {k: "Bind channel", v: "28", prov: "verified", src: "hopdiag-ng/profiles/f35_v13.json (bindch)"},
        {k: "Bind address", v: "C7 95 3C BB A5", prov: "verified", src: "hopdiag-ng/profiles/f35_v13.json (bindaddr)"},
        {k: "A0 period (observed)", v: "15,919 µs", prov: "inferred", src: "A048 grid fit, takeover/alignment-completion"},
-       {k: "Battery", v: "1S 3.7 V (label)", prov: "operator"}],
+       {k: "Battery", v: "1S 3.7 V (example)", prov: "simulated"}],
      notes: "Example note (simulated): propeller removed for bench work.", maintenance: [{d: "2026-12-19", t: "Example entry: propeller removed; motors disconnected", prov: "simulated"}]},
-    {id: "AC-0002", kind: "aircraft", model: "SAYZON / Park10 F-35", instance: "unit 2", rev: "unknown", prov: "operator",
+    {id: "AC-0002", kind: "aircraft", model: "SAYZON / Park10 F-35", instance: "unit 2", rev: "unknown", prov: "simulated",
      protocol: "SGF22 sub 5 (F35)", status: "spare", tags: ["F-35", "SGF22"], location: "Cabinet 2", specs: [
        {k: "Radio family", v: "XN297 (nRF24L01-compatible)", prov: "verified", src: "hopdiag-ng/profiles/f35_v13.json"}],
-     notes: "Second instance of the same model; never bound in the lab.", maintenance: []},
+     notes: "SIMULATED second instance, added to show how two units of one model are recorded.", maintenance: []},
     {id: "AC-0003", kind: "aircraft", model: "SAYZON P-51", instance: "unit 1", rev: "unknown", prov: "operator",
      protocol: "SGF22 sub 5 (F35 family)", status: "in use", tags: ["P-51", "SGF22", "R2"], location: "Bench A", specs: [
        {k: "Stock bind payload (A0)", v: "a0 09 0b 81 00 + 3 identity bytes", prov: "verified", src: "takeover/alignment-repair/PACKET_BOUNDARY.md"}],
@@ -30,7 +30,7 @@ window.LAB = {
     {id: "TX-0001", kind: "transmitter", model: "FrSky Taranis Q X7 (EdgeTX)", instance: "unit 1", rev: "", prov: "operator",
      status: "in use", tags: ["EdgeTX", "external module bay"], location: "Bench A", specs: [
        {k: "Layout profile", v: "Q X7 (from FrSky manuals)", prov: "verified", src: "hopdiag-ng/app/ux/transmitter.js"},
-       {k: "Stick mode", v: "Mode 2", prov: "operator"}], notes: "", maintenance: []},
+       {k: "Stick mode", v: "Mode 2 (example)", prov: "simulated"}], notes: "", maintenance: []},
     {id: "RF-0001", kind: "rf-module", model: "iRangeX IRX4 Plus 4-in-1", instance: "module A (MULTI)", rev: "STM32F103CB", prov: "operator",
      status: "in use", tags: ["MULTI", "P51 R2"], location: "in TX-0001 bay", firmware: "FW-R2", specs: [
        {k: "MCU", v: "STM32F103CB", prov: "verified", src: "hopdiag-ng/host/irx4/caps/irx4-plus-hdng-rx.json"},
