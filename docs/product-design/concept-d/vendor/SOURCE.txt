@@ -1,0 +1,7 @@
+# Vendored, unchanged, from claude/unified-protocol-lab-takeover @ d1b3e9a hopdiag-ng/app/ux/
+# These files originate in design/unified-protocol-lab-ux (b8d0cd6) and are already in the takeover.
+# Concept D uses them as-is to prove they migrate unchanged. sha256:
+f64b23b632771d6fb8a8e83d9b579c540dfb3e76bc1e285ac54e3150d2311d18  guidance.js
+7e3dad2e08cc0e0d6d4989745e2febc990e9cb19a38c0905e350ce7d48e16ef4  instructions.js
+b828cc23738ceff018ecc025ae3f3314edf1300c64f596b1b781f2fd70c203c1  transmitter.js
+6649736821dfb77ad39f3e1af0be2aa70eabcc68cb89777f954e97d3e20ffdc5  tokens.css
