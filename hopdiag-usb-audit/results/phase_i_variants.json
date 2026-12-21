@@ -20,9 +20,9 @@
  {
   "variant": "ctl-on",
   "binary": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
-  "bytes": 67636,
-  "sha256": "dde15e31a0d47a2f7a5557b96f565c75c6943f378e5f1301f3a2659f43153499",
-  "headroom": 53172,
+  "bytes": 67716,
+  "sha256": "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc",
+  "headroom": 53092,
   "define": "#define P51_USB_CONTROL",
   "source": "hopdiag-usb-audit/fw/control-src/Multiprotocol"
  }

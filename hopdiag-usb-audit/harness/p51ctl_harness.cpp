@@ -28,7 +28,9 @@ int h_pending_in() { return (int)H_in.size(); }
 // one service call as the glue does it: poll, raise the restart flag, hand over the reply
 int h_service(char *out, int max)
 {	out[0] = 0;
+	const bool had = p51ctl::S.out_len;
 	int r = p51ctl::poll() ? 1 : 0;
+	if(!had && p51ctl::S.out_len) r = 2;
 	if(p51ctl::S.restart_req && !H_flag) { H_flag = true; H_restarts++; }
 	if(!H_host) { p51ctl::out_drop(); return r; }
 	const char *p; uint8_t a = p51ctl::out_avail(p); int n = 0;
