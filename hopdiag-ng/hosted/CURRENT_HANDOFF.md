@@ -4,7 +4,7 @@ Branch: `grok/hosted-protocol-lab`. Not merged. `main` was not modified. Firmwar
 
 Please review and integrate. Do not treat the Dockerfile as a running service.
 
-This branch now contains takeover `7e1e636` (issue #4 checksum, combined regression logs, review ZIP). The hosted work was written on `9450b50` and merged forward. The only conflicts were the H-record checksum helper and its fixtures.
+This branch now contains takeover `884eee8` (which includes `7e1e636`: issue #4 checksum, combined regression logs, review ZIP, then the P51 timing-instrumentation commit). The hosted work was written on `9450b50` and merged forward. The only conflicts were the H-record checksum helper and its fixtures. The timing sources were not edited here and were not built or run.
 
 ## Checksum boundary (issue #4)
 

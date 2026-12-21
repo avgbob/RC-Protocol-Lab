@@ -1,6 +1,6 @@
 # Test results
 
-Environment: this sandbox, after merging `claude/unified-protocol-lab-takeover` at `7e1e636` into `grok/hosted-protocol-lab`. Docker was not installed (`command -v docker` failed). No container was built or started. No serial device was opened. No RF or firmware command was sent. Playwright Chromium was launched for the browser tests.
+Environment: this sandbox, after merging `claude/unified-protocol-lab-takeover` at `7e1e636` into `grok/hosted-protocol-lab`. A later merge of takeover `884eee8` (timing instrumentation) did not change `hopdiag-ng`, so these suites were not run again for that commit. Docker was not installed (`command -v docker` failed). No container was built or started. No serial device was opened. No RF or firmware command was sent. Playwright Chromium was launched for the browser tests.
 
 | Command | Result |
 | --- | --- |
