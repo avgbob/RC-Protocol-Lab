@@ -1,0 +1,26 @@
+Auto-merging hopdiag-ng/app/hdng_app.py
+Auto-merging hopdiag-ng/app/ui.html
+CONFLICT (content): Merge conflict in hopdiag-ng/app/ui.html
+Auto-merging hopdiag-ng/hosted/SECURITY_MODEL.md
+CONFLICT (content): Merge conflict in hopdiag-ng/hosted/SECURITY_MODEL.md
+Auto-merging hopdiag-ng/hosted/jobs.py
+CONFLICT (content): Merge conflict in hopdiag-ng/hosted/jobs.py
+Auto-merging hopdiag-ng/hosted/server.py
+CONFLICT (content): Merge conflict in hopdiag-ng/hosted/server.py
+Auto-merging hopdiag-ng/hosted/store.py
+CONFLICT (content): Merge conflict in hopdiag-ng/hosted/store.py
+Auto-merging hopdiag-ng/hosted/tests/test_hosted_api.py
+CONFLICT (content): Merge conflict in hopdiag-ng/hosted/tests/test_hosted_api.py
+Automatic merge failed; fix conflicts and then commit the result.
+hopdiag-ng/app/ui.html
+hopdiag-ng/hosted/SECURITY_MODEL.md
+hopdiag-ng/hosted/jobs.py
+hopdiag-ng/hosted/server.py
+hopdiag-ng/hosted/store.py
+hopdiag-ng/hosted/tests/test_hosted_api.py
+hopdiag-ng/app/ui.html 1
+hopdiag-ng/hosted/SECURITY_MODEL.md 1
+hopdiag-ng/hosted/jobs.py 3
+hopdiag-ng/hosted/server.py 8
+hopdiag-ng/hosted/store.py 2
+hopdiag-ng/hosted/tests/test_hosted_api.py 1

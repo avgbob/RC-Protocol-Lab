@@ -1,0 +1,3 @@
+REPRODUCED     P2-001 cancelled abandoned job: status after recovery=queued; next enqueue blocked (the analysis queue is full. Wait for a job to finish.)
+REPRODUCED     P2-002 stale worker result: second claim=same job; status after the stale finish=succeeded
+REPRODUCED     P2-004 HOSTED_MAX_STORE_BYTES: server.py never reads HOSTED_MAX_STORE_BYTES

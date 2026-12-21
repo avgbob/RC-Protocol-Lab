@@ -1,0 +1,15 @@
+ok   the page still has no serial write path
+ok   the page warns that opening a port can drop DTR
+ok   a refused serial permission opens nothing
+ok   a line without a newline is not shown as a record
+ok   a selected port is labeled as a contributor capture
+ok   clocks stay labeled as not RF time
+ok   the saved hash is the original joined bytes
+ok   stop closes the port and does not write
+FAIL reconnect reads the mock port again
+ok   a closed page can recover the IndexedDB buffer
+ok   a long read pauses instead of growing without a limit
+ok   a disconnect keeps the bytes already read
+ok   submission still requires the exact consent sentence
+ok   a capture stops at the duration limit
+SERIAL SIM FAILED

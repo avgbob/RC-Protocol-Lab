@@ -1,0 +1,33 @@
+ok   P2-007 the default Compose file does not interpolate POSTGRES_PASSWORD
+ok   P2-007 PostgreSQL is a separate Compose file
+ok   P2-007 the postgres overlay still rejects a missing or empty password
+ok   P2-007 deploy.sh does not start PostgreSQL
+ok   HOSTED_MAX_STORE_BYTES is the same configurable value on the API and the worker
+ok   changing HOSTED_MAX_STORE_BYTES changes admission of the same bytes
+ok   compose-smoke does not write or delete a developer .env
+ok   compose-smoke uses an isolated Compose project
+ok   compose-smoke does not tear down the default project volumes
+ok   compose-smoke still covers auth, upload, cancel, recovery, restart, and backup
+ok   P2-008 a stopped worker does not run analysis and the request stays bounded
+ok   P2-008 the compatibility route waits for the worker thread and does not analyze itself
+ok   P2-008 _wait_for_job only polls
+ok   P2-009 a normal restore publishes the snapshot and leaves unrelated files
+ok   P2-009 a traversal member does not write outside the destination
+ok   P2-009 an absolute member is rejected and writes nothing
+ok   P2-009 a symlink blob is not extracted or followed
+ok   P2-009 a hardlink member is rejected
+ok   P2-009 a device member is rejected
+ok   P2-009 unexpected member names are rejected
+ok   P2-009 a corrupted blob is not published
+ok   P2-009 an existing store is not modified
+ok   P2-009 a failed restore does not delete a pre-existing manifest
+restore was interrupted. Nothing was restored.
+ok   P2-009 restore stages and can be interrupted before publication
+restore was interrupted. Nothing was restored.
+ok   P2-009 an interruption during publication rolls back only restored files
+lab.sqlite is not a regular file. Nothing was backed up.
+ok   P2-009 backup refuses a symlink lab.sqlite
+blob 2ef947f5fc4a1f0389f6fa5d0305780fc8ee0145bdda74b1f57bf2eb1e8c4b0e is not a regular file. Nothing was copied.
+ok   P2-009 backup refuses a symlink blob
+ok   P2-009 a concurrent submission is either in a verified snapshot or the backup fails closed
+PHASE2 REVIEW2 PASSED

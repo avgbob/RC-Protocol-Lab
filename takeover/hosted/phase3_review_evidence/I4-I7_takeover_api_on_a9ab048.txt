@@ -1,0 +1,45 @@
+ok   native reader is read-only bytes
+ok   native reader refuses a write
+ok   simulated instrument replays fixture bytes
+ok   compose does not mount the docker socket or request a GPU
+FAIL PostgreSQL is an optional profile, not the default stack
+ok   Postgres schema keeps captures out of rows
+ok   the hosted service does not construct a serial port
+ok   health is read-only and unauthenticated
+ok   the API requires the page token
+ok   the simulated instrument is the labeled one-trial fixture
+ok   a declared hash that does not match stores nothing
+ok   authorized evidence preserves the original bytes
+ok   a job without the authorization sentence is refused
+ok   an authorized job is queued
+ok   the worker runs the queued job
+ok   the hosted job selects the 3.1 analyzer
+ok   the hosted result names its deployment and the original hash
+ok   the hosted report matches direct execution
+ok   a nonzero analyzer exit stays a failed job even though a report exists
+ok   a queued job can be cancelled before it starts
+ok   a cancelled job is not later marked successful
+ok   agent tools are not serial tools
+ok   an agent cannot open a serial port
+ok   a proposal that is not receive-only is not stored
+ok   a hypothesis can be recorded without running hardware
+ok   export contains the original blob bytes
+ok   an upload over the configured limit is refused
+ok   the separate worker process claims the job
+ok   the separate worker's result is successful only when the analyzer exits 0
+ok   DNS rebinding: a foreign Host never receives the page or its token
+ok   DNS rebinding: a foreign Host is refused on the API too
+ok   loopback Host names are served
+ok   a negative Content-Length is refused (no unbounded read)
+ok   a non-numeric Content-Length is a 400, not a 500
+FAIL deeply nested JSON is a 400, not a 500
+ok   /api/state does not disclose the server's storage path
+ok   export leaves no temporary directory behind
+Traceback (most recent call last):
+  File "/tmp/wt-g2/hopdiag-ng/hosted/tests/zz_takeover_api.py", line 300, in <module>
+    sys.exit(1 if main() else 0)
+                  ~~~~^^
+  File "/tmp/wt-g2/hopdiag-ng/hosted/tests/zz_takeover_api.py", line 240, in main
+    server.EXPORT_MAX, saved = 10, server.EXPORT_MAX
+                                   ^^^^^^^^^^^^^^^^^
+AttributeError: module 'server' has no attribute 'EXPORT_MAX'

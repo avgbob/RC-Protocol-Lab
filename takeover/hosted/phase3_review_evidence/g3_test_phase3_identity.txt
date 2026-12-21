@@ -1,0 +1,17 @@
+ok   Entra without simulation is refused
+ok   simulation without issuer, audience, and secret is refused
+ok   explicit simulation is the only external start
+ok   a valid simulated token maps the subject and role
+ok   wrong issuer is rejected
+ok   wrong audience is rejected
+ok   expired is rejected
+ok   not yet valid is rejected
+ok   unknown role is rejected
+ok   an alg change breaks the signature
+ok   external mode does not advertise a real provider
+ok   local login is disabled in external mode
+ok   a bearer token opens a session without a cookie
+ok   submission is attributed to the token subject
+ok   another contributor cannot see that evidence
+ok   the audit actor is the token username
+PHASE3 IDENTITY PASSED

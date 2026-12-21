@@ -40,6 +40,21 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## Hosted phase 3 INTEGRATED (operator 14:30): `03b1923` merged as `c7c0d21`
+
+- **Review:** `takeover/PR6_PHASE3_INTEGRATION_REVIEW.md`; evidence in `takeover/hosted/phase3_review_evidence/`.
+- **Reproduced on the historical commits:**
+  - the six original defects (`6cbc70e`);
+  - the four follow-ups (`858cc80`);
+  - I1–I7 on PR #6 `a9ab048` (6 files, 16 hunks; no UX; no `/ux/`; deep JSON → 500; no `EXPORT_MAX`).
+- **On the candidate:** every phase 2 and phase 3 regression PASSES.
+- **Combined regression on the committed merge: 41/41 PASS, none skipped.** This includes `run_all.sh` with the toolchain, `verify_stage6` against `0030585a`, the browser suites and `build_review_packages --check`.
+- **Not run here:** Docker Compose (no daemon) and PostgreSQL (`HOSTED_DATABASE_URL` unset). The operator reports Actions 50879443097 green for both.
+- **Firmware, control host, takeover evidence and contract schemas are unchanged by the merge.** No serial write or RF path was added.
+- **PR #6 is not merged. `main` is untouched.**
+- **Follow-up on the takeover side:** `p51ctl_model.py` needs Python ≥ 3.12 (nested f-string). Fixed in a separate commit.
+- **Non-blocking for Grok:** the `test_hosted_serial` reconnect check is racy (review §6).
+
 ## EXACT RESUME POINT (operator 14:03): USBCTL3 under these requirements
 
 **Attribution correction.** The R-01 to R-05 review was done by **another independent Claude session**, not

@@ -1,0 +1,24 @@
+ok   P2-001 an abandoned cancelled job becomes cancelled, not queued
+ok   P2-001 a cancelled abandoned job does not keep the queue slot
+ok   P2-002 claim returns a job id and an attempt id
+ok   P2-002 a new worker gets a different attempt id
+ok   P2-002 a stale worker cannot submit a result for the new attempt
+ok   P2-002 a stale worker cannot extend the new lease
+ok   P2-002 a stale worker cannot overwrite a terminal state
+ok   P2-003 backup and restore keep the evidence table and the original blob
+ok   P2-004 analyze refuses a capture the evidence store will not accept
+ok   P2-004 a capture inside the store cap is admitted
+ok   P2-004 the first job is queued
+ok   P2-004 analyze does not run outside the queue when the queue is full
+ok   P2-004 HOSTED_MAX_STORE_BYTES is enforced by the server process
+ok   P2-005 accounts exist
+ok   P2-005 a contributor cannot record a hypothesis
+ok   P2-005 MCP refuses the same call
+ok   P2-005 attribution is the authenticated account, not the supplied name
+ok   P2-005 evidence attribution stays with the authenticated contributor
+ok   P2-006 the image has no ENTRYPOINT that would swallow Compose commands
+ok   P2-006 the image starts the server by default and prepares a data directory for uid 10001
+ok   P2-006 Compose starts the API without a worker and starts the worker as its own process
+ok   P2-006 the worker does not inherit the API healthcheck
+ok   P2-006 the Compose smoke script covers auth, evidence, cancel, and backup
+PHASE2 REVIEW PASSED

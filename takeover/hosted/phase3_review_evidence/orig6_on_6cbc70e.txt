@@ -1,0 +1,15 @@
+FAIL p2_001 raised ValueError: too many values to unpack (expected 2)
+FAIL p2_002 raised ValueError: too many values to unpack (expected 2)
+FAIL P2-003 backup and restore keep the evidence table and the original blob
+FAIL p2_004 raised TypeError: serve() got an unexpected keyword argument 'queue_limit'
+ok   P2-005 accounts exist
+FAIL P2-005 a contributor cannot record a hypothesis
+FAIL P2-005 MCP refuses the same call
+FAIL P2-005 attribution is the authenticated account, not the supplied name
+FAIL P2-005 evidence attribution stays with the authenticated contributor
+FAIL P2-006 the image has no ENTRYPOINT that would swallow Compose commands
+FAIL P2-006 the image starts the server by default and prepares a data directory for uid 10001
+ok   P2-006 Compose starts the API without a worker and starts the worker as its own process
+FAIL P2-006 the worker does not inherit the API healthcheck
+FAIL p2_006 raised FileNotFoundError: [Errno 2] No such file or directory: '/tmp/wt-6cbc70e/hopdiag-ng/hosted/compose-smoke.sh'
+PHASE2 REVIEW FAILED

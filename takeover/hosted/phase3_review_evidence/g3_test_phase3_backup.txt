@@ -1,0 +1,8 @@
+ok   a packed archive restores by rename and keeps an unrelated sibling
+archive has more than 1 members. Nothing was restored.
+ok   too many archive members are rejected before publication
+archive exceeds 32 bytes. Nothing was restored.
+ok   an archive over the byte cap is not published
+ok   SIGKILL before the archive rename does not publish the destination
+ok   SIGKILL after the partial rename is recovered by promoting the verified tree
+PHASE3 BACKUP PASSED
