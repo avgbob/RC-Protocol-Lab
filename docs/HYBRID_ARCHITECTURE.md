@@ -1,41 +1,45 @@
-# Hybrid architecture — browser recorder, Python analysis
+# Hosted Protocol Lab — corrected assessment
 
-Audit date: 2026-12-21. Source of truth for existing tools: `avgbob/RC-Protocol-Lab` `main` (tree `26170a83c239373ddfbda8b7aaee9b26c58df6da`). The private repository currently publishes only `source-derived-rx-models/`; the validated host tools live in the public tree under `hopdiag/`.
+This replaces the reading of commit `f8c9032`. That commit described a passive recorder whose analyzer stayed a manual export. That was a capture milestone, not the architecture. Treating it as the target was wrong.
 
-This is not a language migration. The hopdiag firmware, the radio script, and `f35hd_analyze.py` stay the authorities for RF timing, cancellation, and statistical verdicts.
+## Target
 
-## What the hosted browser does
+The browser talks to the module. Python runs behind the page. A person who opts in sees the analyzer’s report in the GUI without downloading a file and running it by hand. Raw bytes stay local and exportable. Nothing is published unless a later, separate submission step says so.
 
-A visitor on desktop Chrome or Edge can allow a USB serial port, record the hopdiag USB log, and export the same `.lines` file the Python analyzer already reads. Firefox, Safari, and phones are not claimed. The page does not install Python, Node, a desktop executable, an extension, or a serial bridge.
+```
+Browser + USB module
+  capture, local buffer, operator cues
+        |
+        | opt-in .lines text
+        v
+Python worker (Docker image; this preview runs the same process)
+  unmodified f35hd_analyze.py
+        |
+        v
+Browser
+  report and ANALYZER CROSS-CHECK
+```
 
-The recorder is passive. It does not send bytes, does not heartbeat the calibration console, and does not flash firmware. Stopping the page stops the recorder only. The module keeps running until the radio program stops it.
+Firmware verbs are not part of this page. USB command handling stays on the host-control contract in `hopdiag/3.4.1/docs/F35_HOPDIAG/HOST_CONTROL.md` on `claude/unified-protocol-lab-takeover`: one checksummed line in, one `Z,` acknowledgement out, firmware owns RF timing. Claude’s `hdconsole` / `hdlab` path is that contract. This GUI does not open a second command path and does not send `START`, `INIT`, or any other verb.
 
-Capture does not wait on the network. Raw lines are buffered locally. Host timestamps are labeled as receive times, not firmware event times. IndexedDB can be evicted, so export is the archive.
+AI experiment selection is not implemented here. Community submission is not implemented here.
 
-## Classification
+## What runs now
 
-| Existing piece | Class | Decision |
+| Piece | Where | Status |
 | --- | --- | --- |
-| `f35hd_logger.py`, `f35cal_core.Console`, pyserial | Local capture | Web Serial replaces this for the hosted workflow. The script stays for desktop use. |
-| XOR checksum and sequence gap in the logger | Capture integrity, specified in `LOG_FORMAT.md` | Implemented in the browser so a capture can be checked offline. Not a port of the analyzer. |
-| `f35hd_analyze.py` (3.0 through 3.4.1 and the final host copy) | Reusable Python | Not rewritten. No hosted worker is attached, so the page will not upload a log or invent a verdict. |
-| `f35cal_core.py` command console (`V`, `B`, measurement runs) | Python, writes to firmware | Not exposed in the browser. Command validation stays next to the firmware it matches. |
-| `rx_models.py` | Background modeling | Not rewritten. |
-| Hopdiag firmware, `f35hd.lua` | On-device, timing-critical | Unchanged. RF schedule and cancellation remain authoritative there. |
-| `hopdiag_sim` C++ simulator | Native desktop | Not ported. The page includes a log-line fixture so the recorder can be exercised without hardware. It is marked simulated. |
-| `SHA256SUMS` evidence files | Shared contract | Export writes `.lines`, `.raw` (`<UTC ISO> <line>`), and SHA-256 sums of those exact bytes. |
-| MULTI 8E2 host frame and `MP` telemetry | Shared wire contract, separate from the USB log | Read-only decoder. The default profile is the ASCII hopdiag log. The page does not transmit frames. |
+| Web Serial capture, Chrome and Edge | Browser | Passive. Sends no bytes. Survives a dropped network. Host timestamps are receive times. |
+| `f35hd_analyze.py` 3.1 | Python worker | Unmodified. SHA-256 `e49ae1d6964e5c3553aef96465380dc7ad84d5a18a2cc2bb3b5ab5fa6e4edd10`. |
+| Worker | `python3 worker/serve.py` on 127.0.0.1:8090, image `worker/Dockerfile` | The preview host has no Docker daemon, so the live page starts that process directly. The image is the deployable form of the same command. |
+| One-trial fixture | `public/fixtures/one-trial.lines` | Not a bench capture. One reconstructed trial so the cross-check can pass end to end. |
+| Calibration console, receiver models, hopdiag firmware, Lua | Existing trees | Unchanged. |
 
-## What was not found
+The worker writes the posted text to a temp file and executes the script. It does not reimplement trials, contrasts, or verdicts. Exit status and `report.txt` are what the page shows.
 
-No existing web UI, WebSocket server, or local HTTP serial bridge is in the published tree. A browser frontend that required a local Python process would not meet the zero-install capture path. Analysis is the part that stays Python, and it runs after export, not under the serial read loop.
+## What the earlier document got right
 
-## Worker, later
+Web Serial. Desktop Chrome and Edge first. Local capture during a network drop. No mixing of host-receive time with firmware time. Hashes on the exported bytes. No unrestricted firmware control from the browser. No port of the analyzer into JavaScript.
 
-If a hosted analyzer is added, it should be an explicit submit of an already-exported `.lines` file to `f35hd_analyze.py` in a container. The job result is a report. It must not be on the path that reads USB, and server arrival time must not be written back as a hardware timestamp. Supabase is not required for local capture. Do not add it until shared experiment records are actually stored.
+## What it got wrong
 
-Vercel (or any static host) is enough for the recorder. It must not proxy serial.
-
-## Preserved checks
-
-Browser tests cover the XOR line contract, sequence gaps including the 16-bit wrap, the EdgeTX 27-byte host frame, split `MP` status reassembly, and SHA-256 of the `.lines` bytes. They do not replace `f35hd_analyze.py` cross-checks. Those remain the Python tool’s tests and the `ANALYZER CROSS-CHECK` line.
+It made “export, then run Python yourself” the primary path, and it left the worker unattached. A connected session has to be able to submit a capture and read the result on the same page.
