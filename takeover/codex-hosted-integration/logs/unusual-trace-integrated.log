@@ -1,8 +1,0 @@
-size= 1 identity= (9, 19) tx= Counter({(7, 1): 504})
-encoded_air_bytes= bee7afc000
-reply_event_lengths= Counter({1: 504}) first_raw= P,4,1350,OP_REPLY,1,208,1,*67
-summary= {'unusual_reply_lengths': {}, 'crc_fail_replies': 0, 'data_loss': False}
-size= 2 identity= (9, 19) tx= Counter({(7, 1): 504})
-encoded_air_bytes= b867a4dffe40
-reply_event_lengths= Counter({255: 504}) first_raw= P,4,1350,OP_REPLY,255,0,1,*6E
-summary= {'unusual_reply_lengths': {}, 'crc_fail_replies': 504, 'data_loss': False}
