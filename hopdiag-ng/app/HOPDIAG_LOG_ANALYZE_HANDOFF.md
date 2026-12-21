@@ -1,38 +1,54 @@
 # Hopdiag log analysis handoff
 
-Branch: `grok/unified-gui-hopdiag-analyze`, based on `claude/unified-protocol-lab-takeover`. Not on `main`.
+Branch: `grok/unified-gui-hopdiag-analyze`. Do not merge it. `main` was not modified.
 
-The unified page is still `hopdiag-ng/app/hdng_app.py` and `ui.html`. Log analysis is the **Log analysis** view. It does not open a serial port and it does not add a firmware command.
+Please review this branch and integrate it. The unified page is still `hopdiag-ng/app/hdng_app.py` and `ui.html`. Log analysis is the **Log analysis** view. It does not open a serial port and it does not send a firmware command.
+
+This is a localhost Python integration. It is not a hosted zero-install deployment and it is not hardware-validated. `analyze.Dockerfile` runs `hopdiag_log_analyze.py` once and exits. It is not an HTTP server. No hosted HTTP image was added, because Docker is not available in the environment that produced this note and an untested service would not be evidence.
 
 ## What the operator does
 
-Open the page, choose Log analysis, pick a `.lines` or `.raw` file, and type `I authorize analysis of this capture`. The page posts that text to `POST /api/hopdiag-log/analyze`. The report, the cross-check line, the analyzer path, and the SHA-256 of the submitted text come back on the same view. The file the operator picked is not modified.
+Open the page on this computer, choose Log analysis, pick a `.lines`, `.log`, `.txt`, or text logger `.raw` file, and type `I authorize analysis of this capture`. The page posts the original file bytes, base64-encoded, to `POST /api/hopdiag-log/analyze`. The SHA-256 is of those bytes. A working copy may gain a trailing newline; that does not change the stored original or the reported hash. Original bytes are kept under `hopdiag-log-originals/<sha>`.
 
-A missing or unrecognised build token is an error. The service does not assume 3.1. If the script file is absent, the error names the capture hash and the next submission still gets an answer.
+A binary `.raw` file is refused. There is no conversion from binary evidence into the text analyzer. A `.raw` file is accepted only when it is already UTF-8 logger text.
+
+The build comes only from checksum-valid H records. `hopdiag 3.1` and `hopdiag,3.1` are both accepted. `3.4-usb` selects 3.4 and `3.4.1-usb` selects 3.4.1. A token such as `hopdiag341-usb` or `sim` is not parsed as a build. A bad checksum, two builds, or an unknown build is an error and does not fall back to 3.1.
+
+HTTP 200 means `ok` is true, which requires every analyzer that ran to exit 0. A nonzero exit is HTTP 422. The report is still returned, and the page shows it under **Not a successful analysis.** A retain-one report does not override a failed `f35hd_analyze.py` run.
 
 ## Which analyzer runs
 
-The H line's build field selects the copy. `3.4-usb` uses the 3.4 copy.
-
 | Build | f35hd_analyze.py | f35sr_analyze.py |
 | --- | --- | --- |
-| 3.0 | own file | none |
-| 3.1 | own file | none |
-| 3.2 | own path; bytes match 3.3, 3.4 and 3.4.1 | none |
-| 3.3 | that shared f35hd file | own file, only for mode S or a D record |
+| 3.0 | own file | none in this tree |
+| 3.1 | own file | none in this tree |
+| 3.2 | own path; bytes match 3.3, 3.4 and 3.4.1 | none in this tree |
+| 3.3 | that shared f35hd file | own file, only for mode S (C mode 9) or a D record |
 | 3.4 | that shared f35hd file | own file, only for mode S or a D record |
 | 3.4.1 | that shared f35hd file | own file, with `--full-ident`, only for mode S or a D record |
 
-`GET /api/hopdiag-log/compatibility` returns these paths and the SHA-256 of each file that is present.
+`GET /api/hopdiag-log/compatibility` returns `deployment: localhost-python`, `hosted: false`, and `default_build: null`.
 
-The earlier browser proof of concept remains a 3.1-only reference. This page does not replace it and does not send every log to that script.
+## Evidence that was actually compared
 
-## Test
+| Evidence | What it is | Result checked |
+| --- | --- | --- |
+| `hopdiag/sim_logs_3.1_to_3.4.1/X_10_0.log` | Preserved simulator log. All four logs in that directory are `hopdiag 3.1`. Not a bench capture. X_10_0 has no mode S and no D record. | Same report as direct `hopdiag/3.1/.../f35hd_analyze.py`. Exit 0. No retain-one run. |
+| `research/F35_V11_V13_CONFIRMATION_RUN_20261217/raw/hdagent_lab/raw_20261217_230707.log` | Historical bench log. H records are `hopdiag 3.4.1-usb` with build field `hopdiag341-usb`. Contains mode 0, mode 9, and D records. | f35hd 3.4.1 exits nonzero and the cross-check fails, so the result is not successful. f35sr 3.4.1 `--full-ident` exits 0. Both outputs match direct runs. |
+| 3.0, 3.2, 3.3, plain 3.4 | No preserved capture in the tree. | Checksum-valid fixtures only, labeled fixture. 3.3 and 3.4 fixtures add mode 9 and a D record so their own `f35sr_analyze.py` runs. |
 
-`python3 hopdiag-ng/host/tests/test_hopdiag_log_analyze.py`
+The one-trial and 3.4 files under `hopdiag-ng/host/tests/data/` are fixtures. They are not bench evidence.
 
-The one-trial fixture is constructed so the 3.1 analyzer can reconstruct a trial. It is not a bench capture. The 3.4 fixture only checks that a 3.4 token selects the 3.4 copy. Neither fixture is hardware evidence.
+## Tests run for this note
+
+```
+python3 hopdiag-ng/host/tests/test_hopdiag_log_analyze.py
+python3 hopdiag-ng/host/tests/test_hopdiag_log_browser.py
+python3 hopdiag-ng/host/tests/test_hopdiag_log_differential.py
+```
+
+All three printed PASSED in this environment. The browser test launched Playwright Chromium, selected a file, typed the authorization, and read the visible report. It fails if Playwright is missing; it does not skip. The API test is not a substitute for it.
 
 ## Not validated
 
-Hardware was not used. A container was not run in the environment that produced this handoff unless a later note in the test output says a container result matched a direct run.
+Hardware was not used. Docker was not run. The Dockerfile was not built. Nothing was merged.
