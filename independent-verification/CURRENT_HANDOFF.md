@@ -1,6 +1,8 @@
 # CURRENT_HANDOFF: independent research and verification
 
-**Read first:** INDEPENDENT_REVIEW_STATUS.md, FINDINGS_REGISTER.md, DEVELOPER_ACTIONS.md.
+**Read first:** RECOVERY_CHECKPOINT_20261221.md (session recovery, 10:41; independence caveat), then INDEPENDENT_REVIEW_STATUS.md, FINDINGS_REGISTER.md, DEVELOPER_ACTIONS.md.
+
+**State:** round 2 (`7cb16db`) complete and pushed. `TWO_RECEIVER_ALIGNMENT_REVIEW.md` was lost in the interruption. Continuation runs in the takeover session: its reviews of the takeover correction are same-author SELF-CHECKs.
 
 **Reproduce everything (Linux):**
 
