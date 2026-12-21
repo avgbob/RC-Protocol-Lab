@@ -1,0 +1,457 @@
+"""P51 USB control, protocol 1: the one host-side protocol layer (TAKEOVER-D5).
+
+The contract is hopdiag-usb-audit/CONTROL_PROTOCOL.md. When this module and the firmware disagree, the firmware is
+authoritative. Every host component (GUI, CLI, experiment runner) talks to the module through `Link`; none parses
+`Z,`/`P,` lines itself.
+
+Layers:
+  frame / checksum_ok / LineAssembler   bytes <-> lines; arbitrary chunk boundaries; overlong and corrupt lines counted
+  parse_reply / parse_status / parse_caps  Z-line fields; never raise on malformed input (return None)
+  Link                                   sequence numbers, reply matching, the CODEX_HANDOFF rules, raw preservation
+  SerialTransport / ModelTransport       a real port (pyserial) or the protocol model (no hardware)
+
+Rules enforced here (hopdiag-usb-audit/CODEX_HANDOFF.md):
+  * open(): HELLO, CAPS, VERBS. ARM is refused locally when p != 1, or when a verb is absent from VERBS.
+  * fw= must stay the same on every reply; a change raises FirmwareChanged.
+  * Only PING/STATUS/CAPS/VERBS are retransmitted on a missing reply, with the same seq and text (the firmware
+    replays its last reply). ARM, SET, VALIDATE, APPLY, DISARM, RENEW and HELLO are never retried: a missing reply
+    is UNKNOWN and the caller must read STATUS.
+  * Unsolicited Z,0,OK,REVOKED_<WHY> is recorded and drops the local armed state; STATUS is then authoritative.
+  * close() sends STOP while armed (or after an UNKNOWN reply), whatever happened.
+  * Effective configuration is only ever taken from STATUS (eff/act), never inferred from a sent command.
+  * Every byte read is appended to the raw sink before any parsing (a decoder failure cannot lose evidence).
+"""
+from __future__ import annotations
+
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+PROTO = 1
+LINE_LIMIT = 512                  # module lines are short (< 160 B); longer means framing loss, counted as malformed
+IDEMPOTENT = frozenset({"PING", "STATUS", "CAPS", "VERBS"})
+CONFIRMATIONS = {"P": "propellers removed", "M": "motors disconnected", "R": "aircraft restrained or unpowered",
+                 "F": "transmitter failsafe checked"}
+KEEPALIVE_S = 0.5                 # CODEX_HANDOFF: PING at least every 500 ms while armed (firmware watchdog 2 s)
+
+
+class ProtocolError(Exception):
+    """The module's behaviour is outside the protocol-1 contract."""
+
+
+class FirmwareChanged(ProtocolError):
+    """fw= changed between replies: a different image answered."""
+
+
+class Unsupported(ProtocolError):
+    """The connected firmware does not advertise this verb or protocol version."""
+
+
+class NotConfirmed(Exception):
+    """Physical prerequisites were not all confirmed by the operator."""
+
+
+# ---------------------------------------------------------------------------------------------- framing
+def xor(data: bytes) -> int:
+    x = 0
+    for c in data:
+        x ^= c
+    return x
+
+
+def frame(body: str) -> str:
+    return f"{body}*{xor(body.encode('ascii')):02X}\r\n"
+
+
+def checksum_ok(line: str) -> bool:
+    body, sep, ck = line.rpartition("*")
+    if not sep or len(ck) != 2:
+        return False
+    return ck == f"{xor(body.encode('latin-1')):02X}"
+
+
+class LineAssembler:
+    """Split a byte stream into lines whatever the chunking. `tail` is the unterminated remainder (partial line)."""
+
+    def __init__(self):
+        self.tail = b""
+        self.overlong = 0
+
+    def feed(self, chunk: bytes):
+        self.tail += chunk
+        out = []
+        while True:
+            i = self.tail.find(b"\n")
+            if i < 0:
+                break
+            raw, self.tail = self.tail[:i], self.tail[i + 1:]
+            line = raw.rstrip(b"\r").decode("latin-1")
+            if line:
+                out.append(line)
+        if len(self.tail) > LINE_LIMIT:            # no newline for too long: discard but count, keep resyncing
+            self.overlong += 1
+            self.tail = b""
+        return out
+
+
+# ---------------------------------------------------------------------------------------------- parsing
+@dataclass(frozen=True)
+class Reply:
+    seq: int
+    ok: bool
+    code: str
+    fw: str
+    exp: str
+    cfg: str
+    session: int
+    epoch: int
+    line: str
+
+    @property
+    def unsolicited(self):
+        return self.seq == 0 and self.code.startswith("REVOKED_")
+
+
+def parse_reply(line: str):
+    """A checksummed Z line -> Reply, or None if it is not a well-formed protocol-1 reply."""
+    if not line.startswith("Z,") or not checksum_ok(line):
+        return None
+    f = line.rpartition("*")[0].split(",")
+    if len(f) < 9 or f[2] not in ("OK", "ERR"):
+        return None
+    kv = dict(x.split("=", 1) for x in f[4:] if "=" in x)
+    try:
+        return Reply(int(f[1]), f[2] == "OK", f[3], kv["fw"], kv["exp"], kv["cfg"], int(kv["s"]), int(kv["e"]), line)
+    except (KeyError, ValueError):
+        return None
+
+
+def _semi(code: str, head: str):
+    parts = code.split(";")
+    if parts[0] != head:
+        return None
+    return dict(p.split("=", 1) for p in parts[1:] if "=" in p)
+
+
+def parse_status(code: str):
+    """STATUS;tx=..;req=..;pend=..;act=..;eff=..;arm=0/1;lease=s;opt=n;rst=0/1 -> dict ('--' -> None)."""
+    d = _semi(code, "STATUS")
+    if d is None:
+        return None
+    out = {}
+    for k, v in d.items():
+        if v == "--":
+            out[k] = None
+        elif k in ("arm", "rst"):
+            out[k] = v == "1"
+        elif k in ("lease", "opt"):
+            out[k] = int(v) if v.lstrip("-").isdigit() else v
+        else:
+            out[k] = v
+    return out
+
+
+def parse_caps(code: str):
+    d = _semi(code, "CAPS")
+    if d is None:
+        return None
+    caps = {"p": int(d.get("p", "0")), "lm": int(d.get("lm", "0")), "lk": int(d.get("lk", "0")), "raw": code}
+    lo, _, hi = d.get("pr", "0-0").partition("-")
+    caps["presets"] = list(range(int(lo), int(hi or lo) + 1))
+    return caps
+
+
+def parse_verbs(code: str):
+    if not code.startswith("VERBS;"):
+        return None
+    return frozenset(code[6:].split("."))
+
+
+# ---------------------------------------------------------------------------------------------- link
+@dataclass
+class Event:
+    t: float
+    kind: str          # tx | z | p | other | bad | revoked | unknown | stop
+    text: str
+
+
+@dataclass
+class Link:
+    transport: object
+    raw_sink: object = None          # binary file: every byte read, before parsing
+    journal: object = None           # text file: one line per event (tx, replies, revocations)
+    expect_fw: str | None = None     # optional: refuse anything else (e.g. "p51r2c1")
+    timeout: float = 1.0             # default per-command reply timeout (s)
+    settle_s: float = 1.5            # how long apply_preset polls STATUS for the restart to take effect
+    seq: int = 0
+    fw: str | None = None
+    caps: dict | None = None
+    verbs: frozenset = frozenset()
+    armed: bool = False
+    uncertain: bool = False          # a state-changing command got no reply; STOP on close
+    replies: list = field(default_factory=list)
+    p_lines: list = field(default_factory=list)
+    revocations: list = field(default_factory=list)
+    bad_lines: int = 0
+    other_lines: int = 0
+    last_tx: float = -1e9
+
+    def __post_init__(self):
+        self.asm = LineAssembler()
+
+    # ---- low level
+    def _log(self, kind, text):
+        if self.journal:
+            self.journal.write(f"{self.transport.now():.3f} {kind} {text}\n")
+
+    def pump(self, seconds=0.0):
+        """Read for at least one poll and up to `seconds`; classify every complete line."""
+        end = self.transport.now() + seconds
+        while True:
+            chunk = self.transport.read()
+            if chunk:
+                if self.raw_sink:
+                    self.raw_sink.write(chunk)
+                for line in self.asm.feed(chunk):
+                    self._classify(line)
+            if self.transport.now() >= end:
+                return
+            self.transport.idle()
+
+    def _classify(self, line):
+        if line.startswith("Z,"):
+            r = parse_reply(line)
+            if r is None:
+                self.bad_lines += 1; self._log("bad", line); return
+            if self.fw is not None and r.fw != self.fw:
+                self._log("bad", f"FW_CHANGED {self.fw}->{r.fw}")
+                raise FirmwareChanged(f"firmware identity changed from {self.fw} to {r.fw}")
+            self.replies.append(r); self._log("z", line)
+            if r.unsolicited:
+                self.revocations.append(r); self.armed = False; self._log("revoked", r.code)
+        elif line.startswith("P,"):
+            if checksum_ok(line):
+                self.p_lines.append(line)
+            else:
+                self.bad_lines += 1
+        else:
+            self.other_lines += 1
+
+    def _next_seq(self):
+        self.seq = self.seq % 65535 + 1         # 1..65535 then wraps to 1
+        return self.seq
+
+    def _send(self, raw):
+        self.transport.write(raw.encode("ascii"))
+        self.last_tx = self.transport.now()
+        self._log("tx", raw.strip())
+
+    def _await(self, seq, n0, timeout):
+        end = self.transport.now() + timeout
+        while True:
+            self.pump(0)
+            for r in self.replies[n0:]:
+                if r.seq == seq:
+                    return r
+            if self.transport.now() >= end:
+                return None
+            self.transport.idle()
+
+    def command(self, verb, *args, timeout=None, retries=None):
+        """Send one command; return its Reply, or None (UNKNOWN). Refuses verbs the firmware does not advertise."""
+        verb = verb.upper()
+        timeout = self.timeout if timeout is None else timeout
+        if self.verbs and verb not in self.verbs:
+            raise Unsupported(f"{verb} is not advertised by {self.fw} (VERBS: {'.'.join(sorted(self.verbs))})")
+        if retries is None:
+            retries = 2 if verb in IDEMPOTENT else 0
+        if verb in IDEMPOTENT or verb == "STOP":
+            pass
+        elif verb not in ("HELLO",):
+            retries = 0                          # never auto-retry a state-changing command
+        body = " ".join((str(self._next_seq()), verb) + tuple(str(a) for a in args))
+        raw = frame(body)
+        if len(body) > 63:
+            raise ValueError("command line exceeds 63 characters")
+        n0 = len(self.replies)
+        for attempt in range(retries + 1):
+            self._send(raw)                      # identical seq+text: the firmware replays, does not re-execute
+            r = self._await(self.seq, n0, timeout)
+            if r is not None:
+                if verb == "HELLO":
+                    self.fw = r.fw
+                return r
+        if verb not in IDEMPOTENT:
+            self.uncertain = True
+            self._log("unknown", f"{verb}: no reply; state must be read with STATUS")
+        return None
+
+    # ---- protocol operations
+    def open(self):
+        """HELLO, CAPS, VERBS. Returns the identity. Never arms."""
+        self.verbs = frozenset()
+        h = self.command("HELLO")
+        if h is None:
+            raise ProtocolError("no reply to HELLO: not a protocol-1 module, or not connected")
+        if self.expect_fw and h.fw != self.expect_fw:
+            raise FirmwareChanged(f"expected firmware {self.expect_fw}, module reports {h.fw}")
+        c = self.command("CAPS")
+        v = self.command("VERBS")
+        self.caps = parse_caps(c.code) if c else None
+        self.verbs = parse_verbs(v.code) if v else frozenset()
+        if self.caps is None or not self.verbs:
+            raise ProtocolError("CAPS or VERBS unanswered or malformed")
+        self.armed = False; self.uncertain = False
+        return {"fw": h.fw, "session": h.session, "epoch": h.epoch, "caps": self.caps, "verbs": sorted(self.verbs),
+                "control_permitted": self.caps["p"] == PROTO}
+
+    def status(self):
+        r = self.command("STATUS")
+        if r is None:
+            return None
+        st = parse_status(r.code)
+        if st is None:
+            raise ProtocolError(f"malformed STATUS: {r.code}")
+        st.update(fw=r.fw, cfg=r.cfg, exp=r.exp, session=r.session, epoch=r.epoch)
+        self.armed = bool(st.get("arm"))
+        return st
+
+    def arm(self, nonce, lease_s, confirmed):
+        """confirmed: mapping letter->True for all four of P, M, R, F (the operator's physical confirmations)."""
+        if not self.caps or self.caps["p"] != PROTO:
+            raise Unsupported(f"control protocol {self.caps and self.caps['p']} is not {PROTO}; arming refused")
+        missing = [k for k in CONFIRMATIONS if not confirmed.get(k)]
+        if missing:
+            raise NotConfirmed("unconfirmed: " + ", ".join(CONFIRMATIONS[k] for k in missing))
+        if not 1 <= int(lease_s) <= self.caps["lm"]:
+            raise ValueError(f"lease must be 1..{self.caps['lm']} s")
+        r = self.command("ARM", nonce, int(lease_s), "PMRF")
+        self.armed = bool(r and r.ok)
+        if r is None:
+            self.armed = self.uncertain = True     # assume armed until STATUS says otherwise
+        return r
+
+    def apply_preset(self, n):
+        """SET, VALIDATE, APPLY with the module's hash, then STATUS. Returns a record; never infers success."""
+        rec = {"requested": f"RX{n:02d}", "set": None, "validate": None, "apply": None, "status": None,
+               "effective_confirmed": False}
+        s = self.command("SET", "preset", f"RX{n:02d}"); rec["set"] = s and s.code
+        if not (s and s.ok):
+            return rec
+        v = self.command("VALIDATE"); rec["validate"] = v and v.code
+        if not (v and v.ok and v.code.startswith(f"PENDING_RX{n:02d}_")):
+            return rec
+        a = self.command("APPLY", v.code.rsplit("_", 1)[1]); rec["apply"] = a and a.code
+        if a is None or not a.ok:
+            rec["status"] = self.status()            # APPLY outcome unknown or refused: report what the module says
+            return rec
+        # The restart runs on a later firmware pass: poll STATUS (bounded) until act and eff both show the preset.
+        want = f"RX{n:02d}"; end = self.transport.now() + self.settle_s; polls = 0
+        while True:
+            st = self.status(); polls += 1
+            rec["status"] = st
+            if st and st.get("eff") == want and st.get("act") == want and not st.get("rst"):
+                rec["effective_confirmed"] = True
+                break
+            if self.transport.now() >= end or not self.armed:
+                break
+            self.pump(0.05)
+        rec["status_polls"] = polls
+        return rec
+
+    def keepalive(self):
+        if self.armed and self.transport.now() - self.last_tx >= KEEPALIVE_S * 0.8:
+            self.command("PING", timeout=0.4)
+
+    def hold(self, seconds, cancel=lambda: False):
+        """Stay connected for `seconds`, keeping the link watchdog fed while armed. Returns False if cancelled."""
+        end = self.transport.now() + seconds
+        while self.transport.now() < end:
+            if cancel():
+                return False
+            self.keepalive()
+            self.pump(0.05)
+        return True
+
+    def stop(self):
+        r = self.command("STOP", retries=2)
+        if r is not None and r.code == "STOPPED":
+            self.armed = self.uncertain = False
+        self._log("stop", r.code if r else "NO_REPLY")
+        return r
+
+    def close(self):
+        try:
+            if self.armed or self.uncertain:
+                self.stop()
+            self.pump(0.05)
+        finally:
+            self.transport.close()
+
+
+# ---------------------------------------------------------------------------------------------- transports
+class SerialTransport:
+    """A real USB CDC port (pyserial). Opening it does not send anything."""
+
+    def __init__(self, name, timeout=0.02):
+        import serial  # pyserial
+        self.s = serial.Serial(name, 115200, timeout=timeout)
+        self.s.dtr = True
+        self.t0 = time.monotonic()
+
+    def write(self, data): self.s.write(data)
+    def read(self): return self.s.read(4096)
+    def now(self): return time.monotonic() - self.t0
+    def idle(self): time.sleep(0.003)
+    def close(self): self.s.close()
+
+
+class ModelTransport:
+    """The protocol-1 model (hopdiag-usb-audit/tools/p51ctl_model.py) on simulated time; no hardware, no RF.
+
+    The environment is reachable through `.module` (option, edgetx, binding, host) so tests can exercise the radio's
+    veto, USB loss and binding. Protocol restarts emit EPOCH and IDENT records like R2's logger. `chunk` splits
+    output into pieces of that many bytes to exercise reassembly."""
+
+    def __init__(self, option=2, edgetx=0, chunk=None, tick_s=0.01):
+        tools = Path(__file__).resolve().parents[2] / "hopdiag-usb-audit" / "tools"
+        if str(tools) not in sys.path:
+            sys.path.insert(0, str(tools))
+        import p51ctl_model as M
+        self.M = M
+        self.module = M.Module()
+        self.module.option = option
+        self.module.edgetx = edgetx
+        self.module.init_preset(edgetx, False)
+        self.t = 0.0; self.tick = tick_s; self.pending = b""; self.chunk = chunk; self.pseq = 1; self.closed = False
+
+    def _plog(self, ev, a, b=0, c=0):
+        body = f"P,{self.pseq},{int(self.t * 1e6)},{ev},{a},{b},{c},"
+        self.pseq += 1
+        self.pending += f"{body}*{xor(body.encode()):02X}\n".encode()
+
+    def _step(self):
+        m = self.module
+        m.now = 1000 + int(self.t * 1000)
+        out = m.service()
+        if m.flag:
+            p = m.protocol_init()
+            self._plog("EPOCH", m.epoch)
+            self._plog("IDENT", self.M.PRESETS[p][0] << 16 | self.M.PRESETS[p][1])
+        self.pending += out.encode("latin-1")
+
+    def write(self, data): self.module.feed(data)
+
+    def read(self):
+        self.t += self.tick
+        self._step()
+        if self.chunk:
+            b, self.pending = self.pending[:self.chunk], self.pending[self.chunk:]
+        else:
+            b, self.pending = self.pending, b""
+        return b
+
+    def now(self): return self.t
+    def idle(self): pass
+    def close(self): self.closed = True
