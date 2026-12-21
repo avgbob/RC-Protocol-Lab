@@ -32,6 +32,8 @@ VARIANTS = {
     "r2-ti": (LAB / "p51-v13/buildsrc/Multiprotocol", "#define P51_TIMING_INSTR"),
     "tfix-ti": (HERE / "timerfix-src/Multiprotocol", "#define P51_TIMER_FIX\n#define P51_TIMING_INSTR"),
     "ctl-ti": (HERE / "control-src/Multiprotocol", "#define P51_USB_CONTROL\n#define P51_TIMING_INSTR"),
+    # EXPERIMENTAL c3x (USB connection latch; takeover/verification/RECONNECT_LATCH_C3X.md): opt-in, not a candidate
+    "ctl3x": (HERE / "control3x-src/Multiprotocol", "#define P51_USB_CONTROL"),
     "codex-ctl": (LAB / "p51-v13/buildsrc/Multiprotocol",
                   "#define P51_CONTROL_USB  // bench-only optional USB ownership; ENTER required"),
 }
@@ -39,9 +41,13 @@ NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
          "ctl-on": "P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
          "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "codex-ctl": "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin",
+         "ctl3x": "P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
          "r2-ti": "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "tfix-ti": "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "ctl-ti": "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
+
+
+LDFLAGS = {"ctl3x": ["-Wl,--wrap=usb_cdcacm_set_hooks"]}   # chains Maple's CDC hook (see control3x-src glue)
 
 
 def build(name, board, gcc, out):
@@ -55,7 +61,8 @@ def build(name, board, gcc, out):
             cfg = s / "_MyConfig.h"; cfg.write_text(cfg.read_text() + define + "\n")
         o = out / name
         r = subprocess.run([sys.executable, str(RECIPE), "--board", board, "--gcc", gcc, "--out", str(o), "--name", NAMES[name],
-                            "--label", "BENCH-ONLY, HARDWARE-UNVALIDATED"] + ([] if name == "r2" else ["--src", str(s)]),
+                            "--label", "BENCH-ONLY, HARDWARE-UNVALIDATED"] + ([] if name == "r2" else ["--src", str(s)])
+                           + [f"--ldflag={f}" for f in LDFLAGS.get(name, [])] + ["--src-tree", str(src)],
                            capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f"{name}: build failed\n{r.stdout}\n{r.stderr}\n" + (o / "build.log").read_text()[-4000:])
@@ -70,7 +77,7 @@ def main():
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
-    default = [n for n in VARIANTS if n != "codex-ctl" and not n.endswith("-ti")]  # opt-in: --only codex-ctl / *-ti
+    default = [n for n in VARIANTS if n not in ("codex-ctl", "ctl3x") and not n.endswith("-ti")]  # opt-in: --only codex-ctl / *-ti
     res = [build(n, a.board, a.gcc, out) for n in (a.only or default)]
     by = {r["variant"]: r for r in res}
     if "r2" in by: assert by["r2"]["sha256"] == R2_SHA, "R2 rebuild differs from the published image"

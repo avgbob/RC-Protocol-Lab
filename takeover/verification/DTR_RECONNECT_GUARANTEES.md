@@ -1,5 +1,7 @@
 # USB disconnect/reconnect on USBCTL2: which guarantees exist (2026-12-21)
 
+> **Update (11:45 request):** N1 and N2 are avoidable without losing the bootloader resets: see `RECONNECT_LATCH_C3X.md` (experimental candidate c3x, chained hook). §4 option 1's conflict applies only to *replacing* the Maple hook.
+
 The assignment asked me to investigate two things:
 
 - whether a rapid DTR disconnect/reconnect can occur entirely between two firmware service calls;

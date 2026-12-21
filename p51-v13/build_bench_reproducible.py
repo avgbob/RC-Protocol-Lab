@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--label", default="BENCH-ONLY UNVALIDATED")
     ap.add_argument("--legacy-amalgamation", action="store_true",
                     help="HISTORICAL ONLY: reproduce pre-R2 images (6673e126 etc.) with the defective splice")
+    ap.add_argument("--src-tree", default=None, help="committed tree the --src copy was made from (cleanliness check)")
+    ap.add_argument("--ldflag", action="append", default=[], help="extra linker flag (experimental variants only; recorded)")
     ap.add_argument("--src", default=None, help="alternative Multiprotocol source dir (tests: production config)")
     a = ap.parse_args()
     here = Path(__file__).resolve().parent
@@ -99,7 +101,7 @@ def main():
     ld = board / "variants/generic_stm32f103c/ld"
     run([gpp, "-Os", "-Wl,--gc-sections", "-Wl,--defsym,end=_end", "-mcpu=cortex-m3", "-L" + str(ld),
          "-T" + str(ld / "bootloader_20.ld"), "-Wl,-Map," + str(out / "firmware.map"), "-o", out / "firmware.elf",
-         "-mthumb", "-Wl,--start-group", out / "sketch.o", *(base / n for n in OBJECTS), "-lm", "-lgcc",
+         "-mthumb", *a.ldflag, "-Wl,--start-group", out / "sketch.o", *(base / n for n in OBJECTS), "-lm", "-lgcc",
          "-Wl,--end-group"])
     raw = out / "firmware.raw.bin"
     run([gcc / "arm-none-eabi-objcopy", "-O", "binary", out / "firmware.elf", raw])
@@ -107,7 +109,11 @@ def main():
     assert len(image) <= FLASH_LIMIT, len(image)
     (out / a.name).write_bytes(image)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=here, text=True).strip()
-    dirty = subprocess.check_output(["git", "status", "--porcelain", "--", "buildsrc"], cwd=here, text=True).strip()
+    # the tree actually compiled (--src when given), including untracked files; a define appended by
+    # build_variants.py goes to a temporary copy, so the committed tree is what is checked
+    tree = Path(a.src_tree).resolve() if a.src_tree else (src if a.src else here / "buildsrc")
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--", str(tree)],
+                                    cwd=here, text=True).strip() if tree.is_relative_to(here.parent) else "outside repository"
     manifest = {
         "label": a.label, "source_commit": commit, "source_tree_clean": not dirty, "binary": a.name,
         "bytes": len(image), "sha256": hashlib.sha256(image).hexdigest(), "signature": SIGNATURE.decode(),
@@ -126,6 +132,7 @@ def main():
         "translation_unit_fidelity": fidelity,
         "project_headers_compiled_from_source_dir": headers,
         "hardware_validation": "not performed",
+        **({"extra_ldflags": a.ldflag} if a.ldflag else {}),
     }
     (out / "BENCH_PROVENANCE.json").write_text(json.dumps(manifest, indent=2) + "\n")
     log.close()
