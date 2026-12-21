@@ -1,0 +1,51 @@
+{
+  "format": "hdng-experiment-definition/0-draft",
+  "id": "p51-a1-to-control-transition-v1",
+  "status": "DESIGN - not executed, not hardware validated",
+  "subject": "SAYZON P-51 stock transmitter and aircraft (no MULTI module transmits)",
+  "rationale": "p51-v13/contributor-r2-run/P51_TRANSITION_STUDY.md",
+  "safety": {"receive_only": true, "instrument_firmware": "hdng-rx (receive-only, tx=never, guard=0 verified by Link.verify())",
+             "aircraft": "propeller removed, restrained, throttle minimum", "transmit_commands": []},
+  "instrument_commands_used": ["info", "stop", "chip nrf24", "preset nrf1m", "ch <n>", "sync 710f55", "rxraw 32 75"],
+  "allowlist_change_required": false,
+  "receiver_config": {"chip": "nrf24", "preset": "nrf1m", "sync": "710f55", "length": 32, "min_dbm": -75,
+                      "note": "sync 710f55 = XN297 preamble: every XN297 address on the channel is received, not only bind/operational"},
+  "timing_reference_us": {"a1_period": 15910, "operational_slot": 3980, "tour_slots": 8, "operational_channels": [21, 52, 36, 68], "bind_channel": 28},
+  "factors": {"power_on_order": ["transmitter_first", "aircraft_first"]},
+  "steps": [
+    {"id": "A", "option": "A fixed ch 28 extended", "instruments": [{"role": "r1", "ch": 28}],
+     "repetitions": {"per_power_on_order": 1},
+     "operator": ["Transmitter OFF, aircraft OFF.", "Press Record.", "Power on in the order shown for this run; bind the way you normally do.",
+                  "Leave both on, sticks at rest, for 15 s after the aircraft responds; then press Stop."],
+     "capture": {"start": "before first power-on", "min_seconds_after_bound": 15, "max_seconds": 90},
+     "outputs": ["a0_count", "ack_seen", "a1_count", "a1_slots", "last_a1_module_us", "post_a1_frames_on_ch28 (any address)", "confirm_5x_frames"],
+     "blind": "all operational channels"},
+    {"id": "B21", "option": "B fixed operational channel", "instruments": [{"role": "r1", "ch": 21}],
+     "repetitions": {"per_power_on_order": 5},
+     "operator": ["Transmitter OFF, aircraft OFF.", "Press Record.", "Power on and bind as usual.", "Sticks at rest 10 s after the aircraft responds; Stop."],
+     "capture": {"start": "before first power-on", "min_seconds_after_bound": 10, "max_seconds": 90},
+     "outputs": ["first_frame_module_us", "first_frame_byte0", "tour_counter_first = (byte0>>2)&0x0F", "pair_bit_first = byte0&1",
+                 "frames_other_addresses", "inter_frame_intervals_first_2s"],
+     "blind": "ch 28 and 3 of 4 operational channels (75% of operational packets); no common clock with other runs"},
+    {"id": "B52", "copy_of": "B21", "instruments": [{"role": "r1", "ch": 52}], "repetitions": {"per_power_on_order": 3}},
+    {"id": "B36", "copy_of": "B21", "instruments": [{"role": "r1", "ch": 36}], "repetitions": {"per_power_on_order": 3}},
+    {"id": "B68", "copy_of": "B21", "instruments": [{"role": "r1", "ch": 68}], "repetitions": {"per_power_on_order": 3}},
+    {"id": "D", "option": "D two receivers, shared-reference clock alignment", "optional": true,
+     "requires": "second receive-only receiver",
+     "instruments": [{"role": "r1", "ch": 28}, {"role": "r2", "ch": 28, "retune_to": 21, "retune_when": "after >= 10 shared A0 receptions, before any ACK (A0 phase)"}],
+     "repetitions": {"per_power_on_order": 3},
+     "alignment": "fit r2_clock = a + b*r1_clock on A0 frames received by both on ch 28 (identical payload, slot-matched)",
+     "outputs": ["last_a1_to_first_ch21_frame_us", "first_ch21_byte0", "frames_on_21_before_first_control"],
+     "blind": "52/36/68 and every other channel; r2 sees nothing on 28 after retune"}
+  ],
+  "rejected_options": [
+    {"option": "C rapid switch 28->21 after last A1", "reason": "blind >= one A1 period to detect the end plus command/retune latency (about 18-52 ms, 5-13 slots): spans the transition by construction"},
+    {"option": "back-to-back recordings ch 28 then ch 21", "reason": "no continuity, no common reference; cannot establish the transition"}
+  ],
+  "out_of_scope_here": [{"option": "F SPI capture inside the stock transmitter", "reason": "invasive; radio-chip type unknown; requires logic analyzer"}],
+  "interpretation_limits": [
+    "No option except E/F can show the absence of setup packets",
+    "B infers start counter / first hop only if the start is identical run to run",
+    "A1 count may depend on power-on order (R1 A047 showed 2 A1, R2 A048 >= 9)"
+  ]
+}
