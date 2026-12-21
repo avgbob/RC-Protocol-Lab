@@ -1,0 +1,197 @@
+{
+  "v13_writer_blob": "9cea671f7239826e25d68b141897a5302b5dda6e",
+  "cases": [
+    {
+      "identity": "0800b1",
+      "kind": "A0",
+      "pid": 0,
+      "actual_fifo": "460a777f42ace402398ecc8c124a879880",
+      "python_fifo": "460a777f42ace402398ecc8c124a879880",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A0",
+      "pid": 1,
+      "actual_fifo": "460a777f42ac6402398ecc8c124ab60140",
+      "python_fifo": "460a777f42ac6402398ecc8c124ab60140",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A0",
+      "pid": 2,
+      "actual_fifo": "460a777f42ade402398ecc8c124aa0a340",
+      "python_fifo": "460a777f42ade402398ecc8c124aa0a340",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A0",
+      "pid": 3,
+      "actual_fifo": "460a777f42ad6402398ecc8c124a913a80",
+      "python_fifo": "460a777f42ad6402398ecc8c124a913a80",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A1",
+      "pid": 0,
+      "actual_fifo": "460a777f42acc4260dae8c8c124a94d500",
+      "python_fifo": "460a777f42acc4260dae8c8c124a94d500",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A1",
+      "pid": 1,
+      "actual_fifo": "460a777f42ac44260dae8c8c124aa54cc0",
+      "python_fifo": "460a777f42ac44260dae8c8c124aa54cc0",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A1",
+      "pid": 2,
+      "actual_fifo": "460a777f42adc4260dae8c8c124ab3eec0",
+      "python_fifo": "460a777f42adc4260dae8c8c124ab3eec0",
+      "equal": true
+    },
+    {
+      "identity": "0800b1",
+      "kind": "A1",
+      "pid": 3,
+      "actual_fifo": "460a777f42ad44260dae8c8c124a827700",
+      "python_fifo": "460a777f42ad44260dae8c8c124a827700",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A0",
+      "pid": 0,
+      "actual_fifo": "460a777f42ace402398ecc8c1263fecb40",
+      "python_fifo": "460a777f42ace402398ecc8c1263fecb40",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A0",
+      "pid": 1,
+      "actual_fifo": "460a777f42ac6402398ecc8c1263cf5280",
+      "python_fifo": "460a777f42ac6402398ecc8c1263cf5280",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A0",
+      "pid": 2,
+      "actual_fifo": "460a777f42ade402398ecc8c1263d9f080",
+      "python_fifo": "460a777f42ade402398ecc8c1263d9f080",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A0",
+      "pid": 3,
+      "actual_fifo": "460a777f42ad6402398ecc8c1263e86940",
+      "python_fifo": "460a777f42ad6402398ecc8c1263e86940",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A1",
+      "pid": 0,
+      "actual_fifo": "460a777f42acc4260dae8c8c1263ed86c0",
+      "python_fifo": "460a777f42acc4260dae8c8c1263ed86c0",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A1",
+      "pid": 1,
+      "actual_fifo": "460a777f42ac44260dae8c8c1263dc1f00",
+      "python_fifo": "460a777f42ac44260dae8c8c1263dc1f00",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A1",
+      "pid": 2,
+      "actual_fifo": "460a777f42adc4260dae8c8c1263cabd00",
+      "python_fifo": "460a777f42adc4260dae8c8c1263cabd00",
+      "equal": true
+    },
+    {
+      "identity": "080014",
+      "kind": "A1",
+      "pid": 3,
+      "actual_fifo": "460a777f42ad44260dae8c8c1263fb24c0",
+      "python_fifo": "460a777f42ad44260dae8c8c1263fb24c0",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A0",
+      "pid": 0,
+      "actual_fifo": "460a777f42ace402398ecca89255e9c040",
+      "python_fifo": "460a777f42ace402398ecca89255e9c040",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A0",
+      "pid": 1,
+      "actual_fifo": "460a777f42ac6402398ecca89255d85980",
+      "python_fifo": "460a777f42ac6402398ecca89255d85980",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A0",
+      "pid": 2,
+      "actual_fifo": "460a777f42ade402398ecca89255cefb80",
+      "python_fifo": "460a777f42ade402398ecca89255cefb80",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A0",
+      "pid": 3,
+      "actual_fifo": "460a777f42ad6402398ecca89255ff6240",
+      "python_fifo": "460a777f42ad6402398ecca89255ff6240",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A1",
+      "pid": 0,
+      "actual_fifo": "460a777f42acc4260dae8ca89255fa8dc0",
+      "python_fifo": "460a777f42acc4260dae8ca89255fa8dc0",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A1",
+      "pid": 1,
+      "actual_fifo": "460a777f42ac44260dae8ca89255cb1400",
+      "python_fifo": "460a777f42ac44260dae8ca89255cb1400",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A1",
+      "pid": 2,
+      "actual_fifo": "460a777f42adc4260dae8ca89255ddb600",
+      "python_fifo": "460a777f42adc4260dae8ca89255ddb600",
+      "equal": true
+    },
+    {
+      "identity": "41000f",
+      "kind": "A1",
+      "pid": 3,
+      "actual_fifo": "460a777f42ad44260dae8ca89255ec2fc0",
+      "python_fifo": "460a777f42ad44260dae8ca89255ec2fc0",
+      "equal": true
+    }
+  ]
+}

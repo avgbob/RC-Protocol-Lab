@@ -1,0 +1,22 @@
+# Independent review of the six diagnostic exports
+
+The uploaded archive `P51-Diagnostic-Export-20261221_093358.zip` has SHA-256 `866a73e7be92f3a24c3743170a1993987ac794c3bea58a0be292228dca9b88d5`. Its 36 entries pass ZIP integrity checking. It contains six run folders, four firmware JSON manifests, and no firmware binaries. The manifests match the preserved kit metadata, but the export's `firmware_sha256` values are assertions from the logger, not hashes measured from a flashed module.
+
+| UTC run | Export variant / identity | Fresh ACK | A1 sends | Operational `OP_REPLY` events | Evidence |
+|---|---|---:|---:|---:|---|
+| 19:54 | STOCK_HANDSHAKE / 41000F | 2 | 28 in two binds | 0 | Two logged handoffs, each with two extra A0 and 14 A1. |
+| 20:11 | CONFIRM_LISTEN / unknown | 0 logged | 0 logged | 0 | Empty `usb.raw`; cannot classify binding. Contributor notes F22 selected. |
+| 20:22 | STOCK_HANDSHAKE / 41000F | 1 | 14 | 0 | Two extra A0 logged. |
+| 20:29 | CONFIRM_LISTEN / 41000F | 1 | 14 | 0 | One `A1_REPLY` event has value 255, not confirmed 50/51. Thirteen `A1_TX_TIMEOUT` events. |
+| 22:25 | manifest STOCK_HANDSHAKE / 080014 | 1 | 14 | 2,002 | Contributor says STOCK_ID flashed and reports LED solid, motor and surfaces work. |
+| 22:31 | manifest STOCK_HANDSHAKE / 41000F | 1 | 14 | 0 | Contributor reports no bind. |
+
+The 22:25 event sequence contains `ACK_EMPTY` at tick 109246660, A1 #1 at 109246943, A1 #14 at 109453528, and `FLIGHT_START` at 109453682. All 14 A1 sends are consecutive in the event sequence. The first operational reply appears at tick 109978716. This establishes a fresh logged ACK and complete A1 transition in the successful run. It does not independently authenticate which image was flashed. The export summary labels the run STOCK_HANDSHAKE and gives its SHA-256 `ea2547ea...efd9`, whereas the contributor observation names `P51_V13_STOCK_ID_AETR.bin`, whose manifest SHA-256 is `5c2772aa...2547`. The event stream lacks `A0_POST_ACK`, which is consistent with STOCK_ID and inconsistent with a fully logged STOCK_HANDSHAKE handoff. Firmware provenance is therefore unresolved, and the specific STOCK_ID success claim rests on the contributor's filename and behavior observation.
+
+The successful run's 2,002 `OP_REPLY` events consist of 743 length-zero replies, 1,109 length-one replies with byte `0xD0`, and 150 length-255 events. The latter are invalid or have no decoded payload, so there are 1,852 valid operational replies. The earlier inventory omitted those 150 events when decomposing the total. The summary has zero sequence gaps and invalid text lines. The `trailing_fragment.bin` shows a partial final line, which does not change the recorded counts.
+
+The base V13 source calculates `rx_tx_addr = 55 || id[0] || id[1] || id[2] || CRC8` and chooses hop row `(sum of three ID bytes) mod 5`, traversal selector `sum & 3`. For `41 00 0F`, sum is 80, row 0 and selector 0. Address is `55 41 00 0F 72`, and ordered channels are 12, 42, 27, 57. For `08 00 14`, sum is 28, row 3 and selector 0. Address is `55 08 00 14 8F`, and ordered channels are 21, 52, 36, 68. The sets do not overlap. This is a transmitter-side calculation; the export has no receiver channel trace and does not show where the aircraft listened.
+
+Applying the preserved Duet decision table, the two STOCK_HANDSHAKE runs with 41000F satisfy D7 with two extra A0 per ACK, then D11's no-operational-reply condition. The CONFIRM_LISTEN run at 20:29 satisfies D14 only if the malformed 255 event is excluded from confirmed 50/51. The 22:25 run satisfies D10 because it has a fresh ACK, 14 A1 sends, flight start and operational replies. D0 applies to the empty 20:11 run as missing evidence; its absent events cannot be read as protocol failure. D1 is unresolved for the successful run because the logged manifest conflicts with the reported flashed filename. Its identity is 080014 regardless of label. The 22:31 generated-identity run also has ACK and 14 A1 but no operational reply, so it belongs in the post-bind operational failure class, with its exact image unresolved.
+
+Observed behavior supports identity-related interoperability as the leading explanation, because the same receiver operated with 080014 and not with 41000F across the logged attempts. The runs do not distinguish rejection of a generated identity from failure to acquire its selected operational address or hop set. They do not prove that the receiver stayed on stock channels. No firmware was modified, built, or distributed.
