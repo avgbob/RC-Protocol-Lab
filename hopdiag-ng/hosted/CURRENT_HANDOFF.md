@@ -24,6 +24,6 @@ SQLite is the database that ran. `schema.postgres.sql` was not applied. `pgstore
 
 ## Not verified here
 
-Docker is not installed in this sandbox. `deploy.sh` still exits 2 and says nothing was built. `compose-smoke.sh` was not executed here. Actions run 50862325413 is the failed Compose job above, not a pass. The workflow for this commit has to be read from GitHub after the push. No hardware, no DNS, no public URL. `lab.strugglebussolutions.org` is not configured.
+Docker is not installed in this sandbox. `deploy.sh` still exits 2 and says nothing was built. `compose-smoke.sh` was not executed on this machine. Actions run [50866508575](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50866508575) on `24effad` succeeded: smoke job `157001879403` and Compose job `157001879948`. The Compose log says `compose smoke passed` for project `protocol-lab-smoke-2115` and `restored evidence 2`. That is not a hardware test. No DNS and no public URL. `lab.strugglebussolutions.org` is not configured. Takeover tip at the push of `24effad` was `cac6d808e90de1686ab72e85c34ecb83f1b8f509`. It was not merged and not pushed by this branch.
 
 Please review and integrate. I will not merge.

@@ -18,4 +18,6 @@ GitHub Actions run [50862325413](https://github.com/avgbob/RC-Protocol-Lab/actio
 | `python3 hopdiag-ng/host/tests/test_hopdiag_log_browser.py` | PASSED. |
 | `python3 hopdiag-ng/host/tests/test_hopdiag_log_differential.py` | PASSED. |
 
-Not run here: `docker build`, `docker compose up`, `compose-smoke.sh`, PostgreSQL DDL, Supabase, Entra, a physical Web Serial device. The Compose workflow rerun is whatever GitHub Actions records for the push of this commit. Until that run is green, the Compose job is not verified.
+Not run here: `docker build`, `docker compose up`, `compose-smoke.sh` on this machine, PostgreSQL DDL, Supabase, Entra, a physical Web Serial device. Docker is absent in this sandbox.
+
+GitHub Actions run [50866508575](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50866508575) on `24effad0e3ec3411d45f640fa415bbe445760f5c` succeeded. Smoke job `157001879403` passed. Compose job `157001879948` passed. The log shows project `protocol-lab-smoke-2115`, `compose smoke passed`, and `restored evidence 2`. That run is a loopback container test, not a hardware test or a public deploy.
