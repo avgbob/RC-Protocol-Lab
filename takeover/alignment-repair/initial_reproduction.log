@@ -1,0 +1,32 @@
+[
+ {
+  "variant": "identical",
+  "retune": "r2_on_ch21",
+  "shared_a0": 10,
+  "alignment": {
+   "pairs": 10,
+   "slope": 1.0,
+   "offset_us": 0.0,
+   "fit_residual_max_us": 0.0,
+   "accuracy_validated": false
+  }
+ },
+ {
+  "variant": "noise_tail",
+  "retune": "waiting_for_ten_shared_a0",
+  "shared_a0": 0,
+  "alignment": null
+ },
+ {
+  "variant": "miss_first",
+  "retune": "r2_on_ch21",
+  "shared_a0": 11,
+  "alignment": {
+   "pairs": 11,
+   "slope": 1.0,
+   "offset_us": 0.0,
+   "fit_residual_max_us": 0.0,
+   "accuracy_validated": false
+  }
+ }
+]
