@@ -42,12 +42,12 @@ TI_STAGES = ("ti-r2", "ti-tfix1", "ti-usbctl2")
 IMAGES["ti-usbctl2-load"] = IMAGES["ti-usbctl2"]
 GATED = {"ti-usbctl2-load": "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"}
 # c3x (experimental successor; takeover/verification/RECONNECT_LATCH_C3X.md). Its stages are gated on a separate
-# reviewer's ACCEPT for c3x r4, so the operator never flashes it before review.
-C3X_SHA = "8ee0df3568e75436421821a7593ab8c24836327817848ff6b70f71ceaa6a4aed"
+# reviewer's ACCEPT for c3x r5, so the operator never flashes it before review.
+C3X_SHA = "84c3d567d5f2d65d088265ed045e1ee43cff72261e61a378a21ba8dcd468b55d"
 C3X_FW = "p51r2c3x"
-IMAGES["c3x"] = ("P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin", C3X_SHA, 68412)
+IMAGES["c3x"] = ("P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin", C3X_SHA, 68524)
 IMAGES["ti-c3x"] = ("P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
-                    "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d", 69052)
+                    "3ac65b877eb4aedf0d34a6434e7aabbbc7d7518329246aa8b528fcac67083348", 69148)
 IMAGES["ti-c3x-load"] = IMAGES["ti-c3x"]
 GATED.update({"c3x": C3X_SHA, "ti-c3x": C3X_SHA, "ti-c3x-load": C3X_SHA})
 # Instrumentation overhead, validated on hardware: LOG_TIMING's service maximum is measured by TIMER2 in the

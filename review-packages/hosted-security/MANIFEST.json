@@ -1,7 +1,7 @@
 {
  "package": "hosted-security",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "85fb78421efd1d0e6457d9d518524cf0bd110fb3",
+ "built_from_commit": "0a21548b33fe9c4813ebef80b37b289515e4e4bb",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {},
  "elfs": {},

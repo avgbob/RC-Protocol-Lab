@@ -18,10 +18,11 @@ run restart_invariant        $P takeover/verification/test_restart_invariant.py
 if [ -n "$GCC_BIN" ]; then
   xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c2/firmware.elf.xz > "$LOG/usbctl2.elf"
   xz -dkc hopdiag-usb-audit/fw/images/experimental/ctl3x/firmware.elf.xz > "$LOG/ctl3x_r1.elf"
-  xz -dkc hopdiag-usb-audit/fw/images/experimental/ctl3x-r4/firmware.elf.xz > "$LOG/ctl3x.elf"
+  xz -dkc hopdiag-usb-audit/fw/images/experimental/ctl3x-r4/firmware.elf.xz > "$LOG/ctl3x_r4.elf"
+  xz -dkc hopdiag-usb-audit/fw/images/experimental/ctl3x-r5/firmware.elf.xz > "$LOG/ctl3x.elf"
   run dtr_race               $P takeover/verification/test_dtr_race.py --elf "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
   run reconnect_latch_c3x    $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/ctl3x.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
-  run c3x_adversarial        $P takeover/verification/test_c3x_adversarial.py --elf "$LOG/ctl3x.elf" --r1 "$LOG/ctl3x_r1.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
+  run c3x_adversarial        $P takeover/verification/test_c3x_adversarial.py --elf "$LOG/ctl3x.elf" --r1 "$LOG/ctl3x_r1.elf" --r4 "$LOG/ctl3x_r4.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
 fi
 for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experiment_api test_experiment_live \
          test_experiment_plan test_experiment_dual test_recorder_lifecycle test_ng_reader \

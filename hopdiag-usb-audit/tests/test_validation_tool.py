@@ -125,7 +125,7 @@ class TimingStages(unittest.TestCase):
         self.assertEqual(set(rows), set(V.IMAGES))
         for stage, (name, sha, size) in V.IMAGES.items():
             self.assertEqual(rows[stage], (name, sha, size), stage)
-        for s, d in (("c3x", "ctl3x-r4"), ("ti-c3x", "ctl3x-r4-ti")):
+        for s, d in (("c3x", "ctl3x-r5"), ("ti-c3x", "ctl3x-r5-ti")):
             name, sha, size = V.IMAGES[s]; f = ROOT / "fw/images/experimental" / d / name
             self.assertEqual((hashlib.sha256(f.read_bytes()).hexdigest(), f.stat().st_size), (sha, size), s)
         vj = json.loads((ROOT / "fw/images/timing/variants.json").read_text())
@@ -159,7 +159,7 @@ class GatedLoadAndOverhead(unittest.TestCase):
             f = Path(d) / "v.md"; f.write_text("Verdict: ACCEPT USBCTL2 5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2")
             self.assertEqual(run("--selftest", "--stage", "c3x", "--accepted-review", str(f), "--out", d).returncode, 2,
                              "a USBCTL2 verdict does not open the c3x stages")
-            f.write_text("Verdict: ACCEPT c3x r4 " + V.C3X_SHA)
+            f.write_text("Verdict: ACCEPT c3x r5 " + V.C3X_SHA)
             for s in ("c3x", "ti-c3x", "ti-c3x-load"):
                 r = run("--selftest", "--stage", s, "--accepted-review", str(f), "--out", d)
                 self.assertEqual(r.returncode, 0, (s, r.stdout[-1500:]))

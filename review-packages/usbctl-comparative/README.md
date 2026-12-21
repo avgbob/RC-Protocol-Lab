@@ -25,6 +25,7 @@ python3 review-packages/verify.py usbctl-comparative      # must print VERIFIED
 |---|---|---|
 | USBCTL2 `P51_R2_USBCTL2_BENCH_ONLY_…bin` | `5a45c491` | current reference candidate (`fw=p51r2c2`) |
 | c3x r4 `P51_R2_USBCTL3X_EXPERIMENTAL_…bin` (`experimental/ctl3x-r4`) | `8ee0df35` | preferred experimental successor (`fw=p51r2c3x`) |
+| c3x r5 (`experimental/ctl3x-r5`) | `84c3d567` | r4 + logger session boundary (evidence integrity only); **the bench image** the tool's c3x stages gate on. Diff vs r4: one block in `p51_service_body` |
 | c3x r1 (`experimental/ctl3x`) | `27309597` | superseded; negative control for the r2 fix |
 | USBCTL1 `P51_R2_USBCTL1_…bin` | `510b8ec1` | superseded; has the four defects IV-F001/F002/F003/F012 |
 | R2 reference | `e41004b8` | firmware without control |
@@ -141,6 +142,8 @@ Labels:
 **ACCEPT WITH CONDITIONS** is allowed: state each condition and the test that would discharge it.
 
 State USBCTL2's verdict separately; it is only needed if c3x is rejected or comparative evidence is required.
+
+For a bench verdict on c3x, name **r5** (`84c3d567…`): the tool gates on it. Review r4 → r5 as an additional diff.
 
 A verdict file **must contain the exact image SHA-256 and the word ACCEPT or REJECT**. The validation tool reads it to
 unlock that image's bench stages (`--accepted-review`).

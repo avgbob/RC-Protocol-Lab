@@ -189,3 +189,24 @@ c3x is the **preferred experimental successor**. It is not accepted, and USBCTL2
 - **Contract.** `CONTROL_PROTOCOL.md` is not yet revised (`NEED_HELLO`, reconnect semantics).
 - **No instrumented c3x build yet.** See the hardware-matrix section of `HARDWARE_VALIDATION_PLAN.md`.
 - Independent review; hardware.
+
+
+## r5: logger boundary (2026-12-21, 12:56 request)
+
+**Investigation.** Under r4, the logger only ended its session when a service call *saw* `Serial` false.
+
+**Observed on the compiled image** (`test_c3x_adversarial.py` E1 and E2): after a fast reconnect, r4's new host
+received the tail of the old host's partly sent P line (`9000,A0_SEND,0,2,3,*76`) with no `SESSION` marker, so the
+new capture began mid-stream and record 1 vanished silently.
+
+- **Control safety:** unaffected. A fragment is not a control line.
+- **Evidence integrity:** affected.
+
+**r5** `84c3d567d5f2d65d088265ed045e1ee43cff72261e61a378a21ba8dcd468b55d` (68,524 B, `fw/images/experimental/ctl3x-r5`).
+
+- The logger follows the same connection generation as the control latch: the partial line is counted as partial loss, and output resumes with `SESSION`.
+- E1 passes on r5 and fails on r4.
+- All other c3x suites pass unchanged on r5: adversarial A1–A10, C1, C2; latch L0–L5, B1, B2; core corpus 44/44.
+- Instrumented r5: `3ac65b877eb4aedf0d34a6434e7aabbbc7d7518329246aa8b528fcac67083348` (`ctl3x-r5-ti`).
+- r4's image and source (commit `1a86e5c`) are preserved.
+- The validation tool's c3x stages now gate on **r5's** hash. A reviewer may accept r4's control logic and r5 as the bench image; the r4→r5 diff is the logger block only.

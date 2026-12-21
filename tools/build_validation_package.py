@@ -28,11 +28,11 @@ IMAGES = {
          "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd"),
     # experimental successor c3x r4 and its instrumented build: gated in the tool on a separate reviewer's ACCEPT
     "images/c3x/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin":
-        (A / "fw/images/experimental/ctl3x-r4/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
-         "8ee0df3568e75436421821a7593ab8c24836327817848ff6b70f71ceaa6a4aed"),
+        (A / "fw/images/experimental/ctl3x-r5/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
+         "84c3d567d5f2d65d088265ed045e1ee43cff72261e61a378a21ba8dcd468b55d"),
     "images/c3x/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin":
-        (A / "fw/images/experimental/ctl3x-r4-ti/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
-         "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d"),
+        (A / "fw/images/experimental/ctl3x-r5-ti/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
+         "3ac65b877eb4aedf0d34a6434e7aabbbc7d7518329246aa8b528fcac67083348"),
     "images/R2-reference/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin":
         (ROOT / "p51-v13/consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin",
          "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4"),

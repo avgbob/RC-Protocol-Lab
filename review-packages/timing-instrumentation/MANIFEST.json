@@ -1,7 +1,7 @@
 {
  "package": "timing-instrumentation",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "85fb78421efd1d0e6457d9d518524cf0bd110fb3",
+ "built_from_commit": "0a21548b33fe9c4813ebef80b37b289515e4e4bb",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {
   "hopdiag-usb-audit/fw/images/timing/r2-ti/P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
@@ -19,6 +19,10 @@
   "hopdiag-usb-audit/fw/images/experimental/ctl3x-r4-ti/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin": {
    "sha256": "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d",
    "bytes": 69052
+  },
+  "hopdiag-usb-audit/fw/images/experimental/ctl3x-r5-ti/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "3ac65b877eb4aedf0d34a6434e7aabbbc7d7518329246aa8b528fcac67083348",
+   "bytes": 69148
   },
   "hopdiag-usb-audit/fw/images/tfix/P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
    "sha256": "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b",
