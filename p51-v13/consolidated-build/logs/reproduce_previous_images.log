@@ -1,0 +1,13 @@
+# Rebuild of earlier Codex images with build_bench_reproducible.py and the pinned toolchain
+# board archive package_multi_4in1_stm32_board_v1.3.1.tar.gz sha256: 1b95420a2db6e780329e8090ce50fa1a1c36058d21f0492743d5d32908ffece3 (index: 1b95420a...)
+# xpack gcc archive sha256: 31338c3b8bdb32d9082a857f6d65a57c033e7d6eba1662a30c7fb3e83ff46597 (index: 31338c3b...)
+
+$ (source 80a675f) python3 build_bench_reproducible.py ... expected 7298e090a06c41d558d794a89c7d62c8c59335a1ef7671b48a88bb7579118d99
+80a675fb049231993e3f23b2e5572380907fc97d
+{"path": "/tmp/rp-80a675f/r.bin", "bytes": 61556, "sha256": "7298e090a06c41d558d794a89c7d62c8c59335a1ef7671b48a88bb7579118d99"}
+exit=0
+
+$ (source 35b400c) python3 build_bench_reproducible.py ... expected 0d42c629ed999226335393dc13789b9d7ff7ea05e3b5ef182fea59bff2aa9512
+35b400c5391694f1ba9a9dfd5516dd375407b28b
+{"path": "/tmp/rp-35b400c/r.bin", "bytes": 61588, "sha256": "0d42c629ed999226335393dc13789b9d7ff7ea05e3b5ef182fea59bff2aa9512"}
+exit=0
