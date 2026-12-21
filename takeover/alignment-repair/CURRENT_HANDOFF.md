@@ -13,3 +13,5 @@ Regression checkpoint: live experiment, differential, shared contracts, UX, GUI 
 Competing offset enumeration is now implemented with a 20,000-pair cap. Nine engine tests and the dual-receiver test pass. The candidate remains incomplete; no physical dual-receiver positive control has been found.
 
 Packet boundary is now documented from the SGF22 sender and A048 capture: eight decoded A0 payload bytes, variable raw tail beyond the encoded frame. The engine keys CRC-validated decoded fields, not a raw fixed-width slice.
+
+Fourteen synthetic engine tests now pass. The full combined regression is running with the pinned toolchain; its output is outside the repository to avoid capture-inventory contamination.

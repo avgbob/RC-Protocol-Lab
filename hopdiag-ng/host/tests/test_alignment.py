@@ -45,4 +45,23 @@ class AlignmentTest(unittest.TestCase):
         result=align(a,b)
         self.assertLess(result['validity_interval_us'][1]-result['validity_interval_us'][0],30_000_000)
         self.assertIsNone(result['drift_ppm'])
+    def test_duplicate_fingerprint_without_unique_anchors(self):
+        a,b=self.rows(6)
+        for x in a+b:x['fingerprint']='same'
+        self.assertEqual(align(a,b)['status'],'ambiguous')
+    def test_positive_and_negative_drift_are_not_silently_fitted(self):
+        for drift in (-200,200):
+            a,b=self.rows()
+            for i,x in enumerate(b):x['t_us']+=i*drift
+            self.assertEqual(align(a,b)['status'],'ambiguous')
+    def test_burst_loss_and_partial_overlap(self):
+        a,b=self.rows(12);a=a[3:];b=b[:5]+b[9:]
+        self.assertEqual(align(a,b)['offset_us'],500)
+    def test_clock_reset_and_wrap_are_invalid(self):
+        a,b=self.rows();b[4]['t_us']=-1
+        self.assertEqual(align(a,b)['status'],'invalid')
+    def test_quantization_bound(self):
+        a,b=self.rows()
+        for i,x in enumerate(b):x['t_us']+=(-1 if i%2 else 1)*3
+        self.assertEqual(align(a,b,timestamp_error_us=5)['status'],'valid')
 if __name__=='__main__':unittest.main()
