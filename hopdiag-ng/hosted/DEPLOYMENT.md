@@ -26,7 +26,11 @@ PostgreSQL is not in `docker-compose.yml`. Compose interpolates every service in
 docker compose -f docker-compose.yml -f docker-compose.postgres.yml --profile postgres --env-file .env up -d
 ```
 
-`deploy.sh` does not add that file and does not pass `--profile postgres`. The overlay was not started here. Do not point it at a live Supabase project.
+`HOSTED_DATABASE_URL` is not a switch that turns the API onto PostgreSQL. Setting it makes `server.py` exit 2 with the statement that SQLite was not started as a substitute. Leave it unset for the default Compose file. The postgres overlay still requires `POSTGRES_PASSWORD` with no empty default, and it still does not set `HOSTED_DATABASE_URL` on the API. `deploy.sh` does not add that overlay and does not pass `--profile postgres`. Do not point it at a live Supabase project.
+
+`backup.sh` leaves `backup-status.json` next to `lab.sqlite` after a pack that followed a verified snapshot. `worker.py` writes `worker-heartbeat.json` in `HOSTED_ROOT`. An administrator can read both through `GET /api/admin/diagnostics`. Recovery of an interrupted new-destination restore is `python3 snapshot.py recover DEST`, which promotes a verified `DEST.partial` or deletes a bad one. That is process-crash recovery of the publish step, not a power-loss guarantee.
+
+Do not publish the service. The published port stays on loopback. Do not add a public host to `HOSTED_ALLOWED_HOSTS` in this tree.
 
 ## Backup, restore, rollback
 

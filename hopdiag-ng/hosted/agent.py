@@ -27,22 +27,47 @@ FORBIDDEN = {
 }
 
 
+PROTOCOL_VERSION = "2024-11-05"
+SCHEMA_VERSION = 1
+
+
+def _tool(name, writes, description, properties, required=(), **flags):
+    item = {
+        "name": name,
+        "description": description,
+        "writes": writes,
+        "serial": False,
+        "schema_version": SCHEMA_VERSION,
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": properties,
+            "required": list(required),
+        },
+    }
+    item.update(flags)
+    return item
+
+
 def tool_list():
+    text = {"type": "string"}
     return [
-        {"name": "list_analyzers", "writes": False, "serial": False},
-        {"name": "list_evidence", "writes": False, "serial": False},
-        {"name": "search_evidence", "writes": False, "serial": False},
-        {"name": "get_evidence", "writes": False, "serial": False},
-        {"name": "get_capture_manifest", "writes": False, "serial": False},
-        {"name": "get_job", "writes": False, "serial": False},
-        {"name": "compare_results", "writes": False, "serial": False},
-        {"name": "list_hypotheses", "writes": False, "serial": False},
-        {"name": "list_findings", "writes": False, "serial": False},
-        {"name": "research_progress", "writes": False, "serial": False},
-        {"name": "evidence_report", "writes": False, "serial": False},
-        {"name": "analyze_evidence", "writes": True, "serial": False, "requires_confirmation": True},
-        {"name": "record_hypothesis", "writes": True, "serial": False},
-        {"name": "propose_experiment", "writes": True, "serial": False, "executes": False},
+        _tool("list_analyzers", False, "List hosted Python analyzers. No hardware.", {}),
+        _tool("list_evidence", False, "List evidence rows this account may see.", {}),
+        _tool("search_evidence", False, "Search visible evidence metadata. Does not read a model.", {"query": text}),
+        _tool("get_evidence", False, "Read one evidence row.", {"evidence_id": text}, ("evidence_id",)),
+        _tool("get_capture_manifest", False, "Read the stored capture manifest for one evidence id.", {"evidence_id": text}, ("evidence_id",)),
+        _tool("get_job", False, "Read one analysis job.", {"job_id": text}, ("job_id",)),
+        _tool("compare_results", False, "Compare two job records. Contributors are refused.", {"job_a": text, "job_b": text}, ("job_a", "job_b")),
+        _tool("list_hypotheses", False, "List stored hypotheses.", {}),
+        _tool("list_experiments", False, "List proposed experiments. None of them have been executed.", {}),
+        _tool("list_findings", False, "List stored findings.", {}),
+        _tool("research_progress", False, "Count visible evidence, jobs, hypotheses, and findings.", {}),
+        _tool("evidence_report", False, "Build a markdown report from stored records. No model is called.", {"job_id": text}, ("job_id",)),
+        _tool("protocol_documentation", False, "Static note that hosted commands are disabled. Not a live capture.", {}),
+        _tool("analyze_evidence", True, "Queue analysis after the exact authorization sentence. Does not transmit.", {"evidence_id": text}, ("evidence_id",), requires_confirmation=True),
+        _tool("record_hypothesis", True, "Store a hypothesis attributed to the authenticated account.", {"statement": text, "protocol_family": text, "described_as": text}, ("statement",)),
+        _tool("propose_experiment", True, "Store an experiment definition. Does not run it.", {"name": text, "definition": {"type": "object"}, "hypothesis_id": text}, ("definition",), executes=False),
     ]
 
 
@@ -123,6 +148,20 @@ def invoke(store, name, arguments, confirm, actor=None):
         return {"hypotheses": store.list_hypotheses()}
     if name == "list_findings":
         return {"findings": store.list_findings()}
+    if name == "list_experiments":
+        return {"experiments": store.list_experiments(), "executed": False, "commands_enabled": False}
+    if name == "protocol_documentation":
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "commands_enabled": False,
+            "hardware_validated": False,
+            "text": (
+                "The hosted lab does not open a serial port, flash firmware, or transmit RF. "
+                "Analysis requires the sentence: I authorize analysis of this capture. "
+                "Original bytes are stored by SHA-256. Opening a USB port can assert DTR. "
+                "The page refuses 1200 baud before requestPort. This note is not a live capture."
+            ),
+        }
     if name == "research_progress":
         evidence = _visible_rows(store, actor)
         jobs = store.list_jobs()
@@ -198,10 +237,31 @@ def invoke(store, name, arguments, confirm, actor=None):
 
 
 def mcp(store, body, actor):
-    """A small tools/list and tools/call shape. Not a network call to a model."""
+    """JSON-RPC initialize, tools/list, and tools/call over the authenticated HTTP route.
+
+    This is not a stdio session and it was not attached to OpenHands, Claude, or Codex.
+    """
     method = str(body.get("method") or "")
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": body.get("id"),
+            "result": {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": "hosted-protocol-lab", "version": "phase3"},
+                "commands_enabled": False,
+                "schema_version": SCHEMA_VERSION,
+            },
+        }
+    if method in ("notifications/initialized", "ping"):
+        return {"jsonrpc": "2.0", "id": body.get("id"), "result": {}}
     if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": body.get("id"), "result": {"tools": tool_list(), "commands_enabled": False}}
+        return {
+            "jsonrpc": "2.0",
+            "id": body.get("id"),
+            "result": {"tools": tool_list(), "commands_enabled": False, "schema_version": SCHEMA_VERSION},
+        }
     if method == "tools/call":
         params = body.get("params") or {}
         try:

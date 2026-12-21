@@ -27,6 +27,12 @@ A failed analyzer is `status: failed` and `result.ok: false` even if `result.rep
 | GET | `/api/agent/tools` | Allowlist. |
 | POST | `/api/agent/invoke` | `{tool, arguments, confirm}`. |
 | GET | `/api/export` | Zip of `manifest.json` and `blobs/<sha256>`. |
+| GET | `/api/admin/diagnostics` | Administrator. SQLite queue counts, byte cap, capacity warning, heartbeat file, backup status. `commands_enabled` is false. |
+| POST | `/api/mcp` | JSON-RPC `initialize`, `tools/list`, `tools/call`. Authenticated. `protocolVersion` is `2024-11-05`. Not a third-party client session. |
+
+`HOSTED_AUTH=entra` or `supabase` listens only in the explicit HS256 simulation described in `SECURITY_MODEL.md`. Health then reports `auth: external`. That string means the simulator, not the named provider. `POST /api/login` is 404 in that mode.
+
+Setting `HOSTED_DATABASE_URL` prevents the process from listening. The ready payload's `store` field remains `sqlite` for a process that did start.
 
 Limits: `HOSTED_MAX_BYTES` (default 32 MiB) returns 413. `HOSTED_MAX_STORE_BYTES` (default 512 MiB) returns 507. `HOSTED_QUEUE_LIMIT` (default 8) and `HOSTED_MAX_RUNNING` (default 2) return 429. Analyzer timeout defaults to 180 seconds. The server process reads those variables. A client-supplied contributor name is descriptive metadata. The stored owner is the authenticated account.
 

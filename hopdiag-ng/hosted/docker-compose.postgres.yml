@@ -5,7 +5,9 @@
 #   docker compose -f docker-compose.yml -f docker-compose.postgres.yml --profile postgres --env-file .env up -d
 # POSTGRES_PASSWORD has no default. An empty value does not start the image.
 # schema.postgres.sql is applied by the image entrypoint on an empty volume.
-# That path was not executed in development. Do not point it at Supabase.
+# The API and the worker still use SQLite when this file is added. Do not set
+# HOSTED_DATABASE_URL on those services: server.py exits rather than ignore it
+# and open SQLite. Do not point this file at Supabase.
 
 services:
   postgres:

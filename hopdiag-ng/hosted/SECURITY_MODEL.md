@@ -22,9 +22,13 @@ Evidence submission and job creation still require the exact sentence `I authori
 
 A contributor cannot call `record_hypothesis` or `propose_experiment` on `/api/agent/invoke` or `/api/mcp`. A researcher or administrator can. The stored author is the authenticated account id and username. A name sent in the request is kept as `described_as` or `described_contributor` and is not attribution.
 
-Job completion is accepted only from the attempt id issued at claim. A worker whose lease expired cannot heartbeat, finish, or overwrite a later attempt or a terminal state. A cancelled job whose worker disappeared is marked cancelled. It is not left queued, because a queued cancelled job cannot be claimed and would hold a queue slot.
+Job completion is accepted only from the attempt id issued at claim. A worker whose lease expired cannot heartbeat, finish, or overwrite a later attempt or a terminal state. A cancelled job whose worker disappeared is marked cancelled. It is not left queued, because a queued cancelled job cannot be claimed and would hold a queue slot. The API process does not claim jobs and does not run the analyzer. With `--no-worker`, the analyze route returns 504 and leaves the job queued.
 
-The API process does not claim jobs and does not run the analyzer. `POST /api/hopdiag-log/analyze` queues work and waits. With `--no-worker`, or with the worker container stopped, that wait ends in HTTP 504 and the job stays queued. Analysis runs only in the worker thread or the worker process.
+`HOSTED_AUTH=entra` and `HOSTED_AUTH=supabase` still refuse to start unless `HOSTED_IDENTITY_SIMULATION=1` and `HOSTED_IDENTITY_ISSUER`, `HOSTED_IDENTITY_AUDIENCE`, and `HOSTED_IDENTITY_SECRET` are all set. The result is an HS256 check of `iss`, `aud`, `exp`, `nbf`, and a `role` of `admin`, `researcher`, or `contributor`. It does not call Microsoft or Supabase. A cookie is not accepted in that mode. Login is disabled. The bearer subject is the evidence owner and the audit actor. An unknown role, the wrong issuer, the wrong audience, or an expired token is rejected. The shared development token is not enabled as a fallback.
+
+`GET /api/admin/diagnostics` is administrator-only. It reports queue counts, store bytes, a capacity warning above 80 percent of the cap, the worker heartbeat file, and `backup-status.json` when those files exist. Structured logs are JSON lines on stderr. Passwords and tokens are not fields.
+
+External agents use the same roles. A contributor cannot record a hypothesis or propose an experiment. No agent tool deletes original evidence or sends a hardware command. See `MCP_INTERFACE_PROPOSAL.md`. The default bind remains loopback, and `HOSTED_ALLOWED_HOSTS` was not widened.
 
 Restore does not extract a tar into the destination. Absolute names, `..`, symlinks, hard links, and device members are rejected. An existing store is not overwritten.
 
@@ -32,7 +36,7 @@ Restore does not extract a tar into the destination. Absolute names, `..`, symli
 
 `HOSTED_AUTH=dev-token` embeds a shared token and accepts `X-HDNG-Token`. The process refuses to bind anything except loopback in that mode. Do not publish that mode.
 
-Selecting `entra` or `supabase` exits before listen. There is no adapter and no silent fallback to the shared token. Microsoft Entra ID (nonprofit tenant) and Supabase Auth remain possible later. They were not configured here, and no paid directory was created.
+Selecting `entra` or `supabase` exits before listen unless the HS256 simulation variables above are set. There is no silent fallback to the shared token. No Microsoft tenant and no Supabase project was configured.
 
 ## Secrets
 

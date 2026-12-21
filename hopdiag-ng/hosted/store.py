@@ -601,6 +601,31 @@ class Store:
                 "SELECT id,evidence_id,status,ok,stage,error,created,started,finished FROM jobs ORDER BY created"
             )]
 
+    def list_experiments(self):
+        with self.lock:
+            rows = []
+            for row in self.db.execute(
+                "SELECT id, name, hypothesis_id, status, created, definition_json FROM experiments ORDER BY created"
+            ):
+                item = dict(row)
+                raw = item.pop("definition_json")
+                try:
+                    item["definition"] = json.loads(raw) if isinstance(raw, str) else raw
+                except (TypeError, json.JSONDecodeError):
+                    item["definition"] = None
+                item["executed"] = False
+                item["commands_sent"] = 0
+                rows.append(item)
+            return rows
+
+    def operations(self):
+        with self.lock:
+            counts = {}
+            for row in self.db.execute("SELECT status, COUNT(*) AS n FROM jobs GROUP BY status"):
+                counts[row["status"]] = int(row["n"])
+            used = int(self.db.execute("SELECT used_bytes FROM store_quota WHERE id=1").fetchone()[0])
+        return {"jobs": counts, "used_bytes": used, "max_store_bytes": self.max_store_bytes}
+
     def add_hypothesis(self, statement, protocol_family, contributor=None, author_id=None,
                        author_username=None, described_as=None):
         """The author is the authenticated account. described_as is not attribution."""

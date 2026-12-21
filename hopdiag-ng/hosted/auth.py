@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 import threading
 import time
@@ -74,19 +75,33 @@ class RateLimiter:
 
 
 def external_provider(name):
-    """Entra and Supabase are optional and unwired.
+    """Entra and Supabase are optional.
 
-    Configuring the name without a verified adapter must not enable the shared token.
+    The name alone does not enable the shared development token. A simulator
+    starts only when HOSTED_IDENTITY_SIMULATION=1 and issuer, audience, and
+    secret are all set. That simulator is HS256, not the real provider.
     """
     name = (name or "").strip().lower()
     if name in ("", "local", "dev-token", "token"):
         return None
     if name in ("entra", "supabase"):
-        raise AuthError(
-            "%s authentication is not connected. Refusing to start. The shared development token was not enabled."
-            % name,
-            503,
-        )
+        if os.environ.get("HOSTED_IDENTITY_SIMULATION") != "1":
+            raise AuthError(
+                "%s authentication is not connected. Refusing to start. The shared development token was not enabled."
+                % name,
+                503,
+            )
+        issuer = os.environ.get("HOSTED_IDENTITY_ISSUER") or ""
+        audience = os.environ.get("HOSTED_IDENTITY_AUDIENCE") or ""
+        secret = os.environ.get("HOSTED_IDENTITY_SECRET") or ""
+        if not issuer or not audience or not secret:
+            raise AuthError(
+                "%s authentication is not connected. Simulation was requested but issuer, audience, or secret is missing. "
+                "Refusing to start. The shared development token was not enabled."
+                % name,
+                503,
+            )
+        return "simulated"
     raise AuthError("unknown authentication provider %s" % name, 503)
 
 

@@ -36,7 +36,9 @@ if HERE not in sys.path:
 import hopdiag_log_analyze as HA  # noqa: E402
 import agent  # noqa: E402
 import auth  # noqa: E402
+import identity  # noqa: E402
 import jobs  # noqa: E402
+import ops  # noqa: E402
 from store import Store, StoreError  # noqa: E402
 
 UI = os.path.join(APP, "ui.html")
@@ -67,9 +69,10 @@ def _json_depth(value, depth, limit=32):
 class Lab:
     def __init__(self, root, token, max_bytes, timeout_s, max_running, with_worker, auth_mode="token",
                  max_capture=None, max_store_bytes=512 << 20, bootstrap=None, allowed_hosts=None,
-                 max_export_bytes=512 << 20, queue_limit=8):
+                 max_export_bytes=512 << 20, queue_limit=8, identity_provider=None):
         self.root = root
         self.auth_mode = auth_mode
+        self.identity = identity_provider
         self.token = token if auth_mode == "token" else ""
         self.max_bytes = max_bytes
         self.max_capture = max_bytes if max_capture is None else max_capture
@@ -89,7 +92,9 @@ class Lab:
         if with_worker:
             self.store.recover_abandoned()
             self.worker = threading.Thread(
-                target=jobs.loop, args=(self.store, timeout_s, self.stop.is_set), daemon=True,
+                target=jobs.loop, args=(self.store, timeout_s, self.stop.is_set),
+                kwargs={"on_idle": lambda: ops.write_heartbeat(root)},
+                daemon=True,
                 name="hosted-worker",
             )
             self.worker.start()
@@ -104,12 +109,19 @@ def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=1
           allowed_hosts=None, max_export_bytes=512 << 20, queue_limit=8):
     if auth_mode == "token" and not auth.loopback(host):
         raise RuntimeError("shared-token authentication is loopback-only. Refusing to bind %s. Nothing was started." % host)
-    if auth_mode not in ("token", "local"):
+    provider = None
+    if auth_mode in ("entra", "supabase"):
+        if auth.external_provider(auth_mode) != "simulated":
+            raise RuntimeError("external authentication did not start. Nothing was started.")
+        provider = identity.load_simulation(auth_mode)
+        auth_mode = "external"
+    elif auth_mode not in ("token", "local"):
         raise RuntimeError(str(auth.external_provider(auth_mode)))
     lab = Lab(
         root, token, max_bytes, timeout_s, max_running, with_worker,
         auth_mode=auth_mode, max_capture=max_capture, max_store_bytes=max_store_bytes, bootstrap=bootstrap,
         allowed_hosts=allowed_hosts, max_export_bytes=max_export_bytes, queue_limit=queue_limit,
+        identity_provider=provider,
     )
     httpd = ThreadingHTTPServer((host, port), handler_for(lab))
     httpd.lab = lab
@@ -162,6 +174,15 @@ def handler_for(lab):
                 if lab.token and hmac.compare_digest(presented, lab.token):
                     return {"id": "dev-token", "username": "dev-token", "role": "admin", "via": "token", "csrf": ""}
                 return None
+            if lab.auth_mode == "external":
+                header = self.headers.get("Authorization") or ""
+                if not header.startswith("Bearer "):
+                    return None
+                try:
+                    return lab.identity.validate(header[7:].strip())
+                except identity.IdentityError as exc:
+                    ops.log_event("identity-rejected", reason=str(exc))
+                    return None
             header = self.headers.get("Authorization") or ""
             if header.startswith("Bearer "):
                 token, via = header[7:].strip(), "bearer"
@@ -207,6 +228,7 @@ def handler_for(lab):
             account = lab.store.account_by_username(username)
             if not account or account["disabled"] or not auth.verify_password(password, account["password_hash"]):
                 lab.store.audit(username or "unknown", "login-failed", username, "rejected", ip)
+                ops.log_event("login-failed", username=username or "unknown", ip=ip)
                 raise ApiError("unknown account or password", 401)
             lab.limiter.clear(key)
             secret = auth.new_secret()
@@ -429,6 +451,10 @@ def handler_for(lab):
                     self.send_header("Content-Length", str(len(data)))
                     self.end_headers()
                     return self.wfile.write(data)
+                if path == "/api/admin/diagnostics" and method == "GET":
+                    if actor["role"] != "admin":
+                        raise ApiError("this account cannot do that", 403)
+                    return self._json(200, ops.diagnostics(lab.store))
                 if path == "/api/agent/invoke" and method == "POST":
                     result = agent.invoke(lab.store, str(body.get("tool") or ""), body.get("arguments") or {}, body.get("confirm"), actor)
                     return self._json(200, {"ok": True, "tool": body.get("tool"), "result": result, "commands_enabled": False})
@@ -441,6 +467,7 @@ def handler_for(lab):
                 status = getattr(exc, "status", 400)
                 return self._json(status, {"error": str(exc), "ok": False})
             except Exception as exc:  # noqa: BLE001
+                ops.log_event("request-error", path=path, error=type(exc).__name__)
                 return self._json(500, {"error": "%s: %s" % (type(exc).__name__, exc), "ok": False})
 
     return Handler
@@ -547,10 +574,17 @@ def main():
     parser.add_argument("--max-export-bytes", type=int, default=int(os.environ.get("HOSTED_EXPORT_MAX_BYTES", str(512 << 20))))
     args = parser.parse_args()
     requested = args.auth
+    if os.environ.get("HOSTED_DATABASE_URL", "").strip():
+        sys.stderr.write(
+            "HOSTED_DATABASE_URL is set. The HTTP API still uses SQLite and will not start it as a substitute. Nothing was started.\n"
+        )
+        sys.exit(2)
     try:
         if requested in ("entra", "supabase"):
-            auth.external_provider(requested)
-        if requested == "dev-token":
+            if auth.external_provider(requested) != "simulated":
+                raise RuntimeError("external authentication did not start")
+            mode = requested
+        elif requested == "dev-token":
             mode = "token"
         elif requested == "local":
             mode = "local"
@@ -592,6 +626,9 @@ def main():
         else:
             print("hosted protocol lab http://%s:%d/ local accounts (password was not printed)" % (
                 args.host, httpd.server_address[1]), flush=True)
+    elif mode in ("entra", "supabase"):
+        print("hosted protocol lab http://%s:%d/ simulated %s HS256 checks. This is not the provider." % (
+            args.host, httpd.server_address[1], mode), flush=True)
     else:
         print("hosted protocol lab http://%s:%d/ dev-token mode is loopback-only" % (
             args.host, httpd.server_address[1]), flush=True)

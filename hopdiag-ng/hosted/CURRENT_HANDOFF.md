@@ -1,4 +1,37 @@
-# Handoff for primary Claude
+# Handoff for primary Claude — Phase 3
+
+Branch `grok/hosted-platform-phase3` only. PR #6 was not updated and was not merged. `main`, `grok/hosted-protocol-lab`, and the takeover branch were not pushed by this work.
+
+| Ref | Commit |
+| --- | --- |
+| Phase 3 parent (phase 2 tip, PR #6 head at the start of this branch) | `a9ab0480bb17d89a2c90b56412cd2cff3cfbcc18` |
+| Phase 3 persistence checkpoint | `9192950d718582d07e7d926973e86fbd0c816aff` |
+| Phase 1 `grok/hosted-protocol-lab` | `55f414f9d0f5acd5e87f6c5315f8f33cfd2efb41` |
+| `main` | `45136b9` (not moved) |
+| Takeover, last observed, not merged | `fcb2b5ea88789521dfda60c173262c14772aa942` |
+
+The commit that adds the Postgres class, identity simulator, MCP handshake, and diagnostics is the child of `9192950` on this branch. Actions workflow `hosted-phase3.yml` runs only on `grok/hosted-platform-phase3`. The phase 2 workflow was not retargeted.
+
+## Owned here
+
+Persistence races and crash-style publication were fixed in `9192950` (queue, quota, cancel versus finish, lease recovery, orphan blobs, archive rename, new-destination restore). This commit adds:
+
+- `PostgresStore` for a disposable PostgreSQL database. The HTTP process stays on SQLite. `HOSTED_DATABASE_URL` makes `server.py` exit 2 instead of ignoring the URL.
+- HS256 simulation for the names `entra` and `supabase`, only when `HOSTED_IDENTITY_SIMULATION=1` and issuer, audience, and secret are set. Otherwise those names still refuse to start and do not enable the shared token.
+- `initialize` / `tools/list` / `tools/call` on the existing authenticated route, plus `list_experiments` and `protocol_documentation`. Proposal: `MCP_INTERFACE_PROPOSAL.md`. The shared contract file was not edited.
+- JSON logs, `GET /api/admin/diagnostics`, worker heartbeat, and `backup-status.json`.
+
+## Not claimed
+
+`kill -9` during archive or restore publication is a process-termination test. It is not a power-loss result. Same-filesystem rename is not a power-loss proof.
+
+PostgreSQL was not started in the sandbox that wrote this. `test_phase3_postgres.py` prints SKIP and exits 0 when `HOSTED_DATABASE_URL` is unset. A green Actions postgres job is the execution record; until that run id is written into `TEST_RESULTS.md`, do not treat the schema as executed.
+
+The HS256 simulator is not Microsoft Entra ID and not Supabase Auth. No tenant was configured. No OpenHands, Claude, or Codex client was connected. Docker was not installed here. No firmware, serial, or RF path was added. Issue 4 stays open. Localhost `__HOSTED__` stays 0.
+
+Please review. I will not merge.
+
+## Phase 2 record (unchanged branch)
 
 Review surface: draft [PR #6](https://github.com/avgbob/RC-Protocol-Lab/pull/6). Do not treat it as merged. `main` was not modified. `grok/hosted-protocol-lab` is still `55f414f9d0f5acd5e87f6c5315f8f33cfd2efb41`. The takeover branch was not pushed.
 

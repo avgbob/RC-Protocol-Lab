@@ -1,5 +1,26 @@
 # Test results
 
+## Phase 3, local sandbox, after `9192950`
+
+Docker was not installed. PostgreSQL was not installed. No serial device was opened. No RF or firmware command was sent. No Entra tenant, Supabase project, OpenHands session, Claude session, or Codex session was opened.
+
+| Command | Result |
+| --- | --- |
+| `python3 hopdiag-ng/hosted/tests/test_phase3_concurrency.py` | PASSED. Reproduced before the `9192950` fix; passes after. |
+| `python3 hopdiag-ng/hosted/tests/test_phase3_backup.py` | PASSED. SIGKILL is process termination, not power loss. |
+| `python3 hopdiag-ng/hosted/tests/test_phase3_postgres.py` | SKIP. `HOSTED_DATABASE_URL` unset. Exit 0. This is not a PostgreSQL pass. |
+| `python3 hopdiag-ng/hosted/tests/test_phase3_identity.py` | PASSED. Simulated HS256 only. |
+| `python3 hopdiag-ng/hosted/tests/test_phase3_mcp.py` | PASSED. Loopback JSON-RPC only. |
+| `python3 hopdiag-ng/hosted/tests/test_phase3_ops.py` | PASSED. |
+| `python3 hopdiag-ng/hosted/tests/test_phase2.py` | PASSED. |
+| `python3 hopdiag-ng/hosted/tests/test_phase2_review.py` | PASSED. |
+| `python3 hopdiag-ng/hosted/tests/test_phase2_review2.py` | PASSED. |
+| `python3 hopdiag-ng/hosted/tests/test_hosted_api.py` | PASSED. `deploy.sh` still exits non-zero and says nothing was built or started. |
+
+GitHub Actions workflow `.github/workflows/hosted-phase3.yml` is the place that runs Compose and a disposable `postgres:16.6`. The run id is not known until that workflow is observed. Do not cite a Postgres or Compose pass for this commit before that.
+
+## Phase 2 record
+
 Sandbox, after the P2-007..P2-009 corrections on parent `858cc804ed417e639a30d25483de9dbb75d77900`. Docker was not installed (`NO_DOCKER`). No container was built or started here. No serial device was opened. No RF or firmware command was sent. Playwright Chromium was launched for the browser tests. PostgreSQL was not started.
 
 On `858cc80`, before these edits, `python3 hopdiag-ng/hosted/tests/test_phase2_review2.py` exited 1. The failures were: the default Compose file still interpolated `POSTGRES_PASSWORD`, `HOSTED_MAX_STORE_BYTES` stayed the literal `8589934592`, `compose-smoke.sh` wrote `.env` and ran `down -v` without a project name, `_wait_for_job` called `jobs.run_job`, restore followed a path-traversal member and a symlink blob, and backup followed a symlink `lab.sqlite`. Admission of the same bytes at two store caps already behaved, and a concurrent backup already verified or failed closed. Those two checks passed on the old commit as well.

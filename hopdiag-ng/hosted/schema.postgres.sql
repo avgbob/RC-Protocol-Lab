@@ -1,10 +1,9 @@
--- SQLite in store.py is the database that was tested. This file is the
--- intended PostgreSQL shape, including attempt_id. It was not executed.
--- PostgreSQL schema for the hosted lab. Supabase Postgres can run this DDL.
--- Raw captures are files named by SHA-256, not embedded in these rows.
--- One blob may have many submission rows. Provenance is not collapsed.
--- This file was not applied to a live Supabase project.
--- This sandbox could not start PostgreSQL, so this DDL was not executed here.
+-- PostgreSQL shape for the hosted lab, including attempt ids.
+-- pgstore.apply_schema runs these statements. The optional Compose overlay
+-- can also feed this file to a fresh Postgres volume.
+-- Not applied to a live Supabase project. The HTTP API stays on SQLite.
+-- A machine without PostgreSQL does not execute this file.
+-- Whether a disposable database ran it is recorded in TEST_RESULTS.md.
 
 CREATE TABLE IF NOT EXISTS accounts (
   id text PRIMARY KEY,
@@ -117,6 +116,13 @@ CREATE TABLE IF NOT EXISTS experiments (
   status text NOT NULL,
   created timestamptz NOT NULL
 );
+CREATE TABLE IF NOT EXISTS store_quota (
+  id integer PRIMARY KEY CHECK (id = 1),
+  used_bytes bigint NOT NULL
+);
+INSERT INTO store_quota (id, used_bytes)
+SELECT 1, 0
+WHERE NOT EXISTS (SELECT 1 FROM store_quota WHERE id = 1);
 CREATE TABLE IF NOT EXISTS findings (
   id text PRIMARY KEY,
   experiment_id text REFERENCES experiments(id),

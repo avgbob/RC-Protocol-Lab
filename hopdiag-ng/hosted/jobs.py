@@ -98,7 +98,7 @@ def drain(store, timeout_s, limit=20):
     return ran
 
 
-def loop(store, timeout_s, stop, idle_s=0.05, recover_s=30):
+def loop(store, timeout_s, stop, idle_s=0.05, recover_s=30, on_idle=None):
     last = 0.0
     while not stop():
         now = time.monotonic()
@@ -114,6 +114,11 @@ def loop(store, timeout_s, stop, idle_s=0.05, recover_s=30):
             time.sleep(idle_s)
             continue
         if claimed is None:
+            if on_idle is not None:
+                try:
+                    on_idle()
+                except Exception:
+                    pass
             time.sleep(idle_s)
             continue
         job_id, attempt_id = claimed
