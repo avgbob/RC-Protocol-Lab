@@ -1,0 +1,59 @@
+{
+ "H-R0/flight_rx07": {
+  "tx": 751,
+  "txds_after_write_us": {
+   "460": 751
+  },
+  "power_down_before_send_us": {
+   "2800": 751
+  }
+ },
+ "H-R0/a0_rx00": {
+  "tx": 184,
+  "txds_after_write_us": {
+   "460": 184
+  },
+  "power_down_before_send_us": {
+   "14700": 184
+  }
+ },
+ "H-R1a/flight_rx07": {
+  "tx": 751,
+  "txds_after_write_us": {
+   "460": 376,
+   "1960": 375
+  },
+  "power_down_before_send_us": {
+   "2800": 751
+  }
+ },
+ "H-R1a/a0_rx00": {
+  "tx": 184,
+  "txds_after_write_us": {
+   "460": 92,
+   "1960": 92
+  },
+  "power_down_before_send_us": {
+   "14700": 184
+  }
+ },
+ "H-R1b/flight_rx07": {
+  "tx": 751,
+  "txds_after_write_us": {
+   "460": 751
+  },
+  "power_down_before_send_us": {
+   "2800": 751
+  }
+ },
+ "H-R1b/a0_rx00": {
+  "tx": 184,
+  "txds_after_write_us": {
+   "460": 92,
+   "1960": 92
+  },
+  "power_down_before_send_us": {
+   "14700": 184
+  }
+ }
+}

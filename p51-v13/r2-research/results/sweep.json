@@ -1,0 +1,914 @@
+[
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   0,
+   6999
+  ],
+  "cost_poll": 11.133,
+  "attempts": 2567,
+  "wraps": 585,
+  "wrap_rate": 0.2279,
+  "lag1": 72,
+  "lag1_indep": 133.3,
+  "wrap_after_timeout": 0.248,
+  "wrap_after_done475": 0.274,
+  "done200_elapsed": {
+   "200": 585
+  },
+  "excess": {
+   "32768": 585
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 11.133,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 11.133,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   3481,
+   3733
+  ],
+  "cost_poll": 11.133,
+  "attempts": 3768,
+  "wraps": 2,
+  "wrap_rate": 0.0005,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.001,
+  "done200_elapsed": {
+   "200": 2
+  },
+  "excess": {
+   "32768": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   41,
+   3359
+  ],
+  "cost_poll": 10.967,
+  "attempts": 2254,
+  "wraps": 737,
+  "wrap_rate": 0.327,
+  "lag1": 248,
+  "lag1_indep": 241.0,
+  "wrap_after_timeout": 0.268,
+  "wrap_after_done475": 0.396,
+  "done200_elapsed": {
+   "200": 737
+  },
+  "excess": {
+   "32768": 737
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   0,
+   6999
+  ],
+  "cost_poll": 10.967,
+  "attempts": 2559,
+  "wraps": 589,
+  "wrap_rate": 0.2302,
+  "lag1": 74,
+  "lag1_indep": 135.6,
+  "wrap_after_timeout": 0.254,
+  "wrap_after_done475": 0.271,
+  "done200_elapsed": {
+   "200": 589
+  },
+  "excess": {
+   "32768": 589
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.967,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.967,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.8,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   120,
+   1440
+  ],
+  "cost_poll": 10.8,
+  "attempts": 3768,
+  "wraps": 2,
+  "wrap_rate": 0.0005,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.001,
+  "done200_elapsed": {
+   "200": 2
+  },
+  "excess": {
+   "32768": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   0,
+   6999
+  ],
+  "cost_poll": 10.8,
+  "attempts": 2559,
+  "wraps": 589,
+  "wrap_rate": 0.2302,
+  "lag1": 69,
+  "lag1_indep": 135.6,
+  "wrap_after_timeout": 0.27,
+  "wrap_after_done475": 0.256,
+  "done200_elapsed": {
+   "200": 589
+  },
+  "excess": {
+   "32768": 587,
+   "32769": 1,
+   "32767": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.8,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   3734,
+   3734
+  ],
+  "cost_poll": 10.633,
+  "attempts": 3770,
+  "wraps": 1,
+  "wrap_rate": 0.0003,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.001,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {
+   "200": 1
+  },
+  "excess": {
+   "32768": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   62,
+   3734
+  ],
+  "cost_poll": 10.633,
+  "attempts": 2272,
+  "wraps": 727,
+  "wrap_rate": 0.32,
+  "lag1": 227,
+  "lag1_indep": 232.6,
+  "wrap_after_timeout": 0.274,
+  "wrap_after_done475": 0.393,
+  "done200_elapsed": {
+   "200": 727
+  },
+  "excess": {
+   "32768": 727
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   841,
+   3734
+  ],
+  "cost_poll": 10.633,
+  "attempts": 3768,
+  "wraps": 2,
+  "wrap_rate": 0.0005,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.001,
+  "done200_elapsed": {
+   "200": 2
+  },
+  "excess": {
+   "32768": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   0,
+   6999
+  ],
+  "cost_poll": 10.633,
+  "attempts": 2575,
+  "wraps": 581,
+  "wrap_rate": 0.2256,
+  "lag1": 72,
+  "lag1_indep": 131.1,
+  "wrap_after_timeout": 0.243,
+  "wrap_after_done475": 0.272,
+  "done200_elapsed": {
+   "200": 581
+  },
+  "excess": {
+   "32768": 577,
+   "32769": 2,
+   "32767": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.3,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.3,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   65,
+   3734
+  ],
+  "cost_poll": 10.3,
+  "attempts": 2291,
+  "wraps": 718,
+  "wrap_rate": 0.3134,
+  "lag1": 214,
+  "lag1_indep": 225.0,
+  "wrap_after_timeout": 0.27,
+  "wrap_after_done475": 0.391,
+  "done200_elapsed": {
+   "200": 718
+  },
+  "excess": {
+   "32768": 717,
+   "32767": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 0.0,
+  "isr_jitter_us": 0.0,
+  "wrap_phase_span_us": [
+   242,
+   842
+  ],
+  "cost_poll": 10.3,
+  "attempts": 3768,
+  "wraps": 2,
+  "wrap_rate": 0.0005,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.001,
+  "done200_elapsed": {
+   "200": 2
+  },
+  "excess": {
+   "32768": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   3,
+   6999
+  ],
+  "cost_poll": 11.133,
+  "attempts": 2548,
+  "wraps": 594,
+  "wrap_rate": 0.2331,
+  "lag1": 149,
+  "lag1_indep": 138.5,
+  "wrap_after_timeout": 0.239,
+  "wrap_after_done475": 0.213,
+  "done200_elapsed": {
+   "200": 594
+  },
+  "excess": {
+   "32768": 593,
+   "32767": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 11.133,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 11.133,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 0.5,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   3488,
+   3488
+  ],
+  "cost_poll": 11.133,
+  "attempts": 3770,
+  "wraps": 1,
+  "wrap_rate": 0.0003,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.001,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {
+   "200": 1
+  },
+  "excess": {
+   "32768": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   5,
+   6998
+  ],
+  "cost_poll": 10.967,
+  "attempts": 2109,
+  "wraps": 807,
+  "wrap_rate": 0.3826,
+  "lag1": 409,
+  "lag1_indep": 308.8,
+  "wrap_after_timeout": 0.346,
+  "wrap_after_done475": 0.245,
+  "done200_elapsed": {
+   "200": 807
+  },
+  "excess": {
+   "32768": 807
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   3,
+   6999
+  ],
+  "cost_poll": 10.967,
+  "attempts": 2734,
+  "wraps": 504,
+  "wrap_rate": 0.1843,
+  "lag1": 71,
+  "lag1_indep": 92.9,
+  "wrap_after_timeout": 0.212,
+  "wrap_after_done475": 0.172,
+  "done200_elapsed": {
+   "200": 504
+  },
+  "excess": {
+   "32768": 501,
+   "32769": 1,
+   "32767": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.967,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.0,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.967,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   34,
+   3356
+  ],
+  "cost_poll": 10.8,
+  "attempts": 2987,
+  "wraps": 381,
+  "wrap_rate": 0.1276,
+  "lag1": 69,
+  "lag1_indep": 48.6,
+  "wrap_after_timeout": 0.125,
+  "wrap_after_done475": 0.114,
+  "done200_elapsed": {
+   "200": 381
+  },
+  "excess": {
+   "32768": 381
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   17,
+   6999
+  ],
+  "cost_poll": 10.8,
+  "attempts": 3088,
+  "wraps": 332,
+  "wrap_rate": 0.1075,
+  "lag1": 48,
+  "lag1_indep": 35.7,
+  "wrap_after_timeout": 0.104,
+  "wrap_after_done475": 0.102,
+  "done200_elapsed": {
+   "200": 332
+  },
+  "excess": {
+   "32768": 332
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   1,
+   6997
+  ],
+  "cost_poll": 10.8,
+  "attempts": 2727,
+  "wraps": 507,
+  "wrap_rate": 0.1859,
+  "lag1": 78,
+  "lag1_indep": 94.3,
+  "wrap_after_timeout": 0.193,
+  "wrap_after_done475": 0.194,
+  "done200_elapsed": {
+   "200": 507
+  },
+  "excess": {
+   "32768": 505,
+   "32767": 1,
+   "32769": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 1.5,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   3720,
+   3720
+  ],
+  "cost_poll": 10.8,
+  "attempts": 3770,
+  "wraps": 1,
+  "wrap_rate": 0.0003,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.001,
+  "done200_elapsed": {
+   "200": 1
+  },
+  "excess": {
+   "32768": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.633,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   40,
+   3359
+  ],
+  "cost_poll": 10.633,
+  "attempts": 2369,
+  "wraps": 681,
+  "wrap_rate": 0.2875,
+  "lag1": 254,
+  "lag1_indep": 195.8,
+  "wrap_after_timeout": 0.27,
+  "wrap_after_done475": 0.229,
+  "done200_elapsed": {
+   "200": 681
+  },
+  "excess": {
+   "32768": 681
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   2,
+   6999
+  ],
+  "cost_poll": 10.633,
+  "attempts": 3306,
+  "wraps": 226,
+  "wrap_rate": 0.0684,
+  "lag1": 12,
+  "lag1_indep": 15.4,
+  "wrap_after_timeout": 0.074,
+  "wrap_after_done475": 0.064,
+  "done200_elapsed": {
+   "200": 226
+  },
+  "excess": {
+   "32768": 224,
+   "32767": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 2.0,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   4,
+   6998
+  ],
+  "cost_poll": 10.633,
+  "attempts": 2826,
+  "wraps": 459,
+  "wrap_rate": 0.1624,
+  "lag1": 55,
+  "lag1_indep": 74.6,
+  "wrap_after_timeout": 0.19,
+  "wrap_after_done475": 0.147,
+  "done200_elapsed": {
+   "200": 459
+  },
+  "excess": {
+   "32768": 452,
+   "32770": 1,
+   "32766": 1,
+   "32767": 3,
+   "32769": 2
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 0.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.3,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 1.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": null,
+  "cost_poll": 10.3,
+  "attempts": 3772,
+  "wraps": 0,
+  "wrap_rate": 0.0,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.0,
+  "wrap_after_done475": 0.0,
+  "done200_elapsed": {},
+  "excess": null,
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 1.5,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   45,
+   3356
+  ],
+  "cost_poll": 10.3,
+  "attempts": 2388,
+  "wraps": 672,
+  "wrap_rate": 0.2814,
+  "lag1": 241,
+  "lag1_indep": 189.1,
+  "wrap_after_timeout": 0.263,
+  "wrap_after_done475": 0.235,
+  "done200_elapsed": {
+   "200": 672
+  },
+  "excess": {
+   "32768": 668,
+   "32767": 3,
+   "32769": 1
+  },
+  "only_observed_transitions": true
+ },
+ {
+  "slack_us": 3.0,
+  "isr_byte_us": 2.0,
+  "frame_jitter_us": 20.0,
+  "isr_jitter_us": 0.3,
+  "wrap_phase_span_us": [
+   859,
+   3374
+  ],
+  "cost_poll": 10.3,
+  "attempts": 3761,
+  "wraps": 5,
+  "wrap_rate": 0.0013,
+  "lag1": 0,
+  "lag1_indep": 0.0,
+  "wrap_after_timeout": 0.001,
+  "wrap_after_done475": 0.002,
+  "done200_elapsed": {
+   "200": 5
+  },
+  "excess": {
+   "32768": 5
+  },
+  "only_observed_transitions": true
+ }
+]

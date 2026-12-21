@@ -1,0 +1,55 @@
+{
+ "capture": "R2-clean-rx07-20261220-231051",
+ "usb_raw_bytes": 4326,
+ "records": 102,
+ "rejected_lines": [],
+ "trailing_bytes": "",
+ "event_counts": {
+  "SESSION": 1,
+  "LOG_METRICS": 31,
+  "LOG_TIMING": 31,
+  "LOG_COUNTS": 31,
+  "EPOCH": 2,
+  "IDENT": 2,
+  "RECONNECT": 2,
+  "FLIGHT_START": 2
+ },
+ "sequence_issues": [],
+ "first_seq": 53,
+ "last_seq": 61,
+ "sessions": [
+  {
+   "offset": 1,
+   "seq": 53,
+   "session": 5,
+   "backlog": 0,
+   "pre_drops": 0,
+   "raw": "0000001100"
+  }
+ ],
+ "epochs": [
+  {
+   "offset": 940,
+   "seq": 53,
+   "epoch": 18,
+   "rx": 8,
+   "discarded": 0
+  },
+  {
+   "offset": 1989,
+   "seq": 57,
+   "epoch": 19,
+   "rx": 7,
+   "discarded": 0
+  }
+ ],
+ "attempts": 0,
+ "attempts_with_terminal": 0,
+ "outcomes": {},
+ "transitions": {},
+ "alternating_transitions": 0,
+ "excess_by_cur": {},
+ "send_to_terminal_us": {},
+ "send_interval_us": {},
+ "metric_records": 93
+}

@@ -1,0 +1,38 @@
+{
+ "capture": "R2-restore-opt0-20261220-230702",
+ "usb_raw_bytes": 3319,
+ "records": 78,
+ "rejected_lines": [],
+ "trailing_bytes": "",
+ "event_counts": {
+  "SESSION": 1,
+  "OFF_TIMING": 1,
+  "OFF_COUNTS": 1,
+  "LOG_METRICS": 25,
+  "LOG_TIMING": 25,
+  "LOG_COUNTS": 25
+ },
+ "sequence_issues": [],
+ "first_seq": 28,
+ "last_seq": 28,
+ "sessions": [
+  {
+   "offset": 1,
+   "seq": 28,
+   "session": 3,
+   "backlog": 0,
+   "pre_drops": 0,
+   "raw": "0000000901"
+  }
+ ],
+ "epochs": [],
+ "attempts": 0,
+ "attempts_with_terminal": 0,
+ "outcomes": {},
+ "transitions": {},
+ "alternating_transitions": 0,
+ "excess_by_cur": {},
+ "send_to_terminal_us": {},
+ "send_interval_us": {},
+ "metric_records": 75
+}

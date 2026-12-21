@@ -1,0 +1,75 @@
+{
+  "recorder": "consolidated-1",
+  "port": "COM4",
+  "rx_number": 7,
+  "log_option": 0,
+  "firmware_sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+  "started_utc": "2026-12-21T04:04:09.051Z",
+  "requested_seconds": 15,
+  "host_pauses": [],
+  "ended_utc": "2026-12-21T04:04:24.113Z",
+  "ended_by": "tail_verified",
+  "lines_after_capture_end": 2,
+  "variant": "configurable",
+  "identity_hex": null,
+  "events": {},
+  "operational_reply_lengths": {},
+  "confirmation_response_codes": {},
+  "invalid_lines": {},
+  "sequence_gaps": 0,
+  "overflow_records": 0,
+  "dropped_events": 0,
+  "echo_failures": 0,
+  "data_loss": false,
+  "integrity": "no_diagnostic_data",
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "aircraft_binding": "not_determined_by_usb_log",
+  "stage": "No diagnostic data for operational-only reconnect. Check USB and logging option.",
+  "recommended_next": null,
+  "recommendation": "Export the operational-only reconnect capture with aircraft observations. Do not initiate binding.",
+  "stream": "consolidated",
+  "sessions": 1,
+  "stale_lines_before_session": 1,
+  "earlier_session_records": 0,
+  "precapture": {
+    "backlog_delivered": 0,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "earlier_experiments": {
+    "epochs_in_capture": [],
+    "discarded_at_epoch": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": true,
+  "unusual_reply_lengths": {},
+  "crc_fail_replies": 0,
+  "timing": {
+    "service_max_us": 191,
+    "service_p99_us": 200,
+    "late_max_us": 5,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 1785,
+    "high_water": 0
+  },
+  "logging_off_windows": [
+    {
+      "service_max_us": 5,
+      "service_p99_us": 0,
+      "late_max_us": 2,
+      "late100": 0,
+      "callbacks": 111,
+      "suppressed": 0,
+      "late25": 0
+    }
+  ]
+}

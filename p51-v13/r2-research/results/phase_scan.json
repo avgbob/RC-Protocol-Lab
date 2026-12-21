@@ -1,0 +1,251 @@
+{
+ "method": "Rayleigh z of DONE-200 send times modulo P, P = 500..40000 us step 0.25 us",
+ "peaks": [
+  {
+   "period_us": 15957.5,
+   "rayleigh_z": 68.0
+  },
+  {
+   "period_us": 6999.5,
+   "rayleigh_z": 52.6
+  },
+  {
+   "period_us": 15949.5,
+   "rayleigh_z": 32.0
+  },
+  {
+   "period_us": 12468.25,
+   "rayleigh_z": 29.3
+  },
+  {
+   "period_us": 7976.75,
+   "rayleigh_z": 23.9
+  },
+  {
+   "period_us": 4865.25,
+   "rayleigh_z": 20.4
+  },
+  {
+   "period_us": 7983.5,
+   "rayleigh_z": 18.6
+  },
+  {
+   "period_us": 15990.0,
+   "rayleigh_z": 14.8
+  },
+  {
+   "period_us": 3025.0,
+   "rayleigh_z": 14.1
+  },
+  {
+   "period_us": 15968.5,
+   "rayleigh_z": 14.1
+  }
+ ],
+ "frame_period_us": 6999.5,
+ "window_us": [
+  1650,
+  5250
+ ],
+ "phase_histogram": [
+  {
+   "phase_lo_us": 0,
+   "attempts": 70,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 200,
+   "attempts": 92,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 400,
+   "attempts": 78,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 600,
+   "attempts": 66,
+   "wraps": 1
+  },
+  {
+   "phase_lo_us": 800,
+   "attempts": 89,
+   "wraps": 2
+  },
+  {
+   "phase_lo_us": 1000,
+   "attempts": 80,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 1200,
+   "attempts": 72,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 1400,
+   "attempts": 83,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 1600,
+   "attempts": 92,
+   "wraps": 2
+  },
+  {
+   "phase_lo_us": 1800,
+   "attempts": 69,
+   "wraps": 15
+  },
+  {
+   "phase_lo_us": 2000,
+   "attempts": 92,
+   "wraps": 9
+  },
+  {
+   "phase_lo_us": 2200,
+   "attempts": 98,
+   "wraps": 7
+  },
+  {
+   "phase_lo_us": 2400,
+   "attempts": 74,
+   "wraps": 12
+  },
+  {
+   "phase_lo_us": 2600,
+   "attempts": 81,
+   "wraps": 10
+  },
+  {
+   "phase_lo_us": 2800,
+   "attempts": 91,
+   "wraps": 8
+  },
+  {
+   "phase_lo_us": 3000,
+   "attempts": 81,
+   "wraps": 8
+  },
+  {
+   "phase_lo_us": 3200,
+   "attempts": 81,
+   "wraps": 9
+  },
+  {
+   "phase_lo_us": 3400,
+   "attempts": 104,
+   "wraps": 11
+  },
+  {
+   "phase_lo_us": 3600,
+   "attempts": 79,
+   "wraps": 6
+  },
+  {
+   "phase_lo_us": 3800,
+   "attempts": 72,
+   "wraps": 7
+  },
+  {
+   "phase_lo_us": 4000,
+   "attempts": 98,
+   "wraps": 8
+  },
+  {
+   "phase_lo_us": 4200,
+   "attempts": 89,
+   "wraps": 8
+  },
+  {
+   "phase_lo_us": 4400,
+   "attempts": 73,
+   "wraps": 4
+  },
+  {
+   "phase_lo_us": 4600,
+   "attempts": 84,
+   "wraps": 6
+  },
+  {
+   "phase_lo_us": 4800,
+   "attempts": 88,
+   "wraps": 8
+  },
+  {
+   "phase_lo_us": 5000,
+   "attempts": 68,
+   "wraps": 7
+  },
+  {
+   "phase_lo_us": 5200,
+   "attempts": 86,
+   "wraps": 1
+  },
+  {
+   "phase_lo_us": 5400,
+   "attempts": 86,
+   "wraps": 1
+  },
+  {
+   "phase_lo_us": 5600,
+   "attempts": 61,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 5800,
+   "attempts": 76,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 6000,
+   "attempts": 83,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 6200,
+   "attempts": 72,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 6400,
+   "attempts": 71,
+   "wraps": 0
+  },
+  {
+   "phase_lo_us": 6600,
+   "attempts": 83,
+   "wraps": 2
+  },
+  {
+   "phase_lo_us": 6800,
+   "attempts": 67,
+   "wraps": 0
+  }
+ ],
+ "wraps_in_window": 145,
+ "wraps_total": 152,
+ "attempts_in_window": 1508,
+ "attempts_total": 2829,
+ "conditional": {
+  "prev_wrap=0,in_window=True": {
+   "n": 1376,
+   "wraps": 125
+  },
+  "prev_wrap=0,in_window=False": {
+   "n": 1300,
+   "wraps": 7
+  },
+  "prev_wrap=1,in_window=True": {
+   "n": 132,
+   "wraps": 20
+  },
+  "prev_wrap=1,in_window=False": {
+   "n": 20,
+   "wraps": 0
+  }
+ },
+ "lag1_pairs": 20,
+ "lag1_independent_expectation": 8.2
+}

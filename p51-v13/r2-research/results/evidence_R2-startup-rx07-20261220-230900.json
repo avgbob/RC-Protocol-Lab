@@ -1,0 +1,114 @@
+{
+ "capture": "R2-startup-rx07-20261220-230900",
+ "usb_raw_bytes": 3377,
+ "records": 81,
+ "rejected_lines": [],
+ "trailing_bytes": "",
+ "event_counts": {
+  "SESSION": 1,
+  "LOG_METRICS": 19,
+  "LOG_TIMING": 19,
+  "LOG_COUNTS": 19,
+  "EPOCH": 8,
+  "IDENT": 8,
+  "FLIGHT_START": 6,
+  "RECONNECT": 1
+ },
+ "sequence_issues": [
+  {
+   "offset": 1392,
+   "kind": "gap",
+   "got": 34,
+   "expected": 33,
+   "event": "EPOCH",
+   "missing": 1
+  },
+  {
+   "offset": 1470,
+   "kind": "gap",
+   "got": 37,
+   "expected": 36,
+   "event": "EPOCH",
+   "missing": 1
+  }
+ ],
+ "first_seq": 28,
+ "last_seq": 53,
+ "sessions": [
+  {
+   "offset": 1,
+   "seq": 28,
+   "session": 4,
+   "backlog": 0,
+   "pre_drops": 0,
+   "raw": "0000000900"
+  }
+ ],
+ "epochs": [
+  {
+   "offset": 812,
+   "seq": 28,
+   "epoch": 10,
+   "rx": 0,
+   "discarded": 0
+  },
+  {
+   "offset": 1314,
+   "seq": 31,
+   "epoch": 11,
+   "rx": 1,
+   "discarded": 0
+  },
+  {
+   "offset": 1392,
+   "seq": 34,
+   "epoch": 12,
+   "rx": 2,
+   "discarded": 1
+  },
+  {
+   "offset": 1470,
+   "seq": 37,
+   "epoch": 13,
+   "rx": 3,
+   "discarded": 1
+  },
+  {
+   "offset": 1587,
+   "seq": 40,
+   "epoch": 14,
+   "rx": 4,
+   "discarded": 0
+  },
+  {
+   "offset": 1833,
+   "seq": 43,
+   "epoch": 15,
+   "rx": 5,
+   "discarded": 0
+  },
+  {
+   "offset": 1953,
+   "seq": 46,
+   "epoch": 16,
+   "rx": 6,
+   "discarded": 0
+  },
+  {
+   "offset": 2201,
+   "seq": 49,
+   "epoch": 17,
+   "rx": 7,
+   "discarded": 0
+  }
+ ],
+ "attempts": 0,
+ "attempts_with_terminal": 0,
+ "outcomes": {},
+ "transitions": {},
+ "alternating_transitions": 0,
+ "excess_by_cur": {},
+ "send_to_terminal_us": {},
+ "send_interval_us": {},
+ "metric_records": 57
+}

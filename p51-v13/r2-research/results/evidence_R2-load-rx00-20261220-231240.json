@@ -1,0 +1,37 @@
+{
+ "capture": "R2-load-rx00-20261220-231240",
+ "usb_raw_bytes": 8502,
+ "records": 198,
+ "rejected_lines": [],
+ "trailing_bytes": "",
+ "event_counts": {
+  "LOG_METRICS": 65,
+  "LOG_TIMING": 65,
+  "LOG_COUNTS": 65,
+  "EPOCH": 1,
+  "IDENT": 1,
+  "FLIGHT_START": 1
+ },
+ "sequence_issues": [],
+ "first_seq": 79,
+ "last_seq": 82,
+ "sessions": [],
+ "epochs": [
+  {
+   "offset": 129,
+   "seq": 79,
+   "epoch": 26,
+   "rx": 0,
+   "discarded": 3
+  }
+ ],
+ "attempts": 0,
+ "attempts_with_terminal": 0,
+ "outcomes": {},
+ "transitions": {},
+ "alternating_transitions": 0,
+ "excess_by_cur": {},
+ "send_to_terminal_us": {},
+ "send_interval_us": {},
+ "metric_records": 195
+}

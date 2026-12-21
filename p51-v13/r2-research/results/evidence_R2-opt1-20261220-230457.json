@@ -1,0 +1,22 @@
+{
+ "capture": "R2-opt1-20261220-230457",
+ "usb_raw_bytes": 0,
+ "records": 0,
+ "rejected_lines": [],
+ "trailing_bytes": "",
+ "event_counts": {},
+ "sequence_issues": [],
+ "first_seq": null,
+ "last_seq": null,
+ "sessions": [],
+ "epochs": [],
+ "attempts": 0,
+ "attempts_with_terminal": 0,
+ "outcomes": {},
+ "transitions": {},
+ "alternating_transitions": 0,
+ "excess_by_cur": {},
+ "send_to_terminal_us": {},
+ "send_interval_us": {},
+ "metric_records": 0
+}

@@ -1,0 +1,555 @@
+{
+ "H-R1a": {
+  "successful A0 (after a timeout: radio powered)": {
+   "callbacks": [
+    {
+     "start": 15910.3,
+     "state": 0,
+     "ret": 125,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 16075.0,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 16086.5,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 16098.1,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16110.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16135.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16160.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16185.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16210.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16235.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16260.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16285.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16310.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16335.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16360.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 16385.3,
+     "state": 1,
+     "ret": 700,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 17085.3,
+     "state": 2,
+     "ret": 14735,
+     "outcome": "WAIT"
+    }
+   ],
+   "spi": [
+    "    15910 CONFIG=02  W STATUS = 70",
+    "    15910 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    15910 CONFIG=02  W CONFIG = 02",
+    "    15910 CONFIG=02  W STATUS = 70",
+    "    15910 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    15910 CONFIG=02  W_TX_PAYLOAD (17 bytes)",
+    "    16075 CONFIG=02  R STATUS -> 0E",
+    "    16086 CONFIG=02  R STATUS -> 0E",
+    "    16098 CONFIG=02  R STATUS -> 0E",
+    "    16110 CONFIG=02  R STATUS -> 0E",
+    "    16135 CONFIG=02  R STATUS -> 0E",
+    "    16160 CONFIG=02  R STATUS -> 0E",
+    "    16185 CONFIG=02  R STATUS -> 0E",
+    "    16210 CONFIG=02  R STATUS -> 0E",
+    "    16235 CONFIG=02  R STATUS -> 0E",
+    "    16260 CONFIG=02  R STATUS -> 0E",
+    "    16285 CONFIG=02  R STATUS -> 0E",
+    "    16310 CONFIG=02  R STATUS -> 0E",
+    "    16335 CONFIG=02  R STATUS -> 0E",
+    "    16360 CONFIG=02  R STATUS -> 0E",
+    "    16385 CONFIG=02  R STATUS -> 2E",
+    "    16385 CONFIG=02  W STATUS = 70",
+    "    16385 CONFIG=02  FLUSH_RX (0 bytes)",
+    "    16385 CONFIG=02  W CONFIG = 03",
+    "    17085 CONFIG=03  R STATUS -> 0E",
+    "    17085 CONFIG=03  W STATUS = 70",
+    "    17085 CONFIG=03  W CONFIG = 00",
+    "    31820 CONFIG=00  W STATUS = 70",
+    "    31820 CONFIG=00  FLUSH_TX (0 bytes)",
+    "    31820 CONFIG=00  W CONFIG = 02",
+    "    31820 CONFIG=02  W STATUS = 70",
+    "    31820 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    31820 CONFIG=02  W_TX_PAYLOAD (17 bytes)"
+   ]
+  },
+  "A0 timeout (after a DONE: radio powered down)": {
+   "callbacks": [
+    {
+     "start": 31820.3,
+     "state": 0,
+     "ret": 125,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 31985.0,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 31996.5,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 32008.1,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32020.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32045.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32070.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32095.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32120.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32145.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32170.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32195.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32220.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32245.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32270.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32295.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32320.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32345.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32370.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32395.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 32420.3,
+     "state": 1,
+     "ret": 15310,
+     "outcome": "WAIT"
+    }
+   ],
+   "spi": [
+    "    31820 CONFIG=00  W STATUS = 70",
+    "    31820 CONFIG=00  FLUSH_TX (0 bytes)",
+    "    31820 CONFIG=00  W CONFIG = 02",
+    "    31820 CONFIG=02  W STATUS = 70",
+    "    31820 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    31820 CONFIG=02  W_TX_PAYLOAD (17 bytes)",
+    "    31985 CONFIG=02  R STATUS -> 0E",
+    "    31996 CONFIG=02  R STATUS -> 0E",
+    "    32008 CONFIG=02  R STATUS -> 0E",
+    "    32020 CONFIG=02  R STATUS -> 0E",
+    "    32045 CONFIG=02  R STATUS -> 0E",
+    "    32070 CONFIG=02  R STATUS -> 0E",
+    "    32095 CONFIG=02  R STATUS -> 0E",
+    "    32120 CONFIG=02  R STATUS -> 0E",
+    "    32145 CONFIG=02  R STATUS -> 0E",
+    "    32170 CONFIG=02  R STATUS -> 0E",
+    "    32195 CONFIG=02  R STATUS -> 0E",
+    "    32220 CONFIG=02  R STATUS -> 0E",
+    "    32245 CONFIG=02  R STATUS -> 0E",
+    "    32270 CONFIG=02  R STATUS -> 0E",
+    "    32295 CONFIG=02  R STATUS -> 0E",
+    "    32320 CONFIG=02  R STATUS -> 0E",
+    "    32345 CONFIG=02  R STATUS -> 0E",
+    "    32370 CONFIG=02  R STATUS -> 0E",
+    "    32395 CONFIG=02  R STATUS -> 0E",
+    "    32420 CONFIG=02  R STATUS -> 0E",
+    "    47730 CONFIG=02  W STATUS = 70",
+    "    47730 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    47730 CONFIG=02  W CONFIG = 02",
+    "    47730 CONFIG=02  W STATUS = 70",
+    "    47730 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    47730 CONFIG=02  W_TX_PAYLOAD (17 bytes)"
+   ]
+  },
+  "exceptional DONE-200 (lost compare)": {
+   "callbacks": [
+    {
+     "start": 111370.3,
+     "state": 0,
+     "ret": 125,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 111536.2,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 111547.8,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 111559.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "LOST"
+    },
+    {
+     "start": 144338.3,
+     "state": 1,
+     "ret": 700,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 145038.3,
+     "state": 2,
+     "ret": 15010,
+     "outcome": "WAIT"
+    }
+   ],
+   "spi": [
+    "   111370 CONFIG=02  W STATUS = 70",
+    "   111370 CONFIG=02  FLUSH_TX (0 bytes)",
+    "   111370 CONFIG=02  W CONFIG = 02",
+    "   111370 CONFIG=02  W STATUS = 70",
+    "   111370 CONFIG=02  FLUSH_TX (0 bytes)",
+    "   111370 CONFIG=02  W_TX_PAYLOAD (17 bytes)",
+    "   111536 CONFIG=02  R STATUS -> 0E",
+    "   111547 CONFIG=02  R STATUS -> 0E",
+    "   111559 CONFIG=02  R STATUS -> 0E",
+    "   144338 CONFIG=02  R STATUS -> 2E",
+    "   144338 CONFIG=02  W STATUS = 70",
+    "   144338 CONFIG=02  FLUSH_RX (0 bytes)",
+    "   144338 CONFIG=02  W CONFIG = 03",
+    "   145038 CONFIG=03  R STATUS -> 0E",
+    "   145038 CONFIG=03  W STATUS = 70",
+    "   145038 CONFIG=03  W CONFIG = 00",
+    "   160048 CONFIG=00  W STATUS = 70",
+    "   160048 CONFIG=00  FLUSH_TX (0 bytes)",
+    "   160048 CONFIG=00  W CONFIG = 02",
+    "   160048 CONFIG=02  W STATUS = 70",
+    "   160048 CONFIG=02  FLUSH_TX (0 bytes)",
+    "   160048 CONFIG=02  W_TX_PAYLOAD (17 bytes)"
+   ]
+  },
+  "initial A0": {
+   "callbacks": [
+    {
+     "start": 0.0,
+     "state": 0,
+     "ret": 125,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 164.7,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 176.2,
+     "state": 1,
+     "ret": 25,
+     "outcome": "SHORT"
+    },
+    {
+     "start": 187.8,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 200.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 225.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 250.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 275.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 300.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 325.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 350.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 375.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 400.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 425.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 450.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 475.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 500.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 525.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 550.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 575.3,
+     "state": 1,
+     "ret": 25,
+     "outcome": "WAIT"
+    },
+    {
+     "start": 600.3,
+     "state": 1,
+     "ret": 15310,
+     "outcome": "WAIT"
+    }
+   ],
+   "spi": [
+    "        0 CONFIG=08  FLUSH_TX (0 bytes)",
+    "        0 CONFIG=08  FLUSH_RX (0 bytes)",
+    "        0 CONFIG=08  W EN_AA = 00",
+    "        0 CONFIG=08  W EN_RXADDR = 01",
+    "        0 CONFIG=08  W SETUP_AW = 03",
+    "        0 CONFIG=08  W SETUP_RETR = 00",
+    "        0 CONFIG=08  W RF_SETUP = 01",
+    "        0 CONFIG=08  W DYNPD = 00",
+    "        0 CONFIG=08  W FEATURE = 01",
+    "        0 CONFIG=08  W STATUS = 70",
+    "        0 CONFIG=08  W CONFIG = 0E",
+    "        0 CONFIG=0E  W SETUP_AW = 03",
+    "        0 CONFIG=0E  W TX_ADDR = 55 0F 71 0C 00",
+    "        0 CONFIG=0E  W RX_ADDR_P0 = 42 7F 77 0A 46",
+    "        0 CONFIG=0E  W RX_PW_P0 = 10",
+    "        0 CONFIG=0E  W RF_CH = 1C",
+    "        0 CONFIG=0E  W RX_ADDR_P0 = 42 7F 77 0A 46",
+    "        0 CONFIG=0E  W RX_PW_P0 = 04",
+    "        0 CONFIG=0E  W STATUS = 70",
+    "        0 CONFIG=0E  FLUSH_TX (0 bytes)",
+    "        0 CONFIG=0E  W CONFIG = 02",
+    "        0 CONFIG=02  W STATUS = 70",
+    "        0 CONFIG=02  FLUSH_TX (0 bytes)",
+    "        0 CONFIG=02  W_TX_PAYLOAD (17 bytes)",
+    "      164 CONFIG=02  R STATUS -> 0E",
+    "      176 CONFIG=02  R STATUS -> 0E",
+    "      187 CONFIG=02  R STATUS -> 0E",
+    "      200 CONFIG=02  R STATUS -> 0E",
+    "      225 CONFIG=02  R STATUS -> 0E",
+    "      250 CONFIG=02  R STATUS -> 0E",
+    "      275 CONFIG=02  R STATUS -> 0E",
+    "      300 CONFIG=02  R STATUS -> 0E",
+    "      325 CONFIG=02  R STATUS -> 0E",
+    "      350 CONFIG=02  R STATUS -> 0E",
+    "      375 CONFIG=02  R STATUS -> 0E",
+    "      400 CONFIG=02  R STATUS -> 0E",
+    "      425 CONFIG=02  R STATUS -> 0E",
+    "      450 CONFIG=02  R STATUS -> 0E",
+    "      475 CONFIG=02  R STATUS -> 0E",
+    "      500 CONFIG=02  R STATUS -> 0E",
+    "      525 CONFIG=02  R STATUS -> 0E",
+    "      550 CONFIG=02  R STATUS -> 0E",
+    "      575 CONFIG=02  R STATUS -> 0E",
+    "      600 CONFIG=02  R STATUS -> 0E",
+    "    15910 CONFIG=02  W STATUS = 70",
+    "    15910 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    15910 CONFIG=02  W CONFIG = 02",
+    "    15910 CONFIG=02  W STATUS = 70",
+    "    15910 CONFIG=02  FLUSH_TX (0 bytes)",
+    "    15910 CONFIG=02  W_TX_PAYLOAD (17 bytes)"
+   ]
+  }
+ }
+}

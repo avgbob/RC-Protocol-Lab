@@ -1,0 +1,88 @@
+{
+  "recorder": "consolidated-1",
+  "port": "COM4",
+  "rx_number": 0,
+  "log_option": 0,
+  "firmware_sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+  "started_utc": "2026-12-21T04:18:39.362Z",
+  "requested_seconds": 60,
+  "host_pauses": [],
+  "trailing_fragment_bytes": 2,
+  "ended_utc": "2026-12-21T04:19:39.376Z",
+  "ended_by": "tail_verified",
+  "lines_after_capture_end": 5,
+  "variant": "configurable",
+  "identity_hex": "080014",
+  "events": {
+    "EPOCH": 1,
+    "IDENT": 1,
+    "A0_SEND": 2828,
+    "A0_TX_DONE": 1457,
+    "A0_LISTEN": 1457,
+    "A0_TX_TIMEOUT": 1370
+  },
+  "operational_reply_lengths": {},
+  "confirmation_response_codes": {},
+  "invalid_lines": {},
+  "sequence_gaps": 0,
+  "overflow_records": 0,
+  "dropped_events": 0,
+  "echo_failures": 0,
+  "data_loss": false,
+  "integrity": "incomplete_evidence",
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "aircraft_binding": "not_determined_by_usb_log",
+  "stage": "Module identity 080014. 1457 A0 listen windows; 1370 A0 transmit timeouts. No valid empty ACK was seen. Binding has not reached confirmation.",
+  "recommended_next": null,
+  "recommendation": "Export this run with RX number, option, aircraft observations and any separate reconnect attempt.",
+  "stream": "consolidated",
+  "sessions": 1,
+  "stale_lines_before_session": 1,
+  "earlier_session_records": 0,
+  "precapture": {
+    "backlog_delivered": 0,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "earlier_experiments": {
+    "epochs_in_capture": [
+      [
+        27,
+        0
+      ]
+    ],
+    "discarded_at_epoch": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": true,
+  "unusual_reply_lengths": {},
+  "crc_fail_replies": 0,
+  "timing": {
+    "service_max_us": 234,
+    "service_p99_us": 400,
+    "late_max_us": 42,
+    "late100": 0,
+    "late25": 4370,
+    "usb_bytes": 307956,
+    "high_water": 3
+  },
+  "logging_off_windows": [
+    {
+      "service_max_us": 6,
+      "service_p99_us": 0,
+      "late_max_us": 5,
+      "late100": 0,
+      "callbacks": 11065,
+      "suppressed": 0,
+      "late25": 0
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+ "captures": {
+  "R2-bind-load-rx00-20261220-231558": {
+   "records": 159,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 82,
+     "session": 7,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000001A01"
+    }
+   ],
+   "epochs": [],
+   "trailing_bytes": ""
+  },
+  "R2-bind-load-rx00-20261220-231839": {
+   "records": 7287,
+   "outcomes": {
+    "DONE-475": 1306,
+    "TIMEOUT-600": 1371,
+    "DONE-200": 152
+   },
+   "sequence_issues": [],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 82,
+     "session": 8,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000001A01"
+    }
+   ],
+   "epochs": [
+    {
+     "offset": 777,
+     "seq": 82,
+     "epoch": 27,
+     "rx": 0,
+     "discarded": 0
+    }
+   ],
+   "trailing_bytes": "P,"
+  },
+  "R2-clean-rx07-20261220-231051": {
+   "records": 102,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 53,
+     "session": 5,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000001100"
+    }
+   ],
+   "epochs": [
+    {
+     "offset": 940,
+     "seq": 53,
+     "epoch": 18,
+     "rx": 8,
+     "discarded": 0
+    },
+    {
+     "offset": 1989,
+     "seq": 57,
+     "epoch": 19,
+     "rx": 7,
+     "discarded": 0
+    }
+   ],
+   "trailing_bytes": ""
+  },
+  "R2-load-rx00-20261220-231240": {
+   "records": 198,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [],
+   "epochs": [
+    {
+     "offset": 129,
+     "seq": 79,
+     "epoch": 26,
+     "rx": 0,
+     "discarded": 3
+    }
+   ],
+   "trailing_bytes": ""
+  },
+  "R2-opt0-20261220-230142": {
+   "records": 96,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 28,
+     "session": 1,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000000901"
+    }
+   ],
+   "epochs": [],
+   "trailing_bytes": ""
+  },
+  "R2-opt1-20261220-230457": {
+   "records": 0,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [],
+   "epochs": [],
+   "trailing_bytes": ""
+  },
+  "R2-opt5-20261220-230408": {
+   "records": 51,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 28,
+     "session": 2,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000000901"
+    }
+   ],
+   "epochs": [],
+   "trailing_bytes": ""
+  },
+  "R2-restore-opt0-20261220-230702": {
+   "records": 78,
+   "outcomes": {},
+   "sequence_issues": [],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 28,
+     "session": 3,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000000901"
+    }
+   ],
+   "epochs": [],
+   "trailing_bytes": ""
+  },
+  "R2-startup-rx07-20261220-230900": {
+   "records": 81,
+   "outcomes": {},
+   "sequence_issues": [
+    {
+     "offset": 1392,
+     "kind": "gap",
+     "got": 34,
+     "expected": 33,
+     "event": "EPOCH",
+     "missing": 1
+    },
+    {
+     "offset": 1470,
+     "kind": "gap",
+     "got": 37,
+     "expected": 36,
+     "event": "EPOCH",
+     "missing": 1
+    }
+   ],
+   "sessions": [
+    {
+     "offset": 1,
+     "seq": 28,
+     "session": 4,
+     "backlog": 0,
+     "pre_drops": 0,
+     "raw": "0000000900"
+    }
+   ],
+   "epochs": [
+    {
+     "offset": 812,
+     "seq": 28,
+     "epoch": 10,
+     "rx": 0,
+     "discarded": 0
+    },
+    {
+     "offset": 1314,
+     "seq": 31,
+     "epoch": 11,
+     "rx": 1,
+     "discarded": 0
+    },
+    {
+     "offset": 1392,
+     "seq": 34,
+     "epoch": 12,
+     "rx": 2,
+     "discarded": 1
+    },
+    {
+     "offset": 1470,
+     "seq": 37,
+     "epoch": 13,
+     "rx": 3,
+     "discarded": 1
+    },
+    {
+     "offset": 1587,
+     "seq": 40,
+     "epoch": 14,
+     "rx": 4,
+     "discarded": 0
+    },
+    {
+     "offset": 1833,
+     "seq": 43,
+     "epoch": 15,
+     "rx": 5,
+     "discarded": 0
+    },
+    {
+     "offset": 1953,
+     "seq": 46,
+     "epoch": 16,
+     "rx": 6,
+     "discarded": 0
+    },
+    {
+     "offset": 2201,
+     "seq": 49,
+     "epoch": 17,
+     "rx": 7,
+     "discarded": 0
+    }
+   ],
+   "trailing_bytes": ""
+  }
+ },
+ "phase": {
+  "peaks": [
+   {
+    "period_us": 15957.5,
+    "rayleigh_z": 68.0
+   },
+   {
+    "period_us": 6999.5,
+    "rayleigh_z": 52.6
+   },
+   {
+    "period_us": 15949.5,
+    "rayleigh_z": 32.0
+   },
+   {
+    "period_us": 12468.25,
+    "rayleigh_z": 29.3
+   },
+   {
+    "period_us": 7976.75,
+    "rayleigh_z": 23.9
+   },
+   {
+    "period_us": 4865.25,
+    "rayleigh_z": 20.4
+   },
+   {
+    "period_us": 7983.5,
+    "rayleigh_z": 18.6
+   },
+   {
+    "period_us": 15990.0,
+    "rayleigh_z": 14.8
+   },
+   {
+    "period_us": 3025.0,
+    "rayleigh_z": 14.1
+   },
+   {
+    "period_us": 15968.5,
+    "rayleigh_z": 14.1
+   }
+  ],
+  "wraps_in_window": 145,
+  "wraps_total": 152,
+  "attempts_in_window": 1508,
+  "attempts_total": 2829,
+  "conditional": {
+   "prev_wrap=0,in_window=True": {
+    "n": 1376,
+    "wraps": 125
+   },
+   "prev_wrap=0,in_window=False": {
+    "n": 1300,
+    "wraps": 7
+   },
+   "prev_wrap=1,in_window=True": {
+    "n": 132,
+    "wraps": 20
+   },
+   "prev_wrap=1,in_window=False": {
+    "n": 20,
+    "wraps": 0
+   }
+  },
+  "lag1_pairs": 20,
+  "lag1_independent_expectation": 8.2
+ },
+ "flight_predict": {
+  "H-R0/flight_rx07": {
+   "tx": 751,
+   "txds_after_write_us": {
+    "460": 751
+   },
+   "power_down_before_send_us": {
+    "2800": 751
+   }
+  },
+  "H-R0/a0_rx00": {
+   "tx": 184,
+   "txds_after_write_us": {
+    "460": 184
+   },
+   "power_down_before_send_us": {
+    "14700": 184
+   }
+  },
+  "H-R1a/flight_rx07": {
+   "tx": 751,
+   "txds_after_write_us": {
+    "460": 376,
+    "1960": 375
+   },
+   "power_down_before_send_us": {
+    "2800": 751
+   }
+  },
+  "H-R1a/a0_rx00": {
+   "tx": 184,
+   "txds_after_write_us": {
+    "460": 92,
+    "1960": 92
+   },
+   "power_down_before_send_us": {
+    "14700": 184
+   }
+  },
+  "H-R1b/flight_rx07": {
+   "tx": 751,
+   "txds_after_write_us": {
+    "460": 751
+   },
+   "power_down_before_send_us": {
+    "2800": 751
+   }
+  },
+  "H-R1b/a0_rx00": {
+   "tx": 184,
+   "txds_after_write_us": {
+    "460": 92,
+    "1960": 92
+   },
+   "power_down_before_send_us": {
+    "14700": 184
+   }
+  }
+ }
+}
