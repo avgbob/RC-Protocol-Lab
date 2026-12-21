@@ -1,6 +1,7 @@
 """Read-only P51 R2 bridge. No serial port is opened by this module."""
 from pathlib import Path
 import hashlib
+import os
 import json
 import shutil
 import sys
@@ -193,9 +194,25 @@ def stop_recording():
             "method": "graceful_stop_file"}
 
 
+SUPERSEDED_ENV = "HDNG_ENABLE_SUPERSEDED_P51_CTRL1"
+SUPERSEDED_REASON = ("The P51_CTRL_1 live control path (image 769b51ad) is superseded and unavailable: while it holds "
+                     "control the radio's receiver-number change is ignored and there is no lease or option-2 veto "
+                     "(takeover/TAKEOVER_AUDIT.md, TAKEOVER-D2). Use protocol 1 (USBCTL1) after its hardware "
+                     "validation: hopdiag-usb-audit/FIRST_HARDWARE_TEST.md.")
+
+
+def control_available():
+    return os.environ.get(SUPERSEDED_ENV) == "1"
+
+
 def start_control(collection, port, baseline_s, capture_s, confirmation):
-    """Operator-authorized aircraft-off A0 sequence. Never starts from page load or a replay action."""
+    """Operator-authorized aircraft-off A0 sequence. Never starts from page load or a replay action.
+
+    SUPERSEDED (TAKEOVER-D2): refused unless HDNG_ENABLE_SUPERSEDED_P51_CTRL1=1, which exists only so the preserved
+    implementation stays testable. The GUI does not offer it."""
     global CONTROL_ACTIVE
+    if not control_available():
+        raise ValueError(SUPERSEDED_REASON)
     if not re.fullmatch(r"COM\d{1,3}|/dev/[A-Za-z0-9._/-]+", str(port)):
         raise ValueError("select a named diagnostic COM port")
     required = f"I confirm aircraft OFF, motors disconnected, throttle low, and authorize A0 RF on {port}"

@@ -1,6 +1,7 @@
 """Offline P51 integration through the actual application API and evidence store."""
 import hashlib
 import sys
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -155,8 +156,35 @@ class P51WorkflowTests(unittest.TestCase):
             finally:
                 app.APP['guided'] = None
 
-    def test_control_requires_approval_and_emergency_stop_is_signalled(self):
+    def test_simulated_control_api_requires_all_four_confirmations(self):
         with tempfile.TemporaryDirectory() as d:
+            store = app.ST.Store(d); c = store.create("P51")
+            old = app.APP.get("store"); app.APP["store"] = store
+            try:
+                base = {"collection": c.id, "baseline_seconds": 1, "capture_seconds": 1,
+                        "confirm": "I authorize a simulated aircraft-off A0 experiment"}
+                for conf in (None, {"P": True, "M": True, "R": True}, {"P": True, "M": True, "R": True, "F": "yes"}):
+                    with self.assertRaisesRegex(app.ApiError, "confirmations"):
+                        app.api("POST", "/api/control-simulator/start", {}, dict(base, confirmations=conf))
+                with self.assertRaisesRegex(app.ApiError, "preset"):
+                    app.api("POST", "/api/control-simulator/start", {},
+                            dict(base, confirmations={k: True for k in "PMRF"}, preset=10))
+            finally:
+                app.APP["store"] = old
+
+    def test_superseded_control_is_refused_by_default(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {p51.SUPERSEDED_ENV: ""}):
+            c = app.ST.Store(d).create("P51")
+            p51.CONTROL_ACTIVE = None
+            approval = "I confirm aircraft OFF, motors disconnected, throttle low, and authorize A0 RF on COM4"
+            with patch.object(p51.subprocess, "Popen") as spawn:
+                with self.assertRaisesRegex(ValueError, "superseded"):
+                    p51.start_control(c, "COM4", 1, 1, approval)
+                spawn.assert_not_called()
+
+    def test_control_requires_approval_and_emergency_stop_is_signalled(self):
+        # The preserved (superseded) implementation, explicitly re-enabled so its gates stay tested.
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {p51.SUPERSEDED_ENV: "1"}):
             c = app.ST.Store(d).create("P51")
             p51.CONTROL_ACTIVE = None
             with patch.object(p51.subprocess, "Popen") as spawn:

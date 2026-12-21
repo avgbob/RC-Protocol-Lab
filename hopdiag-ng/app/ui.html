@@ -113,10 +113,12 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  <label for="exconfirm">Type: I approve receive-only capture on PORT (and SECOND_PORT if used)</label><input id="exconfirm" type="text" size="65" required>
  <p><button ${collections.length?"":"disabled"}>Connect and verify</button></p></form>
  <div id="exlive" aria-live="polite"></div></section>
- <section class="card"><h3>Simulated computer-controlled A0 experiment</h3><p class="small">No COM port, firmware, radio or aircraft is used. The host A0 workflow runs against a simulated USB transport and exports verified evidence.</p>
+ <section class="card"><h3>Simulated USB control experiment (protocol 1, USBCTL1)</h3><p class="small">No COM port, firmware, radio or aircraft is used. The shared protocol-1 host layer runs against the protocol model: open, ARM with the four physical confirmations, apply a preset, confirm it from STATUS, STOP, and confirm the revert. It then exports verified evidence. Simulated, not hardware evidence.</p>
  <form id="simstart"><label for="simcoll">Collection</label><select id="simcoll">${collections.filter(c=>!c.archived).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
- <label for="simbaseline">Logging-off baseline (s)</label><input id="simbaseline" type="number" min="1" max="60" value="1">
- <label for="simcapture">Logged A0 window (s)</label><input id="simcapture" type="number" min="1" max="60" value="1">
+ <label for="simpreset">Preset to apply</label><select id="simpreset">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${n===1?"selected":""}>RX0${n}</option>`).join("")}</select>
+ <label for="simbaseline">Armed baseline before apply (s)</label><input id="simbaseline" type="number" min="1" max="60" value="1">
+ <label for="simcapture">Hold after apply (s)</label><input id="simcapture" type="number" min="1" max="60" value="1">
+ <fieldset><legend>Physical prerequisites (required before every ARM)</legend><label class="in"><input type="checkbox" id="simP"> P: propellers removed</label> <label class="in"><input type="checkbox" id="simM"> M: motors disconnected</label> <label class="in"><input type="checkbox" id="simR"> R: aircraft restrained or unpowered</label> <label class="in"><input type="checkbox" id="simF"> F: transmitter failsafe checked</label></fieldset>
  <label for="simconfirm">Type: I authorize a simulated aircraft-off A0 experiment</label><input id="simconfirm" type="text" size="58">
  <p><button ${collections.length?"":"disabled"}>Run simulation</button> <button type="button" class="dang" id="simstop">Emergency stop simulation</button></p></form><div id="simstate" aria-live="polite"></div></section>`;
  async function refresh(){if(!liveRef)return;const [cid,sid]=liveRef.split("/");try{const v=await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`);const inst=v.instrument||{};const decision=v.decision||{};
@@ -149,13 +151,13 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   liveRef=`${cid}/${v.session}`;localStorage.setItem(key,liveRef);await refresh();});
  async function simRefresh(){const v=await api("control-simulator/status");const z=v.summary||{};
  $("#simstate").innerHTML=`<p><b>SIMULATED</b> · ${esc(v.status)} · ${v.active?"running":"idle"} · ${esc(v.session||"")}</p>
- ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}<br>Requested: ${esc(JSON.stringify(z.requested))}<br>Effective: ${esc(JSON.stringify(z.effective))}</p>
+ ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}<br>Requested: ${esc(JSON.stringify(z.requested))}<br>Effective after STOP (from STATUS): ${esc(JSON.stringify(z.effective))}<br>Apply confirmed by STATUS: ${esc(String(z.apply?.effective_confirmed))} · Revocations: ${esc((z.revocations||[]).join(", ")||"none")}</p>
  <p>Recording integrity: ${esc(JSON.stringify(z.integrity))} · Next: ${esc(z.next?.id)} — ${esc(z.next?.why)}</p>
  <p>Evidence archive: <code>${esc(z.archive)}</code> · SHA-256 ${esc(z.archive_sha256)}</p>`:""}
  ${v.error?`<div class="err">${esc(v.error)}</div>`:""}`;
  $("#simstop").disabled=!v.active;}
  $("#simstart").onsubmit=act(async()=>{await api("control-simulator/start","POST",{collection:$("#simcoll").value,
-  baseline_seconds:Number($("#simbaseline").value),capture_seconds:Number($("#simcapture").value),confirm:$("#simconfirm").value});await simRefresh();});
+  baseline_seconds:Number($("#simbaseline").value),capture_seconds:Number($("#simcapture").value),preset:Number($("#simpreset").value),confirmations:{P:$("#simP").checked,M:$("#simM").checked,R:$("#simR").checked,F:$("#simF").checked},confirm:$("#simconfirm").value});await simRefresh();});
  $("#simstop").onclick=act(async()=>{await api("control-simulator/stop","POST",{});await simRefresh();});
  await refresh();await simRefresh();timer=setInterval(()=>{if(liveRef)refresh().catch(fail);simRefresh().catch(fail);},1000);}
 /* ---------------------------------------------------------------- capabilities */

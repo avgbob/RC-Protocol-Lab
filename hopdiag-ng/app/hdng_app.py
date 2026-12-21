@@ -120,10 +120,16 @@ def api(method, path, q, body):
             baseline, capture = body.get("baseline_seconds"), body.get("capture_seconds")
             if type(baseline) is not int or type(capture) is not int or not (1 <= baseline <= 60 and 1 <= capture <= 60):
                 raise ApiError("each simulated phase must be 1..60 seconds")
+            conf = body.get("confirmations")
+            if not isinstance(conf, dict) or not all(conf.get(k) is True for k in "PMRF"):
+                raise ApiError("all four physical confirmations (P, M, R, F) are required before ARM")
+            preset = body.get("preset", 1)
+            if type(preset) is not int or not 0 <= preset <= 9:
+                raise ApiError("preset must be 0..9")
             if APP.get("sim_job") and APP["sim_job"].is_alive():
                 raise ApiError("another simulation is running", 409)
             coll = st.open(body.get("collection", ""))
-            job = CS.SimJob(coll, baseline, capture)
+            job = CS.SimJob(coll, baseline, capture, conf, preset)
             APP["sim_job"] = job
             job.start()
             return dict(job.view(), collection=coll.id, session=job.session.id)
