@@ -17,7 +17,7 @@ class PlanTest(unittest.TestCase):
     def test_allowlist_and_workload(self):
         self.assertEqual(next_run(self.d, 'A', [])['order'], 'transmitter_first')
         r = [{'step': 'A', 'order': o, 'valid': True, 'signature': 'x'} for o in self.d['factors']['power_on_order']]
-        self.assertEqual(next_run(self.d, 'A', r)['state'], 'capture')
+        self.assertEqual(next_run(self.d, 'A', r)['state'], 'sufficient')
         self.assertEqual(self.d['steps'][-1]['blind'].startswith('three of four'), True)
 
     def test_adaptive_stop(self):

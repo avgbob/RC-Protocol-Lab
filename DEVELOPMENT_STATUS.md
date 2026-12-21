@@ -25,7 +25,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
-- Generic receive-only experiment definition loader, adaptive repetition planner, and Collections plan view are implemented with tests. Next connect the plan to actual GuidedStep capture; the current endpoint is planning-only and does not operate hardware.
+- Corrected the A-step adaptive rule: one valid run per power-on order can suffice when summaries agree; B21 still requires two valid observations per order. Next connect the plan to actual GuidedStep capture; the current endpoint is planning-only and does not operate hardware.
 
 ## Tests
 

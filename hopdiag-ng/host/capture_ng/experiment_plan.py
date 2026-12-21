@@ -68,8 +68,14 @@ def next_run(definition, step_id, runs):
         o = min(orders, key=lambda x: len(counts[x]))
         return {"state": "capture", "order": o, "step": step_id, "channel": s["instruments"][0]["ch"],
                 "reason": "initial total not reached"}
-    stable = all(len(counts[o]) >= 2 and len({str(r.get("signature")) for r in counts[o]}) == 1 and
+    # A's initial plan is one valid run per order. Repeat only if its measured
+    # confirmation summary conflicts or coverage is inadequate. B21 requires two
+    # valid observations per order before claiming repeatability.
+    need = 2 if step_id == "B21" else 1
+    stable = all(len(counts[o]) >= need and len({str(r.get("signature")) for r in counts[o]}) == 1 and
                  all(not r.get("new_evidence") for r in counts[o][1:]) for o in orders)
+    if step_id == "A" and stable:
+        stable = len({str(counts[o][0].get("signature")) for o in orders}) == 1
     if stable:
         return {"state": "sufficient", "reason": "repeatable valid captures in both orders"}
     o = min(orders, key=lambda x: len(counts[x]))
