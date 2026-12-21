@@ -9,7 +9,7 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("HDNG_TEST_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 
 def free_port():

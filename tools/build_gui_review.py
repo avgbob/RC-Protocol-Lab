@@ -12,6 +12,7 @@ COPY = [
     "hopdiag-ng", "p51-v13/consolidated-build-r2", "p51-v13/contributor-r2-run",
     "p51-v13/r2-research", "p51-v13/contributor-kit/vendor",
     "p51-v13/computer-control-bench", "p51-v13/computer_control_runner.py",
+    "p51-v13/control_simulator.py", "p51-v13/control_experiment.py", "p51-v13/contributor_r2_analysis.py",
 ]
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache")
 LAUNCH = """@echo off
@@ -34,7 +35,7 @@ README = """RC Protocol Lab GUI — review build
 
 Double-click Start-RC-Protocol-Lab.cmd. The browser opens locally on 127.0.0.1:8765.
 Python 3 is required; the application and bundled pyserial need no pip installation.
-For a hardware-free test, create a Collection and use the P51 R2 workflow's historical replay, or choose the simulated transmitter on the Collections page.
+For a hardware-free test, create a Collection, open its passive P51 transition study, and run the simulated computer-controlled A0 experiment. Its evidence is explicitly marked SIMULATED. Historical P51 R2 replay is also available.
 The P51 live recorder is read-only USB; its COM port opens only after the exact operator confirmation. EdgeTX and aircraft actions remain manual.
 The optional computer-control page uses a separate BENCH-ONLY UNVALIDATED image. It can send bind RF only after explicit aircraft-off authorization. Do not flash this image before operator review and timing validation.
 No production firmware is modified. Hardware behavior and Windows execution have not been validated by this Linux build.

@@ -25,6 +25,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
+- Updated the Windows review ZIP with simulator, orchestration and live capture dependencies. Independently extracted it under `/tmp`, authenticated all 2,200 files, ran the packaged self-test and Chromium workflow (including simulated A0 export) against the extracted app on Linux. Package SHA-256 `885ffcab51ef7b1dcc0d0791f41a4ac187af6408a1501abf21d40ba9e979e3dc`. Windows runtime and IRX4 timing are not validated.
+
 - Completed a simulated computer-controlled A0 lifecycle using the actual host runner through an injected transport: capability discovery, approval, RX/Option readback, logging-off baseline, logged bind acquisition, STOP, tail check, independent R2 analysis, adaptive recommendation and SHA-256 ZIP export. The unified Collections experiment dashboard starts and monitors this simulator. No live firmware, port or RF is used. Next strengthen API/browser lifecycle tests and package extraction.
 
 - Added `p51-v13/control_simulator.py`, a purely simulated P51_CTRL_1 transport plus proposed atomic configuration contract. It supports capabilities, sequence replay, readback, validation, authorization, bounded runs, STOP/RELEASE, timeouts and watchdog. The actual `run_aircraft_off` host runner completed two simulated phases; no RF or serial port was used. `P51_CONTROL_HEADER_AUDIT.md` distinguishes current executable firmware commands from simulator-only proposals. Next connect the simulator to the unified GUI and lifecycle runner.
@@ -34,6 +36,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `python3 tools/test_extracted_gui_package.py`: passed (2,200 checksums, packaged self-test, browser simulation flow).
 
 - `python3 p51-v13/tools/test_control_experiment.py`: 3 passed, including archive hash verification, rejected authorization and emergency cancel. `python3 tools/test_gui_browser.py`: passed a simulated control experiment from the generic dashboard through archive completion.
 
