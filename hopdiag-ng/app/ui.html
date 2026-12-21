@@ -102,30 +102,39 @@ async function hopdiagAnalyze(){
  const compat=await api("hopdiag-log/compatibility");
  const rows=compat.builds.map(b=>`<tr><td>${esc(b.build)}</td><td><code>${esc(b.hd)}</code>${b.hd_sha256?`<br><span class="small mut">${esc(b.hd_sha256.slice(0,16))}…</span>`:`<br><span class="badge b-bad">file missing</span>`}</td><td>${b.sr?`<code>${esc(b.sr)}</code>`:"not in this version"}</td><td class="small">${esc(b.note)}</td></tr>`).join("");
  main.innerHTML=`<h2>Hopdiag log analysis</h2>
- <p>This submits a log you already have to the existing Python analyzer for the build named in that log. It does not open a serial port and it does not send a command. There is no default build: a log without a recognised H-line token is refused, including a refusal to assume 3.1.</p>
- <div class="note" role="note"><b>Not hardware-validated.</b> A result here is the analyzer's report on the file you submitted. It is not a bench result.</div>
+ <p>This submits a log you already have to the existing Python analyzer for the build named in a checksum-valid H record. It does not open a serial port and it does not send a command. There is no default build. A .lines, .log or .txt file is text. A binary .raw file is refused. A text logger .raw file is accepted only when its lines are already firmware text.</p>
+ <div class="note" role="note"><b>Localhost Python, not a hosted site.</b> This page talks to the application running on this computer. It is not a zero-install hosted deployment, and it is not hardware-validated.</div>
  <table><thead><tr><th scope="col">Build token</th><th scope="col">f35hd_analyze.py</th><th scope="col">f35sr_analyze.py</th><th scope="col">Compatibility</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="small mut">Identical f35hd copies: ${compat.identical_f35hd_copies.map(g=>esc(g.join(", "))).join("; ")||"none"}.</p>
  <form class="card" id="ha"><h3>Submit a capture</h3>
-  <label for="haf">Log file</label><input type="file" id="haf" accept=".lines,.raw,.txt,.log,text/plain" required>
+  <label for="haf">Log file</label><input type="file" id="haf" accept=".lines,.log,.txt,.raw,text/plain" required>
   <label for="hac">Authorization</label><input type="text" id="hac" size="52" required autocomplete="off" spellcheck="false" placeholder="${esc(compat.authorization)}">
   <p class="small mut">Type exactly: I authorize analysis of this capture</p>
   <p><button>Analyze</button></p></form>
  <div id="haout" aria-live="polite"></div>`;
  $("#ha").onsubmit=act(async()=>{
   const file=$("#haf").files[0]; if(!file) throw new Error("choose a capture file");
-  const lines=await file.text();
-  const local=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(lines));
-  const localHex=[...new Uint8Array(local)].map(b=>b.toString(16).padStart(2,"0")).join("");
-  $("#haout").innerHTML=`<p class="small">Submitted SHA-256 <code>${localHex}</code>. Waiting for the analyzer.</p>`;
-  let r; try{ r=await api("hopdiag-log/analyze","POST",{lines, confirm:$("#hac").value}); }
-  catch(e){ $("#haout").innerHTML=`<div class="err" role="alert"><b>The analyzer did not return a report.</b> ${esc(e.message)}<br><span class="small">The file's SHA-256 is still <code>${localHex}</code>. Change nothing about the file and submit it again when the service is available.</span></div>`; return; }
-  const same=r.capture_sha256===localHex;
-  const sr=r.retain_one?`<h3>Retain-one analyzer</h3><p class="small"><code>${esc(r.retain_one.tool)}</code> exit ${esc(r.retain_one.exitCode)}</p><pre>${esc(r.retain_one.report||r.retain_one.stderr||"")}</pre>`:"";
-  $("#haout").innerHTML=`<div class="card"><p><b>${esc(r.crossCheck||"No cross-check line")}</b></p>
-   <p class="small">Build ${esc(r.build)} · <code>${esc(r.tool)}</code><br>Analyzer SHA-256 <code>${esc(r.tool_sha256)}</code><br>Capture SHA-256 <code>${esc(r.capture_sha256)}</code> ${same?'<span class="badge b-ok">matches the file</span>':'<span class="badge b-bad">does not match the file</span>'} · exit ${esc(r.exitCode)}</p>
-   <pre>${esc(r.report)}</pre>${r.stderr?`<p class="small mut">${esc(r.stderr)}</p>`:""}${sr}</div>`;
+  const buf=await file.arrayBuffer();
+  const localHex=await sha256Bytes(buf);
+  const bytes=new Uint8Array(buf); let binary="";
+  for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
+  $("#haout").innerHTML=`<p class="small">Original file SHA-256 <code>${localHex}</code>. Waiting for the analyzer.</p>`;
+  const response=await fetch("/api/hopdiag-log/analyze",{method:"POST",headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify({filename:file.name, content_b64:btoa(binary), confirm:$("#hac").value})});
+  const body=await response.json().catch(()=>({error:"the application did not return JSON"}));
+  if(!response.ok || body.ok!==true || body.exitCode!==0){
+    const report=body.report?`<pre>${esc(body.report)}</pre>`:"";
+    const sr=body.retain_one?`<h3>Retain-one analyzer output</h3><p class="small">exit ${esc(body.retain_one.exitCode)}. This output is not a successful analysis.</p><pre>${esc(body.retain_one.report||body.retain_one.stderr||"")}</pre>`:"";
+    const exits=body.exitCode==null?"":` f35hd exit ${body.exitCode}.`+(body.retain_one?` Retain-one exit ${body.retain_one.exitCode}.`:"");
+    $("#haout").innerHTML=`<div class="err" role="alert" data-result="failed"><b>Not a successful analysis.</b> ${esc((body.error||body.crossCheck||"The analyzer did not succeed.")+exits)}<br><span class="small">Original SHA-256 <code>${localHex}</code>${body.capture_sha256?` · returned <code>${esc(body.capture_sha256)}</code>`:""}${body.preserved?` · preserved <code>${esc(body.preserved)}</code>`:""}. The file was not rewritten.</span></div>${report}${sr}`;
+    return;
+  }
+  const same=body.capture_sha256===localHex;
+  const sr=body.retain_one?`<h3>Retain-one analyzer</h3><p class="small"><code>${esc(body.retain_one.tool)}</code> exit ${esc(body.retain_one.exitCode)}</p><pre>${esc(body.retain_one.report||"")}</pre>`:"";
+  $("#haout").innerHTML=`<div class="card" data-result="success"><p><b>${esc(body.crossCheck||"No cross-check line")}</b></p>
+   <p class="small">Build ${esc(body.build)} · <code>${esc(body.tool)}</code> · ${esc(body.kind)}<br>Analyzer SHA-256 <code>${esc(body.tool_sha256)}</code><br>Original SHA-256 <code>${esc(body.capture_sha256)}</code> ${same?'<span class="badge b-ok">matches the file</span>':'<span class="badge b-bad">does not match the file</span>'}${body.preserved?`<br>Preserved as <code>${esc(body.preserved)}</code>`:""}</p>
+   <pre>${esc(body.report)}</pre>${sr}</div>`;
  });}
+async function sha256Bytes(buf){const d=await crypto.subtle.digest("SHA-256", buf);return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");}
 /* ---------------------------------------------------------------- generic guided experiment definitions */
 async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);const {collections}=await api("collections");
  const key=`hdng-experiment-session-${id}`;let liveRef=localStorage.getItem(key);

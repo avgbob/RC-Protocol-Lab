@@ -267,10 +267,24 @@ def api(method, path, q, body):
         if p == ["hopdiag-log", "compatibility"] and method == "GET":
             return HA.compatibility()
         if p == ["hopdiag-log", "analyze"] and method == "POST":
+            import base64  # noqa: PLC0415
+            encoded = body.get("content_b64")
+            if not isinstance(encoded, str) or not encoded:
+                raise ApiError("submit content_b64 of the original file bytes and a filename")
             try:
-                return HA.analyze_capture(body.get("lines", ""), body.get("confirm", ""))
+                content = base64.b64decode(encoded, validate=True)
+            except Exception as exc:  # noqa: BLE001
+                raise ApiError("content_b64 is not valid base64") from exc
+            filename = str(body.get("filename") or "")
+            if "/" in filename or "\\" in filename or not re.fullmatch(r"[^/\\:*?\"<>|]{1,180}", filename):
+                raise ApiError("filename must be a single file name, not a path")
+            preserve = os.path.join(st.root, "hopdiag-log-originals")
+            try:
+                result = HA.analyze_capture(content, body.get("confirm", ""), filename, preserve)
             except HA.AnalyzeError as exc:
                 raise ApiError(str(exc), exc.status)
+            result["_status"] = 200 if result["ok"] else 422
+            return result
         raise ApiError("unknown hopdiag log route", 404)
     if APP.get("contributor"):
         # the contributor recorder: receive-only routes only (no TX service, no MPM-v2 bench, no imports)
@@ -802,7 +816,8 @@ class Handler(BaseHTTPRequestHandler):
             body = {}
             if method == "POST":
                 n = int(self.headers.get("Content-Length") or 0)
-                if n > 1 << 20:
+                limit = (20 << 20) if u.path == "/api/hopdiag-log/analyze" else (1 << 20)
+                if n > limit:
                     raise ApiError("request too large", 413)
                 raw = self.rfile.read(n)
                 body = json.loads(raw.decode("utf-8")) if raw else {}
@@ -818,7 +833,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 return self.wfile.write(data)
-            return self._send(200, json.dumps(out, default=str))
+            status = 200
+            if isinstance(out, dict) and "_status" in out:
+                status = int(out.pop("_status"))
+            return self._send(status, json.dumps(out, default=str))
         except ApiError as e:
             return self._send(e.code, json.dumps({"error": str(e)}))
         except zipfile.BadZipFile:

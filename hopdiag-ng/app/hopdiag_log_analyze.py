@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Run an existing hopdiag host analyzer on a log the operator already has.
+"""Run an existing hopdiag host analyzer on a capture the operator already has.
 
-This does not open a serial port and it does not send a firmware command.
-The build token in the log chooses the script. Nothing here defaults to 3.1.
+The original file bytes are hashed and, when a store directory is given, written
+unchanged. A binary .raw file is not decoded into the text analyzer. The build
+token is taken only from a checksum-valid H record. Nothing here defaults to 3.1.
+
+This module is the localhost integration. It is not a hosted service.
 """
 
 from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
 import tempfile
 
 CONFIRM = "I authorize analysis of this capture"
+TEXT_SUFFIXES = {".lines", ".log", ".txt"}
+_VERSION = re.compile(r"^hopdiag(?: (3\.4\.1|3\.4|3\.3|3\.2|3\.1|3\.0)(-usb)?)?$")
 
 # f35hd_analyze.py for 3.2, 3.3, 3.4 and 3.4.1 is one file (same SHA-256).
 # Each build still resolves to the copy stored with that version.
@@ -29,13 +35,14 @@ SUPPORTED = (
      "note": "f35sr_analyze.py runs only when the log is mode S or contains a D record."},
     {"build": "3.4", "hd": "hopdiag/3.4/tools/hopdiag_host/f35hd_analyze.py",
      "sr": "hopdiag/3.4/tools/hopdiag_host/f35sr_analyze.py",
-     "note": "Includes the 3.4-usb build token. f35sr_analyze.py is not the 3.3 or 3.4.1 script."},
+     "note": "The version token 3.4-usb selects this copy. f35sr_analyze.py is not the 3.3 or 3.4.1 script."},
     {"build": "3.4.1", "hd": "hopdiag/3.4.1/tools/hopdiag_host/f35hd_analyze.py",
      "sr": "hopdiag/3.4.1/tools/hopdiag_host/f35sr_analyze.py",
-     "note": "f35sr_analyze.py is the only copy with --full-ident. It is passed that flag."},
+     "note": "The version token 3.4.1-usb selects this copy. f35sr_analyze.py is passed --full-ident."},
 )
-ALIASES = {"3.4-usb": "3.4"}
-_BUILD_TOKENS = tuple(sorted({row["build"] for row in SUPPORTED} | set(ALIASES), key=len, reverse=True))
+FAMILIES = {row["build"] for row in SUPPORTED}
+ALIASES = {"3.4-usb": "3.4", "3.4.1-usb": "3.4.1"}
+EXACT_TOKENS = FAMILIES | set(ALIASES)
 
 
 class AnalyzeError(Exception):
@@ -67,6 +74,8 @@ def compatibility():
     return {
         "authorization": CONFIRM,
         "default_build": None,
+        "deployment": "localhost-python",
+        "hosted": False,
         "identical_f35hd_copies": [group for group in same.values() if len(group) > 1],
         "builds": rows,
         "hardware_validated": False,
@@ -74,48 +83,116 @@ def compatibility():
     }
 
 
-def analyze_capture(text, confirm):
+def analyze_capture(content, confirm, filename, preserve_dir=None):
     if confirm != CONFIRM:
         raise AnalyzeError("explicit authorization required. Type exactly: %s" % CONFIRM)
-    if not isinstance(text, str) or not text.strip():
-        raise AnalyzeError("no capture text was submitted")
-    raw = text if text.endswith("\n") else text + "\n"
-    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    build = _select_build(text, digest)
-    row = next(item for item in SUPPORTED if item["build"] == build)
-    root = repo_root()
-    hd_path = os.path.join(root, row["hd"])
-    if not os.path.isfile(hd_path):
-        raise AnalyzeError(
-            "analyzer for build %s is not available (%s). Capture SHA-256 %s is unchanged. Nothing was sent to a module."
-            % (build, row["hd"], digest),
-            503,
-        )
-    hd = _run_hd(hd_path, raw)
-    sr = None
-    if row["sr"] and _wants_sr(text):
-        sr_path = os.path.join(root, row["sr"])
-        if not os.path.isfile(sr_path):
+    if not isinstance(content, (bytes, bytearray)):
+        raise AnalyzeError("submit the original file bytes. Decoded text is not accepted.")
+    content = bytes(content)
+    if not content:
+        raise AnalyzeError("the file is empty")
+    digest = hashlib.sha256(content).hexdigest()
+    preserved = _preserve(preserve_dir, digest, content) if preserve_dir else None
+    try:
+        kind, text = _classify(filename, content, digest)
+        build = _select_build(text, digest)
+        row = next(item for item in SUPPORTED if item["build"] == build)
+        root = repo_root()
+        hd_path = os.path.join(root, row["hd"])
+        if not os.path.isfile(hd_path):
             raise AnalyzeError(
-                "retain-one analyzer for build %s is not available (%s). Capture SHA-256 %s is unchanged."
-                % (build, row["sr"], digest),
+                "analyzer for build %s is not available (%s). Capture SHA-256 %s. The original bytes were not modified."
+                % (build, row["hd"], digest),
                 503,
             )
-        sr = _run_sr(sr_path, raw, full_ident=build == "3.4.1")
-    cross = next((line for line in hd["report"].splitlines() if line.startswith("ANALYZER CROSS-CHECK:")), None)
-    return {
-        "build": build,
-        "tool": row["hd"],
-        "tool_sha256": _file_sha(hd_path),
-        "capture_sha256": digest,
-        "exitCode": hd["exitCode"],
-        "crossCheck": cross,
-        "report": hd["report"],
-        "stderr": hd["stderr"],
-        "retain_one": sr,
-        "sends_commands": False,
-        "hardware_validated": False,
-    }
+        working, newline_added = _working_text(text)
+        hd = _run_hd(hd_path, working)
+        sr = None
+        if row["sr"] and _wants_sr(text):
+            sr_path = os.path.join(root, row["sr"])
+            if not os.path.isfile(sr_path):
+                raise AnalyzeError(
+                    "retain-one analyzer for build %s is not available (%s). Capture SHA-256 %s."
+                    % (build, row["sr"], digest),
+                    503,
+                )
+            sr = _run_sr(sr_path, working, full_ident=build == "3.4.1")
+        cross = next((line for line in hd["report"].splitlines() if line.startswith("ANALYZER CROSS-CHECK:")), None)
+        ok = hd["exitCode"] == 0 and (sr is None or sr["exitCode"] == 0)
+        return {
+            "ok": ok,
+            "kind": kind,
+            "filename": os.path.basename(filename),
+            "build": build,
+            "tool": row["hd"],
+            "tool_sha256": _file_sha(hd_path),
+            "capture_sha256": digest,
+            "preserved": preserved,
+            "working_copy_newline_added": newline_added,
+            "exitCode": hd["exitCode"],
+            "crossCheck": cross,
+            "report": hd["report"],
+            "stderr": hd["stderr"],
+            "retain_one": sr,
+            "sends_commands": False,
+            "hardware_validated": False,
+            "deployment": "localhost-python",
+        }
+    except AnalyzeError as exc:
+        if preserved:
+            raise AnalyzeError("%s Preserved as %s." % (exc, preserved), exc.status) from None
+        raise
+
+
+def _classify(filename, content, digest):
+    suffix = os.path.splitext(os.path.basename(filename).lower())[1]
+    if b"\x00" in content or not _utf8(content):
+        if suffix == ".raw":
+            raise AnalyzeError(
+                "this .raw file is binary evidence. There is no validated conversion into the text analyzer, so it was not analyzed. SHA-256 %s."
+                % digest
+            )
+        raise AnalyzeError(
+            "the file is not UTF-8 text, so it was not passed to the text analyzer. SHA-256 %s." % digest
+        )
+    text = content.decode("utf-8")
+    if suffix == ".raw":
+        if not _is_logger_text(text):
+            raise AnalyzeError(
+                "this .raw file is not the text logger format (timestamp plus a firmware line, or a checksummed line). It was not converted or analyzed. SHA-256 %s."
+                % digest
+            )
+        return "text-raw", text
+    if suffix in TEXT_SUFFIXES:
+        return ("lines" if suffix == ".lines" else "text-log"), text
+    raise AnalyzeError(
+        "unsupported file type %s. Submit a .lines, .log or .txt log, or a text logger .raw. Binary .raw is refused. SHA-256 %s."
+        % (suffix or "(none)", digest)
+    )
+
+
+def _utf8(content):
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+def _is_logger_text(text):
+    saw = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        saw = True
+        if " " in line and line[:4].isdigit():
+            line = line.split(" ", 1)[1].strip()
+        if line.startswith(">"):
+            continue
+        if "," not in line or "*" not in line:
+            return False
+    return saw
 
 
 def _select_build(text, digest):
@@ -123,34 +200,71 @@ def _select_build(text, digest):
     for line in _firmware_lines(text):
         if not line.startswith("H,"):
             continue
+        if not _xor_ok(line):
+            raise AnalyzeError(
+                "an H record failed its XOR checksum, so its build token was not trusted. Nothing was analyzed. SHA-256 %s."
+                % digest
+            )
         fields = line.split("*", 1)[0].split(",")
         if len(fields) < 5:
-            continue
-        token = _token(fields[4]) or _token(fields[3])
-        if token:
-            found.append(token)
+            raise AnalyzeError("an H record does not have a version and a build field. SHA-256 %s." % digest)
+        if not _int_field(fields[1]) or not _int_field(fields[2]):
+            raise AnalyzeError("an H record has a non-integer sequence or time. SHA-256 %s." % digest)
+        if len(fields) >= 10 and not all(_int_field(fields[i]) for i in (7, 8, 9)):
+            raise AnalyzeError("an H record has a non-integer drop, overrun or timeout counter. SHA-256 %s." % digest)
+        match = _VERSION.match(fields[3].strip())
+        if not match:
+            raise AnalyzeError(
+                "H record version %r is not a hopdiag version, so it was not used as provenance. SHA-256 %s."
+                % (fields[3], digest)
+            )
+        if match.group(1):
+            token = match.group(1) + (match.group(2) or "")
+        else:
+            token = fields[4].strip()
+            if token not in EXACT_TOKENS:
+                raise AnalyzeError(
+                    "H record version is hopdiag but build field %r is not a supported build. Supported: %s. This does not fall back to 3.1. SHA-256 %s."
+                    % (fields[4], ", ".join(row["build"] for row in SUPPORTED), digest)
+                )
+        family = ALIASES.get(token, token)
+        other = fields[4].strip()
+        if match.group(1) and other in EXACT_TOKENS and ALIASES.get(other, other) != family:
+            raise AnalyzeError(
+                "one H record names both %s and %s. SHA-256 %s." % (family, ALIASES.get(other, other), digest)
+            )
+        if family not in FAMILIES:
+            raise AnalyzeError("unsupported build %s. This does not fall back to 3.1. SHA-256 %s." % (token, digest))
+        found.append(family)
     if not found:
         raise AnalyzeError(
-            "no firmware build token on an H line. Supported tokens: %s. This does not fall back to 3.1. Capture SHA-256 %s."
+            "no checksum-valid hopdiag H record. Supported builds: %s. This does not fall back to 3.1. SHA-256 %s."
             % (", ".join(row["build"] for row in SUPPORTED), digest)
         )
-    chosen = {ALIASES.get(token, token) for token in found}
+    chosen = set(found)
     if len(chosen) != 1:
         raise AnalyzeError(
-            "the log names more than one firmware build (%s). Name one build. Capture SHA-256 %s."
+            "checksum-valid H records name more than one build (%s). SHA-256 %s."
             % (", ".join(sorted(chosen)), digest)
         )
     return chosen.pop()
 
 
-def _token(value):
-    value = value.strip()
-    if value in ALIASES or value in {row["build"] for row in SUPPORTED}:
-        return value
-    for token in _BUILD_TOKENS:
-        if token in value.split():
-            return token
-    return None
+def _int_field(value):
+    return value.isdigit() or (value.startswith("-") and value[1:].isdigit())
+
+
+def _xor_ok(line):
+    star = line.rfind("*")
+    if star < 0 or star + 3 > len(line):
+        return False
+    check = line[star + 1:star + 3]
+    if len(check) != 2 or any(ch not in "0123456789ABCDEFabcdef" for ch in check):
+        return False
+    total = 0
+    for ch in line[:star]:
+        total ^= ord(ch)
+    return check.upper() == "%02X" % total
 
 
 def _firmware_lines(text):
@@ -159,8 +273,9 @@ def _firmware_lines(text):
         if not line or line[0] == ">":
             continue
         if " " in line and line[:4].isdigit():
-            line = line.split(" ", 1)[1]
-        yield line
+            line = line.split(" ", 1)[1].strip()
+        if line:
+            yield line
 
 
 def _wants_sr(text):
@@ -174,21 +289,19 @@ def _wants_sr(text):
     return False
 
 
+def _working_text(text):
+    if text.endswith("\n"):
+        return text, False
+    return text + "\n", True
+
+
 def _run_hd(script, text):
     with tempfile.TemporaryDirectory(prefix="hdng-log-") as folder:
         path = os.path.join(folder, "capture.lines")
         out = os.path.join(folder, "out")
         with open(path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
-        try:
-            result = subprocess.run(
-                [os.environ.get("HDNG_PYTHON", "python3"), script, path, "--out", out, "--no-windows"],
-                capture_output=True, text=True, timeout=60, check=False,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise AnalyzeError("the analyzer did not finish within 60 seconds. The capture was not modified.", 504) from exc
-        except OSError as exc:
-            raise AnalyzeError("the analyzer could not be started (%s). The capture was not modified." % exc, 503) from exc
+        result = _spawn([os.environ.get("HDNG_PYTHON", "python3"), script, path, "--out", out, "--no-windows"])
         report = ""
         report_path = os.path.join(out, "report.txt")
         if os.path.isfile(report_path):
@@ -208,12 +321,7 @@ def _run_sr(script, text, full_ident):
         cmd = [os.environ.get("HDNG_PYTHON", "python3"), script, path, "--csv", csv_path]
         if full_ident:
             cmd.append("--full-ident")
-        try:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
-        except subprocess.TimeoutExpired as exc:
-            raise AnalyzeError("the retain-one analyzer did not finish within 60 seconds.", 504) from exc
-        except OSError as exc:
-            raise AnalyzeError("the retain-one analyzer could not be started (%s)." % exc, 503) from exc
+        result = _spawn(cmd)
         return {
             "tool": os.path.relpath(script, repo_root()),
             "tool_sha256": _file_sha(script),
@@ -221,6 +329,31 @@ def _run_sr(script, text, full_ident):
             "report": result.stdout or "",
             "stderr": (result.stderr or "")[-2000:],
         }
+
+
+def _spawn(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise AnalyzeError("the analyzer did not finish within 180 seconds. The original file was not modified.", 504) from exc
+    except OSError as exc:
+        raise AnalyzeError("the analyzer could not be started (%s). The original file was not modified." % exc, 503) from exc
+
+
+def _preserve(directory, digest, content):
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, digest)
+    if os.path.exists(path):
+        with open(path, "rb") as handle:
+            existing = handle.read()
+        if existing != content:
+            raise AnalyzeError("a preserved file already uses SHA-256 %s but its bytes differ." % digest, 409)
+    else:
+        temporary = path + ".tmp"
+        with open(temporary, "wb") as handle:
+            handle.write(content)
+        os.replace(temporary, path)
+    return os.path.join("hopdiag-log-originals", digest)
 
 
 def _file_sha(path):
@@ -238,14 +371,16 @@ if __name__ == "__main__":
     import json
     import sys
 
-    parser = argparse.ArgumentParser(description="Run the hopdiag analyzer selected by the log's build token.")
+    parser = argparse.ArgumentParser(description="Run the hopdiag analyzer selected by a checksum-valid H record.")
     parser.add_argument("log")
     parser.add_argument("--confirm", required=True)
     args = parser.parse_args()
-    with open(args.log, encoding="utf-8", errors="replace") as handle:
+    with open(args.log, "rb") as handle:
         body = handle.read()
     try:
-        print(json.dumps(analyze_capture(body, args.confirm), indent=1))
+        result = analyze_capture(body, args.confirm, os.path.basename(args.log))
     except AnalyzeError as exc:
         sys.stderr.write(str(exc) + "\n")
         sys.exit(exc.status if exc.status < 256 else 1)
+    print(json.dumps(result, indent=1))
+    sys.exit(0 if result["ok"] else (result["exitCode"] or 1))

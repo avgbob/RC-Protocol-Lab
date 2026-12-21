@@ -4,6 +4,7 @@
 No serial port is opened. This is not a hardware test and it does not start Docker.
 """
 
+import base64
 import hashlib
 import json
 import os
@@ -58,7 +59,29 @@ def direct(script, text):
     return result.returncode, report
 
 
-def post(port, token, payload):
+def checksummed(body):
+    total = 0
+    for ch in body:
+        total ^= ord(ch)
+    return ("%s*%02X\n" % (body, total)).encode("ascii")
+
+
+def replace_h(payload, h_body):
+    out = []
+    for line in payload.splitlines(keepends=True):
+        out.append(checksummed(h_body) if line.startswith(b"H,") else line)
+    return b"".join(out)
+
+
+def post(port, token, filename, content, confirm):
+    return post_json(port, token, {
+        "filename": filename,
+        "content_b64": base64.b64encode(content).decode("ascii"),
+        "confirm": confirm,
+    })
+
+
+def post_json(port, token, payload):
     req = urllib.request.Request(
         "http://127.0.0.1:%d/api/hopdiag-log/analyze" % port,
         data=json.dumps(payload).encode("utf-8"),
@@ -108,8 +131,20 @@ def stop(proc):
 def main():
     page_src = open(UI, encoding="utf-8").read()
     check("I authorize analysis of this capture" in page_src, "the unified page contains the authorization phrase")
-    check('api("hopdiag-log/analyze","POST"' in page_src, "the unified page submits to the analyzer route")
+    check('fetch("/api/hopdiag-log/analyze"' in page_src, "the unified page submits the original file bytes")
+    check("content_b64" in page_src, "the page sends base64 of the file bytes rather than re-encoded text")
+    check("Not a successful analysis" in page_src, "a failed analyzer run is not labelled as success")
     check("There is no default build" in page_src, "the page states that 3.1 is not a default")
+    check("Localhost Python, not a hosted site." in page_src, "the page says this is localhost Python, not a hosted site")
+    check('data-result="success"' in page_src and 'data-result="failed"' in page_src,
+          "success and failure are separate visible results")
+    sys.path.insert(0, os.path.join(REPO, "hopdiag-ng", "app"))
+    import hopdiag_log_analyze as HA
+    try:
+        HA.analyze_capture("not bytes", CONFIRM, "a.lines")
+        check(False, "decoded text is refused by the analyzer module")
+    except HA.AnalyzeError as exc:
+        check("original file bytes" in str(exc), "decoded text is refused by the analyzer module")
 
     root = tempfile.mkdtemp(prefix="hdng-analyze-")
     proc, token, page = start(PORT, root)
@@ -133,35 +168,100 @@ def main():
         check(builds["3.1"] != builds["3.0"] and builds["3.2"] == builds["3.4.1"],
               "documented hashes distinguish 3.0, 3.1, and the shared 3.2–3.4.1 copy")
 
-        trial = open(os.path.join(DATA, "hopdiag_one_trial.lines"), encoding="utf-8").read()
-        trial_sha = hashlib.sha256(trial.encode("utf-8")).hexdigest()
-        status, denied = post(PORT, token, {"lines": trial, "confirm": "please analyze"})
+        trial_path = os.path.join(DATA, "hopdiag_one_trial.lines")
+        trial = open(trial_path, "rb").read()
+        trial_sha = hashlib.sha256(trial).hexdigest()
+        status, denied = post(PORT, token, "hopdiag_one_trial.lines", trial, "please analyze")
         check(status == 400 and "explicit authorization" in denied["error"], "missing authorization is refused")
 
-        status, result = post(PORT, token, {"lines": trial, "confirm": CONFIRM})
-        check(status == 200 and result["build"] == "3.1", "the 3.1 fixture selects the 3.1 analyzer")
+        status, result = post(PORT, token, "hopdiag_one_trial.lines", trial, CONFIRM)
+        check(status == 200 and result.get("ok") is True and result["build"] == "3.1", "the 3.1 fixture selects the 3.1 analyzer")
         check(result["tool"] == "hopdiag/3.1/tools/hopdiag_host/f35hd_analyze.py", "the 3.1 fixture does not use a later copy")
-        check(result["capture_sha256"] == trial_sha == sha_file(os.path.join(DATA, "hopdiag_one_trial.lines")),
-              "the returned hash is the submitted capture")
+        check(result["kind"] == "lines", "a .lines file stays a text log")
+        check(result["capture_sha256"] == trial_sha == sha_file(trial_path), "the returned hash is the original file bytes")
+        preserved = os.path.join(root, result["preserved"])
+        check(open(preserved, "rb").read() == trial, "the preserved file is the original bytes")
         check(result["retain_one"] is None, "a mode A log does not invoke the retain-one analyzer")
-        code, report = direct(os.path.join(REPO, result["tool"]), trial)
+        code, report = direct(os.path.join(REPO, result["tool"]), trial.decode("utf-8"))
         check(code == result["exitCode"] == 0, "analyzer exit status matches a direct run")
         check(normalize(report) == normalize(result["report"]), "the GUI report matches direct execution")
         check((result["crossCheck"] or "").startswith("ANALYZER CROSS-CHECK: PASS"), "the cross-check line is in the result")
 
-        later = open(os.path.join(DATA, "hopdiag_build_3_4.lines"), encoding="utf-8").read()
-        status, result34 = post(PORT, token, {"lines": later, "confirm": CONFIRM})
+        status, raw_ok = post(PORT, token, "hopdiag_one_trial.raw", trial, CONFIRM)
+        check(status == 200 and raw_ok["kind"] == "text-raw" and raw_ok["capture_sha256"] == trial_sha,
+              "a text logger .raw is accepted and hashed as the original bytes")
+        status, as_log = post(PORT, token, "hopdiag_one_trial.log", trial, CONFIRM)
+        check(status == 200 and as_log["kind"] == "text-log" and as_log["capture_sha256"] == trial_sha,
+              "a .log file stays text and keeps the same original hash")
+        stripped = trial[:-1]
+        status, no_nl = post(PORT, token, "no-newline.lines", stripped, CONFIRM)
+        check(status == 200 and no_nl["working_copy_newline_added"] is True, "a missing final newline is only added to the working copy")
+        check(no_nl["capture_sha256"] == hashlib.sha256(stripped).hexdigest(), "the reported hash omits the added newline")
+        check(open(os.path.join(root, no_nl["preserved"]), "rb").read() == stripped, "the preserved file omits the added newline")
+        crlf = trial.replace(b"\n", b"\r\n")
+        status, crlf_result = post(PORT, token, "crlf.lines", crlf, CONFIRM)
+        check(status == 200 and crlf_result["capture_sha256"] == hashlib.sha256(crlf).hexdigest() != trial_sha,
+              "CRLF bytes are hashed as submitted, not rewritten to LF")
+        check(open(os.path.join(root, crlf_result["preserved"]), "rb").read() == crlf, "the preserved CRLF file is not re-encoded")
+        binary = b"\x00\x01\xffraw-evidence"
+        binary_sha = hashlib.sha256(binary).hexdigest()
+        status, rejected = post(PORT, token, "capture.raw", binary, CONFIRM)
+        check(status == 400 and "binary" in rejected["error"] and binary_sha in rejected["error"],
+              "binary .raw is refused and its original hash is reported")
+        check(open(os.path.join(root, "hopdiag-log-originals", binary_sha), "rb").read() == binary,
+              "refused binary evidence is preserved unchanged")
+        prose = b"this is not a firmware log\n"
+        status, prose_raw = post(PORT, token, "notes.raw", prose, CONFIRM)
+        check(status == 400 and "not the text logger format" in prose_raw["error"],
+              "UTF-8 .raw that is not logger text is not converted")
+        status, csv_name = post(PORT, token, "capture.csv", trial, CONFIRM)
+        check(status == 400 and "unsupported file type" in csv_name["error"], "an unsupported suffix is not analyzed")
+
+        bad = trial.replace(b"*3E\n", b"*00\n", 1)
+        status, corrupt = post(PORT, token, "broken.lines", bad, CONFIRM)
+        check(status == 400 and "XOR checksum" in corrupt["error"], "a corrupt H record is not trusted")
+        conflict = trial + checksummed("H,5,6000,hopdiag,3.4,8,146,0,0,0")
+        status, both = post(PORT, token, "conflict.lines", conflict, CONFIRM)
+        check(status == 400 and "more than one build" in both["error"], "conflicting checksum-valid H records are rejected")
+        versioned = replace_h(trial, "H,4,5000,hopdiag 3.1,sim,8,146,0,0,0")
+        status, from_version = post(PORT, token, "version-field.lines", versioned, CONFIRM)
+        check(status == 200 and from_version["build"] == "3.1" and from_version["tool"].startswith("hopdiag/3.1/"),
+              "a checksum-valid version field hopdiag 3.1 is provenance, not the build field sim")
+        usb = replace_h(trial, "H,4,5000,hopdiag 3.4.1-usb,hopdiag341-usb,8,146,0,0,0")
+        status, usb_result = post(PORT, token, "usb.lines", usb, CONFIRM)
+        check(usb_result.get("build") == "3.4.1" and usb_result["tool"].startswith("hopdiag/3.4.1/"),
+              "hopdiag 3.4.1-usb selects 3.4.1; hopdiag341-usb is not parsed as a build")
+        code, report = direct(os.path.join(REPO, usb_result["tool"]), usb.decode("utf-8"))
+        check(status == (200 if code == 0 else 422) and code == usb_result["exitCode"] and normalize(report) == normalize(usb_result["report"]),
+              "the 3.4.1-usb selection matches direct execution of that copy")
+        unknown_version = replace_h(trial, "H,4,5000,hopdiag 9.9,sim,8,146,0,0,0")
+        status, not_hopdiag = post(PORT, token, "not-hopdiag.lines", unknown_version, CONFIRM)
+        check(status == 400 and "not a hopdiag version" in not_hopdiag["error"] and "3.1" not in not_hopdiag["error"],
+              "an unsupported version token is not sent to 3.1")
+        status, legacy = post_json(PORT, token, {"lines": trial.decode("utf-8"), "confirm": CONFIRM, "filename": "hopdiag_one_trial.lines"})
+        check(status == 400 and "content_b64" in legacy["error"], "decoded text in a lines field is not analyzed")
+
+        later = open(os.path.join(DATA, "hopdiag_build_3_4.lines"), "rb").read()
+        status, result34 = post(PORT, token, "hopdiag_build_3_4.lines", later, CONFIRM)
         check(status == 200 and result34["tool"].startswith("hopdiag/3.4/"), "a 3.4 token selects the 3.4 copy, not 3.1")
-        code, report = direct(os.path.join(REPO, result34["tool"]), later)
+        code, report = direct(os.path.join(REPO, result34["tool"]), later.decode("utf-8"))
         check(normalize(report) == normalize(result34["report"]) and code == result34["exitCode"],
               "the 3.4 report matches direct execution of that copy")
 
-        unknown = open(os.path.join(DATA, "hopdiag_build_unknown.lines"), encoding="utf-8").read()
-        status, bad = post(PORT, token, {"lines": unknown, "confirm": CONFIRM})
-        check(status == 400 and "does not fall back to 3.1" in bad["error"], "an unknown build is not sent to 3.1")
+        unknown = open(os.path.join(DATA, "hopdiag_build_unknown.lines"), "rb").read()
+        status, bad_build = post(PORT, token, "hopdiag_build_unknown.lines", unknown, CONFIRM)
+        check(status == 400 and "does not fall back to 3.1" in bad_build["error"], "an unknown build is not sent to 3.1")
 
-        status, again = post(PORT, token, {"lines": trial, "confirm": CONFIRM})
-        check(status == 200 and again["crossCheck"] == result["crossCheck"], "a refused log does not break the next analysis")
+        failed = bytearray(trial)
+        failed[failed.find(b"*52")] = ord("0")
+        status, failed_run = post(PORT, token, "bad-trial.lines", bytes(failed), CONFIRM)
+        check(status == 422 and failed_run.get("ok") is False and failed_run.get("report"),
+              "a nonzero analyzer exit is not a successful analysis")
+        check("ANALYZER CROSS-CHECK: FAIL" in failed_run["report"], "the failed report is still returned for inspection")
+
+        status, again = post(PORT, token, "hopdiag_one_trial.lines", trial, CONFIRM)
+        check(status == 200 and again.get("ok") is True and again["crossCheck"] == result["crossCheck"],
+              "a refused or failed log does not break the next analysis")
     finally:
         stop(proc)
 
@@ -169,10 +269,10 @@ def main():
     root2 = tempfile.mkdtemp(prefix="hdng-analyze-down-")
     proc, token, _page = start(PORT + 1, root2, {"HDNG_HOPDIAG_ROOT": empty})
     try:
-        status, down = post(PORT + 1, token, {"lines": trial, "confirm": CONFIRM})
+        status, down = post(PORT + 1, token, "hopdiag_one_trial.lines", trial, CONFIRM)
         check(status == 503 and trial_sha in down["error"] and "not available" in down["error"],
               "a missing analyzer names the capture hash and stays an error")
-        status, down2 = post(PORT + 1, token, {"lines": trial, "confirm": CONFIRM})
+        status, down2 = post(PORT + 1, token, "hopdiag_one_trial.lines", trial, CONFIRM)
         check(status == 503 and "not available" in down2["error"], "the failed service still answers a second request")
     finally:
         stop(proc)
