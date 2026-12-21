@@ -6,7 +6,8 @@ import random, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import p51ctl_model as M  # noqa: E402
-from fwctl import FW  # noqa: E402
+from fwctl import FW, VARIANT  # noqa: E402
+C3X = VARIANT == "c3x"
 
 STREAMS = 300
 VERBS = ["PING", "CAPS", "VERBS", "STATUS", "STOP", "HELLO", "DISARM", "VALIDATE", "BIND 1", "LOG 1", "FOO",
@@ -19,6 +20,13 @@ def gen(rng, model_hash):
     seq = 1; t = 1000; ops = []
     for _ in range(rng.randint(20, 120)):
         r = rng.random()
+        if C3X and rng.random() < 0.05:                                # c3x: a new connection (DTR rise), often mid-line
+            if rng.random() < 0.5:
+                ops.append(("feed", M.frame(f"{seq} {rng.choice(VERBS)}")[:rng.randint(1, 12)])); seq += 1
+            ops.append(("rise",))
+            if rng.random() < 0.5: ops.append(("feed", "\r\n" + M.frame("1 HELLO") + "\n")); seq = 2
+            ops.append(("svc",))
+            continue
         if rng.random() < 0.06:                                         # c2: scripted APPLY + same-chunk revocation
             pr = rng.randrange(10); rv = rng.choice(["STOP", "DISARM", "HELLO", "PING"])
             for v in ("ARM n1 60 PMRF", f"SET preset RX{pr:02d}", "VALIDATE"):
@@ -59,10 +67,13 @@ class Differential(unittest.TestCase):
         rng = random.Random(51)
         total = 0
         for k in range(STREAMS):
-            fw, m = FW(), M.Module()
+            fw, m = FW(), M.Module("c3x" if C3X else "c2")
             env = dict(option=2, tx=0, bind=False, host=True, scope=True)
             for op in gen(rng, lambda i: f"{M.cfg_hash(i):08x}"):
                 if op[0] == "feed": fw.L.h_feed(op[1].encode(), len(op[1])); m.feed(op[1])
+                elif op[0] == "rise":
+                    fw.L.h_dtr_rise(); m.dtr_rise()
+                    self.assertEqual(fw.L.h_stale_left(), m.stale_left(), (k, "rise"))
                 elif op[0] == "time": fw.at(op[1]); m.now = op[1]
                 elif op[0] == "env":
                     env.update(op[1]); fw.set(env["option"], env["tx"], int(env["bind"]), int(env["host"]), int(env["scope"]))

@@ -224,9 +224,11 @@ static void tick(uint32_t now)
 	if(g != S.usb_gen)
 	{	S.usb_gen = g; S.reconnects++;
 		if(S.armed || S.override_ != NOSEL) revoke(W_USB);
-		S.in_len = 0; S.in_over = false; S.have_last = false; S.need_hello = true; }
+		S.in_len = 0; S.in_over = false; S.have_last = false; S.need_hello = true;
+		S.out_len = S.out_pos = 0; }    // c3x r2: a reply formatted for the earlier connection is never sent to this one
 	if(!p51ctl_host_present())
 	{	if(S.armed || S.override_ != NOSEL) revoke(W_USB);
+		p51ctl_note_absent(); S.need_hello = true; S.have_last = false;    // c3x r3: an observed absence is a boundary too
 		S.in_len = 0; S.in_over = false;
 		// c2, IV-F012: bytes in the CDC ring while no host is attached belong to a host that has gone (libmaple clears
 		// the ring only on a USB bus reset, not on DTR). Drain them now, at most READ_MAX per call, so a later host's
@@ -256,7 +258,8 @@ static bool poll()
 	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < W_NWHY ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
 	uint8_t n = 0; bool worked = false;
 	while(n < READ_MAX)
-	{	const int c = p51ctl_read_byte();
+	{	if(p51ctl_usb_generation() != S.usb_gen) break;     // c3x r4: a new connection began during this poll: stop here
+		const int c = p51ctl_read_byte();
 		if(c < 0) break;
 		n++; S.bytes_in++; worked = true;
 		if(c == '\r' || c == '\n')

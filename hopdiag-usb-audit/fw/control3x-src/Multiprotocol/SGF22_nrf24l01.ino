@@ -107,7 +107,8 @@ static uint8_t p51_a1_unobserved;
 // preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
-#define P51CTL_FW_ID "p51r2c3x"  // c3x EXPERIMENTAL (not a candidate until reviewed): c2 + USB connection latch
+#define P51CTL_FW_ID "p51r2c3x"  // c3x r4 (r2: pending reply dropped at a new connection; r3: observed absence is a boundary;
+                                 // r4: a poll stops reading when a new connection begins during it). EXPERIMENTAL (not a candidate until reviewed): c2 + USB connection latch
 // ---- c3x: USB connection latch (takeover/verification/RECONNECT_LATCH_C3X.md) --------------------------------------
 // libmaple calls the CDC interface-setup hook in the USB interrupt for every SET_CONTROL_LINE_STATE, right after it
 // stores the new DTR/RTS. The Maple serial class installs its own (bootloader reset: 1200 baud + DTR fall, "1EAF"),
@@ -140,6 +141,10 @@ extern "C" void __wrap_usb_cdcacm_set_hooks(unsigned hook_flags, void (*hook)(un
 }
 static int p51ctl_take() { uint8_t c; noInterrupts(); const uint32_t n = usb_cdcacm_rx(&c, 1); p51ctl_taken += n; interrupts(); return n ? c : -1; }
 static uint32_t p51ctl_usb_generation() { return p51ctl_gen; }
+// r3: the loop saw no host (DTR low, or not configured: a USB bus reset, which clears the ring but not the stored DTR
+// level). Any pending stale claim is void (the absent-host drain owns the ring now), and the next DTR=1 must count
+// as a rise even though libmaple still holds DTR=1 from before the reset.
+static void p51ctl_note_absent() { noInterrupts(); p51ctl_cut = p51ctl_taken; p51ctl_dtr_prev = 0; interrupts(); }
 static uint32_t p51ctl_stale_left() { noInterrupts(); const int32_t d = (int32_t)(p51ctl_cut - p51ctl_taken); interrupts(); return d > 0 ? (uint32_t)d : 0; }
 static uint32_t p51ctl_now_ms() { return millis(); }
 static uint8_t p51ctl_option() { return option; }

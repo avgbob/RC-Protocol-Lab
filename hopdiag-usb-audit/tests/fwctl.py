@@ -8,15 +8,23 @@ ST = dict(armed=0, requested=1, pending=2, override=3, active=4, restart_req=5, 
           polls=10, bytes_in=11, max_bytes_poll=12, effective=13, note=14, out_len=15)
 
 
+# FWCTL_VARIANT=c3x runs the same tests against the experimental c3x control core (fw/control3x-src)
+VARIANT = os.environ.get("FWCTL_VARIANT", "c2")
+
+
 def lib():
     global _lib
     if _lib is None:
-        out = Path(tempfile.gettempdir()) / f"libp51ctl_{os.getpid()}.so"
+        c3x = VARIANT == "c3x"
+        out = Path(tempfile.gettempdir()) / f"libp51ctl_{VARIANT}_{os.getpid()}.so"
+        src = "fw/control3x-src/Multiprotocol" if c3x else "fw/control-src/Multiprotocol"
         subprocess.run(["g++", "-O1", "-shared", "-fPIC", "-o", str(out), str(ROOT / "harness/p51ctl_harness.cpp"),
-                        "-I", str(ROOT / "fw/control-src/Multiprotocol")], check=True)
+                        "-I", str(ROOT / src)] + (["-DP51CTL_C3X"] if c3x else []), check=True)
         L = ctypes.CDLL(str(out))
         L.h_feed.argtypes = [ctypes.c_char_p, ctypes.c_int]; L.h_time.argtypes = [ctypes.c_uint32]
         L.h_service.argtypes = [ctypes.c_char_p, ctypes.c_int]; L.h_stat.restype = ctypes.c_long; L.h_cfg_hash.restype = ctypes.c_ulong
+        if c3x:
+            L.h_stale_left.restype = ctypes.c_uint32; L.h_counters.argtypes = [ctypes.c_uint32]
         _lib = L
     return _lib
 

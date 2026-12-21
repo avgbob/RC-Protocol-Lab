@@ -4,7 +4,8 @@ Offline logic tests: no timing on hardware is implied.   python3 test_p51ctl_fir
 import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fwctl import FW, fields, frame  # noqa: E402
+from fwctl import FW, fields, frame, VARIANT  # noqa: E402
+FW_ID = "p51r2c3x" if VARIANT == "c3x" else "p51r2c2"
 
 PRE = "PMRF"
 
@@ -28,7 +29,7 @@ class Base(unittest.TestCase):
 class Identity(Base):
     def test_ack_fields_and_checksum(self):
         a = self.c("PING")
-        self.assertEqual((a["seq"], a["ok"], a["code"], a["fw"], a["exp"]), (1, True, "PING", "p51r2c2", "RX00"))   # c2: new identity; c1 (510b8ec1) is superseded
+        self.assertEqual((a["seq"], a["ok"], a["code"], a["fw"], a["exp"]), (1, True, "PING", FW_ID, "RX00"))   # c2: new identity; c1 (510b8ec1) is superseded
         self.assertEqual(a["cfg"], self.f.hash(0)); self.assertIn("s", a); self.assertIn("e", a)
 
     def test_caps_and_verbs(self):
@@ -326,7 +327,13 @@ class Vectors(unittest.TestCase):
     def test_vectors_current(self):
         import tempfile
         p = Path(tempfile.mkstemp()[1]); write_vectors(p)
-        self.assertEqual(json.loads(p.read_text()), json.loads((Path(__file__).parent / "fw_vectors.json").read_text()))
+        import re
+        def norm(s):    # c3x answers with its own identity; everything else in every reply must be identical
+            return re.sub(r"fw=p51r2c3x(,[^*]*)\*[0-9A-F]{2}", r"fw=p51r2c2\1*XX", re.sub(r"fw=p51r2c2(,[^*]*)\*[0-9A-F]{2}", r"fw=p51r2c2\1*XX", s))
+        got, want = p.read_text(), (Path(__file__).parent / "fw_vectors.json").read_text()
+        if VARIANT == "c3x":
+            got, want = norm(got), norm(want)
+        self.assertEqual(json.loads(got), json.loads(want))
 
 
 if __name__ == "__main__":
