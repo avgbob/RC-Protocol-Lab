@@ -5,21 +5,25 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 _lib = None
 ST = dict(armed=0, requested=1, pending=2, override=3, active=4, restart_req=5, session=6, lines=7, rejects=8, revokes=9,
-          polls=10, bytes_in=11, max_bytes_poll=12, effective=13, note=14, out_len=15)
+          polls=10, bytes_in=11, max_bytes_poll=12, effective=13, note=14, out_len=15,
+          staged=16, releases=17, formatted=18, out_full=19)
 
 
-# FWCTL_VARIANT=c3x runs the same tests against the experimental c3x control core (fw/control3x-src)
+# FWCTL_VARIANT=c3x runs the same tests against the experimental c3x control core (fw/control3x-src);
+# FWCTL_VARIANT=c4 against the USBCTL3 candidate core (fw/control4-src), whose harness glue sends one chunk of at most
+# min(64, rate) bytes per service call like the firmware (G3: the host read rate is settable with FW.rate()).
 VARIANT = os.environ.get("FWCTL_VARIANT", "c2")
 
 
 def lib():
     global _lib
     if _lib is None:
-        c3x = VARIANT == "c3x"
+        c3x = VARIANT in ("c3x", "c4")
         out = Path(tempfile.gettempdir()) / f"libp51ctl_{VARIANT}_{os.getpid()}.so"
-        src = "fw/control3x-src/Multiprotocol" if c3x else "fw/control-src/Multiprotocol"
+        src = {"c3x": "fw/control3x-src/Multiprotocol", "c4": "fw/control4-src/Multiprotocol"}.get(VARIANT, "fw/control-src/Multiprotocol")
+        flag = {"c3x": ["-DP51CTL_C3X"], "c4": ["-DP51CTL_C4"]}.get(VARIANT, [])
         subprocess.run(["g++", "-O1", "-shared", "-fPIC", "-o", str(out), str(ROOT / "harness/p51ctl_harness.cpp"),
-                        "-I", str(ROOT / src)] + (["-DP51CTL_C3X"] if c3x else []), check=True)
+                        "-I", str(ROOT / src)] + flag, check=True)
         L = ctypes.CDLL(str(out))
         L.h_feed.argtypes = [ctypes.c_char_p, ctypes.c_int]; L.h_time.argtypes = [ctypes.c_uint32]
         L.h_service.argtypes = [ctypes.c_char_p, ctypes.c_int]; L.h_stat.restype = ctypes.c_long; L.h_cfg_hash.restype = ctypes.c_ulong
@@ -42,6 +46,9 @@ class FW:
 
     def set(self, option=2, tx=0, bind=0, host=1, scope=1):
         self.L.h_set(option, tx, bind, host); self.L.h_scope(scope)
+
+    def rate(self, r):
+        self.L.h_rate(r)
 
     def at(self, t):
         self.t = t; self.L.h_time(t)

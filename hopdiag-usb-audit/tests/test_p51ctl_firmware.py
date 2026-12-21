@@ -5,7 +5,8 @@ import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fwctl import FW, fields, frame, VARIANT  # noqa: E402
-FW_ID = "p51r2c3x" if VARIANT == "c3x" else "p51r2c2"
+FW_ID = {"c3x": "p51r2c3x", "c4": "p51r2c4"}.get(VARIANT, "p51r2c2")
+C4 = VARIANT == "c4"   # USBCTL3: CONTROL_PROTOCOL.md §3.2 changes four expectations below, each marked "c4"
 
 PRE = "PMRF"
 
@@ -104,6 +105,9 @@ class Authorisation(Base):
 
     def test_apply_refused_while_binding(self):
         self.armed(); self.c("SET preset RX04"); self.c("VALIDATE"); self.f.set(bind=1)
+        if C4:   # c4 §3.2.3 item 6: a bind at the radio revokes in tick(), before the line is read
+            out = self.f.cmd(f"{self.n + 1} APPLY {self.f.hash(4)}"); self.n += 1
+            self.assertEqual([fields(l)["code"] for l in out.split("\n")], ["REVOKED_BIND", "NOT_ARMED"]); return
         self.assertEqual(self.c(f"APPLY {self.f.hash(4)}")["code"], "BIND_ACTIVE")
 
 
@@ -176,7 +180,11 @@ class C2Corrections(Base):
                 self.f.L.h_feed(raw.encode("latin-1"), len(raw))
                 self.pass_(); self.pass_(); self.pass_()
                 self.assertFalse(self.f.L.h_flag()); self.assertEqual(self.f.st("active"), e0)
-                self.assertGreaterEqual(self.f.L.h_withdrawn(), 1)
+                if C4:   # c4 §3.2.2: the revocation is processed before the release, so nothing is raised or withdrawn
+                    self.assertEqual((self.f.L.h_restarts() - r0, self.f.L.h_withdrawn(), self.f.st("releases"), self.f.st("staged")),
+                                     (0, 0, 0, 255))
+                else:
+                    self.assertGreaterEqual(self.f.L.h_withdrawn(), 1)
 
     def test_F001_apply_alone_still_restarts_once(self):
         h = self.validated(); r0 = self.f.L.h_restarts()
@@ -305,7 +313,10 @@ class Transport(Base):
         self.f.L.h_feed(two.encode(), len(two))
         self.f.L.h_poll_only(); left = self.f.L.h_pending_in()
         for _ in range(5): self.f.L.h_poll_only()             # reply 1 not taken: line 2 must stay unread
-        self.assertEqual(self.f.L.h_pending_in(), left); self.assertGreater(left, 0)
+        if C4:   # c4 §3.2.4: line 2 is read while reply 1 waits (queue room); both replies queued, in order
+            self.assertEqual((self.f.L.h_pending_in(), self.f.st("formatted")), (0, 2))
+        else:
+            self.assertEqual(self.f.L.h_pending_in(), left); self.assertGreater(left, 0)
         out = "".join(self.f.service() for _ in range(3))
         self.assertEqual([fields(l)["seq"] for l in out.strip().split("\n")], [1, 2])
 
@@ -333,6 +344,8 @@ class Vectors(unittest.TestCase):
         got, want = p.read_text(), (Path(__file__).parent / "fw_vectors.json").read_text()
         if VARIANT == "c3x":
             got, want = norm(got), norm(want)
+        if C4:   # c4 replies differ from the c2 fixture only by identity and the STATUS stage field (§3.2.2)
+            got = norm(re.sub(r"fw=p51r2c4", "fw=p51r2c2", re.sub(r";stg=RX(--|\d\d)", "", got))); want = norm(want)
         self.assertEqual(json.loads(got), json.loads(want))
 
 

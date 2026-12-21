@@ -16,7 +16,10 @@ import unittest
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[2]
-TREES = [LAB / "hopdiag-usb-audit/fw/control-src/Multiprotocol"]
+TREES = [LAB / "hopdiag-usb-audit/fw/control-src/Multiprotocol",        # c2
+         LAB / "hopdiag-usb-audit/fw/control3x-src/Multiprotocol",      # c3x r5
+         LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol"]       # c4 (USBCTL3)
+C4 = LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol"
 
 
 def functions(src):
@@ -90,6 +93,32 @@ class RestartInvariant(unittest.TestCase):
                     self.assertIn(s, allowed, f"new restart-raising site {s}: re-examine the IV-F001 withdrawal")
                 self.assertEqual({c for c in calls_usd}, {("Multiprotocol.ino", "Update_All")})
                 self.assertLessEqual({c[1] for c in calls_pi}, {"Update_All", "setup"})
+
+
+    def test_protocol_init_early_returns(self):
+        """R-04 (independent review): protocol_init() can return with CHANGE_PROTOCOL_FLAG still set. Every such return
+        must be the WAIT_FOR_BIND path (`WAIT_BIND_on; return;`), and the glue must have the matching rule: it never
+        withdraws while IS_WAIT_BIND_on and never raises while WAIT_BIND or autobind is set. c2 and c3x lack the rule
+        (historical, recorded here); c4 must have it."""
+        for tree in TREES:
+            with self.subTest(str(tree.relative_to(LAB))):
+                src = strip_comments((tree / "Multiprotocol.ino").read_text(errors="replace")); fn = functions(src)
+                a, b = fn["protocol_init"]; body = src[a:b]
+                off = body.index("CHANGE_PROTOCOL_FLAG_off")
+                rets = [m.start() for m in re.finditer(r"\breturn\b", body[:off])]
+                self.assertTrue(rets, "the WAIT_FOR_BIND early return disappeared: re-examine R-04")
+                for r in rets:
+                    self.assertRegex(body[max(0, r - 40):r], r"WAIT_BIND_on\s*;\s*$",
+                                     "an early return in protocol_init() that is not the WAIT_BIND path leaves the flag set")
+                glue = strip_comments((tree / "SGF22_nrf24l01.ino").read_text(errors="replace")); gf = functions(glue)
+                ga, gb = gf["p51_ctl_service"]; gbody = glue[ga:gb]
+                withdraw_guard = re.search(r"if\(p51ctl_raised && \(!IS_CHANGE_PROTOCOL_FLAG_on \|\| IS_WAIT_BIND_on\)\)\s*p51ctl_raised = false", gbody)
+                raise_guard = re.search(r"!IS_WAIT_BIND_on && !IS_AUTOBIND_FLAG_on", gbody)
+                has_rule = bool(withdraw_guard and raise_guard)
+                if tree == C4:
+                    self.assertTrue(has_rule, "c4 glue lacks the WAIT_BIND/autobind ownership rule (CONTROL_PROTOCOL §3.2.6)")
+                else:
+                    self.assertFalse(has_rule, "historical tree unexpectedly changed")
 
 
 if __name__ == "__main__":
