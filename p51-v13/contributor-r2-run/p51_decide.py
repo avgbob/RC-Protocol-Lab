@@ -7,7 +7,8 @@ Reports, per experiment (EPOCH): RX preset, identity, acquisition (ACK_EMPTY), c
 completion, A1 replies with 50/51 code and echo), flight entry and operational reception (OP_REPLY count and rate).
 Corrections relative to the recorder (r2-research/R2_CAUSAL_INVESTIGATION.md section 5):
   * records discarded at an EPOCH (RX change) are intentional, not loss;
-  * A0_TX_TIMEOUT is normal on this firmware's A0 path (about every second attempt) and is NOT a fault;
+  * A0_TX_TIMEOUT occurs on about every second attempt by this firmware's (and V13's) A0 code path, so it is not
+    counted against a capture; its effect on a receiver is not established (R2_CAUSAL_INVESTIGATION.md);
   * a lost scheduler compare (32,768 us extra) is detected from the event times and reported per phase; a loss
     inside the A1 burst breaks A1 grid timing, so that experiment must be repeated before it is interpreted.
 """

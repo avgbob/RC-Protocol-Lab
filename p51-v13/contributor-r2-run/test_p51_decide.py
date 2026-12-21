@@ -1,12 +1,12 @@
 """p51_decide.py on SYNTHETIC fixtures (real R2 firmware, modelled aircraft; see fixtures/*/SYNTHETIC.txt) and on
-the real R2 hardware captures (r2-research/evidence).  Run: python3 -m unittest -v test_p51_decide"""
+the real R2 hardware captures (hw_evidence/, copied byte-exact from r2-research/evidence).  Run: python3 -m unittest -v test_p51_decide"""
 import shutil, tempfile, unittest
 from pathlib import Path
 import p51_decide as D
 
 HERE = Path(__file__).resolve().parent
 FX = HERE / "fixtures"
-HW = HERE.parent / "r2-research" / "evidence"
+HW = HERE / "hw_evidence"          # byte-exact usb.raw copies of r2-research/evidence (packaged)
 
 
 def run(path):

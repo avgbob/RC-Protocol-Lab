@@ -30,7 +30,7 @@ One flash covers the whole decision tree. Building three to five separate binari
 
 | # | Hypothesis | Current evidence | Separating experiment |
 |---|---|---|---|
-| H-S | The receiver never commits a new identity; it keeps its stored 08 00 14 and ignores novel A1 identities. All "failures" are novel-identity runs; the only success is the stored identity | Fits everything recorded. Not contradicted | D-1 (stored state), D-2 (novel identity, same row) |
+| H-S | The receiver never commits a new identity; it keeps its stored 08 00 14 and ignores novel A1 identities. All "failures" are novel-identity runs; the only success is the stored identity | Fits everything recorded. Not contradicted | D-2 (novel identity, same row). D-1 (RX08) can only **support** H-S if positive (stored identity accepted without a handshake); a negative D-1 is inconclusive (§3) |
 | H-R | Hop row, channel set or another property of the 41000F identity (address, first byte) matters | Fits everything recorded; confounded with H-S | D-2 holds the channel set equal to stock with a different address. Success shows a novel identity can work; it does not prove the channel set was the only cause |
 | H-I | Operation after confirmation needs control initialisation or operational-link setup that V13 does not reproduce (stock A1→flight is uncaptured, §5) | Not excluded by any record; the STOCK_ID success shows V13 operation works for a stored identity only | Not separable by R2. If D-2 and D-3 both fail after confirmation: capture the stock transition (§3, missing coverage) |
 | H-C | A novel identity needs the stock confirmation (on-grid A1 + listening for 50/51) to commit | STOCK_HANDSHAKE with 41000F failed, but on row 0 (confounded with H-R) | D-3 (RX04), only if D-2 fails |
@@ -88,14 +88,19 @@ This step is optional: only a positive result is informative.
 - **Optional:** a further power-cycle and RX 8. Replies there mean the stock identity is also still accepted, so the novel identity did not replace it.
 
 **Missing coverage, not a new experiment.** No experiment here can observe the stock **A1→flight initialisation** (§5). If D-2 and D-3 both end in confirmation without operation, the next step is a stock-transmitter capture, not another firmware variant:
-- record the bind on channel 28;
-- **simultaneously** record channel 21 with a second receiver, or immediately afterwards on a single receiver;
-- this captures the first operational packets after the last A1.
+- see `P51_TRANSITION_STUDY.md` for the procedure and its blind intervals;
+- a single receiver recording channel 28 and then channel 21 **cannot** capture the transition: the retune leaves a blind interval, and only one of four hop channels is visible;
+- even simultaneous ch 28 + ch 21 receivers see only the packets on those two channels. Packets on 52/36/68, or on any other channel, stay unobserved, so the first operational packet is not guaranteed to be captured.
 
 ## 4. Known R2 anomalies and interpretation
 
-- **A0 alternation** (about every second A0 times out). Normal for V13's A0 path. Not a fault; the analyzer ignores it.
-- **Lost timer compare** (32,768 µs). In A0 polling it only delays an attempt, which is harmless. In D-3 (RX04, polled A1s) it would break the A1 grid. The analyzer reports `REPEAT_A1_TIMING_BROKEN`. D-1, D-2 and D-4 have no polled A1s.
+- **A0 alternation** (about every second A0 times out). The same code path is in V13 source, so it is expected behaviour of this firmware, not a sign of a broken run. The analyzer therefore does not count it against a capture.
+  - **Not established:** that it is harmless. A timed-out A0 is probably transmitted late (unverified, `R2_CAUSAL_INVESTIGATION.md` §4), and its effect on a receiver, including the P-51, has not been measured.
+  - **Also not established:** that it caused the historical failures. Every historical run reached an ACK.
+- **Lost timer compare** (32,768 µs). In A0 polling it delays one attempt by 32.8 ms; in the R2 bench capture that did not prevent further attempts. That is all the evidence shows.
+  - **Effect on a receiver:** not measured.
+  - **D-3 (RX04, polled A1s):** a lost compare would move an A1 off the grid. The analyzer reports `REPEAT_A1_TIMING_BROKEN`.
+  - **D-1, D-2 and D-4:** have no polled A1s. A lost compare elsewhere (flight polls) has not been observed, and is detected only where the analyzer's interval checks apply.
 - **Recorder labels.** The recorder's `integrity` field and its EPOCH "sequence gaps" can mislead. Read `p51_decide` output instead: it treats EPOCH discards as intentional and requires `unexplained_gaps = 0`.
 
 ## 5. Stock capture coverage of the A1→flight transition (commit 63c8ff0)
