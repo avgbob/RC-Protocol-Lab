@@ -1,0 +1,32 @@
+{
+ "c2": {
+  "flash": 64608,
+  "ram": 8112,
+  "status_idle_instr": 3159,
+  "status_worst_call_instr": 8977,
+  "status_stack_bytes": 888,
+  "burst_idle_instr": 3159,
+  "burst_worst_call_instr": 9012,
+  "burst_stack_bytes": 888
+ },
+ "c3x": {
+  "flash": 65104,
+  "ram": 8136,
+  "status_idle_instr": 3194,
+  "status_worst_call_instr": 9338,
+  "status_stack_bytes": 896,
+  "burst_idle_instr": 3194,
+  "burst_worst_call_instr": 9391,
+  "burst_stack_bytes": 896
+ },
+ "delta": {
+  "flash": 496,
+  "ram": 24,
+  "status_idle_instr": 35,
+  "status_worst_call_instr": 361,
+  "status_stack_bytes": 8,
+  "burst_idle_instr": 35,
+  "burst_worst_call_instr": 379,
+  "burst_stack_bytes": 8
+ }
+}
