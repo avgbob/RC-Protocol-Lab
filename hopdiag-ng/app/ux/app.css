@@ -89,3 +89,69 @@ svg text{fill:var(--upl-ink-2);font-size:11px}
  --acc-ink:var(--upl-accent-ink);--ok:var(--upl-ok);--okbg:var(--upl-ok-bg);--warn:var(--upl-warn);--warnbg:var(--upl-warn-bg);--bad:var(--upl-bad);
  --badbg:var(--upl-bad-bg);--chip:var(--upl-surface-2);--focus:var(--upl-focus)}
 .prompt:has(> .act){border:0;padding:0;background:none;font-size:inherit}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Refinement layer (claude/gui-refinement). Additive only: every existing class keeps its meaning.
+ *  - header fits one line from 1341 px and wraps into two clean rows below that; the run state is never clipped;
+ *  - one page-head pattern (title + one-line lead), calmer cards, aligned form rows;
+ *  - engineering detail moves into a quiet "Technical notes" disclosure (details.tech);
+ *  - accordion cards (details.card) for long plans; the RF-capable section collapses while disabled.
+ * --------------------------------------------------------------------------------------------------------------- */
+.appbar{gap:10px}
+.appbar nav{gap:0;margin-left:2px}
+.appbar nav a{padding:6px 9px;font-size:.93rem}
+.appbar .st{font-size:.72rem}
+.appbar .brand{letter-spacing:-.01em}
+@media (max-width:1480px){.appbar .ver{display:none}}
+@media (max-width:1340px){
+  .appbar{flex-wrap:wrap;height:auto;min-height:48px;padding:6px 12px;row-gap:4px;white-space:normal;overflow-x:visible}
+  .appbar nav{order:3;width:100%;overflow-x:auto;margin:0;white-space:nowrap}
+  .stopbar,.sectidx{top:88px}
+}
+main{padding-top:20px}
+main > h2:first-child,main > h1:first-child,.pagehead h2{font-size:1.4rem;letter-spacing:-.01em;margin:.1rem 0 .25rem}
+.lead{color:var(--upl-ink-2);margin:0 0 14px;max-width:80ch}
+.pagehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 6px}
+.card{box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card > h3:first-child,.card > h2:first-child{margin-bottom:.45rem}
+.banner,.note,.warn,.err{font-size:.94rem}
+.banner{padding:10px 14px}
+p > button + button,p > .btn + .btn{margin-left:6px}
+
+/* forms: fields share one grid; text rows keep inline actions on the same line */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px 16px;align-items:end;max-width:900px}
+.fields label{margin-top:6px}
+.fields input,.fields select{width:100%}
+.row > input[type=text]{flex:1 1 150px;min-width:0}
+.row > select{flex:0 1 auto;min-width:0}
+#ctl .row{flex-wrap:nowrap;margin:0 0 6px}
+#ctl .row button{flex:none}
+.formline{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.formline label{margin:0 0 3px}
+.formline > div{display:flex;flex-direction:column}
+
+/* quiet engineering notes */
+details.tech{margin:6px 0 4px;font-size:var(--upl-fs-sm);color:var(--upl-ink-2)}
+details.tech > summary{font-weight:600;font-size:var(--upl-fs-sm);color:var(--upl-ink-2);padding:2px 0;list-style:none}
+details.tech > summary::before{content:"▸ ";}
+details.tech[open] > summary::before{content:"▾ ";}
+details.tech > *:not(summary){margin:4px 0 0 12px}
+
+/* accordion cards */
+details.card > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:2px 0;font-weight:700}
+details.card > summary::-webkit-details-marker{display:none}
+details.card > summary::after{content:"Show";margin-left:auto;font-size:var(--upl-fs-xs);font-weight:700;color:var(--upl-accent);
+  border:1px solid var(--upl-line);border-radius:999px;padding:1px 9px}
+details.card[open] > summary::after{content:"Hide"}
+details.card > summary h3,details.card > summary h2{margin:0}
+details.card[open] > summary{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--upl-line)}
+details.stepcard > summary .sp{flex:1}
+details.stepcard:not([open]){padding-top:10px;padding-bottom:10px}
+
+/* summary tiles (alignment panel and similar) */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}
+.facts > div{background:var(--upl-surface-2);border-radius:8px;padding:8px 12px}
+.facts dt{font-size:var(--upl-fs-xs);color:var(--upl-ink-2);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.facts dd{margin:2px 0 0;font-weight:600}
+main > h2:first-child + p{color:var(--upl-ink-2);max-width:90ch}
+details.rfzone > summary .st-idle{margin-left:4px}

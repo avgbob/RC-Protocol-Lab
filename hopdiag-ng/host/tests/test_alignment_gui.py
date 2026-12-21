@@ -71,44 +71,47 @@ class AlignmentGui(unittest.TestCase):
         self.page.evaluate('al => { document.getElementById("m").innerHTML = alignView(al); }', al)
         return self.page.inner_text('#m'), self.page.inner_html('#m')
 
+    def field(self, name):
+        return self.page.eval_on_selector(f'[data-align-{name}]', 'e => e.textContent')
+
     def test_conditional_is_not_presented_as_valid(self):
         text, html = self.render(self.S['conditional'])
         self.assertIn('data-align-status="conditional"', html)
         self.assertIn('conditional (depends on unvalidated assumptions)', text)
-        self.assertIn('Automatic retune authorised: no', text)
-        self.assertIn('never retunes', text)
+        self.assertTrue(self.field('retune').startswith('not authorised'))
+        self.assertIn('never retunes', self.field('retune'))
         self.assertIn('Hardware-validated: no', text)
         self.assertIn('data-align-timelines="mapped"', html)
-        self.assertIn('Conditional on unvalidated inputs', text)
-        self.assertIn('timestamp_error_us = 100', text)
+        self.assertIn('Conditional on unvalidated inputs', self.field('conditions'))
+        self.assertIn('timestamp_error_us = 100', self.field('conditions'))
         self.assertNotIn('b-ok', html)
 
     def test_drift_and_validity_come_from_the_result(self):
         al = self.S['conditional']
-        text, _ = self.render(al)
+        self.render(al)
         if al['drift']['status'] == 'bounded':
-            self.assertIn('interval, no point estimate', text)
+            self.assertIn('interval, no point estimate', self.field('drift'))
         else:
-            self.assertIn(al['drift']['reason'], text)
-        self.assertIn('no extrapolation', text)
+            self.assertIn(al['drift']['reason'], self.field('drift'))
+        self.assertIn('no extrapolation', self.field('validity'))
         mod = {**al, 'drift': {'status': 'unavailable', 'reason': 'one re-anchoring segment: drift is not observable'}}
-        self.assertIn('drift is not observable', self.render(mod)[0])
+        self.render(mod)
+        self.assertIn('drift is not observable', self.field('drift'))
 
     def test_non_accepted_statuses_keep_timelines_separate(self):
         for st in ('ambiguous', 'invalid', 'stale', 'insufficient_evidence'):
             text, html = self.render(self.S[st])
             self.assertIn(f'data-align-status="{st}"', html, st)
-            self.assertIn('Automatic retune authorised: no', text)
+            self.assertTrue(self.field('retune').startswith('not authorised'), st)
             self.assertNotIn('data-align-timelines="mapped"', html, st)
             self.assertNotIn('b-ok', html)
-            off = self.page.inner_text('[data-align-offset]')
-            self.assertEqual(off, 'unavailable', st)
+            self.assertEqual(self.field('offset'), 'unavailable', st)
 
     def test_ambiguous_shows_no_offset_and_explains(self):
         text, html = self.render(self.S['ambiguous'])
         self.assertIn('data-align-timelines="separate"', html)
         self.assertIn('not mapped onto receiver 1', text)
-        self.assertIn('not established', text)
+        self.assertIn('not established', self.field('identity'))
 
     def test_monitor_failure_is_visible(self):
         start = UI.index('${v.retune?`<p><b>Second receiver:</b>')

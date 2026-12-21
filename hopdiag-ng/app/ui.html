@@ -66,17 +66,19 @@ function hwView(){main.innerHTML=`<h2>Hardware check</h2>
 /* ---------------------------------------------------------------- home */
 async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
  const list=collections.filter(c=>showArch||!c.archived);
- main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying. <span class="small">The separate P51 R2 workflow page lists a computer-control experiment; that live path is currently <b>disabled</b> (superseded, TAKEOVER-D2) and protocol-1 control is available only as a simulation.</span></div>
+ main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying.
+ <details class="tech"><summary>Technical notes</summary><p>The separate P51 R2 workflow page lists a computer-control experiment; that live path is currently <b>disabled</b> (superseded, TAKEOVER-D2) and protocol-1 control is available only as a simulation.</p></details></div>
  <div class="row"><h2>Collections</h2><span class="sp"></span><label class="in small"><input type="checkbox" id="arch" ${showArch?"checked":""}> Show archived</label></div>
  ${list.length?`<div class="grid g2">${list.map(c=>`<article class="card"><div class="row"><h3><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></h3>${c.archived?'<span class="badge b-off">archived</span>':""}</div>
   <p class="mut small">${esc(c.description||"No description")}</p><p class="small">${c.sessions} session${c.sessions===1?"":"s"} · created ${esc(c.created.slice(0,10))}</p></article>`).join("")}</div>`
  :`<div class="card empty"><h3>No collections yet</h3><p>A collection holds one investigation: its setup, the guided capture sessions, the raw captures (never changed afterwards), your notes, the analyses and the exports.</p>
   <p><button id="try">Try it with a simulated transmitter</button></p><p class="small">No hardware is needed for the simulation.</p></div>`}
- <form class="card" id="newc"><h3>New collection</h3><label for="nn">Name</label><input type="text" id="nn" required maxlength="80" size="40" placeholder="for example: red toy plane transmitter">
-  <label for="nd">Description (optional)</label><input type="text" id="nd" maxlength="300" size="70">
+ <form class="card" id="newc"><h3>New collection</h3><p class="small mut">One collection holds one investigation: its setup, capture sessions, raw captures, notes and exports.</p>
+  <div class="fields"><div><label for="nn">Name</label><input type="text" id="nn" required maxlength="80" placeholder="for example: red toy plane transmitter"></div>
+  <div><label for="nd">Description (optional)</label><input type="text" id="nd" maxlength="300"></div></div>
   <p><button>Create collection</button></p><p class="mut small">Stored in <code>${esc(ST.root)}</code></p></form>
- <form class="card" id="imp"><h3>Import a collection</h3><label for="ip">Full path of an export zip on this computer</label><input type="text" id="ip" size="70" required placeholder="C:\\Users\\you\\Downloads\\collection-export.zip">
-  <p><button class="sec">Import</button></p><p class="mut small">Every file is checked against the export's checksums. An existing collection is never overwritten.</p></form>`;
+ <details class="card"><summary><h3>Import a collection</h3></summary><form id="imp"><label for="ip">Full path of an export zip on this computer</label><input type="text" id="ip" size="70" required placeholder="C:\\Users\\you\\Downloads\\collection-export.zip">
+  <p><button class="sec">Import</button></p><p class="mut small">Every file is checked against the export's checksums. An existing collection is never overwritten.</p></form></details>`;
  $("#imp").onsubmit=act(async()=>{const c=await api("import","POST",{path:$("#ip").value});go("#/c/"+c.id);});
  $("#arch").onchange=e=>{sessionStorage.setItem("arch",e.target.checked?"1":"0");route();};
  $("#newc").onsubmit=act(async()=>{const c=await api("collections","POST",{name:$("#nn").value,description:$("#nd").value});go("#/c/"+c.id);});
@@ -158,7 +160,7 @@ function pushChunk(chunk){
 async function acquireView(){
  main.innerHTML=`<h2>Read-only acquisition</h2>
  <p>Choose a transport, keep the original bytes in this browser, then authorize analysis. <b>No serial command is sent.</b> Web Serial hardware has not been tested by automation. The simulated instrument is a labeled fixture, not a bench capture.</p>
- <div class="note" role="note">Opening a USB serial port can change DTR even though this page never writes. On the Maple CDC stack a DTR fall at 1200 baud can reset the module; this page defaults to 115200 and does not send firmware or RF commands. Closing the port still drops DTR. That is not a certification that the device was left unchanged. Primary Claude's USBCTL2 notes are in takeover/verification/DTR_RECONNECT_GUARANTEES.md. This browser test does not open real hardware.</div>
+ <div class="note" role="note">Opening a USB serial port can change DTR even though this page never writes. On the Maple CDC stack a DTR fall at 1200 baud can reset the module; this page defaults to 115200 and does not send firmware or RF commands. Closing the port still drops DTR. That is not a certification that the device was left unchanged. <details class="tech"><summary>Technical notes</summary><p>USBCTL2 DTR notes: takeover/verification/DTR_RECONNECT_GUARANTEES.md. The automated browser test does not open real hardware.</p></details></div>
  <div class="note" role="note">Firmware time, browser monotonic time, browser wall time and the lab server's clock are different clocks. None of them is assumed to be the RF timestamp.</div>
  <div class="card"><label for="acqkind">Transport</label>
   <select id="acqkind"><option value="sim">Simulated instrument (fixture)</option><option value="replay">Replay a recorded file</option><option value="web-serial">Browser Web Serial (read-only)</option></select>
@@ -293,18 +295,25 @@ function alignTimelines(al){const obs=al.receivers_observed||[];const r1=obs[0]|
 function alignView(al){if(!al)return `<p class="small mut" data-align-status="none">Alignment: not computed yet.</p>`;
  const st=al.status||"invalid";const dr=al.drift||{status:"unavailable",reason:"not reported"};const v=al.validity||{intervals_us:[]};const ti=al.transmission_identity||{};const ae=al.alias_exclusion||{};
  const off=["valid","conditional"].includes(st)&&al.offset_us!=null?`${esc(Math.round(al.offset_us))} ± ${esc(Math.round(al.offset_uncertainty_us))} µs (latest anchored segment; receiver-2 minus receiver-1)`:"unavailable";
- const drift=dr.status==="bounded"?`bounded within ${esc(dr.ppm_interval[0])} … ${esc(dr.ppm_interval[1])} ppm over ${esc((dr.span_us/1e6).toFixed(2))} s (interval, no point estimate)`:`unavailable — ${esc(dr.reason||"")}`;
+ const drift=dr.status==="bounded"?`within ${esc(dr.ppm_interval[0])} … ${esc(dr.ppm_interval[1])} ppm over ${esc((dr.span_us/1e6).toFixed(2))} s (interval, no point estimate)`:`unavailable — ${esc(dr.reason||"")}`;
+ const conds=(al.conditions||[]).length?`<p class="small"><b>${["valid","conditional"].includes(st)?"Conditional on unvalidated inputs":"Declared inputs (unvalidated)"}:</b></p><ul class="small">${al.conditions.map(c=>`<li>${esc(c.input)} = ${esc(c.value)}: ${esc(c.provenance)}</li>`).join("")}</ul>`:"";
+ const val=!v.intervals_us.length?"none":(v.intervals_us.length>4?`${esc(v.intervals_us.length)} anchored intervals, ${esc(v.intervals_us[0][0])}–${esc(v.intervals_us[v.intervals_us.length-1][1])} µs; gaps not covered`:v.intervals_us.map(x=>`${esc(x[0])}–${esc(x[1])} µs`).join("; "));
  return `<section class="card" data-align-status="${esc(st)}"><h3>Two-receiver alignment</h3>
  <p><span class="badge ${AL_CLASS[st]||"b-bad"}">${esc(AL_TEXT[st]||st)}</span> ${esc(al.reason||"")}</p>
- <p><b>Automatic retune authorised:</b> ${al.authorises_automatic_action?"yes":"no"}${st==="conditional"?" — a conditional alignment never retunes the second receiver":""}. <b>Hardware-validated:</b> no.</p>
+ <dl class="facts">
+  <div><dt>Clock offset</dt><dd data-align-offset>${off}</dd></div>
+  <div><dt>Drift</dt><dd data-align-drift>${drift}</dd></div>
+  <div><dt>Valid where</dt><dd data-align-validity>${val}${v.intervals_us.length?" (receiver-1 clock, no extrapolation)":""}</dd></div>
+  <div><dt>Automatic retune</dt><dd data-align-retune>${al.authorises_automatic_action?"authorised":"not authorised"}${st==="conditional"?": a conditional alignment never retunes the second receiver":""}</dd></div>
+ </dl>
+ <p class="small mut">Hardware-validated: no.${(al.conditions||[]).length?` Depends on ${esc(al.conditions.length)} unvalidated input(s); see details.`:""}</p>
+ ${alignTimelines(al)}
+ <details class="tech"><summary>Identity, alias exclusion and assumptions</summary>
  <dl class="kv"><dt>Packet identity</dt><dd>${esc((al.packet_identity||{}).shared_fingerprints??0)} shared fingerprint(s) (same bytes ≠ same transmission)</dd>
- <dt>Transmission identity</dt><dd>${ti.established?`established for ${esc(ti.pairs)} pair(s) by ${esc(ti.basis)}`:"not established"}</dd>
+ <dt>Transmission identity</dt><dd data-align-identity>${ti.established?`established for ${esc(ti.pairs)} pair(s) by ${esc(ti.basis)}`:"not established"}</dd>
  <dt>Alias exclusion</dt><dd>${esc(ae.status||"none")}${ae.feasible_slot_shifts?` · feasible slot shifts ${esc(ae.feasible_slot_shifts.join(", "))}`:""}${ae.reason?` · ${esc(ae.reason)}`:""}</dd>
- <dt>Clock offset</dt><dd data-align-offset>${off}</dd><dt>Drift</dt><dd data-align-drift>${drift}</dd>
- <dt>Validity</dt><dd data-align-validity>${!v.intervals_us.length?"none":(v.intervals_us.length>4?`${esc(v.intervals_us.length)} anchored intervals between ${esc(v.intervals_us[0][0])} and ${esc(v.intervals_us[v.intervals_us.length-1][1])} µs; gaps between them are not covered`:v.intervals_us.map(x=>`${esc(x[0])}–${esc(x[1])} µs`).join("; "))+(v.intervals_us.length?" (receiver-1 clock, no extrapolation)":"")}</dd>
  <dt>Competing correspondences</dt><dd>${al.candidate_pairs&&!(al.competing_candidates||[]).length?`${esc(al.candidate_pairs)} candidate pairs (too many to enumerate)`:`${esc((al.competing_candidates||[]).length)} candidate offset cluster(s)`}</dd></dl>
- ${(al.conditions||[]).length?`<p class="small"><b>${["valid","conditional"].includes(st)?"Conditional on unvalidated inputs":"Declared inputs (unvalidated)"}:</b> ${al.conditions.map(c=>`${esc(c.input)} = ${esc(c.value)} (${esc(c.provenance)})`).join("; ")}</p>`:""}
- ${alignTimelines(al)}${raw("alignment result",al)}</section>`;}
+ <div data-align-conditions>${conds}</div>${raw("alignment result",al)}</details></section>`;}
 async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);const {collections}=await api("collections");
  const key=`hdng-experiment-session-${id}`;let liveRef=localStorage.getItem(key);
  main.innerHTML=`<p><a href="#/">Collections</a> / Guided experiment</p><h2>${esc(d.subject)}</h2>
