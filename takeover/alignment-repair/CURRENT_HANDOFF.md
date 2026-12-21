@@ -15,3 +15,5 @@ Competing offset enumeration is now implemented with a 20,000-pair cap. Nine eng
 Packet boundary is now documented from the SGF22 sender and A048 capture: eight decoded A0 payload bytes, variable raw tail beyond the encoded frame. The engine keys CRC-validated decoded fields, not a raw fixed-width slice.
 
 Fourteen synthetic engine tests now pass. The full combined regression is running with the pinned toolchain; its output is outside the repository to avoid capture-inventory contamination.
+
+Corrected A048 replay is recorded in `corrected_reproduction.json`: 900/900/870 competing correspondences for identical/tail-perturbed/missed-first cases; all ambiguous. No retune occurs. Additional independently unique observed features or an external time reference are needed for a physical positive control.

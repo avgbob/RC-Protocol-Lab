@@ -1,0 +1,491 @@
+[
+ {
+  "variant": "identical",
+  "retune": "waiting_for_ten_shared_a0",
+  "shared_a0": 0,
+  "alignment": {
+   "format": "hdng-alignment/1",
+   "algorithm": "unique-fingerprint-offset/1",
+   "status": "ambiguous",
+   "reason": "fewer than three independently unique shared fingerprints",
+   "clock_domains": [
+    "receiver-1",
+    "receiver-2"
+   ],
+   "offset_us": null,
+   "offset_uncertainty_us": null,
+   "drift_ppm": null,
+   "drift_uncertainty_ppm": null,
+   "accepted_anchors": [],
+   "rejected_anchors": [
+    {
+     "reason": "repeated_fingerprint",
+     "count": 1
+    }
+   ],
+   "competing_candidates": [
+    {
+     "offset_bin_us": 0,
+     "pair_count": 30
+    },
+    {
+     "offset_bin_us": -16000,
+     "pair_count": 29
+    },
+    {
+     "offset_bin_us": 15900,
+     "pair_count": 29
+    },
+    {
+     "offset_bin_us": -31900,
+     "pair_count": 28
+    },
+    {
+     "offset_bin_us": 31800,
+     "pair_count": 28
+    },
+    {
+     "offset_bin_us": -47800,
+     "pair_count": 27
+    },
+    {
+     "offset_bin_us": 47700,
+     "pair_count": 27
+    },
+    {
+     "offset_bin_us": -63700,
+     "pair_count": 26
+    },
+    {
+     "offset_bin_us": 63600,
+     "pair_count": 26
+    },
+    {
+     "offset_bin_us": -79600,
+     "pair_count": 25
+    },
+    {
+     "offset_bin_us": 79500,
+     "pair_count": 25
+    },
+    {
+     "offset_bin_us": -95500,
+     "pair_count": 24
+    },
+    {
+     "offset_bin_us": 95400,
+     "pair_count": 24
+    },
+    {
+     "offset_bin_us": -111400,
+     "pair_count": 23
+    },
+    {
+     "offset_bin_us": 111300,
+     "pair_count": 23
+    },
+    {
+     "offset_bin_us": -127300,
+     "pair_count": 22
+    },
+    {
+     "offset_bin_us": 127200,
+     "pair_count": 22
+    },
+    {
+     "offset_bin_us": -143200,
+     "pair_count": 21
+    },
+    {
+     "offset_bin_us": 143100,
+     "pair_count": 21
+    },
+    {
+     "offset_bin_us": -159100,
+     "pair_count": 20
+    },
+    {
+     "offset_bin_us": 159100,
+     "pair_count": 20
+    },
+    {
+     "offset_bin_us": -175100,
+     "pair_count": 19
+    },
+    {
+     "offset_bin_us": 175000,
+     "pair_count": 19
+    },
+    {
+     "offset_bin_us": -191000,
+     "pair_count": 18
+    },
+    {
+     "offset_bin_us": 190900,
+     "pair_count": 18
+    },
+    {
+     "offset_bin_us": -206900,
+     "pair_count": 17
+    },
+    {
+     "offset_bin_us": 206800,
+     "pair_count": 17
+    },
+    {
+     "offset_bin_us": -222800,
+     "pair_count": 16
+    },
+    {
+     "offset_bin_us": 222700,
+     "pair_count": 16
+    },
+    {
+     "offset_bin_us": -238700,
+     "pair_count": 15
+    },
+    {
+     "offset_bin_us": 238600,
+     "pair_count": 15
+    },
+    {
+     "offset_bin_us": -254600,
+     "pair_count": 14
+    }
+   ],
+   "observation_interval_us": null,
+   "validity_interval_us": null,
+   "assumptions": [
+    "timestamps are independently monotone within each receiver",
+    "fingerprints come from validated protocol decoding"
+   ],
+   "candidate_anchors": 900
+  }
+ },
+ {
+  "variant": "noise_tail",
+  "retune": "waiting_for_ten_shared_a0",
+  "shared_a0": 0,
+  "alignment": {
+   "format": "hdng-alignment/1",
+   "algorithm": "unique-fingerprint-offset/1",
+   "status": "ambiguous",
+   "reason": "fewer than three independently unique shared fingerprints",
+   "clock_domains": [
+    "receiver-1",
+    "receiver-2"
+   ],
+   "offset_us": null,
+   "offset_uncertainty_us": null,
+   "drift_ppm": null,
+   "drift_uncertainty_ppm": null,
+   "accepted_anchors": [],
+   "rejected_anchors": [
+    {
+     "reason": "repeated_fingerprint",
+     "count": 1
+    }
+   ],
+   "competing_candidates": [
+    {
+     "offset_bin_us": 0,
+     "pair_count": 30
+    },
+    {
+     "offset_bin_us": -16000,
+     "pair_count": 29
+    },
+    {
+     "offset_bin_us": 15900,
+     "pair_count": 29
+    },
+    {
+     "offset_bin_us": -31900,
+     "pair_count": 28
+    },
+    {
+     "offset_bin_us": 31800,
+     "pair_count": 28
+    },
+    {
+     "offset_bin_us": -47800,
+     "pair_count": 27
+    },
+    {
+     "offset_bin_us": 47700,
+     "pair_count": 27
+    },
+    {
+     "offset_bin_us": -63700,
+     "pair_count": 26
+    },
+    {
+     "offset_bin_us": 63600,
+     "pair_count": 26
+    },
+    {
+     "offset_bin_us": -79600,
+     "pair_count": 25
+    },
+    {
+     "offset_bin_us": 79500,
+     "pair_count": 25
+    },
+    {
+     "offset_bin_us": -95500,
+     "pair_count": 24
+    },
+    {
+     "offset_bin_us": 95400,
+     "pair_count": 24
+    },
+    {
+     "offset_bin_us": -111400,
+     "pair_count": 23
+    },
+    {
+     "offset_bin_us": 111300,
+     "pair_count": 23
+    },
+    {
+     "offset_bin_us": -127300,
+     "pair_count": 22
+    },
+    {
+     "offset_bin_us": 127200,
+     "pair_count": 22
+    },
+    {
+     "offset_bin_us": -143200,
+     "pair_count": 21
+    },
+    {
+     "offset_bin_us": 143100,
+     "pair_count": 21
+    },
+    {
+     "offset_bin_us": -159100,
+     "pair_count": 20
+    },
+    {
+     "offset_bin_us": 159100,
+     "pair_count": 20
+    },
+    {
+     "offset_bin_us": -175100,
+     "pair_count": 19
+    },
+    {
+     "offset_bin_us": 175000,
+     "pair_count": 19
+    },
+    {
+     "offset_bin_us": -191000,
+     "pair_count": 18
+    },
+    {
+     "offset_bin_us": 190900,
+     "pair_count": 18
+    },
+    {
+     "offset_bin_us": -206900,
+     "pair_count": 17
+    },
+    {
+     "offset_bin_us": 206800,
+     "pair_count": 17
+    },
+    {
+     "offset_bin_us": -222800,
+     "pair_count": 16
+    },
+    {
+     "offset_bin_us": 222700,
+     "pair_count": 16
+    },
+    {
+     "offset_bin_us": -238700,
+     "pair_count": 15
+    },
+    {
+     "offset_bin_us": 238600,
+     "pair_count": 15
+    },
+    {
+     "offset_bin_us": -254600,
+     "pair_count": 14
+    }
+   ],
+   "observation_interval_us": null,
+   "validity_interval_us": null,
+   "assumptions": [
+    "timestamps are independently monotone within each receiver",
+    "fingerprints come from validated protocol decoding"
+   ],
+   "candidate_anchors": 900
+  }
+ },
+ {
+  "variant": "miss_first",
+  "retune": "waiting_for_ten_shared_a0",
+  "shared_a0": 0,
+  "alignment": {
+   "format": "hdng-alignment/1",
+   "algorithm": "unique-fingerprint-offset/1",
+   "status": "ambiguous",
+   "reason": "fewer than three independently unique shared fingerprints",
+   "clock_domains": [
+    "receiver-1",
+    "receiver-2"
+   ],
+   "offset_us": null,
+   "offset_uncertainty_us": null,
+   "drift_ppm": null,
+   "drift_uncertainty_ppm": null,
+   "accepted_anchors": [],
+   "rejected_anchors": [
+    {
+     "reason": "repeated_fingerprint",
+     "count": 1
+    }
+   ],
+   "competing_candidates": [
+    {
+     "offset_bin_us": 0,
+     "pair_count": 29
+    },
+    {
+     "offset_bin_us": 15900,
+     "pair_count": 29
+    },
+    {
+     "offset_bin_us": -16000,
+     "pair_count": 28
+    },
+    {
+     "offset_bin_us": 31800,
+     "pair_count": 28
+    },
+    {
+     "offset_bin_us": -31900,
+     "pair_count": 27
+    },
+    {
+     "offset_bin_us": 47700,
+     "pair_count": 27
+    },
+    {
+     "offset_bin_us": -47800,
+     "pair_count": 26
+    },
+    {
+     "offset_bin_us": 63600,
+     "pair_count": 26
+    },
+    {
+     "offset_bin_us": -63700,
+     "pair_count": 25
+    },
+    {
+     "offset_bin_us": 79500,
+     "pair_count": 25
+    },
+    {
+     "offset_bin_us": -79600,
+     "pair_count": 24
+    },
+    {
+     "offset_bin_us": 95400,
+     "pair_count": 24
+    },
+    {
+     "offset_bin_us": -95500,
+     "pair_count": 23
+    },
+    {
+     "offset_bin_us": 111300,
+     "pair_count": 23
+    },
+    {
+     "offset_bin_us": -111400,
+     "pair_count": 22
+    },
+    {
+     "offset_bin_us": 127200,
+     "pair_count": 22
+    },
+    {
+     "offset_bin_us": -127300,
+     "pair_count": 21
+    },
+    {
+     "offset_bin_us": 143100,
+     "pair_count": 21
+    },
+    {
+     "offset_bin_us": -143200,
+     "pair_count": 20
+    },
+    {
+     "offset_bin_us": 159100,
+     "pair_count": 20
+    },
+    {
+     "offset_bin_us": -159100,
+     "pair_count": 19
+    },
+    {
+     "offset_bin_us": 175000,
+     "pair_count": 19
+    },
+    {
+     "offset_bin_us": -175100,
+     "pair_count": 18
+    },
+    {
+     "offset_bin_us": 190900,
+     "pair_count": 18
+    },
+    {
+     "offset_bin_us": -191000,
+     "pair_count": 17
+    },
+    {
+     "offset_bin_us": 206800,
+     "pair_count": 17
+    },
+    {
+     "offset_bin_us": -206900,
+     "pair_count": 16
+    },
+    {
+     "offset_bin_us": 222700,
+     "pair_count": 16
+    },
+    {
+     "offset_bin_us": -222800,
+     "pair_count": 15
+    },
+    {
+     "offset_bin_us": 238600,
+     "pair_count": 15
+    },
+    {
+     "offset_bin_us": -238700,
+     "pair_count": 14
+    },
+    {
+     "offset_bin_us": 254500,
+     "pair_count": 14
+    }
+   ],
+   "observation_interval_us": null,
+   "validity_interval_us": null,
+   "assumptions": [
+    "timestamps are independently monotone within each receiver",
+    "fingerprints come from validated protocol decoding"
+   ],
+   "candidate_anchors": 870
+  }
+ }
+]
