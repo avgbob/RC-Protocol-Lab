@@ -318,7 +318,8 @@ class Collection:
                     p = os.path.join(base, f)
                     rel = os.path.relpath(p, self.dir).replace(os.sep, "/")
                     if privacy:
-                        found += _P.scan(rel, open(p, "rb").read())
+                        with open(p, "rb") as src:
+                            found += _P.scan(rel, src.read())
                     z.write(p, "%s/%s" % (self.id, rel))
                     sums.append("%s  %s" % (sha256_file(p), rel))
             z.writestr("%s/SHA256SUMS.txt" % self.id, "\n".join(sums) + "\n")

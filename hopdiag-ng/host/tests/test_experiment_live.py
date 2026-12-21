@@ -40,6 +40,7 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(len(v['runs']), 1)
         self.assertEqual(len(self.s.index()), 1)
         rec, lines = self.s.capture('A001')
+        self.assertGreater(len(lines), 0)
         self.assertEqual(rec['request']['power_on_order'], 'transmitter_first')
         self.assertEqual(rec['provenance'], 'LIVE-UNVALIDATED')
         self.assertTrue(self.coll.verify()['ok'])

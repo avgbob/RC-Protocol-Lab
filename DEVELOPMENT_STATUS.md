@@ -25,9 +25,11 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
-- Connected a generic live executor to ReaderLink, GuidedStep, immutable Collections captures and the adaptive planner. Receive-only capability checks, durable state, prompt/Record/NOW/finish, pause, stop, duration limit, and interrupted-process detection are implemented. The API is hardware-unvalidated; UI controls and complete lifecycle tests are next.
+- Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `python3 hopdiag-ng/host/tests/test_experiment_api.py`: passed with simulated receive-only instrument, immutable capture, collection verification and export. `python3 tools/test_gui_browser.py`: passed with new dashboard in system Chromium.
 
 - `python3 hopdiag-ng/host/tests/test_experiment_live.py`: 2 simulator tests passed (capture persistence and interrupted-run recovery). `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. `python3 -m py_compile hopdiag-ng/app/hdng_app.py`: passed.
 
