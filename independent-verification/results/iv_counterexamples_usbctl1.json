@@ -1,0 +1,310 @@
+[
+ {
+  "kind": "restart_not_allowed_by_spec",
+  "first_issue": {
+   "kind": "restart_not_allowed_by_spec",
+   "at": 12
+  },
+  "ops": [
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    1,
+    "APPLY stale"
+   ],
+   [
+    "cmd",
+    2,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    3,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    4,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    5,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    6,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    7,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    8,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    9,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    10,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    11,
+    "VALIDATE"
+   ],
+   [
+    "burst",
+    12,
+    "APPLY good",
+    13,
+    "STOP"
+   ]
+  ]
+ },
+ {
+  "kind": "usb_restart_of_non_sgf22_protocol",
+  "first_issue": {
+   "kind": "usb_restart_of_non_sgf22_protocol",
+   "at": 46
+  },
+  "ops": [
+   [
+    "time",
+    62000
+   ],
+   [
+    "cmd",
+    1,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    2,
+    "APPLY good"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "burst",
+    3,
+    "SET preset RX01",
+    4,
+    "STOP"
+   ],
+   [
+    "bind",
+    true
+   ],
+   [
+    "cmd",
+    5,
+    "HELLO"
+   ],
+   [
+    "time",
+    123000
+   ],
+   [
+    "cmd",
+    6,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    7,
+    "BIND 1"
+   ],
+   [
+    "burst",
+    8,
+    "APPLY good",
+    9,
+    "DISARM"
+   ],
+   [
+    "cmd",
+    10,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    11,
+    "PING"
+   ],
+   [
+    "time",
+    123900
+   ],
+   [
+    "cmd",
+    12,
+    "DISARM"
+   ],
+   [
+    "cmd",
+    13,
+    "BIND 1"
+   ],
+   [
+    "burst",
+    14,
+    "VALIDATE",
+    15,
+    "HELLO"
+   ],
+   [
+    "cmd",
+    16,
+    "RENEW n 30"
+   ],
+   [
+    "bind",
+    false
+   ],
+   [
+    "cmd",
+    17,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    18,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    19,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    20,
+    "APPLY good"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "option",
+    0
+   ],
+   [
+    "bind",
+    true
+   ],
+   [
+    "cmd",
+    21,
+    "HELLO"
+   ],
+   [
+    "cmd",
+    22,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    23,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    24,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    25,
+    "SET preset 0"
+   ],
+   [
+    "cmd",
+    26,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    27,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    28,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    29,
+    "SET preset RX12"
+   ],
+   [
+    "cmd",
+    30,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    31,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    32,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    33,
+    "ARM n 60 PMR"
+   ],
+   [
+    "protocol",
+    false
+   ],
+   [
+    "cmd",
+    34,
+    "ARM n 2 PMRF"
+   ],
+   [
+    "cmd",
+    35,
+    "ARM n 2 PMRF"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    36,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    37,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    38,
+    "VALIDATE"
+   ],
+   [
+    "loop"
+   ]
+  ]
+ }
+]
