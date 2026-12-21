@@ -16,7 +16,7 @@ assert "snprintf" not in callback
 assert "p51_service" not in callback
 assert "p51_flush" not in callback
 assert "p51_recording() { return option != 1; }" in s
-assert "if(diff > 10000) p51_service();" in main
+assert "service_count<2" in main and "diff <= 3000" in main
 assert "usb_cdcacm_tx" in service
 assert "p51_line_pos += sent > chunk ? chunk : sent" in service
 assert "P51_LOG_OVERFLOW" in service and "++p51_log_dropped" in s

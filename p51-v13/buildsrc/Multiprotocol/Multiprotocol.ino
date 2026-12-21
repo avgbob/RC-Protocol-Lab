@@ -800,9 +800,16 @@ void loop()
 					count=0;
 					Update_All();
 					#ifdef P51_DIAG_USB
-						// Service one USB chunk only when a long idle gap remains.
-						cli(); diff=OCR1A-TCNT1; sei();
-						if(diff > 10000) p51_service();
+						// At most two 64-byte USB chunks per idle interval. The direct
+						// CDC API accepts a partial copy without waiting for the host.
+						// Reserve 1500 us before the RF deadline after each call.
+						// Hardware validation must bound each call below 500 us.
+						for(uint8_t service_count=0; service_count<2; ++service_count)
+						{
+							cli(); diff=OCR1A-TCNT1; sei();
+							if((diff & 0x8000) || diff <= 3000) break;
+							p51_service();
+						}
 					#endif
 					#ifdef DEBUG_SERIAL
 						if(TIMER2_BASE->SR & TIMER_SR_CC1IF )

@@ -83,11 +83,17 @@ static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, cons
 	if(cost > p51_log_max_us) p51_log_max_us = cost;
 }
 #define p51_log(event,a,b,c) p51_record(P51_##event,a,b,c)
-// Called only from the main loop when at least 5 ms remain before the RF callback.
+// Called only from the main loop with a guarded interval before the RF callback.
 // The event queue is never formatted or sent to USB inside an RF callback.
 void p51_service()
 {
-	if(!Serial) return;
+	if(!Serial)
+	{
+		p51_log_dropped += (p51_head - p51_tail) & 63;
+		p51_tail = p51_head;
+		p51_line_len = p51_line_pos = 0;
+		return;
+	}
 	static uint32_t last_metrics;
 	if(!p51_line_len)
 	{
