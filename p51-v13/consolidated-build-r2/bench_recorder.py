@@ -39,6 +39,7 @@ def main():
     parser.add_argument("--rx", type=int, default=7, choices=range(10))
     parser.add_argument("--option", type=int, default=0, choices=(0, 1))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--stop-file", type=Path, help="request graceful operator cancellation without losing the tail")
     parser.add_argument("--pause", action="append", default=[], metavar="SECONDS:MS",
                         help="stop reading for MS milliseconds at SECONDS after start (host backpressure test); repeatable")
     parser.add_argument("--skip-hash", action="store_true", help="only for host-side replay; never on the bench")
@@ -63,6 +64,7 @@ def main():
     ended_by = "drain_timeout"
     after_end_lines = 0
     stopped = False
+    operator_cancelled = False
     try:
         with serial.Serial(args.port, baudrate=115200, timeout=0.05) as connection, \
              (args.out / "usb.raw").open("wb") as raw, \
@@ -71,6 +73,11 @@ def main():
             print(f"Recording {args.port} for {args.seconds} s (RX{args.rx:02d}, option {args.option}). Ctrl+C stops early.")
             offset = 0
             while time.monotonic() < drain_deadline:
+                if args.stop_file and args.stop_file.exists() and not operator_cancelled:
+                    operator_cancelled = True
+                    deadline = time.monotonic()
+                    drain_deadline = deadline + args.drain_seconds
+                    ended_by = "operator_stop"
                 if pauses and time.monotonic() - t0 >= pauses[0][0]:
                     time.sleep(pauses.pop(0)[1])          # deliberate host backpressure
                 chunk = connection.read(256)
@@ -109,10 +116,13 @@ def main():
     if pending:
         (args.out / "trailing_fragment.bin").write_bytes(pending)
         meta["trailing_fragment_bytes"] = len(pending)
-    meta.update({"ended_utc": utc(), "ended_by": ended_by, "lines_after_capture_end": after_end_lines})
+    meta.update({"ended_utc": utc(), "ended_by": ended_by, "operator_cancelled": operator_cancelled,
+                 "lines_after_capture_end": after_end_lines})
     meta.update(progress.summary())
     if ended_by in ("usb_error", "interrupted") or meta.get("oversized_fragment"):
         meta["integrity"] = "partial"
+    elif operator_cancelled:
+        meta["integrity"] = "incomplete_evidence"
     (args.out / "summary.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     short = {k: meta.get(k) for k in ("integrity", "ended_by", "identity_hex", "events", "precapture", "in_capture_loss",
                                       "suppressed_by_option1", "tail_verified", "timing", "logging_off_windows",

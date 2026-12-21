@@ -813,6 +813,23 @@ class Handler(BaseHTTPRequestHandler):
         self._handle("POST")
 
 
+def recover_interrupted_sessions(store):
+    """On application restart, preserve evidence and mark orphaned session metadata.
+
+    No RF or serial command is sent. A guided run can be reconnected through its
+    recorded session; an old subprocess must be checked by the operator first.
+    """
+    count = 0
+    for collection in store.list():
+        coll = store.open(collection["id"])
+        for session in coll.sessions():
+            meta = session.meta()
+            if meta.get("status") == "running":
+                session.set_status("interrupted", recovery="application restarted; raw evidence retained")
+                count += 1
+    return count
+
+
 def self_test(root):
     """the complete workflow without hardware: collection, simulated session, analysis, verify, export"""
     APP["store"] = ST.Store(root)
@@ -870,6 +887,7 @@ def main():
         import tempfile  # noqa: PLC0415
         sys.exit(self_test(tempfile.mkdtemp(prefix="hdng_selftest_")))
     APP["store"] = ST.Store(a.root)
+    recover_interrupted_sessions(APP["store"])
     APP["unit_host"] = os.path.abspath(a.unit_host) if a.unit_host else None
     srv = ThreadingHTTPServer(("127.0.0.1", a.http_port), Handler)
     url = "http://127.0.0.1:%d/" % a.http_port
@@ -884,6 +902,15 @@ def main():
         if r:
             r.stop()
             r.join(20)
+        if APP.get("guided") and APP["guided"].link:
+            APP["guided"].close()
+        import p51_workflow as P51
+        if P51.ACTIVE and P51.ACTIVE["process"].poll() is None:
+            P51.stop_recording()
+        if P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None:
+            P51.stop_control()
+        if APP.get("sim_job") and APP["sim_job"].is_alive():
+            APP["sim_job"].cancelled.set()
         print("stopped")
 
 

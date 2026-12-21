@@ -25,6 +25,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
+- Replaced read-only recorder process termination with a graceful stop file, preserving a partial evidence summary and tail. Added independent background session finalization, restart detection, and cross-workflow port guards. USB errors remain explicitly partial; reconnect requires a new verified session. New lifecycle tests cover cancellation, browser-free finalization, restart and port ownership. Next rebuild and retest the extracted package.
+
 - Updated the Windows review ZIP with simulator, orchestration and live capture dependencies. Independently extracted it under `/tmp`, authenticated all 2,200 files, ran the packaged self-test and Chromium workflow (including simulated A0 export) against the extracted app on Linux. Package SHA-256 `885ffcab51ef7b1dcc0d0791f41a4ac187af6408a1501abf21d40ba9e979e3dc`. Windows runtime and IRX4 timing are not validated.
 
 - Completed a simulated computer-controlled A0 lifecycle using the actual host runner through an injected transport: capability discovery, approval, RX/Option readback, logging-off baseline, logged bind acquisition, STOP, tail check, independent R2 analysis, adaptive recommendation and SHA-256 ZIP export. The unified Collections experiment dashboard starts and monitors this simulator. No live firmware, port or RF is used. Next strengthen API/browser lifecycle tests and package extraction.
@@ -36,6 +38,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `test_recorder_lifecycle.py`: 1 passed with a fake serial port and graceful cancellation. `test_p51_workflow.py`: 10 passed, including background finalization, port ownership and restart.
 
 - `python3 tools/test_extracted_gui_package.py`: passed (2,200 checksums, packaged self-test, browser simulation flow).
 

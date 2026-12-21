@@ -88,6 +88,73 @@ class P51WorkflowTests(unittest.TestCase):
             restored = app.ST.Store(str(Path(d) / "restored")).import_zip(c.export())
             self.assertEqual(p51.workflow_state(restored)["steps"]["D1"], "completed")
 
+    def test_readonly_cancel_requests_graceful_stop(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = app.ST.Store(d).create('P51')
+            p51.ACTIVE = None
+            with patch.object(p51.subprocess, 'Popen') as spawn:
+                proc = spawn.return_value
+                proc.poll.return_value = None
+                started = p51.start_recording(c, 'COM4', 0, 5, 0,
+                                               'I approve read-only recording on COM4')
+                stopped = p51.stop_recording()
+                self.assertEqual(stopped['method'], 'graceful_stop_file')
+                self.assertTrue((Path(c.session(started['session']).dir)/'STOP_REQUESTED').exists())
+                proc.terminate.assert_not_called()
+            p51.ACTIVE = None
+
+    def test_background_finalization_without_browser_poll(self):
+        import threading
+        with tempfile.TemporaryDirectory() as d:
+            c = app.ST.Store(d).create('P51')
+            session = c.new_session('p51-read-only', {'kind': 'p51-r2'}, {})
+            path = Path(session.dir)
+            (path/'recorder.log').write_text('done')
+            (path/'recording').mkdir()
+            (path/'recording'/'summary.json').write_text('{"integrity":"complete"}')
+            (path/'recording'/'usb.raw').write_bytes(b'P,')
+            class Process:
+                def __init__(self): self.done = threading.Event()
+                def poll(self): return 0 if self.done.is_set() else None
+                def wait(self): self.done.wait(); return 0
+            process = Process()
+            job = {'process': process, 'collection': c.id, 'session': session.id,
+                   'session_obj': session, 'path': session.dir, 'finalized': False,
+                   'lock': threading.Lock()}
+            session.set_status('running')
+            thread = threading.Thread(target=p51._finalize_when_done, args=(job, p51.status))
+            thread.start()
+            process.done.set()
+            thread.join(2)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(session.meta()['status'], 'finished')
+            self.assertEqual(session.meta()['integrity'], 'complete')
+
+    def test_application_restart_marks_running_session_interrupted(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = app.ST.Store(d)
+            c = store.create('restart')
+            s = c.new_session('guided-experiment', {'kind': 'hdng-rx'}, {})
+            s.set_status('running')
+            self.assertEqual(app.recover_interrupted_sessions(store), 1)
+            self.assertEqual(s.meta()['status'], 'interrupted')
+            self.assertEqual(app.recover_interrupted_sessions(store), 0)
+
+    def test_guided_port_ownership_blocks_other_workflows(self):
+        with tempfile.TemporaryDirectory() as d:
+            app.APP['store'] = app.ST.Store(d)
+            c = app.APP['store'].create('P51')
+            class Guided:
+                link = object()
+            app.APP['guided'] = Guided()
+            try:
+                with self.assertRaises(app.ApiError):
+                    app.api('POST', '/api/p51/record', {}, {'collection': c.id})
+                with self.assertRaises(app.ApiError):
+                    app.start_session(c, {'mode': 'sim', 'world': 'demo250k'})
+            finally:
+                app.APP['guided'] = None
+
     def test_control_requires_approval_and_emergency_stop_is_signalled(self):
         with tempfile.TemporaryDirectory() as d:
             c = app.ST.Store(d).create("P51")

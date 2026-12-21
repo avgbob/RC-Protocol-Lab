@@ -17,7 +17,7 @@ import r2_evidence  # noqa: E402
 EVIDENCE = BASE / "r2-research" / "evidence"
 RECORDER = BASE / "consolidated-build-r2" / "bench_recorder.py"
 ACTIVE = None
-ACTIVE_LOCK = threading.Lock()
+ACTIVE_LOCK = threading.RLock()
 CONTROL_ACTIVE = None
 CONTROL_IMAGE = BASE / "computer-control-bench" / "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin"
 CONTROL_RUNNER = BASE / "computer_control_runner.py"
@@ -140,7 +140,8 @@ def start_recording(collection, port, rx, seconds, option, confirmation):
                                          {"rx": rx, "option": option, "seconds": seconds})
         output = (Path(session.dir) / "recorder.log").open("xb")
         args = [sys.executable, str(RECORDER), "--port", port, "--seconds", str(seconds),
-                "--rx", str(rx), "--option", str(option), "--out", str(Path(session.dir) / "recording")]
+                "--rx", str(rx), "--option", str(option), "--out", str(Path(session.dir) / "recording"),
+                "--stop-file", str(Path(session.dir) / "STOP_REQUESTED")]
         try:
             process = subprocess.Popen(args, stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         except Exception:
@@ -150,15 +151,22 @@ def start_recording(collection, port, rx, seconds, option, confirmation):
         output.close()
         session.set_status("running")
         ACTIVE = {"process": process, "collection": collection.id, "session": session.id,
-                  "session_obj": session, "path": session.dir, "command": args, "finalized": False}
+                  "session_obj": session, "path": session.dir, "command": args, "finalized": False, "lock": threading.Lock()}
+        threading.Thread(target=_finalize_when_done, args=(ACTIVE, status), daemon=True).start()
         return status()
 
 
-def status():
+def _finalize_when_done(job, status_fn):
+    job["process"].wait()
+    status_fn(job)
+
+
+def status(job=None):
     global ACTIVE
-    if not ACTIVE:
+    if job is None:
+        job = ACTIVE
+    if not job:
         return {"running": False}
-    job = ACTIVE
     code = job["process"].poll()
     result = {"running": code is None, "collection": job["collection"], "session": job["session"],
               "exit_code": code}
@@ -169,18 +177,20 @@ def status():
         result["recorder_summary"] = meta
         result["log_tail"] = (path / "recorder.log").read_text(encoding="utf-8", errors="replace")[-1500:]
         result["has_raw"] = (path / "recording" / "usb.raw").is_file()
-        if not job["finalized"]:
-            job["session_obj"].set_status("finished" if code == 0 else "error",
-                                          recorder_exit_code=code, integrity=meta.get("integrity", "unknown"))
-            job["finalized"] = True
+        with job["lock"]:
+            if not job["finalized"]:
+                job["session_obj"].set_status("finished" if code == 0 else "error",
+                                              recorder_exit_code=code, integrity=meta.get("integrity", "unknown"))
+                job["finalized"] = True
     return result
 
 
 def stop_recording():
     if not ACTIVE or ACTIVE["process"].poll() is not None:
         raise ValueError("no active P51 recording")
-    ACTIVE["process"].terminate()
-    return {"stopping": True, "collection": ACTIVE["collection"], "session": ACTIVE["session"]}
+    (Path(ACTIVE["path"]) / "STOP_REQUESTED").touch(exist_ok=True)
+    return {"stopping": True, "collection": ACTIVE["collection"], "session": ACTIVE["session"],
+            "method": "graceful_stop_file"}
 
 
 def start_control(collection, port, baseline_s, capture_s, confirmation):
@@ -213,14 +223,16 @@ def start_control(collection, port, baseline_s, capture_s, confirmation):
             raise
         session.set_status("running")
         CONTROL_ACTIVE = {"process": process, "session_obj": session, "path": path,
-                          "collection": collection.id, "session": session.id, "finalized": False}
+                          "collection": collection.id, "session": session.id, "finalized": False, "lock": threading.Lock()}
+        threading.Thread(target=_finalize_when_done, args=(CONTROL_ACTIVE, control_status), daemon=True).start()
         return control_status()
 
 
-def control_status():
-    if not CONTROL_ACTIVE:
+def control_status(job=None):
+    if job is None:
+        job = CONTROL_ACTIVE
+    if not job:
         return {"running": False}
-    job = CONTROL_ACTIVE
     code = job["process"].poll()
     result = {"running": code is None, "collection": job["collection"], "session": job["session"],
               "exit_code": code}
@@ -230,9 +242,10 @@ def control_status():
         result["summary"] = json.loads(summary.read_text(encoding="utf-8")) if summary.exists() else {}
         result["has_raw"] = (p / "recording" / "usb.raw").is_file()
         result["log_tail"] = (p / "control_runner.log").read_text(encoding="utf-8", errors="replace")[-1500:]
-        if not job["finalized"]:
-            job["session_obj"].set_status("finished" if code == 0 else "error", runner_exit_code=code)
-            job["finalized"] = True
+        with job["lock"]:
+            if not job["finalized"]:
+                job["session_obj"].set_status("finished" if code == 0 else "error", runner_exit_code=code)
+                job["finalized"] = True
     return result
 
 
