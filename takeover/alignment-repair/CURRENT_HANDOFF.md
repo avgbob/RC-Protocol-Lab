@@ -9,3 +9,5 @@ Preimplementation contract and synthetic criteria are now recorded in ALIGNMENT_
 Implementation checkpoint: the shared conservative engine is in `capture_ng/alignment.py`; `LiveExperiment` uses decoded fingerprints and fails closed on repeated A0. The GUI shows alignment status and bounds. `test_alignment.py` (7 cases) and `test_experiment_dual.py` passed. Broad adversarial validation and export integration remain open.
 
 Regression checkpoint: live experiment, differential, shared contracts, UX, GUI browser and extracted package checks passed. The review-package manifest check is already stale on the takeover base. Remaining work includes competing candidate enumeration among repeated packets, broader synthetic matrix, clock discontinuity handling, capture identity/hashes in alignment result, separate timeline visualization, full combined regression and independent acceptance package. This branch is not ready for integration.
+
+Competing offset enumeration is now implemented with a 20,000-pair cap. Nine engine tests and the dual-receiver test pass. The candidate remains incomplete; no physical dual-receiver positive control has been found.

@@ -30,4 +30,19 @@ class AlignmentTest(unittest.TestCase):
     def test_malformed(self):
         a,b=self.rows();a[1]['t_us']=a[0]['t_us']
         self.assertEqual(align(a,b)['status'],'invalid')
+    def test_competing_periodic_offset_overrides_unique_anchor_fit(self):
+        a,b=self.rows(3)
+        for i in range(4):
+            a.append({'t_us':100000+i*10000,'fingerprint':'repeat'})
+            b.append({'t_us':100500+i*10000,'fingerprint':'repeat'})
+        # Repeated packets produce offset aliases every period. A small
+        # residual on the three unique anchors alone cannot hide them.
+        result=align(a,b)
+        self.assertEqual(result['status'],'ambiguous')
+        self.assertGreater(len(result['competing_candidates']),1)
+    def test_bounded_validity_does_not_claim_long_extrapolation(self):
+        a,b=self.rows()
+        result=align(a,b)
+        self.assertLess(result['validity_interval_us'][1]-result['validity_interval_us'][0],30_000_000)
+        self.assertIsNone(result['drift_ppm'])
 if __name__=='__main__':unittest.main()

@@ -7,6 +7,7 @@ from statistics import median
 
 VERSION = 'hdng-alignment/1'
 MAX_OBSERVATIONS = 4096
+MAX_CANDIDATE_PAIRS = 20000
 
 
 def align(left, right, *, timestamp_error_us=10, tolerance_us=100, max_valid_us=1_000_000):
@@ -38,8 +39,14 @@ def align(left, right, *, timestamp_error_us=10, tolerance_us=100, max_valid_us=
     common=a.keys() & b.keys()
     unique=sorted((a[k][0][0],b[k][0][0],a[k][0][1],b[k][0][1],k) for k in common if len(a[k])==len(b[k])==1)
     repeated=sum(1 for k in common if len(a[k])>1 or len(b[k])>1)
-    result={**base,'candidate_anchors':sum(len(a[k])*len(b[k]) for k in common),
+    candidate_count=sum(len(a[k])*len(b[k]) for k in common)
+    result={**base,'candidate_anchors':candidate_count,
             'rejected_anchors':[{'reason':'repeated_fingerprint','count':repeated}] if repeated else []}
+    if candidate_count > MAX_CANDIDATE_PAIRS:
+        return {**result,'status':'ambiguous','reason':'too many competing packet correspondences'}
+    bins=Counter((y-x)//tolerance_us for k in common for _,x in a[k] for _,y in b[k])
+    result['competing_candidates']=[{'offset_bin_us':q*tolerance_us,'pair_count':n}
+                                     for q,n in sorted(bins.items(), key=lambda z:(-z[1],z[0]))[:32]]
     if len(unique)<3:
         return {**result,'status':'ambiguous' if repeated else 'insufficient_evidence',
                 'reason':'fewer than three independently unique shared fingerprints'}
@@ -48,11 +55,14 @@ def align(left, right, *, timestamp_error_us=10, tolerance_us=100, max_valid_us=
     offsets=[y-x for _,_,x,y,_ in unique]; center=median(offsets)
     residuals=[abs(v-center) for v in offsets]
     result.update(accepted_anchors=[{'left_index':i,'right_index':j,'fingerprint':k,'offset_us':y-x} for i,j,x,y,k in unique],
-                  competing_candidates=[{'offset_us':v,'anchor_count':n} for v,n in sorted(Counter(offsets).items())],
+                  unique_anchor_offsets=[{'offset_us':v,'anchor_count':n} for v,n in sorted(Counter(offsets).items())],
                   residual_us={'max':max(residuals),'median':median(residuals)},
                   observation_interval_us=[unique[0][2],unique[-1][2]])
     if max(residuals)>tolerance_us:
         return {**result,'status':'ambiguous','reason':'unique anchors disagree beyond timing tolerance'}
+    primary=center//tolerance_us
+    if any(n>=len(unique) and abs(q-primary)>1 for q,n in bins.items()):
+        return {**result,'status':'ambiguous','reason':'competing offset has comparable packet support'}
     span=unique[-1][2]-unique[0][2]
     if span<=0:
         return {**result,'status':'insufficient_evidence','reason':'no measured observation span'}
