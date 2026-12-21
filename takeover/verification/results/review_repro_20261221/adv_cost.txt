@@ -1,4 +1,2 @@
-/tmp/elf/ctl-on-c2.elf max 9315 [('STATUS_dup', 9315), ('stale_discard', 9309), ('STATUS', 9278), ('CAPS_dup', 7317), ('CAPS', 7309), ('APPLY', 6904)]
-/tmp/elf/ctl3x.elf max 9643 [('STATUS_dup', 9643), ('STATUS', 9592), ('CAPS_dup', 7599), ('CAPS', 7591), ('APPLY', 7522), ('SET', 7094)]
-/tmp/elf/ctl3x-r4.elf max 9696 [('STATUS_dup', 9696), ('STATUS', 9641), ('CAPS_dup', 7640), ('CAPS', 7632), ('APPLY', 7604), ('SET', 7180)]
-/tmp/elf/ctl3x-r5.elf max 9696 [('STATUS_dup', 9696), ('STATUS', 9641), ('CAPS_dup', 7640), ('CAPS', 7632), ('APPLY', 7604), ('SET', 7180)]
+/tmp/review-out/c2.elf max 9315 [('STATUS_dup', 9315), ('stale_discard', 9309), ('STATUS', 9278), ('CAPS_dup', 7317), ('CAPS', 7309), ('APPLY', 6904)]
+/tmp/review-out/c3x.elf max 9643 [('STATUS_dup', 9643), ('STATUS', 9592), ('CAPS_dup', 7599), ('CAPS', 7591), ('APPLY', 7522), ('SET', 7094)]

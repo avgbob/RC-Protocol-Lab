@@ -2,7 +2,7 @@
 
 **Review:** branch `openhands/qwen-usbctl-review` @ `ecb13d2` (reports and verdict) on `1c02e90` (logs, harness, results). It was written by **an independent Claude session**; the branch name is historical.
 **Author:** the takeover session. This is developer reproduction, not acceptance.
-**Raw output:** `takeover/verification/results/review_repro_20261221/` (`adv_cases_c2_vs_*.{txt,json}`, `adv_cost.txt`, `inputs.sha256`).
+**Raw output:** `takeover/verification/results/review_repro_20261221/` (pinned run: `adv_cases.txt`, `results_adv.json`, `adv_cost.txt`, `elf_hashes.txt`; r4/r5: `run_review_c3x_ctl3x-r4.txt`, `-r5.txt`).
 
 ## Environment
 
@@ -13,7 +13,7 @@
 | Board package 1.3.1 tarball | `1b95420a…ffece3`, **hash-verified** (from a clone of `pascallanger/DIY-Multiprotocol-TX-Module-Boards`); `platform.txt` `a82b073a…4323` |
 | Rebuild at head | USBCTL2 `5a45c491…` and c3x r5 `84c3d567…` byte-identical |
 | ELFs under test | the committed `firmware.elf.xz` of c2 (`ctl-on-c2`), c3x r1 (`experimental/ctl3x`), r4, r5 |
-| Reviewer tools | `adv_emu.py`, `adv_cases.py`, `adv_cost.py` run **unmodified**. They import the IV tools from the hard-coded path `/home/claude/src/lab/independent-verification/tools`; that path was provided as a symlink to `independent-verification/tools` of `claude/independent-research-verification` @ `76b12e5`. No reviewer file was edited (the reviewer is preparing the portability fix). |
+| Reviewer tools | **Authoritative run (14:15):** the reviewer's portable scripts at `c3da4a9`, i.e. `setup_deps.sh` (pinned IV dependency **`7cb16db`**, blobs verified) and `run_review.sh`. Result: **REPRODUCED**: the ELF hashes `c546df2c…`/`416e4b97…`, 19 results with 5 FAIL, and the costs 9,315/9,643 are all identical to the recorded run (`results/review_repro_20261221/adv_cases.txt`, `adv_cost.txt`, `elf_hashes.txt`). r4 and r5 ran through the same pinned path with `C3X_ELF=` (`run_review_c3x_ctl3x-r{4,5}.txt`; "NOT REPRODUCED" there only means a different image from the recorded one). An earlier run at 14:10 used the unpinned IV head `76b12e5` through a symlink. Its case results were the same, but it is **superseded**, because the reviewer states that later IV commits change the USB stub. |
 
 ## Important scope fact
 
