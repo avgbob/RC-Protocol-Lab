@@ -112,6 +112,30 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
+    if p and p[0] == "control-simulator" and not APP.get("contributor"):
+        import control_sim_job as CS
+        if p == ["control-simulator", "start"] and method == "POST":
+            if body.get("confirm") != "I authorize a simulated aircraft-off A0 experiment":
+                raise ApiError("explicit simulation authorization required")
+            baseline, capture = body.get("baseline_seconds"), body.get("capture_seconds")
+            if type(baseline) is not int or type(capture) is not int or not (1 <= baseline <= 60 and 1 <= capture <= 60):
+                raise ApiError("each simulated phase must be 1..60 seconds")
+            if APP.get("sim_job") and APP["sim_job"].is_alive():
+                raise ApiError("another simulation is running", 409)
+            coll = st.open(body.get("collection", ""))
+            job = CS.SimJob(coll, baseline, capture)
+            APP["sim_job"] = job
+            job.start()
+            return dict(job.view(), collection=coll.id, session=job.session.id)
+        if p == ["control-simulator", "status"] and method == "GET":
+            job = APP.get("sim_job")
+            return job.view() if job else {"status": "idle", "provenance": "SIMULATED"}
+        if p == ["control-simulator", "stop"] and method == "POST":
+            job = APP.get("sim_job")
+            if not job or not job.is_alive(): raise ApiError("no simulated experiment is running", 409)
+            job.cancelled.set()
+            return {"stopping": True, "provenance": "SIMULATED"}
+        raise ApiError("unknown control simulator route", 404)
     if p and p[0] == "experiments" and not APP.get("contributor"):
         from experiment_plan import validate, next_run
         definition_path = os.path.join(ROOT, "..", "p51-v13", "contributor-r2-run", "p51_transition_capture.experiment.json")

@@ -111,7 +111,13 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  <label class="in"><input type="checkbox" id="exprops" required> Propeller removed or motors disconnected</label>
  <label for="exconfirm">Type: I approve receive-only capture on PORT</label><input id="exconfirm" type="text" size="55" required>
  <p><button ${collections.length?"":"disabled"}>Connect and verify</button></p></form>
- <div id="exlive" aria-live="polite"></div></section>`;
+ <div id="exlive" aria-live="polite"></div></section>
+ <section class="card"><h3>Simulated computer-controlled A0 experiment</h3><p class="small">No COM port, firmware, radio or aircraft is used. The host A0 workflow runs against a simulated USB transport and exports verified evidence.</p>
+ <form id="simstart"><label for="simcoll">Collection</label><select id="simcoll">${collections.filter(c=>!c.archived).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
+ <label for="simbaseline">Logging-off baseline (s)</label><input id="simbaseline" type="number" min="1" max="60" value="1">
+ <label for="simcapture">Logged A0 window (s)</label><input id="simcapture" type="number" min="1" max="60" value="1">
+ <label for="simconfirm">Type: I authorize a simulated aircraft-off A0 experiment</label><input id="simconfirm" type="text" size="58">
+ <p><button ${collections.length?"":"disabled"}>Run simulation</button> <button type="button" class="dang" id="simstop">Emergency stop simulation</button></p></form><div id="simstate" aria-live="polite"></div></section>`;
  async function refresh(){if(!liveRef)return;const [cid,sid]=liveRef.split("/");try{const v=await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`);const inst=v.instrument||{};const decision=v.decision||{};
   $("#exstart").hidden=v.phase!=="stopped";$("#exlive").innerHTML=`<p><b>Session:</b> ${esc(sid)} · <b>Phase:</b> ${esc(v.phase)} · <b>Connected:</b> ${v.connected?"yes":"no"}</p>
   <p><b>Firmware:</b> ${esc(inst.fw||"unavailable")} · <b>Capabilities:</b> ${esc(JSON.stringify(inst.chips||{}))}</p>
@@ -134,7 +140,17 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  $("#exstart").onsubmit=act(async()=>{const port=$("#export").value.trim();const cid=$("#excoll").value;
   const v=await api(`experiments/${encodeURIComponent(id)}/live`,"POST",{collection:cid,port,props_off:$("#exprops").checked,confirm:$("#exconfirm").value});
   liveRef=`${cid}/${v.session}`;localStorage.setItem(key,liveRef);await refresh();});
- await refresh();timer=setInterval(()=>{if(liveRef)refresh().catch(fail);},1000);}
+ async function simRefresh(){const v=await api("control-simulator/status");const z=v.summary||{};
+ $("#simstate").innerHTML=`<p><b>SIMULATED</b> · ${esc(v.status)} · ${v.active?"running":"idle"} · ${esc(v.session||"")}</p>
+ ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}<br>Requested: ${esc(JSON.stringify(z.requested))}<br>Effective: ${esc(JSON.stringify(z.effective))}</p>
+ <p>Recording integrity: ${esc(JSON.stringify(z.integrity))} · Next: ${esc(z.next?.id)} — ${esc(z.next?.why)}</p>
+ <p>Evidence archive: <code>${esc(z.archive)}</code> · SHA-256 ${esc(z.archive_sha256)}</p>`:""}
+ ${v.error?`<div class="err">${esc(v.error)}</div>`:""}`;
+ $("#simstop").disabled=!v.active;}
+ $("#simstart").onsubmit=act(async()=>{await api("control-simulator/start","POST",{collection:$("#simcoll").value,
+  baseline_seconds:Number($("#simbaseline").value),capture_seconds:Number($("#simcapture").value),confirm:$("#simconfirm").value});await simRefresh();});
+ $("#simstop").onclick=act(async()=>{await api("control-simulator/stop","POST",{});await simRefresh();});
+ await refresh();await simRefresh();timer=setInterval(()=>{if(liveRef)refresh().catch(fail);simRefresh().catch(fail);},1000);}
 /* ---------------------------------------------------------------- capabilities */
 function caps(){const C=ST.capabilities;main.innerHTML=`<h2>What the module can and cannot do</h2>
  <div class="note" role="note"><b>Not hardware-validated.</b> The capture firmware for the module has been compiled and simulated, not yet run on a real module. Each line below says where its evidence comes from.</div>

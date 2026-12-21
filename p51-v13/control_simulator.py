@@ -88,7 +88,7 @@ class SimControlTransport:
         self.last_reply = None
         self.drop_next_ack = False
         self.disconnected = False
-        self.seq = 0
+        self.seq = 1
         self.tick = 0
         self.a0_count = 0
         self.next_a0 = 0.0
@@ -103,9 +103,12 @@ class SimControlTransport:
             self.last_seq, self.last_reply = seq, out
 
     def _event(self, name, a=0, b=0, c=0, raw=''):
-        self.seq += 1
+        marker = name in {'SESSION', 'OFF_TIMING', 'OFF_COUNTS', 'LOG_METRICS', 'LOG_TIMING', 'LOG_COUNTS'}
+        seq = self.seq
+        if not marker:
+            self.seq = self.seq % 65535 + 1
         self.tick += 15910
-        self.buffer.extend(framed(f'P,{self.seq},{self.tick},{name},{a},{b},{c},{raw}'))
+        self.buffer.extend(framed(f'P,{seq},{self.tick},{name},{a},{b},{c},{raw}'))
 
     def advance(self):
         t = self.clock()
