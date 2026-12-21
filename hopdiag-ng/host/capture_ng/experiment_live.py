@@ -61,6 +61,8 @@ class LiveExperiment:
         with self.lock:
             out = dict(self.state)
             out['connected'] = bool(self.link and self.link.reader.connected)
+            # single-instrument first (operator 18:30): the second receiver is reported only when one was requested
+            out['secondary_requested'] = bool(self.secondary_port)
             out['secondary_connected'] = bool(self.second_link and self.second_link.reader.connected)
             out['reader_stats'] = dict(self.link.reader.core.stats) if self.link else None
             out['secondary_reader_stats'] = dict(self.second_link.reader.core.stats) if self.second_link else None

@@ -89,6 +89,6 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 1. Read `GUI_MILESTONE_VERIFICATION.md`, `P51_CONTROL_HEADER_AUDIT.md`, and this file.
 2. Run `python3 tools/test_extracted_gui_package.py` and the focused test commands listed above. Do not call simulator evidence hardware evidence.
-3. Validate optional D on actual receive-only devices only after measuring clock alignment and confirming retune timing; the simulation uses preserved stock packet bytes and does not establish physical accuracy.
+3. (Research only, off the critical path: `SINGLE_INSTRUMENT_ARCHITECTURE.md` §4.) Validate optional D on actual receive-only devices only after measuring clock alignment and confirming retune timing; the simulation uses preserved stock packet bytes and does not establish physical accuracy.
 4. Await Claude's USB regression findings before adding the simulator-only atomic configuration commands to firmware. Preserve both existing binary hashes.
 5. Commit and push each further milestone, verify remote SHA; make a recovery bundle immediately if pushing fails.

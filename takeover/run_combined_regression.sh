@@ -36,7 +36,7 @@ fi
 for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experiment_api test_experiment_live \
          test_experiment_plan test_experiment_dual test_recorder_lifecycle test_ng_reader \
          test_hopdiag_log_analyze test_hopdiag_log_differential test_hopdiag_log_browser \
-         test_transmitter_evidence test_control_state; do
+         test_transmitter_evidence test_control_state test_single_instrument; do
   run "$t" $P hopdiag-ng/host/tests/$t.py; done
 for t in test_control_experiment test_control_simulator test_computer_control_runner; do run "$t" $P p51-v13/tools/$t.py; done
 for t in test_hosted_api test_hosted_browser; do run "$t" $P hopdiag-ng/hosted/tests/$t.py; done   # Grok PR #5

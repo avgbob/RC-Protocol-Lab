@@ -1,4 +1,4 @@
-# HOPDIAG-NG roadmap: host-controlled receive-only collection (re-prioritised 19 Dec 2026, evening)
+# HOPDIAG-NG roadmap: host-controlled receive-only collection (re-prioritised 19 Dec 2026, evening; single-instrument-first 21 Dec, see `../../SINGLE_INSTRUMENT_ARCHITECTURE.md`)
 
 **Decision.** Development centres on the dedicated, host-controlled, receive-only IRX4 firmware (`firmware/irx4_rx`,
 `hdng-rx`). The application configures its own receive settings, acquires evidence, analyses it and chooses the next
@@ -75,8 +75,9 @@ Obstacles and upstream sources are tabulated in Grok's `HOPDIAG_ROADMAP_DELTA_AU
 
 | Item | Status | Evidence / where |
 |---|---|---|
-| IRX4 emits nothing (checked on an independent receiver) | **HW** | Sonoff / MPM-v2 listening on the band while the IRX4 runs `hdng-rx` (Grok §8.1 item 3) |
-| Same transmitter seen by both instruments (channels, timing, payload) | Partly Done: comparison code; **HW** | `host/instruments/capture_analysis.py`, clock mapping `clockmap.py`; 18 Dec Sonoff fixtures as references |
+| IRX4 emits nothing: single-instrument evidence (required) | Done (source, sim) | `tx=never` identification, receive-only host allowlist, receive guard in `irx4_rx`; labelled "not on-air verified" (`SINGLE_INSTRUMENT_ARCHITECTURE.md` §3) |
+| IRX4 emits nothing, checked **on air** by an independent receiver (optional enhancement) | **HW, optional** | Sonoff / MPM-v2 listening while the IRX4 runs `hdng-rx` (Grok §8.1 item 3), only if the operator has one |
+| Same transmitter seen by both instruments (channels, timing, payload): optional | Partly Done: comparison code; **HW, optional** | `host/instruments/capture_analysis.py`, clock mapping `clockmap.py`; 18 Dec Sonoff fixtures as references |
 | MPM-v2 adapter (receive commands only, transmit refused) | Done (pty, emulator); **HW** through HOPDIAG-NG | `host/instruments/mpmv2_bench_adapter.py`; `docs/hardware/SONOFF_FIRST_SESSION.md` prepared, not run |
 
 ### 1.6 Discovery engine and autonomous experiment selection
@@ -121,10 +122,10 @@ Obstacles and upstream sources are tabulated in Grok's `HOPDIAG_ROADMAP_DELTA_AU
 - Exit: Grok §8.2 pass criterion, using the M0 hash.
 
 **M2. Receive checks** (operator; the transmitter is the operator's own, nothing transmits from the instruments)
-- The IRX4 emits nothing, checked on the Sonoff.
+- The IRX4 emits nothing: the single-instrument evidence above. An on-air check on a Sonoff is an optional enhancement, not an exit criterion (`SINGLE_INSTRUMENT_ARCHITECTURE.md`).
 - H4–H9: CC2500 survey and capture, nRF24 capture with a known sync, A7105 read, timestamp jitter, `usbdrop=0`
   under load.
-- Cross-check against the Sonoff on the same transmitter.
+- Optional, only with a supplementary instrument: cross-check against the Sonoff on the same transmitter.
 - Exit: every item recorded as passed / failed / limited; no claim beyond what was observed.
 
 **M3. Closed-loop collection: DONE offline (checkpoint below); hardware pending M1/M2.**
@@ -159,7 +160,7 @@ Original plan:
   new independent set if Grok provides one.
 
 **M5. Full guided F35 collection on hardware** (operator)
-- IRX4 first, then the same engine on the Sonoff.
+- The IRX4 alone exits this milestone. The same engine on the Sonoff is an optional enhancement.
 - Exit: the result reproduces the regression references (section 4) without F35 assumptions in the code. Differences
   are explained or recorded.
 

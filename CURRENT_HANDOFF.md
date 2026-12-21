@@ -165,7 +165,7 @@ offline workstation, a private LAN laboratory, and an optional hosted collaborat
       - all firmware gates and reference hashes (`run_all.sh`; `tools/build_review_packages.py --check`).
    3. Run the full combined regression on the *committed* merge.
    4. Merge into the takeover branch only if everything passes. Use a merge commit, never squash.
-2. **Milestone 2: two-receiver alignment** (IV-F016/F017; code `p51-v13/.../LiveExperiment`; review `independent-verification/TWO_RECEIVER_ALIGNMENT_REVIEW.md` on the IV branch).
+2. **(Moved off the critical path, operator 18:30: `SINGLE_INSTRUMENT_ARCHITECTURE.md` §4. Optional research track; the next milestone is Milestone E.)** Two-receiver alignment (IV-F016/F017; code `p51-v13/.../LiveExperiment`; review `independent-verification/TWO_RECEIVER_ALIGNMENT_REVIEW.md` on the IV branch).
    - Separate meaningful packet bytes (A0 bytes 0–16) from buffer tails (bytes 17+ are noise).
    - Ambiguity-aware anchors: anchor uniqueness, and rejection of repeated identical packets and periodic ambiguity.
    - Confidence, ambiguity, uncertainty and validity in the result.

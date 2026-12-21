@@ -70,8 +70,8 @@ def build():
              "async function record(step, index, li) {\n  if (running) return;\n"
              "  if (system().listen) return recordListen(step, index, li);\n"
              "  if (mode === \"listen\") {\n    const lv = li.querySelector(\".live\");\n"
-             "    lv.textContent = \"This system needs the Sonoff stick; a MULTI module only records the XN297 toy aircraft steps.\";\n"
-             "    lv.className = \"live status bad\";\n    return;\n  }\n")
+             "    lv.textContent = \"This radio system can be decoded by the optional Sonoff stick. With a MULTI module, choose the XN297 toy aircraft system.\";\n"
+             "    lv.className = \"live status\";\n    return;\n  }\n")
     # save: aircraft and capture-check version in the header
     s = edit(s, "    `# radio: ${one($(\"f-radio\").value)}`,",
              "    `# aircraft: ${one($(\"f-aircraft\").value)}`,\n    `# radio: ${one($(\"f-radio\").value)}`,\n"
