@@ -120,6 +120,15 @@ def api(method, path, q, body):
             if running():
                 raise ApiError("stop the current session before importing", 409)
             return P51.import_fixture(st.open(body.get("collection", "")), body.get("fixture", ""))
+        if p == ["p51", "record"] and method == "POST":
+            if running():
+                raise ApiError("another capture is running", 409)
+            return P51.start_recording(st.open(body.get("collection", "")), str(body.get("port", "")),
+                                       body.get("rx"), body.get("seconds"), body.get("option"), body.get("confirm"))
+        if p == ["p51", "record"] and method == "GET":
+            return P51.status()
+        if p == ["p51", "stop"] and method == "POST":
+            return P51.stop_recording()
         if len(p) == 4 and p[1] == "session" and method == "GET":
             return P51.view_session(st.open(p[2]).session(p[3]))
         raise ApiError("unknown P51 route", 404)

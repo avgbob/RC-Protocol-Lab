@@ -3,11 +3,13 @@ import hashlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[2] / "app"
 sys.path.insert(0, str(APP))
 import hdng_app as app  # noqa: E402
+import p51_workflow as p51  # noqa: E402
 
 
 def replay_preserves_raw_and_exports(tmp_path):
@@ -48,6 +50,16 @@ class P51WorkflowTests(unittest.TestCase):
     def test_invalid_fixture_never_creates_session(self):
         with tempfile.TemporaryDirectory() as d:
             invalid_fixture_never_creates_session(Path(d))
+
+    def test_recording_requires_exact_port_approval(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = app.ST.Store(d).create("P51")
+            with patch.object(p51.subprocess, "Popen") as spawn:
+                for approval in ("", "I approve read-only recording on COM5"):
+                    with self.assertRaises(ValueError):
+                        p51.start_recording(c, "COM4", 7, 60, 0, approval)
+                spawn.assert_not_called()
+            self.assertEqual(c.sessions(), [])
 
 
 if __name__ == "__main__":
