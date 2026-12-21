@@ -255,8 +255,10 @@ def _int_field(value):
 
 
 def _xor_ok(line):
+    """`line` is already stripped of surrounding whitespace (CR, LF, spaces). The checksum must END the record: exactly
+    two hexadecimal digits after the last '*', nothing after them (issue #4: '*3E junk' used to pass)."""
     star = line.rfind("*")
-    if star < 0 or star + 3 > len(line):
+    if star < 0 or star + 3 != len(line):
         return False
     check = line[star + 1:star + 3]
     if len(check) != 2 or any(ch not in "0123456789ABCDEFabcdef" for ch in check):

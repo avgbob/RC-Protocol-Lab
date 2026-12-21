@@ -1,0 +1,14 @@
+test_bind_load_capture (__main__.Hardware.test_bind_load_capture) ... ok
+test_epoch_discards_are_not_loss (__main__.Hardware.test_epoch_discards_are_not_loss) ... ok
+test_reconnect_no_replies_carries_handshake_caveat (__main__.Hardware.test_reconnect_no_replies_carries_handshake_caveat) ... ok
+test_bind_with_operational_replies (__main__.Synthetic.test_bind_with_operational_replies) ... ok
+test_confirmation_without_operation_keeps_competing_hypotheses (__main__.Synthetic.test_confirmation_without_operation_keeps_competing_hypotheses) ... ok
+test_no_ack (__main__.Synthetic.test_no_ack) ... ok
+test_reconnect (__main__.Synthetic.test_reconnect) ... ok
+test_rx04_confirmation_codes_and_caveats (__main__.Synthetic.test_rx04_confirmation_codes_and_caveats) ... ok
+test_timer_loss_in_a1_burst_forces_repeat (__main__.Synthetic.test_timer_loss_in_a1_burst_forces_repeat) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.043s
+
+OK

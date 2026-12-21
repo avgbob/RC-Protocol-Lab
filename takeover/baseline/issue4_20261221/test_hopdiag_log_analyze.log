@@ -1,0 +1,52 @@
+ok   the unified page contains the authorization phrase
+ok   the unified page submits the original file bytes
+ok   the page sends base64 of the file bytes rather than re-encoded text
+ok   a failed analyzer run is not labelled as success
+ok   the page states that 3.1 is not a default
+ok   the page says this is localhost Python, not a hosted site
+ok   success and failure are separate visible results
+ok   decoded text is refused by the analyzer module
+ok   the served page includes the authorization phrase
+ok   compatibility without the page token is refused
+ok   compatibility document has no default build
+ok   3.1 is listed as its own analyzer
+ok   documented hashes distinguish 3.0, 3.1, and the shared 3.2–3.4.1 copy
+ok   missing authorization is refused
+ok   the 3.1 fixture selects the 3.1 analyzer
+ok   the 3.1 fixture does not use a later copy
+ok   a .lines file stays a text log
+ok   the returned hash is the original file bytes
+ok   the preserved file is the original bytes
+ok   a mode A log does not invoke the retain-one analyzer
+ok   analyzer exit status matches a direct run
+ok   the GUI report matches direct execution
+ok   the cross-check line is in the result
+ok   a text logger .raw is accepted and hashed as the original bytes
+ok   a .log file stays text and keeps the same original hash
+ok   a missing final newline is only added to the working copy
+ok   the reported hash omits the added newline
+ok   the preserved file omits the added newline
+ok   CRLF bytes are hashed as submitted, not rewritten to LF
+ok   the preserved CRLF file is not re-encoded
+ok   binary .raw is refused and its original hash is reported
+ok   refused binary evidence is preserved unchanged
+ok   UTF-8 .raw that is not logger text is not converted
+ok   an unsupported suffix is not analyzed
+ok   a corrupt H record is not trusted
+ok   an H record with bytes after its checksum is not trusted
+ok   an H record ending in CR LF is accepted (whitespace is stripped)
+ok   conflicting checksum-valid H records are rejected
+ok   a checksum-valid version field hopdiag 3.1 is provenance, not the build field sim
+ok   hopdiag 3.4.1-usb selects 3.4.1; hopdiag341-usb is not parsed as a build
+ok   the 3.4.1-usb selection matches direct execution of that copy
+ok   an unsupported version token is not sent to 3.1
+ok   decoded text in a lines field is not analyzed
+ok   a 3.4 token selects the 3.4 copy, not 3.1
+ok   the 3.4 report matches direct execution of that copy
+ok   an unknown build is not sent to 3.1
+ok   a nonzero analyzer exit is not a successful analysis
+ok   the failed report is still returned for inspection
+ok   a refused or failed log does not break the next analysis
+ok   a missing analyzer names the capture hash and stays an error
+ok   the failed service still answers a second request
+HOPDIAG LOG ANALYSIS PASSED

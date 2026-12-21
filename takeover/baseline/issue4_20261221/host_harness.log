@@ -1,0 +1,121 @@
+........................................Recording COM4 for 5 s (RX07, option 0). Ctrl+C stops early.
+{
+  "out": "/tmp/tmpc3ynjdid/cap",
+  "integrity": "complete_capture",
+  "ended_by": "tail_verified",
+  "identity_hex": "090013",
+  "events": {
+    "EPOCH": 1,
+    "IDENT": 1,
+    "RECONNECT": 1,
+    "FLIGHT_START": 1,
+    "OP_REPLY": 883
+  },
+  "precapture": {
+    "backlog_delivered": 5,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": true,
+  "timing": {
+    "service_max_us": 128,
+    "service_p99_us": 200,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 18435,
+    "high_water": 5
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "Module identity 090013. Operational-only reconnect recorded 883 valid replies."
+}
+.Recording COM4 for 5 s (RX07, option 1). Ctrl+C stops early.
+{
+  "out": "/tmp/tmp3_gf15j9/cap",
+  "integrity": "logging_disabled",
+  "ended_by": "logging_disabled",
+  "identity_hex": null,
+  "events": {},
+  "precapture": {
+    "backlog_delivered": 0,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": false,
+  "timing": {
+    "service_max_us": 0,
+    "service_p99_us": 0,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 0,
+    "high_water": 0
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "Logging intentionally disabled; RF behavior is not observable in this capture."
+}
+.Recording COM4 for 5 s (RX07, option 0). Ctrl+C stops early.
+{
+  "out": "/tmp/tmp7lr9tm4i/cap",
+  "integrity": "complete_capture",
+  "ended_by": "drain_timeout",
+  "identity_hex": "090013",
+  "events": {
+    "EPOCH": 1,
+    "IDENT": 1,
+    "RECONNECT": 1,
+    "FLIGHT_START": 1
+  },
+  "precapture": {
+    "backlog_delivered": 4,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": true,
+  "timing": {
+    "service_max_us": 127,
+    "service_p99_us": 200,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 0,
+    "high_water": 4
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "Module identity 090013. Operational-only reconnect entered flight, with no valid operational reply recorded."
+}
+.
+----------------------------------------------------------------------
+Ran 43 tests in 22.899s
+
+OK
