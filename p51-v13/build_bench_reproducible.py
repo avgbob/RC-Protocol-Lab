@@ -44,6 +44,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--label", default="BENCH-ONLY UNVALIDATED")
+    ap.add_argument("--legacy-amalgamation", action="store_true",
+                    help="HISTORICAL ONLY: reproduce pre-R2 images (6673e126 etc.) with the defective splice")
+    ap.add_argument("--src", default=None, help="alternative Multiprotocol source dir (tests: production config)")
     a = ap.parse_args()
     here = Path(__file__).resolve().parent
     board, gcc, out = Path(a.board).resolve(), Path(a.gcc).resolve(), Path(a.out).resolve()
@@ -66,16 +69,33 @@ def main():
         if r.returncode:
             raise SystemExit(f"command failed ({r.returncode}): {args[0]}\n{r.stdout}")
 
-    src = here / "buildsrc/Multiprotocol"
+    src = Path(a.src).resolve() if a.src else here / "buildsrc/Multiprotocol"
+    if a.src:
+        recipe.SRC = src
     cpp = out / "amalgamated.cpp"
-    cpp.write_text(recipe.amalgamate())
+    if a.legacy_amalgamation:
+        cpp.write_text(recipe.amalgamate_legacy())
+    else:
+        cpp.write_text(recipe.amalgamate())          # raises unless every .ino section equals buildsrc
+    fidelity = recipe.verify_translation_unit(cpp.read_text(), src)
+    log.write("translation-unit fidelity: " + json.dumps(fidelity) + "\n")
+    if not a.legacy_amalgamation and not fidelity["faithful"]:
+        raise SystemExit("translation unit not faithful to buildsrc")
     includes = [src, board / "cores/maple", board / "variants/generic_stm32f103c", board / "system/libmaple/include",
                 board / "system/libmaple", board / "system/libmaple/stm32f1/include",
                 board / "system/libmaple/usb/stm32f1", board / "system/libmaple/usb/usb_lib",
                 board / "libraries/SPI/src", board / "libraries/EEPROM"]
     inc = [x for p in includes for x in ("-I", str(p))]
-    run([gpp, "-c", "-g", "-Os", "-ffunction-sections", "-fdata-sections", "-nostdlib", "--param",
+    run([gpp, "-E", *COMMON, *inc, cpp, "-o", out / "preprocessed.ii"])
+    run([gpp, "-c", "-g", "-Os", "-MD", "-MF", out / "sketch.d", "-ffunction-sections", "-fdata-sections", "-nostdlib", "--param",
          "max-inline-insns-single=500", "-fno-rtti", "-fno-exceptions", *COMMON, *inc, cpp, "-o", out / "sketch.o"])
+    # every project header the compiler actually opened must resolve inside the chosen source dir
+    deps = (out / "sketch.d").read_text().replace("\\\n", " ").split()
+    project = [d for d in deps if d.endswith(".h") and not str(Path(d).resolve()).startswith((str(board), str(gcc.parent)))]
+    stray = [d for d in project if Path(d).resolve().parent != src]
+    if stray:
+        raise SystemExit("project headers resolved outside the source dir: " + repr(stray))
+    headers = sorted({Path(d).name for d in project})
     ld = board / "variants/generic_stm32f103c/ld"
     run([gpp, "-Os", "-Wl,--gc-sections", "-Wl,--defsym,end=_end", "-mcpu=cortex-m3", "-L" + str(ld),
          "-T" + str(ld / "bootloader_20.ld"), "-Wl,-Map," + str(out / "firmware.map"), "-o", out / "firmware.elf",
@@ -100,6 +120,11 @@ def main():
                          ("SGF22_nrf24l01.ino", "Multiprotocol.ino", "Multi_Protos.ino", "XN297_EMU.ino",
                           "NRF24l01_SPI.ino", "_MyConfig.h", "_Config.h", "Pins.h", "Multiprotocol.h")},
         "amalgamated_cpp_sha256": sha(cpp), "elf_sha256": sha(out / "firmware.elf"),
+        "preprocessed_sha256": sha(out / "preprocessed.ii"),
+        "amalgamation": "legacy (DEFECTIVE, historical reproduction only)" if a.legacy_amalgamation
+                        else "faithful R2 (every .ino section verified equal to buildsrc)",
+        "translation_unit_fidelity": fidelity,
+        "project_headers_compiled_from_source_dir": headers,
         "hardware_validation": "not performed",
     }
     (out / "BENCH_PROVENANCE.json").write_text(json.dumps(manifest, indent=2) + "\n")

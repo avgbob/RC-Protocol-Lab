@@ -48,6 +48,9 @@ class Logger:
 
 class OptionLoggingTests(unittest.TestCase):
     def test_source_uses_live_option_and_advertises_control_only_in_diag(self):
+        # SOURCE TEXT ONLY.  This passed while images 0d42c629 and 6673e126 were built WITHOUT the
+        # Multi_Protos.ino change (defective amalgamation).  Compiled metadata is tested in
+        # tools/test_build_fidelity.py (translation unit, preprocessed unit, ELF table, image).
         self.assertIn("return option != 1", RF)
         service = RF[RF.index("void p51_service()"):]
         self.assertLess(service.index("if(!p51_recording())"), service.index("if(!Serial)"))

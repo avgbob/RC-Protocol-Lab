@@ -371,6 +371,9 @@ class OptionHandling(unittest.TestCase):
         self.assertEqual(progress(s.capture(), 7, option=1).summary()["integrity"], "unexpected_logging_while_disabled")
 
     def test_option_metadata_only_in_diagnostic_build(self):
+        # SOURCE TEXT ONLY: the harness compiles buildsrc directly, not the amalgamation, so it cannot
+        # see build-pipeline omissions (it passed for the defective image 6673e126).  The compiled
+        # protocol table is tested in tools/test_build_fidelity.py.
         protos = (f.SRC / "Multi_Protos.ino").read_text()
         self.assertIn("#ifdef P51_DIAG_USB\n\t\t{PROTO_SGF22,      STR_SGF22,     STR_SUBTYPE_SGF22,     6, OPTION_OPTION", protos)
         self.assertIn("6, OPTION_NONE,    0, 0, SW_NRF,    SGF22_init", protos)
