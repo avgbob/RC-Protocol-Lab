@@ -1,9 +1,0 @@
-ok   a contributor cannot record a hypothesis
-ok   a contributor cannot propose an experiment
-ok   protocol documentation says commands are disabled
-ok   listing experiments does not run one
-ok   initialize returns the protocol version and no commands
-ok   tools/list is read-only shaped and not serial
-ok   there is no delete-evidence tool
-ok   tools/call still refuses a serial tool
-PHASE3 MCP PASSED

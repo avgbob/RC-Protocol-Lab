@@ -1,8 +1,0 @@
-ok   a queue limit of 1 admits one job across processes (0 rounds exceeded it)
-ok   a 10-byte quota holds across processes (0 rounds exceeded it)
-ok   identical bytes are one blob and four provenance rows, counted once
-ok   an orphan blob and a partial temp file do not consume the quota
-ok   a late cancel does not rewrite a succeeded job (succeeded / succeeded / CANCEL succeeded succeeded 0)
-ok   recovery does not clear a lease a live worker just extended (running RECOVER 0)
-ok   a stale process cannot finish the attempt that replaced it
-PHASE3 CONCURRENCY PASSED

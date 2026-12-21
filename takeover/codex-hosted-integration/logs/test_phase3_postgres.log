@@ -1,4 +1,0 @@
-ok   the schema file still does not collapse rows or embed captures
-ok   the evidence insert still does not collapse provenance
-ok   an unreachable URL does not create lab.sqlite
-SKIP: HOSTED_DATABASE_URL is unset. PostgreSQL was not contacted. This is not a pass against PostgreSQL.
