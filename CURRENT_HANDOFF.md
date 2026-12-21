@@ -40,6 +40,18 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## USBCTL2 reviewer handoff and reconnect guarantees (2026-12-21, task #12)
+
+- `takeover/REVIEWER_HANDOFF_USBCTL2.md`: the self-contained brief for the separate reviewer. It covers the pinned environment with download URLs and hashes, the rebuild, defect reproductions, commands, the mutation table, limitations, assumptions, and six questions for the verdict.
+- `takeover/verification/DTR_RECONNECT_GUARANTEES.md` answers the two reconnect questions:
+  - A DTR disconnect/reconnect between two service calls is **invisible** to the firmware (N1).
+  - Stale bytes **can** survive the bounded drain when fewer than ⌈U/64⌉ calls see the host absent (N2).
+  - Guarantees G0–G6 hold, and the effects of N1/N2 are bounded: one stale authorised command runs late in the old session; a stale APPLY gives 0 or 2 restarts, never 1; the EdgeTX preset is restored by the new host's HELLO.
+  - Closing N1 in firmware would disable the Maple bootloader resets. That is left for the reviewer and operator.
+- Evidence: `takeover/verification/test_dtr_race.py`, 7 tests on the compiled image with the real host `Link`. The no-drain firmware mutant fails G1 and N2. The test is in the combined regression, now 29 suites, PASS.
+- Host-layer fix (G4): `p51ctl_link` no longer accepts a same-seq stale reply as the answer to HELLO, CAPS or VERBS. Before the fix, a stale `1 STATUS` reply was taken as HELLO's.
+- The emulator stub `emu_service._avail` is now libmaple-faithful; `run_all.sh` PASS and the c1 repro is unchanged. The c2 compiled-image repro result is committed (`results/repro_c2_5a45c491.json`).
+
 ## USBCTL1 correction (2026-12-21): status
 
 - **USBCTL1 c1 `510b8ec1…` is SUPERSEDED FOR HARDWARE.** It has IV-F001/F002/F003 plus IV-F012, all reproduced on the compiled image by `takeover/verification/repro_usbctl1.py`. IV-F002 is worse than registered: one restart per idle pass on another protocol. The image is preserved, and it rebuilds from `ac04210`.
@@ -72,7 +84,7 @@ The independent review's first statement, "the GUI does not use the protocol", w
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `9957c219f4a8f66e25caa6a132e4be4c730ec9f5d20fa07a0c6fa776b3c1c547` | 459,579 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
+| `dist/P51-Hardware-Validation-Package.zip` | `3c697dbc15b0167a900ae45150216d1854b8fedc90c51d2a38b15540573fb4ad` | 459,984 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
 | `dist/RC-Protocol-Lab-GUI-review.zip` | `0c85c68a21fa1576c8f79e1b07df5b8c181958d8b71d59b6bcba31669296a8a7` | 16,243,520 | issue #4 build: 2,259 files; extracted browser flow PASS (Linux); its copy of the validation plan predates the TI stages (rebuilt after UX integration, #13) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |

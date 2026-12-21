@@ -13,6 +13,10 @@ P="python3 -W ignore"
 if [ -n "$GCC_BIN" ] && [ -n "$BOARD" ]; then run usb_audit_run_all sh hopdiag-usb-audit/run_all.sh
 else echo "usb_audit_run_all                  SKIPPED (set GCC_BIN and BOARD)" | tee -a "$LOG/SUMMARY.txt"; FAIL=1; fi
 run restart_invariant        $P takeover/verification/test_restart_invariant.py
+if [ -n "$GCC_BIN" ]; then
+  xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c2/firmware.elf.xz > "$LOG/usbctl2.elf"
+  run dtr_race               $P takeover/verification/test_dtr_race.py --elf "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
+fi
 for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experiment_api test_experiment_live \
          test_experiment_plan test_experiment_dual test_recorder_lifecycle test_ng_reader \
          test_hopdiag_log_analyze test_hopdiag_log_differential test_hopdiag_log_browser; do

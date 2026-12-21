@@ -188,6 +188,11 @@ class Event:
     text: str
 
 
+# Reply kinds of the session-opening verbs (CONTROL_PROTOCOL.md): a reply with the right seq but another kind is stale.
+EXPECT = {"HELLO": lambda r: r.code == "SESSION", "CAPS": lambda r: r.code.startswith("CAPS;"),
+          "VERBS": lambda r: r.code.startswith("VERBS;")}
+
+
 @dataclass
 class Link:
     transport: object
@@ -208,6 +213,7 @@ class Link:
     revocations: list = field(default_factory=list)
     bad_lines: int = 0
     other_lines: int = 0
+    stale_replies: int = 0           # same-seq replies of the wrong kind (stale input executed after a reconnect)
     last_tx: float = -1e9
 
     def __post_init__(self):
@@ -272,18 +278,25 @@ class Link:
         self.last_tx = self.transport.now()
         self._log("tx", raw.strip())
 
-    def _await(self, seq, n0, timeout):
+    def _await(self, seq, n0, timeout, expect=None):
+        """First reply after index n0 carrying `seq` (and, if given, satisfying `expect`). A same-seq reply that fails
+        `expect` is a stale reply: after a reconnect the module may first execute lines an earlier host left in its USB
+        buffer (takeover/verification/DTR_RECONNECT_GUARANTEES.md), and their replies precede ours."""
         end = self.transport.now() + timeout
+        seen = set()
         while True:
             self.pump(0)
-            for r in self.replies[n0:]:
+            for i, r in enumerate(self.replies[n0:], n0):
                 if r.seq == seq:
-                    return r
+                    if expect is None or expect(r):
+                        return r
+                    if i not in seen:
+                        seen.add(i); self.stale_replies += 1; self._log("stale", f"seq {seq}: {r.code}")
             if self.transport.now() >= end:
                 return None
             self.transport.idle()
 
-    def command(self, verb, *args, timeout=None, retries=None):
+    def command(self, verb, *args, timeout=None, retries=None, expect=None):
         """Send one command; return its Reply, or None (UNKNOWN). Refuses verbs the firmware does not advertise."""
         verb = verb.upper()
         timeout = self.timeout if timeout is None else timeout
@@ -302,7 +315,7 @@ class Link:
         n0 = len(self.replies)
         for attempt in range(retries + 1):
             self._send(raw)                      # identical seq+text: the firmware replays, does not re-execute
-            r = self._await(self.seq, n0, timeout)
+            r = self._await(self.seq, n0, timeout, expect or EXPECT.get(verb))
             if r is not None:
                 if verb == "HELLO":
                     self.fw = r.fw
@@ -331,12 +344,13 @@ class Link:
             raise FirmwareChanged(f"expected firmware {self.expect_fw}, module reports {h.fw}")
         c = self.command("CAPS")
         v = self.command("VERBS")
+        last = v or c or h
         self.caps = parse_caps(c.code) if c else None
         self.verbs = parse_verbs(v.code) if v else frozenset()
         if self.caps is None or not self.verbs:
             raise ProtocolError("CAPS or VERBS unanswered or malformed")
         self.armed = False; self.uncertain = False
-        return {"fw": h.fw, "session": h.session, "epoch": h.epoch, "caps": self.caps, "verbs": sorted(self.verbs),
+        return {"fw": h.fw, "session": last.session, "epoch": last.epoch, "caps": self.caps, "verbs": sorted(self.verbs),
                 "control_permitted": self.caps["p"] == PROTO}
 
     def status(self):
