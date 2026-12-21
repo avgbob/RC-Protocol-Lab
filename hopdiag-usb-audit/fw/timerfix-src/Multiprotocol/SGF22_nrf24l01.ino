@@ -51,6 +51,9 @@ enum P51_Event : uint8_t {
 	// consolidated build additions
 	P51_EPOCH, P51_SESSION, P51_LOG_TIMING, P51_LOG_COUNTS,
 	P51_OFF_TIMING, P51_OFF_COUNTS, P51_A1_TX_LATCHED
+#ifdef P51_TIMING_INSTR
+	, P51_TI_SVC, P51_TI_MARGIN, P51_TI_ISR, P51_TI_CB, P51_TI_INFO
+#endif
 };
 static const char *const p51_event_name[] = {
 	"IDENT", "A0_SEND", "A0_TX_DONE", "A0_TX_TIMEOUT", "A0_LISTEN",
@@ -59,6 +62,9 @@ static const char *const p51_event_name[] = {
 	"OP_REPLY", "LOG_OVERFLOW", "LOG_METRICS", "A0_POST_ACK", "RECONNECT",
 	"EPOCH", "SESSION", "LOG_TIMING", "LOG_COUNTS",
 	"OFF_TIMING", "OFF_COUNTS", "A1_TX_LATCHED"
+#ifdef P51_TIMING_INSTR
+	, "TI_SVC", "TI_MARGIN", "TI_ISR", "TI_CB", "TI_INFO"
+#endif
 };
 struct P51_Record {
 	uint32_t tick, a, b, c;
@@ -122,8 +128,23 @@ static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, cons
 #define p51_log(event,a,b,c) p51_record(P51_##event,a,b,c)
 // Called by the main loop immediately before every RF callback (Multiprotocol.ino).
 // TCNT1 counts 0.5 us ticks; the 16-bit difference is valid for lateness below 32.7 ms.
+#ifdef P51_TIMING_INSTR
+#include "P51_timing_instr.h"
+#define P51TI_SVC_BEGIN() p51ti_svc_begin()
+#define P51TI_SVC_END() p51ti_svc_end()
+#define P51TI_CALLBACK(skip) p51ti_callback(skip)
+#define P51TI_AFTER_COUNTS 4
+#define P51TI_SNAPSHOT() p51ti_snapshot()
+#else
+#define P51TI_SVC_BEGIN()
+#define P51TI_SVC_END()
+#define P51TI_CALLBACK(skip)
+#define P51TI_AFTER_COUNTS 0
+#define P51TI_SNAPSHOT()
+#endif
 void p51_note_callback(uint16_t late_ticks)
 {
+	P51TI_CALLBACK(p51_skip_late);
 	if(p51_skip_late) { --p51_skip_late; return; }
 	if(late_ticks & 0x8000) late_ticks = 0;          // compare not yet reached: not late
 	const uint16_t late_us = late_ticks >> 1;
@@ -168,7 +189,9 @@ static bool p51_service_body();
 void p51_service()
 {
 	const uint16_t t0 = TCNT1;
+	P51TI_SVC_BEGIN();
 	const bool worked = p51_service_body();
+	P51TI_SVC_END();
 	const uint16_t us = (uint16_t)(TCNT1 - t0) >> 1;  // calls are far below the 32.7 ms wrap
 	if(us > p51_w.service_max_us) p51_w.service_max_us = us;
 	if(worked)
@@ -270,10 +293,15 @@ static bool p51_service_body()
 		}
 		else if(p51_report_phase)
 		{   // second and third line of the once-per-second report (always emitted, even under load)
+#ifdef P51_TIMING_INSTR
+			if(p51_report_phase >= 4) p51ti_report(r, next_seq);
+			else
+#endif
 			if(p51_report_phase == 2)
 			{
 				p51_fill(r, P51_LOG_TIMING, p51_w.service_max_us, p51_p99_us(p51_w), p51_w.late_max_us, next_seq);
 				p51_w.service_max_us = 0; p51_w.late_max_us = 0;   // maxima are per report interval
+				P51TI_SNAPSHOT();
 				p51_report_phase = 3;
 			}
 			else
@@ -286,7 +314,7 @@ static bool p51_service_body()
 				r.raw[1] = l100 >> 8; r.raw[2] = l100;
 				r.raw[3] = l25 >> 8; r.raw[4] = l25;
 				r.raw[5] = p51_epoch;
-				p51_report_phase = 0;
+				p51_report_phase = P51TI_AFTER_COUNTS;
 			}
 		}
 		else if(micros() - last_metrics >= 1000000)

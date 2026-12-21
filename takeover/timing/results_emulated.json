@@ -1,0 +1,218 @@
+{
+ "r2": {
+  "checks": {
+   "reference emits no TI_ record": true
+  },
+  "ti": {},
+  "svc_instr": []
+ },
+ "r2-ti": {
+  "checks": {
+   "all five TI_ records emitted": true,
+   "TI_INFO clock 72 MHz, version 1": true,
+   "TI_INFO probe overhead small (<= 4 instr)": true,
+   "TI_MARGIN min = injected min (-40 ticks)": true,
+   "TI_MARGIN <100us count (2: 150, -40)": true,
+   "TI_MARGIN <0 count (1)": true,
+   "TI_CB one long gap": true,
+   "TI_CB first long gap ~ +32.768 ms": true,
+   "TI_CB max gap = long gap": true,
+   "TI_ISR count = calls": true,
+   "TI_ISR total >= count x max>0": true,
+   "TI_SVC wall max >= every injected service call (probe placement excludes <= 40 instr)": true,
+   "TI_SVC wall max includes the nested ISR": true,
+   "TI_SVC exclusive excludes the nested ISR": true,
+   "TI_SVC calls counted": true,
+   "next window: no long gap": true,
+   "next window: no USART2 ISR": true,
+   "next window: margin min back to idle value (3000)": true,
+   "all lines checksum-valid": true,
+   "validation-tool analyser reads firmware TI_ windows": true,
+   "validation-tool analyser: margin min -20 us, 1 negative, 1 long gap": true
+  },
+  "ti": {
+   "TI_SVC": [
+    "50082",
+    "4414",
+    "26",
+    ""
+   ],
+   "TI_MARGIN": [
+    "4294967256",
+    "2",
+    "1",
+    ""
+   ],
+   "TI_ISR": [
+    "182",
+    "26",
+    "7",
+    ""
+   ],
+   "TI_CB": [
+    "1",
+    "3504850",
+    "3504850",
+    "271032C8"
+   ],
+   "TI_INFO": [
+    "1",
+    "72000000",
+    "1",
+    ""
+   ]
+  },
+  "svc_instr": [
+   139,
+   140,
+   145,
+   139,
+   148,
+   139
+  ]
+ },
+ "tfix": {
+  "checks": {
+   "reference emits no TI_ record": true
+  },
+  "ti": {},
+  "svc_instr": []
+ },
+ "tfix-ti": {
+  "checks": {
+   "all five TI_ records emitted": true,
+   "TI_INFO clock 72 MHz, version 1": true,
+   "TI_INFO probe overhead small (<= 4 instr)": true,
+   "TI_MARGIN min = injected min (-40 ticks)": true,
+   "TI_MARGIN <100us count (2: 150, -40)": true,
+   "TI_MARGIN <0 count (1)": true,
+   "TI_CB one long gap": true,
+   "TI_CB first long gap ~ +32.768 ms": true,
+   "TI_CB max gap = long gap": true,
+   "TI_ISR count = calls": true,
+   "TI_ISR total >= count x max>0": true,
+   "TI_SVC wall max >= every injected service call (probe placement excludes <= 40 instr)": true,
+   "TI_SVC wall max includes the nested ISR": true,
+   "TI_SVC exclusive excludes the nested ISR": true,
+   "TI_SVC calls counted": true,
+   "next window: no long gap": true,
+   "next window: no USART2 ISR": true,
+   "next window: margin min back to idle value (3000)": true,
+   "all lines checksum-valid": true,
+   "validation-tool analyser reads firmware TI_ windows": true,
+   "validation-tool analyser: margin min -20 us, 1 negative, 1 long gap": true
+  },
+  "ti": {
+   "TI_SVC": [
+    "50082",
+    "4414",
+    "26",
+    ""
+   ],
+   "TI_MARGIN": [
+    "4294967256",
+    "2",
+    "1",
+    ""
+   ],
+   "TI_ISR": [
+    "182",
+    "26",
+    "7",
+    ""
+   ],
+   "TI_CB": [
+    "1",
+    "3504850",
+    "3504850",
+    "271032C8"
+   ],
+   "TI_INFO": [
+    "1",
+    "72000000",
+    "1",
+    ""
+   ]
+  },
+  "svc_instr": [
+   139,
+   140,
+   145,
+   139,
+   148,
+   139
+  ]
+ },
+ "ctl-on": {
+  "checks": {
+   "reference emits no TI_ record": true
+  },
+  "ti": {},
+  "svc_instr": []
+ },
+ "ctl-ti": {
+  "checks": {
+   "all five TI_ records emitted": true,
+   "TI_INFO clock 72 MHz, version 1": true,
+   "TI_INFO probe overhead small (<= 4 instr)": true,
+   "TI_MARGIN min = injected min (-40 ticks)": true,
+   "TI_MARGIN <100us count (2: 150, -40)": true,
+   "TI_MARGIN <0 count (1)": true,
+   "TI_CB one long gap": true,
+   "TI_CB first long gap ~ +32.768 ms": true,
+   "TI_CB max gap = long gap": true,
+   "TI_ISR count = calls": true,
+   "TI_ISR total >= count x max>0": true,
+   "TI_SVC wall max >= every injected service call (probe placement excludes <= 40 instr)": true,
+   "TI_SVC wall max includes the nested ISR": true,
+   "TI_SVC exclusive excludes the nested ISR": true,
+   "TI_SVC calls counted": true,
+   "next window: no long gap": true,
+   "next window: no USART2 ISR": true,
+   "next window: margin min back to idle value (3000)": true,
+   "all lines checksum-valid": true,
+   "validation-tool analyser reads firmware TI_ windows": true,
+   "validation-tool analyser: margin min -20 us, 1 negative, 1 long gap": true
+  },
+  "ti": {
+   "TI_SVC": [
+    "50167",
+    "4501",
+    "26",
+    ""
+   ],
+   "TI_MARGIN": [
+    "4294967256",
+    "2",
+    "1",
+    ""
+   ],
+   "TI_ISR": [
+    "182",
+    "26",
+    "7",
+    ""
+   ],
+   "TI_CB": [
+    "1",
+    "3504850",
+    "3504850",
+    "271032C8"
+   ],
+   "TI_INFO": [
+    "1",
+    "72000000",
+    "1",
+    ""
+   ]
+  },
+  "svc_instr": [
+   225,
+   226,
+   231,
+   225,
+   234,
+   225
+  ]
+ }
+}

@@ -2087,6 +2087,9 @@ static void __attribute__((unused)) crc8_update(uint8_t byte)
 #endif //ENABLE_PPM
 
 //Serial RX
+#ifdef P51_TIMING_INSTR
+	#define __irq_usart2 p51ti_usart2_body	// instrumented build: P51_timing_instr.h wraps this handler
+#endif
 #ifdef ENABLE_SERIAL
 	#ifdef ORANGE_TX
 		ISR(USARTC0_RXC_vect)

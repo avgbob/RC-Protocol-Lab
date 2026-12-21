@@ -27,7 +27,15 @@ VERSION = "p51-validation/1"
 IMAGES = {"usbctl1": ("P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",          # stage name kept; image is USBCTL2
                       "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2", 67916),
           "tfix1": ("P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
-                    "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b", 63076)}
+                    "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b", 63076),
+          # instrumented timing builds (takeover/timing/TIMING_INSTRUMENTATION.md): measurement only, never shipped
+          "ti-r2": ("P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+                    "20f286c9062d6b46bb418aa3704d5b833d6866f4074c8b5e5f1aad7a52fe80f9", 63708),
+          "ti-tfix1": ("P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+                       "7a81a75e2d597a916eba26e99acbf7fb8b2278d01cf67e9c56dc03d3ff26c7d0", 63708),
+          "ti-usbctl2": ("P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+                         "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd", 68564)}
+TI_STAGES = ("ti-r2", "ti-tfix1", "ti-usbctl2")
 # R2 hardware baseline, recomputed with this tool's analyser from the preserved raw capture (not re-run):
 # p51-v13/r2-research/evidence/R2-bind-load-rx00-20261220-231839/usb.raw (RX00, option 0, Bind, 60 s, aircraft not bound)
 R2_BASELINE = {"capture": "R2-bind-load-rx00-20261220-231839", "a0_intervals": 2829, "a0_median_us": 15910,
@@ -38,7 +46,7 @@ R2_BASELINE = {"capture": "R2-bind-load-rx00-20261220-231839", "a0_intervals": 2
 CRIT = {"guard_us": 1500, "margin_min_us": 500, "service_p99_us_limit": 500,
         "service_max_us_target": 500, "service_max_us_limit": 1000, "late_max_us_bind_limit": 65,
         "late_max_us_idle_limit": 10, "min_a0_intervals": 1500, "a0_median_tol_us": 3, "load_seconds": 60,
-        "idle_seconds": 60, "status_period_s": 0.1, "veto_wait_s": 30, "reconnect_wait_s": 30}
+        "idle_seconds": 60, "status_period_s": 0.1, "clock_agree_us": 3, "veto_wait_s": 30, "reconnect_wait_s": 30}
 
 
 # ---------------------------------------------------------------------------------------------- analysis
@@ -65,6 +73,60 @@ def analyse(p_lines, replies=()):
             "a0_one_period_late": a0.get("one_period_late", 0),
             "a0_done": kinds.get("A0_TX_DONE", 0), "a0_timeout": kinds.get("A0_TX_TIMEOUT", 0),
             "z_replies": len(replies)}
+
+
+CYC_PER_US = 72.0
+TI_KINDS = ("TI_SVC", "TI_MARGIN", "TI_ISR", "TI_CB", "TI_INFO")
+
+
+def _s32(v):
+    v = int(v) & 0xFFFFFFFF
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
+def ti_analyse(p_lines):
+    """Per-window timing from an instrumented image: each LOG_TIMING is followed (after LOG_COUNTS) by TI_SVC..TI_INFO
+    for the same interval. Cycles are DWT counts at 72 MHz (13.9 ns); margins are TIMER2 ticks (0.5 us)."""
+    rec = [l.split(",") for l in p_lines]
+    windows, cur, last_tick = [], None, None
+    for f in rec:
+        if len(f) < 7: continue
+        ev = f[3]
+        if ev == "LOG_TIMING":
+            tick = int(f[2])
+            cur = {"log_service_max_us": int(f[4]), "log_p99_us": int(f[5]), "log_late_max_us": int(f[6]),
+                   "span_us": (tick - last_tick) & 0xFFFFFFFF if last_tick is not None else None}
+            last_tick = tick; windows.append(cur)
+        elif ev in TI_KINDS and cur is not None:
+            cur[ev] = f[4:8]
+    full = [w for w in windows if all(k in w for k in TI_KINDS)]
+    rows = []
+    for w in full:
+        s, m, i, c, info = (w[k] for k in TI_KINDS)
+        span = w["span_us"]
+        rows.append({
+            "svc_wall_max_us": round(int(s[0]) / CYC_PER_US, 2), "svc_excl_max_us": round(int(s[1]) / CYC_PER_US, 2),
+            "svc_calls": int(s[2]), "log_service_max_us": w["log_service_max_us"],
+            "margin_min_us": None if _s32(m[0]) == 0x7FFFFFFF else _s32(m[0]) / 2, "margin_lt100": int(m[1]),
+            "margin_neg": int(m[2]), "isr_us": round(int(i[0]) / CYC_PER_US, 1), "isr_max_us": round(int(i[1]) / CYC_PER_US, 2),
+            "isr_n": int(i[2]), "isr_share": round(int(i[0]) / CYC_PER_US / span, 5) if span else None,
+            "long_gaps": int(c[0]), "max_gap_ms": round(int(c[1]) / CYC_PER_US / 1000, 3),
+            "first_long_gap_ms": round(int(c[2]) / CYC_PER_US / 1000, 3) if int(c[0]) else None,
+            "first_long_gap_cnt_ccr1": c[3] or None, "probe_cyc": int(info[0]), "clock_hz": int(info[1]),
+            "version": int(info[2])})
+    margins = [r["margin_min_us"] for r in rows if r["margin_min_us"] is not None]
+    agree = [abs(r["svc_wall_max_us"] - r["log_service_max_us"]) for r in rows if r["svc_calls"]]
+    return {"windows": len(rows), "timing_reports": len(windows), "rows": rows,
+            "svc_wall_max_us": max((r["svc_wall_max_us"] for r in rows), default=None),
+            "svc_excl_max_us": max((r["svc_excl_max_us"] for r in rows), default=None),
+            "margin_min_us": min(margins, default=None),
+            "margin_lt100": sum(r["margin_lt100"] for r in rows), "margin_neg": sum(r["margin_neg"] for r in rows),
+            "long_gaps": sum(r["long_gaps"] for r in rows),
+            "isr_share_max": max((r["isr_share"] for r in rows if r["isr_share"] is not None), default=None),
+            "isr_max_us": max((r["isr_max_us"] for r in rows), default=None),
+            "dwt_vs_timer2_max_abs_us": round(max(agree), 2) if agree else None,
+            "probe_cyc": max((r["probe_cyc"] for r in rows), default=None),
+            "reporting_ok": bool(rows) and all(r["version"] == 1 and r["clock_hz"] == 72000000 for r in rows)}
 
 
 def window(link, since_p):
@@ -113,15 +175,23 @@ class SelftestTransport(L.ModelTransport):
     """Model + LOG_TIMING each second + an A0 bind schedule while the simulated operator holds Bind.
     `wraps` inserts one-period-late A0 intervals at that rate (to test the analyser against R2-like data)."""
 
-    def __init__(self, wraps=0.0, **kw):
+    def __init__(self, wraps=0.0, ti=False, **kw):
         super().__init__(**kw); self.binding_load = False; self.next_a0 = None; self.wraps = wraps; self.n = 0
-        self.a0n = 0
+        self.a0n = 0; self.ti = ti; self.ti_gaps = 0
 
     def _step(self):
         super()._step()
         if int(round(self.t * 100)) % 100 == 0:        # once per second, like R2's LOG_TIMING (illustrative values)
-            self._plog("LOG_TIMING", 230 if self.binding_load else 200, 400 if self.binding_load else 200,
-                       40 if self.binding_load else 5)
+            svc = 230 if self.binding_load else 200
+            self._plog("LOG_TIMING", svc, 400 if self.binding_load else 200, 40 if self.binding_load else 5)
+            if self.ti:                                 # instrumented image: TI_ records for the same window (illustrative)
+                us = int(self.t * 1e6)
+                self._rec(us, "TI_SVC", svc * 72 + 50, svc * 72 - 400, 120)
+                self._rec(us, "TI_MARGIN", 2 * (1500 - svc - 20), 0, 0)
+                self._rec(us, "TI_ISR", 72 * 9000, 72 * 9, 3800)
+                g, self.ti_gaps = self.ti_gaps, 0
+                self._rec(us, "TI_CB", g, 72 * (15910 + (32768 if g else 0)), 72 * (15910 + 32768) if g else 0)
+                self._rec(us, "TI_INFO", 1, 72000000, 1)
         if self.binding_load:
             us = int(self.t * 1e6)
             if self.next_a0 is None: self.next_a0 = us
@@ -130,6 +200,7 @@ class SelftestTransport(L.ModelTransport):
                 self._rec(self.next_a0 + 200, "A0_TX_DONE" if self.a0n % 2 else "A0_TX_TIMEOUT", self.a0n, 200)
                 self.n += 1
                 late = self.wraps and (self.n % max(1, int(1 / self.wraps)) == 0)
+                if late: self.ti_gaps += 1
                 self.next_a0 += 15910 + (32768 if late else 0)
 
     def _rec(self, us, ev, a, b=0, c=0):
@@ -351,6 +422,64 @@ def stage_tfix1(link, op, st):
              f"bad {link.bad_lines}, dropped {a['log_dropped']}, seq gaps {a['record_seq_gaps']}", "0 bad, 0 dropped")
 
 
+def stage_timing(kind):
+    """Passive capture on an instrumented image (nothing is written to the port, also for USBCTL2-TI: control stays
+    idle without a HELLO). 60 s idle, then 60 s bind load. Measurement only; the instrumented images are not
+    candidates for anything. Criteria: takeover/timing/TIMING_INSTRUMENTATION.md."""
+    expect_lost = kind in ("ti-r2", "ti-usbctl2")      # no TIMER2 fix in these two images
+
+    def run(link, op, st):
+        mark = len(link.p_lines)
+        op.act("Leave the transmitter on the P51 model (MULTI, SGF22, F35, RX 00, Option 2), External RF ON, press nothing "
+               "(aircraft stays OFF). Wait one minute.")
+        link.pump(CRIT["idle_seconds"])
+        idle_lines = window(link, mark); mark2 = len(link.p_lines)
+        op.act("Press BIND at the radio and keep it in bind for the next minute (aircraft stays OFF). Same as the R2 capture.")
+        link.pump(CRIT["load_seconds"])
+        load_lines = window(link, mark2)
+        a = analyse(load_lines, link.replies)
+        ti_idle, ti_load = ti_analyse(idle_lines), ti_analyse(load_lines)
+        st.data.update(load=a, ti_idle={k: v for k, v in ti_idle.items() if k != "rows"},
+                       ti_load={k: v for k, v in ti_load.items() if k != "rows"},
+                       ti_rows={"idle": ti_idle["rows"], "load": ti_load["rows"]})
+        both = [ti_idle, ti_load]
+        st.check("M1", "instrumented image reporting (TI_ records, version 1, 72 MHz) in every window",
+                 all(x["reporting_ok"] and x["windows"] >= x["timing_reports"] - 2 for x in both),
+                 f"idle {ti_idle['windows']}/{ti_idle['timing_reports']}, load {ti_load['windows']}/{ti_load['timing_reports']}",
+                 "all windows (first/last may be partial)")
+        st.check("M2", "nothing answers as a control module", a["z_replies"] == 0, a["z_replies"], "0 Z lines")
+        st.check("M3", "bind load present", a["a0_intervals"] >= CRIT["min_a0_intervals"], a["a0_intervals"],
+                 f">= {CRIT['min_a0_intervals']}")
+        st.check("M4", "probe overhead (CYCCNT read pair) small", (ti_load["probe_cyc"] or 99) <= 8,
+                 ti_load["probe_cyc"], "<= 8 cycles")
+        st.check("M5", "two clocks agree: DWT service max vs TIMER2 LOG_TIMING service max, every window",
+                 ti_load["dwt_vs_timer2_max_abs_us"] is not None and ti_load["dwt_vs_timer2_max_abs_us"] <= CRIT["clock_agree_us"],
+                 f"max |diff| {ti_load['dwt_vs_timer2_max_abs_us']} µs", f"<= {CRIT['clock_agree_us']} µs")
+        wall = max((x["svc_wall_max_us"] or 0) for x in both)
+        st.check("M6", "measured service wall time below the 1,500 µs guard", wall < CRIT["guard_us"],
+                 f"{wall} µs (exclusive of USART2 ISR {max((x['svc_excl_max_us'] or 0) for x in both)} µs)",
+                 f"< {CRIT['guard_us']} µs; target <= {CRIT['service_max_us_target']}")
+        mmin = min((x["margin_min_us"] for x in both if x["margin_min_us"] is not None), default=None)
+        st.check("M7", "measured callback margin at service exit", mmin is not None and mmin >= CRIT["margin_min_us"]
+                 and sum(x["margin_neg"] for x in both) == 0,
+                 f"min {mmin} µs, <100 µs {sum(x['margin_lt100'] for x in both)}, <0 {sum(x['margin_neg'] for x in both)}",
+                 f">= {CRIT['margin_min_us']} µs, none negative (bound 1,500 - service max is no longer assumed)")
+        gaps = ti_load["long_gaps"]
+        if expect_lost:
+            st.check("M8", "lost-compare detector agrees with the A0-interval method (no TIMER2 fix in this image)",
+                     gaps >= a["a0_one_period_late"] and (a["a0_one_period_late"] == 0 or gaps > 0),
+                     f"callback gaps >= 30 ms {gaps}; A0 one-period-late {a['a0_one_period_late']}/{a['a0_intervals']}",
+                     f"gaps >= A0 count (R2 baseline {R2_BASELINE['a0_one_period_late']}/{R2_BASELINE['a0_intervals']})")
+        else:
+            st.check("M8", "no lost compare with TIMER2 fix (both detectors)", gaps == 0 and a["a0_one_period_late"] == 0,
+                     f"callback gaps >= 30 ms {gaps}; A0 one-period-late {a['a0_one_period_late']}", "0 and 0")
+        st.check("M9", "USART2 RX interrupt share and maximum (reported)", None,
+                 f"share max {ti_load['isr_share_max']}, ISR max {ti_load['isr_max_us']} µs", "reported only")
+        st.check("M10", "capture integrity", link.bad_lines == 0 and a["log_dropped"] == 0,
+                 f"bad {link.bad_lines}, dropped {a['log_dropped']}, seq gaps {a['record_seq_gaps']}", "0 bad, 0 dropped")
+    return run
+
+
 # ---------------------------------------------------------------------------------------------- package
 def package(out):
     files = sorted(p for p in out.rglob("*") if p.is_file() and p.suffix != ".zip" and p.name != "SHA256SUMS.txt")
@@ -368,7 +497,7 @@ def run_stage(stage, a, out):
     stamp = time.strftime("%Y%m%d_%H%M%S")
     st = Stage(stage, sdir)
     if a.selftest:
-        t = SelftestTransport(wraps=a.selftest_wraps)
+        t = SelftestTransport(wraps=a.selftest_wraps, ti=stage in TI_STAGES)
         op = SimOperator(None, t)
     else:
         t = L.SerialTransport(a.port); op = Operator(None)
@@ -379,6 +508,8 @@ def run_stage(stage, a, out):
     try:
         if stage == "usbctl1":
             final = stage_usbctl1(link, op, st) or link
+        elif stage in TI_STAGES:
+            stage_timing(stage)(link, op, st)
         else:
             stage_tfix1(link, op, st)
     except KeyboardInterrupt:
@@ -408,14 +539,15 @@ def run_stage(stage, a, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True); g.add_argument("--port"); g.add_argument("--selftest", action="store_true")
-    ap.add_argument("--stage", choices=["usbctl1", "tfix1", "all"], required=True)
+    ap.add_argument("--stage", choices=["usbctl1", "tfix1", *TI_STAGES, "all", "timing-all"], required=True)
     ap.add_argument("--image", help="the .bin file you flashed (its SHA-256 is recorded and checked)")
     ap.add_argument("--out", default="validation"); ap.add_argument("--selftest-wraps", type=float, default=0.0)
     a = ap.parse_args()
-    if a.stage == "all" and not a.selftest:
-        ap.error("--stage all is selftest only: each hardware stage needs its own flash")
+    if a.stage in ("all", "timing-all") and not a.selftest:
+        ap.error(f"--stage {a.stage} is selftest only: each hardware stage needs its own flash")
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    results = [run_stage(s, a, out) for s in (["usbctl1", "tfix1"] if a.stage == "all" else [a.stage])]
+    stages = {"all": ["usbctl1", "tfix1"], "timing-all": list(TI_STAGES)}.get(a.stage, [a.stage])
+    results = [run_stage(s, a, out) for s in stages]
     z = package(out)
     print(f"\nEvidence package: {z}\nSHA-256 {hashlib.sha256(z.read_bytes()).hexdigest()}")
     sys.exit(0 if all(r["verdict"] == "PASS" for r in results) else 1)
