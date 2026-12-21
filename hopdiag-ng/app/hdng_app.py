@@ -262,6 +262,16 @@ def api(method, path, q, body):
                 raise ApiError("invalid event filter")
             return P51.view_session(st.open(p[2]).session(p[3]), limit=limit, after=after, event=event)
         raise ApiError("unknown P51 route", 404)
+    if p[:1] == ["hopdiag-log"] and not APP.get("contributor"):
+        import hopdiag_log_analyze as HA  # noqa: PLC0415
+        if p == ["hopdiag-log", "compatibility"] and method == "GET":
+            return HA.compatibility()
+        if p == ["hopdiag-log", "analyze"] and method == "POST":
+            try:
+                return HA.analyze_capture(body.get("lines", ""), body.get("confirm", ""))
+            except HA.AnalyzeError as exc:
+                raise ApiError(str(exc), exc.status)
+        raise ApiError("unknown hopdiag log route", 404)
     if APP.get("contributor"):
         # the contributor recorder: receive-only routes only (no TX service, no MPM-v2 bench, no imports)
         if p and p[0] == "contrib":

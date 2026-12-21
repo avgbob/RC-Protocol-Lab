@@ -39,7 +39,7 @@ svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10
  <h1>HOPDIAG-NG Collections</h1>
  <span class="badge b-rx" title="This application can only configure a receiver and read captured data. It has no transmit, bind or replay function.">RECEIVE-ONLY</span>
  <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
- <nav aria-label="Main"><a href="#/">Collections</a><a href="/p51">P51 R2 workflow</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
+ <nav aria-label="Main"><a href="#/">Collections</a><a href="#/analyze">Log analysis</a><a href="/p51">P51 R2 workflow</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
  <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
  <span class="mut small">__VERSION__ · candidate, not hardware-validated</span>
 </header>
@@ -59,7 +59,7 @@ function go(h){location.hash=h;}
 window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
- try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
+ try{if(!h.length)await home();else if(h[0]==="analyze")await hopdiagAnalyze();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
   else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
 /* ---------------------------------------------------------------- hardware check */
@@ -97,6 +97,35 @@ async function home(){const {collections}=await api("collections");const showArc
  $("#arch").onchange=e=>{sessionStorage.setItem("arch",e.target.checked?"1":"0");route();};
  $("#newc").onsubmit=act(async()=>{const c=await api("collections","POST",{name:$("#nn").value,description:$("#nd").value});go("#/c/"+c.id);});
  if($("#try"))$("#try").onclick=act(async()=>{const c=await api("collections","POST",{name:"Simulated transmitter (demo)",description:"Hardware-free walk-through",controls:[["throttle","oneway"],["steering","centred"]]});sessionStorage.setItem("wizard","sim");go("#/c/"+c.id);});}
+/* ---------------------------------------------------------------- existing hopdiag log analyzers */
+async function hopdiagAnalyze(){
+ const compat=await api("hopdiag-log/compatibility");
+ const rows=compat.builds.map(b=>`<tr><td>${esc(b.build)}</td><td><code>${esc(b.hd)}</code>${b.hd_sha256?`<br><span class="small mut">${esc(b.hd_sha256.slice(0,16))}…</span>`:`<br><span class="badge b-bad">file missing</span>`}</td><td>${b.sr?`<code>${esc(b.sr)}</code>`:"not in this version"}</td><td class="small">${esc(b.note)}</td></tr>`).join("");
+ main.innerHTML=`<h2>Hopdiag log analysis</h2>
+ <p>This submits a log you already have to the existing Python analyzer for the build named in that log. It does not open a serial port and it does not send a command. There is no default build: a log without a recognised H-line token is refused, including a refusal to assume 3.1.</p>
+ <div class="note" role="note"><b>Not hardware-validated.</b> A result here is the analyzer's report on the file you submitted. It is not a bench result.</div>
+ <table><thead><tr><th scope="col">Build token</th><th scope="col">f35hd_analyze.py</th><th scope="col">f35sr_analyze.py</th><th scope="col">Compatibility</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="small mut">Identical f35hd copies: ${compat.identical_f35hd_copies.map(g=>esc(g.join(", "))).join("; ")||"none"}.</p>
+ <form class="card" id="ha"><h3>Submit a capture</h3>
+  <label for="haf">Log file</label><input type="file" id="haf" accept=".lines,.raw,.txt,.log,text/plain" required>
+  <label for="hac">Authorization</label><input type="text" id="hac" size="52" required autocomplete="off" spellcheck="false" placeholder="${esc(compat.authorization)}">
+  <p class="small mut">Type exactly: I authorize analysis of this capture</p>
+  <p><button>Analyze</button></p></form>
+ <div id="haout" aria-live="polite"></div>`;
+ $("#ha").onsubmit=act(async()=>{
+  const file=$("#haf").files[0]; if(!file) throw new Error("choose a capture file");
+  const lines=await file.text();
+  const local=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(lines));
+  const localHex=[...new Uint8Array(local)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  $("#haout").innerHTML=`<p class="small">Submitted SHA-256 <code>${localHex}</code>. Waiting for the analyzer.</p>`;
+  let r; try{ r=await api("hopdiag-log/analyze","POST",{lines, confirm:$("#hac").value}); }
+  catch(e){ $("#haout").innerHTML=`<div class="err" role="alert"><b>The analyzer did not return a report.</b> ${esc(e.message)}<br><span class="small">The file's SHA-256 is still <code>${localHex}</code>. Change nothing about the file and submit it again when the service is available.</span></div>`; return; }
+  const same=r.capture_sha256===localHex;
+  const sr=r.retain_one?`<h3>Retain-one analyzer</h3><p class="small"><code>${esc(r.retain_one.tool)}</code> exit ${esc(r.retain_one.exitCode)}</p><pre>${esc(r.retain_one.report||r.retain_one.stderr||"")}</pre>`:"";
+  $("#haout").innerHTML=`<div class="card"><p><b>${esc(r.crossCheck||"No cross-check line")}</b></p>
+   <p class="small">Build ${esc(r.build)} · <code>${esc(r.tool)}</code><br>Analyzer SHA-256 <code>${esc(r.tool_sha256)}</code><br>Capture SHA-256 <code>${esc(r.capture_sha256)}</code> ${same?'<span class="badge b-ok">matches the file</span>':'<span class="badge b-bad">does not match the file</span>'} · exit ${esc(r.exitCode)}</p>
+   <pre>${esc(r.report)}</pre>${r.stderr?`<p class="small mut">${esc(r.stderr)}</p>`:""}${sr}</div>`;
+ });}
 /* ---------------------------------------------------------------- generic guided experiment definitions */
 async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);const {collections}=await api("collections");
  const key=`hdng-experiment-session-${id}`;let liveRef=localStorage.getItem(key);
