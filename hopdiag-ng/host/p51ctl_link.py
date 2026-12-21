@@ -461,7 +461,7 @@ class ModelTransport:
     veto, USB loss and binding. Protocol restarts emit EPOCH and IDENT records like R2's logger. `chunk` splits
     output into pieces of that many bytes to exercise reassembly."""
 
-    def __init__(self, option=2, edgetx=0, chunk=None, tick_s=0.01):
+    def __init__(self, option=2, edgetx=0, chunk=None, tick_s=0.01, variant="c2"):
         here = Path(__file__).resolve().parent
         for tools in (here.parents[1] / "hopdiag-usb-audit" / "tools", here):   # repository, or a flat package
             if (tools / "p51ctl_model.py").is_file():
@@ -470,7 +470,7 @@ class ModelTransport:
                 break
         import p51ctl_model as M
         self.M = M
-        self.module = M.Module()
+        self.module = M.Module(variant)       # "c3x": the experimental USB connection latch
         self.module.option = option
         self.module.edgetx = edgetx
         self.module.init_preset(edgetx, False)
@@ -493,6 +493,13 @@ class ModelTransport:
         self.pending += out.encode("latin-1")
 
     def write(self, data): self.module.feed(data)
+
+    def reopen(self):
+        """Port closed and reopened at once: the host's unsent data is gone, DTR falls and rises between two
+        service calls (what a fast close/open does); c3x latches the rise."""
+        if hasattr(self.module, "dtr_rise"):
+            self.module.dtr_rise()
+        self.pending = b""
 
     def read(self):
         self.t += self.tick

@@ -41,11 +41,38 @@ TI_STAGES = ("ti-r2", "ti-tfix1", "ti-usbctl2")
 # gated: it talks to the control interface, so it runs only after a separate reviewer has accepted USBCTL2.
 IMAGES["ti-usbctl2-load"] = IMAGES["ti-usbctl2"]
 GATED = {"ti-usbctl2-load": "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"}
+# c3x (experimental successor; takeover/verification/RECONNECT_LATCH_C3X.md). Its stages are gated on a separate
+# reviewer's ACCEPT for c3x r4, so the operator never flashes it before review.
+C3X_SHA = "8ee0df3568e75436421821a7593ab8c24836327817848ff6b70f71ceaa6a4aed"
+C3X_FW = "p51r2c3x"
+IMAGES["c3x"] = ("P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin", C3X_SHA, 68412)
+IMAGES["ti-c3x"] = ("P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
+                    "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d", 69052)
+IMAGES["ti-c3x-load"] = IMAGES["ti-c3x"]
+GATED.update({"c3x": C3X_SHA, "ti-c3x": C3X_SHA, "ti-c3x-load": C3X_SHA})
 # Instrumentation overhead, validated on hardware: LOG_TIMING's service maximum is measured by TIMER2 in the
 # uninstrumented image and in its TI build alike. Same procedure, same session => the difference of the per-window
 # medians under bind load bounds the probe cost. Emulated estimate: 44-45 instructions = 0.6-1.25 us per call.
 OVERHEAD_PAIRS = (("tfix1", "ti-tfix1"), ("usbctl1", "ti-usbctl2"))
-OVERHEAD_LIMIT_US = 5          # estimate (<= 1.25 us) + TIMER2 0.5 us ticks + window-to-window jitter
+# Measured on the preserved R2 bind-load capture (55 windows): per-window service max 169-234 us (median 222, IQR
+# 212-225); two resamples of identical conditions differ in median by +-5 us (95 %), the capture's halves by 8 us.
+# A +-5 us cross-run criterion is therefore at the noise floor and cannot resolve a ~1 us overhead. The primary
+# criterion is PAIRED, per window, inside one TI capture: TIMER2 LOG_TIMING max (includes the probe calls) minus DWT
+# wall max (excludes them) = probe cost on the same calls, no between-run noise (M11). The cross-image comparison stays
+# as a gross-overhead guard with a bootstrap interval.
+OVERHEAD_LIMIT_US = 15         # cross-image guard: 95 % CI of the median difference must stay below this
+PAIRED_MEDIAN_US = (-1.0, 3.0) # TIMER2 truncation (< 1 us) and the probe calls (0.6-1.25 us estimated)
+PAIRED_P90_US = 4.0
+
+
+def pct(xs, f):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(round(f * (len(xs) - 1))))] if xs else None
+
+
+def dist(xs):
+    xs = [x for x in xs if x is not None]
+    return {"n": len(xs), "min": pct(xs, 0), "p10": pct(xs, .1), "p50": pct(xs, .5), "p90": pct(xs, .9), "max": pct(xs, 1)} if xs else {"n": 0}
 # R2 hardware baseline, recomputed with this tool's analyser from the preserved raw capture (not re-run):
 # p51-v13/r2-research/evidence/R2-bind-load-rx00-20261220-231839/usb.raw (RX00, option 0, Bind, 60 s, aircraft not bound)
 R2_BASELINE = {"capture": "R2-bind-load-rx00-20261220-231839", "a0_intervals": 2829, "a0_median_us": 15910,
@@ -126,6 +153,7 @@ def ti_analyse(p_lines):
             "first_long_gap_cnt_ccr1": c[3] or None, "probe_cyc": int(info[0]), "clock_hz": int(info[1]),
             "version": int(info[2])})
     margins = [r["margin_min_us"] for r in rows if r["margin_min_us"] is not None]
+    paired = [round(r["log_service_max_us"] - r["svc_wall_max_us"], 2) for r in rows if r["svc_calls"]]
     agree = [abs(r["svc_wall_max_us"] - r["log_service_max_us"]) for r in rows if r["svc_calls"]]
     return {"windows": len(rows), "timing_reports": len(windows), "rows": rows,
             "svc_wall_max_us": max((r["svc_wall_max_us"] for r in rows), default=None),
@@ -137,7 +165,11 @@ def ti_analyse(p_lines):
             "isr_max_us": max((r["isr_max_us"] for r in rows), default=None),
             "dwt_vs_timer2_max_abs_us": round(max(agree), 2) if agree else None,
             "probe_cyc": max((r["probe_cyc"] for r in rows), default=None),
-            "reporting_ok": bool(rows) and all(r["version"] == 1 and r["clock_hz"] == 72000000 for r in rows)}
+            "reporting_ok": bool(rows) and all(r["version"] == 1 and r["clock_hz"] == 72000000 for r in rows),
+            "dist": {"svc_wall_max_us": dist([r["svc_wall_max_us"] for r in rows]),
+                     "svc_excl_max_us": dist([r["svc_excl_max_us"] for r in rows]),
+                     "margin_min_us": dist(margins), "isr_share": dist([r["isr_share"] for r in rows]),
+                     "probe_paired_us": dist(paired)}}
 
 
 def acceptance_gate(stage, review_path):
@@ -146,18 +178,43 @@ def acceptance_gate(stage, review_path):
     if not need:
         return True, ""
     if not review_path or not Path(review_path).is_file():
-        return False, f"{stage} needs --accepted-review <the separate reviewer's verdict file> (USBCTL2 {need[:8]}…)"
+        return False, f"{stage} needs --accepted-review <the separate reviewer's verdict file> (image {need[:8]}…)"
     text = Path(review_path).read_text(errors="ignore")
     if need not in text or "ACCEPT" not in text or "REJECT" in text:
-        return False, f"{review_path} is not an ACCEPT verdict for USBCTL2 {need[:8]}…"
+        return False, f"{review_path} is not an ACCEPT verdict for image {need[:8]}…"
     return True, str(review_path)
 
 
-def stage_timing_load(link, op, st):
+def stage_c3x(link, op, st, reopen):
+    """The USBCTL check set against c3x's identity, then the latch on hardware: a line left unread, the port closed
+    and reopened at once (DTR falls and rises within milliseconds), no stale reply, and NEED_HELLO before HELLO."""
+    link.expect_fw = C3X_FW
+    saved = L.ACCEPTED_FW; L.ACCEPTED_FW = C3X_FW
+    try:
+        final = stage_usbctl1(link, op, st) or link
+    finally:
+        L.ACCEPTED_FW = saved
+    if any(c["verdict"] == "FAIL" for c in st.checks):
+        return final
+    final.transport.write((L.frame("71 HELLO") + "\r\n" + L.frame("77 STATUS") + "\r\n").encode())
+    new = reopen(final)
+    new.expect_fw = C3X_FW
+    r = new.send_raw(L.frame("5 SET preset RX01"), 5, timeout=1.0)
+    st.check("R1", "new connection refuses state-changing commands before HELLO", r is not None and r.code == "NEED_HELLO",
+             r and r.code, "NEED_HELLO")
+    info = new.open()
+    stale = [x.seq for x in new.replies if x.seq in (71, 77)]
+    st.check("R2", "fast close/reopen: nothing from the old connection answers on the new one", not stale and new.stale_replies == 0,
+             f"stale seqs {stale}, stale replies {new.stale_replies}, session {info['session']}", "none")
+    return new
+
+
+def stage_timing_load(link, op, st, expect_fw="p51r2c2"):
     """Control-command workload on USBCTL2-TI: HELLO, then STATUS every 100 ms for 60 s of bind load. No ARM, no SET,
     no APPLY: STATUS is read-only and is the most expensive reply. Criteria as M5-M8, on the loaded windows."""
+    link.expect_fw = expect_fw
     info = link.open()
-    st.check("L1", "module is the USBCTL2 build (fw p51r2c2)", info["fw"] == "p51r2c2", info["fw"], "p51r2c2")
+    st.check("L1", f"module is the expected control build (fw {expect_fw})", info["fw"] == expect_fw, info["fw"], expect_fw)
     op.act("Press BIND on the radio now (aircraft stays OFF; the module sends A0 for up to a minute).")
     mark = len(link.p_lines); n0 = len(link.replies); end = link.transport.now() + CRIT["load_seconds"]; polls = 0
     while link.transport.now() < end:
@@ -192,10 +249,16 @@ def overhead_validation(out):
         sb = sorted((b["data"].get("load") or {}).get("service_max_series") or [])
         if not (sa and sb):
             rows.append({"pair": [ref, ti], "verdict": "NO DATA"}); continue
-        ma, mb = sa[len(sa) // 2], sb[len(sb) // 2]
-        rows.append({"pair": [ref, ti], "median_ref_us": ma, "median_ti_us": mb, "delta_us": mb - ma,
-                     "limit_us": OVERHEAD_LIMIT_US, "estimate_us": "0.6-1.25 per call (emulated)",
-                     "verdict": "PASS" if -OVERHEAD_LIMIT_US <= mb - ma <= OVERHEAD_LIMIT_US else "FAIL"})
+        import random, statistics
+        ma, mb = statistics.median(sa), statistics.median(sb)
+        rng = random.Random(51); boot = []
+        for _ in range(4000):
+            boot.append(statistics.median([rng.choice(sb) for _ in sb]) - statistics.median([rng.choice(sa) for _ in sa]))
+        boot.sort(); lo, hi = boot[int(.025 * len(boot))], boot[int(.975 * len(boot)) - 1]
+        rows.append({"pair": [ref, ti], "windows": [len(sa), len(sb)], "dist_ref_us": dist(sa), "dist_ti_us": dist(sb),
+                     "delta_median_us": mb - ma, "ci95_us": [lo, hi], "guard_us": OVERHEAD_LIMIT_US,
+                     "note": "between-run noise is about +-5 us (R2 capture); the probe cost itself is M11 (paired)",
+                     "verdict": "PASS" if hi <= OVERHEAD_LIMIT_US and lo >= -OVERHEAD_LIMIT_US else "FAIL"})
     (out / "overhead_validation.json").write_text(json.dumps(rows, indent=1) + "\n")
     return rows
 
@@ -497,7 +560,7 @@ def stage_timing(kind):
     """Passive capture on an instrumented image (nothing is written to the port, also for USBCTL2-TI: control stays
     idle without a HELLO). 60 s idle, then 60 s bind load. Measurement only; the instrumented images are not
     candidates for anything. Criteria: takeover/timing/TIMING_INSTRUMENTATION.md."""
-    expect_lost = kind in ("ti-r2", "ti-usbctl2")      # no TIMER2 fix in these two images
+    expect_lost = kind in ("ti-r2", "ti-usbctl2", "ti-c3x")   # no TIMER2 fix in these images
 
     def run(link, op, st):
         mark = len(link.p_lines)
@@ -546,6 +609,13 @@ def stage_timing(kind):
                      f"callback gaps >= 30 ms {gaps}; A0 one-period-late {a['a0_one_period_late']}", "0 and 0")
         st.check("M9", "USART2 RX interrupt share and maximum (reported)", None,
                  f"share max {ti_load['isr_share_max']}, ISR max {ti_load['isr_max_us']} µs", "reported only")
+        pr = (ti_idle["dist"]["probe_paired_us"], ti_load["dist"]["probe_paired_us"])
+        allp = [d for d in pr if d.get("n")]
+        st.check("M11", "probe overhead, paired per window (TIMER2 max - DWT max, same calls), idle and load",
+                 bool(allp) and all(PAIRED_MEDIAN_US[0] <= d["p50"] <= PAIRED_MEDIAN_US[1] and d["p90"] <= PAIRED_P90_US for d in allp),
+                 {"idle": pr[0], "load": pr[1]}, f"median in {PAIRED_MEDIAN_US} µs, p90 <= {PAIRED_P90_US} µs")
+        st.check("M12", "distributions over all windows (reported)", None,
+                 {"load": {k: ti_load["dist"][k] for k in ("svc_wall_max_us", "margin_min_us", "isr_share")}}, "reported only")
         st.check("M10", "capture integrity", link.bad_lines == 0 and a["log_dropped"] == 0,
                  f"bad {link.bad_lines}, dropped {a['log_dropped']}, seq gaps {a['record_seq_gaps']}", "0 bad, 0 dropped")
     return run
@@ -568,7 +638,8 @@ def run_stage(stage, a, out):
     stamp = time.strftime("%Y%m%d_%H%M%S")
     st = Stage(stage, sdir)
     if a.selftest:
-        t = SelftestTransport(wraps=a.selftest_wraps, ti=stage in TI_STAGES or stage in GATED)
+        t = SelftestTransport(wraps=a.selftest_wraps, ti=stage in TI_STAGES or stage in GATED,
+                              variant="c3x" if "c3x" in stage else "c2")
         op = SimOperator(None, t)
     else:
         t = L.SerialTransport(a.port); op = Operator(None)
@@ -579,10 +650,21 @@ def run_stage(stage, a, out):
     try:
         if stage == "usbctl1":
             final = stage_usbctl1(link, op, st) or link
-        elif stage in TI_STAGES:
+        elif stage in TI_STAGES or stage == "ti-c3x":
             stage_timing(stage)(link, op, st)
         elif stage == "ti-usbctl2-load":
             stage_timing_load(link, op, st)
+        elif stage == "ti-c3x-load":
+            stage_timing_load(link, op, st, expect_fw=C3X_FW)
+        elif stage == "c3x":
+            def reopen(old):
+                if a.selftest:
+                    old.transport.reopen(); return L.Link(old.transport, raw_sink=old.raw_sink, journal=old.journal,
+                                                          journal_log_lines=True, timeout=old.timeout)
+                port = old.transport.s.port; old.transport.close()
+                return L.Link(L.SerialTransport(port), raw_sink=old.raw_sink, journal=old.journal, journal_log_lines=True,
+                              timeout=old.timeout)
+            final = stage_c3x(link, op, st, reopen) or link
         else:
             stage_tfix1(link, op, st)
     except KeyboardInterrupt:
@@ -628,7 +710,7 @@ def main():
     results = [run_stage(s, a, out) for s in stages]
     ov = overhead_validation(out)
     for r in ov:
-        print(f"overhead {r['pair'][1]} vs {r['pair'][0]}: {r['verdict']}" + (f" (delta {r['delta_us']} us)" if "delta_us" in r else ""))
+        print(f"overhead {r['pair'][1]} vs {r['pair'][0]}: {r['verdict']}" + (f" (median delta {r['delta_median_us']} us, 95% CI {r['ci95_us']})" if "ci95_us" in r else ""))
     z = package(out)
     print(f"\nEvidence package: {z}\nSHA-256 {hashlib.sha256(z.read_bytes()).hexdigest()}")
     sys.exit(0 if all(r["verdict"] == "PASS" for r in results) else 1)

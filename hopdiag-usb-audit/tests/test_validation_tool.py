@@ -112,6 +112,10 @@ class TimingStages(unittest.TestCase):
         a = V.ti_analyse(lines)
         self.assertEqual(a["windows"], 3); self.assertEqual(a["long_gaps"], 0)
         self.assertAlmostEqual(a["svc_wall_max_us"], 230.56, places=1); self.assertEqual(a["margin_min_us"], 1200)
+        # paired probe cost: LOG_TIMING 230 us vs DWT 230.56 us -> -0.56 us, inside the M11 bounds; a 10 us gap is not
+        self.assertAlmostEqual(a["dist"]["probe_paired_us"]["p50"], -0.56, places=1)
+        lo, hi = V.PAIRED_MEDIAN_US
+        self.assertTrue(lo <= a["dist"]["probe_paired_us"]["p50"] <= hi); self.assertFalse(lo <= 10 <= hi)
 
     def test_launcher_package_and_tool_hashes_agree(self):
         import re
@@ -121,12 +125,15 @@ class TimingStages(unittest.TestCase):
         self.assertEqual(set(rows), set(V.IMAGES))
         for stage, (name, sha, size) in V.IMAGES.items():
             self.assertEqual(rows[stage], (name, sha, size), stage)
+        for s, d in (("c3x", "ctl3x-r4"), ("ti-c3x", "ctl3x-r4-ti")):
+            name, sha, size = V.IMAGES[s]; f = ROOT / "fw/images/experimental" / d / name
+            self.assertEqual((hashlib.sha256(f.read_bytes()).hexdigest(), f.stat().st_size), (sha, size), s)
         vj = json.loads((ROOT / "fw/images/timing/variants.json").read_text())
         by = {r["binary"]: r for r in vj}
         for s in V.TI_STAGES:
             name, sha, size = V.IMAGES[s]
             self.assertEqual((by[name]["sha256"], by[name]["bytes"]), (sha, size), s)
-        self.assertIn("ValidateSet(\"USBCTL1\", \"TFIX1\", \"TI-R2\", \"TI-TFIX1\", \"TI-USBCTL2\", \"TI-USBCTL2-LOAD\")", ps1)
+        self.assertIn("ValidateSet(\"USBCTL1\", \"TFIX1\", \"TI-R2\", \"TI-TFIX1\", \"TI-USBCTL2\", \"TI-USBCTL2-LOAD\", \"C3X\", \"TI-C3X\", \"TI-C3X-LOAD\")", ps1)
 
 
 class GatedLoadAndOverhead(unittest.TestCase):
@@ -145,14 +152,29 @@ class GatedLoadAndOverhead(unittest.TestCase):
             r = run("--selftest", "--stage", "ti-usbctl2-load", "--accepted-review", str(f), "--out", d)
             self.assertEqual(r.returncode, 0, r.stdout[-1500:])
 
+    def test_c3x_stages_gated_and_pass_selftest(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = run("--selftest", "--stage", "c3x", "--out", d)
+            self.assertEqual(r.returncode, 2)
+            f = Path(d) / "v.md"; f.write_text("Verdict: ACCEPT USBCTL2 5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2")
+            self.assertEqual(run("--selftest", "--stage", "c3x", "--accepted-review", str(f), "--out", d).returncode, 2,
+                             "a USBCTL2 verdict does not open the c3x stages")
+            f.write_text("Verdict: ACCEPT c3x r4 " + V.C3X_SHA)
+            for s in ("c3x", "ti-c3x", "ti-c3x-load"):
+                r = run("--selftest", "--stage", s, "--accepted-review", str(f), "--out", d)
+                self.assertEqual(r.returncode, 0, (s, r.stdout[-1500:]))
+            res = json.loads(sorted((Path(d) / "c3x").glob("result_*.json"))[-1].read_text())
+            ids = {c["id"]: c["verdict"] for c in res["checks"]}
+            self.assertEqual((ids.get("R1"), ids.get("R2")), ("PASS", "PASS"))
+
     def test_overhead_pass_and_fail(self):
         with tempfile.TemporaryDirectory() as d:
             for s in ("tfix1", "ti-tfix1"):
                 run("--selftest", "--stage", s, "--out", d)
             rows = json.loads((Path(d) / "overhead_validation.json").read_text())
             row = next(r for r in rows if r["pair"] == ["tfix1", "ti-tfix1"])
-            self.assertEqual(row["verdict"], "PASS"); self.assertEqual(row["delta_us"], 0)
-            # an instrumented build 20 us slower per window fails the check
+            self.assertEqual(row["verdict"], "PASS"); self.assertEqual(row["delta_median_us"], 0)
+            # an instrumented build 20 us slower per window fails the gross-overhead guard
             f = sorted((Path(d) / "ti-tfix1").glob("result_*.json"))[-1]
             res = json.loads(f.read_text()); res["data"]["load"]["service_max_series"] = [x + 20 for x in res["data"]["load"]["service_max_series"]]
             f.write_text(json.dumps(res))

@@ -40,6 +40,18 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## Operator decisions of 12:07: c3x preferred experimental successor; matrix and overhead revised
+
+- **c3x r4** `8ee0df35…` (`fw/images/experimental/ctl3x-r4`). r1 is preserved as a negative control.
+  - Pre-review hardening found and fixed **three defects** (r2 pending reply, r3 bus reset, r4 rise during a poll).
+  - Evidence: the harness and the model cover c3x; the 44-test corpus and a 600-stream differential agree; 12 adversarial and concurrency tests run on libmaple's **real** receive code.
+  - Cost vs USBCTL2: +496 B flash, +24 B RAM, +8 B stack, +4 % worst call, 63-instruction masked window.
+  - Build: integrates through `arduino-cli --build-property` with no libmaple fork.
+  - Details: `takeover/verification/RECONNECT_LATCH_C3X.md`. **Not accepted; USBCTL2 stays the reference.**
+- **Instrumented c3x** `cea5b892…` (`experimental/ctl3x-r4-ti`): instrumentation kept separate from the functional change.
+- **Hardware matrix:** if review accepts c3x, USBCTL2 is not flashed (4 flashes + restore). Stages `C3X`, `TI-C3X` and `TI-C3X-LOAD` are gated on an ACCEPT for c3x's hash.
+- **The 5 µs criterion was not supported** (R2 data: ±5 µs between-run noise). Replaced by M11, a paired per-window probe cost inside one capture, plus a ±15 µs bootstrap guard and distributions (M12). See TIMING_INSTRUMENTATION §11.
+
 ## Timing follow-up (2026-12-21, 11:45 request)
 
 - **Overhead validation on hardware:** `overhead_validation.json` compares the reference and TI builds (median per-window `LOG_TIMING` service max under bind load; |Δ| ≤ 5 µs).
@@ -122,7 +134,7 @@ The independent review's first statement, "the GUI does not use the protocol", w
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `b6b64ab66410463d321d6ef551a3b1f1a489042ff8a034050686280ca9f05041` | 462,759 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
+| `dist/P51-Hardware-Validation-Package.zip` | `1133230e5d44a73a19c34cf2e763f91ed753ab64f802926714500ed4217c28b9` | 569,574 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
 | `dist/RC-Protocol-Lab-GUI-review.zip` | `21efe3768aebca7bbbab01b6336119fee33ec1ff4e2af1ca27a3c4e2c9f64ffe` | 16,285,733 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |

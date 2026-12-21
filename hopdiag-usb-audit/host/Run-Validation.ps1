@@ -11,7 +11,7 @@
 # Both stages write into the same .\validation folder; the last run leaves .\validation\P51-validation-evidence.zip,
 # the single file to return. Uses the bundled pyserial: no pip install. Procedure: HARDWARE_VALIDATION_PLAN.md.
 param(
-    [ValidateSet("USBCTL1", "TFIX1", "TI-R2", "TI-TFIX1", "TI-USBCTL2", "TI-USBCTL2-LOAD")][string]$Stage,
+    [ValidateSet("USBCTL1", "TFIX1", "TI-R2", "TI-TFIX1", "TI-USBCTL2", "TI-USBCTL2-LOAD", "C3X", "TI-C3X", "TI-C3X-LOAD")][string]$Stage,
     [string]$AcceptedReview = "",
     [string]$Port = "",
     [switch]$SelfTest,
@@ -25,6 +25,9 @@ $images = @{
     "TI-R2"      = @{ File = "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";         Sha = "20f286c9062d6b46bb418aa3704d5b833d6866f4074c8b5e5f1aad7a52fe80f9"; Bytes = 63708 }
     "TI-TFIX1"   = @{ File = "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";   Sha = "7a81a75e2d597a916eba26e99acbf7fb8b2278d01cf67e9c56dc03d3ff26c7d0"; Bytes = 63708 }
     "TI-USBCTL2" = @{ File = "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd"; Bytes = 68564 }
+    "C3X"        = @{ File = "P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin";     Sha = "8ee0df3568e75436421821a7593ab8c24836327817848ff6b70f71ceaa6a4aed"; Bytes = 68412 }   # gated: -AcceptedReview
+    "TI-C3X"     = @{ File = "P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin"; Sha = "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d"; Bytes = 69052 }   # gated
+    "TI-C3X-LOAD" = @{ File = "P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin"; Sha = "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d"; Bytes = 69052 }   # gated
     "TI-USBCTL2-LOAD" = @{ File = "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd"; Bytes = 68564 }   # gated: -AcceptedReview
 }
 
@@ -51,10 +54,12 @@ if ($Port -notmatch '^COM\d{1,3}$') { Write-Host "Give -Port COMn (Device Manage
 
 # The image you flashed must be exactly this one.
 $img = $images[$Stage]
-$path = @((Join-Path $here "images\$($img.File)"), (Join-Path $here "..\fw\images\ctl-on-c2\$($img.File)"),
+$path = @((Join-Path $here "images\$($img.File)"), (Join-Path $here "images\c3x\$($img.File)"), (Join-Path $here "..\fw\images\ctl-on-c2\$($img.File)"),
           (Join-Path $here "..\fw\images\tfix\$($img.File)"), (Join-Path $here "..\fw\images\timing\r2-ti\$($img.File)"),
           (Join-Path $here "..\fw\images\timing\tfix-ti\$($img.File)"),
-          (Join-Path $here "..\fw\images\timing\ctl-ti\$($img.File)")) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          (Join-Path $here "..\fw\images\timing\ctl-ti\$($img.File)"),
+          (Join-Path $here "..\fw\images\experimental\ctl3x-r4\$($img.File)"),
+          (Join-Path $here "..\fw\images\experimental\ctl3x-r4-ti\$($img.File)")) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $path) { Write-Host "Image $($img.File) not found next to this script." -ForegroundColor Red; exit 2 }
 $sha = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
 $len = (Get-Item $path).Length
