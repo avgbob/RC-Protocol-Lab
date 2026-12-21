@@ -1,0 +1,137 @@
+{
+ "20261221_065419_104691": {
+  "variant_logged": "stock-handshake",
+  "identity": "41000F",
+  "records": 62,
+  "bad_lines": 0,
+  "observation": "",
+  "op_replies": 0,
+  "A1_SEND": {
+   "intervals": 26,
+   "median_us": 15910.0,
+   "min": 15907,
+   "max": 15913,
+   "one_period_late": 0,
+   "other_outliers": []
+  },
+  "A0_LISTEN": {
+   "intervals": 11,
+   "median_us": 31819,
+   "min": 31751,
+   "max": 8414090,
+   "one_period_late": 0,
+   "other_outliers": [
+    8414090
+   ]
+  }
+ },
+ "20261221_071140_143429": {
+  "variant_logged": "confirm-listen",
+  "identity": null,
+  "records": 0,
+  "bad_lines": 0,
+  "observation": "no reactions from plane, F22 selected as no F35 available",
+  "op_replies": 0,
+  "A1_SEND": {
+   "intervals": 0
+  },
+  "A0_LISTEN": {
+   "intervals": 0
+  }
+ },
+ "20261221_072200_880764": {
+  "variant_logged": "stock-handshake",
+  "identity": "41000F",
+  "records": 28,
+  "bad_lines": 0,
+  "observation": "nothing happened,plane LED continued flashing slowly",
+  "op_replies": 0,
+  "A1_SEND": {
+   "intervals": 13,
+   "median_us": 15910,
+   "min": 15906,
+   "max": 15914,
+   "one_period_late": 0,
+   "other_outliers": []
+  },
+  "A0_LISTEN": {
+   "intervals": 4,
+   "median_us": 31839.5,
+   "min": 31781,
+   "max": 48378,
+   "one_period_late": 0,
+   "other_outliers": [
+    48378
+   ]
+  }
+ },
+ "20261221_072903_932161": {
+  "variant_logged": "confirm-listen",
+  "identity": "41000F",
+  "records": 32,
+  "bad_lines": 0,
+  "observation": "",
+  "op_replies": 0,
+  "A1_SEND": {
+   "intervals": 13,
+   "median_us": 15910,
+   "min": 15609,
+   "max": 15913,
+   "one_period_late": 0,
+   "other_outliers": [
+    15609
+   ]
+  },
+  "A0_LISTEN": {
+   "intervals": 0
+  }
+ },
+ "20261221_092503_073326": {
+  "variant_logged": "stock-handshake",
+  "identity": "080014",
+  "records": 2022,
+  "bad_lines": 1,
+  "observation": "Board LED went solid, plane bound, motor and control surfaces work in correct direction. P51_V13_STOCK_ID_AETR.bin",
+  "op_replies": 2002,
+  "A1_SEND": {
+   "intervals": 13,
+   "median_us": 15910,
+   "min": 15662,
+   "max": 15913,
+   "one_period_late": 0,
+   "other_outliers": []
+  },
+  "A0_LISTEN": {
+   "intervals": 1,
+   "median_us": 31790,
+   "min": 31790,
+   "max": 31790,
+   "one_period_late": 0,
+   "other_outliers": []
+  }
+ },
+ "20261221_093120_059755": {
+  "variant_logged": "stock-handshake",
+  "identity": "41000F",
+  "records": 24,
+  "bad_lines": 0,
+  "observation": "P51_V13_GENERATED_AETR, no bind, board light slowly blinking",
+  "op_replies": 0,
+  "A1_SEND": {
+   "intervals": 13,
+   "median_us": 15910,
+   "min": 15661,
+   "max": 15912,
+   "one_period_late": 0,
+   "other_outliers": []
+  },
+  "A0_LISTEN": {
+   "intervals": 3,
+   "median_us": 31820,
+   "min": 31789,
+   "max": 31822,
+   "one_period_late": 0,
+   "other_outliers": []
+  }
+ }
+}
