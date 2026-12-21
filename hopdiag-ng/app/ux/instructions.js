@@ -124,7 +124,7 @@
   function fromExperimentStep(def, step) {
     const ops = (step && step.operator) || [];
     const ins = base({ kind: "experiment", experiment: def && def.id, step: step && step.id }, ops.join(" "));
-    ins.kind = "sequence";
+    ins.kind = "sequence"; ins.stage = "plan"; ins.timing = { type: "none" };
     ins.headline = "STEP " + (step && step.id || "");
     ins.steps = ops.map((t, i) => {
       const s = { n: i + 1, text: t, power: powerFromText(t), timing: { type: "none" } };
@@ -147,7 +147,7 @@
   function fromP51Step(step) {
     const t = String(step && step.instruction || "");
     const ins = base({ kind: "p51-step", step: step && step.id }, t);
-    ins.kind = "sequence";
+    ins.kind = "sequence"; ins.stage = "plan"; ins.timing = { type: "none" };
     ins.headline = (step && step.id ? step.id + " · " : "") + (step && step.title || "");
     const settings = [];
     const rx = /\bRX\s?0?(\d{1,2})\b(?:\s*(?:and|\/)\s*RX\s?0?(\d{1,2}))?/i.exec(t);

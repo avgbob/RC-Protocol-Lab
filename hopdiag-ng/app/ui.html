@@ -60,7 +60,7 @@ function hwView(){main.innerHTML=`<h2>Hardware check</h2>
 /* ---------------------------------------------------------------- home */
 async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
  const list=collections.filter(c=>showArch||!c.archived);
- main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying. <span class="small">The separate <a href="/p51">P51 R2 workflow</a> page also contains a bench-only experiment that <b>does</b> transmit; it is marked <span class="st st-rf">RF control</span> and needs its own typed authorization.</span></div>
+ main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying. <span class="small">The separate P51 R2 workflow page (header link) also contains a bench-only experiment that <b>does</b> transmit; it is marked <span class="st st-rf">RF control</span> and needs its own typed authorization.</span></div>
  <div class="row"><h2>Collections</h2><span class="sp"></span><label class="in small"><input type="checkbox" id="arch" ${showArch?"checked":""}> Show archived</label></div>
  ${list.length?`<div class="grid g2">${list.map(c=>`<article class="card"><div class="row"><h3><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></h3>${c.archived?'<span class="badge b-off">archived</span>':""}</div>
   <p class="mut small">${esc(c.description||"No description")}</p><p class="small">${c.sessions} session${c.sessions===1?"":"s"} · created ${esc(c.created.slice(0,10))}</p></article>`).join("")}</div>`
@@ -117,7 +117,7 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   <button class="sec" data-ex="resume_connection" ${v.connected||v.phase==="stopped"?"disabled":""}>Reconnect instrument</button></div>
   ${v.assignment?`<div class="prompt" data-exprompt><p><b>Power-on order for this run: ${esc(v.assignment.order)}</b></p><div data-excard></div></div>`:""}
   <p class="small">Completed runs: ${v.runs.map(x=>`${esc(x.step)}/${esc(x.order)} → ${esc(x.capture)} (${x.valid?"evidence usable":"incomplete evidence"})`).join("; ")||"none"}</p>`;
-  const exc=$("#exlive [data-excard]");if(exc)UPL.guide.card(exc,UPL.instr.fromExperimentStep(d,d.steps.find(x=>x.id===v.step)||{}),UPL.guide.txConfig(cid),{});
+  const exc=$("#exlive [data-excard]");if(exc)UPL.guide.card(exc,UPL.instr.fromExperimentStep(d,d.steps.find(x=>x.id===v.step)||{}),UPL.guide.txConfig(cid),{hideHeadline:true});
   $("#exlive").querySelectorAll("[data-ex]").forEach(btn=>btn.onclick=act(async()=>{const body={action:btn.dataset.ex};
    if(body.action==="choose"){body.step=$("#exstep").value;body.optional=$("#exopt").checked;}
    await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`,"POST",body);await refresh();}));

@@ -34,19 +34,19 @@ PASS RF stop bar hidden while no control run is active
 PASS P51 header states the page includes RF control
 PASS emergency RF stop uses the stop style
 PASS 1366x768 #/: no horizontal overflow
-PASS 1366x768 #/c/20261221-152151-ux-focus-test: no horizontal overflow
+PASS 1366x768 #/c/20261221-152603-ux-focus-test: no horizontal overflow
 PASS 1366x768 #/caps: no horizontal overflow
 PASS 1366x768 #/hw: no horizontal overflow
 PASS 1366x768 p51: no horizontal overflow
 PASS 1366x768 guide: no horizontal overflow
 PASS 1920x1080 #/: no horizontal overflow
-PASS 1920x1080 #/c/20261221-152151-ux-focus-test: no horizontal overflow
+PASS 1920x1080 #/c/20261221-152603-ux-focus-test: no horizontal overflow
 PASS 1920x1080 #/caps: no horizontal overflow
 PASS 1920x1080 #/hw: no horizontal overflow
 PASS 1920x1080 p51: no horizontal overflow
 PASS 1920x1080 guide: no horizontal overflow
 PASS 1280x720 #/: no horizontal overflow
-PASS 1280x720 #/c/20261221-152151-ux-focus-test: no horizontal overflow
+PASS 1280x720 #/c/20261221-152603-ux-focus-test: no horizontal overflow
 PASS 1280x720 #/caps: no horizontal overflow
 PASS 1280x720 #/hw: no horizontal overflow
 PASS 1280x720 p51: no horizontal overflow

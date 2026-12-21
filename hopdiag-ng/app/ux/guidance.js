@@ -130,7 +130,7 @@
   }
 
   /* ------------------------------------------------------------------ inline action card */
-  const STAGE = { prepare: "PREPARE", move_now: "MOVE NOW", act: "DO THIS NOW", retry: "REPEAT", baseline: "RETURN TO BASELINE" };
+  const STAGE = { plan: "OPERATOR STEPS", prepare: "PREPARE", move_now: "MOVE NOW", act: "DO THIS NOW", retry: "REPEAT", baseline: "RETURN TO BASELINE" };
   function powerChips(pw) {
     if (!pw) return "";
     const chip = (n, v) => v ? `<span class="pw ${v === "ON" ? "on" : "off"}" aria-label="${n} ${v}">${n} <b>${v === "ON" ? "● ON" : "○ OFF"}</b></span>` : "";
@@ -154,7 +154,7 @@
     el.className = "act" + (hasTx ? "" : " compact");
     el.innerHTML = `<div><span class="act-stage ${ins.stage === "move_now" ? "now" : ""}">${stage}</span>
       ${opts.provenance ? ` <span class="st st-sim">${esc(opts.provenance)}</span>` : ""}
-      ${ins.headline ? `<div class="act-head">${esc(ins.headline)}</div>` : ""}
+      ${ins.headline && !opts.hideHeadline ? `<div class="act-head">${esc(ins.headline)}</div>` : ""}
       ${ins.action && ins.action.line ? `<p class="act-line">${esc(ins.action.line)}</p>` : ""}
       ${powerChips(ins.power)}
       ${ins.needs ? `<div class="act-needs" role="note"><b>Direction not shown.</b> ${esc(ins.needs)} ${opts.onSettings ? '<button type="button" class="sec" data-settings>Transmitter settings</button>' : ""}</div>` : ""}
@@ -162,7 +162,7 @@
       ${ins.settings ? `<table class="small"><tbody>${ins.settings.map(s => `<tr><th scope="row">${esc(s.label)}</th><td><b>${esc(s.value)}</b></td><td class="mut">${esc(s.where)}</td></tr>`).join("")}</tbody></table>` : ""}
       ${timingHtml(ins.timing)}
       ${ins.returnTo ? `<p class="small">Then return to <b>${esc(ins.returnTo)}</b> when the next instruction says so.</p>` : ""}
-      <p class="act-exact"><span class="mut">Exact instruction:</span> ${esc(ins.text)}</p>
+      ${ins.kind === "sequence" ? "" : `<p class="act-exact"><span class="mut">Exact instruction:</span> ${esc(ins.text)}</p>`}
       ${opts.actions || ""}</div>${hasTx ? `<div class="act-tx" aria-hidden="false"></div>` : ""}`;
     if (hasTx) el._anim = TX.mount(el.querySelector(".act-tx"), cfg.profile, ins.action, { module: cfg.module, throttleStick: TX.throttleStick(cfg),
       returnToBaseline: false, reducedMotion: opts.reducedMotion });
