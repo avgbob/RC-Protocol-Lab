@@ -160,6 +160,15 @@ def handler_for(lab):
                     page = open(UI, encoding="utf-8").read()
                     page = page.replace("__TOKEN__", lab.token).replace("__VERSION__", VERSION).replace("__HOSTED__", "1")
                     return self._send(200, page, "text/html; charset=utf-8")
+                if path.startswith("/ux/") and method == "GET":
+                    # design-system assets the page loads (UX integration): static files from app/ux only, the same
+                    # whitelist as the localhost app (hdng_app.py)
+                    name = path[4:]
+                    kinds = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+                    f = os.path.join(APP, "ux", name)
+                    if not re.fullmatch(r"[a-z0-9_-]+\.(js|css)", name) or not os.path.isfile(f):
+                        return self._send(404, "not found", "text/plain")
+                    return self._send(200, open(f, "rb").read(), kinds[os.path.splitext(name)[1]])
                 if path.startswith("/api/") and not self._authorized():
                     return self._json(403, {"error": "open the application page again (token)"})
                 if path == "/api/state" and method == "GET":

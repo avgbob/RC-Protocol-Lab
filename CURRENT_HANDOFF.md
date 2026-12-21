@@ -40,6 +40,33 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## Milestone 1: UX integration and issue #4 (2026-12-21): done
+
+- **Merge** `design/unified-protocol-lab-ux` (`b8d0cd6`) → `47ad36f`.
+  - Conflict resolved in `ui.html`: the UX header and router, plus Acquire, Log analysis and the hosted routes.
+  - The UX branch's stray `.pyc` was removed.
+- **Integration defect fixed:** in the hosted lab, every `/ux/` design-system asset returned 404. Fixed with a whitelisted route and tests.
+- **BR-1 (capture provenance):** the operator's transmitter configuration is recorded with the Collection (`POST collections/<id>/transmitter`).
+  - It is validated against the UI's profiles, labelled **operator-declared**, and snapshotted into every new `session.json`.
+  - An old session keeps its own copy.
+  - Tests: `test_transmitter_evidence.py`.
+- **BR-3 (state distinctions):** every APPLY record carries `state` (requested / acknowledged / confirmed / refused / unknown) with its basis (`p51ctl_link.control_state`).
+  - "Confirmed" requires a STATUS readback.
+  - The UI shows the state and its basis.
+  - Tests: `test_control_state.py`; the browser test now asserts "confirmed".
+- **BR-7:** the GUI review package includes `app/ux` (9 files): `7465bd804bf19dabd0e85412a07281e968c5a40ec74ecee338446dd2182b31c4`, 16,336,415 B; extracted test PASS (2,293 files).
+- **Already held:**
+  - UX-23: the unavailable control button stays disabled;
+  - clock-domain separation: browser and firmware clocks are labelled not-RF in manifests and the UI.
+- **Issue #4:** acceptance criteria complete (`takeover/ISSUE_4_STATUS.md`); recommend closing.
+- **Open from the UX branch (low or medium; not blocking):**
+  - D-2 / BR-2: structured engine actions;
+  - D-3: the activity log closes on every redraw;
+  - D-4: the schematic Q X7;
+  - D-7: no Windows run;
+  - D-9 / BR-4: `prompt()` approvals;
+  - BR-5 and BR-6.
+
 ## Checkpoint closed (2026-12-21, 12:56 request)
 
 - **`CONTROL_PROTOCOL.md` §1.1** describes c3x's connection semantics:
@@ -171,7 +198,7 @@ The independent review's first statement, "the GUI does not use the protocol", w
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
 | `dist/P51-Hardware-Validation-Package.zip` | `26fc2a93ef415eb4e6393e5d7914dbcf6cf3541a1f1ab8beceaf3ccb1bcb962c` | 569,706 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
-| `dist/RC-Protocol-Lab-GUI-review.zip` | `21efe3768aebca7bbbab01b6336119fee33ec1ff4e2af1ca27a3c4e2c9f64ffe` | 16,285,733 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
+| `dist/RC-Protocol-Lab-GUI-review.zip` | `7465bd804bf19dabd0e85412a07281e968c5a40ec74ecee338446dd2182b31c4` | 16,336,415 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |
 

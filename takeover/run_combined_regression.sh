@@ -26,7 +26,8 @@ if [ -n "$GCC_BIN" ]; then
 fi
 for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experiment_api test_experiment_live \
          test_experiment_plan test_experiment_dual test_recorder_lifecycle test_ng_reader \
-         test_hopdiag_log_analyze test_hopdiag_log_differential test_hopdiag_log_browser; do
+         test_hopdiag_log_analyze test_hopdiag_log_differential test_hopdiag_log_browser \
+         test_transmitter_evidence test_control_state; do
   run "$t" $P hopdiag-ng/host/tests/$t.py; done
 for t in test_control_experiment test_control_simulator test_computer_control_runner; do run "$t" $P p51-v13/tools/$t.py; done
 for t in test_hosted_api test_hosted_browser; do run "$t" $P hopdiag-ng/hosted/tests/$t.py; done   # Grok PR #5
@@ -37,6 +38,8 @@ run test_option_logging      $P p51-v13/test_option_logging.py
 run test_p51_decide          $P p51-v13/contributor-r2-run/test_p51_decide.py
 run host_harness             sh -c "cd p51-v13/host-harness && python3 -W ignore -m unittest test_firmware_harness test_bench_recorder"
 for s in 1 2 3 4 6; do run verify_stage$s sh -c "cd p51-v13 && python3 -W ignore verify_stage$s.py"; done
+run ux_workflows             $P tools/ux/test_ux_workflows.py
+run app_gui                  $P hopdiag-ng/host/tests/test_app_gui.py
 run gui_browser              $P tools/test_gui_browser.py
 run extracted_gui_package    $P tools/test_extracted_gui_package.py
 echo "overall: $([ $FAIL = 0 ] && echo PASS || echo FAIL)" | tee -a "$LOG/SUMMARY.txt"

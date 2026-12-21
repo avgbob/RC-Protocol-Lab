@@ -14,10 +14,16 @@
   };
 
   /* ------------------------------------------------------------------ transmitter settings (per collection)
-   * Stored in this browser only (see UX_BACKEND_REQUIREMENTS BR-1 for keeping it with the evidence). */
+   * Kept in this browser and, on the Collections page, recorded with the Collection (BR-1: `persist` hook below),
+   * so each session's session.json snapshots it as operator-declared evidence. */
   const DEFAULT_CFG = { profile: "generic-2stick", mode: null, channelOrder: null, module: "", custom: {} };
   function txConfig(cid) { return Object.assign({}, DEFAULT_CFG, store.get("upl-tx-" + (cid || "default"), {})); }
-  function setTxConfig(cid, cfg) { store.set("upl-tx-" + (cid || "default"), cfg); }
+  function adoptTxConfig(cid, cfg) { store.set("upl-tx-" + (cid || "default"), cfg); }       // server copy -> browser
+  function setTxConfig(cid, cfg) {
+    adoptTxConfig(cid, cfg);
+    const p = root.UPL && root.UPL.guide && root.UPL.guide.persist;      // set by the page when a server is present
+    if (p) Promise.resolve(p(cid, cfg)).catch(e => { if (root.UPL.guide.onPersistError) root.UPL.guide.onPersistError(e); });
+  }
 
   function settingsForm(cid, controls, onSave) {
     const c = txConfig(cid);
@@ -269,5 +275,5 @@
     return f;
   }
 
-  root.UPL.guide = { txConfig, setTxConfig, settingsForm, card, Focus, play, audioPanel, log, LOG, downloadLog, CLOCK_NOTE, phaseOf };
+  root.UPL.guide = { txConfig, setTxConfig, adoptTxConfig, settingsForm, card, Focus, play, audioPanel, log, LOG, downloadLog, CLOCK_NOTE, phaseOf };
 })(window);

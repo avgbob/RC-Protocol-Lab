@@ -325,7 +325,7 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  $("#simstate").innerHTML=`<p><b>SIMULATED</b> · ${esc(v.status)} · ${v.active?"running":"idle"} · ${esc(v.session||"")}</p>
  ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}</p>
  <div class="grid g2"><div><b>Requested</b>${kv(z.requested)}</div><div><b>Effective after STOP (from STATUS)</b>${kv(z.effective)}</div></div>
- <p>Apply confirmed by STATUS: <b>${esc(String(z.apply?.effective_confirmed))}</b> · Revocations: ${esc((z.revocations||[]).join(", ")||"none")}</p>
+ <p>Apply state: <b>${esc(z.apply?.state?.state||"not attempted")}</b> <span class="small mut">(${esc(z.apply?.state?.basis||"")}; requested ≠ acknowledged ≠ confirmed by STATUS readback)</span> · Revocations: ${esc((z.revocations||[]).join(", ")||"none")}</p>
  <p><b>Recording integrity</b></p>${kv(z.integrity)}<p>Next: ${esc(z.next?.id)} — ${esc(z.next?.why)}</p>${raw("Simulator summary",z)}
  <p>Evidence archive: <code>${esc(z.archive)}</code> · SHA-256 ${esc(z.archive_sha256)}</p>`:""}
  ${v.error?`<div class="err">${esc(v.error)}</div>`:""}`;
@@ -362,11 +362,14 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
    <p><button class="sec">Import and analyse</button></p></form>
   <p><button id="news" ${ST.running?"disabled":""}>New capture session</button> ${ST.running?'<span class="small mut">A session is running.</span>':""}</p>
   ${c.exports.length?`<p class="small mut">Exports in <code>${esc(c.path)}</code>: ${c.exports.map(esc).join(", ")}</p>`:""}</div></div>
- <section class="card" id="txcard"><h3>Transmitter guidance</h3><p class="small mut">Which transmitter you hold during this collection's sessions, and its stick mode. Used only to draw the requested stick movement next to each instruction; it changes nothing that is captured or analysed. Stored in this browser.</p><div id="txform"></div>
+ <section class="card" id="txcard"><h3>Transmitter guidance</h3><p class="small mut">Which transmitter you hold during this collection's sessions, and its stick mode. Used only to draw the requested stick movement next to each instruction; it changes nothing that is captured or analysed. Kept in this browser and recorded with the Collection when saved (operator-declared).</p><div id="txform"></div>
   <p class="small"><a href="/guide">Practise the movements</a> before a session (sends nothing).</p></section>
  <section class="card"><h3>Guided experiment definitions</h3><p><a href="#/experiment/p51-a1-to-control-transition-v1">P51 A1-to-control passive transition study</a></p><p class="small mut">Receive-only plan with adaptive repetition; independent instrument and aircraft setup are required.</p></section>
  <section class="card" id="ready"><h3>Contributor checklist</h3><p class="small mut">Loading…</p></section><div id="wiz"></div>`;
- $("#txform").append(UPL.guide.settingsForm(id,ctl));
+ if(c.transmitter)UPL.guide.adoptTxConfig(id,c.transmitter.config);              // BR-1: the Collection's recorded configuration wins
+ UPL.guide.persist=(cid,cfg)=>api(`collections/${encodeURIComponent(cid)}/transmitter`,"POST",cfg).then(r=>{const s=$("#txsaved");if(s)s.textContent=`Recorded with this Collection (${r.transmitter.recorded_utc}); new sessions keep a copy.`;});
+ UPL.guide.onPersistError=e=>fail(e);
+ $("#txform").append(UPL.guide.settingsForm(id,ctl));$("#txform").insertAdjacentHTML("beforeend",`<p class="small mut" id="txsaved" role="status">${c.transmitter?`Recorded with this Collection (${esc(c.transmitter.recorded_utc)}); new sessions keep a copy.`:"Not yet recorded with this Collection."}</p>`);
  readyPanel(id).catch(e=>{$("#ready").innerHTML=`<h3>Contributor checklist</h3><div class="err">${esc(e.message)}</div>`;});
  const box=$("#ctl");const addRow=(n="",k="oneway")=>{const d=document.createElement("div");d.className="row";d.innerHTML=`<input type="text" aria-label="Control name" value="${esc(n)}" maxlength="20" pattern="[a-z0-9]+" placeholder="throttle"><select aria-label="Kind of control"><option value="oneway" ${k==="oneway"?"selected":""}>one-way (rest at one end)</option><option value="centred" ${k==="centred"?"selected":""}>self-centring</option></select><button type="button" class="sec">Remove</button>`;d.querySelector("button").onclick=()=>d.remove();box.append(d);};
  ctl.forEach(x=>addRow(x[0],x[1]));$("#addc").onclick=()=>addRow();

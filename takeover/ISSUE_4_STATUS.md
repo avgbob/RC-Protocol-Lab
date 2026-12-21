@@ -16,3 +16,20 @@ Branch `claude/unified-protocol-lab-takeover` at `379c0ac`. Offline only.
 The strict H-record rule from PR #5 is kept. The 69 historical H records are all compatible. On the merged head,
 the five analyzer/hosted suites and the 32-suite combined regression PASS. Per PR #5, the issue stays open until the
 UX integration check (#13) is done.
+
+
+## 2026-12-21: acceptance criteria complete on the integrated head
+
+PR #5's condition was "leave open until all merged-head regression suites and the integrated UX check are
+completed". Both are now done:
+
+- **UX branch merged** (`47ad36f`). The only conflict was in `ui.html` (header and router); the UX design system was kept together with the Acquire and Log-analysis routes.
+- **Integrated UX check:**
+  - `tools/ux/test_ux_workflows.py`: 53 checks, 0 failed;
+  - `test_app_gui`, `test_gui_browser`, `test_hopdiag_log_browser` and `test_hosted_browser`: PASS;
+  - the extracted GUI package passes (`7465bd80…`).
+- **The strict H-record rule is unchanged:** analyzer, differential and browser suites all PASS.
+- **Full combined regression on the committed head:** see CURRENT_HANDOFF.
+
+**Recommendation to the operator:** close issue #4. GitHub comments from this session are refused (403), so this
+file is the record.

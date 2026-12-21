@@ -188,6 +188,37 @@ class Event:
     text: str
 
 
+CONTROL_STATES = ("requested", "acknowledged", "confirmed", "refused", "unknown")
+
+
+def control_state(rec):
+    """BR-3: what is known about one APPLY request, never inferred beyond the evidence (CONTROL_STATES):
+    requested    sent, no reply yet (a record still in flight)
+    acknowledged APPLY answered OK, but no STATUS readback shows the preset in effect
+    confirmed    STATUS readback: requested == active == effective, no restart pending
+    refused      SET, VALIDATE or APPLY answered ERR: nothing was applied by this request
+    unknown      a command went unanswered (its effect must be read with STATUS), or the readback contradicts it"""
+    ok = rec.get("ok") or {}
+    for k in ("set", "validate", "apply"):
+        if ok.get(k) is False:
+            return {"state": "refused", "basis": f"{k.upper()} answered {rec.get(k)}"}
+    for k in ("set", "validate", "apply"):
+        if k in rec.get("sent", ()) and k not in ok:
+            st = rec.get("status")
+            return {"state": "unknown", "basis": f"{k.upper()} unanswered; STATUS " +
+                    ("unavailable" if not st else f"shows act={st.get('act')} eff={st.get('eff')}")}
+    if ok.get("apply") is not True:
+        return {"state": "requested", "basis": "no APPLY reply yet"}
+    st = rec.get("status") or {}
+    if rec.get("effective_confirmed"):
+        return {"state": "confirmed", "basis": f"STATUS act={st.get('act')} eff={st.get('eff')} rst={st.get('rst')} "
+                                               f"after {rec.get('status_polls')} poll(s)"}
+    if st and not st.get("rst") and rec.get("requested") not in (st.get("act"), st.get("eff")):
+        return {"state": "unknown", "basis": f"APPLY acknowledged, but STATUS shows act={st.get('act')} eff={st.get('eff')} "
+                                             "with no restart pending (revoked or reverted?)"}
+    return {"state": "acknowledged", "basis": "APPLY answered OK; STATUS has not shown the preset in effect"}
+
+
 # Reply kinds of the session-opening verbs (CONTROL_PROTOCOL.md): a reply with the right seq but another kind is stale.
 EXPECT = {"HELLO": lambda r: r.code == "SESSION", "CAPS": lambda r: r.code.startswith("CAPS;"),
           "VERBS": lambda r: r.code.startswith("VERBS;")}
@@ -380,19 +411,36 @@ class Link:
         return r
 
     def apply_preset(self, n):
-        """SET, VALIDATE, APPLY with the module's hash, then STATUS. Returns a record; never infers success."""
+        """SET, VALIDATE, APPLY with the module's hash, then STATUS. Returns a record; never infers success.
+        rec["state"] (BR-3, control_state) says what is actually known: requested / acknowledged / confirmed /
+        refused / unknown, with its basis."""
         rec = {"requested": f"RX{n:02d}", "set": None, "validate": None, "apply": None, "status": None,
-               "effective_confirmed": False}
-        s = self.command("SET", "preset", f"RX{n:02d}"); rec["set"] = s and s.code
+               "effective_confirmed": False, "sent": [], "ok": {}}
+
+        def done():
+            rec["state"] = control_state(rec)
+            return rec
+
+        def step(name, *args):
+            rec["sent"].append(name.lower())
+            r = self.command(name, *args); rec[name.lower()] = r and r.code
+            if r is not None:
+                rec["ok"][name.lower()] = bool(r.ok)
+            return r
+        s = step("SET", "preset", f"RX{n:02d}")
         if not (s and s.ok):
-            return rec
-        v = self.command("VALIDATE"); rec["validate"] = v and v.code
-        if not (v and v.ok and v.code.startswith(f"PENDING_RX{n:02d}_")):
-            return rec
-        a = self.command("APPLY", v.code.rsplit("_", 1)[1]); rec["apply"] = a and a.code
+            if s is None: rec["status"] = self.status()
+            return done()
+        v = step("VALIDATE")
+        if v and v.ok and not v.code.startswith(f"PENDING_RX{n:02d}_"):
+            rec["ok"]["validate"] = False                       # the module holds another pending preset
+        if not (v and v.ok and rec["ok"]["validate"]):
+            if v is None: rec["status"] = self.status()
+            return done()
+        a = step("APPLY", v.code.rsplit("_", 1)[1])
         if a is None or not a.ok:
             rec["status"] = self.status()            # APPLY outcome unknown or refused: report what the module says
-            return rec
+            return done()
         # The restart runs on a later firmware pass: poll STATUS (bounded) until act and eff both show the preset.
         want = f"RX{n:02d}"; end = self.transport.now() + self.settle_s; polls = 0
         while True:
@@ -405,7 +453,7 @@ class Link:
                 break
             self.pump(0.05)
         rec["status_polls"] = polls
-        return rec
+        return done()
 
     def keepalive(self):
         if self.armed and self.transport.now() - self.last_tx >= KEEPALIVE_S * 0.8:

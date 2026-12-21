@@ -260,6 +260,27 @@ def main():
         httpd.lab.close()
         httpd.shutdown()
         shutil.rmtree(rev, ignore_errors=True)
+    # UX integration: the page's design-system assets must load in the hosted lab too (they 404'd after the merge)
+    ux = tempfile.mkdtemp(prefix="hosted-ux-"); httpd = server.serve(ux, "token", port=0, with_worker=False)
+    try:
+        page = urllib.request.urlopen("http://127.0.0.1:%d/" % httpd.server_address[1], timeout=10).read().decode()
+        import re as _re
+        assets = _re.findall(r'(?:href|src)="(/ux/[^"]+)"', page)
+        got = []
+        for a_ in assets:
+            try:
+                got.append(urllib.request.urlopen("http://127.0.0.1:%d%s" % (httpd.server_address[1], a_), timeout=10).status)
+            except urllib.error.HTTPError as exc:
+                got.append(exc.code)
+        check(len(assets) >= 5 and all(s == 200 for s in got), "every /ux/ asset the hosted page references is served (%s)" % dict(zip(assets, got)))
+        for bad in ("/ux/../hosted/server.py", "/ux/guide.html", "/ux/x.py", "/ux/%2e%2e/server.py"):
+            try:
+                code = urllib.request.urlopen("http://127.0.0.1:%d%s" % (httpd.server_address[1], bad), timeout=10).status
+            except urllib.error.HTTPError as exc:
+                code = exc.code
+            check(code == 404, "the /ux/ route serves only whitelisted assets (%s -> %s)" % (bad, code))
+    finally:
+        httpd.lab.close(); httpd.shutdown(); shutil.rmtree(ux, ignore_errors=True)
     ui = open(os.path.join(REPO, "hopdiag-ng", "app", "ui.html"), encoding="utf-8").read()
     check("baud===1200" in ui and "reset-to-bootloader" in ui, "Web Serial refuses 1200 baud (Maple reset-to-bootloader signal)")
 

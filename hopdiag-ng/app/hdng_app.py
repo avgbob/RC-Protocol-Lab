@@ -387,6 +387,11 @@ def api(method, path, q, body):
             return c.rename(body.get("name", ""))
         if method == "POST" and p[2] == "setup":
             return c.describe(body.get("description"), body.get("controls"))
+        if method == "POST" and p[2] == "transmitter":        # BR-1
+            try:
+                return c.set_transmitter(body)
+            except ValueError as exc:
+                raise ApiError(str(exc)) from exc
         if method == "POST" and p[2] == "archive":
             return c.archive(bool(body.get("archived", True)))
         if method == "POST" and p[2] == "verify":
