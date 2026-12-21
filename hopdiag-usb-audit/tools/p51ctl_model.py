@@ -1,143 +1,228 @@
 #!/usr/bin/env python3
-"""Executable reference model of the proposed P51 USB-control layer (INTEGRATION_DESIGN.md). Not firmware.
+"""Pure-Python implementation of P51 USB-control protocol 1, for GUI adapters and simulators.
 
-It fixes the semantics the firmware and the GUI must share: line framing, duplicate handling, authorisation lease,
-the validate -> pending -> apply-at-epoch-boundary flow, revocation, and the reset state. tests/test_p51ctl_model.py
-checks every Phase H requirement against it. Firmware built later must pass the same vectors (tests/vectors.json)."""
-import hashlib, json
+It is an independent second implementation of fw/control-src/Multiprotocol/P51_usb_control.h.
+tests/test_model_vs_firmware.py drives both with the same random streams and requires identical output, byte for byte.
+The specification is CONTROL_PROTOCOL.md. If this model and the firmware ever disagree, the firmware is
+authoritative and this file is the bug."""
 
-FW_ID = "r2-e41004b8"           # firmware identity reported in every ack (first 8 hex of the image SHA-256)
-OPTION_PERMIT = 2               # EdgeTX SGF22 option value that permits computer control (0 log, 1 no log, unchanged)
-LEASE_MAX_S = 120               # longest authorisation the firmware grants
-LINK_TIMEOUT_MS = 2000          # no valid line for this long while armed -> revoke
-PRESETS = range(0, 10)          # RX00..RX09, the R2 table; nothing else can be selected
-# operator-confirmed physical prerequisites, one letter each in ARM: P propellers off, M motors disconnected,
-# R aircraft restrained, F transmitter failsafe verified
-PREREQ_ALL = ("P", "M", "R", "F")
+PROTO = 1
+OPTION_PERMIT = 2
+LEASE_MAX_S = 120
+LINK_MS = 2000
+NPRESET = 10
+NOSEL = 0xFF
+LINE_MAX = 63
+READ_MAX = 64
+FW_ID = "p51r2c1"
+WHY = ["NONE", "STOP", "DISARM", "HELLO", "LEASE", "LINK", "OPTION", "USB", "TX", "BIND"]
+# R2 p51_configs: high, low, a1_count, listen, stock_grid, reconnect, cold_a1
+PRESETS = [(0x08, 0x14, 14, 0, 0, 0, 0), (0x09, 0x13, 14, 0, 0, 0, 0), (0x09, 0x13, 28, 0, 0, 0, 0), (0x09, 0x13, 28, 1, 0, 0, 0),
+           (0x09, 0x13, 28, 1, 1, 0, 0), (0x41, 0x0F, 14, 0, 0, 0, 0), (0x41, 0x0F, 28, 1, 1, 0, 0), (0x09, 0x13, 0, 0, 0, 1, 0),
+           (0x08, 0x14, 0, 0, 0, 1, 0), (0x08, 0x14, 14, 0, 0, 0, 1)]
+
+
+def fnv(data, h=2166136261):
+    for b in data:
+        h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def cfg_hash(idx):
+    """FNV-1a 32 over [PROTO, index, 7 preset bytes]; 0 for an index outside the table."""
+    return fnv(bytes([PROTO, idx, *PRESETS[idx]])) if 0 <= idx < NPRESET else 0
+
+
+def xor(s):
+    x = 0
+    for c in s.encode("latin-1"):
+        x ^= c
+    return x
 
 
 def frame(body):
-    x = 0
-    for c in body.encode():
-        x ^= c
-    return f"{body}*{x:02X}"
+    return f"{body}*{xor(body):02X}"
 
 
 class Module:
-    def __init__(self, edgetx_preset=0, option=0):
-        self.edgetx_preset, self.option = edgetx_preset, option
+    """Environment inputs are attributes (option, edgetx, binding, host, epoch, now); feed() queues USB bytes;
+    service() is one glue service call and returns the reply text taken by the host; protocol_init() is the
+    firmware's protocol restart."""
+
+    def __init__(self):
+        self.option, self.edgetx, self.binding, self.host, self.epoch, self.now = 2, 0, False, True, 1, 1000
+        self.inbuf = b""; self.flag = False
         self.reset()
+        self.init_preset(self.edgetx, False)
 
-    # ---- power-on / reset: control disabled, nothing persisted
     def reset(self):
-        self.armed = False; self.lease_end = 0; self.nonce = None; self.session = 0; self.epoch = 0
-        self.computer = None; self.pending = None; self.active = self.edgetx_preset; self.last_rx = 0
-        self.last = None; self.events = []; self.reinits = 0
+        self.armed = False; self.lease_end = self.last_rx = 0; self.nonce = ""; self.armed_tx = 0
+        self.requested = self.pending = self.override = self.active = NOSEL; self.pending_hash = 0; self.restart_req = False
+        self.session = 0; self.have_last = False; self.last_seq = 0; self.last_hash = 0; self.last_ack = ""
+        self.inl = bytearray(); self.in_over = False; self.out = ""; self.note = 0
 
-    def cfg_hash(self, preset):
-        return hashlib.sha256(f"{FW_ID}:{preset}".encode()).hexdigest()[:8]
-
+    # ---- firmware entry points
     def effective(self):
-        return self.pending if self.pending is not None else (self.computer if self.armed and self.computer is not None else self.edgetx_preset)
+        return self.override if self.override != NOSEL else self.edgetx
 
-    def ack(self, seq, ok, code):
-        return f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={FW_ID},exp=RX{self.active:02d},cfg={self.cfg_hash(self.active)},s={self.session},e={self.epoch}"
+    def init_preset(self, edgetx, binding):
+        p = edgetx
+        if self.override != NOSEL:
+            if binding or edgetx != self.armed_tx or not self.armed:
+                self.note = 9 if binding else 8 if edgetx != self.armed_tx else 2
+                self.override = NOSEL; self.armed = False; self.requested = self.pending = NOSEL
+            else:
+                p = self.override
+        self.active = p; self.restart_req = False
+        return p
 
-    def revoke(self, why):
-        if self.armed or self.pending is not None or self.computer is not None:
-            self.events.append(("REVOKE", why))
-        self.armed = False; self.pending = None; self.computer = None; self.nonce = None
-        if self.active != self.edgetx_preset:
-            self.pending_boundary(self.edgetx_preset, "revert")
+    def protocol_init(self):
+        self.flag = False; self.epoch += 1
+        return self.init_preset(self.edgetx, self.binding)
 
-    def pending_boundary(self, preset, why):
-        # the only way RF configuration changes: the existing protocol re-init (new epoch), never mid-experiment
-        self.active = preset; self.epoch += 1; self.reinits += 1; self.events.append(("EPOCH", why, preset))
+    def feed(self, data):
+        self.inbuf += data.encode("latin-1") if isinstance(data, str) else data
 
-    # ---- periodic: called from loop() idle time
-    def tick(self, now_ms):
-        if self.option != OPTION_PERMIT:
-            self.revoke("option")                     # transmitter-side veto, always wins
-        elif self.armed and (now_ms >= self.lease_end or now_ms - self.last_rx > LINK_TIMEOUT_MS):
-            self.revoke("lease" if now_ms >= self.lease_end else "link")
-
-    # ---- one line from USB
-    def line(self, raw, now_ms):
-        if len(raw) > 63:
-            return self.ack(0, False, "LINE_TOO_LONG")
-        star = raw.rfind("*")
-        body = raw[:star] if star >= 0 else raw
-        tok = body.split(" ")
-        seq = int(tok[0]) if tok and tok[0].isdigit() and 1 <= int(tok[0]) <= 65535 else 0
-        if star < 0 or len(raw) - star != 3:
-            return self.ack(seq, False, "NO_CHECKSUM")
-        x = 0
-        for c in body.encode():
-            x ^= c
-        if raw[star + 1:] != f"{x:02X}":
-            return self.ack(seq, False, "BAD_CHECKSUM")
-        if not seq or len(tok) < 2:
-            return self.ack(0, False, "SYNTAX")
-        digest = hashlib.sha256(body.encode()).hexdigest()
-        if tok[1] in ("STOP", "HELLO"):                 # idempotent; never blocked by duplicate memory
-            self.last_rx = now_ms; r = self.execute(seq, tok[1:], now_ms); self.last = (seq, digest, r); return r
-        if self.last and self.last[0] == seq:
-            return self.last[2] if self.last[1] == digest else self.ack(seq, False, "SEQ_REUSED")
-        self.last_rx = now_ms
-        r = self.execute(seq, tok[1:], now_ms)
-        self.last = (seq, digest, r)
+    def service(self, drain=True):
+        self.poll()
+        if self.restart_req and not self.flag:
+            self.flag = True
+        if not self.host:
+            self.out = ""; return ""
+        if not drain:
+            return ""
+        r, self.out = self.out, ""
         return r
 
+    # ---- internals (mirror P51_usb_control.h)
+    def ack(self, seq, ok, code):
+        a = self.active if self.active != NOSEL else self.edgetx
+        body = (f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={FW_ID},exp=RX{a:02d},cfg={cfg_hash(a):08x},"
+                f"s={self.session & 0xFFFF},e={self.epoch & 0xFFFF}")
+        self.out = f"{body}*{xor(body):02X}\n"
+
+    def revoke(self, why):
+        had = self.armed or self.requested != NOSEL or self.pending != NOSEL or self.override != NOSEL
+        self.armed = False; self.requested = self.pending = NOSEL; self.nonce = ""
+        if self.override != NOSEL:
+            self.override = NOSEL; self.restart_req = self.active != NOSEL and self.active != self.edgetx
+        if had and why not in (1, 2, 3):
+            self.note = why
+
+    @staticmethod
+    def num(t, lo, hi):
+        if not t or not t.isascii() or not t.isdigit():
+            return None
+        v = 0
+        for ch in t:
+            if v > 100000:
+                return None
+            v = v * 10 + ord(ch) - 48
+        return v if lo <= v <= hi else None
+
+    def status(self, seq):
+        def px(p):
+            return "--" if p == NOSEL else f"{p:02d}"
+        left = (self.lease_end - self.now + 999) // 1000 if self.armed and self.lease_end > self.now else 0
+        self.ack(seq, True, f"STATUS;tx=RX{px(self.edgetx)};req=RX{px(self.requested)};pend=RX{px(self.pending)};"
+                            f"act=RX{px(self.active)};eff=RX{px(self.effective())};arm={int(self.armed)};lease={left};"
+                            f"opt={self.option};rst={int(self.restart_req)}")
+
     def execute(self, seq, t, now):
-        v = t[0]
-        if v in ("PING", "CAPS", "STATUS"):
-            return self.ack(seq, True, v)
-        if v == "STOP":                                 # emergency stop: always accepted, never needs authorisation
-            self.revoke("stop"); return self.ack(seq, True, "STOPPED")
-        if v == "HELLO":                                # new host session; clears duplicate memory and any authorisation
-            self.revoke("hello"); self.session += 1; return self.ack(seq, True, "SESSION")
-        if self.option != OPTION_PERMIT:
-            return self.ack(seq, False, "OPTION_NOT_PERMIT")
-        if v == "ARM":                                  # ARM <nonce> <lease_s> <prereq letters, e.g. PMRF>
-            if len(t) != 4 or not t[2].isdigit():
-                return self.ack(seq, False, "SYNTAX")
-            lease = int(t[2]); pre = set(t[3])
-            if not 1 <= lease <= LEASE_MAX_S:
-                return self.ack(seq, False, "LEASE_RANGE")
-            if not set(PREREQ_ALL) <= pre:
-                return self.ack(seq, False, "PREREQ_MISSING")
-            if self.armed:
-                return self.ack(seq, False, "ALREADY_ARMED")  # no silent extension: DISARM/STOP first, or RENEW
-            self.armed = True; self.nonce = t[1]; self.lease_end = now + lease * 1000; self.events.append(("ARM", lease))
+        v = t[0]; nt = len(t)
+        if v == "PING": return self.ack(seq, True, "PING")
+        if v == "CAPS": return self.ack(seq, True, f"CAPS;p={PROTO};pr=0-{NPRESET - 1};lm={LEASE_MAX_S};lk={LINK_MS}")
+        if v == "VERBS": return self.ack(seq, True, "VERBS;HELLO.PING.CAPS.VERBS.STATUS.STOP.ARM.RENEW.DISARM.SET.VALIDATE.APPLY")
+        if v == "STATUS": return self.status(seq)
+        if v == "STOP": self.revoke(1); return self.ack(seq, True, "STOPPED")
+        if v == "HELLO": self.revoke(3); self.session = (self.session + 1) & 0xFFFF; return self.ack(seq, True, "SESSION")
+        if v in ("BIND", "LOG", "EXP", "PARAM"): return self.ack(seq, False, "UNSUPPORTED")
+        if self.option != OPTION_PERMIT: return self.ack(seq, False, "OPTION_NOT_PERMIT")
+        if v == "ARM":
+            lease = self.num(t[2], 0, 100000) if nt == 4 else None
+            if nt != 4 or not 1 <= len(t[1]) <= 8 or lease is None: return self.ack(seq, False, "SYNTAX")
+            if not 1 <= lease <= LEASE_MAX_S: return self.ack(seq, False, "LEASE_RANGE")
+            if not all(c in t[3] for c in "PMRF"): return self.ack(seq, False, "PREREQ_MISSING")
+            if self.armed: return self.ack(seq, False, "ALREADY_ARMED")
+            if self.binding: return self.ack(seq, False, "BIND_ACTIVE")
+            self.armed = True; self.nonce = t[1]; self.lease_end = (now + lease * 1000) & 0xFFFFFFFF; self.armed_tx = self.edgetx
             return self.ack(seq, True, f"ARMED_{lease}")
-        if v == "RENEW":                                # explicit, logged, needs the ARM nonce, never beyond LEASE_MAX_S from now
-            if not self.armed or len(t) != 3 or t[1] != self.nonce or not t[2].isdigit() or not 1 <= int(t[2]) <= LEASE_MAX_S:
-                return self.ack(seq, False, "RENEW_REFUSED")
-            self.lease_end = now + int(t[2]) * 1000; self.events.append(("RENEW", int(t[2])))
-            return self.ack(seq, True, "RENEWED")
-        if not self.armed or now >= self.lease_end:
-            return self.ack(seq, False, "NOT_ARMED")
-        if v == "SET" and len(t) == 3 and t[1] == "preset":
-            p = t[2][2:] if t[2].startswith("RX") else t[2]
-            if not p.isdigit() or int(p) not in PRESETS:
-                return self.ack(seq, False, "PRESET_RANGE")
-            self.computer = int(p); return self.ack(seq, True, f"COMPUTER_RX{int(p):02d}")
+        if v == "RENEW":
+            lease = self.num(t[2], 1, LEASE_MAX_S) if nt == 3 else None
+            if not self.armed or nt != 3 or t[1] != self.nonce or lease is None: return self.ack(seq, False, "RENEW_REFUSED")
+            self.lease_end = (now + lease * 1000) & 0xFFFFFFFF; return self.ack(seq, True, "RENEWED")
+        if v == "DISARM": self.revoke(2); return self.ack(seq, True, "DISARMED")
+        if not self.armed: return self.ack(seq, False, "NOT_ARMED")
+        if v == "SET":
+            if nt != 3 or t[1] != "preset": return self.ack(seq, False, "SYNTAX")
+            s = t[2][2:] if t[2].startswith("RX") else t[2]
+            p = self.num(s, 0, NPRESET - 1)
+            if p is None: return self.ack(seq, False, "PRESET_RANGE")
+            self.requested = p; self.pending = NOSEL; return self.ack(seq, True, f"REQUESTED_RX{p:02d}")
         if v == "VALIDATE":
-            if self.computer is None:
-                return self.ack(seq, False, "NOTHING_TO_VALIDATE")
-            self.pending = self.computer; return self.ack(seq, True, f"PENDING_RX{self.pending:02d}_{self.cfg_hash(self.pending)}")
-        if v == "APPLY":                                # APPLY <cfg hash>: must match what was validated
-            if self.pending is None or len(t) != 2 or t[1] != self.cfg_hash(self.pending):
+            if self.requested == NOSEL: return self.ack(seq, False, "NOTHING_TO_VALIDATE")
+            self.pending = self.requested; self.pending_hash = cfg_hash(self.pending)
+            return self.ack(seq, True, f"PENDING_RX{self.pending:02d}_{self.pending_hash:08x}")
+        if v == "APPLY":
+            if self.pending == NOSEL or nt != 2 or len(t[1]) != 8 or t[1] != f"{self.pending_hash:08x}":
                 return self.ack(seq, False, "APPLY_REFUSED")
-            p = self.pending; self.pending = None; self.pending_boundary(p, "apply")
-            return self.ack(seq, True, f"ACTIVE_RX{p:02d}")
-        if v == "DISARM":
-            self.revoke("disarm"); return self.ack(seq, True, "DISARMED")
+            if self.binding: return self.ack(seq, False, "BIND_ACTIVE")
+            p = self.pending; self.pending = self.requested = NOSEL; self.override = p; self.restart_req = self.active != p
+            return self.ack(seq, True, f"APPLIED_RX{p:02d}")
         return self.ack(seq, False, "UNKNOWN_VERB")
 
+    def line(self, raw, now):
+        i = 0; sq = 0
+        while i < len(raw) and i < 6 and 48 <= raw[i] <= 57:
+            sq = sq * 10 + raw[i] - 48; i += 1
+        seq = sq if i and i < len(raw) and raw[i] == 32 and 1 <= sq <= 65535 else 0
+        star = raw.rfind(b"*")
+        if star < 0 or len(raw) - star != 3: return self.ack(seq, False, "NO_CHECKSUM")
+        body = raw[:star]
+        x = 0
+        for b in body: x ^= b
+        if raw[star + 1:] != f"{x:02X}".encode(): return self.ack(seq, False, "BAD_CHECKSUM")
+        h = fnv(body)
+        t = [p for p in body.decode("latin-1").split(" ") if p][:6]
+        if not seq or len(t) < 2 or len(t) > 5: return self.ack(seq, False, "SYNTAX")
+        idem = t[1] in ("STOP", "HELLO")
+        if not idem and self.have_last and seq == self.last_seq:
+            if h == self.last_hash: self.out = self.last_ack
+            else: self.ack(seq, False, "SEQ_REUSED")
+            return
+        self.last_rx = now
+        self.execute(seq, t[1:], now)
+        self.have_last = True; self.last_seq = seq; self.last_hash = h; self.last_ack = self.out
+        if t[1] == "HELLO": self.have_last = False
 
-if __name__ == "__main__":
-    m = Module(option=OPTION_PERMIT)
-    for i, b in enumerate(["HELLO", "ARM n1 60 " + "".join(PREREQ_ALL), "SET preset RX04", "VALIDATE"], 1):
-        print(m.line(frame(f"{i} {b}"), 100 * i))
-    print(m.line(frame(f"5 APPLY {m.cfg_hash(4)}"), 500)); print(json.dumps(m.events))
+    def tick(self, now):
+        if not self.host:
+            if self.armed or self.override != NOSEL: self.revoke(7)
+            self.inl = bytearray(); self.in_over = False; return
+        if self.option != OPTION_PERMIT:
+            if self.armed or self.override != NOSEL or self.requested != NOSEL: self.revoke(6)
+            return
+        if self.armed and self.edgetx != self.armed_tx: return self.revoke(8)
+        if self.armed and ((now - self.lease_end) & 0xFFFFFFFF) < 0x80000000: return self.revoke(4)
+        if self.armed and ((now - self.last_rx) & 0xFFFFFFFF) > LINK_MS: return self.revoke(5)
+
+    def poll(self):
+        now = self.now
+        self.tick(now)
+        if not self.host: return False
+        if self.out: return False
+        if self.note:
+            n, self.note = self.note, 0
+            self.ack(0, True, f"REVOKED_{WHY[n] if n < 10 else 'NONE'}"); return True
+        n = 0; worked = False
+        while n < READ_MAX and self.inbuf:
+            c = self.inbuf[0]; self.inbuf = self.inbuf[1:]; n += 1; worked = True
+            if c in (13, 10):
+                if not self.inl: continue
+                if self.in_over: self.ack(0, False, "LINE_TOO_LONG")
+                else: self.line(bytes(self.inl), now)
+                self.inl = bytearray(); self.in_over = False
+                break
+            if len(self.inl) < LINE_MAX: self.inl.append(c)
+            else: self.in_over = True
+        return worked
