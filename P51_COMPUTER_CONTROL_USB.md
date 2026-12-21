@@ -21,3 +21,5 @@ The controlled bind path stops before the first operational control packet. A 2 
 **Current validation:** the source compiles with pinned xPack 8.3.1 and STM32F1 1.3.1; source with `P51_CONTROL_USB` disabled reproduces the preserved R2 image byte-for-byte. `test_p51_control.cpp` executes the actual parser and checks sequence replay, config, authorization, stop and watchdog against a mocked radio. No IRX4 hardware timing or RF validation has been performed. Do not flash this development artifact yet.
 
 `p51-v13/computer_control_runner.py` implements the first automated aircraft-off A0 sequence. It is the sole COM reader during control mode, stores the original `P` lines as `usb.raw`, journals commands and `Z` acknowledgments separately, and verifies every changed setting by STATUS readback. The current test coverage uses a fake serial transport; the sequence has not run on the IRX4.
+
+The runner sends STOP but intentionally leaves the module in RF-off computer-control mode. RELEASE is an explicit later action because it restores EdgeTX normal operation, which may resume RF. A module power cycle also clears computer-control ownership.

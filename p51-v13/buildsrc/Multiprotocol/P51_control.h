@@ -74,7 +74,8 @@ static void p51_ctrl_line(char *line)
 	{
 		char detail[110];
 		snprintf(detail, sizeof detail, "mode=%u,edge_rx=%u,edge_opt=%u,rx=%u,opt=%u,run=%u,auth=%u",
-			p51_ctrl_owned ? 1 : 0, p51_ctrl_edge_rx, p51_ctrl_edge_option,
+			p51_ctrl_owned ? 1 : 0, p51_ctrl_owned ? p51_ctrl_edge_rx : RX_num,
+			p51_ctrl_owned ? p51_ctrl_edge_option : option,
 			p51_ctrl_owned ? p51_ctrl_rx : RX_num, p51_ctrl_owned ? p51_ctrl_option : option,
 			p51_ctrl_running ? 1 : 0, p51_ctrl_authorized ? 1 : 0);
 		p51_ctrl_reply(seq, true, detail); return;

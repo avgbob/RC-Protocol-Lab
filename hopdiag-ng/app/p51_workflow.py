@@ -18,6 +18,10 @@ EVIDENCE = BASE / "r2-research" / "evidence"
 RECORDER = BASE / "consolidated-build-r2" / "bench_recorder.py"
 ACTIVE = None
 ACTIVE_LOCK = threading.Lock()
+CONTROL_ACTIVE = None
+CONTROL_IMAGE = BASE / "computer-control-bench" / "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin"
+CONTROL_RUNNER = BASE / "computer_control_runner.py"
+CONTROL_SHA256 = "53c557ae22227d7b7502fcdc12ec8603180eb01d55ced0aa02629186b30cecf0"
 STEP_ACTIONS = {"start", "pause", "resume", "retry", "skip", "complete", "abort"}
 STEPS = [
     {"id": "D1", "title": "RX08 stock reconnect", "rx": 8, "seconds": 60,
@@ -126,7 +130,7 @@ def start_recording(collection, port, rx, seconds, option, confirmation):
     if not isinstance(rx, int) or rx not in range(10) or option not in (0, 1) or not 5 <= seconds <= 1800:
         raise ValueError("invalid preset, option or duration")
     with ACTIVE_LOCK:
-        if ACTIVE and ACTIVE["process"].poll() is None:
+        if (ACTIVE and ACTIVE["process"].poll() is None) or (CONTROL_ACTIVE and CONTROL_ACTIVE["process"].poll() is None):
             raise ValueError("a P51 recording is already running")
         session = collection.new_session("p51-read-only", {"kind": "p51-r2", "port": port},
                                          {"rx": rx, "option": option, "seconds": seconds})
@@ -173,3 +177,59 @@ def stop_recording():
         raise ValueError("no active P51 recording")
     ACTIVE["process"].terminate()
     return {"stopping": True, "collection": ACTIVE["collection"], "session": ACTIVE["session"]}
+
+
+def start_control(collection, port, baseline_s, capture_s, confirmation):
+    """Operator-authorized aircraft-off A0 sequence. Never starts from page load or a replay action."""
+    global CONTROL_ACTIVE
+    if not re.fullmatch(r"COM\d{1,3}|/dev/[A-Za-z0-9._/-]+", str(port)):
+        raise ValueError("select a named diagnostic COM port")
+    required = f"I confirm aircraft OFF, motors disconnected, throttle low, and authorize A0 RF on {port}"
+    if confirmation != required:
+        raise ValueError("aircraft-off A0 authorization did not match")
+    if not all(isinstance(x, int) and 1 <= x <= 60 for x in (baseline_s, capture_s)):
+        raise ValueError("each bounded phase must be 1..60 seconds")
+    if not CONTROL_IMAGE.is_file() or hashlib.sha256(CONTROL_IMAGE.read_bytes()).hexdigest() != CONTROL_SHA256:
+        raise ValueError("computer-control firmware image missing or hash mismatch")
+    with ACTIVE_LOCK:
+        if (ACTIVE and ACTIVE["process"].poll() is None) or (CONTROL_ACTIVE and CONTROL_ACTIVE["process"].poll() is None):
+            raise ValueError("a diagnostic recording already owns the port")
+        session = collection.new_session("p51-computer-control", {"kind": "p51-r2-control", "port": port},
+                                         {"workflow": "aircraft-off-A0", "baseline_seconds": baseline_s,
+                                          "capture_seconds": capture_s, "expected_firmware_sha256": CONTROL_SHA256})
+        path = Path(session.dir)
+        args = [sys.executable, str(CONTROL_RUNNER), "--port", port, "--out", str(path / "recording"),
+                "--baseline-seconds", str(baseline_s), "--capture-seconds", str(capture_s),
+                "--firmware", str(CONTROL_IMAGE), "--stop-file", str(path / "STOP_REQUESTED")]
+        with (path / "control_runner.log").open("xb") as log:
+            process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        session.set_status("running")
+        CONTROL_ACTIVE = {"process": process, "session_obj": session, "path": path,
+                          "collection": collection.id, "session": session.id, "finalized": False}
+        return control_status()
+
+
+def control_status():
+    if not CONTROL_ACTIVE:
+        return {"running": False}
+    job = CONTROL_ACTIVE
+    code = job["process"].poll()
+    result = {"running": code is None, "collection": job["collection"], "session": job["session"],
+              "exit_code": code}
+    if code is not None:
+        p = job["path"]
+        summary = p / "recording" / "control_summary.json"
+        result["summary"] = json.loads(summary.read_text(encoding="utf-8")) if summary.exists() else {}
+        result["has_raw"] = (p / "recording" / "usb.raw").is_file()
+        result["log_tail"] = (p / "control_runner.log").read_text(encoding="utf-8", errors="replace")[-1500:]
+        if not job["finalized"]:
+            job["session_obj"].set_status("finished" if code == 0 else "error", runner_exit_code=code)
+            job["finalized"] = True
+    return result
+
+
+def stop_control():
+    if not CONTROL_ACTIVE or CONTROL_ACTIVE["process"].poll() is not None:
+        raise ValueError("no active controlled experiment")
+    (CONTROL_ACTIVE["path"] / "STOP_REQUESTED").touch(exist_ok=True)
+    return {"stopping": True, "watchdog_seconds": 2}

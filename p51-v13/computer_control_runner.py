@@ -7,6 +7,8 @@ from pathlib import Path
 import time
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "contributor-kit" / "vendor"))
+
 
 class ControlError(RuntimeError):
     pass
@@ -128,11 +130,10 @@ def run_aircraft_off(link, baseline_s, capture_s, clock=time.monotonic, cancel=l
             had_error = sys.exc_info()[0] is not None
             try:
                 link.command("STOP", timeout=.5, retries=1)
-                link.command("RELEASE", timeout=.5, retries=1)
             except (ControlError, OSError) as exc:
                 # Firmware's 2 s watchdog is independent of the host; never report a completed run.
                 if not had_error:
-                    raise ControlError(f"RF stop/release was not acknowledged: {exc}") from exc
+                    raise ControlError(f"RF stop was not acknowledged: {exc}") from exc
 
 
 def main():

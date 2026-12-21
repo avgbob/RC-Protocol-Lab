@@ -133,6 +133,15 @@ def api(method, path, q, body):
             return P51.status()
         if p == ["p51", "stop"] and method == "POST":
             return P51.stop_recording()
+        if p == ["p51", "control"] and method == "POST":
+            if running():
+                raise ApiError("another capture is running", 409)
+            return P51.start_control(st.open(body.get("collection", "")), str(body.get("port", "")),
+                                     body.get("baseline_seconds"), body.get("capture_seconds"), body.get("confirm"))
+        if p == ["p51", "control"] and method == "GET":
+            return P51.control_status()
+        if p == ["p51", "control-stop"] and method == "POST":
+            return P51.stop_control()
         if len(p) == 4 and p[1] == "session" and method == "GET":
             return P51.view_session(st.open(p[2]).session(p[3]))
         raise ApiError("unknown P51 route", 404)
@@ -549,6 +558,9 @@ def start_session(c, body):
     with LOCK:
         if running():
             raise ApiError("another session is running: one instrument, one session at a time", 409)
+        import p51_workflow as P51
+        if (P51.ACTIVE and P51.ACTIVE["process"].poll() is None) or (P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None):
+            raise ApiError("P51 recorder already owns an instrument", 409)
         mode = body.get("mode")
         if mode not in ("sim", "irx4", "replay", "mpmv2"):
             raise ApiError("mode must be sim, irx4, mpmv2 or replay")

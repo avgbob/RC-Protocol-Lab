@@ -73,6 +73,24 @@ class P51WorkflowTests(unittest.TestCase):
             restored = app.ST.Store(str(Path(d) / "restored")).import_zip(c.export())
             self.assertEqual(p51.workflow_state(restored)["steps"]["D1"], "completed")
 
+    def test_control_requires_approval_and_emergency_stop_is_signalled(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = app.ST.Store(d).create("P51")
+            p51.CONTROL_ACTIVE = None
+            with patch.object(p51.subprocess, "Popen") as spawn:
+                with self.assertRaises(ValueError):
+                    p51.start_control(c, "COM4", 1, 1, "yes")
+                spawn.assert_not_called()
+                process = spawn.return_value
+                process.poll.return_value = None
+                approval = "I confirm aircraft OFF, motors disconnected, throttle low, and authorize A0 RF on COM4"
+                started = p51.start_control(c, "COM4", 1, 1, approval)
+                self.assertTrue(started["running"])
+                self.assertEqual(spawn.call_args.args[0][1], str(p51.CONTROL_RUNNER))
+                p51.stop_control()
+                self.assertTrue((Path(c.session(started["session"]).dir) / "STOP_REQUESTED").exists())
+            p51.CONTROL_ACTIVE = None
+
 
 if __name__ == "__main__":
     unittest.main()

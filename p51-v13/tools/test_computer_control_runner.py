@@ -56,10 +56,10 @@ class RunnerTests(unittest.TestCase):
         result = runner.run_aircraft_off(link, 1, 1, clock=lambda: port.now)
         self.assertEqual([x["option"] for x in result], [1, 0])
         self.assertEqual(port.run, 0)
-        self.assertEqual(port.mode, 0)
+        self.assertEqual(port.mode, 1)  # remain under control, RF off until explicit RELEASE
         self.assertEqual(port.commands.count("RUN 1"), 2)
         self.assertIn("STOP", port.commands)
-        self.assertEqual(port.commands[-1], "RELEASE")
+        self.assertEqual(port.commands[-1], "STOP")
 
     def test_set_requires_readback_match(self):
         port = FakePort(); link = runner.ControlLink(port, io.BytesIO(), io.StringIO(), clock=lambda: port.now)
@@ -74,13 +74,13 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(runner.ControlError):
             link.set_verified("RX", 0)
 
-    def test_emergency_cancel_stops_and_releases(self):
+    def test_emergency_cancel_stops_and_keeps_control(self):
         port = FakePort(); link = runner.ControlLink(port, io.BytesIO(), io.StringIO(), clock=lambda: port.now)
         with self.assertRaisesRegex(runner.ControlError, "emergency stop"):
             runner.run_aircraft_off(link, 2, 2, clock=lambda: port.now, cancel=lambda: port.run == 1)
         self.assertEqual(port.run, 0)
-        self.assertEqual(port.mode, 0)
-        self.assertEqual(port.commands[-2:], ["STOP", "RELEASE"])
+        self.assertEqual(port.mode, 1)
+        self.assertEqual(port.commands[-1], "STOP")
 
 
 if __name__ == "__main__":

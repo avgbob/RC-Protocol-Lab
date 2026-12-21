@@ -47,6 +47,7 @@ static std::string command(unsigned seq, const std::string &verb)
 
 int main()
 {
+    assert(command(11, "STATUS").find("mode=0,edge_rx=8,edge_opt=0,rx=8,opt=0") != std::string::npos);
     assert(command(1, "RUN 10").find("ERR,NOT_CONTROLLED") != std::string::npos);
     assert(command(2, "ENTER").find("OK,ENTERED_RF_OFF") != std::string::npos);
     assert(p51_ctrl_owned && !p51_ctrl_running && remote_callback == 0 && off_calls == 1);
