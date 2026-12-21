@@ -21,3 +21,5 @@ Corrected A048 replay is recorded in `corrected_reproduction.json`: 900/900/870 
 Dual-run evidence now links the alignment result to both captured line hashes in the experiment journal. The focused dual-receiver integration test passed. The pinned combined regression began before this small evidence change; its affected dual test was rerun afterward.
 
 Clock source verified from firmware: local `hal_micros()` at polled RX_DR minus configured airtime. This is not a shared RF clock; polling jitter is unmeasured. The alignment engine deliberately leaves drift unavailable and limits validity to observed anchors.
+
+Historical fail-first check complete: the new negative dual test fails against unmodified takeover `df0ceca` at the unsafe retune assertion and passes on this branch. Raw failure log is preserved compressed.
