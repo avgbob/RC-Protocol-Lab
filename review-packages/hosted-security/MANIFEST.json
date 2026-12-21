@@ -1,7 +1,7 @@
 {
  "package": "hosted-security",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "29ce9b7e5cba6f7522c6189ff64125c3926d3c38",
+ "built_from_commit": "f2eb1e6461181cafa2c9c780d18cc8ef9b634d27",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {},
  "elfs": {},
@@ -24,7 +24,7 @@
  "source_trees": {
   "hopdiag-ng/hosted": {
    "files": 48,
-   "tree_sha256": "edf4bebe50fbb81a5e51e5033e5b9c4e03cbe8a5d700ab74d682032bcf026820"
+   "tree_sha256": "a81f64b150f61b4ee6898365739812520137eb0262294ed37d80807990f788e1"
   },
   "contracts": {
    "files": 6,
