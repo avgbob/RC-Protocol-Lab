@@ -1,0 +1,6 @@
+c1 elf->bin 1fb35136f0366234859cd4d97f0b09029e63c181feea96e2b0104bfb8fd29e1e committed 510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc DIFFER
+c2 elf->bin 3c86dd9a9b5135b7cbad1b0715b18ffe39e289cd6e7d2e0b81c821f35c148489 committed 5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2 DIFFER
+c3x elf->bin feacc54e00a04a4c5f895724ecf8b215353522d32c82291cc1634d24d9bbf2ff committed 273095974b1c34f226249f9e29d2d125507ee283d349cdf793c1e8fba0071638 DIFFER
+c1: objcopy(ELF) 67692 B is a byte-identical prefix of committed bin: YES; trailer: multi-x00001b81-01030477
+c2: objcopy(ELF) 67892 B is a byte-identical prefix of committed bin: YES; trailer: multi-x00001b81-01030477
+c3x: objcopy(ELF) 68308 B is a byte-identical prefix of committed bin: YES; trailer: multi-x00001b81-01030477

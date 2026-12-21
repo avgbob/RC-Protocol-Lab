@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/projects/RC-Protocol-Lab-qwen/tools/test_gui_browser.py", line 11, in <module>
+    from playwright.sync_api import sync_playwright
+ModuleNotFoundError: No module named 'playwright'
+Traceback (most recent call last):
+  File "/projects/RC-Protocol-Lab-qwen/tools/test_extracted_gui_package.py", line 28, in <module>
+    subprocess.run(['python3', str(ROOT/'tools/test_gui_browser.py')], cwd=package, env=env, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['python3', '/projects/RC-Protocol-Lab-qwen/tools/test_gui_browser.py']' returned non-zero exit status 1.

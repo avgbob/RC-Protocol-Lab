@@ -1,0 +1,19 @@
+test_G5_no_repository_tool_opens_the_module_at_1200_baud (__main__.HostOpenRate.test_G5_no_repository_tool_opens_the_module_at_1200_baud)
+G5 depends on this: libmaple resets the MCU (IWDG) on a DTR falling edge while the CDC line coding is ... ok
+test_G1_absence_seen_for_enough_polls_drains_everything (__main__.Races.test_G1_absence_seen_for_enough_polls_drains_everything)
+G1: with the host absent for ceil(U/64) consecutive service calls, all U stale bytes are discarded; none runs. ... ok
+test_G2_absence_seen_once_revokes_ownership (__main__.Races.test_G2_absence_seen_once_revokes_ownership)
+G2: a single observed absent call revokes control (W_USB) and clears the partial line. ... ok
+test_N1_host_rule_is_needed (__main__.Races.test_N1_host_rule_is_needed)
+Mutation of the host rule: without reply-kind checking, a stale reply with the HELLO's seq is accepted. ... ok
+test_N1_reconnect_between_two_service_calls_is_invisible (__main__.Races.test_N1_reconnect_between_two_service_calls_is_invisible)
+N1 (non-guarantee): DTR low then high between two calls is never seen. Ownership persists until the new ... ok
+test_N1_stale_apply_bounded (__main__.Races.test_N1_stale_apply_bounded)
+Bound on N1's effect. An authorised APPLY the old host wrote just before an invisible reconnect executes in ... ok
+test_N2_absence_seen_for_too_few_calls_leaves_a_residual (__main__.Races.test_N2_absence_seen_for_too_few_calls_leaves_a_residual)
+N2 (non-guarantee): the drain is bounded (64 bytes per call). U stale bytes and k observed absent calls leave ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 7.827s
+
+OK

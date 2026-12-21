@@ -1,0 +1,41 @@
+== original 510b8ec1: findings (3 expected failures)
+xxx.......
+----------------------------------------------------------------------
+Ran 10 tests in 0.969s
+
+OK (expected failures=3)
+== original: scope sweep (defect expected)
+
+336 combinations; problems: 55
+.
+----------------------------------------------------------------------
+Ran 1 test in 27.587s
+
+OK
+== original: differential (defect expected)
+.
+----------------------------------------------------------------------
+Ran 1 test in 25.205s
+
+OK
+== candidate /tmp/q_c2.elf: findings (--fixed)
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.962s
+
+OK
+== candidate: scope sweep
+
+336 combinations; problems: 0
+.
+----------------------------------------------------------------------
+Ran 1 test in 23.235s
+
+OK
+== candidate: differential
+.
+----------------------------------------------------------------------
+Ran 1 test in 23.477s
+
+OK
+INDEPENDENT REGRESSION SUITE PASSED

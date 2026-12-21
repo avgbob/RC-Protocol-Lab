@@ -1,0 +1,1 @@
+{"variant": "ctl3x", "binary": "P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin", "bytes": 68332, "sha256": "273095974b1c34f226249f9e29d2d125507ee283d349cdf793c1e8fba0071638", "headroom": 52476, "define": "#define P51_USB_CONTROL", "source": "hopdiag-usb-audit/fw/control3x-src/Multiprotocol"}

@@ -1,0 +1,40 @@
+Recording COM4 for 5 s (RX00, option 0). Ctrl+C stops early.
+{
+  "out": "/tmp/tmp3_ikvb8r/recording",
+  "integrity": "incomplete_evidence",
+  "ended_by": "operator_stop",
+  "identity_hex": null,
+  "events": {},
+  "precapture": {
+    "backlog_delivered": 0,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": false,
+  "timing": {
+    "service_max_us": 0,
+    "service_p99_us": 0,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 0,
+    "high_water": 0
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "No valid diagnostic identity yet. Check firmware, USB cable and COM port."
+}
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.106s
+
+OK

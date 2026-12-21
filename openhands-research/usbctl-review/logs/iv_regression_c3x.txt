@@ -1,0 +1,36 @@
+== original 510b8ec1: findings (3 expected failures)
+xxx.......
+----------------------------------------------------------------------
+Ran 10 tests in 0.904s
+
+OK (expected failures=3)
+== original: scope sweep (defect expected)
+
+336 combinations; problems: 55
+.
+----------------------------------------------------------------------
+Ran 1 test in 27.800s
+
+OK
+== original: differential (defect expected)
+.
+----------------------------------------------------------------------
+Ran 1 test in 26.729s
+
+OK
+== candidate /tmp/q_c3x.elf: findings (--fixed)
+F.........
+======================================================================
+FAIL: test_F001_revocation_before_restart_causes_no_restart (__main__.Findings.test_F001_revocation_before_restart_causes_no_restart)
+CONTROL_PROTOCOL.md s3: 'An APPLY whose restart has not yet happened is cancelled without any restart.'
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/src/lab/independent-verification/tests/test_iv_usbctl1_findings.py", line 36, in test_F001_revocation_before_restart_causes_no_restart
+    self.assertFalse(f.restart_pending(), rev)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : STOP
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.037s
+
+FAILED (failures=1)

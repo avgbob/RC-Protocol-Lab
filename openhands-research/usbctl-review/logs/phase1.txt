@@ -1,0 +1,15 @@
+## date
+Mon Dec 21 18:19:45 UTC 2026
+## HEAD
+4251129688ad73b872c4a1b5e86537da2e1f8ac8
+openhands/qwen-usbctl-review
+## provenance
+ctl-on-c2 {'sha256': '5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2', 'bytes': 67916, 'source_commit': '765e009ac680fc008c46b76fef7a57288f8659af', 'source_tree_clean': True, 'extra_ldflags': None, 'toolchain': None, 'board_platform_txt_sha256': None, 'label': 'BENCH-ONLY, HARDWARE-UNVALIDATED'}
+experimental/ctl3x {'sha256': '273095974b1c34f226249f9e29d2d125507ee283d349cdf793c1e8fba0071638', 'bytes': 68332, 'source_commit': '1941df03ee513b20b75a7cc37f33b4f073e3dced', 'source_tree_clean': True, 'extra_ldflags': ['-Wl,--wrap=usb_cdcacm_set_hooks'], 'toolchain': None, 'board_platform_txt_sha256': None, 'label': 'BENCH-ONLY, HARDWARE-UNVALIDATED'}
+ctl-on {'sha256': '510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc', 'bytes': 67716, 'source_commit': 'a08b0c0905a4b5deb55c687d7e153fb99c4c4910', 'source_tree_clean': True, 'extra_ldflags': None, 'toolchain': None, 'board_platform_txt_sha256': None, 'label': 'BENCH-ONLY, HARDWARE-UNVALIDATED'}
+tfix {'sha256': 'b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b', 'bytes': 63076, 'source_commit': 'a08b0c0905a4b5deb55c687d7e153fb99c4c4910', 'source_tree_clean': True, 'extra_ldflags': None, 'toolchain': None, 'board_platform_txt_sha256': None, 'label': 'BENCH-ONLY, HARDWARE-UNVALIDATED'}
+## toolchain
+arm-none-eabi-gcc (xPack GNU Arm Embedded GCC, 64-bit) 8.3.1 20190703 (release) [gcc-8-branch revision 273027]
+a82b073acd89b04b3217e531a4fd8a906249b69ad369b8e5bc8238face574323  /home/claude/tc/pkg/hardware/STM32F1/1.3.1/platform.txt
+Python 3.13.18
+/dev/vda        252G   25G   49G  34% /
