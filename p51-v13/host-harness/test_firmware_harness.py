@@ -327,13 +327,17 @@ class CaptureIntegrity(unittest.TestCase):
         s = f.Sim(rx=7, aircraft=f.Aircraft(accepts_identity=(9, 0x13), unusual_reply_len=2)).run(2_000_000)
         m = progress(s.capture(), 7).summary()
         self.assertFalse(m["data_loss"])
-        # F35_process_status requests exactly one byte. Its enhanced-payload
-        # reader cannot validate a two-byte frame and logs 255, not length 2.
-        # Keep this air-path limitation visible instead of claiming the
-        # firmware observed a valid two-byte reply.
-        self.assertGreater(m["crc_fail_replies"], 300)
-        self.assertEqual(m["unusual_reply_lengths"].get(2, 0), 0)
-        self.assertTrue(all(e["a"] == 255 for e in events(s.capture()) if e["event"] == "OP_REPLY"))
+        # F35_process_status asks XN297_ReadEnhancedPayload for ONE byte. The reader receives only len+2 = 3 bytes into
+        # an uninitialised 32-byte stack buffer, then trusts the frame's own length (2) and unscrambles and CRC-checks
+        # buffer[3..5], which were never written (XN297_EMU.ino, upstream MULTI code in the reference firmware). The
+        # verdict, length 2 or 255, is therefore decided by leftover stack contents and differs between compilers:
+        # Codex's environment logs 255 for every reply (9348540), this one logs 2 (g++ 13.3). Neither is asserted.
+        # What IS deterministic: no data loss, every flight reply is logged as an OP_REPLY, and each is either the
+        # unusual length 2 or the CRC failure 255 (takeover/codex-hosted-integration/HARNESS_UB_FINDING.md).
+        ops = [e["a"] for e in events(s.capture()) if e["event"] == "OP_REPLY"]
+        self.assertGreater(len(ops), 300)
+        self.assertTrue(set(ops) <= {2, 255}, set(ops))
+        self.assertEqual(m["unusual_reply_lengths"].get(2, 0) + m["crc_fail_replies"], len(ops))
 
         # The log parser's unusual-length classification is tested separately
         # from that one-byte firmware read path.
