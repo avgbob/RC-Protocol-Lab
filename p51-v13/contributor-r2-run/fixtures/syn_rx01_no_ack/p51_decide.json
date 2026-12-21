@@ -1,0 +1,41 @@
+{
+ "capture": "syn_rx01_no_ack",
+ "records": 579,
+ "invalid_lines": 0,
+ "unexplained_sequence_gaps": [],
+ "session_marker": true,
+ "capture_usable": true,
+ "experiments": [
+  {
+   "rx": 1,
+   "preset": "090013 novel id, stock row, V13 A1",
+   "identity": "090013",
+   "acquisition": {
+    "a0_sent": 189,
+    "ack_empty": 0
+   },
+   "confirmation": {
+    "a1_sent": 0,
+    "a1_tx_done": 0,
+    "a1_tx_timeout": 0,
+    "a1_latched_ok": 0,
+    "a1_latched_not": 0,
+    "a1_replies": 0,
+    "reply_codes": {},
+    "echo_ok": 0,
+    "echo_bad": 0,
+    "a1_interval_us": []
+   },
+   "flight": {
+    "entered": false,
+    "reconnect": false,
+    "op_replies": 0,
+    "op_replies_per_s": 0,
+    "op_reply_lengths": {}
+   },
+   "lost_timer_revolutions": [],
+   "verdict": "NO_ACK",
+   "cannot_conclude": []
+  }
+ ]
+}

@@ -94,13 +94,34 @@ def summarise(e):
     elif a1_broken:
         verdict = "REPEAT_A1_TIMING_BROKEN"
     elif op:
-        verdict = "BOUND_REPLIES"
+        verdict = "OPERATIONAL_REPLIES_AFTER_BIND"
     elif fs:
-        verdict = "ACK_A1_NO_REPLIES"
+        verdict = "NO_OPERATIONAL_REPLIES_AFTER_CONFIRMATION"
     else:
         verdict = "ACK_BIND_NOT_FINISHED"
     out["verdict"] = verdict
+    out["cannot_conclude"] = CAVEATS.get(verdict, []) + (CODE_CAVEAT if replies else NO_CODE_CAVEAT if e["rx"] in (3, 4, 6) else [])
     return out
+
+
+# What a verdict does NOT establish (P51_FIRMWARE_SELECTION.md section 3).  Printed with every result.
+CAVEATS = {
+    "OPERATIONAL_REPLIES_AFTER_BIND": [
+        "shows that THIS identity was accepted for operation; not that the earlier failure had one single cause",
+        "for RX04: does not show which of its changes (extra A0, A1 grid, listening, 28 A1) is necessary",
+        "replies are the receiver's short status frames; also record whether surfaces and motor respond"],
+    "NO_OPERATIONAL_REPLIES_AFTER_CONFIRMATION": [
+        "acquisition and confirmation transmission happened; the failure may be identity commitment, hopping/"
+        "operational-link setup, or control initialisation: none is excluded by this result",
+        "does not eliminate hopping-related hypotheses (only the channel set is held equal to stock)"],
+    "RECONNECT_NO_REPLIES": [
+        "the stock transmitter always performs A0/ACK/A1 at power-on (C1 P51 sessions); a receiver that requires "
+        "this handshake would fail reconnect-only even with the identity stored: NOT evidence that it is not stored"],
+    "NO_BIND_FLIGHT_NO_REPLIES": ["same limitation as RECONNECT_NO_REPLIES"],
+    "REPEAT_A1_TIMING_BROKEN": ["a lost scheduler compare moved an A1 off the grid: repeat before interpreting"],
+}
+CODE_CAVEAT = ["a 50/51 reply shows the receiver answered the A1; it does not by itself prove identity commitment"]
+NO_CODE_CAVEAT = ["no 50/51 captured: replies can be missed (700 us window, single listen per A1); not proof of rejection"]
 
 
 def analyse(capdir):
@@ -132,6 +153,8 @@ def main():
               f"echo_ok={e['confirmation']['echo_ok']}  flight={e['flight']['entered']} "
               f"OP_REPLY={e['flight']['op_replies']} ({e['flight']['op_replies_per_s']}/s)  "
               f"timer_losses={len(e['lost_timer_revolutions'])}")
+        for c in e["cannot_conclude"]:
+            print(f"     cannot conclude: {c}")
     with open(Path(a.capture) / "p51_decide.json", "w") as f:
         json.dump(r, f, indent=1)
 

@@ -1,0 +1,46 @@
+{
+ "capture": "syn_rx01_no_operational_replies",
+ "records": 48,
+ "invalid_lines": 0,
+ "unexplained_sequence_gaps": [],
+ "session_marker": true,
+ "capture_usable": true,
+ "experiments": [
+  {
+   "rx": 1,
+   "preset": "090013 novel id, stock row, V13 A1",
+   "identity": "090013",
+   "acquisition": {
+    "a0_sent": 3,
+    "ack_empty": 1
+   },
+   "confirmation": {
+    "a1_sent": 14,
+    "a1_tx_done": 0,
+    "a1_tx_timeout": 0,
+    "a1_latched_ok": 14,
+    "a1_latched_not": 0,
+    "a1_replies": 0,
+    "reply_codes": {},
+    "echo_ok": 0,
+    "echo_bad": 0,
+    "a1_interval_us": [
+     15910
+    ]
+   },
+   "flight": {
+    "entered": true,
+    "reconnect": false,
+    "op_replies": 0,
+    "op_replies_per_s": 0.0,
+    "op_reply_lengths": {}
+   },
+   "lost_timer_revolutions": [],
+   "verdict": "NO_OPERATIONAL_REPLIES_AFTER_CONFIRMATION",
+   "cannot_conclude": [
+    "acquisition and confirmation transmission happened; the failure may be identity commitment, hopping/operational-link setup, or control initialisation: none is excluded by this result",
+    "does not eliminate hopping-related hypotheses (only the channel set is held equal to stock)"
+   ]
+  }
+ ]
+}
