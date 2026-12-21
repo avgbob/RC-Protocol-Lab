@@ -125,17 +125,22 @@ class Progress:
             return prefix + "An empty A0 ACK was detected, but no A1 confirmation transmission is recorded yet."
         if not c["FLIGHT_START"]:
             return prefix + f"Empty ACK detected; {c['A1_SEND']} A1 confirmations recorded. The module has not entered flight yet."
-        if c["A1_TX_TIMEOUT"] or c["A1_TX_DONE"] != c["A1_SEND"]:
+        exact_v13 = self.variant == "configurable" and self.rx_number in (0, 1, 2, 5)
+        if c["A1_TX_TIMEOUT"] or (not exact_v13 and c["A1_TX_DONE"] != c["A1_SEND"]):
             return prefix + (f"Confirmation delivery is unverified: {c['A1_SEND']} requested, "
                              f"{c['A1_TX_DONE']} completed, {c['A1_TX_TIMEOUT']} timed out. "
                              "Do not use this run as a negative binding test.")
+        if exact_v13:
+            return prefix + (f"V13-style A1 sends recorded ({c['A1_SEND']}); TX completion was deliberately not observed. "
+                             f"Flight entry recorded; {sum(self.reply_lengths.values())} valid operational replies. "
+                             "Aircraft binding and control still require independent observation.")
         if not sum(self.reply_lengths.values()):
             extra = ""
             if c["A1_REPLY"]:
                 extra = f" {c['A1_REPLY']} confirmation listen results recorded."
             return prefix + "Empty ACK and A1 occurred; firmware entered flight, but no valid operational reply was seen." + extra
         return prefix + (f"Empty ACK, A1 and flight start recorded; {sum(self.reply_lengths.values())} valid operational replies. "
-                         "The RF link responds. Record LED, beep and surface behavior to distinguish activation from binding.")
+                         "The transmitter received RF replies. Aircraft binding and control remain unverified by this log.")
 
     @property
     def data_loss(self):
@@ -191,4 +196,8 @@ class Progress:
                               "no_diagnostic_data" if not self.counts else
                               "incomplete_evidence" if self.identity is None or not self.counts["FLIGHT_START"] else
                               "complete_capture"),
+                "a1_tx_completion": ("deliberately_unobserved" if self.variant == "configurable" and self.rx_number in (0, 1, 2, 5) else
+                                     "timeout_or_incomplete" if self.counts["A1_TX_TIMEOUT"] or self.counts["A1_TX_DONE"] < self.counts["A1_SEND"] else
+                                     "observed_tx_ds" if self.counts["A1_SEND"] else "not_applicable"),
+                "aircraft_binding": "not_determined_by_usb_log",
                 "stage": self.stage(), "recommended_next": next_variant, "recommendation": why}

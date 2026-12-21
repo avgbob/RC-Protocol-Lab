@@ -4,6 +4,22 @@ from diagnostic import Progress, encode_event, parse_line
 
 
 class RecorderTests(unittest.TestCase):
+    def test_exact_v13_baseline_does_not_require_tx_done(self):
+        for rx in (0, 1, 2, 5):
+            p=Progress("configurable", rx_number=rx)
+            for seq,name in enumerate(("IDENT","A0_LISTEN","ACK_EMPTY","A1_SEND","FLIGHT_START"),1):
+                p.feed(encode_event(seq,seq*100,name,0x080014 if name=="IDENT" else 1))
+            self.assertEqual(p.summary()["a1_tx_completion"],"deliberately_unobserved")
+            self.assertIn("deliberately not observed",p.stage())
+            self.assertEqual(p.summary()["aircraft_binding"],"not_determined_by_usb_log")
+
+    def test_instrumented_missing_completion_is_not_a_clean_failure(self):
+        p=Progress("configurable",rx_number=3)
+        for seq,name in enumerate(("IDENT","A0_LISTEN","ACK_EMPTY","A1_SEND","FLIGHT_START"),1):
+            p.feed(encode_event(seq,seq*100,name,0x090013 if name=="IDENT" else 1))
+        self.assertIn("unverified",p.stage())
+        self.assertEqual(p.summary()["a1_tx_completion"],"timeout_or_incomplete")
+
     def test_reconnect_presets_never_recommend_binding(self):
         for rx in (7, 8):
             for replies in (0, 3):

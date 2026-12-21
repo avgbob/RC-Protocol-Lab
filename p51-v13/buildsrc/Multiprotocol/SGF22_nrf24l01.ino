@@ -710,6 +710,13 @@ static uint16_t __attribute__((unused)) F35_callback()
 			#endif
 			F35_send_bind(0xA1);
 			#ifdef P51_DIAG_USB
+				// RX00/01/02/05 preserve V13's confirmation radio path.
+				// A1_SEND records a requested write; TX_DS is deliberately unobserved.
+				if(!p51_config.listen && !p51_config.stock_grid)
+				{
+					if(--bind_counter == 0) F35_start_flight();
+					return SGF22_F35_BIND_PERIOD;
+				}
 				--bind_counter;
 				F35_elapsed = F35_FIRST_POLL_US;
 				F35_state = F35_CONFIRM_WAIT_TX;
