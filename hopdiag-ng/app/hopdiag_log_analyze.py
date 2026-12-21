@@ -266,7 +266,9 @@ def _record_body(raw):
 
     CR/LF is not part of the record. No other suffix is removed: a space or
     extra digit after *HH is still part of the record and fails the checksum
-    boundary check (GitHub issue #4).
+    boundary check (GitHub issue #4). Takeover 379c0ac strips every surrounding
+    space before the same end-of-record test; this copy does not, so a trailing
+    space stays a failure. Analyzer scripts are unchanged.
     """
     if not raw or raw[0] in "#>":
         return ""
@@ -283,15 +285,16 @@ def _checksum_status(line):
 
     The only allowed suffix is the line ending, and the caller has already
     removed it. Extra bytes after the two checksum digits are not accepted.
+    Reasons include the words "XOR checksum" so both fixture wordings match.
     """
     star = line.rfind("*")
     if star < 0:
         return "has no XOR checksum"
     tail = line[star + 1:]
     if len(tail) != 2:
-        return "checksum does not end the record"
+        return "XOR checksum does not end the record"
     if any(ch not in "0123456789ABCDEFabcdef" for ch in tail):
-        return "checksum is not two hexadecimal digits"
+        return "XOR checksum is not two hexadecimal digits"
     total = 0
     for ch in line[:star]:
         total ^= ord(ch)

@@ -1,0 +1,29 @@
+usb_audit_run_all                  PASS  ALL OFFLINE CHECKS PASSED
+restart_invariant                  PASS  Ran 1 test in 0.187s
+test_p51ctl_link                   PASS  Ran 23 tests in 0.282s
+test_p51ctl_experiment             PASS  Ran 6 tests in 0.015s
+test_p51_workflow                  PASS  Ran 12 tests in 0.031s
+test_experiment_api                PASS  Ran 1 test in 0.628s
+test_experiment_live               PASS  Ran 6 tests in 3.045s
+test_experiment_plan               PASS  Ran 5 tests in 0.001s
+test_experiment_dual               PASS  Ran 1 test in 6.503s
+test_recorder_lifecycle            PASS  Ran 1 test in 0.101s
+test_ng_reader                     PASS  
+test_hopdiag_log_analyze           PASS  HOPDIAG LOG ANALYSIS PASSED
+test_hopdiag_log_differential      PASS  HOPDIAG DIFFERENTIAL PASSED
+test_hopdiag_log_browser           PASS  HOPDIAG BROWSER PASSED
+test_control_experiment            PASS  Ran 3 tests in 2.062s
+test_control_simulator             PASS  Ran 4 tests in 2.014s
+test_computer_control_runner       PASS  Ran 4 tests in 0.001s
+test_scheduler_service             PASS  Ran 14 tests in 0.004s
+test_option_logging                PASS  Ran 5 tests in 0.000s
+test_p51_decide                    PASS  Ran 9 tests in 0.043s
+host_harness                       PASS  Ran 43 tests in 22.899s
+verify_stage1                      PASS  
+verify_stage2                      PASS  
+verify_stage3                      PASS  
+verify_stage4                      PASS  
+verify_stage6                      PASS  
+gui_browser                        PASS  browser replay PASSED /home/claude/wt-take/docs/screenshots/p51-replay.png
+extracted_gui_package              PASS  browser replay PASSED /tmp/tmpe3d6ntn3/RC-Protocol-Lab-GUI-review/docs/screenshots/p51-replay.png
+overall: PASS

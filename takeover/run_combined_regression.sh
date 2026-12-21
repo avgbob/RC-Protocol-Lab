@@ -1,0 +1,28 @@
+#!/bin/sh
+# Combined offline regression for the takeover branch: firmware control, host layer, GUI/P51, Grok's HOPDIAG log
+# analysis, browser flows and extracted packages. No serial port, no hardware, no RF.
+#   GCC_BIN=<xpack bin> BOARD=<STM32F1/1.3.1> sh takeover/run_combined_regression.sh [LOGDIR]
+# Exit status is non-zero if any suite fails; every suite still runs, and each has its own log in LOGDIR.
+ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
+LOG=${1:-$ROOT/takeover/regression_logs}; mkdir -p "$LOG"; FAIL=0; : > "$LOG/SUMMARY.txt"
+run() { name=$1; shift
+  if "$@" > "$LOG/$name.log" 2>&1; then r=PASS; else r=FAIL; FAIL=1; fi
+  printf '%-34s %s  %s\n' "$name" "$r" "$(grep -E '^Ran [0-9]+|PASSED|FAILED|ALL OFFLINE' "$LOG/$name.log" | tail -1)" | tee -a "$LOG/SUMMARY.txt"; }
+P="python3 -W ignore"
+if [ -n "$GCC_BIN" ] && [ -n "$BOARD" ]; then run usb_audit_run_all sh hopdiag-usb-audit/run_all.sh
+else echo "usb_audit_run_all                  SKIPPED (set GCC_BIN and BOARD)" | tee -a "$LOG/SUMMARY.txt"; FAIL=1; fi
+run restart_invariant        $P takeover/verification/test_restart_invariant.py
+for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experiment_api test_experiment_live \
+         test_experiment_plan test_experiment_dual test_recorder_lifecycle test_ng_reader \
+         test_hopdiag_log_analyze test_hopdiag_log_differential test_hopdiag_log_browser; do
+  run "$t" $P hopdiag-ng/host/tests/$t.py; done
+for t in test_control_experiment test_control_simulator test_computer_control_runner; do run "$t" $P p51-v13/tools/$t.py; done
+run test_scheduler_service   $P p51-v13/test_scheduler_service.py
+run test_option_logging      $P p51-v13/test_option_logging.py
+run test_p51_decide          $P p51-v13/contributor-r2-run/test_p51_decide.py
+run host_harness             sh -c "cd p51-v13/host-harness && python3 -W ignore -m unittest test_firmware_harness test_bench_recorder"
+for s in 1 2 3 4 6; do run verify_stage$s sh -c "cd p51-v13 && python3 -W ignore verify_stage$s.py"; done
+run gui_browser              $P tools/test_gui_browser.py
+run extracted_gui_package    $P tools/test_extracted_gui_package.py
+echo "overall: $([ $FAIL = 0 ] && echo PASS || echo FAIL)" | tee -a "$LOG/SUMMARY.txt"
+exit $FAIL

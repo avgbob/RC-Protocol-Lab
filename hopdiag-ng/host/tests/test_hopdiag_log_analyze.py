@@ -228,6 +228,12 @@ def main():
         status, space = post(PORT, token, "space.lines", spaced, CONFIRM)
         check(status == 400 and "checksum does not end the record" in space["error"],
               "a trailing space after *HH is not an allowed suffix")
+        trailing = trial.replace(b"*3E\n", b"*3E junk\n", 1)          # issue #4: valid checksum, then extra bytes
+        status, suffix = post(PORT, token, "suffix.lines", trailing, CONFIRM)
+        check(status == 400 and "XOR checksum" in suffix["error"], "an H record with bytes after its checksum is not trusted")
+        crlf = trial.replace(b"*3E\n", b"*3E\r\n", 1)                  # line ending only; a trailing space is not stripped
+        status, crlf_ok = post(PORT, token, "crlf.lines", crlf, CONFIRM)
+        check(status == 200, "an H record ending in CR LF is accepted")
         conflict = trial + checksummed("H,5,6000,hopdiag,3.4,8,146,0,0,0")
         status, both = post(PORT, token, "conflict.lines", conflict, CONFIRM)
         check(status == 400 and "more than one build" in both["error"], "conflicting checksum-valid H records are rejected")
