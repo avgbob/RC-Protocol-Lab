@@ -48,6 +48,43 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(self.e.view()['phase'], 'paused')
         self.assertEqual(json.loads((Path(self.s.dir)/'experiment_state.json').read_text())['runs'], v['runs'])
 
+    def test_disconnect_reconnect_degrades_capture(self):
+        self.e.connect()
+        self.e.choose()
+        self.e.record()
+        self.e.now_prompt()
+        time.sleep(.08)
+        self.tr.cut()
+        time.sleep(.24)
+        result = self.e.finish()
+        rec, _ = self.s.capture('A001')
+        self.assertFalse(result['runs'][0]['valid'])
+        self.assertGreaterEqual(rec['quality']['loss'].get('disconnects', 0), 1)
+        # A subsequent run must reverify the new epoch before choosing.
+        self.assertEqual(self.e.choose()['phase'], 'awaiting_record')
+        self.assertEqual(self.e.verified_epoch, self.e.link.reader.epoch)
+
+    def test_browser_closure_does_not_stop_reader(self):
+        self.e.connect()
+        self.e.choose()
+        self.e.record()
+        self.e.now_prompt()
+        before = self.e.view()['reader_stats']['bytes']
+        time.sleep(.15)  # no UI calls: the reader is independent of the page
+        self.assertGreater(self.e.view()['reader_stats']['bytes'], before)
+        self.e.finish()
+
+    def test_partial_tail_is_preserved_at_close(self):
+        self.e.connect()
+        self.e.link.reader.core.feed(b'@raw 123 28 deadbeef', self.tr.clock())
+        self.tr.cut()
+        time.sleep(.03)
+        state = self.e.close()
+        self.assertFalse(state['transport_tail_clean'])
+        self.assertEqual(state['partial_lines'], 1)
+        self.assertIn('deadbeef', (Path(self.s.dir)/'raw_store.jsonl').read_text())
+        self.assertFalse(self.s.meta()['transport_tail_clean'])
+
     def test_interrupted_run_recovery(self):
         self.e.connect()
         self.e.choose()

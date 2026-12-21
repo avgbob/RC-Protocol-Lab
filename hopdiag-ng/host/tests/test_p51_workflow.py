@@ -47,6 +47,21 @@ class P51WorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             replay_preserves_raw_and_exports(Path(d))
 
+    def test_event_pagination_and_exact_filter(self):
+        with tempfile.TemporaryDirectory() as d:
+            app.APP['store'] = app.ST.Store(d)
+            c = app.APP['store'].create('P51 event pages')
+            fixture = p51.fixtures()[0]['id']
+            imported = app.api('POST', '/api/p51/import', {}, {'collection': c.id, 'fixture': fixture})
+            path = f"/api/p51/session/{c.id}/{imported['session']}"
+            first = app.api('GET', path, {'after': ['0'], 'limit': ['1']}, {})
+            rest = app.api('GET', path, {'after': ['1'], 'limit': ['1000']}, {})
+            self.assertEqual(len(first['events']) + len(rest['events']), first['event_total'])
+            event = first['events'][0]['event']
+            subset = app.api('GET', path, {'event': [event]}, {})
+            self.assertTrue(all(e['event'] == event for e in subset['events']))
+            self.assertEqual(subset['unfiltered_total'], first['event_total'])
+
     def test_invalid_fixture_never_creates_session(self):
         with tempfile.TemporaryDirectory() as d:
             invalid_fixture_never_creates_session(Path(d))

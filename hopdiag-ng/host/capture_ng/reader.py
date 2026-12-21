@@ -224,6 +224,15 @@ class ReaderCore:
             self.stats["lines"] += 1
         return recs
 
+    def stopped(self, host_t):
+        """Preserve an unfinished byte tail on ordinary close, separately from loss."""
+        part = self.asm.take_partial()
+        if part:
+            t, bad = _text(part)
+            self.store.append("partial", host_t, self.epoch, t, nbytes=len(part), bad_bytes=bad)
+            self.stats["partials"] += 1
+        self.store.append("link", host_t, self.epoch, "reader stopped", event="stopped")
+
     def disconnected(self, host_t, reason):
         """the transport failed: keep the unfinished line as a partial record (never parsed), then the link event"""
         part = self.asm.take_partial()
@@ -326,6 +335,7 @@ class ContinuousReader:
         self._stop.set()
         if self._th:
             self._th.join(timeout=5)
+        self.core.stopped(self.clock())
         if self.t is not None:
             try:
                 self.t.close()

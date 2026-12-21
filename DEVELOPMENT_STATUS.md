@@ -25,9 +25,13 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
+- Hardened guided capture across browser inactivity, USB loss/reconnect and interrupted-process recovery. Reconnect re-verifies receive-only identity before another run; disconnect degrades capture evidence. Raw partial tails are preserved and final session state reports them. P51 event review now paginates and filters against the full raw record set. Next add a controllable USB simulator and acceptance flow.
+
 - Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `test_experiment_live.py`: 5 passed, including disconnect/reconnect, browser closure and partial tail. `test_p51_workflow.py`: 6 passed, including full event pagination/filter. `test_ng_reader.py`: passed. Chromium replay passed.
 
 - `python3 hopdiag-ng/host/tests/test_experiment_api.py`: passed with simulated receive-only instrument, immutable capture, collection verification and export. `python3 tools/test_gui_browser.py`: passed with new dashboard in system Chromium.
 

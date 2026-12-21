@@ -36,6 +36,7 @@ class LiveExperiment:
         self.link = None
         self.step = None
         self.timer = None
+        self.verified_epoch = None
         self._save()
 
     def _load(self):
@@ -69,6 +70,7 @@ class LiveExperiment:
                     ident = self.link.verify()
                     if not ident.get('chips', {}).get(self.definition['receiver_config']['chip']):
                         raise ValueError('instrument lacks required receive chip')
+                    self.verified_epoch = self.link.reader.epoch
                     self.state.update(phase='paused' if self.state.get('interrupted_phase') else 'awaiting_setup',
                                       instrument=ident, error=self.state.get('error'))
                     self.session.set_status('running')
@@ -93,6 +95,12 @@ class LiveExperiment:
                 raise ValueError('finish or stop the current run first')
             if not self.link or not self.link.reader.connected:
                 raise ValueError('instrument disconnected; reconnect before continuing')
+            if self.link.reader.epoch != self.verified_epoch:
+                ident = self.link.verify()
+                if not ident.get('chips', {}).get(self.definition['receiver_config']['chip']):
+                    raise ValueError('reconnected instrument lacks required receive chip')
+                self.verified_epoch = self.link.reader.epoch
+                self.state['instrument'] = ident
             sid = step_id or self.state['step']
             if sid not in {x['id'] for x in self.definition['steps']}:
                 raise ValueError('unknown experiment step')
@@ -220,12 +228,18 @@ class LiveExperiment:
                 self.finish(reason='session_stop')
             if self.timer:
                 self.timer.cancel()
+            closed_store = self.link.store if self.link else None
             if self.link:
                 self.link.close()
                 self.link = None
             if getattr(self, 'transcript', None):
                 self.transcript.close()
+            tails = [r for r in closed_store.records() if r['kind'] == 'partial'] if closed_store else []
+            # A partial line discovered at close is retained in raw_store.jsonl and
+            # separately reported; it cannot be parsed as a valid RF frame.
             self.state['phase'] = 'stopped'
+            self.state['transport_tail_clean'] = not bool(tails)
+            self.state['partial_lines'] = len(tails)
             self._save()
-            self.session.set_status('stopped')
+            self.session.set_status('stopped', transport_tail_clean=not bool(tails), partial_lines=len(tails))
             return self.view()

@@ -108,7 +108,7 @@ def import_fixture(collection, fixture):
     return {"collection": collection.id, "session": session.id, "sha256": digest, "analysis": public}
 
 
-def view_session(session, limit=300):
+def view_session(session, limit=300, after=0, event=None):
     path = Path(session.dir)
     if not (path / "usb.raw").is_file() and (path / "recording" / "usb.raw").is_file():
         path = path / "recording"
@@ -116,8 +116,12 @@ def view_session(session, limit=300):
         raise ValueError("not a P51 R2 session")
     report = analyse_dir(path)
     records, _, _ = r2_evidence.parse_raw((path / "usb.raw").read_bytes())
+    filtered = [r for r in records if event is None or r.get("event") == event]
+    after = max(0, min(after, len(filtered)))
+    limit = max(1, min(limit, 1000))
     return {"meta": session.meta(), "analysis": report,
-            "events": records[:limit], "event_total": len(records),
+            "events": filtered[after:after + limit], "event_total": len(filtered), "unfiltered_total": len(records),
+            "after": after, "next": min(len(filtered), after + limit), "filter": event,
             "raw_sha256": hashlib.sha256((path / "usb.raw").read_bytes()).hexdigest()}
 
 

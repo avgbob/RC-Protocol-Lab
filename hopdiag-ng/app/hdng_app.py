@@ -215,7 +215,14 @@ def api(method, path, q, body):
         if p == ["p51", "control-stop"] and method == "POST":
             return P51.stop_control()
         if len(p) == 4 and p[1] == "session" and method == "GET":
-            return P51.view_session(st.open(p[2]).session(p[3]))
+            try:
+                after = int((q.get("after") or ["0"])[0]); limit = int((q.get("limit") or ["300"])[0])
+            except ValueError:
+                raise ApiError("invalid event page")
+            event = (q.get("event") or [None])[0]
+            if event and not re.fullmatch(r"[A-Z0-9_]{1,40}", event):
+                raise ApiError("invalid event filter")
+            return P51.view_session(st.open(p[2]).session(p[3]), limit=limit, after=after, event=event)
         raise ApiError("unknown P51 route", 404)
     if APP.get("contributor"):
         # the contributor recorder: receive-only routes only (no TX service, no MPM-v2 bench, no imports)
