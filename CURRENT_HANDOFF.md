@@ -40,6 +40,46 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## RESUME PLAN (operator brief 13:24): read this first in a new session
+
+**Architecture (mandatory).** The lab is **offline-first**, with one core engine in three modes: a standalone
+offline workstation, a private LAN laboratory, and an optional hosted collaborative platform.
+
+- Nothing essential may need internet access, cloud authentication, a hosted database or an AI subscription: analysis, evidence management, experiment design, visualization, and approved local hardware operation.
+- Grok owns hosted infrastructure, persistence, authentication, portable research bundles and external AI integration, through the versioned contracts in `contracts/`.
+
+**Order of work:**
+
+1. **PR #6 integration review.** Head `grok/hosted-platform-phase2` @ `a9ab0480bb17d89a2c90b56412cd2cff3cfbcc18`; the operator reports Actions runs 50866508575 and 50866728857 green (standalone smoke and Compose). An isolated CI run is **not** proof of integration.
+   1. In a scratch worktree from the takeover head, reproduce the six reported defects on the *uncorrected* PR #6 head (job recovery, stale worker results, backup integrity, storage enforcement, user authorization, Compose startup), and the four follow-up findings (Compose CI, API/worker separation, backup hardening, storage configuration).
+   2. Merge `a9ab048` into the scratch branch and check that it preserves:
+      - the hosted `/ux/` route and its tests;
+      - the Host allowlist and the H1–H11 corrections;
+      - the BR-1 transmitter provenance;
+      - the BR-3 control states;
+      - the shared contracts (`contracts/test_contracts.py`);
+      - all firmware gates and reference hashes (`run_all.sh`; `tools/build_review_packages.py --check`).
+   3. Run the full combined regression on the *committed* merge.
+   4. Merge into the takeover branch only if everything passes. Use a merge commit, never squash.
+2. **Milestone 2: two-receiver alignment** (IV-F016/F017; code `p51-v13/.../LiveExperiment`; review `independent-verification/TWO_RECEIVER_ALIGNMENT_REVIEW.md` on the IV branch).
+   - Separate meaningful packet bytes (A0 bytes 0–16) from buffer tails (bytes 17+ are noise).
+   - Ambiguity-aware anchors: anchor uniqueness, and rejection of repeated identical packets and periodic ambiguity.
+   - Confidence, ambiguity, uncertainty and validity in the result.
+   - Drift estimate with propagated uncertainty, periodic re-anchoring, and gap handling.
+   - A historical negative control (A048 must report *ambiguous*, not aligned) and controlled synthetic recovery.
+   - A low residual is never treated as proof.
+   - Show confidence, ambiguity and validity in the GUI and the exported evidence. Never label anything hardware-validated.
+3. **Milestone E:** the 11 SGF22 parameters (`PARAMETER_ROADMAP.json`, `SGF22_INIT_EVIDENCE.md`). Validated ranges, defaults unchanged, deterministic configuration, readback with the BR-3 states, explicit authorization, regression tests.
+4. **Transition experiment engine**, offline and simulated only.
+5. **Evidence and hypothesis management:** immutable originals; `rc-lab-registry-record/1`; observation vs inference; competing explanations.
+6. **Historical research:** preserved captures first.
+
+**Standing gates:**
+
+- c3x r5 `84c3d567…` is the *candidate*, not accepted. Preserve r1–r5, USBCTL2 and every reference hash and reproduction test.
+- Independent acceptance stays separate from developer verification.
+- No flashing, RF, `main` merge, public deployment or DNS change without explicit authorization.
+
 ## Milestone 1: UX integration and issue #4 (2026-12-21): done
 
 - **Merge** `design/unified-protocol-lab-ux` (`b8d0cd6`) → `47ad36f`.
