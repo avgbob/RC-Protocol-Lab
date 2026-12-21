@@ -40,29 +40,37 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
-## USBCTL3 status (15:58, interim; the final entry replaces this)
+## USBCTL3 READY FOR INDEPENDENT REVIEW (18:45): c4 r2 `1fa0363e…`
 
-- **Candidate c4 r2 `1fa0363e…`** (68,964 B, `fw=p51r2c4`, source `1dd2fd3`, tree clean). Rebuilt byte-identically; `ctl4-off` == R2.
-- **c4 r1 `23c1b078…`** (source `df0ceca`) is preserved in `fw/images/experimental/ctl4-r1`, superseded: the pinned IV differential showed a revert raised during a radio bind.
-- **Order followed:**
-  1. R-02..R-05 reproduced with the reviewer's pinned run (`REVIEW_R02_R05_REPRODUCTION.md`);
-  2. tests first (`e398296`: `usbctl3_emu.py`, `test_usbctl3_matrix.py`);
-  3. contract (`6858f46`: `CONTROL_PROTOCOL.md` §3.2);
-  4. source (`df0ceca`, r2 `1dd2fd3`);
-  5. images (`c641876`).
-- **Gates on r2:**
-  - F001/F002/F003/F012 contract holds;
-  - latch and bootloader 8/8;
-  - IV findings `--fixed` and the 336-sweep OK;
-  - IV differential: only explained classes (`USBCTL3_REPORT.md` §4.3, draft);
-  - PC corpus c2/c3x/c4 44/44;
-  - restart invariant OK;
-  - reviewer `adv_cost` 10,123 max.
-  
-  Evidence: `takeover/verification/results/usbctl3/`.
-- **Running:** the full matrix over c4, c4 r1, c1, c2 and c3x r1/r4/r5 (`/tmp/matrix_final.json`).
-- **Remaining:** commit the matrix results and `usbctl3_expected_failures.json`; finalize `USBCTL3_REPORT.md`; add the `usbctl3` review package (definition drafted in the working tree); apply the E3 doc corrections (single-state 8,976 → maxima); run the combined regression; push.
-- **Resume:** `takeover/REVIEWER_HANDOFF_USBCTL3.md` (draft in the working tree, uncommitted).
+**Hand to the independent Claude reviewer.**
+- Brief: `takeover/REVIEWER_HANDOFF_USBCTL3.md`.
+- Package: `review-packages/usbctl3/` (`MANIFEST.json` SHA-256 `dc17e9d7f5c8d3a5e2a5a57be18f27c48b6bfd6d07f34f7fa066b7a17cbfac17`, built at `d1b3e9a`).
+- Checklist: `openhands-research/usbctl-review/USBCTL3_ACCEPTANCE_CHECKLIST.md` (`c3da4a9`).
+- **Author verification only. Not accepted. No flashing, RF or hardware request until the verdict.**
+
+| Item | Value |
+|---|---|
+| Candidate | **c4 r2**, `fw=p51r2c4`, `1fa0363e06946a96c6a09a2798ee4c207bab3c8e5eb6c93fee81717f3007af8a`, 68,964 B, `fw/images/ctl-on-c4/` |
+| Source | commit `1dd2fd35259627bfbabb0f9f44aad323fb3deb35`, tree `fw/control4-src`, `source_tree_clean: true` |
+| ELF | `firmware.elf.xz`; bin = `objcopy` + 24-byte signature |
+| Build | `build_variants.py --only ctl4 ctl4-off` with xPack 8.3.1-1.4 and board 1.3.1 (both tarballs hash-verified); `ctl4-off` == R2 |
+| Superseded | c4 r1 `23c1b078…` (source `df0ceca`) in `fw/images/experimental/ctl4-r1`: raised a revert during a radio bind; caught by the pinned IV differential |
+| Contract | `CONTROL_PROTOCOL.md` §3.2 (commit point, snapshot bound, precedence, output queue, bus-reset boundary, autobind, duplicates, cost) |
+| Matrix | `test_usbctl3_matrix.py`: c4 r2 **139/139**; c4 r1 138 (the bind case); c3x r1/r4/r5 19; c2 47; c1 15. All historical failures recorded (`usbctl3_expected_failures.json`), all assertion FAILs |
+| Other gates on r2 | F001/F002/F003/F012 hold; bootloader + latch 8/8; IV findings `--fixed` and the 336-sweep OK; IV differential classes all explained (`USBCTL3_REPORT.md` §4.3); PC corpus c2/c3x/c4 44/44; restart invariant (D4) OK |
+| Reviewer's own cases (G4) | A1 ×4, A3 PASS. A2 needs `PONG`, which no image emits; A6 injects at fixed c3x r1 addresses. Both are reported to the reviewer, not edited |
+| Cost (estimates) | max 10,556 instructions per call (matrix), 10,123 (reviewer `adv_cost`); 147–293 µs at CPI 1–2; 1,500 µs guard unchanged |
+| **Combined regression on `d1b3e9a`** | **45/45 PASS**: adds `c4_core_corpus`, `usbctl3_matrix_stored`, `reconnect_latch_c4`, `usbctl3_matrix_all_images` (R-01 and boundary subset re-executed on all 7 images). Summary: `takeover/verification/results/usbctl3/combined_regression_d1b3e9a_SUMMARY.txt` |
+| Preserved | c1, c2, c3x r1–r5, TFIX1 (separate, untouched), TI images, all ELFs and sources; review packages `usbctl-comparative`, `timing-instrumentation`, `hosted-security` current |
+
+**Next session:**
+1. Wait for the independent verdict on c4 r2; address findings as r3 or later, preserving r2.
+2. Only after ACCEPT: prepare a hardware plan revision (USBCTL3 in place of USBCTL2 at T3/A, autobind-off precondition kept), which needs operator authorization.
+3. Deferred, unchanged: the Milestone 2+ plan below; PR #6 stays unmerged; the hosted Postgres HTTP path is Grok's.
+
+Other findings this session:
+- The reference firmware's `XN297_ReadEnhancedPayload` reads uninitialised stack for over-long replies (`takeover/codex-hosted-integration/HARNESS_UB_FINDING.md`).
+- `p51ctl_model.py` now parses on Python 3.11.
 
 ## Codex hosted integration review merged (operator 15:11): `9348540`
 
@@ -89,7 +97,7 @@
 - **Follow-up on the takeover side:** `p51ctl_model.py` needs Python ≥ 3.12 (nested f-string). Fixed in a separate commit.
 - **Non-blocking for Grok:** the `test_hosted_serial` reconnect check is racy (review §6).
 
-## EXACT RESUME POINT (operator 14:03): USBCTL3 under these requirements
+## (Done 18:45: see "USBCTL3 READY FOR INDEPENDENT REVIEW" above.) Original resume point (operator 14:03): USBCTL3 under these requirements
 
 **Attribution correction.** The R-01 to R-05 review was done by **another independent Claude session**, not
 OpenHands/Qwen. The branch name `openhands/qwen-usbctl-review` is historical. USBCTL3 goes to that independent
