@@ -59,7 +59,7 @@ function go(h){location.hash=h;}
 window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
- try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();
+ try{if(!h.length)await home();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
   else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
 /* ---------------------------------------------------------------- hardware check */
@@ -97,6 +97,14 @@ async function home(){const {collections}=await api("collections");const showArc
  $("#arch").onchange=e=>{sessionStorage.setItem("arch",e.target.checked?"1":"0");route();};
  $("#newc").onsubmit=act(async()=>{const c=await api("collections","POST",{name:$("#nn").value,description:$("#nd").value});go("#/c/"+c.id);});
  if($("#try"))$("#try").onclick=act(async()=>{const c=await api("collections","POST",{name:"Simulated transmitter (demo)",description:"Hardware-free walk-through",controls:[["throttle","oneway"],["steering","centred"]]});sessionStorage.setItem("wizard","sim");go("#/c/"+c.id);});}
+/* ---------------------------------------------------------------- generic guided experiment definitions */
+async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);
+ main.innerHTML=`<p><a href="#/">Collections</a> / Guided experiment</p><h2>${esc(d.subject)}</h2>
+ <div class="note">${esc(d.status)}. ${esc(d.safety.instrument_firmware)}. This plan does not initiate RF or open a serial port.</div>
+ <p class="small">Repetitions are totals across both power-on orders. The first observed packet is not necessarily the first transmitted packet. Two-receiver clock accuracy is unvalidated; unexpected-channel initialization remains possible.</p>
+ <table><thead><tr><th>Step</th><th>Receiver channel</th><th>Initial total</th><th>Maximum total</th><th>Coverage limit</th></tr></thead><tbody>
+ ${d.steps.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.instruments.map(i=>i.ch).join(" + "))}</td><td>${x.repetitions.initial_total}</td><td>${x.repetitions.max_total}</td><td>${esc(x.blind)}</td></tr>`).join("")}</tbody></table>
+ <p class="small">The adaptive planner asks for additional runs only when valid captures have insufficient coverage or disagree. Hardware execution remains unvalidated.</p>`;}
 /* ---------------------------------------------------------------- capabilities */
 function caps(){const C=ST.capabilities;main.innerHTML=`<h2>What the module can and cannot do</h2>
  <div class="note" role="note"><b>Not hardware-validated.</b> The capture firmware for the module has been compiled and simulated, not yet run on a real module. Each line below says where its evidence comes from.</div>
@@ -125,6 +133,7 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
    <p><button class="sec">Import and analyse</button></p></form>
   <p><button id="news" ${ST.running?"disabled":""}>New capture session</button> ${ST.running?'<span class="small mut">A session is running.</span>':""}</p>
   ${c.exports.length?`<p class="small mut">Exports in <code>${esc(c.path)}</code>: ${c.exports.map(esc).join(", ")}</p>`:""}</div></div>
+ <section class="card"><h3>Guided experiment definitions</h3><p><a href="#/experiment/p51-a1-to-control-transition-v1">P51 A1-to-control passive transition study</a></p><p class="small mut">Receive-only plan with adaptive repetition; independent instrument and aircraft setup are required.</p></section>
  <section class="card" id="ready"><h3>Contributor checklist</h3><p class="small mut">Loading…</p></section><div id="wiz"></div>`;
  readyPanel(id).catch(e=>{$("#ready").innerHTML=`<h3>Contributor checklist</h3><div class="err">${esc(e.message)}</div>`;});
  const box=$("#ctl");const addRow=(n="",k="oneway")=>{const d=document.createElement("div");d.className="row";d.innerHTML=`<input type="text" aria-label="Control name" value="${esc(n)}" maxlength="20" pattern="[a-z0-9]+" placeholder="throttle"><select aria-label="Kind of control"><option value="oneway" ${k==="oneway"?"selected":""}>one-way (rest at one end)</option><option value="centred" ${k==="centred"?"selected":""}>self-centring</option></select><button type="button" class="sec">Remove</button>`;d.querySelector("button").onclick=()=>d.remove();box.append(d);};

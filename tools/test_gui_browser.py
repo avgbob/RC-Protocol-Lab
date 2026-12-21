@@ -39,6 +39,11 @@ def main():
                         time.sleep(.1)
                 page.locator("#nn").fill("P51 browser replay")
                 page.locator("#newc button").click()
+                page.get_by_role("link", name="P51 A1-to-control passive transition study").click()
+                page.get_by_text("Repetitions are totals across both power-on orders.").wait_for()
+                assert page.get_by_text("three of four operational channels", exact=False).count() >= 1
+                page.get_by_role("link", name="Collections").first.click()
+                page.get_by_role("link", name="P51 browser replay").click()
                 page.get_by_role("link", name="P51 R2 workflow").click()
                 page.locator('button[data-step="D1"][data-action="start"]').click()
                 page.locator('button[data-step="D1"][data-action="pause"]').wait_for()
