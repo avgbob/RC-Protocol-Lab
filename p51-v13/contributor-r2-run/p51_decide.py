@@ -110,7 +110,9 @@ def analyse(capdir):
     real_gaps = [g for g in d["sequence_issues"] if not (g.get("event") == "EPOCH" and g["missing"] == epochs.get(g["got"]))]
     return {"capture": Path(capdir).name, "records": d["records"], "invalid_lines": len(d["rejected_lines"]),
             "unexplained_sequence_gaps": real_gaps, "session_marker": bool(d["sessions"]),
-            "capture_usable": not real_gaps and not d["rejected_lines"],
+            "trailing_bytes": len(d["trailing_bytes"]),
+            "capture_usable": bool(d["sessions"]) and not real_gaps and not d["rejected_lines"] and not d["trailing_bytes"],
+            "timer_loss_coverage": "A0/A1 event pairs only; no operational TX timestamp is logged, so flight-period timer revolutions are not ruled out",
             "experiments": [summarise(e) for e in experiments(recs)]}
 
 

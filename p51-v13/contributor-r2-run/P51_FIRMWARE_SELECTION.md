@@ -21,7 +21,7 @@ One flash covers the whole decision tree. Building three to five separate binari
 | Stock success may come from stored receiver identity | Correct and **unresolved**: 08 00 14 is the P-51's own stock-TX identity, so the receiver had it stored. The 22:25 "bind" may have been a reconnect | C1_P51_HANDOFF.md (63c8ff0); P51_CAUSAL_HYPOTHESIS_MATRIX.md H2 |
 | Stock shows extra A0s, grid-aligned A1 and 50/51 responses | Correct as recorded (two more A0s after the first ACK; a six-byte 51 response at A1 index 6–7) | C1_P51_HANDOFF.md; hypothesis matrix "Fixed points" |
 | The 14-A1 burst is not an established stock requirement | Correct: inherited from V13/F-35 | hypothesis matrix |
-| A1 RF framing equivalence demonstrated | **Not verifiable here.** `A1_RF_EQUIVALENCE.md` is on no branch. The handoff's A1 payload `a100000000080014` matches the R2 builder for 080014 (`F35_build_bind_packet`) | 63c8ff0; R2 source |
+| A1 RF framing equivalence demonstrated | The recovered `recovered-independent-audit/A1_RF_EQUIVALENCE.md` replays original recorder words and the actual V13 C++ writer; both results reproduce offline. This establishes framing equivalence for visible stock frames, not identical diagnostic RF timing or receiver acceptance. | `63c8ff0`, `dc56677c`, recovered replay and checksums |
 | Generated identities work on the F-35 | Correct (V13 design and bench) | hypothesis matrix (REC, CAL) |
 | Historical A1 TX timeouts need care | **Explained.** The CONFIRM_LISTEN image powered down after each A1 listen, so every following A1 started from power-down. That is the R2 A0 mechanism (`R2_CAUSAL_INVESTIGATION.md` §1). Its "A1 #2–14 all timeout" says nothing about the P-51. R2's listening presets return to TX_EN after the window, so their A1s are warm | R2 source 980–1001; R2 report |
 | The A0/timer findings do not explain the P-51 failure | Correct: every failing run reached ACK | R2 report §1 |
@@ -52,7 +52,7 @@ Use `Run-P51-Step.ps1 -Step <id> -Rx <n> -Port COMx`. It records, checks the R2 
 | Result | Meaning | Next |
 |---|---|---|
 | `RECONNECT_REPLIES` (and surfaces respond) | Receiver holds 08 00 14 | D-2 |
-| `RECONNECT_NO_REPLIES` | Stored identity is not 080014 (overwritten or lost) | Note it; still go to D-2 |
+| `RECONNECT_NO_REPLIES` | No operational reply was observed. Stored identity, control initialization, address/hop acquisition and capture coverage remain open. | Note it; still go to D-2 |
 
 **D-2. Novel identity on the stock hop row.** RX 1 (exact V13 radio behaviour).
 1. Start recording.
@@ -62,24 +62,24 @@ Use `Run-P51-Step.ps1 -Step <id> -Rx <n> -Port COMx`. It records, checks the R2 
 
 | Result | Meaning | Next |
 |---|---|---|
-| `BOUND_REPLIES` and surfaces work | H-S rejected; with the 41000F history, H-R (hop row / channel set) is the leading explanation | D-4 |
-| `ACK_A1_NO_REPLIES` | Same failure as 41000F on stock channels: H-R rejected; H-S or H-C | D-3 |
+| `BOUND_REPLIES` and surfaces work | At least one novel identity works. The earlier 41000F failure remains confounded by identity, address, hop row and confirmation history. | D-4 |
+| `ACK_A1_NO_REPLIES` | No operational reply was observed on the stock hop row. Identity commitment, confirmation, address/hop acquisition and unseen control initialization remain open. | D-3 |
 | `NO_ACK` | Acquisition differs from history (unexpected) | Stop, send captures |
 
 **D-3. Novel identity with stock-like handover and confirmation listening.** RX 4, only if D-2 failed after ACK. Same actions as D-2.
 
 | Result | Meaning |
 |---|---|
-| `BOUND_REPLIES` | H-C: the P-51 needs the stock handover for a new identity. Stop; the firmware change is defined |
+| `BOUND_REPLIES` | The RX04 combination worked; its extra A0s, A1 grid and listening changes are not isolated. Stop and retain the capture. |
 | A1 replies with code 50/51 and `echo_ok`, but no flight replies | Confirmation happens but commitment fails. Then RX09/RX02 |
-| No 50/51 at all | The receiver does not confirm a novel identity: H-S. Stop; use the stock identity (RX00/RX08 equivalent) as the working configuration |
+| No 50/51 at all | No confirmation reply was captured. Receiver behavior remains unresolved because reply visibility and timing are limited. Stop and retain the capture. |
 | `REPEAT_A1_TIMING_BROKEN` | A lost timer compare broke the A1 grid. Repeat D-3 once |
 
 **D-4. Persistence, only after a D-2 or D-3 success.**
 1. Power-cycle the aircraft.
 2. Run RX 7 (novel identity, reconnect only): replies are expected.
 3. Power-cycle again.
-4. Run RX 8 (stock identity): **no** replies means the new identity replaced the stored one (committed).
+4. Run RX 8 (stock identity): **no** replies is compatible with replacement, but does not prove it without independent control and capture checks.
 
 ## 4. Known R2 anomalies and interpretation
 

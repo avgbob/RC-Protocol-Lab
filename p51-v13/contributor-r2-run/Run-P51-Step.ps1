@@ -8,12 +8,16 @@ param([Parameter(Mandatory=$true)][string]$Step,
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $rec  = Join-Path $here "..\consolidated-build-r2\bench_recorder.py"
-$out  = Join-Path $here ("captures\{0}-RX{1:D2}-{2}" -f $Step, $Rx, (Get-Date -Format "yyyyMMdd-HHmmss"))
+$out  = Join-Path $here ("captures\{0}-RX{1:D2}-{2}" -f $Step, $Rx, (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
 New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
 Write-Host "Step $Step  RX $Rx  port $Port  $Seconds s  ->  $out"
 Write-Host "Set the Q X7 model to RX $Rx, Option 0 BEFORE pressing Enter. Follow the step's physical actions while recording."
 Read-Host "Press Enter to start recording" | Out-Null
 py -3 $rec --port $Port --rx $Rx --seconds $Seconds --out $out
+if ($LASTEXITCODE -ne 0) { throw "Recorder failed; preserve the capture directory and stop." }
 py -3 (Join-Path $here "p51_decide.py") $out
+if ($LASTEXITCODE -ne 0) { throw "Analyzer failed; preserve the capture directory and stop." }
+$archive = "$out.zip"
+Compress-Archive -Path $out -DestinationPath $archive -CompressionLevel Optimal
 Write-Host ""
-Write-Host "Write down what the aircraft did (LED, surfaces, motor), then keep the whole folder: $out"
+Write-Host "Write down what the aircraft did (LED, surfaces, motor). Keep the folder $out and evidence ZIP $archive"
