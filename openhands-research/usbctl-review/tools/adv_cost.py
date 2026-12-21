@@ -6,7 +6,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adv_emu import AdvFw, frame, install_primask_tracker
 from unicorn import UC_HOOK_CODE
-sys.path.insert(0, "/home/claude/src/lab/independent-verification/tools")
 from iv_spec_model import cfg
 
 def run(elf):

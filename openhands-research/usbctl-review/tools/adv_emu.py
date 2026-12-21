@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Adversarial driver for the COMPILED USBCTL2 (c2) and c3x images, written for this review.
 
-Builds on the independent Unicorn driver of the IV branch (tools/iv_ctl_emu.py, imported by path) and adds what that
+Builds on the independent Unicorn driver of the IV branch (tools/iv_ctl_emu.py at commit 7cb16db, located by ivdeps.py) and adds what that
 driver does not model:
 
 * a libmaple-faithful USB layer: the 256-byte RX ring (usb_cdcacm_data_available counts unread bytes whether or not a
@@ -17,8 +17,9 @@ Nothing here edits firmware. Usage: imported by adv_cases.py."""
 import struct, sys
 from pathlib import Path
 
-IV = Path("/home/claude/src/lab/independent-verification/tools")
-sys.path.insert(0, str(IV))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ivdeps import iv_tools                              # noqa: E402
+IV = iv_tools()                                         # pinned IV modules (see ivdeps.py)
 from iv_ctl_emu import Fw, frame, STOP_ADDR             # noqa: E402,F401
 from unicorn.arm_const import (UC_ARM_REG_PC, UC_ARM_REG_LR, UC_ARM_REG_SP, UC_ARM_REG_R0, UC_ARM_REG_R1,  # noqa: E402
                                UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R12, UC_ARM_REG_CPSR)

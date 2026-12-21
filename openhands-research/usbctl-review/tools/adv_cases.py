@@ -11,7 +11,6 @@ import argparse, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adv_emu import AdvFw, frame, install_primask_tracker   # noqa: E402
-sys.path.insert(0, "/home/claude/src/lab/independent-verification/tools")
 from iv_spec_model import cfg                               # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("--c2", required=True); ap.add_argument("--c3x", required=True)
