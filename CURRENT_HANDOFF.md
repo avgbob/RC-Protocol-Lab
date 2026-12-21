@@ -48,6 +48,8 @@ offline workstation, a private LAN laboratory, and an optional hosted collaborat
 - Nothing essential may need internet access, cloud authentication, a hosted database or an AI subscription: analysis, evidence management, experiment design, visualization, and approved local hardware operation.
 - Grok owns hosted infrastructure, persistence, authentication, portable research bundles and external AI integration, through the versioned contracts in `contracts/`.
 
+**PR #6 status (13:24 brief, step 1 done):** *not integration-compatible* (6 files / 16 hunks in conflict; UX integration and `/ux/` route absent; H3 regression; H4 and lease coverage to be shown). Conditions for Grok: `takeover/PR6_INTEGRATION_REVIEW.md` and `takeover/handoffs/TO_GROK_20261221.md` §6. The re-review resumes when the rebased commit and its Compose CI exist.
+
 **Order of work:**
 
 1. **PR #6 integration review.** Head `grok/hosted-platform-phase2` @ `a9ab0480bb17d89a2c90b56412cd2cff3cfbcc18`; the operator reports Actions runs 50866508575 and 50866728857 green (standalone smoke and Compose). An isolated CI run is **not** proof of integration.
