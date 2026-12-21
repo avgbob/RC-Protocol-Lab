@@ -89,9 +89,11 @@ class Store:
                 if existing != content:
                     raise StoreError("SHA-256 %s is already stored with different bytes" % digest, 409)
                 return path
-            temporary = path + ".tmp"
+            temporary = "%s.%s.tmp" % (path, uuid.uuid4().hex)        # unique: API and worker may be two processes
             with open(temporary, "wb") as handle:
                 handle.write(content)
+                handle.flush()
+                os.fsync(handle.fileno())
             os.replace(temporary, path)
             return path
 
@@ -152,9 +154,6 @@ class Store:
             active = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status IN ('queued','running')").fetchone()["n"]
             if active >= self.queue_limit:
                 raise StoreError("the analysis queue is full. Wait for a job to finish.", 429)
-            running = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status='running'").fetchone()["n"]
-            if running >= self.max_running and active >= self.queue_limit:
-                raise StoreError("too many analysis jobs are running", 429)
             job = {
                 "id": uuid.uuid4().hex,
                 "evidence_id": evidence_id,
@@ -187,6 +186,18 @@ class Store:
             if updated.rowcount != 1:
                 return None
             return row["id"]
+
+    def recover_stale(self, older_than_s):
+        """Jobs left 'running' by a worker that died (or a restart) never finish by themselves and would hold a run
+        slot and a queue slot for ever. Fail those that started more than older_than_s ago, with the reason."""
+        cutoff = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - older_than_s))
+        with self.lock:
+            cur = self.db.execute(
+                "UPDATE jobs SET status='failed', ok=0, stage='failed', finished=?, "
+                "error='worker stopped or restarted while the job was running; nothing was stored' "
+                "WHERE status='running' AND started < ?", (_now(), cutoff))
+            self.db.commit()
+            return cur.rowcount
 
     def get_job(self, job_id):
         with self.lock:
@@ -307,8 +318,12 @@ class Store:
             self.db.commit()
             return item
 
-    def export_zip(self, destination):
+    def export_zip(self, destination, max_bytes=None):
         with self.lock:
+            if max_bytes is not None:
+                total = self.db.execute("SELECT COALESCE(SUM(size),0) AS n FROM evidence").fetchone()["n"]
+                if total > max_bytes:
+                    raise StoreError("the export would hold %d bytes of evidence (limit %d)" % (total, max_bytes), 413)
             manifest = {
                 "evidence": [dict(row) for row in self.db.execute("SELECT * FROM evidence")],
                 "jobs": [dict(row) for row in self.db.execute("SELECT id,evidence_id,status,ok,stage,error,created,started,finished FROM jobs")],

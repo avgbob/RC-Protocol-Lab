@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -41,6 +42,10 @@ VERSION = "hosted-0.1"
 CLASSES = {"fixture", "replay", "contributor", "preserved-simulator", "historical-bench"}
 TRANSPORTS = {"sim", "replay", "web-serial", "native-serial"}
 NAME = re.compile(r"[^/\\:*?\"<>|]{1,180}")
+# Host names this server answers to. The page carries the token, so a request whose Host is anything else (DNS
+# rebinding: a hostile page that re-points its own name at 127.0.0.1) gets 421 and never sees the page or the API.
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
+EXPORT_MAX = int(os.environ.get("HOSTED_EXPORT_MAX_BYTES", str(512 << 20)))
 
 
 class ApiError(Exception):
@@ -50,8 +55,9 @@ class ApiError(Exception):
 
 
 class Lab:
-    def __init__(self, root, token, max_bytes, timeout_s, max_running, with_worker):
+    def __init__(self, root, token, max_bytes, timeout_s, max_running, with_worker, allowed_hosts=None):
         self.root = root
+        self.allowed_hosts = set(allowed_hosts or LOOPBACK_HOSTS)
         self.token = token
         self.max_bytes = max_bytes
         self.timeout_s = timeout_s
@@ -69,8 +75,9 @@ class Lab:
         self.store.close()
 
 
-def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=180, max_running=2, with_worker=True):
-    lab = Lab(root, token, max_bytes, timeout_s, max_running, with_worker)
+def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=180, max_running=2, with_worker=True,
+          allowed_hosts=None):
+    lab = Lab(root, token, max_bytes, timeout_s, max_running, with_worker, allowed_hosts)
     httpd = ThreadingHTTPServer((host, port), handler_for(lab))
     httpd.lab = lab
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -109,10 +116,23 @@ def handler_for(lab):
             self._send(code, json.dumps(payload, default=str))
 
         def _authorized(self):
-            return self.headers.get("X-HDNG-Token") == lab.token
+            return hmac.compare_digest(self.headers.get("X-HDNG-Token") or "", lab.token)
+
+        def _host_allowed(self):
+            host = (self.headers.get("Host") or "").strip().lower()
+            if host.startswith("["):
+                name = host.split("]")[0] + "]"
+            else:
+                name = host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+            return name in lab.allowed_hosts
 
         def _read_body(self):
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError as exc:
+                raise ApiError("Content-Length is not a number") from exc
+            if n < 0:
+                raise ApiError("Content-Length is negative")
             if n > lab.max_bytes:
                 raise ApiError("request too large", 413)
             raw = self.rfile.read(n) if n else b""
@@ -120,7 +140,7 @@ def handler_for(lab):
                 return {}
             try:
                 body = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
                 raise ApiError("request is not JSON") from exc
             if not isinstance(body, dict):
                 raise ApiError("request must be a JSON object")
@@ -128,6 +148,8 @@ def handler_for(lab):
 
         def _handle(self, method):
             path = urlparse(self.path).path
+            if not self._host_allowed():
+                return self._json(421, {"error": "this server answers only to its configured host names", "ok": False})
             try:
                 if path == "/api/health" and method == "GET":
                     return self._json(200, {
@@ -143,7 +165,7 @@ def handler_for(lab):
                 if path == "/api/state" and method == "GET":
                     return self._json(200, {
                         "version": VERSION, "receive_only": True, "hardware_validated": False,
-                        "hosted": True, "commands_enabled": False, "root": lab.root,
+                        "hosted": True, "commands_enabled": False,
                         "running": None, "sim_worlds": [], "corpora": [], "checks": [],
                         "instruments": [], "allowlist": [],
                         "capabilities": {"hardware_validated": False, "commands_enabled": False},
@@ -171,9 +193,10 @@ def handler_for(lab):
                 if path == "/api/agent/tools" and method == "GET":
                     return self._json(200, {"tools": agent.tool_list(), "commands_enabled": False})
                 if path == "/api/export" and method == "GET":
-                    destination = os.path.join(tempfile.mkdtemp(prefix="hosted-export-"), "lab-export.zip")
-                    lab.store.export_zip(destination)
-                    data = open(destination, "rb").read()
+                    with tempfile.TemporaryDirectory(prefix="hosted-export-") as workdir:
+                        destination = os.path.join(workdir, "lab-export.zip")
+                        lab.store.export_zip(destination, max_bytes=EXPORT_MAX)
+                        data = open(destination, "rb").read()
                     self.send_response(200)
                     self.send_header("Content-Type", "application/zip")
                     self.send_header("Content-Length", str(len(data)))
@@ -289,12 +312,15 @@ def main():
     parser.add_argument("--max-bytes", type=int, default=int(os.environ.get("HOSTED_MAX_BYTES", str(32 << 20))))
     parser.add_argument("--timeout", type=int, default=int(os.environ.get("HOSTED_TIMEOUT", "180")))
     parser.add_argument("--no-worker", action="store_true")
+    parser.add_argument("--allowed-hosts", default=os.environ.get("HOSTED_ALLOWED_HOSTS", ""),
+                        help="comma-separated Host names to answer (default: loopback names only)")
     args = parser.parse_args()
     token = args.token or os.urandom(16).hex()
     os.makedirs(args.root, exist_ok=True)
     httpd = serve(
         args.root, token, host=args.host, port=args.port, max_bytes=args.max_bytes,
         timeout_s=args.timeout, with_worker=not args.no_worker,
+        allowed_hosts=[h.strip().lower() for h in args.allowed_hosts.split(",") if h.strip()] or None,
     )
     print("hosted protocol lab http://%s:%d/ token %s" % (args.host, httpd.server_address[1], token), flush=True)
     try:

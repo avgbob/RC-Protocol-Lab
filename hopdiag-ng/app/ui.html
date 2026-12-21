@@ -220,7 +220,10 @@ async function startAcquire(){
  try{port=await navigator.serial.requestPort();}
  catch(e){throw new Error("Serial permission was refused or no device was chosen. Nothing was opened.");}
  ACQ.port=port;
- await port.open({baudRate:Number($("#acqbaud").value)||115200});
+ const baud=Number($("#acqbaud").value)||115200;
+ // 1200 baud is the Maple "reset to bootloader" signal: closing the port (DTR falls) at 1200 resets a MULTI module
+ if(baud===1200){ACQ.port=null;throw new Error("1200 baud is refused: on a MULTI module it is the reset-to-bootloader signal. Nothing was opened.");}
+ await port.open({baudRate:baud});
  const reader=port.readable.getReader();
  ACQ.reader=reader;
  readWebSerial(reader);

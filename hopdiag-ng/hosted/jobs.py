@@ -15,6 +15,13 @@ import hopdiag_log_analyze as HA  # noqa: E402
 
 
 def run_job(store, job_id, timeout_s):
+    try:
+        _run_job(store, job_id, timeout_s)
+    except Exception as exc:  # noqa: BLE001  e.g. the blob is missing: fail the job, keep the worker alive
+        store.finish_error(job_id, "%s: %s" % (type(exc).__name__, exc))
+
+
+def _run_job(store, job_id, timeout_s):
     if store.cancel_requested(job_id):
         store.finish_error(job_id, "cancelled before the analyzer started", cancelled=True)
         return
@@ -38,6 +45,9 @@ def run_job(store, job_id, timeout_s):
     except HA.AnalyzeError as exc:
         store.finish_error(job_id, str(exc), cancelled=exc.status == 499)
         return
+    except Exception as exc:  # noqa: BLE001  any other failure ends this job, never the worker
+        store.finish_error(job_id, "%s: %s" % (type(exc).__name__, exc))
+        return
     if cancel():
         store.finish_error(job_id, "cancelled after the analyzer returned", cancelled=True)
         return
@@ -55,8 +65,13 @@ def drain(store, timeout_s, limit=20):
     return ran
 
 
-def loop(store, timeout_s, stop, idle_s=0.05):
+def loop(store, timeout_s, stop, idle_s=0.05, recover_every_s=30.0):
+    # a job still 'running' after twice the analyzer timeout belongs to a worker that is gone
+    store.recover_stale(2 * timeout_s)
+    last = time.monotonic()
     while not stop():
+        if time.monotonic() - last > recover_every_s:
+            store.recover_stale(2 * timeout_s); last = time.monotonic()
         job_id = store.claim()
         if job_id is None:
             time.sleep(idle_s)

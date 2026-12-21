@@ -40,6 +40,38 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## PR #5 (Grok hosted lab) integrated (2026-12-21)
+
+- Merge commit `0213c26` brings in `grok/hosted-protocol-lab` @ `55f414f` with its history. The next commit holds the review fixes.
+- Review document: `takeover/PR5_HOSTED_INTEGRATION_REVIEW.md`.
+- **11 defects fixed (H1–H11), each with a negative regression test:**
+  - DNS rebinding token theft (Host allowlist);
+  - unbounded read on a negative `Content-Length`;
+  - a temporary-directory leak on every export, and no export cap;
+  - stale `running` jobs never recovered;
+  - an unexpected exception killing the worker;
+  - fixed-name blob temporary files across processes;
+  - Web Serial accepting 1200 baud (the Maple reset signal);
+  - the storage path disclosed by `/api/state`;
+  - a non-constant-time token comparison;
+  - 500s on malformed input;
+  - a Docker-environment test assumption.
+- **H-record rule:** the strict CR/LF-only rule is kept. All 69 historical H records end exactly at `*HH`.
+- **Tests:** the five hosted/analyzer suites PASS. The combined regression, now 32 suites including the hosted suites, `dtr_race` and `reconnect_latch_c3x`, PASS.
+- **Docker:** `compose config` is valid and loopback-only. The image is **not built**: the registry is unreachable here.
+- **Not verified:** Postgres, a real Web Serial device, and production security. Loopback and a single operator only; **not deployed**.
+- **Issue #4:** stays open until the UX integration check (#13).
+
+## Experimental c3x: fast-reconnect gap closed (2026-12-21)
+
+- `takeover/verification/RECONNECT_LATCH_C3X.md`.
+- Image `27309597…`, 68,332 B, in `fw/images/experimental/ctl3x`. **Not a candidate** until reviewed.
+- How it works: a USB-interrupt latch on each DTR rise discards exactly the old connection's bytes and requires HELLO. Maple's bootloader hook is kept, chained through `--wrap`.
+- Evidence: 8 tests on the compiled image, the bootloader behaviour identical to USBCTL2, and a mutation check.
+- Cost: +416 B flash; +312 instructions in the worst call.
+- USBCTL2 `5a45c491` is unchanged.
+- Separately: the recipe's `source_tree_clean` flag now checks the tree actually built.
+
 ## USBCTL2 reviewer handoff and reconnect guarantees (2026-12-21, task #12)
 
 - `takeover/REVIEWER_HANDOFF_USBCTL2.md`: the self-contained brief for the separate reviewer. It covers the pinned environment with download URLs and hashes, the rebuild, defect reproductions, commands, the mutation table, limitations, assumptions, and six questions for the verdict.
@@ -85,7 +117,7 @@ The independent review's first statement, "the GUI does not use the protocol", w
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
 | `dist/P51-Hardware-Validation-Package.zip` | `3c697dbc15b0167a900ae45150216d1854b8fedc90c51d2a38b15540573fb4ad` | 459,984 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
-| `dist/RC-Protocol-Lab-GUI-review.zip` | `0c85c68a21fa1576c8f79e1b07df5b8c181958d8b71d59b6bcba31669296a8a7` | 16,243,520 | issue #4 build: 2,259 files; extracted browser flow PASS (Linux); its copy of the validation plan predates the TI stages (rebuilt after UX integration, #13) |
+| `dist/RC-Protocol-Lab-GUI-review.zip` | `21efe3768aebca7bbbab01b6336119fee33ec1ff4e2af1ca27a3c4e2c9f64ffe` | 16,285,733 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |
 
