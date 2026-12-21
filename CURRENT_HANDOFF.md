@@ -48,6 +48,14 @@
 
 The independent review's first statement, "the GUI does not use the protocol", was based on a stale ref, and its round 2 withdrew it (IV-F014). The accurate statement: the GUI uses protocol 1 **in simulation only**. Live protocol-1 control exists in the CLI and bench tools, not in the GUI.
 
+## Known limitation from the independent track (2026-12-21)
+
+**IV-F016:** the optional two-receiver step D (Codex `4e11088`) pairs frames by equality of the full 32-byte raw buffer. On two physical radios, the bytes after the packet are noise, so pairs never match and receiver 2 never retunes.
+- It fails safe: no false alignment.
+- But step D cannot run on hardware as written.
+- IV-F017: the drift fit from about 143 ms cannot bound alignment over long captures.
+- See `independent-verification/TWO_RECEIVER_ALIGNMENT_REVIEW.md` on `claude/independent-research-verification`. Single-receiver steps are unaffected.
+
 ## Deliverables (built from this branch; deterministic; NOT YET CLEARED FOR HARDWARE)
 
 | File | SHA-256 | Bytes | Verified |
