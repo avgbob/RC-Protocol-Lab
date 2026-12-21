@@ -132,6 +132,10 @@ enum F35_State {
 	F35_ACQUIRE_WAIT_TX,
 	F35_ACQUIRE_LISTEN,
 	F35_CONFIRM_A1,
+	#ifdef P51_DIAG_USB
+	F35_CONFIRM_WAIT_TX,
+	F35_CONFIRM_LISTEN,
+	#endif
 	F35_FLIGHT_SEND,
 	F35_FLIGHT_WAIT_TX,
 	F35_FLIGHT_LISTEN
@@ -460,6 +464,38 @@ static void __attribute__((unused)) F35_initialize_identity()
 	F35_set_hops();
 }
 
+#ifdef P51_DIAG_USB
+// Bounded version of the preserved CONFIRM_LISTEN decoder. The nRF fixed
+// receive width is eight; a six-byte confirmation consumes at most ten raw
+// bytes including PCF and CRC fragments. Never trust a corrupt PCF length.
+extern bool xn297_crc;
+extern uint8_t xn297_addr_len;
+extern uint8_t xn297_rx_addr[5];
+static void XN297_scramble_init();
+static uint8_t XN297_unscramble_crc(uint8_t);
+static uint8_t p51_read_confirm()
+{
+	uint8_t raw[10];
+	XN297_ReceivePayload(raw, 8);
+	crc = 0xFFFF;
+	XN297_scramble_init();
+	for(uint8_t i = 0; i < xn297_addr_len; ++i)
+		XN297_unscramble_crc(xn297_rx_addr[xn297_addr_len - i - 1]);
+	uint8_t n = XN297_unscramble_crc(raw[0]) >> 1;
+	if(n > 6) return 255;
+	for(uint8_t i = 0; i < n; ++i)
+	{
+		packet_in[i] = bit_reverse(((raw[i + 1] << 2) | (raw[i + 2] >> 6)) ^ (xn297_lfsr >> 22));
+		XN297_unscramble_crc(raw[i + 1]);
+	}
+	crc16_update((raw[n + 1] ^ (xn297_lfsr >> 24)) & 0xC0, 2);
+	if(!xn297_crc) return n;
+	crc = ~crc ^ (xn297_lfsr >> 14);
+	uint16_t seen = (raw[n + 1] << 10) | (raw[n + 2] << 2) | (raw[n + 3] >> 6);
+	return crc == seen ? n : 255;
+}
+#endif
+
 static void __attribute__((unused)) F35_init()
 {
 	F35_initialize_identity();
@@ -546,6 +582,8 @@ static uint16_t __attribute__((unused)) F35_callback()
 				F35_state = F35_CONFIRM_A1;
 				#ifdef P51_DIAG_USB
 					bind_counter = p51_config.a1_count;
+					if(p51_config.listen)
+						XN297_SetRXAddr((uint8_t*)"\xC7\x95\x3C\xBB\xA5", 6);
 				#else
 					bind_counter = SGF22_F35_A1_COUNT;
 				#endif
@@ -564,11 +602,57 @@ static uint16_t __attribute__((unused)) F35_callback()
 			#else
 				p51_log("A1_SEND", SGF22_F35_A1_COUNT - bind_counter + 1, bind_counter, 0);
 			#endif
-			p51_flush();
-			if(--bind_counter == 0)
-				F35_start_flight();
+			#ifdef P51_DIAG_USB
+				--bind_counter;
+				F35_elapsed = F35_FIRST_POLL_US;
+				F35_state = F35_CONFIRM_WAIT_TX;
+				return F35_FIRST_POLL_US;
+			#else
+				if(--bind_counter == 0)
+					F35_start_flight();
+				return SGF22_F35_BIND_PERIOD;
+			#endif
 
-			return SGF22_F35_BIND_PERIOD;
+		#ifdef P51_DIAG_USB
+		case F35_CONFIRM_WAIT_TX:
+		{
+			if(!XN297_IsPacketSent())
+			{
+				if(F35_elapsed < F35_TX_TIMEOUT_US)
+				{
+					F35_elapsed += F35_POLL_US;
+					return F35_POLL_US;
+				}
+				p51_log("A1_TX_TIMEOUT", p51_config.a1_count - bind_counter, F35_elapsed, 0);
+				XN297_SetTxRxMode(TXRX_OFF);
+			}
+			else
+			{
+				p51_log("A1_TX_DONE", p51_config.a1_count - bind_counter, F35_elapsed, 0);
+				if(p51_config.listen)
+				{
+					XN297_SetTxRxMode(RX_EN);
+					F35_elapsed += F35_RX_WINDOW_US;
+					F35_state = F35_CONFIRM_LISTEN;
+					return F35_RX_WINDOW_US;
+				}
+				XN297_SetTxRxMode(TXRX_OFF);
+			}
+			if(!bind_counter) F35_start_flight(); else F35_state = F35_CONFIRM_A1;
+			return SGF22_F35_BIND_PERIOD - F35_elapsed;
+		}
+
+		case F35_CONFIRM_LISTEN:
+		{
+			const bool rx = XN297_IsRX();
+			const uint8_t n = rx ? p51_read_confirm() : 255;
+			XN297_SetTxRxMode(TXRX_OFF);
+			if(rx) p51_log("A1_REPLY", n, 0, 0);
+			else p51_log("A1_RX_TIMEOUT", p51_config.a1_count - bind_counter, F35_elapsed, 0);
+			if(!bind_counter) F35_start_flight(); else F35_state = F35_CONFIRM_A1;
+			return SGF22_F35_BIND_PERIOD - F35_elapsed;
+		}
+		#endif
 
 		case F35_FLIGHT_SEND:
 			#ifdef SGF22_HUB_TELEMETRY
