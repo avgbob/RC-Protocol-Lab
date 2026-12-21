@@ -214,6 +214,7 @@ static bool poll()
 {	const uint32_t now = p51ctl_now_ms();
 	S.polls++;
 	tick(now);
+	if(!p51ctl_host_present()) return false;                 // nothing is formatted for an absent host
 	if(S.out_len) return false;                          // previous reply not sent yet: leave input in the USB buffer
 	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < 10 ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
 	uint8_t n = 0; bool worked = false;
