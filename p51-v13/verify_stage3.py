@@ -10,6 +10,12 @@ s = (Path(__file__).parent / "buildsrc/Multiprotocol/SGF22_nrf24l01.ino").read_t
 main = (Path(__file__).parent / "buildsrc/Multiprotocol/Multiprotocol.ino").read_text()
 callback = s.split("static uint16_t __attribute__((unused)) F35_callback()", 1)[1].split("uint16_t SGF22_callback()", 1)[0]
 service = s.split("void p51_service()", 1)[1].split("#else", 1)[0]
+# Codex (P51_CONTROL_USB) moved the logger into p51_service_body(); p51_service() is now a wrapper whose
+# '#if P51_CONTROL_USB ... #else' ends the slice early. Check wrapper + body together (TAKEOVER-D3).
+if "static bool p51_service_body()\n{" in s:
+    wrapper = s.split("void p51_service()", 1)[1].split("static bool p51_service_body()\n{", 1)[0]
+    body = s.split("static bool p51_service_body()\n{", 1)[1].split("\n#else", 1)[0]
+    service = wrapper + body
 writer = s.split("static void p51_record(", 1)[1].split("#define p51_log", 1)[0]
 assert "usb_cdcacm_tx" not in callback
 assert "snprintf" not in callback

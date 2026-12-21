@@ -31,7 +31,7 @@
 | Executed real source (host harness) | `p51-v13/host-harness` | 43 OK | register-write fidelity vs V13; timing modelled |
 | Codex GUI/host | 13 suites (experiment, workflow, recorder, simulator, runner, decide …) | all OK | simulated instruments only |
 | Browser | `test_gui_browser`, `test_extracted_gui_package` | PASS (2,202 files) | Linux Chrome; not Windows |
-| Static verifiers | `verify_stage1/2/4/6` OK; **`verify_stage3` FAIL** | | stage 3 is stale (TAKEOVER-D3), pre-existing on `3a9b200` |
+| Static verifiers | `verify_stage1`–`4`, `6` OK | | stage 3 was stale (TAKEOVER-D3), fixed |
 
 ## Reproduce
 
@@ -49,8 +49,7 @@ python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
 
 1. Milestone C: write `hopdiag-ng/host/p51ctl/` (or equivalent), the single protocol-1 host layer: framing, chunk reassembly, interleaved `P,`/`Z,` lines, seq/duplicate rules, CAPS/VERBS gating, STATUS eff/act. Test it against `hopdiag-usb-audit/tests/fw_vectors.json` and `p51ctl_model.Module`.
 2. Re-target the GUI control experiment and dashboard to that layer. Remove P51_CTRL_1 from the offered actions; keep its files.
-3. Fix TAKEOVER-D3 (`verify_stage3` slice).
-4. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
+3. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
 
 ## Status-document map (§24)
 
