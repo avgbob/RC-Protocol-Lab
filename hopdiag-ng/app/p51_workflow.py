@@ -21,7 +21,7 @@ ACTIVE_LOCK = threading.Lock()
 CONTROL_ACTIVE = None
 CONTROL_IMAGE = BASE / "computer-control-bench" / "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin"
 CONTROL_RUNNER = BASE / "computer_control_runner.py"
-CONTROL_SHA256 = "53c557ae22227d7b7502fcdc12ec8603180eb01d55ced0aa02629186b30cecf0"
+CONTROL_SHA256 = "769b51ad3050e33961a95fe9152ebd61fd82e4c7d939bc17922f4018f503a4db"
 STEP_ACTIONS = {"start", "pause", "resume", "retry", "skip", "complete", "abort"}
 STEPS = [
     {"id": "D1", "title": "RX08 stock reconnect", "rx": 8, "seconds": 60,
@@ -201,8 +201,12 @@ def start_control(collection, port, baseline_s, capture_s, confirmation):
         args = [sys.executable, str(CONTROL_RUNNER), "--port", port, "--out", str(path / "recording"),
                 "--baseline-seconds", str(baseline_s), "--capture-seconds", str(capture_s),
                 "--firmware", str(CONTROL_IMAGE), "--stop-file", str(path / "STOP_REQUESTED")]
-        with (path / "control_runner.log").open("xb") as log:
-            process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            with (path / "control_runner.log").open("xb") as log:
+                process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        except Exception:
+            session.set_status("error", error="control runner could not start")
+            raise
         session.set_status("running")
         CONTROL_ACTIVE = {"process": process, "session_obj": session, "path": path,
                           "collection": collection.id, "session": session.id, "finalized": False}

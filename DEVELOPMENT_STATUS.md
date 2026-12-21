@@ -18,10 +18,12 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added the HOPDIAG-framed host runner for the two-window aircraft-off A0 sequence. It retains exact `P` lines separately from `Z` command traffic, verifies settings by STATUS readback, sends heartbeats, and issues STOP in `finally`. Control ownership remains until an explicit RELEASE or module power cycle.
 - Corrected control-command overhead accounting in `p51_service()`, rejected oversized/malformed command lines, and added host emergency cancellation with STOP. Four fake-serial tests and the executed C++ parser harness pass. The previous development image is superseded; rebuild after this source commit.
 - Integrated the controlled runner as a separate GUI action with exact aircraft-off authorization and emergency-stop signalling. The original read-only recorder remains available. Five GUI API tests pass.
+- Preserved the 66,696-byte control image, SHA-256 `769b51ad3050e33961a95fe9152ebd61fd82e4c7d939bc17922f4018f503a4db`, with source commit `b57e3c6`, pinned build log/map/provenance and checklist. Two builds matched; disabling control reproduced the original R2 image byte-for-byte. This is bench-only and not flash-approved.
+- Recovered Claude's `2aa1463` P51 transition study verbatim and corrected its experiment definition for workload, 75% two-receiver blindness, unvalidated clock alignment, observed-vs-transmitted packets and adaptive stopping. All 11 listed concrete commands pass the unchanged receive-only allowlist.
 
 ## Current work
 
-- Regenerate and preserve the control image from the exact committed source, update the Windows review ZIP, and complete offline safety/provenance checks. Physical timing and RF behavior will still require IRX4 validation.
+- Integrate the corrected transition-capture definition from Claude commit `2aa1463` into the generic Collections guided-capture infrastructure. The definition and verbatim historical study are recovered; next add executable adaptive planning and receive-only capture integration.
 
 ## Tests
 
@@ -39,7 +41,9 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - The P51 workflow tracks step state but does not yet select conditional next experiments from evidence.
 - Live USB capture has no hardware validation from this workspace.
 - Computer control remains research and development only; no flash approval or hardware validation exists.
-- The current `computer-control-bench` binary predates the latest readback source correction and must be replaced before any packaging. No control image is flash-approved; scheduler/RF transition review remains.
+- The preserved `computer-control-bench` image includes the readback correction, but no control image is flash-approved; scheduler/RF transition review remains.
+- A newer control image has been built and copied to `p51-v13/computer-control-bench/` but its artifact/package checkpoint is still pending. Claude is independently auditing historical USB firmware; do not treat this image as flash-approved.
+- The Windows review ZIP now includes the control bench artifact and runner. Claude is independently auditing historical USB firmware; do not treat this image as flash-approved.
 - `python3 p51-v13/tools/test_computer_control_runner.py`: 4 passed with fake serial; `g++ ... test_p51_control.cpp`: passed.
 
 ## Resume

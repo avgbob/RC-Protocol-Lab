@@ -49,6 +49,10 @@ class ControlLink:
                 fields = body.decode("ascii").split(",", 4)
                 if len(fields) == 5 and fields[2].isdigit():
                     self.answers[int(fields[2])] = (fields[3] == "OK", fields[4])
+        if len(self.pending) > 4096:
+            # Preserve corruption in the command journal and stop; no unbounded host buffer.
+            self.journal.write("# oversized unterminated USB fragment " + self.pending.hex() + "\n")
+            raise ControlError("unterminated USB fragment exceeds 4096 bytes")
 
     def command(self, text, timeout=2.0, retries=3):
         if not text or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 _" for ch in text):
@@ -160,7 +164,16 @@ def main():
             result["runs"] = run_aircraft_off(link, args.baseline_seconds, args.capture_seconds,
                                                 cancel=lambda: bool(args.stop_file and args.stop_file.exists()))
             result["trailing_bytes_hex"] = link.pending.hex()
-            result["outcome"] = "completed"
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "contributor-r2-run"))
+        import p51_decide
+        import r2_evidence
+        analysis = p51_decide.analyse(args.out)
+        result["analysis"] = analysis
+        records, _, _ = r2_evidence.parse_raw((args.out / "usb.raw").read_bytes())
+        events = {rec["event"] for rec in records}
+        result["outcome"] = ("completed" if analysis["capture_usable"] and
+                             {"A0_SEND", "OFF_TIMING", "OFF_COUNTS", "SESSION"} <= events and
+                             not result["trailing_bytes_hex"] else "incomplete_evidence")
     except Exception as exc:
         result["outcome"] = "error"
         result["error"] = f"{type(exc).__name__}: {exc}"

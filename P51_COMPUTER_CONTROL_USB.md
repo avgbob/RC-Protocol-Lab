@@ -23,3 +23,5 @@ The controlled bind path stops before the first operational control packet. A 2 
 `p51-v13/computer_control_runner.py` implements the first automated aircraft-off A0 sequence. It is the sole COM reader during control mode, stores the original `P` lines as `usb.raw`, journals commands and `Z` acknowledgments separately, and verifies every changed setting by STATUS readback. The current test coverage uses a fake serial transport; the sequence has not run on the IRX4.
 
 The runner sends STOP but intentionally leaves the module in RF-off computer-control mode. RELEASE is an explicit later action because it restores EdgeTX normal operation, which may resume RF. A module power cycle also clears computer-control ownership.
+
+The 2 s watchdog is checked in the main-loop USB service, so its wall-clock bound depends on that service running. The current offline harness verifies the state transition logic; it does not measure IRX4 scheduler progress, USB service duration or physical RF shutoff. The packaged firmware hash is checked by the GUI, while `PING` verifies the interface version only; the physical module cannot currently attest its own flash hash.
