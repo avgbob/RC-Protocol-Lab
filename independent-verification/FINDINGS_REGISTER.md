@@ -1,0 +1,208 @@
+# FINDINGS_REGISTER
+
+**Scope**
+
+| Item | Value |
+|---|---|
+| Branch | `claude/independent-research-verification` |
+| Audited commit | `ac04210` (`claude/hopdiag-usb-regression-audit`). The same content is on `claude/unified-protocol-lab-takeover` at `757e9ca` (merge) |
+| Evidence labels | **CMP** compiled code; **EMU** compiled code executed in Unicorn; **SRC** source; **HW-HIST** historical bench logs; **INF** inference |
+| Physical evidence | None new. No hardware was touched |
+
+**Independence caveat.** The audited USBCTL1 and TFIX1 work was produced earlier in this same conversation by the same assistant. The methods below were chosen to differ from the original ones:
+- different disassembler (capstone) and ELF parser (pyelftools);
+- the compiled image driven directly, not the PC harness;
+- a specification model written from the documents, not the code;
+- alternative timer semantics and a weighted cycle model.
+
+That reduces the risk of shared blind spots but does not remove it. A re-run by the takeover session, or a human, is recommended for IV-F001 to IV-F003.
+
+## Summary
+
+| ID | Severity | Component | Status |
+|---|---|---|---|
+| IV-F001 | High-priority correctness | USBCTL1 glue: restart withdrawal | **Confirmed** (EMU); patch proposed |
+| IV-F002 | High-priority correctness (safety-relevant) | USBCTL1: scope of control | **Confirmed** (EMU); patch proposed |
+| IV-F003 | High-priority correctness (GUI-facing) | USBCTL1: duplicate replay | **Confirmed** (EMU); patch proposed |
+| IV-F004 | Improvement opportunity | USBCTL1: HELLO and duplicate memory | Confirmed behaviour (EMU) |
+| IV-F005 | Documentation discrepancy | 430 µs estimate and 500 µs target | Confirmed (analysis) |
+| IV-F006 | Experimental methodology | TIMER2 emulator: model dependence | Confirmed (EMU) |
+| IV-F007 | Experimental methodology | First hardware test: coverage | Confirmed (analysis) |
+| IV-F008 | Evidence integrity | HOPDIAG 3.3 32.768 ms events | Strengthened, not established |
+| IV-F009 | Experimental methodology | Original test assumptions (one service call per restart) | Confirmed |
+| IV-F010 | Timing or reliability (pre-existing) | MULTI scheduler: periods ≥ 16.384 ms | Confirmed (EMU), unchanged by TFIX1 |
+| IV-F011 | Compatibility | Takeover branch carries IV-F001 to IV-F003 | Confirmed (git) |
+| IV-F012 | Timing or reliability, suspected | Stale USB RX bytes across reconnect | Suspected (INF) |
+
+---
+
+### IV-F001: a revocation after APPLY still causes a protocol restart
+
+**Claim evaluated.** CONTROL_PROTOCOL.md §3: "An APPLY whose restart has not yet happened is cancelled without any restart."
+
+**Method (EMU).** The compiled USBCTL1 image (`510b8ec1`) runs in Unicorn:
+1. `p51_service()` twice, as `loop()` does in one idle pass;
+2. then the compiled `SGF22_init()`.
+
+**Evidence.**
+- With `5 APPLY <hash>` and `6 STOP` in one USB chunk, the replies are `APPLIED_RX04` and `STOPPED`, but `CHANGE_PROTOCOL_FLAG` stays set.
+- The next `Update_All()` restarts the protocol into the radio's own preset RX00.
+- The same happens with DISARM and HELLO.
+- The random differential found 283 disagreements in 400 streams, all of this class or of IV-F002.
+
+**Counterexample:** `results/iv_counterexamples_usbctl1_ac04210.json`.
+
+**Cause.** The glue raises the shared flag in the same service call that processed APPLY. `revoke()` clears only the core's `restart_req`, not the flag.
+
+**Impact.**
+- One unrequested RF re-initialisation: new epoch, flight counter restart. It runs the transmitter's configuration, not a computer one.
+- With an aircraft bound, this is a link disturbance caused by a USB command sequence.
+- The specification and the GUI handoff promise the opposite.
+
+**Fix (proposed).** `patches/IV-F001-F003_usbctl1.patch`:
+- The glue records `cur_protocol[0..2]` and the bind bit when it raises the flag.
+- It withdraws the flag only if control no longer needs it **and** none of those changed.
+- Every radio-side restart request changes one of them in `update_serial_data()`, and `Update_All()` consumes the flag in the same call. So a radio request is never dropped.
+
+**Rejected first version (preserved in history at 3ffae9e).** It used protocol, sub_protocol and RX_num as the snapshot. That misses a range-check toggle, which raises the flag through the model-change path with all three unchanged. It could have dropped a radio-requested restart.
+
+**Residual.** If only the bind bit changes (`BIND_DONE` at the end of a bind) between APPLY and the revocation, the patch keeps the restart. That is the original behaviour and fails toward the radio.
+
+**Regression test:** `tests/test_iv_usbctl1_findings.py::test_F001_*`. It is an expected failure on `ac04210` and passes on the patched build (`--fixed`).
+
+### IV-F002: USB control acts outside SGF22/F35
+
+**Claim evaluated.**
+- The control's only RF effect is the P-51 preset restart.
+- No unsafe USB-triggered RF behaviour.
+
+**Method (EMU).** The compiled image with `protocol` = 14 (Bayang) and option 2.
+
+**Evidence.**
+- ARM, SET, VALIDATE and APPLY all succeed (`APPLIED_RX04`) and raise `CHANGE_PROTOCOL_FLAG`.
+- That restarts whichever protocol the radio selected.
+- `p51ctl::init_preset` is never consulted, because only `F35_initialize_identity` calls it.
+
+**Impact.**
+- On another protocol whose option field is 2 (for Bayang it is the telemetry option, so 2 can be a normal setting), the USB control is armed-capable.
+- A USB command can then restart that protocol's RF.
+- It still needs ARM with the four confirmations, and the image is bench-only. That is why the severity is High, not Critical.
+
+**Fix (proposed).**
+- Scope gate `p51ctl_in_scope()`, true only when protocol is SGF22 and sub_protocol is F35.
+- New code `NOT_P51` and revocation reason `SCOPE`. Both are additions; protocol 1 hosts ignore unknown codes.
+- The glue never raises the flag out of scope.
+
+**Regression test:** `test_F002_*`.
+
+### IV-F003: replayed replies carry stale state fields
+
+**Claim evaluated.** §1: "the previous reply is sent again unchanged".
+
+**Evidence (EMU).**
+1. APPLY, then the protocol restart.
+2. The same APPLY line is retransmitted.
+3. The replay is `Z,5,OK,APPLIED_RX04,…,exp=RX00,…,e=1`, while the module runs RX04 in epoch 2.
+
+**Impact.** The specification is followed, but a GUI that updates its display from any `Z` line shows a superseded active configuration. A replay is indistinguishable from a fresh reply.
+
+**Fix (proposed).** A replay repeats the original code plus `;rep=1`, with **current** `fw/exp/cfg/s/e` fields. This is backward compatible: hosts must ignore unknown `;key=value` items.
+
+**Regression test:** `test_F003_*`.
+
+### IV-F004: HELLO clears duplicate memory, so a stale ARM retransmission re-arms
+
+**Evidence (EMU).** The sequence `1 HELLO`, `2 ARM…`, `3 STOP`, `1 HELLO`, `2 ARM…` ends in `ARMED_60`.
+
+**Impact.** It depends on host behaviour (USB CDC is lossless and in-order). The physical confirmations are host assertions anyway.
+
+**Recommendation.** Have the host include its session number in ARM, or make the firmware reject ARM within 1 s of HELLO unless the line is new. Low priority.
+
+**Test:** `test_F004_*` documents the current behaviour.
+
+### IV-F005: the 430 µs estimate and the 500 µs target are not the governing quantities
+
+See `TIMING_BUDGET.md`.
+- The 430 µs figure scales the emulated instruction count linearly by R2's hardware 215 µs per 4,396 instructions. The hardware path behind 215 µs was never identified.
+- `usb_cdcacm_tx` was stubbed in the emulation, so its cost is outside the counts.
+- The governing constraint is the `loop()` guard: each `p51_service()` call starts only with more than 1.5 ms before the deadline. So the requirement is "each call ≤ 1.5 ms minus preemption", not 500 µs.
+- Offline bounds put STATUS at 120–600 µs depending on the CPI assumption, which is inside the guard by at least 2.5×.
+
+**Action:** documentation correction, and a hardware stress measurement (EXPERIMENT_RECOMMENDATIONS E-4).
+
+### IV-F006: the timer-loss results depend on the compare model
+
+**Method (EMU, independent emulator `tools/iv_timer_models.py`).** Two compare semantics: EDGE (as the original model) and LEVEL (flag re-set while CNT == CCR1). Two cost models: 1 cycle per instruction, and weighted.
+
+**Evidence.**
+
+| Image | EDGE, 1 cycle | EDGE, weighted | LEVEL (both cost models) |
+|---|---|---|---|
+| R2 | 34/288 lost | 32/288 | **0**/288 |
+| USBCTL1 | identical to R2 | identical to R2 | identical to R2 |
+| TFIX1 | 0 | 0 | 0 |
+
+- Wraparound: R2 loses 22/192 under EDGE and 0 under LEVEL. TFIX1 loses 0 in every model.
+- Normal start times of TFIX1 equal R2's under both cost models.
+- Late recovery keeps the phase in all.
+
+**Conclusions.**
+1. The R2 defect is real only under EDGE-like hardware semantics.
+2. The hardware wraps (Phase 5, 152 events) and the HOPDIAG 3.3 analysis (IV-F008) favour EDGE. The datasheet does not settle it.
+3. TFIX1 is correct under both.
+4. The "34/288" and "508/2,604" figures are model- and grid-dependent counts, **not rates**.
+
+### IV-F007: the 25-second first hardware test cannot establish timing or the timer fix
+
+See `HARDWARE_METHOD_REVIEW.md`.
+- It covers lifecycle, the restart path and framing on real hardware.
+- It does **not** cover worst-case service time: low logging load, no concurrent bind phase.
+- It says nothing about TFIX1. The USB log records per-packet times only in the bind phase (A0/A1). Operational-phase wraps are invisible in the USB log, and R2's `late_max_us` cannot show a lost compare.
+
+### IV-F008: the HOPDIAG 3.3 events: discriminating reanalysis
+
+**Method (HW-HIST):** `tools/iv_hist_33.py`, output `results/iv_hist_33.json`.
+
+**Prediction P1.** A lost revolution in MULTI's 16-bit deadline scheduler does **not** catch up: arithmetic modulo 65,536 hides a full revolution, so the timeline stays shifted.
+- Observed: the 4 event tours last 64,201–64,204 µs (31,760 + 32,441 to 32,444).
+- Every later tour is normal (31,760 µs).
+- Only one tour shorter than 20 ms exists in the whole log.
+- Consistent.
+
+**Prediction P2.** The race needs the deadline within about one tick of the compare update, a precise coincidence.
+- Observed: all 4 events follow a late SEND of +324 to +327 µs.
+- 32 late SENDs fall in 323–328 µs out of 197 in 300–350 µs.
+- The chance that 4 independent events all land in that band is 7×10⁻⁴.
+
+**Alternative still standing.** Any stall longer than `next + 16.4 ms` before the difference is computed produces the same +32,768 µs shift. The narrow precondition band argues against random stalls but does not exclude a deterministic stall of that length.
+
+**Status:** supported, not established. No hardware register capture exists.
+
+### IV-F009: original test assumption that hid IV-F001
+
+`hopdiag-usb-audit/harness` and `tests/test_p51ctl_firmware.py` model a protocol restart as happening after every glue call. The real `loop()` runs **two** `p51_service()` calls per idle pass before `Update_All()`.
+
+The original assertion `restart_req == 0` after STOP was true; the flag was never checked.
+
+**Action:** add the two-call-per-pass case to the firmware harness tests, i.e. port `test_F001`.
+
+### IV-F010: pre-existing: callbacks that overrun a period ≥ 16.384 ms lose a revolution (R2 and TFIX1 alike)
+
+- The `!(next_callback & 0x8000)` term disables late detection for periods ≥ 0x8000 ticks (EMU: 206/206 overrun cases in both images).
+- Not reachable in P-51 R2: the longest period is 15,910 µs, which is 31,820 ticks.
+- Reachable in principle in HOPDIAG frozen gaps (30 ms), but only if a callback overran its own 30 ms period.
+
+**Action:** document it; no change.
+
+### IV-F011: the takeover branch integrated `ac04210` unchanged
+
+`claude/unified-protocol-lab-takeover` at `757e9ca` merges `ac04210`, so it carries IV-F001 to IV-F003 in USBCTL1 and in `CONTROL_PROTOCOL.md`.
+
+**Action:** see DEVELOPER_ACTIONS.md.
+
+### IV-F012 (suspected): USB RX bytes left from a previous host session are processed after reconnect
+
+- The core clears its line buffer on disconnect, but bytes already in libmaple's CDC receive buffer are not drained. In emulation they are processed after reconnect.
+- Whether libmaple flushes on DTR change was not verified (INF).
+- **Effect:** the first line of a new session can be corrupted (BAD_CHECKSUM), or a stale full line can execute. Such a line can include an ARM, which would re-arm without the new host's confirmations, if option 2 is still set.
+- **Recommendation:** the host sends `\r\n` before HELLO; the firmware discards input for 50 ms after reconnect.

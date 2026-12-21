@@ -1,0 +1,46 @@
+{
+ "events": [
+  {
+   "slot": 867696,
+   "dev": 32443,
+   "prev_dev": 324
+  },
+  {
+   "slot": 876592,
+   "dev": 32441,
+   "prev_dev": 327
+  },
+  {
+   "slot": 928952,
+   "dev": 32442,
+   "prev_dev": 326
+  },
+  {
+   "slot": 1047365,
+   "dev": 32441,
+   "prev_dev": 326
+  }
+ ],
+ "P1_long_tours_us": [
+  64204,
+  64202,
+  64202,
+  64201
+ ],
+ "P1_normal_tour_us": [
+  [
+   31760,
+   96829
+  ],
+  [
+   31761,
+   48773
+  ]
+ ],
+ "P1_short_tours_after_events (catch-up would show tours < 20 ms)": 1,
+ "P2_late_sends_300_350": 197,
+ "P2_late_sends_323_328": 32,
+ "P2_events_preceded_by_323_328": 4,
+ "P2_chance_all_in_band_if_independent": 0.0006962015865259601,
+ "P3_rate_in_band": 0.125
+}

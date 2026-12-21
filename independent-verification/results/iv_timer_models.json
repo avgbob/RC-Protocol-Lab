@@ -1,0 +1,662 @@
+{
+ "r2/EDGE/cpi1": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   0,
+   7050,
+   14050,
+   21050,
+   28050,
+   35050,
+   42050,
+   49050,
+   56050,
+   63050,
+   70050,
+   77050,
+   84050,
+   91050,
+   98050,
+   105050,
+   112050,
+   119050,
+   126050,
+   133050,
+   140050,
+   147050,
+   154050,
+   161050,
+   168050,
+   175050,
+   182050,
+   189050,
+   196050,
+   203050,
+   210050
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 34
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 22
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "r2/EDGE/weighted": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   1,
+   7051,
+   14051,
+   21051,
+   28051,
+   35051,
+   42051,
+   49051,
+   56051,
+   63051,
+   70051,
+   77051,
+   84051,
+   91051,
+   98051,
+   105051,
+   112051,
+   119051,
+   126051,
+   133051,
+   140051,
+   147051,
+   154051,
+   161051,
+   168051,
+   175051,
+   182051,
+   189051,
+   196051,
+   203051,
+   210051
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 32
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 22
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "r2/LEVEL/cpi1": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   0,
+   7050,
+   14050,
+   21050,
+   28050,
+   35050,
+   42050,
+   49050,
+   56050,
+   63050,
+   70050,
+   77050,
+   84050,
+   91050,
+   98050,
+   105050,
+   112050,
+   119050,
+   126050,
+   133050,
+   140050,
+   147050,
+   154050,
+   161050,
+   168050,
+   175050,
+   182050,
+   189050,
+   196050,
+   203050,
+   210050
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "r2/LEVEL/weighted": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   1,
+   7051,
+   14051,
+   21051,
+   28051,
+   35051,
+   42051,
+   49051,
+   56051,
+   63051,
+   70051,
+   77051,
+   84051,
+   91051,
+   98051,
+   105051,
+   112051,
+   119051,
+   126051,
+   133051,
+   140051,
+   147051,
+   154051,
+   161051,
+   168051,
+   175051,
+   182051,
+   189051,
+   196051,
+   203051,
+   210051
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "tfix1/EDGE/cpi1": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   0,
+   7050,
+   14050,
+   21050,
+   28050,
+   35050,
+   42050,
+   49050,
+   56050,
+   63050,
+   70050,
+   77050,
+   84050,
+   91050,
+   98050,
+   105050,
+   112050,
+   119050,
+   126050,
+   133050,
+   140050,
+   147050,
+   154050,
+   161050,
+   168050,
+   175050,
+   182050,
+   189050,
+   196050,
+   203050,
+   210050
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "tfix1/EDGE/weighted": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   1,
+   7051,
+   14051,
+   21051,
+   28051,
+   35051,
+   42051,
+   49051,
+   56051,
+   63051,
+   70051,
+   77051,
+   84051,
+   91051,
+   98051,
+   105051,
+   112051,
+   119051,
+   126051,
+   133051,
+   140051,
+   147051,
+   154051,
+   161051,
+   168051,
+   175051,
+   182051,
+   189051,
+   196051,
+   203051,
+   210051
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "tfix1/LEVEL/cpi1": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   0,
+   7050,
+   14050,
+   21050,
+   28050,
+   35050,
+   42050,
+   49050,
+   56050,
+   63050,
+   70050,
+   77050,
+   84050,
+   91050,
+   98050,
+   105050,
+   112050,
+   119050,
+   126050,
+   133050,
+   140050,
+   147050,
+   154050,
+   161050,
+   168050,
+   175050,
+   182050,
+   189050,
+   196050,
+   203050,
+   210050
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "tfix1/LEVEL/weighted": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   1,
+   7051,
+   14051,
+   21051,
+   28051,
+   35051,
+   42051,
+   49051,
+   56051,
+   63051,
+   70051,
+   77051,
+   84051,
+   91051,
+   98051,
+   105051,
+   112051,
+   119051,
+   126051,
+   133051,
+   140051,
+   147051,
+   154051,
+   161051,
+   168051,
+   175051,
+   182051,
+   189051,
+   196051,
+   203051,
+   210051
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "usbctl1/EDGE/cpi1": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   0,
+   7050,
+   14050,
+   21050,
+   28050,
+   35050,
+   42050,
+   49050,
+   56050,
+   63050,
+   70050,
+   77050,
+   84050,
+   91050,
+   98050,
+   105050,
+   112050,
+   119050,
+   126050,
+   133050,
+   140050,
+   147050,
+   154050,
+   161050,
+   168050,
+   175050,
+   182050,
+   189050,
+   196050,
+   203050,
+   210050
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 34
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 22
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "usbctl1/EDGE/weighted": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   1,
+   7051,
+   14051,
+   21051,
+   28051,
+   35051,
+   42051,
+   49051,
+   56051,
+   63051,
+   70051,
+   77051,
+   84051,
+   91051,
+   98051,
+   105051,
+   112051,
+   119051,
+   126051,
+   133051,
+   140051,
+   147051,
+   154051,
+   161051,
+   168051,
+   175051,
+   182051,
+   189051,
+   196051,
+   203051,
+   210051
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 32
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 22
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "usbctl1/LEVEL/cpi1": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   0,
+   7050,
+   14050,
+   21050,
+   28050,
+   35050,
+   42050,
+   49050,
+   56050,
+   63050,
+   70050,
+   77050,
+   84050,
+   91050,
+   98050,
+   105050,
+   112050,
+   119050,
+   126050,
+   133050,
+   140050,
+   147050,
+   154050,
+   161050,
+   168050,
+   175050,
+   182050,
+   189050,
+   196050,
+   203050,
+   210050
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ },
+ "usbctl1/LEVEL/weighted": {
+  "normal_intervals": [
+   7000
+  ],
+  "normal_starts": [
+   1,
+   7051,
+   14051,
+   21051,
+   28051,
+   35051,
+   42051,
+   49051,
+   56051,
+   63051,
+   70051,
+   77051,
+   84051,
+   91051,
+   98051,
+   105051,
+   112051,
+   119051,
+   126051,
+   133051,
+   140051,
+   147051,
+   154051,
+   161051,
+   168051,
+   175051,
+   182051,
+   189051,
+   196051,
+   203051,
+   210051
+  ],
+  "race_sweep": {
+   "cases": 288,
+   "lost": 0
+  },
+  "wraparound": {
+   "cases": 192,
+   "lost": 0
+  },
+  "late_recovery": {
+   "lost": [],
+   "phase_kept": true
+  },
+  "overrun_of_long_period_30ms": {
+   "cases": 206,
+   "lost": 206,
+   "note": "callback overruns its own >=16.4 ms period: 16-bit late detection disabled (pre-existing MULTI limitation)"
+  }
+ }
+}

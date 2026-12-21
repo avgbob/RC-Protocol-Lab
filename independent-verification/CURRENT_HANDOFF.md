@@ -1,3 +1,22 @@
 # CURRENT_HANDOFF: independent research and verification
 
-Branch `claude/independent-research-verification` (based on `ac04210`, the audited checkpoint). In progress; see INDEPENDENT_REVIEW_STATUS.md.
+**Read first:** INDEPENDENT_REVIEW_STATUS.md, FINDINGS_REGISTER.md, DEVELOPER_ACTIONS.md.
+
+**Reproduce everything (Linux):**
+
+```
+pip install pyelftools unicorn capstone
+cd independent-verification
+python3 tools/iv_binary.py --ref ../p51-v13/consolidated-build-r2/firmware.elf:../p51-v13/consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin \
+  --test usbctl1=../hopdiag-usb-audit/fw/images/ctl-on/firmware.elf.xz:../hopdiag-usb-audit/fw/images/ctl-on/P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin \
+  --test tfix1=../hopdiag-usb-audit/fw/images/tfix/firmware.elf.xz:../hopdiag-usb-audit/fw/images/tfix/P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin --out /tmp/b.json
+python3 tests/test_iv_usbctl1_findings.py                         # 3 expected failures on ac04210
+python3 tools/iv_differential.py --elf ../hopdiag-usb-audit/fw/images/ctl-on/firmware.elf.xz --streams 300 --seed 11 --out /tmp/c.json
+python3 tools/build_patched.py --patch patches/IV-F001-F003_usbctl1.patch --board <STM32F1/1.3.1> --gcc <xpack bin> --out /tmp/p
+python3 tests/test_iv_usbctl1_findings.py --elf /tmp/p/firmware.elf --fixed
+xz -dc ../hopdiag-usb-audit/fw/images/tfix/firmware.elf.xz > /tmp/tfix1.elf
+python3 tools/iv_timer_models.py --elf r2=../p51-v13/consolidated-build-r2/firmware.elf --elf tfix1=/tmp/tfix1.elf --out /tmp/t.json
+python3 tools/iv_hist_33.py --tar ../research/F35_SGF22_FINAL_20261217/raw/f35bridge_tree_20261217.tar.xz --out /tmp/h.json
+```
+
+**Next steps for the independent track:** RESEARCH_PRIORITIES.md.
