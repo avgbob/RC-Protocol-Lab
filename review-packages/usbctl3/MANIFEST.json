@@ -1,7 +1,7 @@
 {
  "package": "usbctl3",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "fca1a7d044f3a44dad574bd3463d566a346aae35",
+ "built_from_commit": "92481bff47befcb19ae3e3f773eec6a6c01c5591",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {
   "hopdiag-usb-audit/fw/images/ctl-on-c4/P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin": {
@@ -121,8 +121,8 @@
    "tree_sha256": "cb022de52e974d0cfd2d69a7a2025e608186d78dcd6517319f90a174e9248044"
   },
   "takeover/verification/results/usbctl3": {
-   "files": 9,
-   "tree_sha256": "c60a1aacf2bc1053c3ccb584a1cb5730bb7b301f7abff98f69624e9629097aac"
+   "files": 10,
+   "tree_sha256": "7569d36a3c1dfa54c85cf3e34b42610c381ea1e6954c9f5f2ecf6ab58d6c95ad"
   }
  }
 }

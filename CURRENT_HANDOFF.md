@@ -44,7 +44,7 @@
 
 **Hand to the independent Claude reviewer.**
 - Brief: `takeover/REVIEWER_HANDOFF_USBCTL3.md`.
-- Package: `review-packages/usbctl3/` (`MANIFEST.json` SHA-256 `dc17e9d7f5c8d3a5e2a5a57be18f27c48b6bfd6d07f34f7fa066b7a17cbfac17`, built at `d1b3e9a`).
+- Package: `review-packages/usbctl3/` (`MANIFEST.json` SHA-256 `3f722840fa92a0d797f0838eba17ca81119b5b1a944dfdfaf837c36b799bd514`, regenerated at `92481bf` after the regression summary was added; the reviewed content is otherwise that of `d1b3e9a`).
 - Checklist: `openhands-research/usbctl-review/USBCTL3_ACCEPTANCE_CHECKLIST.md` (`c3da4a9`).
 - **Author verification only. Not accepted. No flashing, RF or hardware request until the verdict.**
 
