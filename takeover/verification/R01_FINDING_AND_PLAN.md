@@ -1,4 +1,4 @@
-# R-01 (independent review, OpenHands/Qwen): reproduced by the author, 2026-12-21
+# R-01 (independent review by a separate Claude session; branch name `openhands/qwen-usbctl-review` is historical): reproduced by the author, 2026-12-21
 
 **Status.**
 
@@ -60,5 +60,5 @@ The fix must **not** shorten replies (operator).
   - an R-01 matrix over the host read rate and reply lengths, for every state-changing verb and every revocation;
   - the F001 reproduction run on **every** candidate image automatically, in the combined regression;
   - the harness given a configurable host read rate.
-- Preserve all images, source and evidence (c1, c2, c3x r1–r5). The next candidate gets a new identifier and goes to OpenHands/Qwen for independent evaluation **before** any hardware request.
+- Preserve all images, source and evidence (c1, c2, c3x r1–r5). The next candidate gets a new identifier and goes to the independent Claude reviewer (OpenHands models may verify in parallel) **before** any hardware request.
 - TFIX1 stays separate.

@@ -40,6 +40,36 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## EXACT RESUME POINT (operator 14:03): USBCTL3 under these requirements
+
+**Attribution correction.** The R-01 to R-05 review was done by **another independent Claude session**, not
+OpenHands/Qwen. The branch name `openhands/qwen-usbctl-review` is historical. USBCTL3 goes to that independent
+Claude reviewer for acceptance. OpenHands models may run parallel checks, but their results are evaluated
+independently. The author's reproduction at `963a274` is accepted as the basis.
+
+**Steps, in order:**
+
+1. **Obtain the review.** Fetch `openhands/qwen-usbctl-review` (1c02e90, ecb13d2) and read `openhands-research/usbctl-review/`. Reproduce R-02 to R-05 from its text (R-01 is done: `takeover/verification/R01_FINDING_AND_PLAN.md`).
+2. **Tests first. They must FAIL on c2 and c3x r4/r5 where the defect exists.** Exact expected values only; no "0 or 2".
+   - Host read capacity 0, 1, 8, 16, 32, 48 and 64 B per call; the harness and emulator need a configurable read rate.
+   - Reply lengths around the 64-byte packet boundary, including session and epoch digit transitions (`s=9→10`, `e=99→100`).
+   - Fragmented and coalesced commands; continuous incoming traffic; a full output queue; a host that stops reading.
+   - Cancellation immediately before and after the commit point, by every mechanism: STOP, DISARM, HELLO, Option veto, lease, link watchdog, scope, bind, USB loss, reconnect, bus reset.
+   - Reconnect or USB reset during a pending APPLY; autobind on and off (R-04); a radio-originated configuration change (radio restarts must be preserved when USB ones are cancelled).
+   - Duplicate commands and stale replies.
+   - Run the whole applicable suite on **every** image. Record expected historical failures (c1, c2, c3x) separately from new regressions.
+3. **Design** (`CONTROL_PROTOCOL.md` is the single authoritative contract):
+   - **APPLY commit point:** APPLY stages the change; it commits at a defined, bounded point.
+   - **Bounded input snapshot:** a byte count taken when APPLY executes, fully consumed within a bounded number of calls. Continuous input never postpones commitment indefinitely and never starves the RF scheduler.
+   - **Cancellation** is read and processed independently of reply transmission progress.
+   - **Precedence over pending USB actions:** STOP, DISARM, HELLO, radio veto, lease, link and connection invalidation.
+   - Sequence correlation, reply ordering, duplicate handling and session isolation are preserved.
+   - Defined behaviour when the output queue is full or the host stops reading.
+   - R-02 (reconnect/reset race), R-03 (lifecycle invalidates authorization, handshake required), R-04 (explicit autobind; no implicit bind; radio ownership), R-05 (instruction-count documentation).
+4. **Build USBCTL3** (`fw=p51r2c4`) as a new tree or revision. Preserve c1, c2 and c3x r1–r5 binaries, ELFs, source, hashes and evidence. TFIX1 stays separate.
+5. **Report** compiled-image instruction counts and timing *estimates*, kept apart from physical measurements (there are none).
+6. **Submit** to the independent Claude reviewer through a review package built like `review-packages/usbctl-comparative`. No flashing, no RF.
+
 ## PRIORITY (operator 13:59): independent audit; c3x REJECTED; R-01 to R-05 before any USB-control hardware
 
 - **c3x r1–r5: rejected. Do not promote or distribute.** USBCTL2 was conditionally accepted for T3 and A by the reviewer, but the operator requires R-01 resolved first.
@@ -47,7 +77,7 @@
   - c2 is 0 restarts only at a 64-byte host read rate; c3x fails at all rates.
   - Root cause, why acceptance missed it, and the fix plan: `takeover/verification/R01_FINDING_AND_PLAN.md`.
 - **Next session:**
-  1. Fetch `openhands/qwen-usbctl-review` (commits 1c02e90, ecb13d2; *not on the remote at 14:0x*) and read `openhands-research/usbctl-review/`.
+  1. Fetch the review branch (see the EXACT RESUME POINT above; the reviewer is an independent Claude session).
   2. Reproduce R-02 to R-05 from the reviewer's text.
   3. Add the R-01 matrix and an automatic F001-on-every-image check to the regression.
   4. Implement the commit-point design in a new candidate (provisional `USBCTL3`, `fw=p51r2c4`), preserving every image.
