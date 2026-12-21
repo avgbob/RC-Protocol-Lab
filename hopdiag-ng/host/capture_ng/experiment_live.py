@@ -309,6 +309,15 @@ class LiveExperiment:
                 valid = valid and integrity2 and self.state.get('retune') == 'r2_on_ch21' and bool(lines2)
             run = {'step': sid, 'order': assignment['order'], 'capture': capture_id, 'valid': valid,
                    'signature': json.dumps(signature, sort_keys=True), 'reason': reason}
+            if cap2 is not None:
+                run['alignment_evidence'] = {
+                    'format': 'hdng-alignment-evidence/1',
+                    'result': self.state.get('alignment'),
+                    'captures': [
+                        {'id': entry['id'], 'lines_sha256': entry['lines_sha256']},
+                        {'id': entry2['id'], 'lines_sha256': entry2['lines_sha256']},
+                    ],
+                }
             self.state['runs'].append(run)
             self.state.update(phase='awaiting_setup', assignment=None,
                               decision=recommend_next(self.definition, sid, self.state['runs']))

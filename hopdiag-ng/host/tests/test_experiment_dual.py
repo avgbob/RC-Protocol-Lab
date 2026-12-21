@@ -45,6 +45,10 @@ class DualTest(unittest.TestCase):
                 state=e.finish()
                 self.assertEqual(len(s.index()),2)
                 self.assertIn('/',state['runs'][0]['capture'])
+                evidence=state['runs'][0]['alignment_evidence']
+                self.assertEqual(len(evidence['captures']),2)
+                self.assertTrue(all(len(x['lines_sha256'])==64 for x in evidence['captures']))
+                self.assertNotEqual(evidence['result']['status'],'valid')
                 self.assertTrue(c.verify()['ok'])
             finally:
                 e.close()

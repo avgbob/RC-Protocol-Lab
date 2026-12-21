@@ -5,3 +5,5 @@
 This is an initial conservative engine. It does not yet establish physical accuracy or handle clock discontinuities, wraparound, multiple piecewise windows, or all export and GUI visualization requirements.
 
 Candidate enumeration now includes all shared-fingerprint correspondences up to a 20,000-pair bound, grouped into explicit time-offset bins. A competing bin with support comparable to the unique anchors makes the result ambiguous even if the anchor fit has low residual. The bounded enumeration prevents quadratic input from exhausting the experiment monitor; excess correspondences return ambiguity.
+
+Each completed dual-receiver run now carries `alignment_evidence` with the versioned result and both immutable capture IDs and `lines_sha256` values. The capture records retain the result independently. The added integration assertion verifies both hashes and the ambiguous A048 verdict; it passed after this change.
