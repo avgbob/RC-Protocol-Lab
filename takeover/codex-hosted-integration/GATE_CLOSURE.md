@@ -13,3 +13,5 @@ The exact xPack 8.3.1-1.4 Linux x64 archive and multi4in1 board 1.3.1 archive ca
 This is reproducible offline firmware and reference-hash evidence, not physical hardware readiness. No flashing, serial device or RF operation occurred.
 
 The simulator, original harness test, parser, and SGF22 source blobs are byte-identical at historical `e676804`, authoritative `cedcc1c`, and pre-correction integration `4511abd`. Thus the baseline trace also applies to the untouched authoritative head.
+
+Raw review logs are retained byte-for-byte in gzip files. The HOPDIAG differential suite searches tracked `*.log`, `*.lines`, and `*.raw` for historical capture provenance; plain review logs containing test text polluted that inventory. After compressing them, the focused differential suite passed. The earlier combined failure from this artifact is preserved as `combined-rerun/*.log.gz`.

@@ -11,3 +11,7 @@ Reviewed merge commit: `63b7ffa23f7f54171a881f84fd46551c633b6e90` (documentation
 No GitHub Actions run against the final documentation commit is recorded here yet. CI must run on that exact SHA before acceptance.
 
 Hosted CI on product-identical review commit `bd27fa4d65890afe0b628a0b9d122bfe058087a7`: Phase 3 run 50882650326 passed all three jobs; Docker run 50882654658 passed both jobs. A documentation-only final commit follows and will be dispatched separately against its exact SHA.
+
+## Gate-closure rerun
+
+The first pinned run without `pyelftools`, `unicorn`, and `pyserial` failed; it is retained compressed. A subsequent full pinned USB audit passed. A combined run containing raw review logs failed the HOPDIAG differential inventory because those logs were tracked as `*.log`; that output is retained compressed. After preserving all review logs as `.log.gz`, the differential passed. The final combined run used the pinned toolchain and board, Python 3.12 with the test dependencies, and logs outside the repository. `combined-verified/SUMMARY.txt` records **41 PASS, zero FAIL, zero SKIPPED, overall PASS**. `combined-verified/results.json` and compressed suite logs preserve machine-readable and raw results. `python3 tools/build_review_packages.py --check` also passed. See `GATE_CLOSURE.md` for reference hashes and the exact command.

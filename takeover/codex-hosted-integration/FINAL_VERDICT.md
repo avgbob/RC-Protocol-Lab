@@ -1,7 +1,9 @@
-# Final verdict: CONDITIONAL
+# Final verdict: ACCEPT — ready for integration
 
-Phase 3 is integrated on the designated Codex branch and its hosted, browser, Compose, PostgreSQL and shared-contract checks pass. It is **not ready for unconditional acceptance**. The inherited host harness assertion still fails, the pinned firmware audit has not run, and CI on the final integration SHA is pending. The physical hardware, real cloud identity, real MCP client and power-loss durability claims remain outside verified scope.
+The corrected Phase 3 candidate remains integrated on `codex/hosted-platform-integration-review`. The inherited harness failure was traced to a historical expectation that a one-byte firmware read could log a two-byte air reply. The corrected host-harness regression separately verifies the unsupported firmware read path and the parser's unusual-length classification. No firmware was changed.
 
-Primary Claude should fetch this branch, inspect the exact final SHA and its CI run, run the pinned USB audit, and resolve or explicitly waive the inherited host harness failure before merging into the latest takeover branch. Do not merge obsolete PR #6. Merge only after rechecking the takeover head; do not overwrite USBCTL3 work.
+The documented pinned ARM toolchain and board archives matched their SHA-256 hashes. `hopdiag-usb-audit/run_all.sh` passed all offline checks. The final combined regression passed all 41 suites, including the 43-test host harness, HOPDIAG differential, UX, GUI, contracts, Stage 6 and firmware audit. Review-package manifests passed. Full evidence is in `GATE_CLOSURE.md` and `combined-verified/`.
 
-CI evidence on `bd27fa4`: Phase 3 run 50882650326 and Docker run 50882654658 both passed. The verdict remains conditional because the inherited host harness failure and pinned USB audit gate remain open.
+This acceptance covers **software integration and offline reference checks**. It does not certify physical hardware readiness, RF behavior, flashing, production cloud identity, real third-party MCP clients, or power-loss durability. Those require their separate reviews.
+
+Primary Claude should fetch this branch, verify the final SHA and exact-SHA CI, check the latest takeover head, then merge this branch into the takeover branch. Do not merge obsolete PR #6 or overwrite USBCTL3 development.
