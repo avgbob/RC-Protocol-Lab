@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+import threading
 import time
 
 CONFIRM = "I authorize analysis of this capture"
@@ -372,6 +373,12 @@ def _run_sr(script, text, full_ident, timeout_s=180, cancel=None):
 
 
 def _spawn(cmd, timeout_s=180, cancel=None):
+    """Run an analyzer and keep reading both pipes.
+
+    A poll loop that does not read stdout can stall the child once the pipe
+    buffer fills. Reader threads drain both streams until the process exits,
+    or until cancel or the deadline kills it.
+    """
     if cancel is None:
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s, check=False)
@@ -383,19 +390,36 @@ def _spawn(cmd, timeout_s=180, cancel=None):
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     except OSError as exc:
         raise AnalyzeError("the analyzer could not be started (%s). The original file was not modified." % exc, 503) from exc
+    out, err = [], []
+
+    def _drain(stream, bucket):
+        try:
+            bucket.append(stream.read() if stream is not None else "")
+        except Exception:
+            bucket.append("")
+
+    readers = (
+        threading.Thread(target=_drain, args=(proc.stdout, out), daemon=True),
+        threading.Thread(target=_drain, args=(proc.stderr, err), daemon=True),
+    )
+    for reader in readers:
+        reader.start()
     deadline = time.monotonic() + timeout_s
-    while proc.poll() is None:
-        if cancel():
-            proc.kill()
-            proc.communicate()
-            raise AnalyzeError("analysis cancelled. The original file was not modified.", 499)
-        if time.monotonic() > deadline:
-            proc.kill()
-            proc.communicate()
-            raise AnalyzeError("the analyzer did not finish within %s seconds. The original file was not modified." % timeout_s, 504)
-        time.sleep(0.05)
-    out, err = proc.communicate()
-    return subprocess.CompletedProcess(cmd, proc.returncode, out or "", err or "")
+    try:
+        while proc.poll() is None:
+            if cancel():
+                proc.kill()
+                proc.wait(timeout=5)
+                raise AnalyzeError("analysis cancelled. The original file was not modified.", 499)
+            if time.monotonic() > deadline:
+                proc.kill()
+                proc.wait(timeout=5)
+                raise AnalyzeError("the analyzer did not finish within %s seconds. The original file was not modified." % timeout_s, 504)
+            time.sleep(0.05)
+    finally:
+        for reader in readers:
+            reader.join(timeout=5)
+    return subprocess.CompletedProcess(cmd, proc.returncode, out[0] if out else "", err[0] if err else "")
 
 
 def _preserve(directory, digest, content):

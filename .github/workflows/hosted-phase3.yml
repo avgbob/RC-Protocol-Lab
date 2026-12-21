@@ -1,0 +1,68 @@
+name: hosted-phase3
+on:
+  workflow_dispatch:
+  push:
+    branches: [grok/hosted-platform-phase3]
+    paths:
+      - "hopdiag-ng/hosted/**"
+      - "hopdiag-ng/app/**"
+      - "hopdiag-ng/host/tests/test_hopdiag_log_analyze.py"
+      - ".github/workflows/hosted-phase3.yml"
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hosted unit tests
+        run: |
+          set -eu
+          python3 hopdiag-ng/hosted/tests/test_phase3_concurrency.py
+          python3 hopdiag-ng/hosted/tests/test_phase3_backup.py
+          python3 hopdiag-ng/hosted/tests/test_phase3_identity.py
+          python3 hopdiag-ng/hosted/tests/test_phase3_mcp.py
+          python3 hopdiag-ng/hosted/tests/test_phase3_ops.py
+          python3 hopdiag-ng/hosted/tests/test_phase3_postgres.py
+          python3 hopdiag-ng/hosted/tests/test_phase2.py
+          python3 hopdiag-ng/hosted/tests/test_phase2_review.py
+          python3 hopdiag-ng/hosted/tests/test_phase2_review2.py
+          python3 hopdiag-ng/hosted/tests/test_hosted_api.py
+          python3 hopdiag-ng/host/tests/test_hopdiag_log_analyze.py
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the Compose deployment
+        run: sh hopdiag-ng/hosted/compose-smoke.sh
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab-ci-password
+          POSTGRES_DB: protocol_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lab -d protocol_lab"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the PostgreSQL driver
+        run: pip install 'psycopg[binary]==3.3.10'
+      - name: Run the disposable PostgreSQL store test
+        env:
+          HOSTED_DATABASE_URL: postgresql://lab:lab-ci-password@localhost:5432/protocol_lab
+          REQUIRE_POSTGRES: "1"
+        run: python3 hopdiag-ng/hosted/tests/test_phase3_postgres.py

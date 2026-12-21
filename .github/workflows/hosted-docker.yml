@@ -1,0 +1,43 @@
+name: hosted-docker
+on:
+  workflow_dispatch:
+  push:
+    branches: [grok/hosted-platform-phase2]
+    paths:
+      - "hopdiag-ng/hosted/**"
+      - "hopdiag-ng/app/hopdiag_log_analyze.py"
+      - "hopdiag-ng/app/ui.html"
+      - ".github/workflows/hosted-docker.yml"
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the hosted image
+        run: docker build -f hopdiag-ng/hosted/Dockerfile -t protocol-lab:hosted-ci .
+      - name: Start on loopback and require readiness
+        run: |
+          set -eu
+          docker run -d --name lab --read-only --tmpfs /tmp -p 127.0.0.1:8088:8080 \
+            -e HOSTED_AUTH=local \
+            -e HOSTED_BIND=0.0.0.0 \
+            -e HOSTED_BOOTSTRAP_USER=admin \
+            -e HOSTED_BOOTSTRAP_PASSWORD=ci-bootstrap-password \
+            -e HOSTED_ROOT=/tmp/lab \
+            protocol-lab:hosted-ci
+          ready=0
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+            if curl -sf http://127.0.0.1:8088/api/ready; then ready=1; break; fi
+            sleep 1
+          done
+          docker logs lab
+          test "$ready" = 1
+          curl -sf http://127.0.0.1:8088/api/health | grep -q '"commands_enabled": false'
+          docker rm -f lab
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the Compose deployment
+        run: sh hopdiag-ng/hosted/compose-smoke.sh

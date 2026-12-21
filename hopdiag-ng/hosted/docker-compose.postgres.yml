@@ -1,0 +1,33 @@
+# Optional PostgreSQL service. This file is not part of the default SQLite stack.
+# Compose interpolates every file it is given, including services whose profile
+# is not selected. Keep this file out of `docker compose up` unless PostgreSQL
+# is an explicit choice:
+#   docker compose -f docker-compose.yml -f docker-compose.postgres.yml --profile postgres --env-file .env up -d
+# POSTGRES_PASSWORD has no default. An empty value does not start the image.
+# schema.postgres.sql is applied by the image entrypoint on an empty volume.
+# The API and the worker still use SQLite when this file is added. Do not set
+# HOSTED_DATABASE_URL on those services: server.py exits rather than ignore it
+# and open SQLite. Do not point this file at Supabase.
+
+services:
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16.6
+    mem_limit: 1g
+    cpus: "1.0"
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: protocol_lab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./schema.postgres.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d protocol_lab"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:
