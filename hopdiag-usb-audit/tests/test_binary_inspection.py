@@ -49,6 +49,18 @@ class Binaries(unittest.TestCase):
         self.assertEqual(R["R2"]["sha256"], "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4")
         self.assertEqual(R["HOPDIAG341_USB"]["sha256"], "b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19")
 
+    def test_r2_preset_table_matches_source(self):
+        import re
+        lab = HERE.parents[1]
+        src = (lab / "p51-v13/buildsrc/Multiprotocol/SGF22_nrf24l01.ino").read_text(encoding="latin-1")
+        rows = re.findall(r"\{(0x[0-9A-Fa-f]{2}), (0x[0-9A-Fa-f]{2}),\s*(\d+), (true|false),\s*(true|false),\s*(true|false),\s*(true|false)\s*\}", src)
+        want = b"".join(bytes([int(r[0], 16), int(r[1], 16), int(r[2])] + [1 if x == "true" else 0 for x in r[3:]]) for r in rows)
+        nm = subprocess.run([str(Path(A.gcc) / "arm-none-eabi-nm"), "-S", str(lab / "p51-v13/consolidated-build-r2/firmware.elf")], capture_output=True, text=True).stdout
+        a, sz = [(int(l.split()[0], 16), int(l.split()[1], 16)) for l in nm.splitlines() if "p51_configs" in l][0]
+        img = (lab / "p51-v13/consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin").read_bytes()
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(img[a - 0x08002000:a - 0x08002000 + sz], want)
+
     def test_flash_headroom_positive(self):
         for n, r in R.items():
             self.assertGreater(r["flash_headroom_bytes"], 0, n)
