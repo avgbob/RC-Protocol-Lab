@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         tag, w, h = size
         ctx = b.new_context(viewport={"width": w, "height": h}); pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(f"{name}: {e}"))
-        v = view.split("-")[0]
+        v = view.rsplit("-", 1)[0] if view.endswith(("-grid", "-rel", "-live")) else view
         pg.goto(f"{URL}?concept={concept}&theme={theme}&preset={preset}#/{v}")
         pg.wait_for_timeout(250)
         if view == "inventory-grid": pg.click("[data-view=grid]")
@@ -44,6 +44,10 @@ with sync_playwright() as pw:
     for preset in ("learn", "workbench", "research"):
         for c in ("a", "b", "c"):
             shot(c, "dark" if c == "a" else "light", preset, "overview", SIZES[0], f"preset-{preset}-{c}-overview.png")
+    if not QUICK:
+        for preset in ("learn", "workbench"):
+            for view in ("capture", "experiments", "analysis/A048"):
+                shot("c", "light", preset, view, SIZES[0], f"preset-{preset}-c-{view.replace('/', '_')}.png")
     b.close()
 print(f"{len(list(OUT.glob('*.png')))} screenshots in {OUT}")
 if errors:
