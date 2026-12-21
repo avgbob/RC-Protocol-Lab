@@ -1,3 +1,5 @@
+> **Superseded on `claude/two-receiver-alignment-completion` (21 Dec, 16:10).** Codex's text below is preserved unchanged as the record of candidate `483d9e2`. Independent findings against it: `takeover/alignment-completion/INDEPENDENT_FINDINGS_483d9e2.md`; current state and verdict: `takeover/alignment-completion/CURRENT_HANDOFF.md` and `FINAL_VERDICT.md`.
+
 # Current handoff
 
 Milestone 2 is in progress on `codex/two-receiver-alignment-repair`, based on takeover `df0ceca`. The historical reproduction and original A048 hashes are recorded. The existing `_monitor_d` keys pairs using the full raw buffer; independent tails block matches. IV-F017, clock domains, ambiguity, algorithm design, GUI integration, broad regression and physical validation limitations still require investigation. Do not treat this checkpoint as an accepted alignment repair. No firmware, USBCTL3, historical capture, or other branch was changed.

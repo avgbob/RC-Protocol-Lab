@@ -1,3 +1,5 @@
+> **Superseded on `claude/two-receiver-alignment-completion` (21 Dec, 16:10).** Codex's text below is preserved unchanged as the record of candidate `483d9e2`. Independent findings against it: `takeover/alignment-completion/INDEPENDENT_FINDINGS_483d9e2.md`; current state and verdict: `takeover/alignment-completion/CURRENT_HANDOFF.md` and `FINAL_VERDICT.md`.
+
 # Implementation checkpoint
 
 `capture_ng/alignment.py` is a shared offline alignment engine. Callers supply protocol-validated fingerprints, so the generic engine contains no SGF22 byte offsets. It bounds observations to 4096 per receiver, checks monotone timestamps, requires at least three independently unique ordered fingerprints, enumerates candidate anchor offsets, rejects disagreement beyond timing tolerance, and reports an offset interval and finite validity interval. Drift remains unavailable. `LiveExperiment._monitor_d` now feeds decoded address and payload fingerprints and retunes receiver 2 only after a valid result with at least ten unique anchors. A048 cannot meet that condition. The unified GUI shows status, reason, anchors, offsets and uncertainty without implying physical validation.
