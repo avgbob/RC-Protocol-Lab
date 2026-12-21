@@ -117,6 +117,62 @@ def api(method, path, q, body):
         definition_path = os.path.join(ROOT, "..", "p51-v13", "contributor-r2-run", "p51_transition_capture.experiment.json")
         with open(definition_path, encoding="utf-8") as f:
             definition = validate(json.load(f), L.check_command)
+        if len(p) == 3 and p[1] == definition["id"] and p[2] == "live" and method == "POST":
+            from experiment_live import LiveExperiment
+            import p51_workflow as P51
+            port = str(body.get("port", ""))
+            if not re.fullmatch(r"(?:COM\d{1,3}|/dev/[A-Za-z0-9._/-]+)", port):
+                raise ApiError("select a named receive-only instrument port")
+            if body.get("confirm") != "I approve receive-only capture on %s" % port or not body.get("props_off"):
+                raise ApiError("confirm the named port and propellers removed or motors disconnected")
+            active = APP.get("guided")
+            if (active and active.link) or running() or (P51.ACTIVE and P51.ACTIVE["process"].poll() is None) or (
+                    P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None):
+                raise ApiError("another workflow owns a serial port", 409)
+            coll = st.open(body.get("collection", ""))
+            session = coll.new_session("guided-experiment", {"kind": "hdng-rx", "port": port},
+                                       {"experiment": definition["id"], "port": port, "props_off": True})
+            ex = LiveExperiment(session, definition, port)
+            APP["guided"] = ex
+            try:
+                return dict(ex.connect(), collection=coll.id, session=session.id)
+            except Exception:
+                APP["guided"] = None
+                raise
+        if len(p) == 5 and p[1] == definition["id"] and p[2] == "live":
+            coll, session_id = st.open(p[3]), p[4]
+            session = coll.session(session_id)
+            if session.meta().get("settings", {}).get("experiment") != definition["id"]:
+                raise ApiError("session is for another experiment")
+            ex = APP.get("guided")
+            if method == "GET":
+                if ex and ex.session.dir == session.dir:
+                    return ex.view()
+                state_path = os.path.join(session.dir, "experiment_state.json")
+                with open(state_path, encoding="utf-8") as f:
+                    state = json.load(f)
+                return dict(state, connected=False, recoverable=state.get("phase") != "stopped")
+            if method == "POST":
+                from experiment_live import LiveExperiment
+                action = body.get("action")
+                if action == "resume_connection" and not ex:
+                    if running():
+                        raise ApiError("another workflow owns the port", 409)
+                    ex = LiveExperiment(session, definition, session.meta()["settings"]["port"])
+                    APP["guided"] = ex
+                    return ex.connect()
+                if not ex or ex.session.dir != session.dir:
+                    raise ApiError("this experiment is not connected; resume its connection first", 409)
+                if action == "choose": return ex.choose(body.get("step"), optional=body.get("optional") is True)
+                if action == "record": return ex.record()
+                if action == "now": return ex.now_prompt()
+                if action == "finish": return ex.finish()
+                if action == "pause": return ex.pause()
+                if action == "stop":
+                    result = ex.close()
+                    APP["guided"] = None
+                    return result
+                raise ApiError("unknown experiment action")
         if p == ["experiments"] and method == "GET":
             return {"experiments": [{"id": definition["id"], "subject": definition["subject"],
                                       "status": definition["status"], "receive_only": True}]}
@@ -141,7 +197,7 @@ def api(method, path, q, body):
                 raise ApiError("stop the current session before importing", 409)
             return P51.import_fixture(st.open(body.get("collection", "")), body.get("fixture", ""))
         if p == ["p51", "record"] and method == "POST":
-            if running():
+            if running() or (APP.get("guided") and APP["guided"].link):
                 raise ApiError("another capture is running", 409)
             return P51.start_recording(st.open(body.get("collection", "")), str(body.get("port", "")),
                                        body.get("rx"), body.get("seconds"), body.get("option"), body.get("confirm"))
@@ -150,7 +206,7 @@ def api(method, path, q, body):
         if p == ["p51", "stop"] and method == "POST":
             return P51.stop_recording()
         if p == ["p51", "control"] and method == "POST":
-            if running():
+            if running() or (APP.get("guided") and APP["guided"].link):
                 raise ApiError("another capture is running", 409)
             return P51.start_control(st.open(body.get("collection", "")), str(body.get("port", "")),
                                      body.get("baseline_seconds"), body.get("capture_seconds"), body.get("confirm"))
@@ -220,7 +276,7 @@ def api(method, path, q, body):
         return {"ports": [dict(x, likely=x["candidate"] == "irx4-or-multi-module") for x in inv], "pyserial": _has_serial(),
                 "opened": 0, "note": "listed from the operating system's device list; no port was opened"}
     if p == ["probe"] and method == "POST":
-        if running():
+        if running() or (APP.get("guided") and APP["guided"].link):
             raise ApiError("a session is running: stop it before testing a port")
         port = str(body.get("port") or "")
         if not re.fullmatch(r"[A-Za-z0-9/._-]+", port):
@@ -572,7 +628,7 @@ def _caps3():
 
 def start_session(c, body):
     with LOCK:
-        if running():
+        if running() or (APP.get("guided") and APP["guided"].link):
             raise ApiError("another session is running: one instrument, one session at a time", 409)
         import p51_workflow as P51
         if (P51.ACTIVE and P51.ACTIVE["process"].poll() is None) or (P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None):

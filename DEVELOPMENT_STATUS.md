@@ -25,9 +25,11 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
-- Corrected the A-step adaptive rule: one valid run per power-on order can suffice when summaries agree; B21 still requires two valid observations per order. Next connect the plan to actual GuidedStep capture; the current endpoint is planning-only and does not operate hardware.
+- Connected a generic live executor to ReaderLink, GuidedStep, immutable Collections captures and the adaptive planner. Receive-only capability checks, durable state, prompt/Record/NOW/finish, pause, stop, duration limit, and interrupted-process detection are implemented. The API is hardware-unvalidated; UI controls and complete lifecycle tests are next.
 
 ## Tests
+
+- `python3 hopdiag-ng/host/tests/test_experiment_live.py`: 2 simulator tests passed (capture persistence and interrupted-run recovery). `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. `python3 -m py_compile hopdiag-ng/app/hdng_app.py`: passed.
 
 - Rebuilt `dist/RC-Protocol-Lab-GUI-review.zip` with corrected experiment plan and SGF22 note; SHA-256 `d9f9f0064b7afe60a442366c945d7ae92776a32cede67f24ecec466d2a47e30d`; all 2,193 package checksums passed.
 - `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. Experiment API smoke test passed. `python3 tools/test_gui_browser.py` with system Chromium: passed, including plan view and P51 replay. Existing `test_app_gui.py` expects a separate Playwright browser install and cannot launch in this runtime.
