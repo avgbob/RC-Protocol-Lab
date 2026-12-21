@@ -8,7 +8,13 @@
 
 - **Milestone A (recovery):** done. See `takeover/TAKEOVER_AUDIT.md` (anchors, missing items, defects D1–D6, design decision §7, critical path §8) and `takeover/REQUIREMENTS_TRACEABILITY.md`.
 - **Milestone B (baseline):** done on Linux. Results are below; logs are in `takeover/baseline/`.
-- **Milestone C (host control integration):** next. Converge the GUI on protocol 1 (TAKEOVER-D5).
+- **Milestone C (host control integration):** core done, offline.
+  - `hopdiag-ng/host/p51ctl_link.py` is the single protocol-1 host layer. 18 tests run against both the Python model and the compiled firmware control core; mutation-checked.
+  - `p51ctl_experiment.py` is the aircraft-off lifecycle (6 outcome tests).
+  - The GUI simulator now uses protocol 1, with four separate P/M/R/F confirmations, enforced server-side.
+  - The live P51_CTRL_1 action is shown unavailable (D2).
+  - Review package rebuilt deterministically: `dist/RC-Protocol-Lab-GUI-review.zip`, SHA-256 `cdaa676c6ac73cd314fefbe5c34d6432c4211fa55a7b9a3452033f712d91b417`, 16,200,599 B, 2,246 authenticated files, extracted browser flow passes on Linux.
+  - Remaining for C: the CLI `hopdiag-usb-audit/host/p51ctl_host.py` still has its own parser. Move it onto `p51ctl_link`, keeping `test_host_tool` unchanged.
 
 ## Reference images (full hashes in TAKEOVER_AUDIT §4)
 
@@ -30,6 +36,7 @@
 | Host tool | `test_host_tool` | 3 OK | selftest path only |
 | Executed real source (host harness) | `p51-v13/host-harness` | 43 OK | register-write fidelity vs V13; timing modelled |
 | Codex GUI/host | 13 suites (experiment, workflow, recorder, simulator, runner, decide …) | all OK | simulated instruments only |
+| Takeover host layer (independent devices) | `test_p51ctl_link` 18, `test_p51ctl_experiment` 6, `test_p51_workflow` 12 | all OK | host layer agrees with the compiled firmware core *and* the model; simulated time only |
 | Browser | `test_gui_browser`, `test_extracted_gui_package` | PASS (2,202 files) | Linux Chrome; not Windows |
 | Static verifiers | `verify_stage1`–`4`, `6` OK | | stage 3 was stale (TAKEOVER-D3), fixed |
 
@@ -47,8 +54,8 @@ python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
 
 ## Exact next steps
 
-1. Milestone C: write `hopdiag-ng/host/p51ctl/` (or equivalent), the single protocol-1 host layer: framing, chunk reassembly, interleaved `P,`/`Z,` lines, seq/duplicate rules, CAPS/VERBS gating, STATUS eff/act. Test it against `hopdiag-usb-audit/tests/fw_vectors.json` and `p51ctl_model.Module`.
-2. Re-target the GUI control experiment and dashboard to that layer. Remove P51_CTRL_1 from the offered actions; keep its files.
+1. Move the CLI `p51ctl_host.py` onto `p51ctl_link` (one parser), with `test_host_tool` and `--selftest first-test` unchanged.
+2. Milestone D: timing pass/fail criteria (§17), plus a TFIX1 vs R2 hardware procedure and a decision on whether the 25 s first session is enough. Also the §6 edge-case to test mapping (U2).
 3. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
 
 ## Status-document map (§24)
