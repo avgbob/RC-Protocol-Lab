@@ -43,6 +43,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Tests
 
+- Latest review ZIP: 15,581,805 bytes, SHA-256 `cc495c78b264e771516395ea724c0b819c8b9c29a4fc63adfb7ccf081b3f05ad`; extracted-package self-test and Chromium simulated workflow passed with 2,202 authenticated files. Original R2 binary `e41004b8…` and bench control binary `769b51ad…` remain unchanged.
+
 - `python3 hopdiag-ng/host/tests/test_experiment_dual.py`: passed using preserved stock A0 packet bytes, two simulated receive-only readers and retune after ten matching A0s. `test_experiment_live.py`: 6 passed. Chromium dashboard passed.
 
 - `test_experiment_plan.py`: 5 passed after optional-step and next-step rules. `test_experiment_live.py`: 5 passed. Chromium dashboard and API smoke tests passed.
@@ -61,7 +63,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 - `python3 hopdiag-ng/host/tests/test_experiment_live.py`: 2 simulator tests passed (capture persistence and interrupted-run recovery). `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. `python3 -m py_compile hopdiag-ng/app/hdng_app.py`: passed.
 
-- Rebuilt deterministic `dist/RC-Protocol-Lab-GUI-review.zip` with live guided capture and control simulator; SHA-256 `1c392df7371fa61a493388af21417adbbc9c343ad1e09638a73163e3388a5d0a`; two builds matched byte-for-byte and all 2,201 package checksums passed after independent extraction.
+- Rebuilt deterministic `dist/RC-Protocol-Lab-GUI-review.zip` with live guided capture and control simulator; SHA-256 `cc495c78b264e771516395ea724c0b819c8b9c29a4fc63adfb7ccf081b3f05ad`; deterministic builds matched and all 2,202 package checksums passed after independent extraction.
 - `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. Experiment API smoke test passed. `python3 tools/test_gui_browser.py` with system Chromium: passed, including plan view and P51 replay. Existing `test_app_gui.py` expects a separate Playwright browser install and cannot launch in this runtime.
 
 - `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 4 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
