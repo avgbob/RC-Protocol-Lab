@@ -1,6 +1,6 @@
 # Logger and provenance review checkpoint
 
-Base branch `codex/p51-configurable-diagnostic` at `bcb056cc34bed0dfd59768eaa9989cdefae98540` and host audit `53e2978cde10f706467233f9e28f548804ee1d9b` are preserved. The original 61,492-byte binary remains SHA-256 `a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d`. The checked-out source correction has **not** been compiled into that binary or packaged.
+Base branch `codex/p51-configurable-diagnostic` at `bcb056cc34bed0dfd59768eaa9989cdefae98540` and host audit `53e2978cde10f706467233f9e28f548804ee1d9b` are preserved. The original 61,492-byte binary remains SHA-256 `a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d`. The source correction was built into a separately named bench-only image; it did not replace the original binary or kit.
 
 ## Existing USB mechanisms
 
@@ -20,7 +20,7 @@ The longest syntactically valid event line under current field widths is 82 byte
 
 The original `BUILD_PROVENANCE.json` and kit ZIP are unchanged. Of its 153 checked source and board-object hashes, 142 match after restoring CRLF line endings to Git-normalized checkout text, ten match exactly, and `Multi.txt` matches the exact `0030585a:Multiprotocol/Multi.txt` Git blob. `Multi.txt` is an upstream protocol listing with an unterminated final line, not a generated timestamp or board configuration. Its current checkout normalized the original CRLF bytes to LF. `verify_stage6.py` checks these specific transformations and uses the pinned `bcb056c` versions for the two diagnostic source files changed after the original build. It checks each original package member against the preserved SHA256SUMS and confirms the embedded binary matches the checkout. This resolves historical package authentication without replacing its expected hashes.
 
-Historical build provenance still depends on the preserved `build-base` object files, STM32F1 1.3.1, xPack ARM GCC 8.3.1-1.4, and the Windows `do_version.exe`. The preserved original binary can be authenticated offline. A clean independent rebuild without those pinned objects and exact tools has not been demonstrated. The revised logger source has not been built, so the original binary hash does not describe it.
+Historical build provenance still depends on the preserved `build-base` object files, STM32F1 1.3.1, xPack ARM GCC 8.3.1-1.4, and the Windows `do_version.exe`. The preserved original binary can be authenticated offline. A clean independent rebuild without those pinned objects and exact tools has not been demonstrated. The revised source was compiled with Linux xPack GCC 8.3.1 and the pinned board objects. The Linux build appends the verified 24-byte MULTI signature in place of running Windows `do_version.exe`; it is a separate image with its own hash.
 
 ## V13 control fidelity
 
@@ -28,4 +28,4 @@ RX00–RX02 and RX05 now use the original V13 A1 state transition. They send A1 
 
 ## Execution and remaining validation
 
-Stage scripts 1–4 pass. Stage 6 now passes the preserved package, reconstructed source bytes and object hashes. Eight recorder tests and eight scheduler tests pass. The original ZIP has 18 entries, no missing or extra contributor-kit files, and passes ZIP integrity checking. These tests do not measure worst-case `p51_service()` time, sustained USB host throughput, USB interrupt jitter, or actual RF callback lateness on the STM32. Those four quantities are the remaining hardware validation requirements before this source correction can be called timing-safe. No final firmware rebuild, flash or RF transmission occurred.
+Stage scripts 1–4 pass. Stage 6 passes the preserved package, reconstructed source bytes and object hashes. Ten recorder tests and twelve scheduler tests pass. The original ZIP has 18 entries, no missing or extra contributor-kit files, and passes ZIP integrity checking. The separate bench-only image is 61,556 bytes, SHA-256 `7298e090a06c41d558d794a89c7d62c8c59335a1ef7671b48a88bb7579118d99`, and retains the expected MULTI signature. These tests do not measure worst-case `p51_service()` time, sustained USB host throughput, USB interrupt jitter, or actual RF callback lateness on the STM32. The 500 µs service bound is unverified until measured on an IRX4 Plus. No flash or RF transmission occurred.
