@@ -1,0 +1,3 @@
+# Clock-domain analysis in progress
+
+The current `LiveExperiment._monitor_d` fits `decoded['t_us']` from independently recorded receiver records, but does not establish a common clock or measurement uncertainty. The A048 fixture is a single `irx4-0` capture with degraded integrity: metadata reports 1170 USB output bytes dropped. Its timestamps cannot by themselves validate a two-receiver clock map. The 10 first A0 frames in the checked fixture span 254,690 µs; this differs from the independent review's approximately 143 ms selected pairing window and must not be conflated with it. `reproduce_drift.py` reports the resulting slope sensitivity for illustrative 2 and 5 µs timestamp-error assumptions, without treating either assumption as a measured uncertainty.

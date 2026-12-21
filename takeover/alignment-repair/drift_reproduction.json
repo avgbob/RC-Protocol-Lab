@@ -1,0 +1,18 @@
+{
+  "anchors": 10,
+  "observation_span_us": 254690,
+  "sqrt_centered_sum_sq_us": 239357.90315947373,
+  "timestamp_sigma_assumptions_us": [
+    2,
+    5
+  ],
+  "drift_sigma_ppm": [
+    8.35568817072853,
+    20.88922042682133
+  ],
+  "extrapolated_30s_sigma_us": [
+    250.67064512185593,
+    626.67661280464
+  ],
+  "note": "Illustrative sensitivity, not measured clock uncertainty or confidence"
+}

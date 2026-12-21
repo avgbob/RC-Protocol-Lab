@@ -1,3 +1,5 @@
 # Current handoff
 
 Milestone 2 is in progress on `codex/two-receiver-alignment-repair`, based on takeover `df0ceca`. The historical reproduction and original A048 hashes are recorded. The existing `_monitor_d` keys pairs using the full raw buffer; independent tails block matches. IV-F017, clock domains, ambiguity, algorithm design, GUI integration, broad regression and physical validation limitations still require investigation. Do not treat this checkpoint as an accepted alignment repair. No firmware, USBCTL3, historical capture, or other branch was changed.
+
+Second checkpoint: `reproduce_drift.py` records the measured first-ten-A0 span and extrapolation sensitivity. A048 has degraded integrity and no independently clocked receiver counterpart. Original A048 data was not changed. Protocol byte boundary, timestamp clock domain, ambiguity-safe engine, GUI and broad regression remain open.
