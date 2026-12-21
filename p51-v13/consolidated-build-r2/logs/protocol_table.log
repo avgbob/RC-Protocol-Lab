@@ -1,0 +1,25 @@
+# multi_protocols[] decoded from the linked ELF + image (tools/inspect_protocol_table.py)
+## build-A: P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin
+  [0] proto= 14 Bayang   nbrSub=6 OPTION_TELEM   init=BAYANG_init() raw=0e970c01088a0d010856083942000841560008
+  [1] proto= 97 SGF22    nbrSub=6 OPTION_OPTION  init=SGF22_init() raw=61510e01086c0d01081608793f0008c1570008
+  [2] proto= 30 Walkera  nbrSub=6 OPTION_NONE    init=WK_init() raw=1e9e0c0108b60d0108060fa5510008e54a0008
+  [3] proto= 63 XN297DP  nbrSub=7 OPTION_RFCHAN  init=XN297Dump_init() raw=3ffa0c0108190e01088708553e00087d700008
+  [4] proto=255 None     nbrSub=0 OPTION_NONE    init=None raw=ff000000000000000000000000000000000000
+## legacy: P51_BENCH_CONSOLIDATED_UNVALIDATED_AETR.bin
+  [0] proto= 14 Bayang   nbrSub=6 OPTION_TELEM   init=BAYANG_init() raw=0e970c01088a0d010856083942000841560008
+  [1] proto= 97 SGF22    nbrSub=6 OPTION_NONE    init=SGF22_init() raw=61510e01086c0d01080608793f0008c1570008
+  [2] proto= 30 Walkera  nbrSub=6 OPTION_NONE    init=WK_init() raw=1e9e0c0108b60d0108060fa5510008e54a0008
+  [3] proto= 63 XN297DP  nbrSub=7 OPTION_RFCHAN  init=XN297Dump_init() raw=3ffa0c0108190e01088708553e00087d700008
+  [4] proto=255 None     nbrSub=0 OPTION_NONE    init=None raw=ff000000000000000000000000000000000000
+
+# SGF22 entry decoded from flashable images alone (no ELF): inspect_protocol_table.py - <image>
+  OPTION_OPTION  @0x08010EBE raw=61510e01086c0d01081608793f0008c1570008   consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin
+  OPTION_NONE    @0x08010EBE raw=61510e01086c0d01080608793f0008c1570008   consolidated-build/P51_BENCH_CONSOLIDATED_UNVALIDATED_AETR.bin
+  OPTION_NONE    @0x08010942 raw=61e5080108000801080608b13b000839530008   option-gate-build/P51_BENCH_OPTION_GATE_UNVALIDATED_AETR.bin
+  OPTION_NONE    @0x08010922 raw=61c5080108e00701080608913b000819530008   bench-only-build/P51_BENCH_ONLY_UNVALIDATED_AETR.bin
+
+# production configuration test build (P51_DIAG_USB removed from a temp copy of _MyConfig.h; not an artifact)
+  Bayang   OPTION_TELEM
+  SGF22    OPTION_NONE
+  Walkera  OPTION_NONE
+  XN297DP  OPTION_RFCHAN

@@ -1,0 +1,32 @@
+# Independent rebuilds of the R2 image from clean worktrees at f8055a8
+# toolchain: arm-none-eabi-g++ (xPack GNU Arm Embedded GCC, 64-bit) 8.3.1 20190703 (release) [gcc-8-branch revision 273027]
+build-A: e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4  /home/claude/r2out/build-A/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin
+build-B: e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4  /home/claude/r2out/build-B/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin
+legacy: 6673e126ed3175ab02c5cb82317fc8a7ddda7a2206071983abcf265d5b126df6  /home/claude/r2out/legacy/P51_BENCH_CONSOLIDATED_UNVALIDATED_AETR.bin
+
+$ cmp build-A/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin build-B/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin
+identical (63060 bytes)
+$ cmp legacy/<image> consolidated-build/P51_BENCH_CONSOLIDATED_UNVALIDATED_AETR.bin   (historical baseline)
+identical: --legacy-amalgamation reproduces 6673e126
+
+amalgamated.cpp sha256 A/B: 3a18c49455c33b2c78f391a42e3b18822eb06a145bed4936aa4609bb0f17a6f3 / 3a18c49455c33b2c78f391a42e3b18822eb06a145bed4936aa4609bb0f17a6f3
+preprocessed.ii and firmware.elf differ A/B only through absolute worktree paths (linemarkers, DWARF):
+  preprocessed tokens (linemarkers removed): identical
+  firmware.elf with debug info stripped: identical
+
+$ cmp -l historical R2   (1-based offset, octal bytes)
+61128   6  26
+=> exactly one byte: image offset 0xEEC7 (flash 0x08010EC7) = SGF22 multi_protocols entry byte 9 (nbrSubProto:4|optionType:4), 0x06 -> 0x16
+
+disassembly (objdump -d, header dropped) sha256:
+  legacy c4cfaee1ae38d46c1d710c3d7c4dd9dfc4fefd17e4144a0ae83a3302db9f26cc
+  build-A c4cfaee1ae38d46c1d710c3d7c4dd9dfc4fefd17e4144a0ae83a3302db9f26cc
+sized symbol table (nm -S) sha256:
+  legacy 50af08918657f65a29a89c4b2f6a671b668e830de5fabd2477d08073030112d7
+  build-A 50af08918657f65a29a89c4b2f6a671b668e830de5fabd2477d08073030112d7
+
+preprocessed token lines that differ, historical -> R2:
+8189c8189
+<   {PROTO_SGF22, STR_SGF22, STR_SUBTYPE_SGF22, 6, OPTION_NONE, 0, 0, SW_NRF, SGF22_init, SGF22_callback },
+---
+>   {PROTO_SGF22, STR_SGF22, STR_SUBTYPE_SGF22, 6, OPTION_OPTION, 0, 0, SW_NRF, SGF22_init, SGF22_callback },

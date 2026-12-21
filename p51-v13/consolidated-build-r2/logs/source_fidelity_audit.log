@@ -1,0 +1,49 @@
+# tools/audit_source_fidelity.py on each generated translation unit
+
+## R2 (f8055a8)
+125 buildsrc .ino files; 125 verbatim; 0 not
+
+## historical 6673e126 (legacy splice, c060cb7 source)
+125 buildsrc .ino files; 119 verbatim; 6 not
+  STALE         Multi_Protos.ino
+      --- buildsrc/Multi_Protos.ino
+      +++ compiled/Multi_Protos.ino
+      @@ -501,3 +500,0 @@
+      -		#ifdef P51_DIAG_USB
+      -		{PROTO_SGF22,      STR_SGF22,     STR_SUBTYPE_SGF22,     6, OPTION_OPTION,  0, 0, SW_NRF,    SGF22_init,      SGF22_callback      },
+      -		#else
+      @@ -505 +501,0 @@
+      -		#endif
+  STALE         Redpine_cc2500.ino (extra text is SGF22_nrf24l01.ino)
+      (buildsrc text intact, followed by 1166 extra compiled lines)
+  MISATTRIBUTED SGF22_nrf24l01.ino under Redpine_cc2500.ino
+  MISSING       SHENQI2_nrf24l01.ino
+  MISSING       SHENQI_nrf24l01.ino
+  MISSING       SLT_ccnrf.ino
+
+## 0d42c629 option-gate image (35b400c), audited against 35b400c buildsrc
+125 buildsrc .ino files; 119 verbatim; 6 not
+  STALE         Multi_Protos.ino
+      --- buildsrc/Multi_Protos.ino
+      +++ compiled/Multi_Protos.ino
+      @@ -501,3 +500,0 @@
+      -		#ifdef P51_DIAG_USB
+      -		{PROTO_SGF22,      STR_SGF22,     STR_SUBTYPE_SGF22,     6, OPTION_OPTION,  0, 0, SW_NRF,    SGF22_init,      SGF22_callback      },
+      -		#else
+      @@ -505 +501,0 @@
+      -		#endif
+  STALE         Redpine_cc2500.ino (extra text is SGF22_nrf24l01.ino)
+      (buildsrc text intact, followed by 921 extra compiled lines)
+  MISATTRIBUTED SGF22_nrf24l01.ino under Redpine_cc2500.ino
+  MISSING       SHENQI2_nrf24l01.ino
+  MISSING       SHENQI_nrf24l01.ino
+  MISSING       SLT_ccnrf.ino
+
+## 7298e090 (80a675f), audited against 80a675f buildsrc
+125 buildsrc .ino files; 120 verbatim; 5 not
+  STALE         Redpine_cc2500.ino (extra text is SGF22_nrf24l01.ino)
+      (buildsrc text intact, followed by 912 extra compiled lines)
+  MISATTRIBUTED SGF22_nrf24l01.ino under Redpine_cc2500.ino
+  MISSING       SHENQI2_nrf24l01.ino
+  MISSING       SHENQI_nrf24l01.ino
+  MISSING       SLT_ccnrf.ino

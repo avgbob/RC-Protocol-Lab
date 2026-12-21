@@ -2,7 +2,7 @@
 
 - **Branch:** `claude/p51-diagnostic-corrective-implementation`, built on Codex `d6c4fbf` (branch `codex/p51-configurable-diagnostic-audit`).
 - **Status:** bench-only, unvalidated on hardware.
-- **Source changed:** `buildsrc/Multiprotocol/SGF22_nrf24l01.ino` only. `Multiprotocol.ino`, `XN297_EMU.ino`, `NRF24l01_SPI.ino` and `Multi_Protos.ino` are byte-identical to `d6c4fbf`.
+- **Source changed:** `buildsrc/Multiprotocol/SGF22_nrf24l01.ino` only. `Multiprotocol.ino`, `XN297_EMU.ino`, `NRF24l01_SPI.ino` and `Multi_Protos.ino` are byte-identical to `d6c4fbf`. **R2 correction:** this holds for the source files only. The pre-R2 build never compiled `Multi_Protos.ino` from buildsrc, so image 6673e126 advertises SGF22 as OPTION_NONE. See `../consolidated-build-r2/BUILD_FIDELITY_AUDIT.md`.
 
 **Evidence labels:** SOURCE (read from source), HARNESS (the real source executed on the host, `host-harness/`), MODEL (a Python-only model), MEASURED (hardware data already in the repository or reported by the operator), INFERENCE, HYPOTHESIS.
 

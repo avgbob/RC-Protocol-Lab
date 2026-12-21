@@ -31,3 +31,17 @@ The fixes are asserted against the real consolidated source in `../host-harness/
 | `test_DEFECT_complete_capture_with_unsent_tail` | fixed (C8) | `test_tail_verified_only_after_drained_metrics`, `test_bench_recorder.test_drains_until_tail_verified` |
 | `test_DEFECT_pinned_recorder_reports_exact_v13_baseline_as_unverified` | fixed (`80a675f`, then replaced by C3) | `test_passive_completion_indices_and_final_a1`, `test_passive_completion_reports_not_completed` |
 | `test_DEFECT_more_than_two_service_calls_per_operational_gap` | not a defect in firmware behaviour; the *documentation and model* were wrong (C4) | `test_service_call_count_is_bounded_by_time_not_two`; `test_scheduler_service.test_actual_outer_loop_offers_more_than_two_calls` |
+
+## Build fidelity (found by the operator on hardware, 6673e126)
+
+Every image built by this review and by Codex was produced from a translation unit that did not compile every buildsrc change:
+- 7298e090, 0d42c629 and 6673e126 were all built with the pre-R2 `build_manual.amalgamate()`.
+- That function took `Multi_Protos.ino` and all other `.ino` files from the stock template. Only `loop()` and the SGF22 section came from buildsrc.
+
+The review's rebuild checks proved **reproducibility, not source fidelity**. Its "byte-identical" statements compared source files, not compiled sections. Its option-metadata tests read source text, and the host harness compiles buildsrc directly, so neither could see the omission.
+
+The details are in `../consolidated-build-r2/BUILD_FIDELITY_AUDIT.md`:
+- the root cause;
+- a per-file audit of every historical unit;
+- the fix (`f8055a8`);
+- the tests that inspect the generated unit, the preprocessed unit, the ELF table and the image.

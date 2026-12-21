@@ -1,5 +1,15 @@
 # CODEX_FINAL_HANDOFF: P51 consolidated corrective implementation
 
+> **R2 correction (build fidelity).** The image `6673e126` built from `c060cb7` did **not** contain the `Multi_Protos.ino` change. The pre-R2 amalgamation compiled only `loop()` and the SGF22 section from buildsrc, and took everything else from the stock template. The SGF22 table therefore advertised OPTION_NONE, and the operator saw no Option field. The statement in §2 that `Multi_Protos.ino` is "byte-identical … (hashes in BENCH_PROVENANCE.json)" is about **source files**, not about what was compiled.
+>
+> - **Fix:** source commit `f8055a8`. The amalgamation is now source-faithful and gated, and there are compiled-metadata regression tests.
+> - **Corrected image:** `consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin`, SHA-256 `e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4`, 63,060 bytes. It differs from 6673e126 in one data byte, with identical instructions.
+> - **Evidence:** `consolidated-build-r2/BUILD_FIDELITY_AUDIT.md`.
+> - **Operator steps:** `consolidated-build-r2/OPERATOR_VALIDATION_R2.md`.
+>
+> 6673e126 and its directory are preserved unchanged as the hardware-tested baseline.
+
+
 ## 1. Branch and commits
 
 | Item | Value |

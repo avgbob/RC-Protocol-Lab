@@ -27,7 +27,7 @@ The C1–C12 findings come from `independent-review/CODEX_ACTIONABLE_FINDINGS.md
 |---|---|---|
 | `TXRX_OFF` writes CONFIG=0 (the earlier claim that PWR_UP stays set was wrong) | 92f14ea / 80a675f text | `XN297_EMU.ino` 174–178 unchanged; HARNESS SPI log shows `20 00` |
 | RX00/01/02/05 use V13's A1 path | 80a675f | HARNESS: SPI writes identical to V13 `0030585a` |
-| Option field advertised only in the diagnostic build | 35b400c | `Multi_Protos.ino` 501–505; `test_option_metadata_only_in_diagnostic_build` |
+| Option field advertised only in the diagnostic build | 35b400c | `Multi_Protos.ino` 501–505 (source). **Not compiled into 0d42c629 or 6673e126** (pre-R2 amalgamation defect). First compiled in R2 (`e41004b8`); compiled-table tests are in `tools/test_build_fidelity.py`. |
 | Option 1 discards queue, pending line and deferred overflow | 35b400c | Kept. Suppressed records are now counted, not silently zeroed. `test_live_transitions_suppress_then_report_off_window` |
 
 ## Rejected or unsupported

@@ -1,5 +1,8 @@
 # P51 diagnostic option propagation, hardware follow-up
 
+> **R2 correction.** The option-gate image `0d42c629` (`option-gate-build/`) was built with the pre-R2 amalgamation, which did not compile this `Multi_Protos.ino` change. Its linked protocol table still advertises SGF22 as OPTION_NONE (verified by decoding the image; see `consolidated-build-r2/logs/protocol_table.log`). The image could not show the Option field. The first image that advertises it is `consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin`.
+
+
 ## Preserved observation
 
 The operator tested `P51_BENCH_ONLY_UNVALIDATED_AETR.bin`, SHA-256 `7298e090a06c41d558d794a89c7d62c8c59335a1ef7671b48a88bb7579118d99`, on an IRX4 Plus and Q X7 with aircraft off. A capture starting about 73 seconds into the module timer reported 19 earlier drops and then 61 consecutive metrics. A capture opened before External RF had zero recorded loss. Menu navigation reported identities `080014/8F`, `090013/F1` and `41000F/72`. Final RX07 emitted `IDENT`, `RECONNECT`, `FLIGHT_START` for `090013`. Idle `LOG_METRICS.a=2` measures maximum event-enqueue time only; `b=0` is instantaneous queue depth.

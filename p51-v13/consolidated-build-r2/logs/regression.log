@@ -1,0 +1,285 @@
+# Run before the artifact commit. Uncommitted at run time (all listed below; buildsrc clean):
+#    M p51-v13/CODEX_FINAL_HANDOFF.md
+#    M p51-v13/OPTION_PROPAGATION_AUDIT.md
+#    M p51-v13/consolidated-build/C1_C12_DISPOSITION.md
+#    M p51-v13/consolidated-build/P51_CONSOLIDATED_DESIGN.md
+#    M p51-v13/independent-review/ERRATA.md
+#   ?? p51-v13/consolidated-build-r2/
+#   ?? p51-v13/consolidated-build/SUPERSEDED_BY_R2.md
+# commit: f8055a8eb2b5d9982efe056196969feb3f75405e  tree clean: no
+# python: Python 3.13.18  g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# P51_BOARD=/home/claude/tc/pkg/hardware/STM32F1/1.3.1  P51_GCC=/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin
+
+$ python3 tools/test_build_fidelity.py
+test_diagnostic_build_is_the_committed_r2_image (__main__.CompiledBuilds.test_diagnostic_build_is_the_committed_r2_image) ... ok
+test_diagnostic_build_table_advertises_option (__main__.CompiledBuilds.test_diagnostic_build_table_advertises_option) ... ok
+test_diagnostic_preprocessed_unit_has_option (__main__.CompiledBuilds.test_diagnostic_preprocessed_unit_has_option) ... ok
+test_legacy_mode_reproduces_historical_image (__main__.CompiledBuilds.test_legacy_mode_reproduces_historical_image) ... ok
+test_no_instruction_changes_between_historical_and_r2 (__main__.CompiledBuilds.test_no_instruction_changes_between_historical_and_r2) ... ok
+test_production_configuration_keeps_option_none (__main__.CompiledBuilds.test_production_configuration_keeps_option_none) ... ok
+test_historical_image_preserved_and_known_defective (__main__.HistoricalArtifact.test_historical_image_preserved_and_known_defective) ... ok
+test_r2_differs_from_historical_only_in_the_sgf22_option_nibble (__main__.R2Artifact.test_r2_differs_from_historical_only_in_the_sgf22_option_nibble) ... ok
+test_r2_image_advertises_option_field (__main__.R2Artifact.test_r2_image_advertises_option_field) ... ok
+test_every_buildsrc_ino_compiled_verbatim (__main__.TranslationUnit.test_every_buildsrc_ino_compiled_verbatim) ... ok
+test_gate_detects_a_one_character_change_in_any_radio_or_protocol_section (__main__.TranslationUnit.test_gate_detects_a_one_character_change_in_any_radio_or_protocol_section) ... ok
+test_gate_rejects_code_smuggled_into_the_prototype_block (__main__.TranslationUnit.test_gate_rejects_code_smuggled_into_the_prototype_block) ... ok
+test_gate_rejects_missing_and_duplicated_sections (__main__.TranslationUnit.test_gate_rejects_missing_and_duplicated_sections) ... ok
+test_legacy_splice_is_detected_as_unfaithful (__main__.TranslationUnit.test_legacy_splice_is_detected_as_unfaithful) ... ok
+test_sgf22_metadata_in_generated_translation_unit (__main__.TranslationUnit.test_sgf22_metadata_in_generated_translation_unit) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.574s
+
+OK
+exit=0
+
+$ python3 verify_stage1.py
+RX00: 550800148f row=3 selector=0 hops=(21, 52, 36, 68) A1=14
+RX01: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=14
+RX02: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=28
+RX03: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=28
+RX04: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=28
+RX05: 5541000f72 row=0 selector=0 hops=(12, 42, 27, 57) A1=14
+RX06: 5541000f72 row=0 selector=0 hops=(12, 42, 27, 57) A1=28
+RX07: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=0
+RX08: 550800148f row=3 selector=0 hops=(21, 52, 36, 68) A1=0
+RX09: 550800148f row=3 selector=0 hops=(21, 52, 36, 68) A1=14
+exit=0
+
+$ python3 verify_stage2.py
+Confirmation TX completion, TX timeout, RX timeout and bounded decode paths present
+exit=0
+
+$ python3 verify_stage3.py
+Logger isolation, six-byte payload, loss report, and option-independent logical RF scheduling: PASS
+exit=0
+
+$ python3 verify_stage4.py
+Stock-grid A0 tail and RX07/08 operational-only path: PASS
+exit=0
+
+$ python3 verify_stage6.py
+Original package, signature, reconstructed source and build-object hashes: PASS (61492 bytes; 17 kit files)
+Checked-out host scripts may differ from the original ZIP; this verifier authenticates the preserved package.
+exit=0
+
+$ python3 -m unittest -v test_scheduler_service
+test_actual_outer_loop_offers_more_than_two_calls (test_scheduler_service.SchedulerService.test_actual_outer_loop_offers_more_than_two_calls) ... ok
+test_backpressure_overflow_and_disabled (test_scheduler_service.SchedulerService.test_backpressure_overflow_and_disabled) ... ok
+test_bind_and_confirmation_have_service_opportunities (test_scheduler_service.SchedulerService.test_bind_and_confirmation_have_service_opportunities) ... ok
+test_burst_exceeds_sustained_service_and_overflows (test_scheduler_service.SchedulerService.test_burst_exceeds_sustained_service_and_overflows) ... ok
+test_each_call_starts_only_above_1500_us (test_scheduler_service.SchedulerService.test_each_call_starts_only_above_1500_us) ... ok
+test_guard_does_not_prove_unmeasured_runtime (test_scheduler_service.SchedulerService.test_guard_does_not_prove_unmeasured_runtime) ... ok
+test_host_disconnection_keeps_oldest_and_drops_newest (test_scheduler_service.SchedulerService.test_host_disconnection_keeps_oldest_and_drops_newest) ... ok
+test_lower_bound_model_drains_one_82_byte_record_per_packet (test_scheduler_service.SchedulerService.test_lower_bound_model_drains_one_82_byte_record_per_packet) ... ok
+test_mixed_lengths_and_partial_endpoint_writes (test_scheduler_service.SchedulerService.test_mixed_lengths_and_partial_endpoint_writes) ... ok
+test_periodic_metrics_lower_bound_model (test_scheduler_service.SchedulerService.test_periodic_metrics_lower_bound_model) ... ok
+test_reconnect_same_operational_sequence (test_scheduler_service.SchedulerService.test_reconnect_same_operational_sequence) ... ok
+test_short_backpressure_recovers (test_scheduler_service.SchedulerService.test_short_backpressure_recovers) ... ok
+test_sustained_operational_replies_drain (test_scheduler_service.SchedulerService.test_sustained_operational_replies_drain) ... ok
+test_temporary_backpressure_then_recovery (test_scheduler_service.SchedulerService.test_temporary_backpressure_then_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.005s
+
+OK
+exit=0
+
+$ python3 -m unittest -v test_option_logging
+test_deferred_overflow_is_not_emitted_after_disable (test_option_logging.OptionLoggingTests.test_deferred_overflow_is_not_emitted_after_disable) ... ok
+test_enabled_overflow_is_emitted_after_queue_drains (test_option_logging.OptionLoggingTests.test_enabled_overflow_is_emitted_after_queue_drains) ... ok
+test_initialization_disabled_and_periodic_metrics (test_option_logging.OptionLoggingTests.test_initialization_disabled_and_periodic_metrics) ... ok
+test_live_transition_clears_queue_and_pending_line (test_option_logging.OptionLoggingTests.test_live_transition_clears_queue_and_pending_line) ... ok
+test_source_uses_live_option_and_advertises_control_only_in_diag (test_option_logging.OptionLoggingTests.test_source_uses_live_option_and_advertises_control_only_in_diag) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+exit=0
+
+$ python3 -m unittest -v test_recorder
+test_capture_has_no_blocking_operator_input (test_recorder.RecorderTests.test_capture_has_no_blocking_operator_input) ... ok
+test_detects_loss_and_rejects_full_classification (test_recorder.RecorderTests.test_detects_loss_and_rejects_full_classification) ... ok
+test_disabled_and_no_data (test_recorder.RecorderTests.test_disabled_and_no_data) ... ok
+test_echo_mismatch_is_valid_rf_observation (test_recorder.RecorderTests.test_echo_mismatch_is_valid_rf_observation) ... ok
+test_exact_v13_baseline_does_not_require_tx_done (test_recorder.RecorderTests.test_exact_v13_baseline_does_not_require_tx_done) ... ok
+test_full_confirmation_payload_and_timestamps (test_recorder.RecorderTests.test_full_confirmation_payload_and_timestamps) ... ok
+test_instrumented_missing_completion_is_not_a_clean_failure (test_recorder.RecorderTests.test_instrumented_missing_completion_is_not_a_clean_failure) ... ok
+test_invalid_six_byte_response_is_rejected (test_recorder.RecorderTests.test_invalid_six_byte_response_is_rejected) ... ok
+test_option_one_with_metrics_is_unexpected_logging (test_recorder.RecorderTests.test_option_one_with_metrics_is_unexpected_logging) ... ok
+test_reconnect_incomplete_and_unexpected_bind (test_recorder.RecorderTests.test_reconnect_incomplete_and_unexpected_bind) ... ok
+test_reconnect_presets_never_recommend_binding (test_recorder.RecorderTests.test_reconnect_presets_never_recommend_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK
+exit=0
+
+$ python3 -m unittest -v test_firmware_harness test_bench_recorder
+test_capture_starting_before_init_is_complete_after_drain (test_firmware_harness.CaptureIntegrity.test_capture_starting_before_init_is_complete_after_drain) ... ok
+test_disconnect_during_capture_is_in_capture_loss (test_firmware_harness.CaptureIntegrity.test_disconnect_during_capture_is_in_capture_loss) ... ok
+test_disconnect_mid_line_is_counted_and_stale_prefix_is_isolated (test_firmware_harness.CaptureIntegrity.test_disconnect_mid_line_is_counted_and_stale_prefix_is_isolated) ... ok
+test_late_connection_keeps_init_records_and_reports_precapture (test_firmware_harness.CaptureIntegrity.test_late_connection_keeps_init_records_and_reports_precapture) ... ok
+test_late_connection_with_full_ring_reports_precapture_drops_not_capture_loss (test_firmware_harness.CaptureIntegrity.test_late_connection_with_full_ring_reports_precapture_drops_not_capture_loss) ... ok
+test_menu_navigation_epochs_inside_one_capture (test_firmware_harness.CaptureIntegrity.test_menu_navigation_epochs_inside_one_capture) ... ok
+test_new_experiment_discards_and_counts_old_records (test_firmware_harness.CaptureIntegrity.test_new_experiment_discards_and_counts_old_records) ... ok
+test_sequence_wrap (test_firmware_harness.CaptureIntegrity.test_sequence_wrap) ... ok
+test_sustained_backpressure_loss_visible_while_queue_never_empties (test_firmware_harness.CaptureIntegrity.test_sustained_backpressure_loss_visible_while_queue_never_empties) ... ok
+test_tail_verified_only_after_drained_metrics (test_firmware_harness.CaptureIntegrity.test_tail_verified_only_after_drained_metrics) ... ok
+test_temporary_backpressure_recovers (test_firmware_harness.CaptureIntegrity.test_temporary_backpressure_recovers) ... ok
+test_unusual_but_valid_reply_is_an_observation_not_corruption (test_firmware_harness.CaptureIntegrity.test_unusual_but_valid_reply_is_an_observation_not_corruption) ... ok
+test_identity_crc_hops_for_all_ten_presets (test_firmware_harness.IdentityAndPresets.test_identity_crc_hops_for_all_ten_presets) ... ok
+test_preset_table_matches_task_matrix (test_firmware_harness.IdentityAndPresets.test_preset_table_matches_task_matrix) ... ok
+test_reconnect_only_presets_never_bind (test_firmware_harness.IdentityAndPresets.test_reconnect_only_presets_never_bind) ... ok
+test_initialisation_while_disabled_then_enabled (test_firmware_harness.OptionHandling.test_initialisation_while_disabled_then_enabled) ... ok
+test_live_transitions_suppress_then_report_off_window (test_firmware_harness.OptionHandling.test_live_transitions_suppress_then_report_off_window) ... ok
+test_logging_on_off_radio_writes_identical (test_firmware_harness.OptionHandling.test_logging_on_off_radio_writes_identical) ... ok
+test_option1_whole_run_emits_nothing (test_firmware_harness.OptionHandling.test_option1_whole_run_emits_nothing) ... ok
+test_option_metadata_only_in_diagnostic_build (test_firmware_harness.OptionHandling.test_option_metadata_only_in_diagnostic_build) ... ok
+test_unexpected_logging_classification_preserved (test_firmware_harness.OptionHandling.test_unexpected_logging_classification_preserved) ... ok
+test_confirmation_listening_records_51_echo (test_firmware_harness.RadioFidelity.test_confirmation_listening_records_51_echo) ... ok
+test_exact_presets_reproduce_v13_register_writes (test_firmware_harness.RadioFidelity.test_exact_presets_reproduce_v13_register_writes) ... ok
+test_listening_presets_return_to_powered_ptx_between_a1 (test_firmware_harness.RadioFidelity.test_listening_presets_return_to_powered_ptx_between_a1) ... ok
+test_listening_timeout_does_not_truncate_or_move_deadline (test_firmware_harness.RadioFidelity.test_listening_timeout_does_not_truncate_or_move_deadline) ... ok
+test_no_prx_to_ptx_switch_in_any_preset (test_firmware_harness.RadioFidelity.test_no_prx_to_ptx_switch_in_any_preset) ... ok
+test_only_additions_are_status_reads_and_they_are_reads (test_firmware_harness.RadioFidelity.test_only_additions_are_status_reads_and_they_are_reads) ... ok
+test_passive_completion_indices_and_final_a1 (test_firmware_harness.RadioFidelity.test_passive_completion_indices_and_final_a1) ... ok
+test_passive_completion_reports_not_completed (test_firmware_harness.RadioFidelity.test_passive_completion_reports_not_completed) ... ok
+test_rx04_puts_a1_on_a0_grid_after_two_extra_a0 (test_firmware_harness.RadioFidelity.test_rx04_puts_a1_on_a0_grid_after_two_extra_a0) ... ok
+test_rx09_differs_from_rx00_only_by_inter_a1_power_down (test_firmware_harness.RadioFidelity.test_rx09_differs_from_rx00_only_by_inter_a1_power_down) ... ok
+test_rx09_never_truncates_unfinished_tx (test_firmware_harness.RadioFidelity.test_rx09_never_truncates_unfinished_tx) ... ok
+test_transmission_schedule_identical_to_v13 (test_firmware_harness.RadioFidelity.test_transmission_schedule_identical_to_v13) ... ok
+test_v13_inter_a1_state_and_first_flight_frame (test_firmware_harness.RadioFidelity.test_v13_inter_a1_state_and_first_flight_frame) ... ok
+test_bind_first_poll_lateness_is_measured_as_structural (test_firmware_harness.SchedulerAndTiming.test_bind_first_poll_lateness_is_measured_as_structural) ... ok
+test_firmware_instrumentation_reports_modelled_costs (test_firmware_harness.SchedulerAndTiming.test_firmware_instrumentation_reports_modelled_costs) ... ok
+test_host_drain_threshold (test_firmware_harness.SchedulerAndTiming.test_host_drain_threshold) ... ok
+test_realistic_stream_rate_and_conservative_line_bound (test_firmware_harness.SchedulerAndTiming.test_realistic_stream_rate_and_conservative_line_bound) ... ok
+test_service_call_count_is_bounded_by_time_not_two (test_firmware_harness.SchedulerAndTiming.test_service_call_count_is_bounded_by_time_not_two) ... ok
+test_single_call_under_1500_us_never_makes_callback_late (test_firmware_harness.SchedulerAndTiming.test_single_call_under_1500_us_never_makes_callback_late) ... ok
+test_drains_until_tail_verified (test_bench_recorder.BenchRecorderReplay.test_drains_until_tail_verified) ... Recording COM4 for 5 s (RX07, option 0). Ctrl+C stops early.
+{
+  "out": "/tmp/tmpeca0dzbh/cap",
+  "integrity": "complete_capture",
+  "ended_by": "tail_verified",
+  "identity_hex": "090013",
+  "events": {
+    "EPOCH": 1,
+    "IDENT": 1,
+    "RECONNECT": 1,
+    "FLIGHT_START": 1,
+    "OP_REPLY": 883
+  },
+  "precapture": {
+    "backlog_delivered": 5,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": true,
+  "timing": {
+    "service_max_us": 128,
+    "service_p99_us": 200,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 18435,
+    "high_water": 5
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "Module identity 090013. Operational-only reconnect recorded 883 valid replies."
+}
+ok
+test_logging_disabled_capture (test_bench_recorder.BenchRecorderReplay.test_logging_disabled_capture) ... Recording COM4 for 5 s (RX07, option 1). Ctrl+C stops early.
+{
+  "out": "/tmp/tmpu4ammry5/cap",
+  "integrity": "logging_disabled",
+  "ended_by": "logging_disabled",
+  "identity_hex": null,
+  "events": {},
+  "precapture": {
+    "backlog_delivered": 0,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": false,
+  "timing": {
+    "service_max_us": 0,
+    "service_p99_us": 0,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 0,
+    "high_water": 0
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "Logging intentionally disabled; RF behavior is not observable in this capture."
+}
+ok
+test_output_directory_must_be_new (test_bench_recorder.BenchRecorderReplay.test_output_directory_must_be_new) ... Recording COM4 for 5 s (RX07, option 0). Ctrl+C stops early.
+{
+  "out": "/tmp/tmpfh2b3sq0/cap",
+  "integrity": "complete_capture",
+  "ended_by": "drain_timeout",
+  "identity_hex": "090013",
+  "events": {
+    "EPOCH": 1,
+    "IDENT": 1,
+    "RECONNECT": 1,
+    "FLIGHT_START": 1
+  },
+  "precapture": {
+    "backlog_delivered": 4,
+    "dropped_before_connect": 0,
+    "partial_lost_at_previous_disconnect": 0
+  },
+  "in_capture_loss": {
+    "sequence_gap_records": 0,
+    "counter_loss": 0,
+    "session_breaks": 0,
+    "overflow_records": 0
+  },
+  "suppressed_by_option1": 0,
+  "tail_verified": true,
+  "timing": {
+    "service_max_us": 127,
+    "service_p99_us": 200,
+    "late_max_us": 0,
+    "late100": 0,
+    "late25": 0,
+    "usb_bytes": 0,
+    "high_water": 4
+  },
+  "logging_off_windows": [],
+  "a1_tx_completion": {
+    "class": "not_applicable"
+  },
+  "stage": "Module identity 090013. Operational-only reconnect entered flight, with no valid operational reply recorded."
+}
+ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 27.977s
+
+OK
+exit=0
