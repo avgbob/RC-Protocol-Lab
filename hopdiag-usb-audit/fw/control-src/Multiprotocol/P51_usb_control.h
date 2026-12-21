@@ -12,6 +12,8 @@
    uint8_t  p51ctl_edgetx_preset();           RX_num
    bool     p51ctl_binding();                 a bind is in progress
    bool     p51ctl_host_present();            USB host attached
+   bool     p51ctl_in_scope();                the radio selected SGF22 subtype F35, the only protocol whose restart
+                                              consults the presets (c2: IV-F002)
    int      p51ctl_read_byte();               next USB byte, or -1 when none
    bool     p51ctl_preset_row(uint8_t i, uint8_t row[7]);   R2 preset table row, false if out of range
    uint16_t p51ctl_epoch();                   logger epoch
@@ -34,8 +36,8 @@ static const uint8_t  NOSEL = 0xFF;
 static const uint8_t  LINE_MAX = 63;          // characters per command line
 static const uint8_t  READ_MAX = 64;          // bytes read per poll
 
-enum Why : uint8_t { W_NONE = 0, W_STOP, W_DISARM, W_HELLO, W_LEASE, W_LINK, W_OPTION, W_USB, W_TX, W_BIND };
-static const char *const WHY[] = { "NONE", "STOP", "DISARM", "HELLO", "LEASE", "LINK", "OPTION", "USB", "TX", "BIND" };
+enum Why : uint8_t { W_NONE = 0, W_STOP, W_DISARM, W_HELLO, W_LEASE, W_LINK, W_OPTION, W_USB, W_TX, W_BIND, W_SCOPE, W_NWHY };
+static const char *const WHY[] = { "NONE", "STOP", "DISARM", "HELLO", "LEASE", "LINK", "OPTION", "USB", "TX", "BIND", "SCOPE" };
 
 struct State {
 	// authorisation
@@ -46,8 +48,12 @@ struct State {
 	bool restart_req;
 	// identity
 	uint16_t session;
-	// duplicate memory
-	bool have_last; uint16_t last_seq; uint32_t last_hash; char last_ack[176]; uint8_t last_len;
+	// duplicate memory (c2, IV-F003): the code and verdict of the last state-changing command; a retransmission is
+	// answered with that code plus ";rep=1" and the CURRENT exp/cfg/s/e fields. Read-only verbs are re-executed.
+	bool have_last; uint16_t last_seq; uint32_t last_hash; bool last_ok; char last_code[48];
+	char code[48]; bool code_ok;                        // code and verdict of the reply formatted most recently
+	// reconnect (c2, IV-F012): input queued before the host appeared is discarded, never executed
+	bool host_prev, flushing; uint32_t flushed;
 	// intake
 	char in[LINE_MAX + 1]; uint8_t in_len; bool in_over;
 	// output (one line at a time, independent of the logger ring and of epoch changes)
@@ -69,7 +75,8 @@ static uint32_t cfg_hash(uint8_t idx)
 
 static void init()
 {	memset(&S, 0, sizeof S);
-	S.requested = S.pending = S.override_ = NOSEL; S.active = NOSEL; }
+	S.requested = S.pending = S.override_ = NOSEL; S.active = NOSEL;
+	S.host_prev = true; }                               // at boot the CDC ring is empty: only a later reconnect flushes
 
 static uint8_t effective() { return S.override_ != NOSEL ? S.override_ : p51ctl_edgetx_preset(); }
 
@@ -88,7 +95,9 @@ static void put_preset(char *d, uint8_t p) { if(p == NOSEL) { d[0] = d[1] = '-';
 
 // One output line: "Z,<seq>,OK|ERR,<code>,fw=..,exp=RXnn,cfg=xxxxxxxx,s=..,e=..*XX\n"
 static void ack(uint16_t seq, bool ok, const char *code)
-{	const uint8_t a = S.active != NOSEL ? S.active : p51ctl_edgetx_preset();
+{	if(code != S.code) { strncpy(S.code, code, sizeof S.code - 1); S.code[sizeof S.code - 1] = 0; }
+	S.code_ok = ok;
+	const uint8_t a = S.active != NOSEL ? S.active : p51ctl_edgetx_preset();
 	char rx[3]; put_preset(rx, a);
 	int n = snprintf(S.out, sizeof S.out - 5, "Z,%u,%s,%s,fw=%s,exp=RX%s,cfg=%08lx,s=%u,e=%u", (unsigned)seq, ok ? "OK" : "ERR", code,
 		P51CTL_FW_ID, rx, (unsigned long)cfg_hash(a), (unsigned)S.session, (unsigned)p51ctl_epoch());
@@ -135,6 +144,7 @@ static void execute(uint16_t seq, char **t, uint8_t nt, uint32_t now)
 	if(V("HELLO")) { revoke(W_HELLO); S.session++; ack(seq, true, "SESSION"); return; }
 	if(V("BIND") || V("LOG") || V("EXP") || V("PARAM")) { ack(seq, false, "UNSUPPORTED"); return; }   // reserved for later protocol versions
 	if(p51ctl_option() != OPTION_PERMIT) { ack(seq, false, "OPTION_NOT_PERMIT"); return; }
+	if(!p51ctl_in_scope()) { ack(seq, false, "NOT_P51"); return; }                       // c2, IV-F002
 	if(V("ARM"))
 	{	uint32_t lease;
 		if(nt != 4 || strlen(t[1]) < 1 || strlen(t[1]) > 8 || !num(t[2], 0, 100000, lease)) { ack(seq, false, "SYNTAX"); return; }
@@ -189,21 +199,29 @@ static void line(uint32_t now)
 	for(char *p = strtok(l, " "); p && nt < 6; p = strtok(0, " ")) t[nt++] = p;
 	if(!seq || nt < 2 || nt > 5) { ack(seq, false, "SYNTAX"); return; }
 	const bool idem = !strcmp(t[1], "STOP") || !strcmp(t[1], "HELLO");
+	const bool readonly = !strcmp(t[1], "PING") || !strcmp(t[1], "STATUS") || !strcmp(t[1], "CAPS") || !strcmp(t[1], "VERBS");
 	if(!idem && S.have_last && seq == S.last_seq)
-	{	if(h == S.last_hash) { memcpy(S.out, S.last_ack, S.last_len); S.out_len = S.last_len; S.out_pos = 0; }   // retransmission: same reply, not executed again
-		else ack(seq, false, "SEQ_REUSED");
-		return; }
+	{	if(h != S.last_hash) { ack(seq, false, "SEQ_REUSED"); return; }
+		if(!readonly)
+		{	// retransmission of a state-changing command: not executed again (c2, IV-F003)
+			char c[56]; snprintf(c, sizeof c, "%s;rep=1", S.last_code); ack(seq, S.last_ok, c); S.last_rx = now; return; }
+		// read-only retransmission: executed again below, so its content is current
+	}
 	S.last_rx = now;
 	execute(seq, t + 1, nt - 1, now);
-	S.have_last = !S.out_len ? false : true; S.last_seq = seq; S.last_hash = h;
-	memcpy(S.last_ack, S.out, S.out_len); S.last_len = S.out_len;
+	S.have_last = true; S.last_seq = seq; S.last_hash = h; S.last_ok = S.code_ok;
+	strncpy(S.last_code, S.code, sizeof S.last_code - 1); S.last_code[sizeof S.last_code - 1] = 0;
 	if(!strcmp(t[1], "HELLO")) S.have_last = false;     // new session: the host may restart its sequence numbers
 }
 
 // Periodic checks. Loop context only.
 static void tick(uint32_t now)
-{	if(!p51ctl_host_present()) { if(S.armed || S.override_ != NOSEL) revoke(W_USB); S.in_len = 0; S.in_over = false; return; }
+{	if(!p51ctl_host_present()) { if(S.armed || S.override_ != NOSEL) revoke(W_USB); S.in_len = 0; S.in_over = false; S.host_prev = false; return; }
+	if(!S.host_prev) { S.host_prev = true; S.flushing = true; }   // c2, IV-F012: drain what was queued before this host
 	if(p51ctl_option() != OPTION_PERMIT) { if(S.armed || S.override_ != NOSEL || S.requested != NOSEL) revoke(W_OPTION); return; }
+	if(!p51ctl_in_scope())                                          // c2, IV-F002: nothing is held or restarted out of scope
+	{	if(S.armed || S.override_ != NOSEL || S.requested != NOSEL || S.pending != NOSEL) revoke(W_SCOPE);
+		S.restart_req = false; return; }
 	if(S.armed && p51ctl_edgetx_preset() != S.armed_tx) { revoke(W_TX); return; }
 	if(S.armed && (int32_t)(now - S.lease_end) >= 0) { revoke(W_LEASE); return; }
 	if(S.armed && now - S.last_rx > LINK_MS) { revoke(W_LINK); return; } }
@@ -216,8 +234,13 @@ static bool poll()
 	tick(now);
 	if(!p51ctl_host_present()) return false;                 // nothing is formatted for an absent host
 	if(S.out_len) return false;                          // previous reply not sent yet: leave input in the USB buffer
-	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < 10 ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
+	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < W_NWHY ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
 	uint8_t n = 0; bool worked = false;
+	if(S.flushing)
+	{	// c2, IV-F012: bytes left in the CDC receive buffer by an earlier host are discarded, at most READ_MAX per poll
+		while(n < READ_MAX) { if(p51ctl_read_byte() < 0) { S.flushing = false; break; } n++; S.flushed++; }
+		S.in_len = 0; S.in_over = false;
+		return n > 0; }
 	while(n < READ_MAX)
 	{	const int c = p51ctl_read_byte();
 		if(c < 0) break;

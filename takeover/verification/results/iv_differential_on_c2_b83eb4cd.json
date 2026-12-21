@@ -1,0 +1,483 @@
+[
+ {
+  "kind": "no_reply",
+  "first_issue": {
+   "kind": "no_reply",
+   "at": 14,
+   "line": "ARM n 60 PMR"
+  },
+  "ops": [
+   [
+    "time",
+    3100
+   ],
+   [
+    "cmd",
+    1,
+    "DISARM"
+   ],
+   [
+    "cmd",
+    1,
+    "STATUS"
+   ],
+   [
+    "cmd",
+    2,
+    "APPLY stale"
+   ],
+   [
+    "bind",
+    true
+   ],
+   [
+    "cmd",
+    3,
+    "STATUS"
+   ],
+   [
+    "host",
+    false
+   ],
+   [
+    "cmd",
+    4,
+    "APPLY good"
+   ],
+   [
+    "cmd",
+    5,
+    "APPLY good"
+   ],
+   [
+    "cmd",
+    6,
+    "APPLY 00000000"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "rx",
+    0
+   ],
+   [
+    "cmd",
+    7,
+    "STATUS"
+   ],
+   [
+    "host",
+    true
+   ],
+   [
+    "cmd",
+    8,
+    "ARM n 60 PMR"
+   ]
+  ]
+ },
+ {
+  "kind": "reply_differs|SET preset RX01",
+  "first_issue": {
+   "kind": "reply_differs",
+   "at": 38,
+   "line": "28 SET preset RX01",
+   "spec": [
+    true,
+    "REQUESTED_RX01"
+   ],
+   "fw": [
+    false,
+    "NOT_ARMED"
+   ]
+  },
+  "ops": [
+   [
+    "cmd",
+    1,
+    "PING"
+   ],
+   [
+    "cmd",
+    2,
+    "PING"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    3,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    4,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    5,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    6,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    7,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    8,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    9,
+    "VALIDATE"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    10,
+    "SET preset 0"
+   ],
+   [
+    "time",
+    3500
+   ],
+   [
+    "cmd",
+    11,
+    "APPLY 00000000"
+   ],
+   [
+    "cmd",
+    12,
+    "ARM n 2 PMRF"
+   ],
+   [
+    "cmd",
+    13,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    14,
+    "RENEW n 30"
+   ],
+   [
+    "cmd",
+    15,
+    "ARM n 2 PMRF"
+   ],
+   [
+    "host",
+    false
+   ],
+   [
+    "cmd",
+    16,
+    "PING"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "rx",
+    0
+   ],
+   [
+    "time",
+    4400
+   ],
+   [
+    "cmd",
+    17,
+    "HELLO"
+   ],
+   [
+    "cmd",
+    17,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    18,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    19,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    20,
+    "VALIDATE"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    21,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    22,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    23,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    24,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    25,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    26,
+    "VALIDATE"
+   ],
+   [
+    "host",
+    true
+   ],
+   [
+    "rx",
+    0
+   ],
+   [
+    "cmd",
+    27,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    28,
+    "SET preset RX01"
+   ]
+  ]
+ },
+ {
+  "kind": "reply_differs|VALIDATE",
+  "first_issue": {
+   "kind": "reply_differs",
+   "at": 39,
+   "line": "29 VALIDATE",
+   "spec": [
+    true,
+    "PENDING_RX01_09b284ef"
+   ],
+   "fw": [
+    false,
+    "NOT_ARMED"
+   ]
+  },
+  "ops": [
+   [
+    "cmd",
+    1,
+    "PING"
+   ],
+   [
+    "cmd",
+    2,
+    "PING"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    3,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    4,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    5,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    6,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    7,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    8,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    9,
+    "VALIDATE"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    10,
+    "SET preset 0"
+   ],
+   [
+    "time",
+    3500
+   ],
+   [
+    "cmd",
+    11,
+    "APPLY 00000000"
+   ],
+   [
+    "cmd",
+    12,
+    "ARM n 2 PMRF"
+   ],
+   [
+    "cmd",
+    13,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    14,
+    "RENEW n 30"
+   ],
+   [
+    "cmd",
+    15,
+    "ARM n 2 PMRF"
+   ],
+   [
+    "host",
+    false
+   ],
+   [
+    "cmd",
+    16,
+    "PING"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "rx",
+    0
+   ],
+   [
+    "time",
+    4400
+   ],
+   [
+    "cmd",
+    17,
+    "HELLO"
+   ],
+   [
+    "cmd",
+    17,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    18,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    19,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    20,
+    "VALIDATE"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    21,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    22,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    23,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    24,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    25,
+    "SET preset RX00"
+   ],
+   [
+    "cmd",
+    26,
+    "VALIDATE"
+   ],
+   [
+    "host",
+    true
+   ],
+   [
+    "rx",
+    0
+   ],
+   [
+    "cmd",
+    27,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    28,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    29,
+    "VALIDATE"
+   ]
+  ]
+ }
+]

@@ -6,7 +6,8 @@
 Variants (each a separate image; nothing is combined unless named so):
   r2          p51-v13/buildsrc unchanged                         must be e41004b8 (the published R2)
   ctl-off     fw/control-src, P51_USB_CONTROL not defined        must be byte-identical to r2
-  ctl-on      fw/control-src + '#define P51_USB_CONTROL'         optional computer control
+  ctl-on      fw/control-src + '#define P51_USB_CONTROL'         USBCTL2 (c2): optional computer control, IV-F001..F003/F012 corrected
+              (c1 = 510b8ec1 is preserved in fw/images/ctl-on and rebuilt from git ac04210 by test_release_images)
   tfix-off    fw/timerfix-src, P51_TIMER_FIX not defined         must be byte-identical to r2
   tfix        fw/timerfix-src + '#define P51_TIMER_FIX'          R2 + TIMER2 correction only; no control code
   codex-ctl   p51-v13/buildsrc + '#define P51_CONTROL_USB'       Codex P51_CTRL_1 bench image, must be 769b51ad
@@ -29,7 +30,7 @@ VARIANTS = {
                   "#define P51_CONTROL_USB  // bench-only optional USB ownership; ENTER required"),
 }
 NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
-         "ctl-on": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
+         "ctl-on": "P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
          "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "codex-ctl": "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin"}
 
