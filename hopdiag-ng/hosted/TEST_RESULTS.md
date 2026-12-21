@@ -10,7 +10,7 @@ See [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). Docker was not installed. 
 
 `tools/ux/test_ux_workflows.py` passed 53 checks after `hopdiag-ng/sim` was present. `tools/test_gui_browser.py` passed, including `Apply state: confirmed`, when the app process was 3.12. `tools/test_extracted_gui_package.py` passed (2293 files). `hopdiag-ng/host/tests/test_app_gui.py` finished with `FAILURES: 0` on Python 3.12 with Playwright. `node hopdiag-ng/app/ux/tests/test_guidance_units.js` passed 18 tests.
 
-Not run: `hopdiag-usb-audit/run_all.sh` (`GCC_BIN` and `BOARD` unset). `verify_stage6.py` (external multiprotocol checkout absent). `compose-smoke.sh` (no Docker). `tools/build_review_packages.py --check` failed for `hosted-security` source trees until the manifest is rebuilt from the merge; usbctl and timing already matched.
+Not run: `hopdiag-usb-audit/run_all.sh` (`GCC_BIN` and `BOARD` unset). `verify_stage6.py` (external multiprotocol checkout absent). `compose-smoke.sh` (no Docker). `tools/build_review_packages.py --check` matches the three review manifests after they were regenerated. `built_from_commit` in those files is `9626d6c`, the commit before the manifest update.
 
 Parent Actions run [50874954001](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50874954001) on `2c19b2f` succeeded: compose job `157031313157`, postgres job `157031313605`, unit job `157031313676`. That run is not this merge.
 

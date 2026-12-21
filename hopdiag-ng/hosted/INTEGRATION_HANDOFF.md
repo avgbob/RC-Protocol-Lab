@@ -8,7 +8,8 @@ This file is the integration record. The phase 3 notes below it in `CURRENT_HAND
 | --- | --- | --- |
 | Phase 3 tip before this merge | `2c19b2f2819ff25f06d476507d5b03118aac3df4` | Already pushed. Actions run [50874954001](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50874954001) succeeded on that parent only (compose `157031313157`, postgres `157031313605`, unit `157031313676`). |
 | Takeover review head | `fcb2b5ea88789521dfda60c173262c14772aa942` | `takeover/PR6_INTEGRATION_REVIEW.md`. Verdict there: NOT INTEGRATED. |
-| Takeover after the review | `b94392723e2e07aa0bb32a5a37230a7601529f08` | Two non-hosted commits (R-01 note and USBCTL3 resume). Included so the branch is not left behind the review head. |
+| Integration merge of `fcb2b5e` | `b6dd0578651b508556bd72da0f765708c952829d` | First parent `2c19b2f`, second parent `fcb2b5e`. |
+| Follow-up merge of `b943927` | `9626d6c9a78ab3c0c88a7d07aa6f20ee013776d5` | R-01 note and USBCTL3 resume only. No hosted code in that diff. |
 | PR #6 / phase 2 | `a9ab0480bb17d89a2c90b56412cd2cff3cfbcc18` | Not moved. |
 | Phase 1 | `55f414f9d0f5acd5e87f6c5315f8f33cfd2efb41` | Not moved. |
 | `main` | `45136b9` | Not moved. |
@@ -66,7 +67,7 @@ Not a pass:
 
 - `hopdiag-usb-audit/run_all.sh` and the ELF `nm` tests were not run. `GCC_BIN` and `BOARD` are unset. The combined script treats that skip as a failure. This sandbox does not. It is not a firmware pass and not a reference-hash pass.
 - `p51-v13/verify_stage6.py` exited because `/tmp/DIY-Multiprotocol-TX-Module` is not present. The repo was not cloned.
-- `tools/build_review_packages.py --check` reported `hosted-security: source_trees changed` because this merge changes `hopdiag-ng/hosted` and `contracts/test_contracts.py`. The usbctl and timing manifests still matched. The hosted-security manifest is rebuilt in the commit that follows the merge, from that commit's tree, and `--check` is run again there. A match after that rebuild is a hash match, not a new review.
+- `tools/build_review_packages.py --check` matches `usbctl-comparative`, `timing-instrumentation`, and `hosted-security` after the manifests were regenerated from this tree. `built_from_commit` in those manifests is `9626d6c9a78ab3c0c88a7d07aa6f20ee013776d5`, the commit before the manifest update. The check compares file hashes, not that field. Regenerating the manifest is not a new review.
 - Docker is not installed here. `compose-smoke.sh` was not executed on this machine.
 
 ## Negative coverage that now runs inside `test_hosted_api.py`
