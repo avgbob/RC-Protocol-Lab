@@ -33,6 +33,8 @@ That reduces the risk of shared blind spots but does not remove it. A re-run by 
 | IV-F010 | Timing or reliability (pre-existing) | MULTI scheduler: periods ≥ 16.384 ms | Confirmed (EMU), unchanged by TFIX1 |
 | IV-F011 | Compatibility | Takeover branch carries IV-F001 to IV-F003 | Confirmed (git) |
 | IV-F012 | Timing or reliability, suspected | Stale USB RX bytes across reconnect | Suspected (INF) |
+| IV-F013 | Compatibility | IV patch vs takeover host layer and fixtures | Checked: takeover suites pass; 2 firmware tests and `fw_vectors.json` encode the old replay semantics |
+| IV-F014 | Documentation discrepancy (mine) | Earlier "GUI does not use protocol" statement | Corrected: it was based on a stale remote ref |
 
 ---
 
@@ -66,7 +68,23 @@ That reduces the risk of shared blind spots but does not remove it. A re-run by 
 
 **Rejected first version (preserved in history at 3ffae9e).** It used protocol, sub_protocol and RX_num as the snapshot. That misses a range-check toggle, which raises the flag through the model-change path with all three unchanged. It could have dropped a radio-requested restart.
 
-**Residual.** If only the bind bit changes (`BIND_DONE` at the end of a bind) between APPLY and the revocation, the patch keeps the restart. That is the original behaviour and fails toward the radio.
+**Bind-state specification (residual resolved by analysis, SRC + EMU).** The bind bit (`protocol_flags` bit 7) changes only in these places (SGF22 build):
+
+| Change | Where | Interaction with a pending control restart |
+|---|---|---|
+| Bind button | `setup()` | Before any USB control |
+| Startup autobind; bind channel (Multiprotocol.ino 949) | `Update_All()`, which also raises CHANGE_PROTOCOL and consumes it in the same call | The pending restart is consumed with it, so nothing is left to cancel |
+| Serial bind bit (1508, 1525) | Same as above | Same as above |
+| `F35_start_flight()` → BIND_DONE | Inside `protocol_init` (no pending flag afterwards), or in the callback at the end of an A1 burst | The callback case requires a bind in progress, which makes APPLY return `BIND_ACTIVE` |
+
+So between a control-raised flag and the next `Update_All()`, the bind bit cannot change unless a restart already consumed that flag. **The residual case is unreachable for SGF22/F35 under the APPLY precondition**, and the patch's conservative choice (keep the restart if the bit changed) never applies.
+
+**Specification text proposed for CONTROL_PROTOCOL.md §3:**
+> A revocation before the restart withdraws a restart that only the control requested. A restart that the radio requested for any reason (model, range, bind, bind channel) is never withdrawn.
+
+**Tests:**
+- `test_bind_paths_leave_no_stale_restart` passes on both images: a radio bind start consumes the flag.
+- `test_bind_refused_states`.
 
 **Regression test:** `tests/test_iv_usbctl1_findings.py::test_F001_*`. It is an expected failure on `ac04210` and passes on the patched build (`--fixed`).
 
@@ -176,7 +194,17 @@ See `HARDWARE_METHOD_REVIEW.md`.
 
 **Alternative still standing.** Any stall longer than `next + 16.4 ms` before the difference is computed produces the same +32,768 µs shift. The narrow precondition band argues against random stalls but does not exclude a deterministic stall of that length.
 
-**Status:** supported, not established. No hardware register capture exists.
+**Statistics, revised for post-hoc selection** (`tools/iv_stats_33.py`, output `results/iv_stats_33.json`):
+- **T1 (not post hoc).** Do all events follow a logged late SEND in the immediately preceding slot? 1,403 of 1,651,832 slots carry an O record. All 4 events do: exact binomial p ≈ 5×10⁻¹³. Events are strongly associated with preceding lateness, and are **not** independent random stalls.
+- **T2 (corrects the earlier post-hoc 323–328 µs band, p 7×10⁻⁴, which is withdrawn).** The statistic is the spread of the 4 preceding values (3 µs). Null: 4 draws from all 701 positive late-SEND values. p ≈ 1.5×10⁻⁵ (200,000 draws).
+- **T2b (conditioning on structure).** Three of four events are at `slot_abs mod 8 = 0`, after a late slot 7, and ~325 µs late SENDs cluster at slot 7 (17 of 32 in 323–328 µs). With the null pool restricted to slot-7 late SENDs (173), p ≈ 6.5×10⁻⁵.
+- **Caveats:**
+  - 4 events is a small sample.
+  - Independence is assumed.
+  - The tight value partly reflects a **deterministic per-tour lateness**: HOPDIAG's tour-end work runs inside the callback. That supports "deterministic timing coincidence", which the race requires. It equally fits a **deterministic stall** at the tour boundary, if one long enough existed. Formatting work of milliseconds is far short of the ≥ 16.4 ms such a stall would need, which makes the stall alternative implausible, but it is not excluded by measurement.
+- These are statistics of logged events, not failure rates.
+
+**Status:** supported, not established. No hardware register capture exists. The decisive test is the silicon probe (TIMER_SEMANTICS_AUDIT.md §5), plus E-5.
 
 ### IV-F009: original test assumption that hid IV-F001
 
@@ -206,3 +234,25 @@ The original assertion `restart_req == 0` after STOP was true; the flag was neve
 - Whether libmaple flushes on DTR change was not verified (INF).
 - **Effect:** the first line of a new session can be corrupted (BAD_CHECKSUM), or a stale full line can execute. Such a line can include an ARM, which would re-arm without the new host's confirmations, if option 2 is still set.
 - **Recommendation:** the host sends `\r\n` before HELLO; the firmware discards input for 50 ms after reconnect.
+
+### IV-F013: compatibility of the IV patch with the takeover implementation
+
+**Method.** In a temporary, unpushed worktree of `origin/claude/unified-protocol-lab-takeover` at `878127c`:
+1. apply `patches/IV-F001-F003_usbctl1.patch` to `hopdiag-usb-audit/fw/control-src`;
+2. add `p51ctl_in_scope()` (true) to the PC harness;
+3. run the takeover's own suites.
+
+**Result:**
+- `hopdiag-ng/host/tests/test_p51ctl_link.py`: 18 OK, against the patched compiled core and the model.
+- `test_p51ctl_experiment.py`: 6 OK.
+- `hopdiag-usb-audit/tests/test_p51ctl_firmware.py`: 2 failures, both encoding the old replay semantics (`test_retransmission_replays_without_reexecution`, `test_vectors_current`). They must be updated together with `fw_vectors.json` and `tools/p51ctl_model.py` (D-2).
+- The host layer's retransmission of PING/STATUS/CAPS/VERBS (`p51ctl_link.py` lines 281–292) receives `;rep=1` replies that it parses correctly. After the patch, a replayed STATUS carries current fields.
+- **A GCC fortify warning** in the first patch revision (replay code buffer 112 bytes for 118 possible) was fixed in the current patch: the buffer is now sized from `rcode`.
+
+### IV-F014: correction of my earlier Unified Protocol Lab statement
+
+- In round 1 I wrote that the takeover GUI did not use the control protocol. That was checked against `origin/claude/unified-protocol-lab-takeover` **without fetching**, i.e. at `757e9ca`. It was true there.
+- After fetching, the branch head was `878127c`. Milestone C is:
+  - **`36a9161`:** the shared protocol-1 host layer `hopdiag-ng/host/p51ctl_link.py`, with a real serial transport (`serial.Serial` at line 412), used by the CLI (`0e8f311`) and the validation runner.
+  - **`a4d7fde`:** **GUI integration on the simulator only.** The GUI's control job runs the protocol-1 experiment on the Python model. The live P51_CTRL_1 path is disabled.
+- **Distinction:** shared host-layer integration (real serial, CLI and runner) is done. Actual GUI-to-hardware control does not exist yet: the GUI is simulated. That matches the takeover handoff's own wording ("GUI simulator now uses protocol 1").

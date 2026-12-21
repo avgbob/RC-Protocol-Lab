@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 from iv_ctl_emu import Fw, frame          # noqa: E402
 from iv_spec_model import cfg             # noqa: E402
-_ap = argparse.ArgumentParser(); _ap.add_argument("--elf", default=str(HERE.parents[1] / "hopdiag-usb-audit/fw/images/ctl-on/firmware.elf.xz"))
+_ap = argparse.ArgumentParser(); _ap.add_argument("--elf", default=str(HERE.parent / "fixtures/usbctl1_510b8ec1.elf.xz"))
 _ap.add_argument("--fixed", action="store_true")
 A, _REST = _ap.parse_known_args()
 
@@ -72,6 +72,22 @@ class Findings(unittest.TestCase):
         f = self.fw()
         for s in (65535, 1, 2): f.send(frame(f"{s} PING")); f.service(3)
         self.assertEqual([r["code"] for r in f.replies()], ["PING"] * 3)
+
+    def test_bind_paths_leave_no_stale_restart(self):
+        """Bind-state specification (IV-F001 residual): APPLY is refused while binding, and every way a bind can START
+        raises and consumes its own restart in Update_All(). So after APPLY the bind bit can change only through a
+        restart that already ran; no control-raised restart may survive into it."""
+        f = self.fw(); armed_pending(f)
+        f.send(frame(f"5 APPLY {cfg(4)}")); f.service(1)
+        f.bind(True); f.radio_change(rx=0)          # radio bind start: flag raised and consumed in the same Update_All
+        self.assertEqual(f.inits[-1], 0)            # the radio's preset runs (bind wins)
+        f.send(frame("6 STOP")); f.service(3)
+        self.assertFalse(f.restart_pending())       # nothing pending after the radio's own restart and the STOP
+
+    def test_bind_refused_states(self):
+        f = self.fw(); f.bind(True)
+        f.send(frame("1 HELLO") + frame("2 ARM n 60 PMRF")); f.service(6)
+        self.assertEqual([r["code"] for r in f.replies()][-1], "BIND_ACTIVE")
 
     def test_F004_hello_then_retransmitted_arm_rearms(self):
         """Documented weakness (improvement): HELLO clears duplicate memory, so a host retransmission of an ARM from

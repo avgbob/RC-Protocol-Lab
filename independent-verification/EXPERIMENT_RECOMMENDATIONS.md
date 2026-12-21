@@ -16,10 +16,7 @@ All experiments run aircraft-off or bench-restrained, executed by the operator. 
 | 8. Inconclusive | Logs lacking A1 records |
 | 9–11 | No repetitions or physical requirements |
 
-**Status (this round): partly done, then blocked.**
-- **Successful 22:25 run** (tick values quoted in `p51-v13/recovered-independent-audit/DIAGNOSTIC_RESULTS.md`, takeover branch): A1 #1 at 109,246,943 µs and A1 #14 at 109,453,528 µs. That is 206,585 µs for 13 intervals, against 206,830 µs nominal (13 × 15,910). **No wrap occurred in the A1 phase of the successful run** (a wrap would add 32,768 µs).
-- **Failing runs:** their raw `usb.raw` files (`P51-Diagnostic-Export-20261221_093358.zip`, SHA-256 `866a73e7…88d5`) are summarised on the takeover branch, but **the archive itself is not in any branch.**
-- **Next step:** preserve the archive in the repository (DEVELOPER_ACTIONS D-9). E-0 then takes minutes.
+**Status: done** (E0_RESULTS.md). No wrap signature in any of the 91 A1 intervals, the A0 sequences, or the 2,001 operational-reply intervals of the successful run. **H-T is rejected for these runs.**
 
 ## E-1: RX01 bind (novel address, same row and order as stock); the existing D-2
 
@@ -98,7 +95,19 @@ See HARDWARE_METHOD_REVIEW.md.
 | `inter_a1_power_down` | Weak (H-D) | RX09 exists | 0 ✓ | 0/1 ✓ | Confounded with the wake delay | Low priority |
 | `bind_identity` | Essential (H-S, H-R) | | generated | any | **The identity sum sets row and order.** Every identity must be reported with its row and order, and same-sum pairs used to isolate the address | Keep; enforce derived-row reporting |
 
-**Necessity.** 7 are needed, 2 should be bundled, 1 dropped as independent and 1 deferred.
+**Revision (operator direction, 2026-12-21).** The platform is for protocol discovery and causal isolation, not only stock reproduction. No capability is removed. Each parameter gets a **tier**:
+
+| Tier | Meaning | Parameters |
+|---|---|---|
+| **S: stock-compatible, validated semantics** | Physical execution allowed after normal review | `bind_identity` (with row and order reported), `a1_count`, `post_ack_extra_a0`, `a1_on_a0_grid`, `a1_listen_window_us`, `op_counter_start` |
+| **X: advanced experimental** | Preserved and implemented; physical execution **disabled** until the named precondition is met | `op_first_hop_index` **as an independent value**: may emit packets whose byte 0 and channel disagree, which is useful to test receiver hop/counter coupling. Precondition: an explicit experiment definition naming that hypothesis. `op_slot_us`: precondition is instrument clock calibration (E-2 alignment run) so that the stock value is known within less than 10 µs. `op_start_delay_us`: precondition is E-2 evidence of the transition timing. `op_seq_flag_initial`, `inter_a1_power_down`: precondition is a hypothesis that needs them |
+
+Rules:
+- X parameters are reported as `X` in CAPS/PARAM listings.
+- The firmware or host refuses physical runs while the precondition flag is unset.
+- Every run records which tier each non-default parameter belongs to.
+
+The earlier wording "drop as independent / defer" is withdrawn. The concern (ambiguity when byte 0 and channel are changed together without intent) is kept as a validation rule: an X-tier run must state which coupling it is testing.
 
 **Missing parameters justified by evidence:** none. Power-on order matters (H-A), but it is an operator variable, not firmware.
 

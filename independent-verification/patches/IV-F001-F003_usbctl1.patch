@@ -1,6 +1,6 @@
 diff -ru a/P51_usb_control.h b/P51_usb_control.h
 --- a/P51_usb_control.h	2026-12-21 10:04:02.526413641 -0500
-+++ b/P51_usb_control.h	2026-12-21 10:04:19.233122028 -0500
++++ b/P51_usb_control.h	2026-12-21 10:33:00.001151827 -0500
 @@ -12,6 +12,7 @@
     uint8_t  p51ctl_edgetx_preset();           RX_num
     bool     p51ctl_binding();                 a bind is in progress
@@ -54,7 +54,7 @@ diff -ru a/P51_usb_control.h b/P51_usb_control.h
 +	{	if(h == S.last_hash)
 +		{	// retransmission: not executed again; the reply repeats the original code with CURRENT state fields and a
 +			// ';rep=1' marker, so a host never takes a stale exp/cfg/e from a replay (IV-F003)
-+			char c[112]; snprintf(c, sizeof c, "%s;rep=1", S.rcode); ack(seq, S.rok, c); }
++			char c[sizeof S.rcode + 8]; snprintf(c, sizeof c, "%s;rep=1", S.rcode); ack(seq, S.rok, c); }
  		else ack(seq, false, "SEQ_REUSED");
  		return; }
  	S.last_rx = now;

@@ -1,0 +1,41 @@
+{
+ "event_slot_mod8": [
+  0,
+  0,
+  0,
+  5
+ ],
+ "T2b_pool_prev_slot_mod8_eq7": 173,
+ "T2b_p_value": 6.5e-05,
+ "late_323_328_by_slot_mod8": {
+  "0": 4,
+  "1": 3,
+  "2": 0,
+  "3": 0,
+  "4": 1,
+  "5": 3,
+  "6": 4,
+  "7": 17
+ },
+ "slots_covered": 1651832,
+ "O_records": 1403,
+ "events": 4,
+ "events_with_logged_late_previous_SEND": 4,
+ "T1_p_value_exact": 5.204358238912522e-13,
+ "previous_values": [
+  324,
+  326,
+  326,
+  327
+ ],
+ "observed_spread_us": 3,
+ "T2_pool_size": 701,
+ "T2_p_value_monte_carlo": 1.5e-05,
+ "T2_draws": 200000,
+ "notes": [
+  "T1 is not post hoc: 'previous slot late' was not used to select the events",
+  "T2 uses the spread of the four values, so no window was chosen; the earlier 323-328 band (p 7e-4) was post hoc",
+  "Both tests assume independent events; 4 events is a small sample",
+  "T2b conditions on the deterministic structure: ~325 us late SENDs cluster at slot_abs%8==7, so the tight band partly reflects a deterministic per-tour lateness, not only the race window"
+ ]
+}

@@ -1,10 +1,10 @@
 {
   "label": "IV PROPOSAL, NOT FOR HARDWARE",
-  "source_commit": "396a38dbceeab15bf51904dfbc1b1d71149aa584",
+  "source_commit": "2f3663eb57c48e61e8b4c27a3dc706c6bd02b2bb",
   "source_tree_clean": true,
   "binary": "USBCTL1_IV.bin",
   "bytes": 67884,
-  "sha256": "90901fc1e58fef6ab0290b8312e5848de8aa508913b28d900f7b81154eb83263",
+  "sha256": "e3d40cc6d09c7ca186c062a39a26a529e0751147cc199e7fb3e61cd1df659cb2",
   "signature": "multi-x00001b81-01030477",
   "signature_method": "append 24-byte MULTI signature to linked raw image (as Codex Linux builds)",
   "compiler": "arm-none-eabi-g++ (xPack GNU Arm Embedded GCC, 64-bit) 8.3.1 20190703 (release) [gcc-8-branch revision 273027]",
@@ -36,8 +36,8 @@
     "_MyConfig.h": "d1351f36d1925ffb24c6dc1ec24dba436f60f8312f076704ff39526b3755c1c3"
   },
   "amalgamated_cpp_sha256": "17ffeffc72654900fff0e633fc810aa039fa30d4c101d9b8a15357e13b1cc9e4",
-  "elf_sha256": "92034a63b1d25d9119af475014f70f034eea280061544a4359e8fd19289a0e7a",
-  "preprocessed_sha256": "64fa3de0a53a83cfb39a1e3991726befeb1524cb8c4707611acec4e58e17e70a",
+  "elf_sha256": "f1ec9c07774cee0651fba3b911343b46d5ff9ac9f04882cc74b94b7ed97b6b14",
+  "preprocessed_sha256": "3045e79a56e57afc5d2fa9b36873b9a8dc07f3ad5cfa8c3e098cfd0f20728ebb",
   "amalgamation": "faithful R2 (every .ino section verified equal to buildsrc)",
   "translation_unit_fidelity": {
     "faithful": true,
