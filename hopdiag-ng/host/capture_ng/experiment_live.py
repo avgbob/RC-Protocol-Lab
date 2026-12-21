@@ -14,6 +14,7 @@ from pathlib import Path
 import link as L
 from experiment_plan import next_run, recommend_next, validate, _step
 from frames import decode_line
+from alignment import align
 from guided import GuidedStep, RxConfig
 from readerlink import ReaderLink
 
@@ -192,7 +193,7 @@ class LiveExperiment:
 
         This uses raw packet equality, not an assumed shared device clock.
         """
-        seen = [dict(), dict()]
+        seen = [[], []]
         cursor = list(self.monitor_cursor)
         ack = False
         while not self.monitor_stop.wait(.02):
@@ -206,31 +207,22 @@ class LiveExperiment:
                         decoded = decode_line(rec['text'])
                         if decoded['class'] == 'bind_ack_empty': ack = True
                         if decoded['class'] != 'bind_a0': continue
-                        key = rec['text'].split()[3].lower()
-                        seen[i].setdefault(key, []).append(decoded['t_us'])
-                shared = [(x, y) for key in seen[0].keys() & seen[1].keys()
-                          for x, y in zip(seen[0][key], seen[1][key])]
-                self.state['shared_a0'] = len(shared)
+                        seen[i].append({'t_us': decoded['t_us'],
+                                        'fingerprint': decoded['address'] + ':' + decoded['payload']})
+                alignment = align(*seen)
+                self.state['alignment'] = alignment
+                self.state['shared_a0'] = len(alignment['accepted_anchors'])
                 if ack:
                     self.state['retune'] = 'ack_before_shared_threshold'
                     self._save()
                     return
-                if len(shared) >= 10:
+                if alignment['status'] == 'valid' and self.state['shared_a0'] >= 10:
                     cfg = self.definition['receiver_config']
                     target_ch = _step(self.definition, self.state['step'])['instruments'][1]['retune_to']
                     self.step2.cfg = RxConfig(target_ch, length=cfg['length'], sync=cfg['sync'], chip=cfg['chip'],
                                               preset=cfg['preset'], min_dbm=cfg['min_dbm'])
                     try:
                         self.step2.ensure_receiving()
-                        xs = [x for x, _ in shared]
-                        ys = [y for _, y in shared]
-                        mx, my = sum(xs)/len(xs), sum(ys)/len(ys)
-                        denom = sum((x-mx)**2 for x in xs)
-                        slope = sum((x-mx)*(y-my) for x,y in shared)/denom if denom else 1.0
-                        offset = my - slope*mx
-                        residual = max(abs(y-(slope*x+offset)) for x,y in shared)
-                        self.state['alignment'] = {'pairs': len(shared), 'slope': slope, 'offset_us': offset,
-                                                   'fit_residual_max_us': residual, 'accuracy_validated': False}
                         self.state['retune'] = 'r2_on_ch21'
                     except Exception as exc:
                         self.state['retune'] = f'retune_failed: {exc}'

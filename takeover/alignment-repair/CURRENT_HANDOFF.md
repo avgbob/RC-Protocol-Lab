@@ -5,3 +5,5 @@ Milestone 2 is in progress on `codex/two-receiver-alignment-repair`, based on ta
 Second checkpoint: `reproduce_drift.py` records the measured first-ten-A0 span and extrapolation sensitivity. A048 has degraded integrity and no independently clocked receiver counterpart. Original A048 data was not changed. Protocol byte boundary, timestamp clock domain, ambiguity-safe engine, GUI and broad regression remain open.
 
 Preimplementation contract and synthetic criteria are now recorded in ALIGNMENT_CONTRACT.md. The selected conservative method uses protocol-decoded fingerprints and unique anchors; repeated A0-only evidence cannot certify alignment. Offset and drift may have different statuses.
+
+Implementation checkpoint: the shared conservative engine is in `capture_ng/alignment.py`; `LiveExperiment` uses decoded fingerprints and fails closed on repeated A0. The GUI shows alignment status and bounds. `test_alignment.py` (7 cases) and `test_experiment_dual.py` passed. Broad adversarial validation and export integration remain open.
