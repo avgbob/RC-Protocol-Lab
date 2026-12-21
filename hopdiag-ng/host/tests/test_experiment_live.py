@@ -64,6 +64,18 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(self.e.choose()['phase'], 'awaiting_record')
         self.assertEqual(self.e.verified_epoch, self.e.link.reader.epoch)
 
+    def test_duration_limit_finishes_without_browser_poll(self):
+        self.d['steps'][0]['capture']['max_seconds'] = .15
+        self.e = LiveExperiment(self.s, self.d, 'SIM', open_transport=self.tr.factory,
+                                now=self.tr.clock, reader_clock=self.tr.clock)
+        self.e.connect()
+        self.e.choose()
+        self.e.record()
+        self.e.now_prompt()
+        time.sleep(.85)  # no browser request; timer owns finalization
+        self.assertEqual(len(self.s.index()), 1)
+        self.assertEqual(self.e.view()['runs'][0]['reason'], 'duration_limit')
+
     def test_browser_closure_does_not_stop_reader(self):
         self.e.connect()
         self.e.choose()

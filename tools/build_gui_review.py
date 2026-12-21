@@ -65,7 +65,10 @@ def build():
         with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
             for file in sorted(stage.rglob("*")):
                 if file.is_file():
-                    z.write(file, file.relative_to(stage.parent))
+                    info = zipfile.ZipInfo(file.relative_to(stage.parent).as_posix(), date_time=(2025, 1, 1, 0, 0, 0))
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    info.external_attr = 0o644 << 16
+                    z.writestr(info, file.read_bytes())
     return OUT
 
 

@@ -25,6 +25,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
+- GUI, serial lifecycle, simulated control and extracted-package milestones are implemented and preserved. `GUI_MILESTONE_VERIFICATION.md` records the scope and limits. Optional D dual-receiver capture and physical Windows/IRX4 validation remain; historical USB firmware integration awaits Claude's audit.
+
 - Corrected adaptive step progression: after sufficient A confirmation captures the generic executor recommends B21; after repeatable B21 evidence it offers B52 only as an explicit option. B52/B36/B68 are now marked optional in the study definition, and the GUI requires opt-in. No second receiver is silently assumed for D.
 
 - Replaced read-only recorder process termination with a graceful stop file, preserving a partial evidence summary and tail. Added independent background session finalization, restart detection, and cross-workflow port guards. USB errors remain explicitly partial; reconnect requires a new verified session. New lifecycle tests cover cancellation, browser-free finalization, restart and port ownership. Next rebuild and retest the extracted package.
@@ -57,7 +59,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 - `python3 hopdiag-ng/host/tests/test_experiment_live.py`: 2 simulator tests passed (capture persistence and interrupted-run recovery). `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. `python3 -m py_compile hopdiag-ng/app/hdng_app.py`: passed.
 
-- Rebuilt `dist/RC-Protocol-Lab-GUI-review.zip` with corrected experiment plan and SGF22 note; SHA-256 `d9f9f0064b7afe60a442366c945d7ae92776a32cede67f24ecec466d2a47e30d`; all 2,193 package checksums passed.
+- Rebuilt deterministic `dist/RC-Protocol-Lab-GUI-review.zip` with live guided capture and control simulator; SHA-256 `1c392df7371fa61a493388af21417adbbc9c343ad1e09638a73163e3388a5d0a`; two builds matched byte-for-byte and all 2,201 package checksums passed after independent extraction.
 - `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. Experiment API smoke test passed. `python3 tools/test_gui_browser.py` with system Chromium: passed, including plan view and P51 replay. Existing `test_app_gui.py` expects a separate Playwright browser install and cannot launch in this runtime.
 
 - `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 4 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
@@ -69,19 +71,20 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - No hardware or Windows runtime validation in this workspace.
 - Existing R2 firmware remains unchanged.
 - The live P51 COM path is source-reviewed and has approval-gate tests; it has not been tested on hardware in this workspace.
-- The current source checkout alone is not a standalone Windows review package.
+- The Windows review ZIP contains runtime Python modules and fixtures; its actual Windows execution remains untested.
 - Windows execution has not been tested. The ZIP requires an existing Python 3 installation but no manual pip installation.
-- The P51 workflow tracks step state but does not yet select conditional next experiments from evidence.
+- The generic guided workflow now recommends B21 after sufficient A evidence and offers optional channels explicitly; optional two-receiver D remains unsupported until a synchronized dual-instrument path is implemented.
 - Live USB capture has no hardware validation from this workspace.
 - Computer control remains research and development only; no flash approval or hardware validation exists.
 - The preserved `computer-control-bench` image includes the readback correction, but no control image is flash-approved; scheduler/RF transition review remains.
-- A newer control image has been built and copied to `p51-v13/computer-control-bench/` but its artifact/package checkpoint is still pending. Claude is independently auditing historical USB firmware; do not treat this image as flash-approved.
-- The Windows review ZIP now includes the control bench artifact and runner. Claude is independently auditing historical USB firmware; do not treat this image as flash-approved.
+- The preserved computer-control image is pinned in `p51-v13/computer-control-bench/`; Claude is independently auditing historical USB firmware. Do not treat this image as flash-approved.
+- The ZIP includes the unchanged bench binary and runner, plus the simulated control workflow. Claude is independently auditing historical USB firmware; no image is flash-approved.
 - `python3 p51-v13/tools/test_computer_control_runner.py`: 4 passed with fake serial; `g++ ... test_p51_control.cpp`: passed.
 
 ## Resume
 
-1. Read `REUSE_AUDIT.md`, `SGF22_INIT_INTEGRATION.md`, `p51-v13/computer-control-bench/PARAMETER_ROADMAP.json`, and this file.
-2. Integrate the corrected transition definition into the generic Collections guided-capture infrastructure, with executable adaptive stopping and the unchanged receive-only allowlist.
-3. Keep the 11-parameter firmware extension deferred until Claude's historical USB regression audit; do not present roadmap fields as live controls.
-4. Run targeted tests, update the Windows review package, commit and push each milestone, and verify remote SHA.
+1. Read `GUI_MILESTONE_VERIFICATION.md`, `P51_CONTROL_HEADER_AUDIT.md`, and this file.
+2. Run `python3 tools/test_extracted_gui_package.py` and the focused test commands listed above. Do not call simulator evidence hardware evidence.
+3. Implement optional D only with two verified receive-only devices, controlled A0-phase retune and measured clock alignment; keep it unavailable otherwise.
+4. Await Claude's USB regression findings before adding the simulator-only atomic configuration commands to firmware. Preserve both existing binary hashes.
+5. Commit and push each further milestone, verify remote SHA; make a recovery bundle immediately if pushing fails.
