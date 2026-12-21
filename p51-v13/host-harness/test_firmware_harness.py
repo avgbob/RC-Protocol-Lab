@@ -327,7 +327,21 @@ class CaptureIntegrity(unittest.TestCase):
         s = f.Sim(rx=7, aircraft=f.Aircraft(accepts_identity=(9, 0x13), unusual_reply_len=2)).run(2_000_000)
         m = progress(s.capture(), 7).summary()
         self.assertFalse(m["data_loss"])
-        self.assertGreater(m["unusual_reply_lengths"].get(2, 0), 300)
+        # F35_process_status requests exactly one byte. Its enhanced-payload
+        # reader cannot validate a two-byte frame and logs 255, not length 2.
+        # Keep this air-path limitation visible instead of claiming the
+        # firmware observed a valid two-byte reply.
+        self.assertGreater(m["crc_fail_replies"], 300)
+        self.assertEqual(m["unusual_reply_lengths"].get(2, 0), 0)
+        self.assertTrue(all(e["a"] == 255 for e in events(s.capture()) if e["event"] == "OP_REPLY"))
+
+        # The log parser's unusual-length classification is tested separately
+        # from that one-byte firmware read path.
+        session = d.encode_event(0, 0, "SESSION", 1, 0, 0, bytes(5))
+        unusual = d.encode_event(1, 1, "OP_REPLY", 2, 0, 0)
+        parsed = progress(session + unusual, 7).summary()
+        self.assertEqual(parsed["unusual_reply_lengths"].get(2, 0), 1)
+        self.assertEqual(parsed["crc_fail_replies"], 0)
 
     def test_sequence_wrap(self):
         s = f.Sim(rx=7, aircraft=bound_aircraft((9, 0x13))).run(270_000_000)

@@ -1,0 +1,42 @@
+usb_audit_run_all                  FAIL  FAILED (errors=1)
+c3x_core_corpus                    PASS  Ran 44 tests in 0.294s
+c3x_differential                   PASS  Ran 1 test in 0.693s
+restart_invariant                  PASS  Ran 1 test in 0.191s
+dtr_race                           FAIL  
+reconnect_latch_c3x                FAIL  
+c3x_adversarial                    FAIL  
+test_p51ctl_link                   PASS  Ran 23 tests in 0.348s
+test_p51ctl_experiment             PASS  Ran 6 tests in 0.017s
+test_p51_workflow                  PASS  Ran 12 tests in 0.036s
+test_experiment_api                PASS  Ran 1 test in 0.649s
+test_experiment_live               PASS  Ran 6 tests in 3.131s
+test_experiment_plan               PASS  Ran 5 tests in 0.001s
+test_experiment_dual               PASS  Ran 1 test in 7.773s
+test_recorder_lifecycle            PASS  Ran 1 test in 0.098s
+test_ng_reader                     PASS  
+test_hopdiag_log_analyze           PASS  HOPDIAG LOG ANALYSIS PASSED
+test_hopdiag_log_differential      FAIL  HOPDIAG DIFFERENTIAL FAILED
+test_hopdiag_log_browser           PASS  HOPDIAG BROWSER PASSED
+test_transmitter_evidence          PASS  Ran 5 tests in 0.006s
+test_control_state                 PASS  Ran 8 tests in 0.002s
+test_control_experiment            PASS  Ran 3 tests in 2.065s
+test_control_simulator             PASS  Ran 4 tests in 2.015s
+test_computer_control_runner       PASS  Ran 4 tests in 0.001s
+test_hosted_api                    PASS  HOSTED API PASSED
+test_hosted_browser                PASS  HOSTED BROWSER PASSED
+shared_contracts                   PASS  Ran 3 tests in 0.036s
+review_manifests                   PASS  
+test_scheduler_service             PASS  Ran 14 tests in 0.006s
+test_option_logging                PASS  Ran 5 tests in 0.000s
+test_p51_decide                    PASS  Ran 9 tests in 0.060s
+host_harness                       PASS  Ran 43 tests in 29.383s
+verify_stage1                      PASS  
+verify_stage2                      PASS  
+verify_stage3                      PASS  
+verify_stage4                      PASS  
+verify_stage6                      PASS  
+ux_workflows                       PASS  
+app_gui                            PASS  
+gui_browser                        PASS  browser replay PASSED /workspace/RC-Protocol-Lab/docs/screenshots/p51-replay.png
+extracted_gui_package              PASS  browser replay PASSED /tmp/tmpd_hd5jxd/RC-Protocol-Lab-GUI-review/docs/screenshots/p51-replay.png
+overall: FAIL

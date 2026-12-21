@@ -1,0 +1,52 @@
+ok   native reader is read-only bytes
+ok   native reader refuses a write
+ok   simulated instrument replays fixture bytes
+ok   compose does not mount the docker socket or request a GPU
+ok   PostgreSQL is an optional overlay and still requires a password
+ok   Postgres schema keeps captures out of rows
+ok   the hosted service does not construct a serial port
+ok   health is read-only and unauthenticated
+ok   the API requires the page token
+ok   the simulated instrument is the labeled one-trial fixture
+ok   a declared hash that does not match stores nothing
+ok   authorized evidence preserves the original bytes
+ok   a job without the authorization sentence is refused
+ok   an authorized job is queued
+ok   the worker runs the queued job
+ok   the hosted job selects the 3.1 analyzer
+ok   the hosted result names its deployment and the original hash
+ok   the hosted report matches direct execution
+ok   a nonzero analyzer exit stays a failed job even though a report exists
+ok   a queued job can be cancelled before it starts
+ok   a cancelled job is not later marked successful
+ok   agent tools are not serial tools
+ok   an agent cannot open a serial port
+ok   a proposal that is not receive-only is not stored
+ok   a hypothesis can be recorded without running hardware
+ok   export contains the original blob bytes
+ok   an upload over the configured limit is refused
+ok   the separate worker process claims the job
+ok   the separate worker's result is successful only when the analyzer exits 0
+ok   DNS rebinding: a foreign Host never receives the page or its token
+ok   DNS rebinding: a foreign Host is refused on the API too
+ok   loopback Host names are served
+ok   a negative Content-Length is refused (no unbounded read)
+ok   a non-numeric Content-Length is a 400, not a 500
+ok   deeply nested JSON is a 400, not a 500
+ok   /api/state does not disclose the server's storage path
+ok   export leaves no temporary directory behind
+ok   an export over the size limit is refused
+ok   claim returns the job id and the attempt that owns it
+ok   a stale running job is failed with its reason
+ok   a failed stale job does not hold the queue slot
+ok   a missing blob fails the job instead of the worker
+ok   no temporary blob files are left behind
+ok   the worker runs a later job after an earlier job failed
+ok   every /ux/ asset the hosted page references is served ({'/ux/tokens.css': 200, '/ux/app.css': 200, '/ux/transmitter.js': 200, '/ux/instructions.js': 200, '/ux/guidance.js': 200})
+ok   the /ux/ route serves only whitelisted assets (/ux/../hosted/server.py -> 404)
+ok   the /ux/ route serves only whitelisted assets (/ux/guide.html -> 404)
+ok   the /ux/ route serves only whitelisted assets (/ux/x.py -> 404)
+ok   the /ux/ route serves only whitelisted assets (/ux/%2e%2e/server.py -> 404)
+ok   Web Serial refuses 1200 baud (Maple reset-to-bootloader signal)
+ok   deploy.sh fails closed when Docker is absent or unconfigured
+HOSTED API PASSED

@@ -11,3 +11,5 @@
 | I7 | Low | a9ab048 | Inspect both Compose files | Separate PG stack / old profile assumption | Phase 3 PG suite passes | Full PG HTTP app not implemented |
 | R1 | High | 63b7ffa | Combined regression `host_harness.log`; focused baseline test | All 43 tests pass / one assertion fails on both candidate and takeover baseline | None; inherited failure | Root cause not investigated |
 | R2 | Gate | 63b7ffa | `run_combined_regression.sh` | Firmware audit passes / pinned GCC and BOARD absent | None | Must run in pinned toolchain |
+| R1-resolution | Medium | takeover baseline and 4511abd | `trace_unusual_reply.py`, baseline/integrated logs | Two-byte air frame yields firmware `OP_REPLY,255`, not length 2 | Corrected host-harness regression distinguishes firmware one-byte path from parser; focused and full harness rerun | Hardware behavior untested |
+| R2-resolution | Gate | 4511abd | Pinned archive hashes and `usb-audit-pinned-rerun.log` | Pinned offline audit expected / passed | No source correction | Hardware readiness remains separate |
