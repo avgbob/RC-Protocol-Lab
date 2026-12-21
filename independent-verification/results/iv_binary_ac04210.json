@@ -1,0 +1,100 @@
+{
+ "ref_elf_matches_image": true,
+ "ref_sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+ "usbctl1": {
+  "elf_matches_image": true,
+  "sha256": "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc",
+  "bytes": 67716,
+  "compare_to_ref": {
+   "exact_same_addr": 1,
+   "exact_moved": 218,
+   "equal_normalised": 219,
+   "equal_masked_raw": [
+    "timer_attach_interrupt"
+   ],
+   "different": [
+    "_Z10SGF22_initv",
+    "_Z11p51_servicev"
+   ],
+   "only_test": [
+    "_ZN6p51ctlL10put_presetEPch",
+    "_ZN6p51ctlL3ackEtbPKc",
+    "_ZN6p51ctlL3numEPKcmmRm",
+    "_ZN6p51ctlL4initEv",
+    "_ZN6p51ctlL6revokeENS_3WhyE",
+    "_ZN6p51ctlL8cfg_hashEh",
+    "__strtok_r",
+    "strchr",
+    "strcmp",
+    "strcpy",
+    "strrchr",
+    "strtok"
+   ],
+   "only_ref": [],
+   "named": {
+    "loop": "equal_normalised",
+    "_Z14SGF22_callbackv": "equal_normalised",
+    "_Z10SGF22_initv": "different",
+    "_Z11p51_servicev": "different",
+    "_Z10Update_Allv": "equal_normalised"
+   }
+  },
+  "control_functions": [
+   "_Z11p51_servicev",
+   "_ZN6p51ctlL10put_presetEPch",
+   "_ZN6p51ctlL3ackEtbPKc",
+   "_ZN6p51ctlL3numEPKcmmRm",
+   "_ZN6p51ctlL4initEv",
+   "_ZN6p51ctlL6revokeENS_3WhyE",
+   "_ZN6p51ctlL8cfg_hashEh"
+  ],
+  "control_reachable_from_SGF22_callback": [],
+  "control_reachable_from_interrupt_vectors": [],
+  "control_reachable_from_loop": [
+   "_Z11p51_servicev",
+   "_ZN6p51ctlL10put_presetEPch",
+   "_ZN6p51ctlL3ackEtbPKc",
+   "_ZN6p51ctlL3numEPKcmmRm",
+   "_ZN6p51ctlL4initEv",
+   "_ZN6p51ctlL6revokeENS_3WhyE",
+   "_ZN6p51ctlL8cfg_hashEh"
+  ],
+  "strings_p51r2c1": true,
+  "strings_SEQ_REUSED": true
+ },
+ "tfix1": {
+  "elf_matches_image": true,
+  "sha256": "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b",
+  "bytes": 63076,
+  "compare_to_ref": {
+   "exact_same_addr": 74,
+   "exact_moved": 261,
+   "equal_normalised": 104,
+   "equal_masked_raw": [
+    "timer_attach_interrupt"
+   ],
+   "different": [
+    "loop"
+   ],
+   "only_test": [],
+   "only_ref": [],
+   "named": {
+    "loop": "different",
+    "_Z14SGF22_callbackv": "equal_normalised",
+    "_Z10SGF22_initv": "equal_normalised",
+    "_Z11p51_servicev": "equal_normalised",
+    "_Z10Update_Allv": "equal_normalised"
+   }
+  },
+  "control_functions": [
+   "_Z11p51_servicev"
+  ],
+  "control_reachable_from_SGF22_callback": [],
+  "control_reachable_from_interrupt_vectors": [],
+  "control_reachable_from_loop": [
+   "_Z11p51_servicev"
+  ],
+  "strings_p51r2c1": false,
+  "strings_SEQ_REUSED": false
+ }
+}
