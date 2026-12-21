@@ -51,7 +51,7 @@ class Fw:
         self.host, self.inbuf, self.out, self.tx_accept = True, bytearray(), bytearray(), 64
         self.ms = 1000; self.set_ms(1000)
         self.w8("protocol_flags", 0x80)          # bit 7 set: bind done; bit 1 clear: no restart pending
-        self.w8("sub_protocol", F35); self.w8("option", 2); self.w8("RX_num", 0)
+        self.w8("protocol", 97); self.w8("sub_protocol", F35); self.w8("option", 2); self.w8("RX_num", 0)   # PROTO_SGF22 = 97
         self.inits = []
         self.protocol_init()                    # power-on: protocol init with the radio's preset
 
@@ -94,6 +94,18 @@ class Fw:
         self.inits.append(p); return p
 
     # ---- environment
+    def radio_change(self, rx=None, sgf22=None):
+        """What Update_All() does on a model change from the radio: update_serial_data() updates RX_num / protocol and
+        cur_protocol[], raises the flag, and protocol_init() runs in the same call. Returns the preset, or None if the
+        new protocol is not SGF22/F35."""
+        if rx is not None: self.w8("RX_num", rx)
+        if sgf22 is not None: self.w8("protocol", 97 if sgf22 else 14)
+        cp = self.sym["cur_protocol"]
+        self.u.mem_write(cp, bytes([0x40 if self.r8("protocol") == 97 else 0x01, self.r8("protocol") & 0x1F, (F35 << 4) | self.r8("RX_num")]))
+        self.w8("protocol_flags", self.r8("protocol_flags") | 2)
+        if self.r8("protocol") == 97: return self.protocol_init()
+        self.w8("protocol_flags", self.r8("protocol_flags") & ~2); return None
+
     def option(self, v): self.w8("option", v)
     def rx(self, v): self.w8("RX_num", v)
     def bind(self, on): self.w8("protocol_flags", (self.r8("protocol_flags") & ~0x80) | (0 if on else 0x80))

@@ -9,7 +9,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 from iv_ctl_emu import Fw, frame          # noqa: E402
 from iv_spec_model import cfg             # noqa: E402
-A = None
+_ap = argparse.ArgumentParser(); _ap.add_argument("--elf", default=str(HERE.parents[1] / "hopdiag-usb-audit/fw/images/ctl-on/firmware.elf.xz"))
+_ap.add_argument("--fixed", action="store_true")
+A, _REST = _ap.parse_known_args()
 
 
 def defect(f):
@@ -81,6 +83,4 @@ class Findings(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--elf", default=str(HERE.parents[1] / "hopdiag-usb-audit/fw/images/ctl-on/firmware.elf.xz"))
-    ap.add_argument("--fixed", action="store_true"); A, rest = ap.parse_known_args()
-    unittest.main(argv=[sys.argv[0]] + rest, verbosity=1)
+    unittest.main(argv=[sys.argv[0]] + _REST, verbosity=1)

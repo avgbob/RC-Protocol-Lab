@@ -78,11 +78,15 @@ def run(ops, elf):
         elif kind == "time": now = op[1]; fw.set_ms(now)
         elif kind == "option": fw.option(op[1]); sp.option = op[1]
         elif kind == "rx":
-            if op[1] != sp.rx:      # the radio's model change raises the restart itself
-                fw.rx(op[1]); sp.rx = op[1]; fw.w8("protocol_flags", fw.r8("protocol_flags") | 2); sp.restart_owed = True
+            if op[1] != sp.rx:
+                p_fw = fw.radio_change(rx=op[1]); p_sp = sp.radio_change(rx=op[1])
+                if p_fw != p_sp: issues.append({"kind": "preset_after_radio_change_differs", "at": k, "spec": p_sp, "fw": p_fw})
         elif kind == "bind": fw.bind(op[1]); sp.binding = op[1]
         elif kind == "host": fw.host = op[1]; sp.host = op[1]
-        elif kind == "protocol": fw.protocol(97 if op[1] else 14); sp.sgf22_f35 = op[1]
+        elif kind == "protocol":
+            if op[1] != sp.sgf22_f35:
+                p_fw = fw.radio_change(sgf22=op[1]); p_sp = sp.radio_change(sgf22=op[1])
+                if p_fw != p_sp: issues.append({"kind": "preset_after_radio_change_differs", "at": k, "spec": p_sp, "fw": p_fw})
         elif kind == "loop":
             fw.service(1); sp.periodic(now); fw.replies()
             check_restart(k)
@@ -91,8 +95,8 @@ def run(ops, elf):
                     p_fw = fw.protocol_init(); p_sp = sp.restart()
                     if p_fw != p_sp: issues.append({"kind": "preset_after_restart_differs", "at": k, "spec": p_sp, "fw": p_fw})
                 else:
-                    issues.append({"kind": "usb_restart_of_non_sgf22_protocol", "at": k}) if not sp.restart_owed else None
-                    fw.w8("protocol_flags", fw.r8("protocol_flags") & ~2); sp.restart_owed = False
+                    issues.append({"kind": "usb_restart_of_non_sgf22_protocol", "at": k})
+                    fw.w8("protocol_flags", fw.r8("protocol_flags") & ~2); sp.ctl_owed = False
     return issues
 
 

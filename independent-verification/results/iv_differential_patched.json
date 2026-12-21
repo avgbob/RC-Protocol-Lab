@@ -1,0 +1,56 @@
+[
+ {
+  "kind": "restart_not_allowed_by_spec",
+  "first_issue": {
+   "kind": "restart_not_allowed_by_spec",
+   "at": 8
+  },
+  "ops": [
+   [
+    "cmd",
+    1,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    2,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    3,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    4,
+    "APPLY good"
+   ],
+   [
+    "burst",
+    5,
+    "APPLY good",
+    6,
+    "PING"
+   ],
+   [
+    "cmd",
+    7,
+    "SET preset RX12"
+   ],
+   [
+    "time",
+    3100
+   ],
+   [
+    "bind",
+    true
+   ],
+   [
+    "cmd",
+    8,
+    "RENEW x 30"
+   ]
+  ]
+ }
+]
