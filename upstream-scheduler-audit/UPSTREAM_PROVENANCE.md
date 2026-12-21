@@ -30,6 +30,10 @@ if ((diff & 0x8000) && !(next_callback & 0x8000)) /* line 769 */
 
 `0x1E5F & ~CC1IF` is `0x1E5D`. Status bits are rc_w0, so that write clears only `CC1IF`. It is not a read-modify-write of `SR`.
 
+## USA-C is the same 2019 commit, not the 2016 remainder shift
+
+Before `9b499ab7`, `loop()` subtracted 500 µs and waited 0.5 ms until the return was ≤ 1000 µs, then did `next_callback *= 2` on that remainder only (`eabfd8b`, 2016-08-31, still present in the parent of `9b499ab7`). A return of 53460 µs was not stored as a single 16-bit tick count. `9b499ab7` replaced that loop with `next_callback = remote_callback() << 1` into a `uint16_t`. That is the first commit that truncates a request ≥ 32768 µs. Protocol-level history is `USA-C_PROVENANCE.md`.
+
 ## Platforms that compile this path
 
 The decision is not under `#ifdef STM32_BOARD`. Only the clear instruction is.

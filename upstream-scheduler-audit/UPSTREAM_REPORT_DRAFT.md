@@ -2,6 +2,8 @@
 
 Not sent. Not filed. No pull request.
 
+USA-C has a separate, narrower note that includes the 2019 provenance and NanoRF: `USA-C_UPSTREAM_REPORT.md`. The text below is the earlier three-finding draft and is kept as written. Do not send both as if they were one report. USA-D is not in this draft.
+
 ---
 
 Pascal,

@@ -40,7 +40,8 @@ DSM RX at 15000 µs and V761 at 15730 µs stay under the threshold. Their late d
 
 | Protocol | Source return | Ticks actually added | Scheduled interval | When |
 |---|---:|---:|---:|---|
-| FrSky V bind | 53460 µs (`FrSkyV_cc2500.ino:148`) | 41384 | 20.692 ms | bind loop only; data path returns 9006 µs and is exact |
-| IKEA Ansluta | 65535 µs (`IKEA_Ansluta_cc2500.ino:56`) | 65534 | 32.767 ms | every callback. The comment asks for 65 ms and mentions the `uint16_t` limit. The `<< 1` makes the limit 32.767 ms, which the comment does not say |
+| FrSky V bind | 53460 µs (`FrSkyV_cc2500.ino:148`) | 41384 | 20.692 ms | bind loop only; data path returns 9006 µs and is exact. Literal is Deviation `frsky1way` and was chunk-scheduled at ~53.46 ms until `9b499ab7` |
+| IKEA Ansluta | 65535 µs (`IKEA_Ansluta_cc2500.ino:56`) | 65534 | 32.767 ms | every callback, one packet each. Added in PR 566 after the truncating scheduler. The comment asks for 65 ms |
+| NanoRF | 40000 µs (`NanoRF_nrf24l01.ino`, `NANORF_PACKET_PERIOD`) | 14464 | 7.232 ms | every callback, one 7-byte payload, no second state. Added 2020-09-07, after the truncating scheduler. No MULTI release scheduled 40 ms |
 
 No capture in this audit shows a FrSky V bind failing, or an Ansluta lamp failing, because of the truncated interval. The encoding defect is the wrong interval, not a measured link failure. A return of exactly 32768 µs would schedule 0 ticks. No callback returns that constant.

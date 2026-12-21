@@ -1,0 +1,2 @@
+copy(len=1,crc=1)=5
+failures 0

@@ -6,7 +6,8 @@ Stable ids for this audit. Inherited ids are leads that were re-checked, not ado
 |---|---|---|
 | USA-A | **CONFIRMED CONDITIONAL DEFECT** | Stock order clears `CC1IF` after publishing the compare, and `diff == 0` waits. Under edge semantics that wait is one revolution (32.768 ms). Under level semantics it is not. Silicon not measured |
 | USA-B | **CONFIRMED CONDITIONAL DEFECT** | The `0x8000` guard is intentional. An overrun of a period ≥ 32768 ticks then waits one revolution, in both flag models. TFIX1 does not fix it. No stock protocol shown to overrun |
-| USA-C | **CONFIRMED UPSTREAM DEFECT** | `(uint16_t)(us << 1)` cannot represent a request ≥ 32768 µs. FrSky V bind 53460 µs is scheduled as 20692 µs. IKEA 65535 µs is scheduled as 32767 µs. No link failure demonstrated |
+| USA-C | **CONFIRMED UPSTREAM DEFECT** | `(uint16_t)(us << 1)` cannot represent a request ≥ 32768 µs. Introduced as a full-value shift by `9b499ab7` (2019-10-31); before that, long returns were chunked. FrSky V bind 53460→20692 µs, Ansluta 65535→32767 µs, NanoRF 40000→7232 µs. No link failure demonstrated. History in `USA-C_PROVENANCE.md` |
+| USA-D | **CONFIRMED UPSTREAM DEFECT** | `XN297_ReadEnhancedPayload` CRC-reads `buffer[pcf_size+3]` past the copied prefix when `pcf_size > len`. Same defect as `HARNESS_UB_FINDING.md` (`3c617d0`). HOPDIAG `F35_hd_read` rejects `pcf_size > 1` before that read and does not patch the shared function |
 
 ## Inherited leads
 

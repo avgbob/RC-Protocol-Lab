@@ -26,6 +26,39 @@ It does not fix USA-B. An overrun of 200 ticks on a 40000-tick period still wait
 
 It does not fix USA-C.
 
+## C — long intervals without moving the three wrapped protocols
+
+Do not put the pre-2019 0.5 ms chunk loop back as the only path, and do not change `remote_callback() << 1` to a wider type by itself. Both honour FrSky V 53460 µs, Ansluta 65535 µs and NanoRF 40000 µs, which is an air-time change. See `USA-C_PROVENANCE.md`.
+
+Keep the `uint16_t` line as the default. Add an opt-in that is 0/NULL today:
+
+```c
+static uint32_t schedule_us_override; /* protocol sets; loop consumes and clears */
+
+uint16_t legacy = (uint16_t)(remote_callback() << 1);
+if (schedule_us_override) {
+    uint32_t us = schedule_us_override;
+    schedule_us_override = 0;
+    /* wait `us` in 0.5 ms chunks, or as a 32-bit tick count.
+       Do not use this unless the protocol set the override. */
+} else {
+    OCR1A += legacy; /* today's behaviour, including the three wraps */
+}
+```
+
+Opting FrSky V, Ansluta or NanoRF in is a protocol change with its own compatibility note. The scheduler patch alone must leave them wrapped.
+
+## D — enhanced payload longer than requested
+
+Not applied. In `XN297_ReadEnhancedPayload`, after the PCF length is decoded and before the payload loop:
+
+```c
+if (pcf_size > 32 || pcf_size > len)
+    return 255;
+```
+
+This is what HOPDIAG `F35_hd_read` already does for a hardcoded length of 1. It makes the harness's 2-byte reply to a 1-byte request return 255 at every optimisation level, and it does not change a call whose PCF length equals `len`. Index check: `repro/usa_d_bound.c`.
+
 ## B — long-period overrun (not the same patch)
 
 Keep the guard. Add an unsigned elapsed test taken **before** the compare is moved:
@@ -55,4 +88,4 @@ This candidate was not compiled with an arm toolchain and was not linked into Mu
 
 ## USA-C
 
-Not patched here. The smallest fix is to reject or saturate a return ≥ 32768 µs, or to schedule it in more than one 16-bit step (the pre-2019 loop already chopped long waits into 500 µs pieces). That is a third change and should not be mixed into A or B. FrSky V's bind constant and the IKEA constant need a protocol-level look before anyone "corrects" them into a 65 ms gap the receivers may never have seen.
+Not patched in firmware. Section C above is the compatible shape: keep the truncating default, add an opt-in. Restoring the pre-2019 500 µs loop as the only scheduler would change FrSky V bind, Ansluta and NanoRF. FrSky V's literal was on the air before 1.3.0.43 and is still what Deviation sends. Ansluta's 65 ms and NanoRF's 40 ms were never scheduled by a MULTI release. Those are protocol decisions, not a scheduler cleanup.

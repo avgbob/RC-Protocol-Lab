@@ -12,7 +12,11 @@ The module adds the callback period to `CCR1` and then clears `CC1IF`. If the co
 
 **USA-C, interval encoding. CONFIRMED UPSTREAM DEFECT.**
 
-A return of 32768 µs or more does not survive `uint16_t next = remote_callback() << 1`. FrSky V's bind return of 53460 µs is scheduled as 20.692 ms. IKEA Ansluta's 65535 µs is scheduled as 32.767 ms. That is what the C conversion does, checked in the host binary. Whether a receiver notices is not shown. It is a separate fix from A and from B.
+A return of 32768 µs or more does not survive `uint16_t next = remote_callback() << 1`. That full-value shift dates from `9b499ab7` (2019-10-31, tag `1.3.0.43`). Before it, long returns were waited out in 0.5 ms chunks. FrSky V bind 53460 µs schedules 20.692 ms (Deviation and MULTI before that commit used ~53.46 ms). IKEA Ansluta 65535 µs schedules 32.767 ms. NanoRF 40000 µs schedules 7.232 ms; NanoRF and Ansluta were both added after the truncating scheduler, so MULTI never sent their written intervals. Whether a receiver notices is not shown. A narrow note for Pascal is `USA-C_UPSTREAM_REPORT.md`. It has not been sent. Widening the conversion without an opt-in would move all three.
+
+**USA-D, enhanced-payload read. CONFIRMED UPSTREAM DEFECT.**
+
+`XN297_ReadEnhancedPayload` assembles its CRC from `buffer[pcf_size+3]` of an uninitialised 32-byte stack buffer. With CRC on, only `len+4` bytes were copied, so `pcf_size > len` reads a byte the radio copy never wrote. That is the harness split in `HARNESS_UB_FINDING.md` (length 2 at `-O0`/`-O1`, 255 at `-O2`) for a 1-byte request and a 2-byte reply. HOPDIAG `F35_hd_read` returns 255 when `pcf_size > 1` before that index and fully closes this path only. It does not modify the upstream function. A matching PCF length does not take the bad index. No stock protocol was shown receiving a longer PCF than it requested. Detail: `USA-D_XN297_BOUNDED_RX.md`.
 
 Our protocol modifications exposed USA-A more often when they made a callback end on its own deadline. They did not put the sequence in the tree. Pascal's source has it at HEAD.
 
