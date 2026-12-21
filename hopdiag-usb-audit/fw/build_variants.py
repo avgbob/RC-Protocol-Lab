@@ -7,7 +7,8 @@ Variants (each a separate image; nothing is combined unless named so):
   r2          p51-v13/buildsrc unchanged                         must be e41004b8 (the published R2)
   ctl-off     fw/control-src, P51_USB_CONTROL not defined        must be byte-identical to r2
   ctl-on      fw/control-src + '#define P51_USB_CONTROL'         optional computer control
-  tfix        fw/timerfix-src (R2 + TIMER2 correction only)      scheduler experiment, no control
+  tfix-off    fw/timerfix-src, P51_TIMER_FIX not defined         must be byte-identical to r2
+  tfix        fw/timerfix-src + '#define P51_TIMER_FIX'          R2 + TIMER2 correction only; no control code
 The '+define' variants are built from a temporary copy whose _MyConfig.h gains one line; nothing in the tree changes."""
 import argparse, hashlib, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -20,10 +21,12 @@ VARIANTS = {
     "r2": (LAB / "p51-v13/buildsrc/Multiprotocol", None),
     "ctl-off": (HERE / "control-src/Multiprotocol", None),
     "ctl-on": (HERE / "control-src/Multiprotocol", "#define P51_USB_CONTROL"),
-    "tfix": (HERE / "timerfix-src/Multiprotocol", None),
+    "tfix-off": (HERE / "timerfix-src/Multiprotocol", None),
+    "tfix": (HERE / "timerfix-src/Multiprotocol", "#define P51_TIMER_FIX"),
 }
 NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
-         "ctl-on": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
+         "ctl-on": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
+         "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
 
 
 def build(name, board, gcc, out):
@@ -55,6 +58,7 @@ def main():
     res = [build(n, a.board, a.gcc, out) for n in (a.only or VARIANTS)]
     by = {r["variant"]: r for r in res}
     if "r2" in by: assert by["r2"]["sha256"] == R2_SHA, "R2 rebuild differs from the published image"
+    if "tfix-off" in by: assert by["tfix-off"]["sha256"] == R2_SHA, "compiled-out timer fix is not byte-identical to R2"
     if "ctl-off" in by: assert by["ctl-off"]["sha256"] == R2_SHA, "compiled-out control build is not byte-identical to R2"
     (out / "variants.json").write_text(json.dumps(res, indent=1) + "\n")
     for r in res:
