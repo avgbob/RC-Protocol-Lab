@@ -63,7 +63,7 @@ class Module:
         self.armed = False; self.lease_end = self.last_rx = 0; self.nonce = ""; self.armed_tx = 0
         self.requested = self.pending = self.override = self.active = NOSEL; self.pending_hash = 0; self.restart_req = False
         self.session = 0; self.have_last = False; self.last_seq = 0; self.last_hash = 0; self.last_ok = False; self.last_code = ""
-        self.code = ""; self.code_ok = False; self.host_prev = True; self.flushing = False; self.flushed = 0
+        self.code = ""; self.code_ok = False; self.flushed = 0
         self.inl = bytearray(); self.in_over = False; self.out = ""; self.note = 0
 
     # ---- firmware entry points
@@ -212,9 +212,9 @@ class Module:
     def tick(self, now):
         if not self.host:
             if self.armed or self.override != NOSEL: self.revoke(7)
-            self.inl = bytearray(); self.in_over = False; self.host_prev = False; return
-        if not self.host_prev:
-            self.host_prev = True; self.flushing = True
+            self.inl = bytearray(); self.in_over = False
+            k = min(READ_MAX, len(self.inbuf)); self.inbuf = self.inbuf[k:]; self.flushed += k   # c2: stale input
+            return
         if self.option != OPTION_PERMIT:
             if self.armed or self.override != NOSEL or self.requested != NOSEL: self.revoke(6)
             return
@@ -234,12 +234,6 @@ class Module:
             n, self.note = self.note, 0
             self.ack(0, True, f"REVOKED_{WHY[n] if n < len(WHY) else 'NONE'}"); return True
         n = 0; worked = False
-        if self.flushing:
-            while n < READ_MAX:
-                if not self.inbuf: self.flushing = False; break
-                self.inbuf = self.inbuf[1:]; n += 1; self.flushed += 1
-            self.inl = bytearray(); self.in_over = False
-            return n > 0
         while n < READ_MAX and self.inbuf:
             c = self.inbuf[0]; self.inbuf = self.inbuf[1:]; n += 1; worked = True
             if c in (13, 10):

@@ -76,5 +76,15 @@
    "ARMED_60"
   ],
   "stale_line_executed": true
+ },
+ "IV-F012_new_host": {
+  "after_reconnect": [
+   "ARMED_60",
+   "SESSION",
+   "CAPS;p=1;pr=0-9;lm=120;lk=2000"
+  ],
+  "stale_executed": true,
+  "new_host_served": true,
+  "contract_holds": false
  }
 }

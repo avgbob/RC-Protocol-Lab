@@ -14,6 +14,7 @@ static bool p51ctl_binding() { return H_bind; }
 static bool p51ctl_host_present() { return H_host; }
 static bool p51ctl_in_scope() { return H_scope; }
 static int p51ctl_read_byte() { if(!H_host || H_in.empty()) return -1; int c = (uint8_t)H_in[0]; H_in.erase(0, 1); return c; }
+static int p51ctl_discard_byte() { if(H_in.empty()) return -1; int c = (uint8_t)H_in[0]; H_in.erase(0, 1); return c; }
 static bool p51ctl_preset_row(uint8_t i, uint8_t row[7]) { if(i >= 10) return false; for(int k = 0; k < 7; k++) row[k] = H_tab[i][k]; return true; }
 static uint16_t p51ctl_epoch() { return H_epoch; }
 #define P51CTL_FW_ID "p51r2c2"

@@ -12,6 +12,7 @@
    uint8_t  p51ctl_edgetx_preset();           RX_num
    bool     p51ctl_binding();                 a bind is in progress
    bool     p51ctl_host_present();            USB host attached
+   int      p51ctl_discard_byte();            next USB byte even with no host attached, or -1 (stale input, c2)
    bool     p51ctl_in_scope();                the radio selected SGF22 subtype F35, the only protocol whose restart
                                               consults the presets (c2: IV-F002)
    int      p51ctl_read_byte();               next USB byte, or -1 when none
@@ -52,8 +53,8 @@ struct State {
 	// answered with that code plus ";rep=1" and the CURRENT exp/cfg/s/e fields. Read-only verbs are re-executed.
 	bool have_last; uint16_t last_seq; uint32_t last_hash; bool last_ok; char last_code[48];
 	char code[48]; bool code_ok;                        // code and verdict of the reply formatted most recently
-	// reconnect (c2, IV-F012): input queued before the host appeared is discarded, never executed
-	bool host_prev, flushing; uint32_t flushed;
+	// reconnect (c2, IV-F012): input left in the CDC ring while no host is attached is discarded, never executed
+	uint32_t flushed;
 	// intake
 	char in[LINE_MAX + 1]; uint8_t in_len; bool in_over;
 	// output (one line at a time, independent of the logger ring and of epoch changes)
@@ -75,8 +76,7 @@ static uint32_t cfg_hash(uint8_t idx)
 
 static void init()
 {	memset(&S, 0, sizeof S);
-	S.requested = S.pending = S.override_ = NOSEL; S.active = NOSEL;
-	S.host_prev = true; }                               // at boot the CDC ring is empty: only a later reconnect flushes
+	S.requested = S.pending = S.override_ = NOSEL; S.active = NOSEL; }
 
 static uint8_t effective() { return S.override_ != NOSEL ? S.override_ : p51ctl_edgetx_preset(); }
 
@@ -216,8 +216,14 @@ static void line(uint32_t now)
 
 // Periodic checks. Loop context only.
 static void tick(uint32_t now)
-{	if(!p51ctl_host_present()) { if(S.armed || S.override_ != NOSEL) revoke(W_USB); S.in_len = 0; S.in_over = false; S.host_prev = false; return; }
-	if(!S.host_prev) { S.host_prev = true; S.flushing = true; }   // c2, IV-F012: drain what was queued before this host
+{	if(!p51ctl_host_present())
+	{	if(S.armed || S.override_ != NOSEL) revoke(W_USB);
+		S.in_len = 0; S.in_over = false;
+		// c2, IV-F012: bytes in the CDC ring while no host is attached belong to a host that has gone (libmaple clears
+		// the ring only on a USB bus reset, not on DTR). Drain them now, at most READ_MAX per call, so a later host's
+		// first line arrives into an empty ring and is never discarded.
+		for(uint8_t n = 0; n < READ_MAX && p51ctl_discard_byte() >= 0; n++) S.flushed++;
+		return; }
 	if(p51ctl_option() != OPTION_PERMIT) { if(S.armed || S.override_ != NOSEL || S.requested != NOSEL) revoke(W_OPTION); return; }
 	if(!p51ctl_in_scope())                                          // c2, IV-F002: nothing is held or restarted out of scope
 	{	if(S.armed || S.override_ != NOSEL || S.requested != NOSEL || S.pending != NOSEL) revoke(W_SCOPE);
@@ -236,11 +242,6 @@ static bool poll()
 	if(S.out_len) return false;                          // previous reply not sent yet: leave input in the USB buffer
 	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < W_NWHY ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
 	uint8_t n = 0; bool worked = false;
-	if(S.flushing)
-	{	// c2, IV-F012: bytes left in the CDC receive buffer by an earlier host are discarded, at most READ_MAX per poll
-		while(n < READ_MAX) { if(p51ctl_read_byte() < 0) { S.flushing = false; break; } n++; S.flushed++; }
-		S.in_len = 0; S.in_over = false;
-		return n > 0; }
 	while(n < READ_MAX)
 	{	const int c = p51ctl_read_byte();
 		if(c < 0) break;

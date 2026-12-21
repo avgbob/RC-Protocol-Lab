@@ -228,6 +228,15 @@ class C2Corrections(Base):
         self.assertNotIn("ARMED", out); self.assertFalse(self.f.st("armed"))
         self.assertIn("SESSION", self.f.cmd(f"{self.n + 5} HELLO"))         # the new host works normally
 
+    def test_F012_new_host_first_line_not_discarded(self):
+        # the reconnect race found by the IV differential: a new host's first line, written right after it attaches,
+        # must execute (stale bytes were drained while no host was attached)
+        raw = frame(f"{self.n + 1} PING") + "\n"; self.f.L.h_feed(raw.encode(), len(raw))
+        self.f.set(host=0); self.pass_(); self.f.set(host=1)
+        raw = frame("1 HELLO") + "\n" + frame("2 CAPS") + "\n"; self.f.L.h_feed(raw.encode(), len(raw))
+        out = "".join(self.pass_() for _ in range(3))
+        self.assertIn("SESSION", out); self.assertIn("CAPS;p=1", out); self.assertNotIn("PING,", out)
+
     def test_bind_after_apply_radio_wins(self):
         h = self.validated(); self.c(f"APPLY {h}")
         self.f.set(bind=1); self.f.L.h_radio_restart()

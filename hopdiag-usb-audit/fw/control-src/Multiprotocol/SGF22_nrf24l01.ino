@@ -109,6 +109,7 @@ static bool p51ctl_binding() { return IS_BIND_IN_PROGRESS; }
 static bool p51ctl_host_present() { return Serial; }
 static bool p51ctl_in_scope() { return protocol == PROTO_SGF22 && sub_protocol == SGF22_F35; }
 static int p51ctl_read_byte() { if(!Serial || !usb_cdcacm_data_available()) return -1; uint8_t c; usb_cdcacm_rx(&c, 1); return c; }
+static int p51ctl_discard_byte() { if(!usb_cdcacm_data_available()) return -1; uint8_t c; usb_cdcacm_rx(&c, 1); return c; }
 static bool p51ctl_preset_row(uint8_t i, uint8_t row[7])
 {
 	if(i >= sizeof(p51_configs) / sizeof(p51_configs[0])) return false;

@@ -20,9 +20,17 @@ PROTO_SGF22, SGF22_F35, PROTO_BAYANG = 97, 5, 14
 CHANGE, BIND_DONE_BIT = 0x02, 0x80
 
 
+class FaithfulEmu(Emu):
+    """libmaple-faithful USB stub: usb_cdcacm_data_available() is the ring count, with NO host or DTR condition
+    (cores/maple/libmaple/usb/stm32f1/usb_cdcacm.c:447, board package 1.3.1). emu_service.Emu and the independent
+    session's iv_ctl_emu both return 0 while no host is attached, which hides stale bytes from any drain."""
+
+    def _avail(self, uc): return len(self.rx)
+
+
 class Module:
     def __init__(self, elf, nm, protocol=PROTO_SGF22, sub=SGF22_F35, option=2, rx=0, binding=False):
-        self.e = Emu(elf, nm); self.t = 1000
+        self.e = FaithfulEmu(elf, nm); self.t = 1000
         for k, v in (("protocol", protocol), ("sub_protocol", sub), ("option", option), ("RX_num", rx)):
             self.e.w8(k, v)
         self.e.w8("protocol_flags", 0 if binding else BIND_DONE_BIT)
@@ -136,13 +144,28 @@ def case_reconnect_stale(elf, nm):
     return {"after_reconnect": m.codes(m.lines[-2:]), "stale_line_executed": any("ARMED" in c for c in m.codes(m.lines[-2:]))}
 
 
+def case_reconnect_new_host(elf, nm):
+    """The race found by the IV differential: stale bytes from the old host, then a new host whose first lines arrive
+    right after it attaches. Stale lines must not run; the new host's lines must."""
+    m = Module(elf, nm); arm_validate(m); m.send("5 STOP")
+    m.e.rx += (frame("6 ARM n2 60 PMRF") + "\r\n").encode()     # old host's last write, never read
+    m.e.host = False; m.service_pass(); m.service_pass()           # module runs on with no host
+    m.e.host = True
+    m.e.rx += (frame("1 HELLO") + "\r\n" + frame("2 CAPS") + "\r\n").encode()   # new host writes immediately
+    n0 = len(m.lines); m.service_pass(); m.service_pass(); m.service_pass()
+    c = m.codes(m.lines[n0:])
+    return {"after_reconnect": c, "stale_executed": any("ARMED" in x for x in c),
+            "new_host_served": "SESSION" in c and any(x.startswith("CAPS;") for x in c),
+            "contract_holds": not any("ARMED" in x for x in c) and "SESSION" in c and any(x.startswith("CAPS;") for x in c)}
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--elf", required=True); ap.add_argument("--nm", required=True)
     ap.add_argument("--json")
     a = ap.parse_args()
     res = {}
     for name, f in (("IV-F001", case_f001), ("IV-F002", case_f002), ("IV-F003", case_f003),
-                    ("bind_between_apply_and_restart", case_bind_between), ("IV-F012_stub", case_reconnect_stale)):
+                    ("bind_between_apply_and_restart", case_bind_between), ("IV-F012_stub", case_reconnect_stale), ("IV-F012_new_host", case_reconnect_new_host)):
         res[name] = f(a.elf, a.nm)
         print(name, json.dumps(res[name])[:400])
     if a.json:
