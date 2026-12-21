@@ -74,6 +74,14 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(runner.ControlError):
             link.set_verified("RX", 0)
 
+    def test_emergency_cancel_stops_and_releases(self):
+        port = FakePort(); link = runner.ControlLink(port, io.BytesIO(), io.StringIO(), clock=lambda: port.now)
+        with self.assertRaisesRegex(runner.ControlError, "emergency stop"):
+            runner.run_aircraft_off(link, 2, 2, clock=lambda: port.now, cancel=lambda: port.run == 1)
+        self.assertEqual(port.run, 0)
+        self.assertEqual(port.mode, 0)
+        self.assertEqual(port.commands[-2:], ["STOP", "RELEASE"])
+
 
 if __name__ == "__main__":
     unittest.main()

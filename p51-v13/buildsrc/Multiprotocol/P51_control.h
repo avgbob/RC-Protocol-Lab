@@ -8,6 +8,7 @@ extern uint8_t p51_ctrl_rx, p51_ctrl_option, p51_ctrl_edge_rx, p51_ctrl_edge_opt
 static uint32_t p51_ctrl_last_ms, p51_ctrl_end_ms, p51_ctrl_auth_ms;
 static char p51_ctrl_input[64], p51_ctrl_output[176], p51_ctrl_last[176];
 static uint8_t p51_ctrl_input_len, p51_ctrl_output_len, p51_ctrl_output_pos;
+static bool p51_ctrl_input_over;
 static uint16_t p51_ctrl_last_seq;
 static bool p51_ctrl_have_last;
 
@@ -37,7 +38,13 @@ static bool p51_ctrl_num(const char *s, uint16_t maxval, uint16_t &out)
 {
 	if(!s || !*s) return false;
 	uint32_t n = 0;
-	for(; *s; ++s) { if(*s < '0' || *s > '9') return false; n = n * 10 + *s - '0'; if(n > maxval) return false; }
+	for(; *s; ++s)
+	{
+		if(*s < '0' || *s > '9') return false;
+		const uint8_t digit = *s - '0';
+		if(n > ((uint32_t)maxval - digit) / 10) return false;
+		n = n * 10 + digit;
+	}
 	out = n; return true;
 }
 
@@ -58,6 +65,7 @@ static void p51_ctrl_line(char *line)
 	if(!p51_ctrl_num(seqtext, 65535, seq) || !seq || !verb)
 	{ p51_ctrl_reply(0, false, "SYNTAX"); return; }
 	if(extra && strcmp(verb, "SET")) { p51_ctrl_reply(seq, false, "SYNTAX"); return; }
+	if(arg && strcmp(verb, "SET") && strcmp(verb, "RUN")) { p51_ctrl_reply(seq, false, "SYNTAX"); return; }
 	if(p51_ctrl_have_last && seq == p51_ctrl_last_seq)
 	{ strcpy(p51_ctrl_output, p51_ctrl_last); p51_ctrl_output_len = strlen(p51_ctrl_output); p51_ctrl_output_pos = 0; return; }
 	if(!strcmp(verb, "PING"))
@@ -140,12 +148,13 @@ static bool p51_ctrl_service()
 		uint8_t ch; usb_cdcacm_rx(&ch, 1); ++read;
 		if(ch == '\n')
 		{
-			if(p51_ctrl_input_len) { p51_ctrl_input[p51_ctrl_input_len] = 0; p51_ctrl_line(p51_ctrl_input); }
-			p51_ctrl_input_len = 0; break;
+			if(p51_ctrl_input_over) p51_ctrl_reply(0, false, "LINE_TOO_LONG");
+			else if(p51_ctrl_input_len) { p51_ctrl_input[p51_ctrl_input_len] = 0; p51_ctrl_line(p51_ctrl_input); }
+			p51_ctrl_input_len = 0; p51_ctrl_input_over = false; break;
 		}
-		if(ch >= 32 && ch <= 126 && p51_ctrl_input_len < sizeof p51_ctrl_input - 1)
+		if(!p51_ctrl_input_over && ch >= 32 && ch <= 126 && p51_ctrl_input_len < sizeof p51_ctrl_input - 1)
 			p51_ctrl_input[p51_ctrl_input_len++] = (char)ch;
-		else p51_ctrl_input_len = 0;
+		else p51_ctrl_input_over = true;
 	}
 	return p51_ctrl_output_len != 0;
 }

@@ -84,7 +84,7 @@ class ControlLink:
         return observed
 
 
-def run_aircraft_off(link, baseline_s, capture_s, clock=time.monotonic):
+def run_aircraft_off(link, baseline_s, capture_s, clock=time.monotonic, cancel=lambda: False):
     """Run only after a separate operator authorization. RF stays in bind acquisition; no flight packets."""
     if link.command("PING") != "P51_CTRL_1":
         raise ControlError("wrong firmware capability")
@@ -108,10 +108,14 @@ def run_aircraft_off(link, baseline_s, capture_s, clock=time.monotonic):
                 raise ControlError("RUN readback did not show active experiment")
             end = clock() + seconds
             while clock() < end:
+                if cancel():
+                    raise ControlError("operator emergency stop")
                 link.command("PING", timeout=1.0)
                 # A command round trip drains P records. Avoid busy polling on a quiet instrument.
                 until = min(end, clock() + .5)
                 while clock() < until:
+                    if cancel():
+                        raise ControlError("operator emergency stop")
                     link.pump()
             link.command("STOP")
             state = link.status()
@@ -138,6 +142,7 @@ def main():
     ap.add_argument("--baseline-seconds", type=int, default=5)
     ap.add_argument("--capture-seconds", type=int, default=30)
     ap.add_argument("--firmware", type=Path, required=True)
+    ap.add_argument("--stop-file", type=Path)
     args = ap.parse_args()
     if not 1 <= args.baseline_seconds <= 60 or not 1 <= args.capture_seconds <= 60:
         ap.error("each run must be 1..60 seconds")
@@ -151,7 +156,8 @@ def main():
              (args.out / "usb.raw").open("wb") as raw, \
              (args.out / "control.raw").open("w", encoding="ascii") as journal:
             link = ControlLink(port, raw, journal)
-            result["runs"] = run_aircraft_off(link, args.baseline_seconds, args.capture_seconds)
+            result["runs"] = run_aircraft_off(link, args.baseline_seconds, args.capture_seconds,
+                                                cancel=lambda: bool(args.stop_file and args.stop_file.exists()))
             result["trailing_bytes_hex"] = link.pending.hex()
             result["outcome"] = "completed"
     except Exception as exc:

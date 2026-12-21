@@ -172,9 +172,11 @@ void p51_service()
 {
 	const uint16_t t0 = TCNT1;
 	#if defined(P51_CONTROL_USB)
-		if(p51_ctrl_service()) return;
+		const bool control_worked = p51_ctrl_service();
+		const bool worked = control_worked || p51_service_body();
+	#else
+		const bool worked = p51_service_body();
 	#endif
-	const bool worked = p51_service_body();
 	const uint16_t us = (uint16_t)(TCNT1 - t0) >> 1;  // calls are far below the 32.7 ms wrap
 	if(us > p51_w.service_max_us) p51_w.service_max_us = us;
 	if(worked)

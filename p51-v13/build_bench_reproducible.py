@@ -117,7 +117,7 @@ def main():
         "channel_order": "AETR (_Config.h default, unchanged)",
         "pinned_objects": {n: sha(base / n) for n in OBJECTS},
         "source_files": {p.name: sha(p) for p in sorted(src.iterdir()) if p.name in
-                         ("SGF22_nrf24l01.ino", "Multiprotocol.ino", "Multi_Protos.ino", "XN297_EMU.ino",
+                         ("SGF22_nrf24l01.ino", "Multiprotocol.ino", "Multi_Protos.ino", "XN297_EMU.ino", "P51_control.h",
                           "NRF24l01_SPI.ino", "_MyConfig.h", "_Config.h", "Pins.h", "Multiprotocol.h")},
         "amalgamated_cpp_sha256": sha(cpp), "elf_sha256": sha(out / "firmware.elf"),
         "preprocessed_sha256": sha(out / "preprocessed.ii"),
