@@ -40,6 +40,21 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## PRIORITY (operator 13:59): independent audit; c3x REJECTED; R-01 to R-05 before any USB-control hardware
+
+- **c3x r1–r5: rejected. Do not promote or distribute.** USBCTL2 was conditionally accepted for T3 and A by the reviewer, but the operator requires R-01 resolved first.
+- **R-01 reproduced by the author:** same-chunk APPLY+STOP cancellation depends on reply length and backpressure.
+  - c2 is 0 restarts only at a 64-byte host read rate; c3x fails at all rates.
+  - Root cause, why acceptance missed it, and the fix plan: `takeover/verification/R01_FINDING_AND_PLAN.md`.
+- **Next session:**
+  1. Fetch `openhands/qwen-usbctl-review` (commits 1c02e90, ecb13d2; *not on the remote at 14:0x*) and read `openhands-research/usbctl-review/`.
+  2. Reproduce R-02 to R-05 from the reviewer's text.
+  3. Add the R-01 matrix and an automatic F001-on-every-image check to the regression.
+  4. Implement the commit-point design in a new candidate (provisional `USBCTL3`, `fw=p51r2c4`), preserving every image.
+  5. Update `CONTROL_PROTOCOL.md` as the single authoritative contract.
+  6. Hand the candidate to OpenHands/Qwen before any hardware request.
+- The Milestone 2+ plan below is deferred behind this.
+
 ## RESUME PLAN (operator brief 13:24): read this first in a new session
 
 **Architecture (mandatory).** The lab is **offline-first**, with one core engine in three modes: a standalone
