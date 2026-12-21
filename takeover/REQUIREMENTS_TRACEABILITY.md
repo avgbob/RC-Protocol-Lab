@@ -16,7 +16,7 @@ Source: master takeover assignment §§3–29 (operator, 2026-12-21). Status voc
 | U2 | §6 edge cases (cancel mid-apply, restart, bind, partial I/O, wrap, stalled host …) | Not started (takeover review) | | some covered by existing 33 + Phase I | Per-item mapping to tests needed |
 | H1 | Historical HOPDIAG regression findings verified (§7) | Recovered | `HOPDIAG_USB_REUSE_AUDIT.md`, `KNOWN_DEFECT_REGRESSION_MATRIX.md`, `test_hopdiag_host_protocol.py` (11) | selftest on historical sim | |
 | T1 | Timer lost-compare analysis; TFIX1 timer-only (§8) | Offline validated (emulation) | `timerfix-src`, `test_timer_fix.py` (9) | compiled `loop()` in Unicorn | Wrap/compare ordering not yet re-derived by an independent method; cold-start 5 ms finding not located yet |
-| T2 | R2 vs TFIX1 HW comparison procedure (§8) | Not started | | | |
+| T2 | R2 vs TFIX1 HW comparison procedure (§8) | Designed, offline validated; HW pending | `HARDWARE_VALIDATION_PLAN.md` stage B, T1–T7 | R2 baseline recomputed from raw; negative control | Operator session |
 | G1 | Recover Codex GUI, keep working functions (§9) | Offline validated | `hopdiag-ng/app`, `/p51` | Codex suites all pass; browser and extracted package pass | Windows untested |
 | G2 | Unsupported operations visibly unavailable (§9) | Implemented, offline validated | `p51.html` disabled with reason; server refusal | `test_p51_workflow` default-refusal test | Audit the rest of the GUI for other live controls |
 | P1 | Shared host protocol layer used by CLI and GUI (§10) | Implemented (GUI + CLI); offline validated | `hopdiag-ng/host/p51ctl_link.py` | 18 tests vs firmware core + model; fixtures; mutation | |
@@ -29,11 +29,11 @@ Source: master takeover assignment §§3–29 (operator, 2026-12-21). Status voc
 | N1 | Generalized layered capture/analysis (§14) | Recovered (partial) | `hopdiag-ng/` | Codex tests | Layer-separation audit not done; deferred recorder defects list not compiled |
 | E1 | Hypothesis registry and recommendation (§15) | Not started | | `P51_CAUSAL_HYPOTHESIS_MATRIX.md` exists as prose | |
 | S1 | Safety: offline only, radio ownership, no overrides (§16) | Implemented (process) | this takeover; D2 decision | | |
-| TM1 | Timing pass/fail criteria; 430 µs vs 500 µs (§17) | Recovered | `DEVELOPMENT_STATUS` (USB audit), Phase I | instruction counts exact (emulation); time **estimated** | Criteria table and 25 s adequacy not yet written |
+| TM1 | Timing pass/fail criteria; 430 µs vs 500 µs (§17) | Designed; HW pending | plan U2/U4b/U4c/T5; 25 s judged inadequate, U4 added | criteria encoded in `p51_validation.py` | Long-duration soak not covered |
 | W1 | Windows distribution, single launcher (§18) | Implemented (unverified) | `dist/RC-Protocol-Lab-GUI-review.zip`, `Run-P51CTL.ps1` | Linux extraction test | No Windows run; antigravity QA's 27 findings not integrated |
 | V1 | Self-verification discipline (§19) | Implemented (process) | merged independent session `4629c6d` | | |
 | TS1 | Run all tests, report by category (§20) | Offline validated | `takeover/baseline/` | see VERIFICATION in CURRENT_HANDOFF | `verify_stage3` stale (D3) |
-| HW1 | First-hardware package, three independent conditions (§21) | Recovered (partial) | `FIRST_HARDWARE_TEST.md` (USBCTL1), `OPERATOR_VALIDATION_R2.md` | | TFIX1 procedure and quantitative criteria missing |
+| HW1 | First-hardware package, three independent conditions (§21) | Implemented, offline validated; HW pending | `dist/P51-Hardware-Validation-Package.zip`; R2 condition from existing HW evidence (documented) | packaged self-test, manifest | Windows run |
 | EV1 | Evidence packages with manifest (§22) | Implemented (GUI export) | Collections ZIP export | Codex tests | |
 | D1 | Status documents (§24) | Implemented (partial) | TAKEOVER_AUDIT, this file, CURRENT_HANDOFF | | Others mapped to existing equivalents in CURRENT_HANDOFF |
 | C1 | Continuous commit and push, CURRENT_HANDOFF (§29) | Implemented | | remote SHA checks | |

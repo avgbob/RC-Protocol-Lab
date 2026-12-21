@@ -13,8 +13,29 @@
   - `p51ctl_experiment.py` is the aircraft-off lifecycle (6 outcome tests).
   - The GUI simulator now uses protocol 1, with four separate P/M/R/F confirmations, enforced server-side.
   - The live P51_CTRL_1 action is shown unavailable (D2).
-  - Review package rebuilt deterministically: `dist/RC-Protocol-Lab-GUI-review.zip`, SHA-256 `38162ba3588c51f8e5ecb0f47964a99e664d4df81877e126b3c9bd78960fb1c9`, 16,200,412 B, 2,246 authenticated files, extracted browser flow passes on Linux.
+  - Review package: see "Deliverables" below.
   - The CLI `hopdiag-usb-audit/host/p51ctl_host.py` now uses `p51ctl_link` too, so CLI and GUI share one parser. Its 22-step `--selftest first-test` gives identical step names and verdicts before and after, and it runs from the extracted package.
+
+- **Milestone D (hardware-test readiness):** offline part done.
+  - The required physical validation is consolidated into **one bench session**: `hopdiag-usb-audit/HARDWARE_VALIDATION_PLAN.md`, tool `host/p51_validation.py`, launchers `Run-Validation.ps1`/`.cmd`.
+  - It covers two stages (USBCTL1, then TFIX1), with no R2 re-run and one evidence ZIP returned.
+  - Quantitative criteria are set, including worst-case STATUS cost under bind load (answers §17: the 25 s first test was not adequate for timing).
+  - The R2 baseline is recomputed from the preserved raw capture.
+  - Offline rehearsal passes, and negative controls catch R2-rate wraps and missing confirmations.
+  - **Waiting on the operator's bench session.**
+- **Recovery (2026-12-21):** the operator restored `codex/p51-v13-experiment` (head `1b00123`; `779115b` and `f766ad6` verified ancestors) and the original stock-ID image (`5c2772aa…`, hash verified, at `1b00123:p51-v13/dist/`).
+  - Reconciled in `takeover/P51_V13_EXPERIMENT_RECONCILIATION.md`.
+  - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
+  - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
+
+## Deliverables (built from this branch; deterministic)
+
+| File | SHA-256 | Bytes | Verified |
+|---|---|---:|---|
+| `dist/P51-Hardware-Validation-Package.zip` | `01a1fcf109062d4b633ceee1a40ebda523320e6c3f479aa0673ede8ace6b93a9` | 293,781 | 27 files; manifest, extracted self-test both stages PASS (Linux) |
+| `dist/RC-Protocol-Lab-GUI-review.zip` | `641a9e79bc4ebfd9befcc6eb284da8bf1ec16c08508de483d0255a8b9e7a26f1` | 16,211,567 | 2,249 authenticated files, extracted browser flow PASS (Linux) |
+| `hopdiag-usb-audit/host/Run-Validation.ps1` | `fbd2b9caa6e18aa32ddb8019f8fa4a036b5482d632ce8bd3d813b9a62ea2500b` | 3,853 | not run: no PowerShell here |
+| `hopdiag-usb-audit/host/Run-P51CTL.ps1` | `961d83b6d7894989bd244716d44da05aa7da46ab3e5e955bab01dbe866cc423b` | 1,073 | unchanged since `a08b0c0`; superseded for the bench session by Run-Validation |
 
 ## Reference images (full hashes in TAKEOVER_AUDIT §4)
 
@@ -54,7 +75,8 @@ python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
 
 ## Exact next steps
 
-1. Milestone D: timing pass/fail criteria (§17), plus a TFIX1 vs R2 hardware procedure and a decision on whether the 25 s first session is enough. Also the §6 edge-case to test mapping (U2).
+1. Operator: the bench session in `HARDWARE_VALIDATION_PLAN.md`; return `P51-validation-evidence.zip`. Then the takeover analyses it, and any combined USBCTL1+TFIX1 candidate is considered only after both pass.
+2. Offline meanwhile: §6 edge-case to test mapping (U2); Milestone E per-parameter table for the 11 SGF22 parameters (`op_slot_us` and `bind_identity` need safety review); integrate the `antigravity/hopdiag-qa` Windows findings.
 3. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
 
 ## Status-document map (§24)

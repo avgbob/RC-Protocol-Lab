@@ -1,0 +1,112 @@
+# P51 hardware validation: one bench session, one evidence package
+
+Takeover Milestone D. This replaces the separate first-test, idle-capture and TFIX1 procedures as the thing to run. `FIRST_HARDWARE_TEST.md` and `HARDWARE_VALIDATION_CHECKLIST.md` stay as the detailed rationale. **Nothing here has been run on hardware.** The tool and this procedure were rehearsed offline against the protocol model and the firmware's own control core.
+
+## What you need
+
+- IRX4 Plus module and EdgeTX radio, with the PC on USB.
+- **The P-51 unpowered, propellers removed, motors disconnected, for the whole session.**
+- The package `P51-Hardware-Validation-Package.zip` (images, tool, this file).
+- Python 3.8 or newer. pyserial is bundled; no pip install.
+- About 25 minutes including two flashes.
+
+**Radio model page, set once for the whole session:** External RF = MULTI, SGF22, subtype F35, AETR, **RX 00, Option 2**. Option 2 behaves exactly like 0 on R2-family images (R2, TFIX1), so nothing on the model page changes between the two images. The only model-page change is the deliberate veto test (U5), which the tool prompts for.
+
+## Sequence
+
+| Step | Where | Time | Transmitter actions |
+|---|---|---|---|
+| 0. Rehearsal: `.\Run-Validation.cmd -SelfTest` | PC only | 1 min | none |
+| A. Flash **USBCTL1**, then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
+| B. Flash **TFIX1**, then `.\Run-Validation.cmd -Stage TFIX1 -Port COM4` | bench | ~2 min | RF on · Bind |
+| C. Flash your normal firmware back; RF off | bench | | |
+| Return `validation\P51-validation-evidence.zip` | | | |
+
+Every physical action is a prompt that waits for Enter. Ctrl-C aborts; if control is armed, STOP is sent first. The launcher prints each image's SHA-256 and size and refuses a mismatch before opening the port. You confirm that exactly that file was flashed.
+
+## Checks and quantitative criteria
+
+R2 reference values come from the preserved R2 hardware capture `R2-bind-load-rx00-20261220-231839` (RX00, option 0, Bind, 60 s, aircraft not bound). They are recomputed by this tool's analyser in `tests/test_validation_tool.py`.
+
+### Stage A: USBCTL1 (`510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc`, 67,716 B)
+
+| ID | Check | Pass |
+|---|---|---|
+| U1 | Identity and capabilities (read-only) | `fw=p51r2c1`, `CAPS;p=1;pr=0-9;lm=120;lk=2000`, `tx=RX00 opt=2` |
+| U2 | Idle service cost, 60 s, no commands sent | `service_max_us` ≤ 500 (R2 idle 177–233) |
+| U2b | Idle callback lateness | `late_max_us` ≤ 10 (R2 5) |
+| U3a/U3 | Four confirmations, then the control lifecycle: firmware refusals (SET before ARM, ARM without confirmations, reserved BIND, bad checksum, reused seq), ARM, apply RX01 confirmed by STATUS **and** by IDENT 090013 in the log, STOP and revert to 080014, link watchdog (`REVOKED_LINK` after 2 s silence), lease expiry (`REVOKED_LEASE`) | all 14 steps |
+| U4 | Bind load present | ≥ 1,500 A0 intervals in 60 s (R2: 2,829) |
+| U4b | **Worst-case service cost**: STATUS (the most expensive reply, about 8,700 instructions) every 100 ms during the A0 bind load | ≤ 500 µs target. 500–1,000 µs is reported as FAIL, because it is over the design target. Above 1,000 µs is a hard fail. Offline estimate about 430 µs; R2 under load 234 µs |
+| U4c | Bind-poll lateness under load | ≤ 65 µs (R2 42; R-2 bind-poll allowance) |
+| U4d | STATUS replies under load | ≥ 95 % answered, 0 bad lines |
+| U4e | TIMER2 lost-compare rate (USBCTL1 keeps R2's scheduler) | reported. FAIL only if above 2× R2's rate (152/2,829), which would mean the control service perturbs the scheduler |
+| U5/U5b | **Radio veto**: armed with RX01 applied, change Option 2→0 at the radio | `REVOKED_OPTION`, arm=0, eff=RX00, IDENT 080014 in the log |
+| U6 | **USB loss**: armed with RX01 applied, the host disappears without STOP; you unplug and replug | after reconnect, the unsolicited `REVOKED_USB` is read, then STATUS shows arm=0 and eff=RX00 |
+
+### Stage B: TFIX1 (`b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b`, 63,076 B)
+
+Passive: the tool sends nothing to this image.
+
+| ID | Check | Pass |
+|---|---|---|
+| T1 | Not a control image | 0 `Z,` lines |
+| T2 | Bind load present | ≥ 1,500 A0 intervals |
+| T3 | **No TIMER2 lost compare** | 0 A0 intervals of 15,910 + 32,768 ± 300 µs. If TFIX1 lost compares at R2's rate (5.4 %), seeing 0 in 1,500 intervals has probability below 10⁻³⁵, so one minute is decisive for "rate reduced". It is not proof of zero over long runs |
+| T4 | A0 schedule unchanged | median 15,910 ± 3 µs |
+| T5 | Service cost and lateness unchanged | ≤ 500 µs / ≤ 65 µs |
+| T6 | A0 DONE/TIMEOUT alternation | reported only. This is a separate mechanism (radio power-down) and is not expected to change |
+| T7 | Capture integrity | 0 bad lines, 0 logger drops |
+
+## Not repeated, and why (documented technical reasons)
+
+| Not asked for | Reason |
+|---|---|
+| Any R2 re-run (H1, R2 baseline) | The R2 hardware baseline already exists: 10 sessions on 20 Dec, raw `usb.raw` under `p51-v13/r2-research/evidence/`, hashes in `EVIDENCE_SHA256SUMS`. This tool's analyser reproduces its figures exactly from the raw bytes (152/2,829 lost compares, 15,910 µs, 234 µs, 42 µs). TFIX1 is compared against those figures. |
+| Flashing R2 as a recovery step | Not needed for validation. Step C restores whatever you normally run. R2 stays available (`e41004b8…`) if P51 diagnostics continue. |
+| H2/H3 (compiled-out builds equal R2; no new code on the RF path) | Offline facts. Both compiled-out builds are byte-identical to R2 (rebuilt bit-exact during the takeover). The ELF function diff and an independent call-graph check (`independent-verification/`) show that control code is unreachable from `SGF22_callback` and from interrupt vectors. |
+| H9 (power-cycle while armed) | Control state is RAM-only, and `init()` clears it at boot, so a reset cannot come up armed. This is static evidence. A power cycle would add a transmitter interaction without discriminating anything. |
+| H8 (throttle never above minimum) | Protocol 1 has no throttle, channel or surface verb (CONTROL_PROTOCOL.md). Presets change only identity and bind timing. The aircraft stays off, so there is nothing to measure. |
+| A separate "first test" and a separate 10-minute idle capture | Folded into stage A (U2, U3). The idle capture is shortened from 600 s to 60 s, matching the R2 sessions it is compared with. |
+| A second TFIX1 session or a 30-minute TFIX1 capture | One 60 s bind load is decisive for the rate comparison (T3). Long-duration reliability is a different question (below). |
+| `P51_V13_STOCK_ID_AETR.bin` | Contributor recovery image for aircraft-on tests. This session is aircraft-off and never binds an aircraft. |
+
+## §17: is a 25 s first session adequate?
+
+**No, not for timing.** The original first test runs about 25 s and sends STATUS only a few times, with no RF workload, so it never measures the worst case: the most expensive reply during the heaviest RF schedule. U4 adds that measurement, about 600 STATUS replies during 60 s of A0 bind traffic. It is the measurement that the 430 µs estimate against the 500 µs target needs.
+
+**What this session establishes:**
+- functional control, the radio veto and USB loss on real hardware;
+- worst-case service cost under the bind workload;
+- the scheduler fix at the rate level.
+
+**What it does not establish:**
+- long-duration reliability (hours);
+- behaviour with an aircraft bound or in flight;
+- flight safety of any kind.
+
+Those stay hardware-pending. Nothing here authorises aircraft-on control.
+
+## If something fails: where the fault lies
+
+| Symptom | Most likely area |
+|---|---|
+| The launcher refuses the hash | Wrong file: stop, nothing was opened |
+| U1 gets no reply / T1 sees `Z,` lines | Wrong image flashed, or wrong COM port |
+| U1b `opt` ≠ 2 or `tx` ≠ RX00 | Radio model page |
+| U3 refusals wrong, U5/U6 not revoked | Firmware control logic. Stop; send the package |
+| U4b/U4c above limits | Timing: firmware service cost (USBCTL1 not usable as is) |
+| U4d replies missing, bad lines | USB transport or host stall: retry once on another USB port. If it repeats, it is firmware backpressure |
+| U4 or T2 too few A0 intervals | Bind not pressed or ended early: rerun that stage |
+| T3 > 0 | TFIX1 does not remove the lost compare on hardware. Send the package |
+| T4 changed | TFIX1 altered the RF schedule. Do not use it |
+
+## Return
+
+Send `validation\P51-validation-evidence.zip`. It holds, for each stage:
+- the raw USB bytes;
+- the timestamped event log;
+- `result_*.json` (every check, measured value and criterion, the R2 baseline used, image hash);
+- a `SHA256SUMS.txt` over everything.
+
+The launcher prints the ZIP's own SHA-256.
