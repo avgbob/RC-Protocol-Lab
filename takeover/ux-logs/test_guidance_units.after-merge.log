@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: fixture matches the current engine wording
+ok 1 - fixture matches the current engine wording
+  ---
+  duration_ms: 83.848662
+  type: 'test'
+  ...
+# Subtest: Mode 1 and Mode 2 put each function on the correct physical stick and axis
+ok 2 - Mode 1 and Mode 2 put each function on the correct physical stick and axis
+  ---
+  duration_ms: 0.896447
+  type: 'test'
+  ...
+# Subtest: channel order never changes the physical stick
+ok 3 - channel order never changes the physical stick
+  ---
+  duration_ms: 0.19335
+  type: 'test'
+  ...
+# Subtest: unknown stick mode withholds every directional instruction
+ok 4 - unknown stick mode withholds every directional instruction
+  ---
+  duration_ms: 2.439339
+  type: 'test'
+  ...
+# Subtest: unmapped toy control (steering) needs an explicit mapping; with one it follows the mapping
+ok 5 - unmapped toy control (steering) needs an explicit mapping; with one it follows the mapping
+  ---
+  duration_ms: 0.28921
+  type: 'test'
+  ...
+# Subtest: mode 1: every stick prompt draws the direction its text states
+ok 6 - mode 1: every stick prompt draws the direction its text states
+  ---
+  duration_ms: 0.677576
+  type: 'test'
+  ...
+# Subtest: mode 2: every stick prompt draws the direction its text states
+ok 7 - mode 2: every stick prompt draws the direction its text states
+  ---
+  duration_ms: 0.213504
+  type: 'test'
+  ...
+# Subtest: mode 3: every stick prompt draws the direction its text states
+ok 8 - mode 3: every stick prompt draws the direction its text states
+  ---
+  duration_ms: 0.141822
+  type: 'test'
+  ...
+# Subtest: mode 4: every stick prompt draws the direction its text states
+ok 9 - mode 4: every stick prompt draws the direction its text states
+  ---
+  duration_ms: 1.756274
+  type: 'test'
+  ...
+# Subtest: structured headline examples
+ok 10 - structured headline examples
+  ---
+  duration_ms: 0.505511
+  type: 'test'
+  ...
+# Subtest: NOW prompts carry the capture window from the application, never an invented duration
+ok 11 - NOW prompts carry the capture window from the application, never an invented duration
+  ---
+  duration_ms: 0.236527
+  type: 'test'
+  ...
+# Subtest: ready/retry/power/rest/trim/switch/press fall into the right kinds
+ok 12 - ready/retry/power/rest/trim/switch/press fall into the right kinds
+  ---
+  duration_ms: 0.382081
+  type: 'test'
+  ...
+# Subtest: a power phase reused for another instruction keeps the engine's own words
+ok 13 - a power phase reused for another instruction keeps the engine's own words
+  ---
+  duration_ms: 0.081528
+  type: 'test'
+  ...
+# Subtest: unknown phases fall back to text with the original wording
+ok 14 - unknown phases fall back to text with the original wording
+  ---
+  duration_ms: 0.054621
+  type: 'test'
+  ...
+# Subtest: experiment-definition steps: operator-timed holds are labelled, never automatic
+ok 15 - experiment-definition steps: operator-timed holds are labelled, never automatic
+  ---
+  duration_ms: 1.925648
+  type: 'test'
+  ...
+# Subtest: P51 R2 steps: EdgeTX settings extracted, safety lines flagged
+ok 16 - P51 R2 steps: EdgeTX settings extracted, safety lines flagged
+  ---
+  duration_ms: 0.617087
+  type: 'test'
+  ...
+# Subtest: SVG always says requested, not measured
+ok 17 - SVG always says requested, not measured
+  ---
+  duration_ms: 0.876244
+  type: 'test'
+  ...
+# Subtest: Q X7 profile contains only the manual's switches with their position counts
+ok 18 - Q X7 profile contains only the manual's switches with their position counts
+  ---
+  duration_ms: 0.386657
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190.294627

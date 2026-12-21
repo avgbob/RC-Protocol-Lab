@@ -1,0 +1,331 @@
+{
+ "controls": [
+  [
+   "aileron",
+   "centred"
+  ],
+  [
+   "elevator",
+   "centred"
+  ],
+  [
+   "rudder",
+   "centred"
+  ],
+  [
+   "throttle",
+   "oneway"
+  ],
+  [
+   "steering",
+   "centred"
+  ],
+  [
+   "trimx",
+   "trim"
+  ],
+  [
+   "sw",
+   "switch3"
+  ],
+  [
+   "btn",
+   "press"
+  ]
+ ],
+ "prompts": [
+  {
+   "phase": "tx_off",
+   "text": "Baseline: switch the TRANSMITTER OFF and the aircraft OFF.  [State now: Transmitter OFF, aircraft OFF.]"
+  },
+  {
+   "phase": "rx_only",
+   "text": "Transmitter OFF. Receiver (aircraft) ON, nothing else changed.  [State now: Transmitter OFF, aircraft ON.]"
+  },
+  {
+   "phase": "link_rest",
+   "text": "All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]"
+  },
+  {
+   "phase": "link_aileron_left",
+   "text": "Move the AILERON stick all the way to the LEFT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_aileron_left",
+   "text": "NOW: Move the AILERON stick all the way to the LEFT (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_aileron_left",
+   "text": "Next: Move the AILERON stick all the way to the LEFT (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_aileron_right",
+   "text": "Move the AILERON stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_aileron_right",
+   "text": "NOW: Move the AILERON stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_aileron_right",
+   "text": "Next: Move the AILERON stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_elevator_left",
+   "text": "Move the ELEVATOR stick all the way FORWARD (stick pushed away from you, end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the ELEVATOR stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_elevator_left",
+   "text": "NOW: Move the ELEVATOR stick all the way FORWARD (stick pushed away from you, end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the ELEVATOR stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_elevator_left",
+   "text": "Next: Move the ELEVATOR stick all the way FORWARD (stick pushed away from you, end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_elevator_right",
+   "text": "Move the ELEVATOR stick all the way BACK (stick pulled towards you, end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the ELEVATOR stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_elevator_right",
+   "text": "NOW: Move the ELEVATOR stick all the way BACK (stick pulled towards you, end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the ELEVATOR stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_elevator_right",
+   "text": "Next: Move the ELEVATOR stick all the way BACK (stick pulled towards you, end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_rudder_left",
+   "text": "Move the RUDDER stick all the way to the LEFT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the RUDDER stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_rudder_left",
+   "text": "NOW: Move the RUDDER stick all the way to the LEFT (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the RUDDER stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_rudder_left",
+   "text": "Next: Move the RUDDER stick all the way to the LEFT (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_rudder_right",
+   "text": "Move the RUDDER stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the RUDDER stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_rudder_right",
+   "text": "NOW: Move the RUDDER stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the RUDDER stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_rudder_right",
+   "text": "Next: Move the RUDDER stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_throttle_half",
+   "text": "Move the THROTTLE stick halfway UP (about half of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the THROTTLE stick held where the last instruction put it.]",
+   "kind": "oneway"
+  },
+  {
+   "phase": "link_throttle_half",
+   "text": "NOW: Move the THROTTLE stick halfway UP (about half of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the THROTTLE stick held where the last instruction put it.]",
+   "kind": "oneway",
+   "now": true
+  },
+  {
+   "phase": "ready_throttle_half",
+   "text": "Next: Move the THROTTLE stick halfway UP (about half of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "oneway"
+  },
+  {
+   "phase": "link_throttle_full",
+   "text": "Move the THROTTLE stick all the way UP (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the THROTTLE stick held where the last instruction put it.]",
+   "kind": "oneway"
+  },
+  {
+   "phase": "link_throttle_full",
+   "text": "NOW: Move the THROTTLE stick all the way UP (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the THROTTLE stick held where the last instruction put it.]",
+   "kind": "oneway",
+   "now": true
+  },
+  {
+   "phase": "ready_throttle_full",
+   "text": "Next: Move the THROTTLE stick all the way UP (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "oneway"
+  },
+  {
+   "phase": "link_steering_left",
+   "text": "Move the STEERING stick all the way to the LEFT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the STEERING stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_steering_left",
+   "text": "NOW: Move the STEERING stick all the way to the LEFT (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the STEERING stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_steering_left",
+   "text": "Next: Move the STEERING stick all the way to the LEFT (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_steering_right",
+   "text": "Move the STEERING stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the STEERING stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_steering_right",
+   "text": "NOW: Move the STEERING stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the STEERING stick held where the last instruction put it.]",
+   "kind": "centred",
+   "now": true
+  },
+  {
+   "phase": "ready_steering_right",
+   "text": "Next: Move the STEERING stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_trimx_away",
+   "text": "The TRIMX control: Press it 4 times in ONE direction, about 1 second apart.  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]",
+   "kind": "trim"
+  },
+  {
+   "phase": "link_trimx_away",
+   "text": "NOW: The TRIMX control: Press it 4 times in ONE direction, about 1 second apart. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]",
+   "kind": "trim",
+   "now": true
+  },
+  {
+   "phase": "ready_trimx_away",
+   "text": "Next: The TRIMX control: Press it 4 times in ONE direction, about 1 second apart. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "trim"
+  },
+  {
+   "phase": "link_trimx_back",
+   "text": "The TRIMX control: Press it 4 times in the OTHER direction, about 1 second apart, so it ends where it started.  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]",
+   "kind": "trim"
+  },
+  {
+   "phase": "link_trimx_back",
+   "text": "NOW: The TRIMX control: Press it 4 times in the OTHER direction, about 1 second apart, so it ends where it started. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]",
+   "kind": "trim",
+   "now": true
+  },
+  {
+   "phase": "ready_trimx_back",
+   "text": "Next: The TRIMX control: Press it 4 times in the OTHER direction, about 1 second apart, so it ends where it started. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "trim"
+  },
+  {
+   "phase": "link_sw_p1",
+   "text": "Move the SW control to position 1 (all the way to one end), and leave it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the SW control held where the last instruction put it.]",
+   "kind": "switch3"
+  },
+  {
+   "phase": "link_sw_p1",
+   "text": "NOW: Move the SW control to position 1 (all the way to one end), and leave it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the SW control held where the last instruction put it.]",
+   "kind": "switch3",
+   "now": true
+  },
+  {
+   "phase": "ready_sw_p1",
+   "text": "Next: Move the SW control to position 1 (all the way to one end), and leave it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "switch3"
+  },
+  {
+   "phase": "link_sw_p2",
+   "text": "Move the SW control to position 2 (the middle), and leave it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the SW control held where the last instruction put it.]",
+   "kind": "switch3"
+  },
+  {
+   "phase": "link_sw_p2",
+   "text": "NOW: Move the SW control to position 2 (the middle), and leave it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the SW control held where the last instruction put it.]",
+   "kind": "switch3",
+   "now": true
+  },
+  {
+   "phase": "ready_sw_p2",
+   "text": "Next: Move the SW control to position 2 (the middle), and leave it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "switch3"
+  },
+  {
+   "phase": "link_sw_p3",
+   "text": "Move the SW control to position 3 (all the way to the other end), and leave it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the SW control held where the last instruction put it.]",
+   "kind": "switch3"
+  },
+  {
+   "phase": "link_sw_p3",
+   "text": "NOW: Move the SW control to position 3 (all the way to the other end), and leave it there until the next instruction. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, the SW control held where the last instruction put it.]",
+   "kind": "switch3",
+   "now": true
+  },
+  {
+   "phase": "ready_sw_p3",
+   "text": "Next: Move the SW control to position 3 (all the way to the other end), and leave it there until the next instruction. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "switch3"
+  },
+  {
+   "phase": "link_btn_press",
+   "text": "The BTN control: Press it briefly and let go. Wait about 2 seconds, then press it briefly once more.  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]",
+   "kind": "press"
+  },
+  {
+   "phase": "link_btn_press",
+   "text": "NOW: The BTN control: Press it briefly and let go. Wait about 2 seconds, then press it briefly once more. (the capture is already running)  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]",
+   "kind": "press",
+   "now": true
+  },
+  {
+   "phase": "ready_btn_press",
+   "text": "Next: The BTN control: Press it briefly and let go. Wait about 2 seconds, then press it briefly once more. Press Record: the recording starts first, then this page says NOW.  [State now: Transmitter and aircraft both ON and bound.]",
+   "kind": "press"
+  },
+  {
+   "phase": "link_aileron_half_left",
+   "text": "Move the AILERON stick halfway to the LEFT (about half of its travel from the centre), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_elevator_half_left",
+   "text": "Move the ELEVATOR stick halfway FORWARD (pushed away from you, about half of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the ELEVATOR stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_aileron_half_right",
+   "text": "Move the AILERON stick halfway to the RIGHT (about half of its travel from the centre), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "link_elevator_half_right",
+   "text": "Move the ELEVATOR stick halfway BACK (pulled towards you, about half of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the ELEVATOR stick held where the last instruction put it.]",
+   "kind": "centred"
+  },
+  {
+   "phase": "retry_aileron_right_1",
+   "text": "Your transmitter was received well, but the recording does not show the control moving. When the page says NOW, move it all the way to the requested position and hold it there until the recording ends. Then record this step again (or continue and keep what was recorded).",
+   "kind": "centred"
+  }
+ ]
+}
