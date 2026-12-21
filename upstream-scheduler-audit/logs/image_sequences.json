@@ -1,0 +1,1532 @@
+[
+ {
+  "name": "HOPDIAG3",
+  "elf_sha256": "b9695580203e9360eeae3937292aefb60ef264162542f219ea5fd7f77788c58b",
+  "elf_bytes": 844920,
+  "bin_sha256": "80665b41374b761d9ce875327d4f5565b91d544373af90d2403255a2bed036dc",
+  "bin_bytes": 48352,
+  "loop": {
+   "loop": "0x800a2e0",
+   "sequence": {
+    "movw_addr": "0x800a342",
+    "window": [
+     [
+      "0x800a332",
+      "bl",
+      "#0x8006188"
+     ],
+     [
+      "0x800a336",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800a338",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800a33c",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a33e",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800a340",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a342",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800a346",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800a348",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800a34a",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800a34c",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800a34e",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800a350",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800a352",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800a35c",
+     "tst.w sb, #0x8000",
+     "beq #0x800a2ee",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG31",
+  "elf_sha256": "b5264240d463ed50c6a1637a2e0c172bee0e956ffea4d8017c3a34a1be5d956b",
+  "elf_bytes": 846112,
+  "bin_sha256": "8635b2c71f821bfac018afd489f8fec63c697177a02b26517cde5f221f54fac4",
+  "bin_bytes": 48336,
+  "loop": {
+   "loop": "0x800a2c8",
+   "sequence": {
+    "movw_addr": "0x800a32a",
+    "window": [
+     [
+      "0x800a31a",
+      "bl",
+      "#0x8006138"
+     ],
+     [
+      "0x800a31e",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800a320",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800a324",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a326",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800a328",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a32a",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800a32e",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800a330",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800a332",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800a334",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800a336",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800a338",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800a33a",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800a344",
+     "tst.w sb, #0x8000",
+     "beq #0x800a2d6",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG31_USB",
+  "elf_sha256": "e804d47f47438d7d02d32250180284f21c4a8b9ffebd8340e6f0752346cb09e3",
+  "elf_bytes": 1027056,
+  "bin_sha256": "7ab9c769cbe607eb674f6406c86fd68b7ecee3785932e30a8e6c68e39679309e",
+  "bin_bytes": 83132,
+  "loop": {
+   "loop": "0x800b350",
+   "sequence": {
+    "movw_addr": "0x800b3b2",
+    "window": [
+     [
+      "0x800b3a2",
+      "bl",
+      "#0x8006f80"
+     ],
+     [
+      "0x800b3a6",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800b3a8",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800b3ac",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800b3ae",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800b3b0",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800b3b2",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800b3b6",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800b3b8",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800b3ba",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800b3bc",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800b3be",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800b3c0",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800b3c2",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800b3cc",
+     "tst.w sb, #0x8000",
+     "beq #0x800b35e",
+     "ldr r3, [pc, #0x68]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG32",
+  "elf_sha256": "82f9ac0db0319cf1cfd8e68dec3048d51dcb5baf8c74960ea31ca8952274baee",
+  "elf_bytes": 855368,
+  "bin_sha256": "2efea88e2e53c13a9d1bdc5ac1a3c1e110df6894c5cc549dce16a2e8c1862b93",
+  "bin_bytes": 49816,
+  "loop": {
+   "loop": "0x800a7b0",
+   "sequence": {
+    "movw_addr": "0x800a812",
+    "window": [
+     [
+      "0x800a802",
+      "bl",
+      "#0x80063d0"
+     ],
+     [
+      "0x800a806",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800a808",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800a80c",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a80e",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800a810",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a812",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800a816",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800a818",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800a81a",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800a81c",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800a81e",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800a820",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800a822",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800a82c",
+     "tst.w sb, #0x8000",
+     "beq #0x800a7be",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG32_USB",
+  "elf_sha256": "79851cfe643c6c9b35c86761c54a3fb7210269f4dfd600776fe2730b7588acf7",
+  "elf_bytes": 1049628,
+  "bin_sha256": "752c1226ac442d65c49769066f5d2e723d00f86038e7a0f8d50d0de4c99695d5",
+  "bin_bytes": 89192,
+  "loop": {
+   "loop": "0x800bfac",
+   "sequence": {
+    "movw_addr": "0x800c00e",
+    "window": [
+     [
+      "0x800bffe",
+      "bl",
+      "#0x8007990"
+     ],
+     [
+      "0x800c002",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800c004",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800c008",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800c00a",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800c00c",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800c00e",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800c012",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800c014",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800c016",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800c018",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800c01a",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800c01c",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800c01e",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800c028",
+     "tst.w sb, #0x8000",
+     "beq #0x800bfba",
+     "ldr r3, [pc, #0x68]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG33",
+  "elf_sha256": "dcaccaa5ba349fdfc4520f62737728f0a963517eab8b4dcc15b4d5269a78e1e1",
+  "elf_bytes": 857336,
+  "bin_sha256": "8eeaa3663bfe543cbfa0759864e1dce4d0af204d9b1774cf96f710b1d10bdfaf",
+  "bin_bytes": 50184,
+  "loop": {
+   "loop": "0x800a91c",
+   "sequence": {
+    "movw_addr": "0x800a97e",
+    "window": [
+     [
+      "0x800a96e",
+      "bl",
+      "#0x80064a8"
+     ],
+     [
+      "0x800a972",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800a974",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800a978",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a97a",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800a97c",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800a97e",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800a982",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800a984",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800a986",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800a988",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800a98a",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800a98c",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800a98e",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800a998",
+     "tst.w sb, #0x8000",
+     "beq #0x800a92a",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG33_USB",
+  "elf_sha256": "0d3a59559319897f99c8855a493148acb4d92dedbfe0cc09d372613a43c5b079",
+  "elf_bytes": 1051580,
+  "bin_sha256": "db8c08b5d2130b391d7334c097f1dcdeb00e874528aed2adec7dfbed5c940fd6",
+  "bin_bytes": 89712,
+  "loop": {
+   "loop": "0x800c14c",
+   "sequence": {
+    "movw_addr": "0x800c1ae",
+    "window": [
+     [
+      "0x800c19e",
+      "bl",
+      "#0x8007a9c"
+     ],
+     [
+      "0x800c1a2",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800c1a4",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800c1a8",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800c1aa",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800c1ac",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800c1ae",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800c1b2",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800c1b4",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800c1b6",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800c1b8",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800c1ba",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800c1bc",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800c1be",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800c1c8",
+     "tst.w sb, #0x8000",
+     "beq #0x800c15a",
+     "ldr r3, [pc, #0x68]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG34",
+  "elf_sha256": "ca96e89915c9403d38435e0c500a21d683892c84ffb09065775889540183639c",
+  "elf_bytes": 891064,
+  "bin_sha256": "91c8862682916997da32745e87b1017a32793c82c59363c4a5f551e508658d53",
+  "bin_bytes": 72028,
+  "loop": {
+   "loop": "0x800ac90",
+   "sequence": {
+    "movw_addr": "0x800acf2",
+    "window": [
+     [
+      "0x800ace2",
+      "bl",
+      "#0x8006788"
+     ],
+     [
+      "0x800ace6",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800ace8",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800acec",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800acee",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800acf0",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800acf2",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800acf6",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800acf8",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800acfa",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800acfc",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800acfe",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800ad00",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800ad02",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800ad0c",
+     "tst.w sb, #0x8000",
+     "beq #0x800ac9e",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG341",
+  "elf_sha256": "930563e8fe1389d98c1e3817a41fbe2b575a2129abe4f2111ea4d7ee18eb802a",
+  "elf_bytes": 893148,
+  "bin_sha256": "2fd40349b853a2fba08c07e63f04e099f118b08a5d85f5df2150c17d51aa4e2b",
+  "bin_bytes": 72412,
+  "loop": {
+   "loop": "0x800ae04",
+   "sequence": {
+    "movw_addr": "0x800ae66",
+    "window": [
+     [
+      "0x800ae56",
+      "bl",
+      "#0x80067c4"
+     ],
+     [
+      "0x800ae5a",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800ae5c",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800ae60",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800ae62",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800ae64",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800ae66",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800ae6a",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800ae6c",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800ae6e",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800ae70",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800ae72",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800ae74",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800ae76",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800ae80",
+     "tst.w sb, #0x8000",
+     "beq #0x800ae12",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG341_USB",
+  "elf_sha256": "91188a68330e7e3bc1653de74b28310234ec9fba9d78945da921e0cf110e3274",
+  "elf_bytes": 1066144,
+  "bin_sha256": "b543dba4876fd94242b6e352382b05190e8aac538d8483d682d399a6b4441a19",
+  "bin_bytes": 93216,
+  "loop": {
+   "loop": "0x800cc4c",
+   "sequence": {
+    "movw_addr": "0x800ccae",
+    "window": [
+     [
+      "0x800cc9e",
+      "bl",
+      "#0x80083c8"
+     ],
+     [
+      "0x800cca2",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800cca4",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800cca8",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800ccaa",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800ccac",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800ccae",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800ccb2",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800ccb4",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800ccb6",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800ccb8",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800ccba",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800ccbc",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800ccbe",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800ccc8",
+     "tst.w sb, #0x8000",
+     "beq #0x800cc5a",
+     "ldr r3, [pc, #0x68]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG34_USB",
+  "elf_sha256": "8c065f99bcdfc5bdd3f098ae6c1af5c5ef13b622230e2b9228e4a1ab68d15563",
+  "elf_bytes": 1061060,
+  "bin_sha256": "375df0b3e2b547560d53730ba8dfbaac6333156556d7936f1bb19f275aab5acc",
+  "bin_bytes": 91928,
+  "loop": {
+   "loop": "0x800c840",
+   "sequence": {
+    "movw_addr": "0x800c8a2",
+    "window": [
+     [
+      "0x800c892",
+      "bl",
+      "#0x80080f4"
+     ],
+     [
+      "0x800c896",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800c898",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800c89c",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800c89e",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800c8a0",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800c8a2",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800c8a6",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800c8a8",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800c8aa",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800c8ac",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800c8ae",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800c8b0",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800c8b2",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800c8bc",
+     "tst.w sb, #0x8000",
+     "beq #0x800c84e",
+     "ldr r3, [pc, #0x68]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "HOPDIAG3_USB",
+  "elf_sha256": "a4dbcfcd08c5a7cd9a9dab26c08b39a0c3b53243f91b7124619078940953002e",
+  "elf_bytes": 1026096,
+  "bin_sha256": "94ca9c03a8b261a775ff775a55e28bcd5219c33c85228b447bfc3c6cfc9d24c9",
+  "bin_bytes": 83156,
+  "loop": {
+   "loop": "0x800b35c",
+   "sequence": {
+    "movw_addr": "0x800b3be",
+    "window": [
+     [
+      "0x800b3ae",
+      "bl",
+      "#0x8006fc8"
+     ],
+     [
+      "0x800b3b2",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x800b3b4",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x800b3b8",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800b3ba",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x800b3bc",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x800b3be",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x800b3c2",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x800b3c4",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x800b3c6",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x800b3c8",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x800b3ca",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x800b3cc",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x800b3ce",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x800b3d8",
+     "tst.w sb, #0x8000",
+     "beq #0x800b36a",
+     "ldr r3, [pc, #0x68]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "V11REF",
+  "elf_sha256": "142e4adde228f5d6f70f861bb2b67c5c0b3c8bca8f91b630a3faf636b52e55d5",
+  "elf_bytes": 1183644,
+  "bin_sha256": "c47958a66827f7354a88a8c58f958809302f42d0460d2cdb738d9bc67eafa14d",
+  "bin_bytes": 117700,
+  "loop": {
+   "loop": "0x801a284",
+   "sequence": {
+    "movw_addr": "0x801a2e6",
+    "window": [
+     [
+      "0x801a2d6",
+      "bl",
+      "#0x8003750"
+     ],
+     [
+      "0x801a2da",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x801a2dc",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x801a2e0",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x801a2e2",
+      "add",
+      "r2, sb"
+     ],
+     [
+      "0x801a2e4",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x801a2e6",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x801a2ea",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x801a2ec",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x801a2ee",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x801a2f0",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x801a2f2",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x801a2f4",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x801a2f6",
+      "lsls",
+      "r1, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r1, r4, #0x10",
+     "bpl #0x801a300",
+     "tst.w sb, #0x8000",
+     "beq #0x801a292",
+     "ldr r3, [pc, #0x64]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "R2",
+  "elf_sha256": "ab1555cfea1f033ad51914767c83371abe2e7c21e9ea10b5ea40009116d98905",
+  "elf_bytes": 916644,
+  "bin_sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+  "bin_bytes": 63060,
+  "loop": {
+   "loop": "0x8006f64",
+   "sequence": {
+    "movw_addr": "0x8006fca",
+    "window": [
+     [
+      "0x8006fba",
+      "bl",
+      "#0x8002914"
+     ],
+     [
+      "0x8006fbe",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x8006fc0",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x8006fc4",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x8006fc6",
+      "add",
+      "r2, r6"
+     ],
+     [
+      "0x8006fc8",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x8006fca",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x8006fce",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x8006fd0",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x8006fd2",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x8006fd4",
+      "subs",
+      "r4, r4, r3"
+     ],
+     [
+      "0x8006fd6",
+      "uxth",
+      "r4, r4"
+     ],
+     [
+      "0x8006fd8",
+      "cpsie",
+      "i"
+     ],
+     [
+      "0x8006fda",
+      "lsls",
+      "r0, r4, #0x10"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": true,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": false,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r0, r4, #0x10",
+     "bpl #0x8006fe2",
+     "lsls r1, r6, #0x10",
+     "bpl #0x8006f74",
+     "ldr r3, [pc, #0x90]",
+     "ldrb r3, [r3]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "TFIX1_LAB_NOT_UPSTREAM",
+  "elf_sha256": "67962d451493fbee081123abf86079a9397857222c6599dd32052c6146486d4d",
+  "elf_bytes": 916672,
+  "bin_sha256": null,
+  "bin_bytes": null,
+  "loop": {
+   "loop": "0x8006f64",
+   "sequence": {
+    "movw_addr": "0x8006fc4",
+    "window": [
+     [
+      "0x8006fb2",
+      "bic",
+      "r3, r3, #8"
+     ],
+     [
+      "0x8006fb6",
+      "strb",
+      "r3, [r7]"
+     ],
+     [
+      "0x8006fb8",
+      "uxth",
+      "r6, r6"
+     ],
+     [
+      "0x8006fba",
+      "bl",
+      "#0x8002914"
+     ],
+     [
+      "0x8006fbe",
+      "cpsid",
+      "i"
+     ],
+     [
+      "0x8006fc0",
+      "mov.w",
+      "r3, #0x40000000"
+     ],
+     [
+      "0x8006fc4",
+      "movw",
+      "r2, #0x1e5d"
+     ],
+     [
+      "0x8006fc8",
+      "str",
+      "r2, [r3, #0x10]"
+     ],
+     [
+      "0x8006fca",
+      "ldr",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x8006fcc",
+      "add",
+      "r2, r6"
+     ],
+     [
+      "0x8006fce",
+      "str",
+      "r2, [r3, #0x34]"
+     ],
+     [
+      "0x8006fd0",
+      "ldr",
+      "r4, [r3, #0x34]"
+     ],
+     [
+      "0x8006fd2",
+      "ldr",
+      "r3, [r3, #0x24]"
+     ],
+     [
+      "0x8006fd4",
+      "subs",
+      "r4, r4, r3"
+     ]
+    ],
+    "ccr_store_then_movw_0x1e5d_then_sr_store": false,
+    "late_test_is_sign_bit_and_period_high_bit": true,
+    "diff_zero_is_its_own_late_path": true,
+    "following": [
+     "str r2, [r3, #0x10]",
+     "ldr r2, [r3, #0x34]",
+     "add r2, r6",
+     "str r2, [r3, #0x34]",
+     "ldr r4, [r3, #0x34]",
+     "ldr r3, [r3, #0x24]",
+     "subs r4, r4, r3",
+     "uxth r4, r4",
+     "cpsie i",
+     "lsls r0, r4, #0x10",
+     "bpl #0x8007070",
+     "lsls r1, r6, #0x10"
+    ]
+   }
+  }
+ }
+]

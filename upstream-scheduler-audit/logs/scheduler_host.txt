@@ -1,0 +1,57 @@
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+---
+upstream scheduler host model
+uint16 microsecond return, shifted into timer ticks
+  4000 us -> 8000 ticks                                PASS
+  16384 us -> 32768 ticks (late detect disables)       PASS
+  20000 us -> 40000 ticks                              PASS
+  32767 us -> 65534 ticks                              PASS
+  32768 us -> 0 ticks (shift overflow)                 PASS
+  53460 us (FrSkyV bind) -> 41384 ticks                PASS
+  65535 us (IKEA) -> 65534 ticks                       PASS
+  FrSkyV scheduled interval is 20692 us                PASS
+without the 0x8000 guard a 20000 us period would look already due
+  stock guard does not call a future 19.5 ms wait late PASS
+  naive signed test would                              PASS
+normal 4000 us, work 200 us, across the counter wrap
+  EDGE/STOCK intervals==8000                           PASS
+  EDGE/TFIX intervals==8000                            PASS
+  EDGE/ELAPSED intervals==8000                         PASS
+  LEVEL/STOCK intervals==8000                          PASS
+  LEVEL/TFIX intervals==8000                           PASS
+  LEVEL/ELAPSED intervals==8000                        PASS
+callback work equals the returned period (diff == 0 at the sample)
+  info EDGE STOCK lost=1 diff=0 interval=67536
+  EDGE STOCK loses one revolution                      PASS
+  EDGE TFIX does not lose it                           PASS
+  EDGE ELAPSED does not lose it                        PASS
+  info LEVEL STOCK lost=0 diff=0 interval=2000
+  LEVEL STOCK does not lose it (flag reasserts)        PASS
+  LEVEL TFIX does not lose it                          PASS
+match tick falls in the movw between the CCR store and the SR store
+  info EDGE STOCK lost=1 diff=0 flag=0
+  EDGE STOCK straddle loses a revolution               PASS
+  EDGE TFIX straddle does not                          PASS
+  info LEVEL STOCK lost=0 diff=0 flag=1
+  LEVEL STOCK straddle does not (reassert while equal) PASS
+short period overrun by 50 us takes the immediate path, no extra revolution
+  EDGE/STOCK immediate and interval==work              PASS
+  EDGE/TFIX immediate and interval==work               PASS
+  LEVEL/STOCK immediate and interval==work             PASS
+  LEVEL/TFIX immediate and interval==work              PASS
+period 20000 us = 40000 ticks (high bit set)
+  EDGE STOCK waits the long remainder                  PASS
+  EDGE TFIX also waits (guard unchanged)               PASS
+  EDGE ELAPSED waits when not overrun                  PASS
+  info EDGE long-overrun STOCK lost=1 interval=105536 diff=65336 late=0
+  STOCK long overrun loses a revolution (both semantics) PASS
+  EDGE TFIX long overrun still loses                   PASS
+  EDGE ELAPSED long overrun does not                   PASS
+  LEVEL STOCK waits the long remainder                 PASS
+  LEVEL TFIX also waits (guard unchanged)              PASS
+  LEVEL ELAPSED waits when not overrun                 PASS
+  info LEVEL long-overrun STOCK lost=1 interval=105536 diff=65336 late=0
+  STOCK long overrun loses a revolution (both semantics) PASS
+  LEVEL TFIX long overrun still loses                  PASS
+  LEVEL ELAPSED long overrun does not                  PASS
+failures 0
