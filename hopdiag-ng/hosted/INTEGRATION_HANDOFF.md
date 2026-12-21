@@ -67,7 +67,7 @@ Not a pass:
 
 - `hopdiag-usb-audit/run_all.sh` and the ELF `nm` tests were not run. `GCC_BIN` and `BOARD` are unset. The combined script treats that skip as a failure. This sandbox does not. It is not a firmware pass and not a reference-hash pass.
 - `p51-v13/verify_stage6.py` exited because `/tmp/DIY-Multiprotocol-TX-Module` is not present. The repo was not cloned.
-- `tools/build_review_packages.py --check` matches `usbctl-comparative`, `timing-instrumentation`, and `hosted-security` after the manifests were regenerated from this tree. `built_from_commit` in those manifests is `9626d6c9a78ab3c0c88a7d07aa6f20ee013776d5`, the commit before the manifest update. The check compares file hashes, not that field. Regenerating the manifest is not a new review.
+- `tools/build_review_packages.py --check` is expected to match on the following commit, which updates only `review-packages/*/MANIFEST.json` and does not change `hopdiag-ng/hosted` or `contracts`. `built_from_commit` in those manifests is the parent of that commit. The check compares file hashes, not that field. Regenerating the manifest is not a new review. An earlier check failed after this handoff was saved inside `hopdiag-ng/hosted`, because that directory is one of the hashed trees.
 - Docker is not installed here. `compose-smoke.sh` was not executed on this machine.
 
 ## Negative coverage that now runs inside `test_hosted_api.py`
