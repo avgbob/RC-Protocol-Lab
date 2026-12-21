@@ -1,0 +1,104 @@
+{
+ "source": "A048 re-sampled into two simulated receivers",
+ "bounds": {
+  "timestamp_error_us": {
+   "value": 100,
+   "validated": false,
+   "provenance": "assumption covering the A048 single-receiver A0 grid residual range -98..+76 us (a048_grid_residuals.json, a0_sequence_context.json); two-receiver error unmeasured"
+  },
+  "drift_bound_ppm": {
+   "value": 200,
+   "validated": false,
+   "provenance": "assumption; preserved transcripts show device-vs-host rates of -47..+12 ppm (host_latency_investigation.json); receiver-vs-receiver rate unmeasured"
+  }
+ },
+ "rows": [
+  {
+   "receiver_side_wander_us": 0,
+   "loss": 0.0,
+   "trials": 300,
+   "statuses": {
+    "conditional": 300
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 197.7
+  },
+  {
+   "receiver_side_wander_us": 0,
+   "loss": 0.1,
+   "trials": 300,
+   "statuses": {
+    "conditional": 207,
+    "ambiguous": 93
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 200.0
+  },
+  {
+   "receiver_side_wander_us": 0,
+   "loss": 0.29,
+   "trials": 300,
+   "statuses": {
+    "ambiguous": 228,
+    "conditional": 72
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 199.6
+  },
+  {
+   "receiver_side_wander_us": 0,
+   "loss": 0.5,
+   "trials": 300,
+   "statuses": {
+    "ambiguous": 271,
+    "conditional": 29
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 202.8
+  },
+  {
+   "receiver_side_wander_us": 90,
+   "loss": 0.0,
+   "trials": 300,
+   "statuses": {
+    "conditional": 300
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 197.2
+  },
+  {
+   "receiver_side_wander_us": 90,
+   "loss": 0.1,
+   "trials": 300,
+   "statuses": {
+    "ambiguous": 105,
+    "conditional": 195
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 199.2
+  },
+  {
+   "receiver_side_wander_us": 90,
+   "loss": 0.29,
+   "trials": 300,
+   "statuses": {
+    "ambiguous": 218,
+    "conditional": 82
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 199.4
+  },
+  {
+   "receiver_side_wander_us": 90,
+   "loss": 0.5,
+   "trials": 300,
+   "statuses": {
+    "ambiguous": 283,
+    "conditional": 17
+   },
+   "accepted_intervals_missing_truth": 0,
+   "median_uncertainty_us": 200.9
+  }
+ ],
+ "note": "software ground truth; no status can be valid because no bound is validated"
+}

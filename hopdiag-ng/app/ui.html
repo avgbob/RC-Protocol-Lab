@@ -301,9 +301,9 @@ function alignView(al){if(!al)return `<p class="small mut" data-align-status="no
  <dt>Transmission identity</dt><dd>${ti.established?`established for ${esc(ti.pairs)} pair(s) by ${esc(ti.basis)}`:"not established"}</dd>
  <dt>Alias exclusion</dt><dd>${esc(ae.status||"none")}${ae.feasible_slot_shifts?` · feasible slot shifts ${esc(ae.feasible_slot_shifts.join(", "))}`:""}${ae.reason?` · ${esc(ae.reason)}`:""}</dd>
  <dt>Clock offset</dt><dd data-align-offset>${off}</dd><dt>Drift</dt><dd data-align-drift>${drift}</dd>
- <dt>Validity</dt><dd data-align-validity>${v.intervals_us.length?v.intervals_us.map(x=>`${esc(x[0])}–${esc(x[1])} µs`).join("; ")+" (receiver-1 clock, no extrapolation)":"none"}</dd>
- <dt>Competing correspondences</dt><dd>${esc((al.competing_candidates||[]).length)}</dd></dl>
- ${(al.conditions||[]).length?`<p class="small"><b>Conditional on unvalidated inputs:</b> ${al.conditions.map(c=>`${esc(c.input)} = ${esc(c.value)} (${esc(c.provenance)})`).join("; ")}</p>`:""}
+ <dt>Validity</dt><dd data-align-validity>${!v.intervals_us.length?"none":(v.intervals_us.length>4?`${esc(v.intervals_us.length)} anchored intervals between ${esc(v.intervals_us[0][0])} and ${esc(v.intervals_us[v.intervals_us.length-1][1])} µs; gaps between them are not covered`:v.intervals_us.map(x=>`${esc(x[0])}–${esc(x[1])} µs`).join("; "))+(v.intervals_us.length?" (receiver-1 clock, no extrapolation)":"")}</dd>
+ <dt>Competing correspondences</dt><dd>${al.candidate_pairs&&!(al.competing_candidates||[]).length?`${esc(al.candidate_pairs)} candidate pairs (too many to enumerate)`:`${esc((al.competing_candidates||[]).length)} candidate offset cluster(s)`}</dd></dl>
+ ${(al.conditions||[]).length?`<p class="small"><b>${["valid","conditional"].includes(st)?"Conditional on unvalidated inputs":"Declared inputs (unvalidated)"}:</b> ${al.conditions.map(c=>`${esc(c.input)} = ${esc(c.value)} (${esc(c.provenance)})`).join("; ")}</p>`:""}
  ${alignTimelines(al)}${raw("alignment result",al)}</section>`;}
 async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);const {collections}=await api("collections");
  const key=`hdng-experiment-session-${id}`;let liveRef=localStorage.getItem(key);
