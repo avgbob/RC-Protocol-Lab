@@ -78,6 +78,57 @@ class Selftest(unittest.TestCase):
         self.assertEqual(r.returncode, 2); self.assertIn("selftest only", r.stderr)
 
 
+class TimingStages(unittest.TestCase):
+    """Instrumented timing stages (TIMING_INSTRUMENTATION.md): self-test passes, lost compares are caught on TFIX1-TI,
+    the detector must agree with the A0-interval method on R2-TI, and every launcher/tool/image hash agrees."""
+
+    def test_all_timing_stages_pass_selftest(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = run("--selftest", "--stage", "timing-all", "--out", d)
+            self.assertEqual(r.returncode, 0, r.stdout[-2000:])
+            for s in V.TI_STAGES:
+                res = json.loads(next(Path(d).glob(f"{s}/result_*.json")).read_text())
+                self.assertEqual(res["verdict"], "PASS", s)
+
+    def test_lost_compares_fail_tfix1_ti_and_are_counted_on_r2_ti(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = run("--selftest", "--stage", "ti-tfix1", "--selftest-wraps", "0.054", "--out", d)
+            self.assertNotEqual(r.returncode, 0)
+            res = json.loads(next(Path(d).glob("ti-tfix1/result_*.json")).read_text())
+            self.assertEqual(next(c for c in res["checks"] if c["id"] == "M8")["verdict"], "FAIL")
+        with tempfile.TemporaryDirectory() as d:
+            r = run("--selftest", "--stage", "ti-r2", "--selftest-wraps", "0.054", "--out", d)
+            self.assertEqual(r.returncode, 0, r.stdout[-2000:])
+            res = json.loads(next(Path(d).glob("ti-r2/result_*.json")).read_text())
+            self.assertGreater(res["data"]["ti_load"]["long_gaps"], 100)
+
+    def test_analyser_on_handwritten_records(self):
+        """ti_analyse on hand-written records: windows, cycles to us, signed margin ticks to us."""
+        lines = []
+        for k in range(3):
+            lines += [f"P,{10*k},{1000000*k},LOG_TIMING,230,400,40,", f"P,{10*k+1},{1000000*k},TI_SVC,16600,16000,100,",
+                      f"P,{10*k+2},{1000000*k},TI_MARGIN,2400,0,0,", f"P,{10*k+3},{1000000*k},TI_ISR,0,0,0,",
+                      f"P,{10*k+4},{1000000*k},TI_CB,0,1145520,0,00000000", f"P,{10*k+5},{1000000*k},TI_INFO,1,72000000,1,"]
+        a = V.ti_analyse(lines)
+        self.assertEqual(a["windows"], 3); self.assertEqual(a["long_gaps"], 0)
+        self.assertAlmostEqual(a["svc_wall_max_us"], 230.56, places=1); self.assertEqual(a["margin_min_us"], 1200)
+
+    def test_launcher_package_and_tool_hashes_agree(self):
+        import re
+        ps1 = (ROOT / "host/Run-Validation.ps1").read_text()
+        rows = dict((m[0].lower(), (m[1], m[2], int(m[3]))) for m in
+                    re.findall(r'"([A-Z0-9-]+)"\s*=\s*@\{ File = "([^"]+)";\s*Sha = "([0-9a-f]{64})"; Bytes = (\d+) \}', ps1))
+        self.assertEqual(set(rows), set(V.IMAGES))
+        for stage, (name, sha, size) in V.IMAGES.items():
+            self.assertEqual(rows[stage], (name, sha, size), stage)
+        vj = json.loads((ROOT / "fw/images/timing/variants.json").read_text())
+        by = {r["binary"]: r for r in vj}
+        for s in V.TI_STAGES:
+            name, sha, size = V.IMAGES[s]
+            self.assertEqual((by[name]["sha256"], by[name]["bytes"]), (sha, size), s)
+        self.assertIn("ValidateSet(\"USBCTL1\", \"TFIX1\", \"TI-R2\", \"TI-TFIX1\", \"TI-USBCTL2\")", ps1)
+
+
 class SupersededImage(unittest.TestCase):
     def test_c1_module_is_refused_before_anything_is_armed(self):
         import io

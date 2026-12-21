@@ -25,6 +25,24 @@ class Release(unittest.TestCase):
             self.assertEqual(sg["optionName"], "OPTION_OPTION")
 
 
+class TimingImages(unittest.TestCase):
+    def test_instrumented_images_rebuild_and_differ_only_by_instrumentation(self):
+        """fw/images/timing (R2-TI, TFIX1-TI, USBCTL2-TI) rebuild byte-identically; measurement only, never candidates."""
+        out = Path(tempfile.mkdtemp())
+        subprocess.run([sys.executable, str(ROOT / "fw/build_variants.py"), "--board", A.board, "--gcc", A.gcc, "--out", str(out),
+                        "--only", "r2-ti", "tfix-ti", "ctl-ti"], check=True, capture_output=True)
+        want = json.loads((ROOT / "fw/images/timing/variants.json").read_text())
+        self.assertEqual(sorted(r["variant"] for r in want), ["ctl-ti", "r2-ti", "tfix-ti"])
+        for r in want:
+            img = ROOT / "fw/images/timing" / r["image_dir"] / r["binary"]
+            self.assertEqual(hashlib.sha256(img.read_bytes()).hexdigest(), r["sha256"])
+            self.assertEqual((out / r["variant"] / r["binary"]).read_bytes(), img.read_bytes(), r["variant"])
+            prov = json.loads((ROOT / "fw/images/timing" / r["image_dir"] / "BENCH_PROVENANCE.json").read_text())
+            self.assertEqual(prov["sha256"], r["sha256"]); self.assertEqual(prov["hardware_validation"], "not performed")
+            self.assertTrue(prov["source_tree_clean"])
+            self.assertIn("MEASUREMENT ONLY", r["status"])
+
+
 class SupersededC1(unittest.TestCase):
     def test_c1_preserved_and_rebuilds_from_its_source_commit(self):
         """USBCTL1 c1 (510b8ec1) stays committed unchanged and rebuilds bit-exact from git ac04210's control source,

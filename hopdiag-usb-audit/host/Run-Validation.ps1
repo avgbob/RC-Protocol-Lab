@@ -3,11 +3,13 @@
 #   .\Run-Validation.ps1 -SelfTest                 offline rehearsal of both stages against the protocol model
 #   .\Run-Validation.ps1 -Stage USBCTL1 -Port COM4  after flashing the USBCTL1 image
 #   .\Run-Validation.ps1 -Stage TFIX1   -Port COM4  after flashing the TFIX1 image
+#   .\Run-Validation.ps1 -Stage TI-R2 | TI-TFIX1 | TI-USBCTL2 -Port COM4   instrumented timing builds (measurement only;
+#                                                  passive, nothing is sent to the module; see TIMING_INSTRUMENTATION.md)
 #
 # Both stages write into the same .\validation folder; the last run leaves .\validation\P51-validation-evidence.zip,
 # the single file to return. Uses the bundled pyserial: no pip install. Procedure: HARDWARE_VALIDATION_PLAN.md.
 param(
-    [ValidateSet("USBCTL1", "TFIX1")][string]$Stage,
+    [ValidateSet("USBCTL1", "TFIX1", "TI-R2", "TI-TFIX1", "TI-USBCTL2")][string]$Stage,
     [string]$Port = "",
     [switch]$SelfTest,
     [string]$Out = ".\validation"
@@ -17,6 +19,9 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $images = @{
     "USBCTL1" = @{ File = "P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"; Bytes = 67916 }   # stage USBCTL1 runs the USBCTL2 image
     "TFIX1"   = @{ File = "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";   Sha = "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b"; Bytes = 63076 }
+    "TI-R2"      = @{ File = "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";         Sha = "20f286c9062d6b46bb418aa3704d5b833d6866f4074c8b5e5f1aad7a52fe80f9"; Bytes = 63708 }
+    "TI-TFIX1"   = @{ File = "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";   Sha = "7a81a75e2d597a916eba26e99acbf7fb8b2278d01cf67e9c56dc03d3ff26c7d0"; Bytes = 63708 }
+    "TI-USBCTL2" = @{ File = "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd"; Bytes = 68564 }
 }
 
 # Python 3: the py launcher first, then python on PATH.
@@ -32,15 +37,20 @@ if (-not (Test-Path $tool)) { $tool = Join-Path $here "p51_validation.py" }   # 
 
 if ($SelfTest) {
     & $python @pyArgs $tool --selftest --stage all --out "$Out-selftest"
+    $c1 = $LASTEXITCODE
+    & $python @pyArgs $tool --selftest --stage timing-all --out "$Out-selftest-timing"
+    if ($c1 -ne 0) { exit $c1 }
     exit $LASTEXITCODE
 }
-if (-not $Stage) { Write-Host "Give -Stage USBCTL1 or -Stage TFIX1 (or -SelfTest)." -ForegroundColor Red; exit 2 }
+if (-not $Stage) { Write-Host "Give -Stage USBCTL1, TFIX1, TI-R2, TI-TFIX1 or TI-USBCTL2 (or -SelfTest)." -ForegroundColor Red; exit 2 }
 if ($Port -notmatch '^COM\d{1,3}$') { Write-Host "Give -Port COMn (Device Manager > Ports)." -ForegroundColor Red; exit 2 }
 
 # The image you flashed must be exactly this one.
 $img = $images[$Stage]
 $path = @((Join-Path $here "images\$($img.File)"), (Join-Path $here "..\fw\images\ctl-on-c2\$($img.File)"),
-          (Join-Path $here "..\fw\images\tfix\$($img.File)")) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          (Join-Path $here "..\fw\images\tfix\$($img.File)"), (Join-Path $here "..\fw\images\timing\r2-ti\$($img.File)"),
+          (Join-Path $here "..\fw\images\timing\tfix-ti\$($img.File)"),
+          (Join-Path $here "..\fw\images\timing\ctl-ti\$($img.File)")) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $path) { Write-Host "Image $($img.File) not found next to this script." -ForegroundColor Red; exit 2 }
 $sha = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
 $len = (Get-Item $path).Length

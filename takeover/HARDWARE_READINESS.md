@@ -4,10 +4,11 @@
 
 The offline evidence is complete. What blocks hardware is the review process, not a known defect:
 1. **Separate review not done (blocking).** The same session designed, implemented and verified USBCTL2. It also continued the interrupted independent session. The operator's rule applies: no firmware is accepted on that basis. A separate reviewer (a fresh session or a human) must review the items below.
-2. **Timing instrumentation decision (blocking for timing acceptance only).**
-   - The bench session measures service execution time and a guaranteed **lower bound** on callback margin (1,500 µs guard − service max).
-   - A direct per-call deadline margin and the interrupt share need the instrumented builds (`P51_TIMING_INSTR`, IV D-10). Those add an instrumented variant of R2, TFIX1 and USBCTL2 each.
-   - Not built yet: the operator decides whether the first bench session waits for them.
+2. **Timing instrumentation: resolved offline (2026-12-21).**
+   - The instrumented builds exist: R2-TI `20f286c9…`, TFIX1-TI `7a81a75e…`, USBCTL2-TI `3ab1641f…` (`takeover/timing/TIMING_INSTRUMENTATION.md`).
+   - They measure per-call deadline margin, service wall and exclusive time, USART2 interrupt share and lost compares directly.
+   - They are steps T1–T3 of the one bench session. They are measurement builds, not candidates, and they do not change this verdict.
+   - Like the rest of the session, they need the operator's authorization to operate hardware.
 
 ## Images
 

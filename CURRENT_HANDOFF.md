@@ -23,6 +23,18 @@
   - The R2 baseline is recomputed from the preserved raw capture.
   - Offline rehearsal passes, and negative controls catch R2-rate wraps and missing confirmations.
   - **Waiting on the operator's bench session.**
+- **Instrumented timing builds (2026-12-21, authorized 11:06; task #11):** done offline. See `takeover/timing/TIMING_INSTRUMENTATION.md`.
+  - R2-TI `20f286c9…`, TFIX1-TI `7a81a75e…` and USBCTL2-TI `3ab1641f…` measure four things with DWT/TIMER2 and report them as five `TI_*` records per second, from a snapshot taken at `LOG_TIMING`:
+    - service wall and exclusive time;
+    - callback margin at service exit;
+    - USART2 RX interrupt share;
+    - lost compares, as RF-callback gaps of 30 ms or more.
+  - The references are preserved: with the option off, R2, TFIX1 and USBCTL2 rebuild byte-identical (asserted).
+  - Compiled diff: only `p51_service`, `p51_note_callback` and the USART2 handler change; `loop()`, `SGF22_callback()` and all radio code are unchanged.
+  - Probe cost in the emulator: 18 instructions at RF-callback entry (≤ 0.5 µs) and about 45 per service call.
+  - The emulated test on the compiled ELFs passes and is mutation-checked: 7 effective mutants, all caught.
+  - The validation tool has passive stages `TI-R2`, `TI-TFIX1` and `TI-USBCTL2` (checks M1–M10), merged into the one bench session as steps T1–T3. That session now has five flashes, all awaiting authorization.
+  - This answers IV D-10: the instrumented builds exist, so the timing measurement no longer blocks the session design.
 - **Recovery (2026-12-21):** the operator restored `codex/p51-v13-experiment` (head `1b00123`; `779115b` and `f766ad6` verified ancestors) and the original stock-ID image (`5c2772aa…`, hash verified, at `1b00123:p51-v13/dist/`).
   - Reconciled in `takeover/P51_V13_EXPERIMENT_RECONCILIATION.md`.
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
@@ -60,9 +72,9 @@ The independent review's first statement, "the GUI does not use the protocol", w
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `4cd6f6afbaecadf63c281c5b56f2d9cc71682f156a63fb2a3749b579a100ff21` | 297,545 | 27 files; manifest; extracted self-test both stages PASS (Linux) |
-| `dist/RC-Protocol-Lab-GUI-review.zip` | `26d3a7dfd2584fd5b36d59744fb43e1fc31067403aac7ec567b36680716c99f0` | 16,222,040 | 2,250 authenticated files; extracted browser flow PASS (Linux); no c1 image |
-| `hopdiag-usb-audit/host/Run-Validation.ps1` | `15e3819c56eea113889f1a76a0e34a4d1d2dd0affe3e02102e3d6d158c82c77d` | | not run: no PowerShell here |
+| `dist/P51-Hardware-Validation-Package.zip` | `9957c219f4a8f66e25caa6a132e4be4c730ec9f5d20fa07a0c6fa776b3c1c547` | 459,579 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
+| `dist/RC-Protocol-Lab-GUI-review.zip` | `0c85c68a21fa1576c8f79e1b07df5b8c181958d8b71d59b6bcba31669296a8a7` | 16,243,520 | issue #4 build: 2,259 files; extracted browser flow PASS (Linux); its copy of the validation plan predates the TI stages (rebuilt after UX integration, #13) |
+| `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |
 
 ## Reference images (full hashes in TAKEOVER_AUDIT §4)
@@ -74,6 +86,9 @@ The independent review's first statement, "the GUI does not use the protocol", w
 | USBCTL2 | `5a45c491` | 67,916 | candidate; separate review pending |
 | TFIX1 | `b3be0d35` | 63,076 | bench-only; HW pending |
 | Codex P51_CTRL_1 | `769b51ad` | 66,696 | **superseded** (TAKEOVER-D2); kept, not offered |
+| R2-TI | `20f286c9` | 63,708 | instrumented, measurement only (`fw/images/timing/`) |
+| TFIX1-TI | `7a81a75e` | 63,708 | instrumented, measurement only |
+| USBCTL2-TI | `3ab1641f` | 68,564 | instrumented, measurement only; no TFIX1 in it |
 
 ## Baseline test results (Linux, 2026-12-21)
 
@@ -104,9 +119,10 @@ python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
 
 ## Exact next steps
 
-1. **Separate reviewer:** review USBCTL2 (`takeover/HARDWARE_READINESS.md`). **Operator:** decide whether the first bench session waits for the instrumented timing builds (IV D-10). Only then run the bench session in `HARDWARE_VALIDATION_PLAN.md`. No combined USBCTL2+TFIX1 image until both pass separately.
-2. Offline meanwhile: §6 edge-case to test mapping (U2); Milestone E per-parameter table for the 11 SGF22 parameters (`op_slot_us` and `bind_identity` need safety review); integrate the `antigravity/hopdiag-qa` Windows findings.
-3. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
+1. **Separate reviewer:** review USBCTL2 (`takeover/HARDWARE_READINESS.md`). The instrumented builds now exist (IV D-10), and the plan's steps T1–T3 use them. Any bench step needs the operator's authorization; T1, T2 and B do not depend on the USBCTL2 review. No combined USBCTL2+TFIX1 image until both pass separately.
+2. Next offline work, in order: #12 reviewer handoff and DTR-race guarantees (including the `emu_service.py` `_avail` stub); #13 UX integration; #14 two-receiver alignment; #15 Milestone E; #17 Grok contract; #16 research.
+3. Older items: §6 edge-case to test mapping (U2); Milestone E per-parameter table for the 11 SGF22 parameters (`op_slot_us` and `bind_identity` need safety review); integrate the `antigravity/hopdiag-qa` Windows findings.
+4. §6 edge-case to test mapping (U2). The timing criteria table (§17) is now in HARDWARE_VALIDATION_PLAN (U4*, T*, M*).
 
 ## Status-document map (§24)
 
