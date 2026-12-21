@@ -13,7 +13,7 @@ const store = {get(k, d) {try {return JSON.parse(localStorage.getItem("pl." + k)
 /* ------------------------------------------------------------------ state (survives preset/concept switches) */
 const S = {
   concept: new URLSearchParams(location.search).get("concept") || store.get("concept", "a"),
-  theme: new URLSearchParams(location.search).get("theme") || store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  theme: new URLSearchParams(location.search).get("theme") || store.get("theme", "dark"),
   preset: new URLSearchParams(location.search).get("preset") || store.get("preset", "research"),
   project: store.get("project", "P-ALIGN"),
   inv: {view: "list", kind: "all", q: ""},
@@ -61,6 +61,7 @@ function chrome(r) {
    <div class="grow"></div>
    <div class="search" role="button" tabindex="0" id="opensearch">${ic("i-search", "s")}<span class="lbl">Search or run a command</span><span class="kbd">Ctrl K</span></div>
    <div class="preset" role="group" aria-label="Workspace preset">${["learn", "workbench", "research"].map(x => `<button data-preset="${x}" aria-pressed="${S.preset === x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div>
+   <button class="btn themebtn" id="themebtn" aria-pressed="${S.theme === "light"}" title="Switch to ${S.theme === "dark" ? "light" : "dark"} theme (Shift+T)">${S.theme === "dark" ? "Light" : "Dark"}</button>
    <div class="run" aria-live="polite"><span class="state">${run ? `<span class="st rec">Recording ${esc(S.cap.inst)} · ch ${S.cap.ch}</span>` : `<span class="st idle">Idle</span>`}</span>
    <button class="stopbtn" id="stop" ${run ? "" : "disabled"} title="Stops every running capture or experiment">${ic("i-stop", "s")}STOP</button></div>`;
   $("#rail").innerHTML = navHtml(r.page);
@@ -299,7 +300,7 @@ V.assistant = () => `<div class="page">${page("Assistant", "Ask about your evide
 
 V.settings = () => `<div class="page">${page("Settings and deployment", "")}
   <div class="cols c2"><div class="pane"><h2 class="sec">Deployment</h2>${[["Standalone offline", "Runs on this computer from a folder; no network.", true], ["Self-hosted lab server", "Shared lab on your own server; local accounts.", false], ["Cloud-assisted (optional)", "Off by default. Never required.", false]].map(([t, d, on]) => `<label class="row sm" style="padding:6px 0"><input type="radio" name="dep" ${on ? "checked" : ""}> <span><b>${t}</b><br><span class="xs mut">${d}</span></span></label>`).join("")}</div>
-  <div class="pane"><h2 class="sec">Workspace</h2><dl class="kv"><dt>Preset</dt><dd>${S.preset}</dd><dt>Concept</dt><dd>${S.concept}</dd><dt>Theme</dt><dd>${S.theme}</dd><dt>Data folder</dt><dd class="mono xs">~/ProtocolLab</dd></dl>
+  <div class="pane"><h2 class="sec">Workspace</h2><dl class="kv"><dt>Preset</dt><dd>${S.preset}</dd><dt>Concept</dt><dd>${S.concept}</dd><dt>Theme</dt><dd><div class="seg" role="group" aria-label="Theme">${["dark", "light"].map(t => `<button data-settheme="${t}" aria-pressed="${S.theme === t}">${t === "dark" ? "Dark (default)" : "Light"}</button>`).join("")}</div></dd><dt>Data folder</dt><dd class="mono xs">~/ProtocolLab</dd></dl>
    <label class="row sm" style="margin-top:8px"><input type="checkbox"> Reduce motion</label><label class="row sm"><input type="checkbox"> Larger targets (bench mode)</label></div></div></div>`;
 
 V.more = () => `<div class="page">${page("All pages", "")}<div class="pane">${navHtml("")}</div></div>`;
@@ -350,6 +351,8 @@ function wire() {
   $$("[data-kind]").forEach(b => b.onclick = () => {S.inv.kind = b.dataset.kind; render()});
   $$("[data-view]").forEach(b => b.onclick = () => {S.inv.view = b.dataset.view; render()});
   const ex = $("#expDev"); if (ex) ex.onclick = () => {const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(L.devices, null, 1)], {type: "application/json"})); a.download = "inventory-export.json"; a.click()};
+  const tb = $("#themebtn"); if (tb) tb.onclick = () => {S.theme = S.theme === "dark" ? "light" : "dark"; render()};
+  document.querySelectorAll("[data-settheme]").forEach(b => b.onclick = () => {S.theme = b.dataset.settheme; render()});
   const rec = $("#caprec"); if (rec) rec.onclick = () => authorize("Start receive-only capture", `I approve receive-only capture on ${S.cap.inst}`, () => {S.cap.running = true; S.cap.t = 0; S.cap.frames = []; S.cap.timer = setInterval(capTick, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1000 : 250); render()});
   const ch = $("#capch"); if (ch) ch.onchange = e => {S.cap.ch = +e.target.value; render()};
   const nx = $("#expnext"); if (nx) nx.onclick = () => S.exp.step === 2 ? authorize("Authorize recording step", "I approve receive-only capture on INS-0001 and INS-0002", () => {S.exp.step++; render()}) : (S.exp.step++, render());
@@ -366,6 +369,7 @@ let gKey = false;
 document.addEventListener("keydown", e => {
   if (e.target.matches("input,textarea,select")) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {e.preventDefault(); openPalette(); return}
+  if (e.key === "T" && e.shiftKey) {S.theme = S.theme === "dark" ? "light" : "dark"; render(); return}
   if (e.key === "g") {gKey = true; setTimeout(() => gKey = false, 900); return}
   if (gKey) {const n = NAV.find(x => x.k === e.key); if (n) {location.hash = "#/" + n.id; gKey = false}}
 });

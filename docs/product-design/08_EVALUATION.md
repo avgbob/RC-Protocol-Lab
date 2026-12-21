@@ -15,7 +15,7 @@ The comparison uses the current app at `fca1a7d` (inventory screenshots, 53 imag
 | Unnamed controls (8 pages) | not measured | 0 | 0 | 0 | `evaluation/a11y_probe.json` |
 | Approval patterns | 4 (incl. `prompt()` ×6) | 1 dialog | 1 dialog | 1 dialog | inventory §3 |
 | STOP locations | 4 different controls | 1, always in top bar | 1 | 1 | inventory §7 |
-| Tabs to reach STOP when running | n/a (varies by page) | 10 | 10 | 10 | a11y probe |
+| Tabs to reach STOP when running | n/a (varies by page) | 12 | 12 | 12 | a11y probe |
 
 Limits:
 - The prototype holds representative data, not full production content.
@@ -42,7 +42,7 @@ Limits:
 - **Base: Concept C.** Labelled grouped navigation, command palette, `g`+key shortcuts, sentence-case type, 14 px base and teal accent. It scores best for discoverability and learners, and close to the best everywhere else.
 - **Add A's bench inspector** as a right-hand panel, shown by default in the Workbench and Research presets and collapsible in Learn. It holds run state, instruments, RF-capable devices on the bench and the clock-domain note. This recovers A's best safety and state visibility.
 - **Add a "compact" density** (A's `--cell` and `--fs`) as a user setting for Research, so dense analysis is one switch away.
-- **Ship both themes.** The dark theme comes from the C tokens; A's dark live-capture lanes can be adopted as the dark variant of the capture view.
+- **Dark by default, light by user choice** (owner decision, 2026-12-21). The dark theme comes from the C tokens, and A's dark live-capture lanes can be adopted for the capture view. The switch is in the top bar, `Shift+T` and Settings, and it persists per user. Because A's "dark-first is harder in bright labs" weakness is covered by the switch, A's 1-point accessibility deduction no longer separates it from C.
 - **From B, adopt only the project browser tree** as an optional panel on project pages. Leave out the grid background and uppercase headings.
 
 Before production work starts, this direction should be confirmed at the review gate (see `REVIEW_GATE.md`), ideally after a short hallway test with one learner and one researcher.
@@ -79,7 +79,7 @@ Not touched at any step: firmware, RF behaviour, serial contracts, experiment en
 | PD-01 | P0 | Persistent STOP in a single shared header on all pages, wired to existing handlers | M1 |
 | PD-02 | P0 | Phone navigation (bottom tab bar); fixes unreachable nav | M1 |
 | PD-03 | P0 | Replace `window.prompt()`/`confirm()` approvals with the typed dialog, sentences unchanged | M2 |
-| PD-04 | P0 | Add STOP to the skip-link menu, and review a global stop shortcut with the safety owner (10 tabs today) | M1 |
+| PD-04 | P0 | Add STOP to the skip-link menu, and review a global stop shortcut with the safety owner (12 tabs today, after the skip link and theme switch) | M1 |
 | PD-05 | P1 | Lab Overview landing page with Needs attention and Safety posture | M3 |
 | PD-06 | P1 | Capture integrity status shown everywhere the capture appears (e.g. A048 degraded) | M3 |
 | PD-07 | P1 | Unified evidence grammar (`.st`, `.fs`, `.pv`, level text) | M0/M5 |
@@ -97,6 +97,7 @@ Not touched at any step: firmware, RF behaviour, serial contracts, experiment en
 | PD-19 | P3 | Inventory relationship map from connections and captures | M4 |
 | PD-20 | P3 | Optional project browser tree (from B) | M5 |
 | PD-21 | P3 | Compact density setting | M0 |
+| PD-22 | P0 | Dark default with a persistent per-user light/dark switch (top bar, `Shift+T`, Settings) | M0 |
 
 ## 6. Open questions for the review gate
 

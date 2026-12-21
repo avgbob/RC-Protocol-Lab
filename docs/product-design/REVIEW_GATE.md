@@ -31,6 +31,10 @@
 | Incremental commits and pushes | Yes |
 | Simulated data identified | Every simulated datum tagged SIMULATED; prototype bar states it |
 
+## Decisions recorded
+
+- 2026-12-21: **dark theme by default; users can switch to light** (top bar, `Shift+T`, Settings; persisted per user). The prototype now implements it.
+
 ## Decisions requested
 
 1. Approve the direction (recommended: **C Console base + A bench inspector + compact density option**), or choose another.

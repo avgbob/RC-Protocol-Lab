@@ -97,7 +97,14 @@ Missing states the system defines for production (inventory §4):
 
 ## 7. Themes
 
-Every concept ships light and dark sets with the same token names. The theme follows `prefers-color-scheme` until the user chooses one. Safety colours are tuned separately per theme to keep contrast.
+Every concept ships dark and light sets with the same token names. Safety colours are tuned separately per theme to keep contrast.
+
+**Decision (owner, 2026-12-21): dark is the default, and any user can switch to light.** The switch is in three places:
+- a top-bar button (shows "Light" while dark is active);
+- `Shift+T`;
+- Settings → Workspace → Theme.
+
+The choice is stored per user (per browser locally; per account in hosted mode) and persists across reloads. The operating-system preference is not used to override the default.
 
 ## 8. Keyboard and accessibility
 
@@ -111,7 +118,7 @@ Measured by `prototype/probe_a11y.py` (`evaluation/a11y_probe.json`):
 | Enter on the focused STOP stops the run | ✔ | ✔ | ✔ |
 | Controls without an accessible name (8 pages) | 0 | 0 | 0 |
 | JavaScript errors | 0 | 0 | 0 |
-| Tab presses from page start to the enabled STOP | 10 | 10 | 10 |
+| Tab presses from page start to the enabled STOP | 12 | 12 | 12 |
 
 The last row is a finding: STOP is reachable but not first. The production backlog (08 §5) adds STOP to the skip-link menu. It also needs a documented global stop shortcut, which must be reviewed with the safety owner before adoption.
 
