@@ -11,3 +11,5 @@ Implementation checkpoint: the shared conservative engine is in `capture_ng/alig
 Regression checkpoint: live experiment, differential, shared contracts, UX, GUI browser and extracted package checks passed. The review-package manifest check is already stale on the takeover base. Remaining work includes competing candidate enumeration among repeated packets, broader synthetic matrix, clock discontinuity handling, capture identity/hashes in alignment result, separate timeline visualization, full combined regression and independent acceptance package. This branch is not ready for integration.
 
 Competing offset enumeration is now implemented with a 20,000-pair cap. Nine engine tests and the dual-receiver test pass. The candidate remains incomplete; no physical dual-receiver positive control has been found.
+
+Packet boundary is now documented from the SGF22 sender and A048 capture: eight decoded A0 payload bytes, variable raw tail beyond the encoded frame. The engine keys CRC-validated decoded fields, not a raw fixed-width slice.

@@ -1,0 +1,3 @@
+# Uncertainty analysis
+
+The engine reports offset only inside the anchor observation interval and leaves drift unknown. Its offset bound is a configured per-timestamp bound for both receivers plus the largest accepted-anchor residual; it is conditional on that configured bound, not a measured physical accuracy. The first ten A048 A0 timestamps span 254,690 µs; assuming 2–5 µs independent timestamp error solely as an illustration yields 8.36–20.89 ppm slope sensitivity and 251–627 µs standard-error extrapolation over 30 s. A048 does not validate either assumed timestamp error or any drift estimate. Repeated packets can create offset aliases despite zero residual.
