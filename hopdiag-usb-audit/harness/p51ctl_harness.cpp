@@ -83,7 +83,7 @@ int h_service(char *out, int max)
 	if(p51ctl::S.formatted != f0) r = 2;
 	if(H_raised && (!H_flag || H_wait_bind)) H_raised = false;
 	if(H_raised && !p51ctl::S.restart_req) { H_flag = false; H_raised = false; H_withdrawn++; }
-	if(p51ctl::S.restart_req && !H_flag && !H_wait_bind && !H_autobind && H_scope) { H_flag = true; H_raised = true; H_restarts++; }
+	if(p51ctl::S.restart_req && !H_flag && !H_wait_bind && !H_autobind && !H_bind && H_scope) { H_flag = true; H_raised = true; H_restarts++; }
 	if(!H_host) { p51ctl::out_drop(); return r == 2 ? 1 : r; }
 	const char *p; uint16_t a = p51ctl::out_avail(p);
 	if(a)

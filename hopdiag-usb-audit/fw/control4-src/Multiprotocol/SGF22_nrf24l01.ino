@@ -107,7 +107,7 @@ static uint8_t p51_a1_unobserved;
 // preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
-#define P51CTL_FW_ID "p51r2c4"   // USBCTL3 (c4): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
+#define P51CTL_FW_ID "p51r2c4"   // USBCTL3 (c4 r2; r1 23c1b078 raised a revert during a radio bind): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
                                  // bus-reset boundary (R-02/R-03), autobind refusal and radio-owned restarts (R-04).
                                  // CANDIDATE, HARDWARE-UNVALIDATED: hopdiag-usb-audit/CONTROL_PROTOCOL.md §3.2
 // ---- c3x: USB connection latch (takeover/verification/RECONNECT_LATCH_C3X.md) --------------------------------------
@@ -289,7 +289,9 @@ static uint8_t p51_ctl_service()
 	// flag is the radio's and is never withdrawn. takeover/verification/test_restart_invariant.py guards both facts.
 	if(p51ctl_raised && (!IS_CHANGE_PROTOCOL_FLAG_on || IS_WAIT_BIND_on)) p51ctl_raised = false;
 	if(p51ctl_raised && !p51ctl::S.restart_req) { CHANGE_PROTOCOL_FLAG_off; p51ctl_raised = false; ++p51ctl_withdrawn_count; }
-	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on && !IS_WAIT_BIND_on && !IS_AUTOBIND_FLAG_on && p51ctl_in_scope())
+	// c4 r2: never while the radio binds either. A revert owed at that moment waits for the end of the bind (the radio's
+	// own bind restart normally settles it first, through init_preset), so control can never re-initialise a bind.
+	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on && !IS_WAIT_BIND_on && !IS_AUTOBIND_FLAG_on && !IS_BIND_IN_PROGRESS && p51ctl_in_scope())
 	{ CHANGE_PROTOCOL_FLAG_on; p51ctl_raised = true; ++p51ctl_restart_count; }
 	if(!Serial) { p51ctl::out_drop(); return r == 2 ? 1 : r; }
 	const char *p;

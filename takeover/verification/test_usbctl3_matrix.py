@@ -33,6 +33,7 @@ IMAGES = {   # name: (ELF archive, image SHA-256 prefix, role)
     "c3x-r1": (IMG / "experimental/ctl3x/firmware.elf.xz", "27309597", "historical"),
     "c3x-r4": (IMG / "experimental/ctl3x-r4/firmware.elf.xz", "8ee0df35", "historical"),
     "c3x-r5": (IMG / "experimental/ctl3x-r5/firmware.elf.xz", "84c3d567", "historical"),
+    "c4-r1": (IMG / "experimental/ctl4-r1/firmware.elf.xz", "23c1b078", "historical"),   # superseded by r2 (bind)
     "c4": (IMG / "ctl-on-c4/firmware.elf.xz", None, "candidate"),
 }
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
@@ -48,8 +49,12 @@ def elf_path(name):
     return str(out)
 
 
+BOARDS = []   # every Board created by the current case: R-05 cost is the max over all of their service calls
+
+
 def mk(name, tx_model="cap", rate=64, autobind=False, **kw):
-    return Radio(Board(elf_path(name), NM, tx_model=tx_model, rate=64), autobind=autobind, **kw), rate
+    b = Board(elf_path(name), NM, tx_model=tx_model, rate=64); BOARDS.append(b)
+    return Radio(b, autobind=autobind, **kw), rate
 
 
 class Fail(AssertionError):
@@ -327,6 +332,24 @@ def autobind_running(name):
     return r
 
 
+def case_bind_without_restart(name):
+    """c4 r2 (found by the IV differential at 7cb16db): with a computer preset running, the radio is binding but its
+    restart has not run in this model (the IV harness toggles the bind flag alone). Control is revoked (BIND) and must
+    raise NO restart while the bind lasts; the revert to EdgeTX follows when the bind ends: exactly 1 apply + 0 + 1."""
+    r, _ = mk(name); h = r.handshake(); r0, q0 = r.restarts, r.radio_restarts
+    r.send(f"5 APPLY {h}", passes=4)
+    check(ctl_restarts(r, r0, q0) == 1, "APPLY did not restart", restarts=r.restarts - r0)
+    r.set_flags(off=0x80)                                     # BIND_IN_PROGRESS, no radio restart
+    flags_seen = []
+    for _ in range(6):
+        r.pass_(); flags_seen.append(r.change_pending())
+    check(ctl_restarts(r, r0, q0) == 1 and not any(flags_seen), "control restart raised during a radio bind",
+          restarts=r.restarts - r0, flags=flags_seen)
+    r.set_flags(on=0x80); r.run(4)                            # bind over
+    check(ctl_restarts(r, r0, q0) == 2, "revert after the bind", restarts=r.restarts - r0)
+    return {}
+
+
 def case_autobind_arm(name):
     """D1/D2: autobind model running after its bind, bind channel low: ARM refused (AUTOBIND); SET/VALIDATE/APPLY then
     refused (NOT_ARMED); nothing control does stops RF or starts a bind."""
@@ -553,6 +576,7 @@ CASES.update({
     "B5_coalesced": (case_coalesced, {}), "B5_continuous": (case_continuous, {}),
     "B6_host_stops_resumes": (case_host_stops, dict(resume=True)), "B6_host_stops_link": (case_host_stops, dict(resume=False)),
     "B8_radio_change_staged": (case_radio_change_staged, {}),
+    "B8_bind_without_restart": (case_bind_without_restart, {}),
     "D2_autobind_arm": (case_autobind_arm, {}), "D5_autobind_turns_on": (case_autobind_turns_on, {}),
     "D3_wait_bind_flag_owned": (case_wait_bind_flag_owned, {}),
     "C1_reset_after_latch": (case_c1_reset_after_latch, {}), "C2_reset_variants": (case_c2_reset_variants, {}),
@@ -566,8 +590,11 @@ CASES.update({
 def run_one(args):
     img, case = args
     fn, kw = CASES[case]
+    BOARDS.clear()
+    def cost():
+        return max((max(b.svc_counts) for b in BOARDS if b.svc_counts), default=0)
     try:
-        d = fn(img, **kw); return img, case, "PASS", d
+        d = fn(img, **kw); d = dict(d or {}); d["max_instr_per_call"] = cost(); return img, case, "PASS", d
     except Fail as e:
         return img, case, "FAIL", str(e)
     except Exception:
@@ -601,7 +628,9 @@ def main():
             print(f"{verdict:5} {tag:20} {img:7} {case}  {str(d)[:220]}")
     for img in a.images:
         t = table.get(img, {}); n = len(t); f = sum(v["verdict"] != "PASS" for v in t.values())
-        print(f"== {img}: {n - f}/{n} PASS, {f} FAIL")
+        costs = [(v["detail"]["max_instr_per_call"], c) for c, v in t.items() if isinstance(v["detail"], dict)]
+        worst = max(costs) if costs else (0, "-")
+        print(f"== {img}: {n - f}/{n} PASS, {f} FAIL; max instructions per service call over passing cases: {worst[0]} ({worst[1]})")
     if a.json: Path(a.json).write_text(json.dumps(table, indent=1, default=str) + "\n")
     print("RESULT:", "OK" if not bad else f"{bad} unexpected outcome(s)")
     return 1 if bad else 0

@@ -267,7 +267,7 @@ Bytes written while DTR is low are never executed [C6]. Maple's bootloader reset
 - **ARM** is refused with `AUTOBIND` while the radio's model has autobind set (`protocol_flags` bit 4). An armed or staged control is revoked (`AUTOBIND`) if autobind appears [D2, D5].
   - Reason: with autobind set and the bind channel low, `protocol_init()` returns early (`WAIT_BIND_on; return;`, `Multiprotocol.ino` 1328–1334) with RF stopped, and RF resumes only through a bind.
   - So on such a model any control restart would stop RF or force a bind. **Control never stops RF and never binds.**
-- The glue raises the restart only in scope, with autobind clear and `WAIT_BIND` clear.
+- The glue raises the restart only in scope, with autobind clear, `WAIT_BIND` clear and **no bind in progress** (c4 r2). A revert owed during a radio bind waits for the bind to end; normally the radio's own bind restart settles it first, through `init_preset`. Control never re-initialises a bind [B8_bind_without_restart].
 - **The glue never withdraws a flag it did not raise.** It forgets its own flag once `Update_All()` has acted on it, including when `protocol_init()` left it set in the `WAIT_BIND` path. From then on the flag belongs to the radio [D3].
 - `takeover/verification/test_restart_invariant.py` fails if:
   - a new raising site appears;
