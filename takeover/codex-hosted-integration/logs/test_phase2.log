@@ -1,0 +1,61 @@
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+{"ts": "2026-12-21T19:33:43Z", "event": "login-failed", "username": "admin", "ip": "127.0.0.1"}
+ok   identical bytes keep distinct submission ids
+ok   a second submission does not erase the first contributor
+ok   the blob is stored once
+ok   a partial upload is not kept
+ok   corrupt stored bytes are refused
+ok   export refuses a corrupt blob
+ok   a full store stores nothing
+ok   two connections claim one queued job only once
+ok   the claimed job is running
+ok   cancel requested before finish stays cancelled
+ok   a false analyzer result is not success
+ok   an expired worker lease requeues the job
+ok   a job abandoned twice is failed, not success
+ok   a missing blob fails the job and the worker continues
+ok   a non-analyzer exception fails the job instead of killing the worker
+ok   the next job is still claimed after an earlier job exception
+ok   Web Serial refuses 1200 baud before the port is opened
+ok   a large analyzer report cannot stall the pipe
+ok   the pipe fixture itself exits 0
+ok   an older unique-hash database keeps both submissions after migration
+ok   backup and restore return the original blob
+ok   restore refuses to overwrite
+ok   shared-token mode refuses a public bind
+ok   Entra without an adapter is refused
+ok   an unreachable Postgres URL is refused
+ok   Postgres schema dedups blobs and does not embed captures
+ok   a Postgres submission insert does not collapse provenance
+ok   the hosted page does not embed a password or API token
+ok   a wrong password is rejected
+ok   repeated sign-in attempts are rate limited
+ok   an administrator can sign in
+ok   an administrator can create limited accounts
+ok   a contributor can submit evidence after the exact consent sentence
+ok   a contributor cannot export the lab
+ok   a contributor cannot read the audit log
+ok   an administrator can see the submission audit
+ok   a contributor sees only their own evidence
+ok   a researcher can see submitted evidence
+ok   a cookie request without the CSRF header is blocked
+ok   login does not echo the password
+ok   a missing job is not turned into a report
+ok   the mcp endpoint refuses a serial tool
+ok   mcp tools are not serial tools
+ok   a negative Content-Length is rejected
+ok   a non-numeric Content-Length is rejected
+ok   a foreign Host is rejected
+ok   a foreign Host cannot load the page
+ok   state does not disclose the storage path
+ok   deeply nested JSON is rejected
+ok   evidence is stored before the export cap is applied
+ok   an export over the byte cap is refused
+ok   three exports succeed and leave no temporary directory
+PHASE2 PASSED

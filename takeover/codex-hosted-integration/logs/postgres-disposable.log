@@ -1,0 +1,18 @@
+ok   the schema file still does not collapse rows or embed captures
+ok   the evidence insert still does not collapse provenance
+ok   an unreachable URL does not create lab.sqlite
+ok   applying the schema twice leaves one quota row
+ok   two submissions share one blob and one quota charge
+ok   owner filter hides the other submission
+ok   quota rejects a blob past the cap
+ok   a second connection hits the queue limit
+ok   only one worker claims the queued job
+ok   a stale attempt cannot finish the job
+ok   the owning attempt can extend the lease
+ok   recovery does not clear a fresh heartbeat
+ok   the job stays on the same attempt
+ok   the owning attempt can finish
+ok   a late cancel does not rewrite a succeeded job
+ok   the portable export verifies
+ok   the exported blob is the original bytes
+PHASE3 POSTGRES PASSED

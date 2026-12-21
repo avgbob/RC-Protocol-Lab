@@ -1,0 +1,5 @@
+# Security review
+
+Local authentication stores scrypt password hashes and hashed session tokens. Cookie mutations require CSRF; role checks and evidence ownership are applied in the API. Token mode refuses non-loopback bind. Host validation, upload/store/export bounds, queue concurrency, JSON depth, and restricted UX assets have negative coverage in hosted suites. Default Compose binds loopback, drops Linux capabilities, uses read-only containers and a separate worker. PostgreSQL is a separate evidence/jobs stack, not the full HTTP app database. Backups and restore have tests, but process termination is not a power-loss test.
+
+`entra` and `supabase` modes only permit an explicitly configured HS256 simulation. There is no actual Entra ID or Supabase integration. MCP tests exercise JSON-RPC behavior and permissions in-process, not Claude, Codex, or OpenHands integration. Offline local mode remains available. Deployment beyond loopback, external identity, hardware use, and disaster recovery on a real host remain unverified.

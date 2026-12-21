@@ -1,0 +1,26 @@
+✔ fixture matches the current engine wording (72.9146ms)
+✔ Mode 1 and Mode 2 put each function on the correct physical stick and axis (0.691771ms)
+✔ channel order never changes the physical stick (0.170209ms)
+✔ unknown stick mode withholds every directional instruction (2.943183ms)
+✔ unmapped toy control (steering) needs an explicit mapping; with one it follows the mapping (0.330101ms)
+✔ mode 1: every stick prompt draws the direction its text states (0.89377ms)
+✔ mode 2: every stick prompt draws the direction its text states (0.308536ms)
+✔ mode 3: every stick prompt draws the direction its text states (0.279538ms)
+✔ mode 4: every stick prompt draws the direction its text states (0.255667ms)
+✔ structured headline examples (0.430945ms)
+✔ NOW prompts carry the capture window from the application, never an invented duration (0.169004ms)
+✔ ready/retry/power/rest/trim/switch/press fall into the right kinds (0.55176ms)
+✔ a power phase reused for another instruction keeps the engine's own words (0.140035ms)
+✔ unknown phases fall back to text with the original wording (0.08512ms)
+✔ experiment-definition steps: operator-timed holds are labelled, never automatic (1.239164ms)
+✔ P51 R2 steps: EdgeTX settings extracted, safety lines flagged (0.857702ms)
+✔ SVG always says requested, not measured (0.798994ms)
+✔ Q X7 profile contains only the manual's switches with their position counts (0.368444ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.82824

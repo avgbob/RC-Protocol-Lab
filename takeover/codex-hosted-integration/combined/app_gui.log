@@ -1,0 +1,34 @@
+ok   first run: receive-only state shown at start
+ok   demo collection opens with its two declared controls and the session wizard
+ok   IRX4 session refused until the receive-only checklist is confirmed
+ok   MPM-v2 bench: capabilities and limits shown before a session
+ok   MPM-v2 session refused until its checklist item is confirmed
+ok   a wrong mpm-v2 folder is refused before anything starts; empty uses the included copy
+ok   the port list is read from the device list; no port opened
+ok   the start form needs no RF settings; capture length is an advanced setting
+ok   automatic follow-up captures are on by default
+ok   the prompt's Done button has keyboard focus
+ok   Pause holds the session between captures
+ok   simulated session ran to the end with 61 operator prompts
+ok   the automatic follow-up card reports what it established and why it stopped
+ok   the live terminal stayed open and shows the instrument transcript (2999 lines)
+ok   results: rate, control fields and next-best-capture card
+ok   results: channel activity chart drawn from the stored surveys
+ok   results: verification level and comparison caveat shown
+ok   evidence trail: a finding opens its capture with hashes and raw lines
+ok   a note is added to the session
+ok   re-analysis from stored captures shows the same rate
+ok   assessment panel: decision, missing evidence in plain words, offline-only statement
+ok   follow-up preview lists what can be collected and what will not be tried, then asks (HOPDIAG-NG can collect 0 of 2 item(s) in a new session (this session is not changed).
+
+It )
+ok   capability page lists the four chips with the validation status (4 rows)
+ok   hash check and export from the collection page
+ok   imported real dump: analysed from its bytes and labelled RECORDED
+ok   the wrong label 'Bayang' is shown as a conflict with the cited source line
+ok   the separating experiment is shown with predictions and the inconclusive case
+ok   the page made no request to another host ([])
+ok   no script errors in the browser ([])
+ok   API without the page token is refused
+ok   after the application is stopped nothing is left listening on its port
+FAILURES: 0
