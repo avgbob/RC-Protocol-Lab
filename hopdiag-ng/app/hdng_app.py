@@ -795,7 +795,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path == "/" and method == "GET":
                 page = open(os.path.join(HERE, "recorder.html" if APP.get("contributor") else "ui.html"),
-                            encoding="utf-8").read().replace("__TOKEN__", TOKEN).replace("__VERSION__", VERSION)
+                            encoding="utf-8").read().replace("__TOKEN__", TOKEN).replace("__VERSION__", VERSION).replace("__HOSTED__", "0")
                 return self._send(200, page, "text/html; charset=utf-8")
             if u.path == "/p51" and method == "GET" and not APP.get("contributor"):
                 page = open(os.path.join(HERE, "p51.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
