@@ -82,7 +82,7 @@ def explain_event(ev):
 def capture(variant, port, seconds, rx_number, log_option):
     folder = ROOT / "captures" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     folder.mkdir(parents=True)
-    progress = Progress(variant)
+    progress = Progress(variant, rx_number=rx_number, log_option=log_option)
     meta = {"variant": variant, "rx_number": rx_number, "log_option": log_option,
             "port": port, "started_utc": utc(), "requested_seconds": seconds,
             "firmware_sha256": check_firmware(variant)[1]}
@@ -97,7 +97,8 @@ def capture(variant, port, seconds, rx_number, log_option):
              (folder / "chunks.jsonl").open("w", encoding="utf-8", newline="\n") as chunks, \
              (folder / "timestamped.txt").open("w", encoding="utf-8", newline="\n") as stamped, \
              (folder / "events.jsonl").open("w", encoding="utf-8", newline="\n") as events:
-            print(f"\nUSB reading is ACTIVE on {port} for {seconds} seconds. Power the P-51 and start EdgeTX bind now.")
+            action = "Power-cycle the P-51 for operational-only reconnect. Do not start EdgeTX bind." if rx_number in (7, 8) else "Power the P-51 and start EdgeTX bind now."
+            print(f"\nUSB reading is ACTIVE on {port} for {seconds} seconds. {action}")
             print("The logger reads continuously while these instructions are displayed. Ctrl+C stops early.")
             while time.monotonic() < deadline:
                 chunk = connection.read(256)  # no write() call anywhere in this launcher
@@ -142,7 +143,7 @@ def capture(variant, port, seconds, rx_number, log_option):
         meta["integrity"] = "partial"
         meta["stage"] = "USB error or trailing fragment: capture is partial."
     (folder / "summary.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    print("\nResult:", progress.stage())
+    print("\nResult:", meta["stage"])
     print("Recommendation:", progress.recommendation()[1])
     print("Raw data saved to", folder / "usb.raw")
     observations = input("Aircraft LED, beeps, surfaces, throttle (describe briefly; Enter if unknown): ").strip()

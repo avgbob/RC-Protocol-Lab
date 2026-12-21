@@ -22,6 +22,12 @@ def parse_line(raw):
         payload = bytes.fromhex(fields[7])
         if len(payload) > 6 or (fields[3] == "A1_REPLY" and a <= 6 and len(payload) != a):
             return None, "format"
+        event = fields[3]
+        if (event == "IDENT" and (a > 0xFFFFFF or b > 255) or
+                event == "OP_REPLY" and (a not in (0, 1, 255) or payload) or
+                event == "A1_REPLY" and a not in range(7) and a != 255 or
+                event in ("A0_TX_DONE", "A0_TX_TIMEOUT", "A1_TX_DONE", "A1_TX_TIMEOUT") and b > 600):
+            return None, "format"
         return {"sequence": seq, "firmware_tick_us": tick, "event": fields[3],
                 "a": a, "b": b, "c": c, "raw_hex": payload.hex().upper()}, None
     except (ValueError, UnicodeError):
@@ -42,8 +48,10 @@ def encode_event(seq, tick, event, a=0, b=0, c=0, raw=b""):
 
 
 class Progress:
-    def __init__(self, variant):
+    def __init__(self, variant, rx_number=None, log_option=0):
         self.variant = variant
+        self.rx_number = rx_number
+        self.log_option = log_option
         self.counts = Counter()
         self.identity = None
         self.reply_lengths = Counter()
@@ -83,6 +91,22 @@ class Progress:
         c = self.counts
         if self.data_loss:
             return "DATA LOSS DETECTED: capture is partial; inspect raw bytes and repeat before classification."
+        if self.log_option == 1 and not c:
+            return "Logging intentionally disabled; RF behavior is not observable in this capture."
+        if self.rx_number in (7, 8):
+            if self.identity is None:
+                return "No diagnostic data for operational-only reconnect. Check USB and logging option."
+            prefix = f"Module identity {self.identity:06X}. "
+            expected = 0x090013 if self.rx_number == 7 else STOCK_ID
+            if self.identity != expected:
+                return prefix + f"Unexpected identity for RX{self.rx_number:02d}; export the run for review."
+            if c["A0_SEND"] or c["A0_LISTEN"] or c["ACK_EMPTY"] or c["A1_SEND"]:
+                return prefix + "Unexpected bind activity in operational-only reconnect; export the run for review."
+            if not c["RECONNECT"] or not c["FLIGHT_START"]:
+                return prefix + "Reconnect capture is incomplete; operational entry was not recorded."
+            if sum(self.reply_lengths.values()):
+                return prefix + f"Operational-only reconnect recorded {sum(self.reply_lengths.values())} valid replies."
+            return prefix + "Operational-only reconnect entered flight, with no valid operational reply recorded."
         if self.identity is None:
             return "No valid diagnostic identity yet. Check firmware, USB cable and COM port."
         prefix = f"Module identity {self.identity:06X}. "
@@ -116,12 +140,16 @@ class Progress:
     @property
     def data_loss(self):
         return bool(self.overflow_records or self.sequence_gaps or self.invalid["checksum"] or
-                    self.invalid["format"] or self.echo_failures)
+                    self.invalid["format"])
 
     def recommendation(self):
         if self.data_loss:
             return None, "Capture has missing or corrupt diagnostic data. Repeat the same RX setting before interpretation."
         c = self.counts
+        if self.rx_number in (7, 8):
+            return None, "Export the operational-only reconnect capture with aircraft observations. Do not initiate binding."
+        if self.log_option == 1:
+            return None, "Logging was intentionally disabled; export the capture and its option setting."
         if self.identity is None or (not c["A0_LISTEN"] and not c["A0_TX_TIMEOUT"]):
             return self.variant, "Repeat this build after checking the COM port and starting a fresh EdgeTX bind."
         if self.variant == "configurable":
@@ -158,5 +186,9 @@ class Progress:
                 "invalid_lines": dict(self.invalid), "sequence_gaps": self.sequence_gaps,
                 "overflow_records": self.overflow_records, "dropped_events": self.dropped_events,
                 "echo_failures": self.echo_failures, "data_loss": self.data_loss,
-                "integrity": "partial" if self.data_loss else "no_detected_loss",
+                "integrity": ("corrupt_or_overflow" if self.data_loss else
+                              "logging_disabled" if self.log_option == 1 and not self.counts else
+                              "no_diagnostic_data" if not self.counts else
+                              "incomplete_evidence" if self.identity is None or not self.counts["FLIGHT_START"] else
+                              "complete_capture"),
                 "stage": self.stage(), "recommended_next": next_variant, "recommendation": why}

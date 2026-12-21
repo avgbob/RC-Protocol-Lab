@@ -4,6 +4,37 @@ from diagnostic import Progress, encode_event, parse_line
 
 
 class RecorderTests(unittest.TestCase):
+    def test_reconnect_presets_never_recommend_binding(self):
+        for rx in (7, 8):
+            for replies in (0, 3):
+                p = Progress("configurable", rx_number=rx)
+                p.feed(encode_event(1, 10, "IDENT", 0x090013 if rx == 7 else 0x080014))
+                p.feed(encode_event(2, 20, "RECONNECT", rx))
+                p.feed(encode_event(3, 30, "FLIGHT_START"))
+                for n in range(replies):
+                    p.feed(encode_event(4+n, 40+n, "OP_REPLY", 1, 0xD0))
+                self.assertIn("reconnect", p.stage().lower())
+                self.assertEqual(p.recommendation()[0], None)
+                self.assertNotIn("bind", p.recommendation()[1].lower().replace("binding", ""))
+
+    def test_reconnect_incomplete_and_unexpected_bind(self):
+        p = Progress("configurable", rx_number=7)
+        p.feed(encode_event(1, 10, "IDENT", 0x090013))
+        self.assertIn("incomplete", p.stage())
+        p.feed(encode_event(2, 20, "A0_SEND", 1))
+        self.assertIn("Unexpected bind", p.stage())
+
+    def test_echo_mismatch_is_valid_rf_observation(self):
+        p = Progress("configurable")
+        p.feed(encode_event(1, 10, "IDENT", 0x090013))
+        p.feed(encode_event(2, 20, "A1_ECHO_BAD"))
+        self.assertFalse(p.data_loss)
+        self.assertEqual(p.echo_failures, 1)
+
+    def test_disabled_and_no_data(self):
+        self.assertEqual(Progress("configurable", log_option=1).summary()["integrity"], "logging_disabled")
+        self.assertEqual(Progress("configurable").summary()["integrity"], "no_diagnostic_data")
+
     def test_full_confirmation_payload_and_timestamps(self):
         line = encode_event(7, 123456, "A1_REPLY", 6, 1, 0, b"\x51\x00\x00\x09\x00\x13")
         event, error = parse_line(line)
@@ -17,7 +48,7 @@ class RecorderTests(unittest.TestCase):
         progress.feed(encode_event(1, 100, "IDENT", 0x090013))
         progress.feed(encode_event(3, 300, "LOG_OVERFLOW", 2))
         self.assertTrue(progress.data_loss)
-        self.assertEqual(progress.summary()["integrity"], "partial")
+        self.assertEqual(progress.summary()["integrity"], "corrupt_or_overflow")
         self.assertIn("DATA LOSS", progress.stage())
 
     def test_invalid_six_byte_response_is_rejected(self):
