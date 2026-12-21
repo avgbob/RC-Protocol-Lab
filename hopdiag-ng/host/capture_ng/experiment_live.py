@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 import link as L
-from experiment_plan import next_run, validate, _step
+from experiment_plan import next_run, recommend_next, validate, _step
 from frames import decode_line
 from guided import GuidedStep, RxConfig
 from readerlink import ReaderLink
@@ -28,7 +28,7 @@ class LiveExperiment:
         self.lock = threading.RLock()
         previous = self._load()
         self.state = previous or {'format': 'hdng-live-experiment/1', 'id': definition['id'], 'phase': 'connecting',
-                                      'step': 'A', 'runs': [], 'instrument': None, 'error': None}
+                                      'step': 'A', 'runs': [], 'opted_in': [], 'instrument': None, 'error': None}
         if previous and previous.get('phase') in ('connecting', 'awaiting_record', 'awaiting_now', 'recording'):
             self.state['interrupted_phase'] = previous['phase']
             self.state['phase'] = 'paused'
@@ -101,13 +101,12 @@ class LiveExperiment:
                     raise ValueError('reconnected instrument lacks required receive chip')
                 self.verified_epoch = self.link.reader.epoch
                 self.state['instrument'] = ident
-            sid = step_id or self.state['step']
+            sid = step_id or self.state.get('decision', {}).get('step') or self.state['step']
             if sid not in {x['id'] for x in self.definition['steps']}:
                 raise ValueError('unknown experiment step')
-            runs = list(self.state['runs'])
-            if optional:
-                runs.append({'step': sid, 'opt_in': True, 'valid': False})
-            decision = next_run(self.definition, sid, runs)
+            if optional and sid not in self.state.setdefault('opted_in', []):
+                self.state['opted_in'].append(sid)
+            decision = next_run(self.definition, sid, self.state['runs'], opt_in=sid in self.state['opted_in'])
             if decision['state'] != 'capture':
                 self.state.update(step=sid, decision=decision)
                 self._save()
@@ -204,7 +203,7 @@ class LiveExperiment:
                    'signature': json.dumps(signature, sort_keys=True), 'reason': reason}
             self.state['runs'].append(run)
             self.state.update(phase='awaiting_setup', assignment=None,
-                              decision=next_run(self.definition, sid, self.state['runs']))
+                              decision=recommend_next(self.definition, sid, self.state['runs']))
             self._save()
             try:
                 self.link.cmd('stop')

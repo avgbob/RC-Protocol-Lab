@@ -25,6 +25,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
+- Corrected adaptive step progression: after sufficient A confirmation captures the generic executor recommends B21; after repeatable B21 evidence it offers B52 only as an explicit option. B52/B36/B68 are now marked optional in the study definition, and the GUI requires opt-in. No second receiver is silently assumed for D.
+
 - Replaced read-only recorder process termination with a graceful stop file, preserving a partial evidence summary and tail. Added independent background session finalization, restart detection, and cross-workflow port guards. USB errors remain explicitly partial; reconnect requires a new verified session. New lifecycle tests cover cancellation, browser-free finalization, restart and port ownership. Next rebuild and retest the extracted package.
 
 - Updated the Windows review ZIP with simulator, orchestration and live capture dependencies. Independently extracted it under `/tmp`, authenticated all 2,200 files, ran the packaged self-test and Chromium workflow (including simulated A0 export) against the extracted app on Linux. Package SHA-256 `885ffcab51ef7b1dcc0d0791f41a4ac187af6408a1501abf21d40ba9e979e3dc`. Windows runtime and IRX4 timing are not validated.
@@ -38,6 +40,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `test_experiment_plan.py`: 5 passed after optional-step and next-step rules. `test_experiment_live.py`: 5 passed. Chromium dashboard and API smoke tests passed.
 
 - `test_recorder_lifecycle.py`: 1 passed with a fake serial port and graceful cancellation. `test_p51_workflow.py`: 10 passed, including background finalization, port ownership and restart.
 

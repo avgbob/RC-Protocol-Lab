@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'hopdiag-ng/host/capture_ng'), str(ROOT / 'hopdiag-ng/host/irx4')]
-from experiment_plan import validate, next_run
+from experiment_plan import validate, next_run, recommend_next
 from link import check_command
 
 
@@ -26,6 +26,14 @@ class PlanTest(unittest.TestCase):
         r[-1]['signature'] = 'different'
         self.assertEqual(next_run(self.d, 'B21', r)['state'], 'capture')
         self.assertEqual(next_run(self.d, 'B21', r + r[:2])['state'], 'max_reached')
+
+    def test_required_advance_and_optional_opt_in(self):
+        r = [{'step': 'A', 'order': o, 'valid': True, 'signature': 'same'} for o in self.d['factors']['power_on_order']]
+        self.assertEqual(recommend_next(self.d, 'A', r)['step'], 'B21')
+        b = [{'step': 'B21', 'order': o, 'valid': True, 'signature': 'same'} for o in self.d['factors']['power_on_order'] for _ in range(2)]
+        self.assertEqual(recommend_next(self.d, 'B21', r+b)['state'], 'optional')
+        self.assertEqual(next_run(self.d, 'B52', r+b)['state'], 'optional')
+        self.assertEqual(next_run(self.d, 'B52', r+b, opt_in=True)['state'], 'capture')
 
     def test_invalid_capture_not_counted(self):
         r = [{'step': 'A', 'order': 'transmitter_first', 'valid': False, 'signature': 'x'}]

@@ -42,7 +42,7 @@ def _step(definition, step_id):
     return s
 
 
-def next_run(definition, step_id, runs):
+def next_run(definition, step_id, runs, *, opt_in=False):
     """Return assignment or stop/blocked decision. Repetitions are TOTAL, not per order.
 
     A run has order, valid (coverage/loss/observable), signature, and optionally
@@ -56,7 +56,7 @@ def next_run(definition, step_id, runs):
     relevant = [r for r in runs if r.get("step") == step_id]
     if len(relevant) >= rep["max_total"]:
         return {"state": "max_reached", "reason": "cap reached; unresolved evidence remains"}
-    if s.get("optional") and not any(r.get("opt_in") for r in relevant):
+    if s.get("optional") and not opt_in:
         return {"state": "optional", "reason": "operator must opt in"}
     counts = {o: [r for r in relevant if r.get("order") == o and r.get("valid") is True] for o in orders}
     minimum = rep["min_per_power_on_order"]
@@ -81,3 +81,13 @@ def next_run(definition, step_id, runs):
     o = min(orders, key=lambda x: len(counts[x]))
     return {"state": "capture", "order": o, "step": step_id, "channel": s["instruments"][0]["ch"],
             "reason": "coverage or repeatability not yet established"}
+
+
+def recommend_next(definition, current_step, runs):
+    """Advance only after adequate evidence. Optional channels need operator opt-in."""
+    decision = next_run(definition, current_step, runs, opt_in=True)
+    if decision['state'] == 'sufficient' and current_step == 'A':
+        return {'state': 'capture', 'step': 'B21', 'reason': 'A confirmation evidence is repeatable; observe the first operational channel next'}
+    if decision['state'] == 'sufficient' and current_step == 'B21':
+        return {'state': 'optional', 'step': 'B52', 'reason': 'B21 is repeatable; another channel may test traversal, with a new operator choice'}
+    return decision

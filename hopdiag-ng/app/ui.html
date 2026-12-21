@@ -125,7 +125,9 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   <p><b>Recording:</b> ${v.phase==="recording"?"active":"inactive"} · <b>Remaining:</b> ${Math.ceil(v.remaining_seconds||0)} s · <b>Raw bytes:</b> ${v.reader_stats?.bytes??"unknown"} · <b>Disconnects:</b> ${v.reader_stats?.disconnects??"unknown"}</p>
   <p><b>Integrity and evidence:</b> ${esc(v.runs.length?`${v.runs.filter(x=>x.valid).length} valid of ${v.runs.length} captured; review each immutable capture for transport integrity and sufficiency`:"no completed capture")}</p>
   <p><b>Next:</b> ${esc(decision.state||"choose a step")} — ${esc(decision.reason||"")}</p>${v.error?`<div class="err">${esc(v.error)}</div>`:""}
-  <div class="row"><button class="sec" data-ex="choose" ${!v.connected||!["awaiting_setup","paused"].includes(v.phase)?"disabled":""}>Prepare next run</button>
+  <div class="row"><label for="exstep">Step</label><select id="exstep">${d.steps.map(x=>`<option value="${esc(x.id)}" ${x.id===(decision.step||v.step)?"selected":""}>${esc(x.id)}${x.optional?" (optional)":""}</option>`).join("")}</select>
+  <label class="in"><input id="exopt" type="checkbox"> Opt in to an optional channel</label>
+  <button class="sec" data-ex="choose" ${!v.connected||!["awaiting_setup","paused"].includes(v.phase)?"disabled":""}>Prepare selected run</button>
   <button class="sec" data-ex="record" ${v.phase!=="awaiting_record"?"disabled":""}>Record</button>
   <button class="sec" data-ex="now" ${v.phase!=="awaiting_now"?"disabled":""}>NOW: power on in the shown order</button>
   <button class="sec" data-ex="finish" ${v.phase!=="recording"?"disabled":""}>Finish capture</button>
@@ -134,7 +136,9 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   <button class="sec" data-ex="resume_connection" ${v.connected||v.phase==="stopped"?"disabled":""}>Reconnect instrument</button></div>
   ${v.assignment?`<p class="prompt"><b>${esc(v.assignment.order)}</b>: ${esc((d.steps.find(x=>x.id===v.step)||{}).operator?.join(" ")||"")}</p>`:""}
   <p class="small">Completed runs: ${v.runs.map(x=>`${esc(x.step)}/${esc(x.order)} → ${esc(x.capture)} (${x.valid?"evidence usable":"incomplete evidence"})`).join("; ")||"none"}</p>`;
-  $("#exlive").querySelectorAll("[data-ex]").forEach(btn=>btn.onclick=act(async()=>{await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`,"POST",{action:btn.dataset.ex});await refresh();}));
+  $("#exlive").querySelectorAll("[data-ex]").forEach(btn=>btn.onclick=act(async()=>{const body={action:btn.dataset.ex};
+   if(body.action==="choose"){body.step=$("#exstep").value;body.optional=$("#exopt").checked;}
+   await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`,"POST",body);await refresh();}));
   if(v.phase==="stopped"){localStorage.removeItem(key);liveRef=null;}
  }catch(e){$("#exlive").innerHTML=`<div class="err">${esc(e.message)}</div>`;}}
  $("#exstart").onsubmit=act(async()=>{const port=$("#export").value.trim();const cid=$("#excoll").value;

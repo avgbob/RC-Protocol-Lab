@@ -143,7 +143,8 @@
         "adaptive": "optional after B21; stop if cross-channel order is repeatable, else repeat per order"
       },
       "outputs": [],
-      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels."
+      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels.",
+      "optional": true
     },
     {
       "id": "B36",
@@ -161,7 +162,8 @@
         "adaptive": "optional after B21; stop if cross-channel order is repeatable, else repeat per order"
       },
       "outputs": [],
-      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels."
+      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels.",
+      "optional": true
     },
     {
       "id": "B68",
@@ -179,7 +181,8 @@
         "adaptive": "optional after B21; stop if cross-channel order is repeatable, else repeat per order"
       },
       "outputs": [],
-      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels."
+      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels.",
+      "optional": true
     },
     {
       "id": "D",
