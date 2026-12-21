@@ -40,14 +40,21 @@ def wait_up(page, url):
     raise RuntimeError("app did not start")
 
 
-def seed(page, base):
-    """one Collection with a finished simulated session and an imported R2 replay"""
+def seed(page, base, guided):
+    """one Collection; with guided=True it declares stick controls and a Mode 2 Q X7 so control prompts are drawn"""
     page.goto(base)
-    page.locator("#nn").fill("P51 bench investigation")
-    page.locator("#newc button").click()
-    page.wait_for_url("**/#/c/*")
-    cid = page.url.rsplit("/", 1)[-1]
-    return cid
+    if not guided:
+        page.locator("#nn").fill("P51 bench investigation")
+        page.locator("#newc button").click()
+        page.wait_for_url("**/#/c/*")
+        return page.url.rsplit("/", 1)[-1]
+    c = page.evaluate("""fetch('/api/collections',{method:'POST',headers:{'X-HDNG-Token':TOKEN,'Content-Type':'application/json'},
+      body:JSON.stringify({name:'P51 bench investigation',description:'4-channel stock transmitter',
+      controls:[['throttle','oneway'],['aileron','centred'],['elevator','centred']]})}).then(r=>r.json())""")
+    page.evaluate("cid=>localStorage.setItem('upl-tx-'+cid,JSON.stringify({profile:'frsky-qx7',mode:2,module:'iRangeX IRX4 Plus (MULTI)',custom:{}}))", c["id"])
+    page.goto(base + "#/c/" + c["id"])
+    page.wait_for_selector("#setup")
+    return c["id"]
 
 
 def shoot(page, out, name, full=True):
@@ -79,6 +86,10 @@ def walk(page, base, out, tag, cid, extra):
     page.goto(base + "p51")
     page.wait_for_selector("#steps article", timeout=8000)
     s("06-p51-workflow")
+    if page.evaluate("typeof UPL!=='undefined'"):
+        page.goto(base + "guide")
+        page.wait_for_selector("#dsbody .act")
+        s("08-practice-and-components")
     for name, url in extra:
         page.goto(base + url)
         page.wait_for_timeout(800)
@@ -108,7 +119,8 @@ def main():
                 page = br.new_page(viewport={"width": 1366, "height": 768})
                 wait_up(page, base)
                 shoot(page, out, "00-first-run-empty", full=False)
-                cid = seed(page, base)
+                guided = page.evaluate("typeof UPL!=='undefined'")
+                cid = seed(page, base, guided)
                 # finished simulated session for the results screen
                 page.goto(base + f"#/c/{cid}")
                 page.locator("#news").click()
@@ -119,7 +131,7 @@ def main():
                     page.locator("input[name=mode][value=sim]").check()
                     shoot(page, out, "00-new-session-wizard-sim")
                     page.get_by_role("button", name="Start session").click(timeout=3000)
-                    page.wait_for_selector("#rv h2", timeout=8000)
+                    page.wait_for_selector("#rv h2, #rvhead h2", timeout=8000)
                     page.wait_for_timeout(1200)
                     shoot(page, out, "00-running-session")
                     prompted = False
@@ -129,9 +141,19 @@ def main():
                         time.sleep(.25)
                     for _ in range(240):
                         if page.locator("#pd").count():
+                            txt = page.locator("#pbox").inner_text() if page.locator("#pbox").count() else ""
                             if not prompted:
                                 shoot(page, out, "00-operator-prompt")
                                 prompted = True
+                            if guided and ("AILERON" in txt or "ELEVATOR" in txt or "THROTTLE" in txt) and not manifest.get("stick_shot"):
+                                page.wait_for_timeout(2200)
+                                shoot(page, out, "00-operator-prompt-stick")
+                                page.locator("#fm").click()
+                                page.wait_for_timeout(1500)
+                                shoot(page, out, "00-focus-mode", full=False)
+                                page.keyboard.press("Escape")
+                                manifest["stick_shot"] = txt[:200]
+                            page.wait_for_timeout(650)
                             page.locator("#pd").click()
                             page.wait_for_timeout(400)
                             continue

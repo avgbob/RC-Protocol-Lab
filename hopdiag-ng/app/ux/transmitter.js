@@ -217,7 +217,7 @@
     parts.push(`<defs><marker id="ah-${opts.uid || 0}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="tx-arrowhead"/></marker></defs>`);
     if (p.externalModule) {
       const em = opts.module ? `${p.externalModule.label}: ${opts.module}` : p.externalModule.label;
-      parts.push(`<rect x="210" y="6" width="180" height="28" rx="6" class="tx-module"/><text x="300" y="24" class="tx-modtext" text-anchor="middle">${esc(em)}</text>`);
+      parts.push(`<rect x="130" y="4" width="340" height="26" rx="6" class="tx-module"/><text x="300" y="21" class="tx-modtext" text-anchor="middle">${esc(em)}</text>`);
     }
     parts.push(`<rect x="20" y="38" width="560" height="326" rx="42" class="tx-body"/>`);
     // switches on the top edge
@@ -257,12 +257,12 @@
         const a = stickPx(p, st, action.from), b = stickPx(p, st, action.to);
         parts.push(`<circle cx="${a.x}" cy="${a.y}" r="13" class="tx-start"/>`);
         if (a.x !== b.x || a.y !== b.y) parts.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="tx-arrow" marker-end="url(#ah-${opts.uid || 0})"/>`);
-        parts.push(`<circle cx="${b.x}" cy="${b.y}" r="15" class="tx-target"/><text x="${b.x}" y="${b.y + (action.axis === "v" && action.to.y > 0 ? -22 : 34)}" text-anchor="middle" class="tx-callout">TARGET</text>`);
+        parts.push(`<circle cx="${b.x}" cy="${b.y}" r="15" class="tx-target"/><text x="${b.x + (action.axis === "h" ? 0 : 20)}" y="${b.y + (action.axis === "h" ? -21 : 4)}" text-anchor="${action.axis === "h" ? "middle" : "start"}" class="tx-callout tx-tgt">TARGET</text>`);
       }
       const v = sticks[side] || { x: 0, y: 0 };
       const c = stickPx(p, st, v);
       parts.push(`<line x1="${st.cx}" y1="${st.cy}" x2="${c.x}" y2="${c.y}" class="tx-shaft"/><circle cx="${c.x}" cy="${c.y}" r="11" class="tx-knob${hi ? " hi" : ""}" data-knob="${side}"/>`);
-      parts.push(`<text x="${st.cx}" y="${st.cy + 88}" text-anchor="middle" class="tx-label${hi ? " hi" : ""}">${hi ? "▶ " : ""}${side.toUpperCase()} STICK${hi ? " ◀" : ""}</text>`);
+      parts.push(`<text x="${st.cx}" y="${st.cy + 114}" text-anchor="middle" class="tx-label${hi ? " hi" : ""}">${hi ? "▶ " : ""}${side.toUpperCase()} STICK${hi ? " ◀" : ""}</text>`);
       parts.push(`</g>`);
     }
     parts.push(`<text x="300" y="376" text-anchor="middle" class="tx-caveat">REQUESTED POSITION — not measured${p.schematic.length && p.id !== "generic-2stick" ? " · switch/button placement schematic, identify by label" : ""}</text>`);

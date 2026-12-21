@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice and guidance preview | RC Protocol Lab</title>
+<link rel="stylesheet" href="/ux/tokens.css">
+<link rel="stylesheet" href="/ux/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="appbar">
+ <b class="brand">RC Protocol Lab</b>
+ <nav aria-label="Main"><a href="/#/">Collections</a><a href="/p51">P51 R2 workflow</a><a href="/#/caps">Capabilities</a><a href="/#/hw">Hardware check</a><a href="/guide" aria-current="page">Practice</a></nav>
+ <span class="sp"></span><span class="st st-sim">PRACTICE · offline · sends nothing</span>
+</header>
+<main id="main" tabindex="-1">
+ <div class="practice-banner" role="note">PRACTICE MODE — no port is opened, no command is sent, nothing is recorded as evidence</div>
+ <h1>Practice and guidance preview</h1>
+ <p class="mut">Rehearse the physical actions before a real session. This page has no access to the application's data or hardware: it cannot start a capture or a radio.</p>
+ <div class="grid g2">
+  <section class="card" id="setupc"><h2>1. Your transmitter</h2><div id="txset"></div></section>
+  <section class="card"><h2>2. Practice sequence</h2>
+   <label for="seq">Sequence</label><select id="seq">
+    <option value="sticks">Each stick axis, both directions, with rest between</option>
+    <option value="throttle">Throttle quarter / half / full</option>
+    <option value="switches">Q X7 switches SA, SB, SF (profile with switches)</option></select>
+   <label for="reps">Repetitions</label><input id="reps" type="number" min="1" max="5" value="1" style="width:5rem">
+   <p class="small"><span class="st st-info">illustrative timing</span> Prepare 3 s · Move now · Hold 2 s · Return · Rest 3 s. These are the assignment's example values, <b>not</b> an experiment definition. Real sessions use the timing the application or experiment defines.</p>
+   <p><button id="start">Start practice in focus mode</button> <button class="sec" id="startinline">Step through inline</button></p>
+   <div id="audio"></div>
+   <p class="small mut">Keyboard: Tab to the buttons, Enter to press, Esc leaves focus mode. Reduced-motion settings stop the animation and show start, arrow and target together.</p>
+   <p><button class="sec" id="dl">Download UI cue log (practice)</button></p></section>
+ </div>
+ <section class="card"><h2>Inline preview</h2><div id="inline" class="act compact"><p class="mut">Choose “Step through inline”.</p></div>
+  <p><button class="sec" id="prev">◀ Previous</button> <button class="sec" id="next">Next ▶</button> <span id="pos" class="small mut"></span></p></section>
+ <section class="card" id="ds"><h2>Component reference</h2><p class="mut small">Every instruction component in its states, for review and visual regression. Rendered with the transmitter settings above.</p><div id="dsbody"></div></section>
+</main>
+<script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script>
+<script>
+"use strict";
+const {tx:TX,instr:I,guide:G}=UPL,$=s=>document.querySelector(s);
+const CID="practice";let cfg=G.txConfig(CID);
+function mkStick(ctl,pos,kind){const a=TX.stickAction(ctl,pos,cfg,kind);const ins={schema:I.SCHEMA,source:{kind:"practice",phase:`practice_${ctl}_${pos}`},
+ text:`PRACTICE (sample wording): move the ${ctl} ${pos.replace("_"," ")}.`,kind:a.error?"text":"stick",action:a.error?null:a,needs:a.error?a.needs:null,
+ headline:a.error?`${ctl} ${pos}`.toUpperCase():a.title,stage:"move_now",timing:{type:"practice"},returnTo:a.error?null:a.baselineText,power:null,optional:false};return ins;}
+function mkRest(){const a=TX.restAction(cfg);return{schema:I.SCHEMA,source:{kind:"practice",phase:"practice_rest"},text:"PRACTICE: all controls at rest.",kind:"rest",action:a,headline:a.title,stage:"baseline",timing:{type:"practice"},power:null};}
+function mkSwitch(id,p){const a=TX.switchAction(id,p,cfg);return{schema:I.SCHEMA,source:{kind:"practice",phase:`practice_${id}_${p}`},text:`PRACTICE: switch ${id} to ${p}.`,kind:a.error?"text":"switch",action:a.error?null:a,needs:a.error?a.needs:null,headline:a.error?`${id} ${p}`:a.title,stage:"move_now",timing:{type:"practice"},power:null};}
+function sequence(){const v=$("#seq").value;
+ if(v==="throttle")return["quarter","half","full"].map(p=>mkStick("throttle",p,"oneway"));
+ if(v==="switches")return[["SA","DOWN"],["SB","MIDDLE"],["SF","DOWN"]].map(x=>mkSwitch(...x));
+ return[["aileron","left"],["aileron","right"],["elevator","left"],["elevator","right"],["rudder","left"],["rudder","right"]].map(x=>mkStick(x[0],x[1],"centred"));}
+/* practice clock: phases with illustrative durations (ms); null = until the operator presses Done */
+const PH=[["prepare",3000],["move",null],["hold",2000],["return",null],["rest",3000]];
+const focus=G.Focus();let run=null;
+function startPractice(){cfg=G.txConfig(CID);const items=sequence(),reps=Math.max(1,Math.min(5,+$("#reps").value||1));
+ run={items,reps,rep:1,i:0,ph:0,t0:performance.now(),paused:false,pausedAt:0,done:false};G.log("practice_start",{items:items.length,reps});focus.show($("#start"));tick();}
+function cur(){return run.items[run.i];}
+function state(){const ins=cur(),[ph,dur]=PH[run.ph];const left=dur?Math.max(0,(dur-(performance.now()-run.t0))/1000):null;
+ const shown=ph==="return"||ph==="rest"?mkRest():ins;const insShown=Object.assign({},shown,{stage:ph==="prepare"?"prepare":ph==="return"||ph==="rest"?"baseline":"move_now",
+  headline:(ph==="prepare"?"GET READY: ":ph==="hold"?"HOLD: ":ph==="return"?"RETURN: ":ph==="rest"?"REST: ":"")+shown.headline});
+ const remainItems=(run.reps-run.rep)*run.items.length+(run.items.length-run.i);
+ return{ins:run.done?null:insShown,cfg,title:"Practice",provenance:"PRACTICE",recording:false,health:{ok:true,text:"simulated: no capture"},
+  safety:"Practice: the transmitter you hold is not connected to this page.",progress:`Repetition ${run.rep} of ${run.reps} · action ${run.i+1} of ${run.items.length} · about ${Math.round(remainItems*9)} s left (illustrative)`,
+  done:run.done,paused:run.paused,message:run.done?"Practice finished. Nothing was recorded.":"",countdown:left,countdownLabel:{prepare:"until MOVE NOW (illustrative)",hold:"hold (illustrative)",rest:"rest (illustrative)"}[ph]||"",
+  practiceReturn:false,onDone:dur?null:advance,onSkip:run.done?null:skip,onPause:run.done?null:togglePause,onStop:run.done?()=>focus.hide():abort,stopLabel:run.done?"CLOSE":"ABORT PRACTICE"};}
+function advance(){run.ph++;if(run.ph>=PH.length){run.ph=0;run.i++;if(run.i>=run.items.length){run.i=0;run.rep++;if(run.rep>run.reps){run.done=true;run.rep=run.reps;run.i=run.items.length-1;}}}
+ run.t0=performance.now();focus.update(state());}
+function skip(){G.log("practice_skip",{item:run.i});run.ph=PH.length-1;advance();}
+function togglePause(){run.paused=!run.paused;if(run.paused)run.pausedAt=performance.now();else run.t0+=performance.now()-run.pausedAt;G.log(run.paused?"practice_pause":"practice_resume");focus.render(state());}
+function abort(){G.log("practice_abort");run.done=true;G.play("abort");focus.update(state());}
+function tick(){if(!run)return;if(!run.paused&&!run.done){const dur=PH[run.ph][1];if(dur&&performance.now()-run.t0>=dur)advance();}
+ if(focus.open)focus.update(state());if(!run.done&&focus.open)setTimeout(tick,100);}
+/* inline stepper */
+let istep=0;function inline(){const items=sequence();istep=Math.max(0,Math.min(items.length-1,istep));G.card($("#inline"),items[istep],cfg,{provenance:"PRACTICE",onSettings:()=>$("#setupc").scrollIntoView()});$("#pos").textContent=`${istep+1} of ${items.length}`;}
+/* component reference */
+function ds(){cfg=G.txConfig(CID);const b=$("#dsbody");b.innerHTML="";
+ const add=(t,ins,o)=>{const h=document.createElement("h3");h.textContent=t;b.append(h);const d=document.createElement("div");b.append(d);G.card(d,ins,cfg,Object.assign({reducedMotion:true},o||{}));};
+ const eng=(phase,text,controls,cur)=>I.fromEngine({phase,text},controls||[["aileron","centred"],["elevator","centred"],["throttle","oneway"],["steering","centred"],["trimx","trim"]],cfg,cur);
+ b.insertAdjacentHTML("beforeend",`<h3>Status</h3><p class="row"><span class="st st-ok">finished</span><span class="st st-warn">incomplete evidence</span><span class="st st-bad">error</span><span class="st st-info">running</span><span class="st st-idle">idle</span><span class="st st-sim">SIMULATED</span><span class="st st-rf">RF-capable</span><span class="st st-rec">recording</span></p>
+  <h3>Buttons</h3><p class="row"><button>Primary</button><button class="sec">Secondary</button><button class="dang">Destructive</button><button disabled>Disabled</button><button class="btn-stop">STOP</button></p>`);
+ add("Engine prompt: stick (sample engine wording)",eng("link_aileron_right","Move the AILERON stick all the way to the RIGHT (end of its travel), and hold it there until the next instruction.  [State now: Transmitter and aircraft both ON and bound, the AILERON stick held where the last instruction put it.]"));
+ add("Engine prompt: NOW, during a capture",eng("link_elevator_left","NOW: Move the ELEVATOR stick all the way FORWARD (stick pushed away from you, end of its travel), and hold it there until the next instruction. (the capture is already running)",null,{request:{seconds:6},running_s:2.4}));
+ add("Engine prompt: throttle",eng("link_throttle_half","Move the THROTTLE stick halfway UP (about half of its travel), and hold it there until the next instruction."));
+ add("Engine prompt: rest / baseline",eng("link_rest","All controls back to rest: sticks centred, throttle at minimum. Transmitter and aircraft stay ON.  [State now: Transmitter and aircraft both ON and bound, sticks centred, throttle at minimum.]"));
+ add("Engine prompt: power",eng("tx_off","Baseline: switch the TRANSMITTER OFF and the aircraft OFF.  [State now: Transmitter OFF, aircraft OFF.]"));
+ add("Engine prompt: unmapped control (clarification required)",eng("link_steering_left","Move the STEERING stick all the way to the LEFT (end of its travel), and hold it there until the next instruction."),{onSettings:()=>$("#setupc").scrollIntoView()});
+ add("Engine prompt: trim",eng("link_trimx_away","TRIMX: Press it 4 times in ONE direction, about 1 second apart."));
+ add("Experiment definition step (operator-timed hold)",I.fromExperimentStep({id:"example"},{id:"A",operator:["Transmitter OFF, aircraft OFF.","Press Record.","Power on in the order shown for this run; bind the way you normally do.","Leave both on, sticks at rest, for 15 s after the aircraft responds; then press Stop."]}));
+ add("P51 R2 step (EdgeTX settings)",I.fromP51Step({id:"D1",title:"RX08 stock reconnect",instruction:"Aircraft motors disconnected. Select RX08, option 0 in EdgeTX. Start the read-only recorder before enabling External RF. Power the aircraft only when ready."}));
+ const sw=TX.switchAction("SB","MIDDLE",cfg);if(!sw.error)add("Switch (Q X7 profile)",{schema:I.SCHEMA,source:{kind:"preview"},text:"Example: set SB to the middle.",kind:"switch",action:sw,headline:sw.title,stage:"act",timing:{type:"none"}});
+ const tr=TX.trimAction("right","h","plus",4,cfg);if(!tr.error)add("Trim (Q X7 profile)",{schema:I.SCHEMA,source:{kind:"preview"},text:"Example: right horizontal trim, 4 presses.",kind:"trim",action:tr,headline:tr.title,stage:"act",timing:{type:"none"}});}
+$("#txset").append(G.settingsForm(CID,[["aileron","centred"],["elevator","centred"],["rudder","centred"],["throttle","oneway"]],c=>{cfg=c;ds();inline();}));
+$("#audio").append(G.audioPanel());
+$("#start").onclick=startPractice;$("#startinline").onclick=()=>{istep=0;inline();};$("#next").onclick=()=>{istep++;inline();};$("#prev").onclick=()=>{istep--;inline();};
+$("#seq").onchange=()=>{istep=0;inline();};$("#dl").onclick=()=>G.downloadLog("practice-ui-cue-log.json");
+ds();
+</script></body></html>

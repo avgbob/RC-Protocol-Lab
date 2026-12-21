@@ -1,0 +1,55 @@
+PASS practice page shows the PRACTICE banner
+PASS stick mode not set: directional graphics are withheld
+PASS mode 1: aileron right is the right stick, horizontal
+PASS mode 1: elevator forward is the left stick
+PASS mode 1: throttle on the correct stick
+PASS mode 2: aileron right is the right stick, horizontal
+PASS mode 2: elevator forward is the right stick
+PASS mode 2: throttle on the correct stick
+PASS graphic captioned requested, not measured
+PASS no claim of detected or observed movement
+PASS focus mode in practice carries the PRACTICE banner
+PASS practice starts in Prepare
+PASS after the prepare time the phase is Move now
+PASS bench Done button is at least 64 px tall (64)
+PASS Done advances practice to Hold
+PASS abort ends practice
+PASS Escape leaves focus mode
+PASS focus returns to the button that opened focus mode
+PASS audio setting persists
+PASS audio preview is logged with a UI-clock time
+PASS cue log states its clock is not synchronised
+PASS practice made no API or other request (6 requests, offending [])
+PASS reduced motion: static knob at target with the arrow shown
+PASS focus mode labels a simulated session SIMULATED
+PASS mode 1 live prompt AILERON LEFT: Right stick — horizontal axis — full LEFT.
+PASS engine prompt shows elapsed time, no invented target
+PASS a live stick prompt reached focus mode after 9 answers
+PASS Done in focus mode answers the engine prompt
+PASS STOP in focus mode stops the session (stopped)
+PASS captures kept after stop (31)
+PASS UI cue log records shown instructions and presses
+PASS P51 D1 shows EdgeTX RX and Option as settings
+PASS RF stop bar hidden while no control run is active
+PASS P51 header states the page includes RF control
+PASS emergency RF stop uses the stop style
+PASS 1366x768 #/: no horizontal overflow
+PASS 1366x768 #/c/20261221-152151-ux-focus-test: no horizontal overflow
+PASS 1366x768 #/caps: no horizontal overflow
+PASS 1366x768 #/hw: no horizontal overflow
+PASS 1366x768 p51: no horizontal overflow
+PASS 1366x768 guide: no horizontal overflow
+PASS 1920x1080 #/: no horizontal overflow
+PASS 1920x1080 #/c/20261221-152151-ux-focus-test: no horizontal overflow
+PASS 1920x1080 #/caps: no horizontal overflow
+PASS 1920x1080 #/hw: no horizontal overflow
+PASS 1920x1080 p51: no horizontal overflow
+PASS 1920x1080 guide: no horizontal overflow
+PASS 1280x720 #/: no horizontal overflow
+PASS 1280x720 #/c/20261221-152151-ux-focus-test: no horizontal overflow
+PASS 1280x720 #/caps: no horizontal overflow
+PASS 1280x720 #/hw: no horizontal overflow
+PASS 1280x720 p51: no horizontal overflow
+PASS 1280x720 guide: no horizontal overflow
+
+53 checks, 0 failed

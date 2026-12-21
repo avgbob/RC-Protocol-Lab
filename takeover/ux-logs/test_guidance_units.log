@@ -2,111 +2,117 @@ TAP version 13
 # Subtest: fixture matches the current engine wording
 ok 1 - fixture matches the current engine wording
   ---
-  duration_ms: 92.165084
+  duration_ms: 70.795421
   type: 'test'
   ...
 # Subtest: Mode 1 and Mode 2 put each function on the correct physical stick and axis
 ok 2 - Mode 1 and Mode 2 put each function on the correct physical stick and axis
   ---
-  duration_ms: 0.535016
+  duration_ms: 0.415887
   type: 'test'
   ...
 # Subtest: channel order never changes the physical stick
 ok 3 - channel order never changes the physical stick
   ---
-  duration_ms: 0.110918
+  duration_ms: 0.155145
   type: 'test'
   ...
 # Subtest: unknown stick mode withholds every directional instruction
 ok 4 - unknown stick mode withholds every directional instruction
   ---
-  duration_ms: 1.344233
+  duration_ms: 1.368872
   type: 'test'
   ...
 # Subtest: unmapped toy control (steering) needs an explicit mapping; with one it follows the mapping
 ok 5 - unmapped toy control (steering) needs an explicit mapping; with one it follows the mapping
   ---
-  duration_ms: 0.288895
+  duration_ms: 0.246281
   type: 'test'
   ...
 # Subtest: mode 1: every stick prompt draws the direction its text states
 ok 6 - mode 1: every stick prompt draws the direction its text states
   ---
-  duration_ms: 0.693063
+  duration_ms: 0.623493
   type: 'test'
   ...
 # Subtest: mode 2: every stick prompt draws the direction its text states
 ok 7 - mode 2: every stick prompt draws the direction its text states
   ---
-  duration_ms: 0.201748
+  duration_ms: 0.199622
   type: 'test'
   ...
 # Subtest: mode 3: every stick prompt draws the direction its text states
 ok 8 - mode 3: every stick prompt draws the direction its text states
   ---
-  duration_ms: 0.135793
+  duration_ms: 0.147826
   type: 'test'
   ...
 # Subtest: mode 4: every stick prompt draws the direction its text states
 ok 9 - mode 4: every stick prompt draws the direction its text states
   ---
-  duration_ms: 0.289737
+  duration_ms: 0.373607
   type: 'test'
   ...
 # Subtest: structured headline examples
 ok 10 - structured headline examples
   ---
-  duration_ms: 0.726407
+  duration_ms: 0.324734
   type: 'test'
   ...
 # Subtest: NOW prompts carry the capture window from the application, never an invented duration
 ok 11 - NOW prompts carry the capture window from the application, never an invented duration
   ---
-  duration_ms: 0.500301
+  duration_ms: 0.182982
   type: 'test'
   ...
 # Subtest: ready/retry/power/rest/trim/switch/press fall into the right kinds
 ok 12 - ready/retry/power/rest/trim/switch/press fall into the right kinds
   ---
-  duration_ms: 0.375656
+  duration_ms: 0.422215
+  type: 'test'
+  ...
+# Subtest: a power phase reused for another instruction keeps the engine's own words
+ok 13 - a power phase reused for another instruction keeps the engine's own words
+  ---
+  duration_ms: 0.085054
   type: 'test'
   ...
 # Subtest: unknown phases fall back to text with the original wording
-ok 13 - unknown phases fall back to text with the original wording
+ok 14 - unknown phases fall back to text with the original wording
   ---
-  duration_ms: 0.08447
+  duration_ms: 0.061225
   type: 'test'
   ...
 # Subtest: experiment-definition steps: operator-timed holds are labelled, never automatic
-ok 14 - experiment-definition steps: operator-timed holds are labelled, never automatic
+ok 15 - experiment-definition steps: operator-timed holds are labelled, never automatic
   ---
-  duration_ms: 1.01095
+  duration_ms: 1.436651
   type: 'test'
   ...
 # Subtest: P51 R2 steps: EdgeTX settings extracted, safety lines flagged
-ok 15 - P51 R2 steps: EdgeTX settings extracted, safety lines flagged
+ok 16 - P51 R2 steps: EdgeTX settings extracted, safety lines flagged
   ---
-  duration_ms: 0.570858
+  duration_ms: 0.604461
   type: 'test'
   ...
 # Subtest: SVG always says requested, not measured
-ok 16 - SVG always says requested, not measured
+ok 17 - SVG always says requested, not measured
   ---
-  duration_ms: 0.732432
+  duration_ms: 0.56378
   type: 'test'
   ...
 # Subtest: Q X7 profile contains only the manual's switches with their position counts
-ok 17 - Q X7 profile contains only the manual's switches with their position counts
+ok 18 - Q X7 profile contains only the manual's switches with their position counts
   ---
-  duration_ms: 0.20604
+  duration_ms: 0.198343
   type: 'test'
   ...
-1..17
-# tests 17
+1..18
+# tests 18
 # suites 0
-# pass 17
+# pass 18
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 171.669928
+# duration_ms 143.460401

@@ -48,7 +48,12 @@
     const POWER = { tx_off: "BASELINE: ALL OFF", tx_on: "TRANSMITTER ON", startup: "POWER AIRCRAFT AND BIND", rx_only: "TRANSMITTER OFF",
       final_off: "ALL OFF" };
     if (POWER[phase]) {
-      ins.kind = "power"; ins.headline = POWER[phase]; ins.detail = stripState(text);
+      // the engine reuses power phases for other instructions (e.g. "move the transmitter closer"): the power
+      // headline is used only when the sentence itself is a power instruction; otherwise its own words are shown
+      const body = stripState(text);
+      if (/^(baseline:|switch|transmitter (on|off)|power|turn)/i.test(body)) { ins.kind = "power"; ins.headline = POWER[phase]; }
+      else { ins.kind = "text"; ins.headline = ""; }
+      ins.detail = body;
       return ins;
     }
     if (phase === "link_rest" || phase === "link_settle") {

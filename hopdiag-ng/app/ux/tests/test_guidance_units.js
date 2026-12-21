@@ -128,6 +128,14 @@ test("ready/retry/power/rest/trim/switch/press fall into the right kinds", () =>
   assert.equal(by("link_btn_press").kind, "press");
 });
 
+test("a power phase reused for another instruction keeps the engine's own words", () => {
+  const ins = I.fromEngine({ phase: "tx_off", text: "Move the transmitter you are studying and the aircraft to about 30 cm from the module's antenna (a closer survey). Do not switch anything on or off: Transmitter OFF, aircraft OFF." }, [], qx7(2));
+  assert.equal(ins.kind, "text");
+  assert.equal(ins.headline, "");
+  assert.match(ins.detail, /^Move the transmitter/);
+  assert.deepEqual([ins.power.tx, ins.power.aircraft], ["OFF", "OFF"]);
+});
+
 test("unknown phases fall back to text with the original wording", () => {
   const ins = I.fromEngine({ phase: "something_new", text: "Do the new thing." }, [], qx7(2));
   assert.equal(ins.kind, "text");
