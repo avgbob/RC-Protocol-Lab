@@ -9,14 +9,18 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added a P51 R2 guided plan, fixture catalog, offline import, immutable raw-byte preservation, analysis endpoint and event timeline page at `/p51`.
 - Verified a preserved RX07 fixture round-trips through Collections ZIP export/import byte-for-byte.
 - Added explicit-confirmation, read-only P51 USB recording using the preserved R2 recorder. The GUI displays status and retains partial evidence on cancellation.
+- Built `dist/RC-Protocol-Lab-GUI-review.zip` with Windows launcher, bundled Python dependencies, preserved R2 fixtures, README and SHA-256 manifest. Extracted package self-test passed on Linux.
+- Exercised the real HTTP application in headless Chromium: created a Collection, imported a preserved R2 capture, rendered 81 events and saved `docs/screenshots/p51-replay.png`.
 
 ## Current work
 
-- Add a standalone Windows review package and browser-level verification.
+- Improve the P51 guided workflow beyond static instructions: persistent step state, explicit pause/retry/skip/abort, and conditional next steps.
 
 ## Tests
 
 - `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 3 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
+- `python3 tools/test_gui_browser.py`: passed in Linux Chromium.
+- Extracted ZIP: every SHA256SUMS entry matched; `python3 hopdiag-ng/app/hdng_app.py --self-test` passed.
 
 ## Known limitations
 
@@ -24,6 +28,9 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Existing R2 firmware remains unchanged.
 - The live P51 COM path is source-reviewed and has approval-gate tests; it has not been tested on hardware in this workspace.
 - The current source checkout alone is not a standalone Windows review package.
+- Windows execution has not been tested. The ZIP requires an existing Python 3 installation but no manual pip installation.
+- The P51 workflow lacks persistent step state and conditional guidance; the plan cards are instructional.
+- Live USB capture has no hardware validation from this workspace.
 
 ## Resume
 

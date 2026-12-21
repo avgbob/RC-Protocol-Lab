@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Optional Chromium smoke test against the real local HTTP app."""
+from pathlib import Path
+import os
+import socket
+import subprocess
+import tempfile
+import time
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def main():
+    port = free_port()
+    with tempfile.TemporaryDirectory() as d:
+        env = dict(os.environ, PYTHONHASHSEED="0")
+        proc = subprocess.Popen(["python3", str(ROOT / "hopdiag-ng/app/hdng_app.py"),
+                                 "--root", d, "--http-port", str(port), "--no-browser"], env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path="/usr/bin/chromium", headless=True,
+                                             args=["--no-sandbox"])
+                page = browser.new_page(viewport={"width": 1440, "height": 1000})
+                url = f"http://127.0.0.1:{port}/"
+                for _ in range(40):
+                    try:
+                        page.goto(url, timeout=1000)
+                        break
+                    except Exception:
+                        time.sleep(.1)
+                page.locator("#nn").fill("P51 browser replay")
+                page.locator("#newc button").click()
+                page.get_by_role("link", name="P51 R2 workflow").click()
+                page.locator("#fixture").select_option("R2-startup-rx07-20261220-230900")
+                page.locator("#import").click()
+                page.locator("#results").wait_for(state="visible", timeout=15000)
+                assert "81 records" in page.locator("#summary").inner_text()
+                out = ROOT / "docs" / "screenshots" / "p51-replay.png"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                page.screenshot(path=str(out), full_page=True)
+                print("browser replay PASSED", out)
+                browser.close()
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+
+
+if __name__ == "__main__":
+    main()
