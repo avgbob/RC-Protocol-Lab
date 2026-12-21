@@ -1,0 +1,27 @@
+FAIL  Q1_default_timestamp_error_is_declared       {"default": null}
+PASS  Q2_unique_fingerprints_without_shared_transmission {"status": "invalid", "offset_us": null, "truth_us": 500, "error_us": null}
+PASS  Q2_counter_cycle_alias_disjoint_windows      {"status": "invalid", "offset_us": null, "truth_us": 500}
+PASS  Q3_competitor_split_across_fixed_bins        {"status": "invalid", "offset_us": null, "top_bins": []}
+PASS  Q3_same_competitor_inside_one_bin            {"status": "invalid"}
+PASS  Q4_competitor_one_below_anchor_count_is_ignored {"status": "invalid", "anchors": 0, "top_bins": []}
+PASS  Q5_monotone_step_is_reported                 {"status": "invalid", "offset_us": null, "uncertainty_us": null}
+FAIL  Q5_counter_wrap_is_unwrapped_or_flagged_as_wrap {"status": "invalid", "reason": "timestamp_error_us must be {value, validated, provenance} (no default: AR-05)"}
+PASS  Q6_interval_covers_truth_when_bound_holds    {"valid_results": 0, "intervals_missing_truth": 0}
+PASS  Q6_bound_violation_is_detected               {"valid_results": 0, "valid_despite_contradicted_bound": 0, "intervals_missing_truth": 0}
+FAIL  Q7_retune_consumer_checks_validity_interval  {"retune_condition": ["if alignment['status'] == 'valid' and self.state['shared_a0'] >= 10:"]}
+FAIL  Q8_gui_reads_drift_from_result               {"gui_reads_drift_field": false, "gui_hardcodes_unavailable": true}
+FAIL  Q8_gui_shows_validity_interval               {"gui_mentions_validity_interval": false}
+PASS  Q8_drift_has_explicit_status                 {"keys": ["accepted_anchors", "algorithm", "anchor_count", "assumptions", "clock_domains", "competing_candidates", "conditions", "drift", "drift_ppm", "drift_uncertainty_ppm", "exclusion", "format", "observation_interval_us", "off
+PASS  Q9_config_nan_error                          {"status": "invalid", "reason": "timestamp_error_us must be {value, validated, provenance} (no default: AR-05)", "offset_us": null, "uncertainty_us": null}
+FAIL  Q9_config_nan_tolerance                      {"status": "EXCEPTION", "reason": "TypeError: align() got an unexpected keyword argument 'tolerance_us'", "offset_us": null, "uncertainty_us": null}
+FAIL  Q9_config_inf_tolerance                      {"status": "EXCEPTION", "reason": "TypeError: align() got an unexpected keyword argument 'tolerance_us'", "offset_us": null, "uncertainty_us": null}
+PASS  Q9_config_string_error                       {"status": "invalid", "reason": "timestamp_error_us must be {value, validated, provenance} (no default: AR-05)", "offset_us": null, "uncertainty_us": null}
+PASS  Q9_config_bool_error                         {"status": "invalid", "reason": "timestamp_error_us must be {value, validated, provenance} (no default: AR-05)", "offset_us": null, "uncertainty_us": null}
+FAIL  Q9_config_negative_max_valid                 {"status": "EXCEPTION", "reason": "TypeError: align() got an unexpected keyword argument 'max_valid_us'", "offset_us": null, "uncertainty_us": null}
+FAIL  Q9_config_huge_tolerance                     {"status": "EXCEPTION", "reason": "TypeError: align() got an unexpected keyword argument 'tolerance_us'", "offset_us": null, "uncertainty_us": null}
+PASS  Q9_boolean_timestamps                        {"status": "invalid"}
+PASS  Q9_megabyte_fingerprints                     {"status": "invalid"}
+PASS  Q9_missing_field                             {"status": "invalid"}
+PASS  Q9_wrong_type                                {"status": "invalid"}
+PASS  Q10_property_valid_implies_correct_mixed_streams {"valid_results": 0, "wrong_valid_results": 0, "examples": []}
+17 PASS, 9 FAIL  (engine: hopdiag-ng/host/capture_ng/alignment.py)

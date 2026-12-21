@@ -1,0 +1,179 @@
+{
+ "A048_order": {
+  "index_first_ack": 915,
+  "index_first_a1": 918,
+  "ack_before_first_a1_us": 47272,
+  "tail_classes": [
+   "bind_a0",
+   "bind_ack_empty",
+   "bind_a0",
+   "bind_a0",
+   "bind_a1",
+   "bind_a1",
+   "bind_a1",
+   "bind_a1",
+   "bind_a1",
+   "bind_a1",
+   "confirmation_51",
+   "bind_a1",
+   "bind_a1",
+   "bind_a1"
+  ]
+ },
+ "L1_real_order_today": {
+  "calibrated": false,
+  "retune": "ack_before_shared_threshold",
+  "live_status": "conditional",
+  "live_reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift",
+  "post_hoc_status": "conditional",
+  "post_hoc_reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+  "post_hoc_bind_frames": [
+   79,
+   79
+  ],
+  "authorises": false,
+  "run_valid": false,
+  "evidence_keys": [
+   "bounds",
+   "captures",
+   "format",
+   "host_time_diagnostic",
+   "live_monitor_result",
+   "monitor_error",
+   "result"
+  ],
+  "result_has_input_hash": false,
+  "captures": [
+   {
+    "id": "A001",
+    "lines_sha256": "492027ee078e10db6651ff0faa927f2c590bedb8bebbf56c319c349d5962fcaf"
+   },
+   {
+    "id": "A002",
+    "lines_sha256": "492027ee078e10db6651ff0faa927f2c590bedb8bebbf56c319c349d5962fcaf"
+   }
+  ],
+  "capture_integrity": [
+   null,
+   null
+  ],
+  "store_verify": true
+ },
+ "L2_real_order_fully_calibrated": {
+  "calibrated": true,
+  "retune": "ack_before_shared_threshold",
+  "live_status": "ambiguous",
+  "live_reason": "more than one candidate correspondence",
+  "post_hoc_status": "valid",
+  "post_hoc_reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+  "post_hoc_bind_frames": [
+   75,
+   75
+  ],
+  "authorises": true,
+  "run_valid": false,
+  "evidence_keys": [
+   "bounds",
+   "captures",
+   "format",
+   "host_time_diagnostic",
+   "live_monitor_result",
+   "monitor_error",
+   "result"
+  ],
+  "result_has_input_hash": false,
+  "captures": [
+   {
+    "id": "A001",
+    "lines_sha256": "1e03cce6c3a81e1d36557fb701102154bb615425c98eac9470d7cd846eed6269"
+   },
+   {
+    "id": "A002",
+    "lines_sha256": "1e03cce6c3a81e1d36557fb701102154bb615425c98eac9470d7cd846eed6269"
+   }
+  ],
+  "capture_integrity": [
+   null,
+   null
+  ],
+  "store_verify": true
+ },
+ "L3_no_ack_fully_calibrated": {
+  "calibrated": true,
+  "retune": "r2_on_ch21",
+  "live_status": "valid",
+  "live_reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+  "post_hoc_status": "insufficient_evidence",
+  "post_hoc_reason": "one receiver has no observations",
+  "post_hoc_bind_frames": [
+   81,
+   0
+  ],
+  "authorises": false,
+  "run_valid": false,
+  "evidence_keys": [
+   "bounds",
+   "captures",
+   "format",
+   "host_time_diagnostic",
+   "live_monitor_result",
+   "monitor_error",
+   "result"
+  ],
+  "result_has_input_hash": false,
+  "captures": [
+   {
+    "id": "A001",
+    "lines_sha256": "5a3001318fd9939374f676e8ede806fb63efa66b5a18279c4a7b34c29d9ea9af"
+   },
+   {
+    "id": "A002",
+    "lines_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ],
+  "capture_integrity": [
+   null,
+   null
+  ],
+  "store_verify": true
+ },
+ "L4_no_ack_today": {
+  "calibrated": false,
+  "retune": "blocked_conditional_alignment",
+  "live_status": "conditional",
+  "live_reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift",
+  "post_hoc_status": "conditional",
+  "post_hoc_reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+  "post_hoc_bind_frames": [
+   81,
+   81
+  ],
+  "authorises": false,
+  "run_valid": false,
+  "evidence_keys": [
+   "bounds",
+   "captures",
+   "format",
+   "host_time_diagnostic",
+   "live_monitor_result",
+   "monitor_error",
+   "result"
+  ],
+  "result_has_input_hash": false,
+  "captures": [
+   {
+    "id": "A001",
+    "lines_sha256": "5a3001318fd9939374f676e8ede806fb63efa66b5a18279c4a7b34c29d9ea9af"
+   },
+   {
+    "id": "A002",
+    "lines_sha256": "5a3001318fd9939374f676e8ede806fb63efa66b5a18279c4a7b34c29d9ea9af"
+   }
+  ],
+  "capture_integrity": [
+   null,
+   null
+  ],
+  "store_verify": true
+ }
+}

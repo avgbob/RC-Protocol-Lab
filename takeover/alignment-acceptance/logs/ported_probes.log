@@ -1,0 +1,29 @@
+PASS CONTROL_accepts_a_true_alignment {"status": "valid"}
+PASS Q1_default_timestamp_error_is_declared {"reason": "timestamp_error_us must be {value, validated, provenance} (no default: AR-05)"}
+PASS Q2_unique_fingerprints_without_shared_transmission {"no_exclusion": "ambiguous", "window_4ms": "insufficient_evidence"}
+FAIL Q2x_same_capture_wide_true_window (NEW) {"status": "valid", "offset": 60500.0, "truth": 500}
+PASS Q2_counter_cycle_alias_disjoint_windows {"no_exclusion": "ambiguous", "window_4ms": "insufficient_evidence"}
+PASS Q3_competitor_split_across_fixed_bins {"status": "ambiguous", "clusters": [4, 4]}
+PASS Q3_same_competitor_inside_one_bin {"status": "ambiguous", "clusters": [4, 4]}
+PASS Q4_competitor_one_below_anchor_count_is_ignored {"status": "ambiguous", "clusters": [10, 9]}
+PASS Q5_monotone_step_is_reported {"status": "ambiguous", "reason": "2 candidate offsets inside the exclusion window"}
+PASS Q5_counter_wrap_is_unwrapped_or_flagged_as_wrap {"status": "valid"}
+PASS Q6_interval_covers_truth_when_bound_holds {"accepted": 2000, "of": 2000, "missing_truth": 0, "contradicted_but_accepted": 0}
+PASS Q6_bound_violation_is_detected {"accepted": 380, "of": 2000, "missing_truth": 255, "contradicted_but_accepted": 0}
+PASS Q7_retune_consumer_checks_validity_interval {"via": "freshness() before the status check", "stale": "stale"}
+PASS Q8_gui_reads_drift_from_result {}
+PASS Q8_gui_shows_validity_interval {}
+PASS Q8_drift_has_explicit_status {"drift": {"status": "unavailable", "reason": "not evaluated"}}
+PASS Q9_config_nan_error {"status": "invalid"}
+PASS Q9_config_string_error {"status": "invalid"}
+PASS Q9_config_bool_error {"status": "invalid"}
+PASS Q9_config_nan_tolerance (now the exclusion half width) {"status": "invalid"}
+PASS Q9_config_inf_tolerance (now the exclusion half width) {"status": "invalid"}
+PASS Q9_config_huge_tolerance (now the exclusion half width) {"status": "invalid"}
+PASS Q9_config_negative_max_valid (now freshness max age) {"status": "invalid"}
+PASS Q9_boolean_timestamps {"status": "invalid"}
+PASS Q9_megabyte_fingerprints {"status": "invalid"}
+PASS Q9_missing_field {"status": "invalid"}
+PASS Q9_wrong_type {"status": "invalid"}
+PASS Q10_property_valid_implies_correct_mixed_streams {"accepted": 2987, "wrong": 0}
+26 historical probes ported: 26 PASS 0 FAIL

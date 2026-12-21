@@ -1,0 +1,646 @@
+{
+ "candidate": "b5339e6a62fdd60d62fce1ad1c62c6576ff6d5b5",
+ "quick": false,
+ "totals": {
+  "HELD": 17,
+  "BROKEN": 20
+ },
+ "cases": [
+  {
+   "case": "A1_historical_60ms_window_7000",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted result misses the truth when e, r and the exclusion window are all true",
+   "result": "HELD",
+   "observed": {
+    "truth": 500,
+    "status": "insufficient_evidence",
+    "reason": "no shared observation inside the exclusion window",
+    "offset_us": null,
+    "offset_uncertainty_us": null,
+    "anchor_count": 0
+   }
+  },
+  {
+   "case": "A1_historical_60ms_window_20000",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted result misses the truth when e, r and the exclusion window are all true",
+   "result": "HELD",
+   "observed": {
+    "truth": 500,
+    "status": "insufficient_evidence",
+    "reason": "no shared observation inside the exclusion window",
+    "offset_us": null,
+    "offset_uncertainty_us": null,
+    "anchor_count": 0
+   }
+  },
+  {
+   "case": "A1_historical_60ms_window_59000",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted result misses the truth when e, r and the exclusion window are all true",
+   "result": "HELD",
+   "observed": {
+    "truth": 500,
+    "status": "insufficient_evidence",
+    "reason": "no shared observation inside the exclusion window",
+    "offset_us": null,
+    "offset_uncertainty_us": null,
+    "anchor_count": 0
+   }
+  },
+  {
+   "case": "A1_historical_60ms_window_70000",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted result misses the truth when e, r and the exclusion window are all true",
+   "result": "BROKEN",
+   "observed": {
+    "truth": 500,
+    "status": "valid",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+    "offset_us": 60500.0,
+    "offset_uncertainty_us": 21.0,
+    "anchor_count": 6
+   }
+  },
+  {
+   "case": "A1_historical_60ms_window_200000",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted result misses the truth when e, r and the exclusion window are all true",
+   "result": "BROKEN",
+   "observed": {
+    "truth": 500,
+    "status": "valid",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+    "offset_us": 60500.0,
+    "offset_uncertainty_us": 21.0,
+    "anchor_count": 6
+   }
+  },
+  {
+   "case": "A2_same_payload_on_two_channels_300us",
+   "kind": "PHYSICAL",
+   "guarantee": "copies of one payload on two channels are not accepted as one transmission",
+   "result": "BROKEN",
+   "observed": {
+    "truth": 5007.5,
+    "status": "valid",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+    "offset_us": 5314.5905999999995,
+    "offset_uncertainty_us": 20.77659999999969,
+    "anchor_count": 33
+   }
+  },
+  {
+   "case": "A2_same_payload_on_two_channels_1000us",
+   "kind": "PHYSICAL",
+   "guarantee": "copies of one payload on two channels are not accepted as one transmission",
+   "result": "BROKEN",
+   "observed": {
+    "truth": 5007.5,
+    "status": "valid",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+    "offset_us": 6003.4094000000005,
+    "offset_uncertainty_us": 10.368200000000343,
+    "anchor_count": 24
+   }
+  },
+  {
+   "case": "A2_same_payload_on_two_channels_3970us",
+   "kind": "PHYSICAL",
+   "guarantee": "copies of one payload on two channels are not accepted as one transmission",
+   "result": "BROKEN",
+   "observed": {
+    "truth": 5007.5,
+    "status": "valid",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+    "offset_us": 8972.5909,
+    "offset_uncertainty_us": 16.59229999999934,
+    "anchor_count": 27
+   }
+  },
+  {
+   "case": "A3_random_repeat_schedules_vs_oracle",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted result is wrong under random loss of a repeating schedule",
+   "result": "HELD",
+   "observed": {
+    "counts": {
+     "oracle_unique/refused": 263,
+     "oracle_unique/accepted": 135,
+     "oracle_ambiguous/refused": 2
+    },
+    "worst_error_us": 0
+   }
+  },
+  {
+   "case": "A4_nonoverlapping_tight_window",
+   "kind": "PHYSICAL",
+   "guarantee": "captures sharing no instant are refused",
+   "result": "HELD",
+   "observed": {
+    "status": "insufficient_evidence",
+    "reason": "no shared observation inside the exclusion window",
+    "offset_us": null,
+    "offset_uncertainty_us": null,
+    "anchor_count": 0
+   }
+  },
+  {
+   "case": "A5_nonoverlapping_no_exclusion",
+   "kind": "PHYSICAL",
+   "guarantee": "captures sharing no instant are refused",
+   "result": "HELD",
+   "observed": {
+    "status": "ambiguous",
+    "reason": "one consistent offset, but fingerprints unique inside the observed windows do not establish transmission identity (whole-cycle aliases, AR-01) without alias-exclusion evidence",
+    "offset_us": null,
+    "offset_uncertainty_us": null,
+    "anchor_count": 0
+   }
+  },
+  {
+   "case": "B1_segment_interval_at_reference",
+   "kind": "PHYSICAL",
+   "guarantee": "the stated interval contains the true offset AT the segment midpoint",
+   "result": "HELD",
+   "observed": {
+    "misses": 0,
+    "accepted": 3750
+   }
+  },
+  {
+   "case": "B2_offset_at_inside_validity",
+   "kind": "PHYSICAL",
+   "guarantee": "offset_at(t) contains the true offset at every t it accepts, when every declared bound holds",
+   "result": "BROKEN",
+   "observed": {
+    "misses": 7465,
+    "misses_if_widened_by_r_dt": 0,
+    "queries": 299481,
+    "worst_excess_us": 95.3
+   }
+  },
+  {
+   "case": "B3_toplevel_offset_over_toplevel_validity",
+   "kind": "PHYSICAL",
+   "guarantee": "top-level offset_us +- offset_uncertainty_us holds over top-level validity_interval_us",
+   "result": "BROKEN",
+   "observed": {
+    "results_that_miss": 1751,
+    "accepted": 3750,
+    "worst_excess_us": 604.6
+   }
+  },
+  {
+   "case": "B4_interval_contains_bruteforce_feasible_set",
+   "kind": "PHYSICAL",
+   "guarantee": "at the reference time the stated interval contains every clock relation the solver finds feasible",
+   "result": "HELD",
+   "observed": {
+    "status": {
+     "valid": 120
+    },
+    "violations": 0,
+    "worst_excess_us": 0.02
+   }
+  },
+  {
+   "case": "B5_proof_term_r_times_e",
+   "kind": "DEFENSIVE",
+   "guarantee": "the containment proof holds at the declared limits (e=100 ms, r=1%)",
+   "result": "BROKEN",
+   "observed": {
+    "status": "valid",
+    "worst_excess_us": 1000.0,
+    "omitted_term_us": 1000.0,
+    "omitted_term_at_experiment_bounds_us": 0.02
+   }
+  },
+  {
+   "case": "B6_signs_and_partial_overlap",
+   "kind": "PHYSICAL",
+   "guarantee": "positive, zero and negative offsets with 50% overlap are recovered",
+   "result": "HELD",
+   "observed": {
+    "detail": [
+     [
+      -3000000000,
+      "valid",
+      true
+     ],
+     [
+      -1,
+      "valid",
+      true
+     ],
+     [
+      0,
+      "valid",
+      true
+     ],
+     [
+      1,
+      "valid",
+      true
+     ],
+     [
+      3000000000,
+      "valid",
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "case": "B7_competitor_status_independent_of_clock_epoch",
+   "kind": "PHYSICAL",
+   "guarantee": "the same evidence gives the same status whatever the constant clock offset",
+   "result": "BROKEN",
+   "observed": {
+    "detail": {
+     "0": [
+      "ambiguous",
+      "2 candidate offsets inside the exclusion window"
+     ],
+     "3600000000": [
+      "invalid",
+      "observations contradict the declared timestamp/drift bounds (clock step or bound"
+     ]
+    }
+   }
+  },
+  {
+   "case": "C1_periodic_loss_every_2_slots",
+   "kind": "PHYSICAL",
+   "guarantee": "receivers that share NO transmission are never accepted",
+   "result": "BROKEN",
+   "observed": {
+    "period_used_us": 31838.037,
+    "error_us": 15922,
+    "status": "conditional",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+    "offset_us": 55926.6841,
+    "offset_uncertainty_us": 200.86709999999948,
+    "anchor_count": 34
+   }
+  },
+  {
+   "case": "C1_periodic_loss_every_3_slots",
+   "kind": "PHYSICAL",
+   "guarantee": "receivers that share NO transmission are never accepted",
+   "result": "BROKEN",
+   "observed": {
+    "period_used_us": 47757.067,
+    "error_us": 15923,
+    "status": "conditional",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+    "offset_us": 55934.0,
+    "offset_uncertainty_us": 200.0005999999994,
+    "anchor_count": 24
+   }
+  },
+  {
+   "case": "C2_random_independent_loss",
+   "kind": "PHYSICAL",
+   "guarantee": "no accepted bind alignment is wrong under independent random loss",
+   "result": "HELD",
+   "observed": {
+    "wrong": 0,
+    "rows": [
+     {
+      "loss": 0.29,
+      "a0_frames": 8,
+      "ambiguous": 8968,
+      "conditional": 3032
+     },
+     {
+      "loss": 0.29,
+      "a0_frames": 20,
+      "ambiguous": 8858,
+      "conditional": 3142
+     },
+     {
+      "loss": 0.29,
+      "a0_frames": 100,
+      "conditional": 304,
+      "ambiguous": 896
+     },
+     {
+      "loss": 0.5,
+      "a0_frames": 8,
+      "ambiguous": 11428,
+      "conditional": 570,
+      "insufficient_evidence": 2
+     },
+     {
+      "loss": 0.5,
+      "a0_frames": 20,
+      "ambiguous": 11215,
+      "conditional": 785
+     },
+     {
+      "loss": 0.5,
+      "a0_frames": 100,
+      "conditional": 76,
+      "ambiguous": 1124
+     },
+     {
+      "loss": 0.7,
+      "a0_frames": 8,
+      "ambiguous": 11862,
+      "insufficient_evidence": 110,
+      "conditional": 28
+     },
+     {
+      "loss": 0.7,
+      "a0_frames": 20,
+      "ambiguous": 11936,
+      "conditional": 58,
+      "insufficient_evidence": 6
+     },
+     {
+      "loss": 0.7,
+      "a0_frames": 100,
+      "ambiguous": 1195,
+      "conditional": 5
+     },
+     {
+      "loss": 0.8,
+      "a0_frames": 8,
+      "ambiguous": 11086,
+      "insufficient_evidence": 914
+     },
+     {
+      "loss": 0.8,
+      "a0_frames": 20,
+      "ambiguous": 11929,
+      "insufficient_evidence": 66,
+      "conditional": 5
+     },
+     {
+      "loss": 0.8,
+      "a0_frames": 100,
+      "ambiguous": 1199,
+      "conditional": 1
+     }
+    ]
+   }
+  },
+  {
+   "case": "C3_two_bind_sessions",
+   "kind": "PHYSICAL",
+   "guarantee": "captures of two different bind sessions are never accepted",
+   "result": "BROKEN",
+   "observed": {
+    "error_us": 8000001,
+    "conditions": [
+     "timestamp_error_us",
+     "drift_bound_ppm",
+     "exclusion"
+    ],
+    "status": "conditional",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+    "offset_us": 8007001.407500001,
+    "offset_uncertainty_us": 198.18449999997392,
+    "anchor_count": 69
+   }
+  },
+  {
+   "case": "C4_boundary_frame_misclassified",
+   "kind": "DEFENSIVE",
+   "guarantee": "one misclassified boundary frame does not give a confident wrong slot",
+   "result": "BROKEN",
+   "observed": {
+    "error_us": -15915,
+    "status": "conditional",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+    "offset_us": -8915.0,
+    "offset_uncertainty_us": 200.0005999999994,
+    "anchor_count": 68
+   }
+  },
+  {
+   "case": "C5_clean_boundary_control",
+   "kind": "PHYSICAL",
+   "guarantee": "positive control: lossless captures resolve to the true slot",
+   "result": "HELD",
+   "observed": {
+    "correct": 200,
+    "of": 200
+   }
+  },
+  {
+   "case": "C6_clock_step_mid_capture",
+   "kind": "PHYSICAL",
+   "guarantee": "a receiver clock step larger than 4e is not accepted",
+   "result": "HELD",
+   "observed": {
+    "detail": {
+     "150": [
+      "conditional",
+      "one transmission correspondence inside the exclusion window, consisten"
+     ],
+     "450": [
+      "invalid",
+      "observations contradict the declared timestamp/drift bounds inside a r"
+     ],
+     "5000": [
+      "ambiguous",
+      "40081 candidate correspondences and no alias-exclusion evidence"
+     ]
+    },
+    "note": "150 us is inside 4e and is undetectable by construction"
+   }
+  },
+  {
+   "case": "C7_whole_slot_clock_step",
+   "kind": "DEFENSIVE",
+   "guarantee": "a clock step of a whole number of slots is not accepted",
+   "result": "BROKEN",
+   "observed": {
+    "detail": {
+     "15918": [
+      "conditional",
+      "one transmission correspondence inside the exclusion window, consisten"
+     ],
+     "15919": [
+      "conditional",
+      "one transmission correspondence inside the exclusion window, consisten"
+     ],
+     "31838": [
+      "conditional",
+      "one transmission correspondence inside the exclusion window, consisten"
+     ]
+    }
+   }
+  },
+  {
+   "case": "C8_constant_receiver_latency",
+   "kind": "LIMIT",
+   "guarantee": "a constant 300 us stamp latency in one receiver (declared bound 100 us) is detected",
+   "result": "BROKEN",
+   "observed": {
+    "error_us": 299,
+    "status": "conditional",
+    "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+    "offset_us": 9298.9994,
+    "offset_uncertainty_us": 195.59159999999974,
+    "anchor_count": 209
+   }
+  },
+  {
+   "case": "D1_malformed_values",
+   "kind": "DEFENSIVE",
+   "guarantee": "malformed values are never accepted and never raise",
+   "result": "HELD",
+   "observed": {
+    "tried": 102,
+    "accepted": [],
+    "raised": []
+   }
+  },
+  {
+   "case": "D2_order_duplicates_rollover_short",
+   "kind": "DEFENSIVE",
+   "guarantee": "disordered, duplicated, wrapped, too-short and empty input is refused",
+   "result": "HELD",
+   "observed": {
+    "detail": {
+     "out_of_order": "invalid",
+     "duplicate": "invalid",
+     "unwrapped_rollover": "invalid",
+     "two": "insufficient_evidence",
+     "empty": "insufficient_evidence"
+    }
+   }
+  },
+  {
+   "case": "D3_failure_kinds_machine_readable",
+   "kind": "DEFENSIVE",
+   "guarantee": "internal failure, bad input and contradicted bounds differ in a machine-readable field",
+   "result": "BROKEN",
+   "observed": {
+    "internal": [
+     "invalid",
+     "internal error ZeroDivisionError: division by zero"
+    ],
+    "bad_input": [
+     "invalid",
+     "receiver-1: observations must be a list"
+    ],
+    "contradiction": [
+     "invalid",
+     "observations contradict the declared timestamp/drift bounds "
+    ]
+   }
+  },
+  {
+   "case": "D4_refused_results_carry_no_positive_claims",
+   "kind": "DEFENSIVE",
+   "guarantee": "a refused or stale result does not carry established identity or an offset",
+   "result": "BROKEN",
+   "observed": {
+    "found": [
+     [
+      "contradiction",
+      "invalid"
+     ],
+     [
+      "thin",
+      "insufficient_evidence"
+     ],
+     [
+      "stale keeps offset_us",
+      "stale",
+      500.0
+     ]
+    ]
+   }
+  },
+  {
+   "case": "D5_result_is_self_describing",
+   "kind": "DEFENSIVE",
+   "guarantee": "a valid result records its bounds, input hashes and truncation",
+   "result": "BROKEN",
+   "observed": {
+    "status": "valid",
+    "has_timestamp_error": false,
+    "has_drift_bound": false,
+    "has_input_hash": false,
+    "has_code_version": false
+   }
+  },
+  {
+   "case": "D6_valid_needs_checkable_provenance",
+   "kind": "DEFENSIVE",
+   "guarantee": "'valid' cannot be reached by passing True and a one-character provenance",
+   "result": "BROKEN",
+   "observed": {
+    "status": "valid"
+   }
+  },
+  {
+   "case": "D7_deterministic_and_pure",
+   "kind": "DEFENSIVE",
+   "guarantee": "identical input gives identical output and inputs are not modified",
+   "result": "HELD",
+   "observed": {
+    "distinct": 1
+   }
+  },
+  {
+   "case": "D8_resource_limits",
+   "kind": "DEFENSIVE",
+   "guarantee": "worst-case inputs finish in < 2 s; the 2048 live window in < 0.25 s (its evaluation cadence)",
+   "result": "HELD",
+   "observed": {
+    "seconds": {
+     "8192_unique": [
+      0.023,
+      "valid"
+     ],
+     "8192_same_fp": [
+      0.013,
+      "valid"
+     ],
+     "8192_same_fp_no_exclusion": [
+      0.004,
+      "ambiguous"
+     ],
+     "8193": [
+      0.0,
+      "invalid"
+     ],
+     "live_window_2048": [
+      0.01,
+      "conditional"
+     ]
+    }
+   }
+  },
+  {
+   "case": "D9_late_record_just_after_wrap",
+   "kind": "DEFENSIVE",
+   "guarantee": "one late record after a counter wrap does not jump the clock by 71 min",
+   "result": "BROKEN",
+   "observed": {
+    "last_us": 4295027296,
+    "expected_us": 60000
+   }
+  },
+  {
+   "case": "D10_normal_wrap",
+   "kind": "PHYSICAL",
+   "guarantee": "an ordinary 32-bit wrap is unwrapped",
+   "result": "HELD",
+   "observed": {
+    "got": [
+     0,
+     16000,
+     32000,
+     48000
+    ]
+   }
+  }
+ ]
+}

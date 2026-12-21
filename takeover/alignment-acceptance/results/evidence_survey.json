@@ -1,0 +1,195 @@
+{
+ "phase_order": [
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P051-20261220-053251/captures/A051.lines",
+   "classes": {
+    "bind_a0": 1,
+    "bind_a1": 4,
+    "confirmation_50": 1,
+    "confirmation_51": 1
+   },
+   "transitions": {
+    "a0>a1": 1,
+    "a1>a1": 3
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     63612
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_a1": 1,
+    "confirmation_50": 1,
+    "confirmation_51": 1
+   }
+  },
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P051-20261220-053251/transcript.log",
+   "classes": {
+    "bind_a0": 384,
+    "bind_a1": 4,
+    "confirmation_50": 1,
+    "confirmation_51": 1
+   },
+   "transitions": {
+    "a0>a0": 383,
+    "a0>a1": 1,
+    "a1>a1": 3
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     63612
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_a1": 1,
+    "confirmation_50": 1,
+    "confirmation_51": 1
+   }
+  },
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R1-20261220-100101/captures/A047.lines",
+   "classes": {
+    "bind_a0": 1,
+    "bind_a1": 2
+   },
+   "transitions": {
+    "a0>a1": 1,
+    "a1>a1": 1
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     63631
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_a1": 1
+   }
+  },
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R1-20261220-100101/transcript.log",
+   "classes": {
+    "bind_a0": 1348,
+    "bind_a1": 2
+   },
+   "transitions": {
+    "a0>a0": 1347,
+    "a0>a1": 1,
+    "a1>a1": 1
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     63631
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_a1": 1
+   }
+  },
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/captures/A048.lines",
+   "classes": {
+    "bind_a0": 917,
+    "bind_ack_empty": 1,
+    "bind_a1": 9,
+    "confirmation_51": 1
+   },
+   "transitions": {
+    "a0>a0": 916,
+    "a0>a1": 1,
+    "a1>a1": 8
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     15878
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_ack_empty": 1,
+    "bind_a1": 1,
+    "confirmation_51": 1
+   }
+  },
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/transcript.log",
+   "classes": {
+    "bind_a0": 1133,
+    "bind_ack_empty": 1,
+    "bind_a1": 9,
+    "confirmation_51": 1
+   },
+   "transitions": {
+    "a0>a0": 1132,
+    "a0>a1": 1,
+    "a1>a1": 8
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     15878
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_ack_empty": 1,
+    "bind_a1": 1,
+    "confirmation_51": 1
+   }
+  },
+  {
+   "file": "hopdiag-ng/tests/fixtures/c1_hw_20261219/S03-20261220-021920/captures/A056.lines",
+   "classes": {
+    "bind_a0": 162,
+    "bind_a1": 9,
+    "bind_ack_empty": 1
+   },
+   "transitions": {
+    "a0>a0": 161,
+    "a0>a1": 1,
+    "a1>a1": 8
+   },
+   "boundary_gaps_us": [
+    [
+     "a0>a1",
+     15880
+    ]
+   ],
+   "distinct_payloads": {
+    "bind_a0": 1,
+    "bind_a1": 1,
+    "bind_ack_empty": 1
+   }
+  }
+ ],
+ "instruments": {
+  "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R1-20261220-100101/captures": {
+   "irx4-0": 143
+  },
+  "hopdiag-ng/tests/fixtures/c1_hw_20261219/P051-20261220-053251/captures": {
+   "irx4-0": 162
+  },
+  "hopdiag-ng/tests/fixtures/c1_hw_20261219/P050-20261220-042747/captures": {
+   "irx4-0": 86
+  },
+  "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/captures": {
+   "irx4-0": 114
+  },
+  "hopdiag-ng/tests/fixtures/c1_hw_20261219/P052-20261220-071813/captures": {
+   "irx4-0": 107
+  },
+  "hopdiag-ng/tests/fixtures/c1_hw_20261219/S03-20261220-021920/captures": {
+   "irx4-0": 96
+  }
+ },
+ "dual_receiver_candidates": []
+}

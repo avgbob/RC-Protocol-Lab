@@ -1,0 +1,781 @@
+{
+ "receiver_1": [
+  {
+   "t_us": -2,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 31841,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 63673,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 95512,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 127352,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 159188,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 191027,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 222868,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 254707,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 286546,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 318383,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 350215,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 382052,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 413892,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 445734,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 477570,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 509405,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 541250,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 573080,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 604917,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 636759,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 668593,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 700439,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 732270,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 764113,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 795947,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 827786,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 859623,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 891468,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 923302,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 955137,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 986982,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 1018817,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 1050659,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 1082495,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  }
+ ],
+ "receiver_2": [
+  {
+   "t_us": 55924,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 87761,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 119592,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 151434,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 183271,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 215111,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 246945,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 278792,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 310624,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 342467,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 374299,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 406142,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 437979,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 469821,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 501652,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 533498,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 565334,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 597169,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 629013,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 660849,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 692688,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 724528,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 756364,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 788198,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 820042,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 851876,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 883711,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 915557,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 947397,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 979232,
+   "class": "bind_a0",
+   "address": "c7953cbba5",
+   "payload": "a0a0a0a0a0a0a0a0"
+  },
+  {
+   "t_us": 1011068,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 1042911,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 1074747,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  },
+  {
+   "t_us": 1106583,
+   "class": "bind_a1",
+   "address": "c7953cbba5",
+   "payload": "a1a1a1a1a1a1a1a1"
+  }
+ ],
+ "truth_offset_us": 40000.0,
+ "shared_transmissions": 0,
+ "result": {
+  "format": "hdng-alignment/2",
+  "algorithm": "exclusion-gated-fingerprint-intersection/1",
+  "status": "conditional",
+  "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound; conditional on: timestamp_error_us, drift_bound_ppm, exclusion",
+  "clock_domains": [
+   "receiver-1",
+   "receiver-2"
+  ],
+  "packet_identity": {
+   "shared_fingerprints": 2,
+   "repeated_shared_fingerprints": 2,
+   "note": "same fingerprint = same bytes, not the same transmission"
+  },
+  "transmission_identity": {
+   "established": true,
+   "basis": "protocol phase order: SGF22 A0->A1 boundary on both receivers (slot shift 0)",
+   "pairs": 34,
+   "validated": false,
+   "min_observed_repeat_interval_us": 31830
+  },
+  "offset_us": 55926.6841,
+  "offset_uncertainty_us": 200.86709999999948,
+  "drift_ppm": null,
+  "drift_uncertainty_ppm": null,
+  "drift": {
+   "status": "unavailable",
+   "reason": "one re-anchoring segment: drift is not observable"
+  },
+  "validity": {
+   "intervals_us": [
+    [
+     -2,
+     986982
+    ]
+   ],
+   "extrapolation": "none",
+   "note": "receiver-1 clock; offset_at() refuses times outside these intervals"
+  },
+  "anchor_count": 34,
+  "accepted_anchors": [
+   {
+    "left_index": 0,
+    "right_index": 0,
+    "t1_us": -2,
+    "offset_us": 55926
+   },
+   {
+    "left_index": 1,
+    "right_index": 1,
+    "t1_us": 31841,
+    "offset_us": 55920
+   },
+   {
+    "left_index": 2,
+    "right_index": 2,
+    "t1_us": 63673,
+    "offset_us": 55919
+   },
+   {
+    "left_index": 3,
+    "right_index": 3,
+    "t1_us": 95512,
+    "offset_us": 55922
+   },
+   {
+    "left_index": 4,
+    "right_index": 4,
+    "t1_us": 127352,
+    "offset_us": 55919
+   },
+   {
+    "left_index": 5,
+    "right_index": 5,
+    "t1_us": 159188,
+    "offset_us": 55923
+   },
+   {
+    "left_index": 6,
+    "right_index": 6,
+    "t1_us": 191027,
+    "offset_us": 55918
+   },
+   {
+    "left_index": 7,
+    "right_index": 7,
+    "t1_us": 222868,
+    "offset_us": 55924
+   },
+   {
+    "left_index": 8,
+    "right_index": 8,
+    "t1_us": 254707,
+    "offset_us": 55917
+   },
+   {
+    "left_index": 9,
+    "right_index": 9,
+    "t1_us": 286546,
+    "offset_us": 55921
+   },
+   {
+    "left_index": 10,
+    "right_index": 10,
+    "t1_us": 318383,
+    "offset_us": 55916
+   },
+   {
+    "left_index": 11,
+    "right_index": 11,
+    "t1_us": 350215,
+    "offset_us": 55927
+   },
+   {
+    "left_index": 12,
+    "right_index": 12,
+    "t1_us": 382052,
+    "offset_us": 55927
+   },
+   {
+    "left_index": 13,
+    "right_index": 13,
+    "t1_us": 413892,
+    "offset_us": 55929
+   },
+   {
+    "left_index": 14,
+    "right_index": 14,
+    "t1_us": 445734,
+    "offset_us": 55918
+   },
+   {
+    "left_index": 15,
+    "right_index": 15,
+    "t1_us": 477570,
+    "offset_us": 55928
+   },
+   {
+    "left_index": 18,
+    "right_index": 18,
+    "t1_us": 573080,
+    "offset_us": 55933
+   },
+   {
+    "left_index": 19,
+    "right_index": 19,
+    "t1_us": 604917,
+    "offset_us": 55932
+   },
+   {
+    "left_index": 20,
+    "right_index": 20,
+    "t1_us": 636759,
+    "offset_us": 55929
+   },
+   {
+    "left_index": 21,
+    "right_index": 21,
+    "t1_us": 668593,
+    "offset_us": 55935
+   },
+   {
+    "left_index": 22,
+    "right_index": 22,
+    "t1_us": 700439,
+    "offset_us": 55925
+   },
+   {
+    "left_index": 23,
+    "right_index": 23,
+    "t1_us": 732270,
+    "offset_us": 55928
+   },
+   {
+    "left_index": 24,
+    "right_index": 24,
+    "t1_us": 764113,
+    "offset_us": 55929
+   },
+   {
+    "left_index": 25,
+    "right_index": 25,
+    "t1_us": 795947,
+    "offset_us": 55929
+   },
+   {
+    "left_index": 26,
+    "right_index": 26,
+    "t1_us": 827786,
+    "offset_us": 55925
+   },
+   {
+    "left_index": 27,
+    "right_index": 27,
+    "t1_us": 859623,
+    "offset_us": 55934
+   },
+   {
+    "left_index": 28,
+    "right_index": 28,
+    "t1_us": 891468,
+    "offset_us": 55929
+   },
+   {
+    "left_index": 29,
+    "right_index": 29,
+    "t1_us": 923302,
+    "offset_us": 55930
+   },
+   {
+    "left_index": 30,
+    "right_index": 30,
+    "t1_us": 955137,
+    "offset_us": 55931
+   },
+   {
+    "left_index": 31,
+    "right_index": 31,
+    "t1_us": 986982,
+    "offset_us": 55929
+   },
+   {
+    "left_index": 32,
+    "right_index": 32,
+    "t1_us": 1018817,
+    "offset_us": 55930
+   },
+   {
+    "left_index": 33,
+    "right_index": 33,
+    "t1_us": 1050659,
+    "offset_us": 55924
+   }
+  ],
+  "competing_candidates": [
+   {
+    "offset_min_us": 55916,
+    "offset_max_us": 55935,
+    "pair_count": 34,
+    "left_observations": 34,
+    "right_observations": 34
+   }
+  ],
+  "exclusion": {
+   "offset_us": 55927.0,
+   "half_width_us": 15518.01862745098,
+   "validated": false,
+   "basis": "protocol phase order: SGF22 A0->A1 boundary on both receivers (slot shift 0)",
+   "provenance": "SGF22_nrf24l01.ino F35 bind state machine (A0 until reply, then A1 run, then flight); A048 grid continuity across the A0->A1 transition; not hardware-validated for two receivers"
+  },
+  "segments": [
+   {
+    "status": "anchored",
+    "pairs": 32,
+    "ref_t1_us": 493490,
+    "validity_interval_us": [
+     -2,
+     986982
+    ],
+    "offset_interval_us": [
+     55725.817,
+     56127.5512
+    ],
+    "offset_us": 55926.6841,
+    "offset_uncertainty_us": 200.86709999999948
+   },
+   {
+    "status": "thin",
+    "pairs": 2,
+    "ref_t1_us": 1034738,
+    "validity_interval_us": [
+     1018817,
+     1050659
+    ],
+    "offset_interval_us": [
+     55726.8158,
+     56127.1842
+    ],
+    "offset_us": 55927.0,
+    "offset_uncertainty_us": 200.18420000000333
+   }
+  ],
+  "observation_interval_us": [
+   -2,
+   1050659
+  ],
+  "validity_interval_us": [
+   -2,
+   986982
+  ],
+  "conditions": [
+   {
+    "input": "timestamp_error_us",
+    "value": 100.0,
+    "provenance": "assumption covering the A048 single-receiver A0 grid residual range -98..+76 us (a048_grid_residuals.json, a0_sequence_context.json); two-receiver error unmeasured"
+   },
+   {
+    "input": "drift_bound_ppm",
+    "value": 200.0,
+    "provenance": "assumption; preserved transcripts show device-vs-host rates of -47..+12 ppm (host_latency_investigation.json); receiver-vs-receiver rate unmeasured"
+   },
+   {
+    "input": "exclusion",
+    "value": 15518.01862745098,
+    "basis": "protocol phase order: SGF22 A0->A1 boundary on both receivers (slot shift 0)",
+    "provenance": "SGF22_nrf24l01.ino F35 bind state machine (A0 until reply, then A1 run, then flight); A048 grid continuity across the A0->A1 transition; not hardware-validated for two receivers"
+   }
+  ],
+  "assumptions": [
+   "timestamps are unwrapped device times of one clock epoch per receiver",
+   "fingerprints come from validated protocol decoding of complete packets",
+   "offset = receiver-2 time minus receiver-1 time of the same transmission"
+  ],
+  "physical_validation": "none",
+  "alias_exclusion": {
+   "method": "sgf22-bind-phase-order/1",
+   "status": "resolved",
+   "reason": "both receivers observed the A0->A1 boundary on adjacent slots",
+   "feasible_slot_shifts": [
+    0
+   ],
+   "slot_shift": 0,
+   "receivers": [
+    {
+     "receiver": "receiver-1",
+     "period_us": 31838.037,
+     "grid_max_residual_us": 4.9,
+     "a0_frames": 30,
+     "a1_frames": 5,
+     "last_a0_slot": 29,
+     "first_a1_slot": 30
+    },
+    {
+     "receiver": "receiver-2",
+     "period_us": 31838.352,
+     "grid_max_residual_us": 5.7,
+     "a0_frames": 30,
+     "a1_frames": 4,
+     "last_a0_slot": 29,
+     "first_a1_slot": 30
+    }
+   ]
+  },
+  "authorises_automatic_action": false,
+  "receivers_observed": [
+   {
+    "clock": "receiver-1",
+    "bind_frames": 35,
+    "first_t_us": -2,
+    "last_t_us": 1082495
+   },
+   {
+    "clock": "receiver-2",
+    "bind_frames": 34,
+    "first_t_us": 55924,
+    "last_t_us": 1106583
+   }
+  ]
+ }
+}

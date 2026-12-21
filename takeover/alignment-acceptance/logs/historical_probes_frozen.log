@@ -1,0 +1,27 @@
+FAIL  Q1_default_timestamp_error_is_declared       {"default": 10}
+FAIL  Q2_unique_fingerprints_without_shared_transmission {"status": "valid", "offset_us": 60500.0, "truth_us": 500, "error_us": 60000.0}
+FAIL  Q2_counter_cycle_alias_disjoint_windows      {"status": "valid", "offset_us": 160500.0, "truth_us": 500}
+FAIL  Q3_competitor_split_across_fixed_bins        {"status": "valid", "offset_us": 500.0, "top_bins": [{"offset_bin_us": 500, "pair_count": 4}, {"offset_bin_us": 9900, "pair_count": 2}, {"offset_bin_us": 10000, "pair_count": 2}, {"offset_bin_us": 29900, "pair_count": 1}]}
+PASS  Q3_same_competitor_inside_one_bin            {"status": "ambiguous"}
+FAIL  Q4_competitor_one_below_anchor_count_is_ignored {"status": "valid", "anchors": 10, "top_bins": [{"offset_bin_us": 500, "pair_count": 19}, {"offset_bin_us": 15900, "pair_count": 9}]}
+FAIL  Q5_monotone_step_is_reported                 {"status": "valid", "offset_us": 545.0, "uncertainty_us": 65.0}
+FAIL  Q5_counter_wrap_is_unwrapped_or_flagged_as_wrap {"status": "invalid", "reason": "malformed or nonmonotone observations"}
+PASS  Q6_interval_covers_truth_when_bound_holds    {"valid_results": 2000, "intervals_missing_truth": 0}
+FAIL  Q6_bound_violation_is_detected               {"valid_results": 1996, "valid_despite_contradicted_bound": 1096, "intervals_missing_truth": 7}
+FAIL  Q7_retune_consumer_checks_validity_interval  {"retune_condition": ["if alignment['status'] == 'valid' and self.state['shared_a0'] >= 10:"]}
+FAIL  Q8_gui_reads_drift_from_result               {"gui_reads_drift_field": false, "gui_hardcodes_unavailable": true}
+FAIL  Q8_gui_shows_validity_interval               {"gui_mentions_validity_interval": false}
+FAIL  Q8_drift_has_explicit_status                 {"keys": ["accepted_anchors", "algorithm", "assumptions", "candidate_anchors", "clock_domains", "competing_candidates", "drift_ppm", "drift_uncertainty_ppm", "format", "observation_interval_us", "offset_uncertainty_us", "offset_us
+FAIL  Q9_config_nan_error                          {"status": "valid", "reason": "unique ordered anchors within timing bound", "offset_us": 500.0, "uncertainty_us": NaN}
+FAIL  Q9_config_nan_tolerance                      {"status": "valid", "reason": "unique ordered anchors within timing bound", "offset_us": 500.0, "uncertainty_us": 20.0}
+FAIL  Q9_config_inf_tolerance                      {"status": "valid", "reason": "unique ordered anchors within timing bound", "offset_us": 500.0, "uncertainty_us": 20.0}
+FAIL  Q9_config_string_error                       {"status": "EXCEPTION", "reason": "TypeError: '<=' not supported between instances of 'str' and 'int'", "offset_us": null, "uncertainty_us": null}
+FAIL  Q9_config_bool_error                         {"status": "valid", "reason": "unique ordered anchors within timing bound", "offset_us": 500.0, "uncertainty_us": 2.0}
+FAIL  Q9_config_negative_max_valid                 {"status": "valid", "reason": "unique ordered anchors within timing bound", "offset_us": 500.0, "uncertainty_us": 20.0}
+FAIL  Q9_config_huge_tolerance                     {"status": "valid", "reason": "unique ordered anchors within timing bound", "offset_us": 500.0, "uncertainty_us": 20.0}
+FAIL  Q9_boolean_timestamps                        {"status": "ambiguous"}
+FAIL  Q9_megabyte_fingerprints                     {"status": "valid"}
+PASS  Q9_missing_field                             {"status": "invalid"}
+PASS  Q9_wrong_type                                {"status": "invalid"}
+PASS  Q10_property_valid_implies_correct_mixed_streams {"valid_results": 707, "wrong_valid_results": 0, "examples": []}
+5 PASS, 21 FAIL  (engine: 483d9e249d7e3b7188720274df05f6162be8f3bc)

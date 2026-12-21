@@ -1,0 +1,604 @@
+{
+ "left": [
+  {
+   "t_us": 9,
+   "fingerprint": "c0"
+  },
+  {
+   "t_us": 15928,
+   "fingerprint": "c1"
+  },
+  {
+   "t_us": 47748,
+   "fingerprint": "c3"
+  },
+  {
+   "t_us": 63676,
+   "fingerprint": "c4"
+  },
+  {
+   "t_us": 79600,
+   "fingerprint": "c5"
+  },
+  {
+   "t_us": 127354,
+   "fingerprint": "c8"
+  },
+  {
+   "t_us": 143265,
+   "fingerprint": "c9"
+  },
+  {
+   "t_us": 175109,
+   "fingerprint": "c11"
+  },
+  {
+   "t_us": 191034,
+   "fingerprint": "c12"
+  },
+  {
+   "t_us": 206940,
+   "fingerprint": "c13"
+  },
+  {
+   "t_us": 222863,
+   "fingerprint": "c14"
+  },
+  {
+   "t_us": 254704,
+   "fingerprint": "c16"
+  },
+  {
+   "t_us": 270613,
+   "fingerprint": "c17"
+  },
+  {
+   "t_us": 286544,
+   "fingerprint": "c18"
+  },
+  {
+   "t_us": 302468,
+   "fingerprint": "c19"
+  },
+  {
+   "t_us": 350212,
+   "fingerprint": "c22"
+  },
+  {
+   "t_us": 366134,
+   "fingerprint": "c23"
+  },
+  {
+   "t_us": 382050,
+   "fingerprint": "c24"
+  },
+  {
+   "t_us": 413896,
+   "fingerprint": "c26"
+  },
+  {
+   "t_us": 445729,
+   "fingerprint": "c28"
+  },
+  {
+   "t_us": 461657,
+   "fingerprint": "c29"
+  },
+  {
+   "t_us": 477572,
+   "fingerprint": "c30"
+  },
+  {
+   "t_us": 493493,
+   "fingerprint": "c31"
+  },
+  {
+   "t_us": 525328,
+   "fingerprint": "c33"
+  },
+  {
+   "t_us": 541254,
+   "fingerprint": "c34"
+  },
+  {
+   "t_us": 557160,
+   "fingerprint": "c35"
+  },
+  {
+   "t_us": 573078,
+   "fingerprint": "c36"
+  },
+  {
+   "t_us": 589002,
+   "fingerprint": "c37"
+  },
+  {
+   "t_us": 620846,
+   "fingerprint": "c39"
+  }
+ ],
+ "right": [
+  {
+   "t_us": 5991,
+   "fingerprint": "c0"
+  },
+  {
+   "t_us": 37840,
+   "fingerprint": "c2"
+  },
+  {
+   "t_us": 69670,
+   "fingerprint": "c4"
+  },
+  {
+   "t_us": 85605,
+   "fingerprint": "c5"
+  },
+  {
+   "t_us": 101523,
+   "fingerprint": "c6"
+  },
+  {
+   "t_us": 133356,
+   "fingerprint": "c8"
+  },
+  {
+   "t_us": 149279,
+   "fingerprint": "c9"
+  },
+  {
+   "t_us": 165190,
+   "fingerprint": "c10"
+  },
+  {
+   "t_us": 181103,
+   "fingerprint": "c11"
+  },
+  {
+   "t_us": 197022,
+   "fingerprint": "c12"
+  },
+  {
+   "t_us": 212958,
+   "fingerprint": "c13"
+  },
+  {
+   "t_us": 228865,
+   "fingerprint": "c14"
+  },
+  {
+   "t_us": 244779,
+   "fingerprint": "c15"
+  },
+  {
+   "t_us": 260699,
+   "fingerprint": "c16"
+  },
+  {
+   "t_us": 276626,
+   "fingerprint": "c17"
+  },
+  {
+   "t_us": 292544,
+   "fingerprint": "c18"
+  },
+  {
+   "t_us": 308468,
+   "fingerprint": "c19"
+  },
+  {
+   "t_us": 324392,
+   "fingerprint": "c20"
+  },
+  {
+   "t_us": 340307,
+   "fingerprint": "c21"
+  },
+  {
+   "t_us": 356221,
+   "fingerprint": "c22"
+  },
+  {
+   "t_us": 372144,
+   "fingerprint": "c23"
+  },
+  {
+   "t_us": 388062,
+   "fingerprint": "c24"
+  },
+  {
+   "t_us": 403976,
+   "fingerprint": "c25"
+  },
+  {
+   "t_us": 419906,
+   "fingerprint": "c26"
+  },
+  {
+   "t_us": 435825,
+   "fingerprint": "c27"
+  },
+  {
+   "t_us": 467657,
+   "fingerprint": "c29"
+  },
+  {
+   "t_us": 483567,
+   "fingerprint": "c30"
+  },
+  {
+   "t_us": 531329,
+   "fingerprint": "c33"
+  },
+  {
+   "t_us": 547243,
+   "fingerprint": "c34"
+  },
+  {
+   "t_us": 563181,
+   "fingerprint": "c35"
+  },
+  {
+   "t_us": 595012,
+   "fingerprint": "c37"
+  },
+  {
+   "t_us": 610934,
+   "fingerprint": "c38"
+  },
+  {
+   "t_us": 626850,
+   "fingerprint": "c39"
+  }
+ ],
+ "timestamp_error_us": {
+  "value": 10,
+  "validated": true,
+  "provenance": "synthetic ground truth"
+ },
+ "drift_bound_ppm": {
+  "value": 200,
+  "validated": true,
+  "provenance": "synthetic ground truth"
+ },
+ "exclusion": {
+  "offset_us": 5000,
+  "half_width_us": 7919.5,
+  "validated": true,
+  "provenance": "synthetic",
+  "basis": "synthetic ground truth"
+ },
+ "truth_offset_us": 5007.450151999947,
+ "result": {
+  "format": "hdng-alignment/2",
+  "algorithm": "exclusion-gated-fingerprint-intersection/1",
+  "status": "valid",
+  "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+  "clock_domains": [
+   "receiver-1",
+   "receiver-2"
+  ],
+  "packet_identity": {
+   "shared_fingerprints": 24,
+   "repeated_shared_fingerprints": 0,
+   "note": "same fingerprint = same bytes, not the same transmission"
+  },
+  "transmission_identity": {
+   "established": true,
+   "basis": "synthetic ground truth",
+   "pairs": 24,
+   "validated": true,
+   "min_observed_repeat_interval_us": null
+  },
+  "offset_us": 6003.4094000000005,
+  "offset_uncertainty_us": 10.368200000000343,
+  "drift_ppm": null,
+  "drift_uncertainty_ppm": null,
+  "drift": {
+   "status": "bounded",
+   "ppm_interval": [
+    -35.425,
+    76.926
+   ],
+   "span_us": 477562,
+   "basis": "first and last segment offset intervals; interval only, no point estimate",
+   "conditional_on": []
+  },
+  "validity": {
+   "intervals_us": [
+    [
+     9,
+     79600
+    ],
+    [
+     127354,
+     222863
+    ],
+    [
+     254704,
+     350212
+    ],
+    [
+     366134,
+     461657
+    ],
+    [
+     477572,
+     557160
+    ]
+   ],
+   "extrapolation": "none",
+   "note": "receiver-1 clock; offset_at() refuses times outside these intervals"
+  },
+  "anchor_count": 24,
+  "accepted_anchors": [
+   {
+    "left_index": 0,
+    "right_index": 0,
+    "t1_us": 9,
+    "offset_us": 5982
+   },
+   {
+    "left_index": 3,
+    "right_index": 2,
+    "t1_us": 63676,
+    "offset_us": 5994
+   },
+   {
+    "left_index": 4,
+    "right_index": 3,
+    "t1_us": 79600,
+    "offset_us": 6005
+   },
+   {
+    "left_index": 5,
+    "right_index": 5,
+    "t1_us": 127354,
+    "offset_us": 6002
+   },
+   {
+    "left_index": 6,
+    "right_index": 6,
+    "t1_us": 143265,
+    "offset_us": 6014
+   },
+   {
+    "left_index": 7,
+    "right_index": 8,
+    "t1_us": 175109,
+    "offset_us": 5994
+   },
+   {
+    "left_index": 8,
+    "right_index": 9,
+    "t1_us": 191034,
+    "offset_us": 5988
+   },
+   {
+    "left_index": 9,
+    "right_index": 10,
+    "t1_us": 206940,
+    "offset_us": 6018
+   },
+   {
+    "left_index": 10,
+    "right_index": 11,
+    "t1_us": 222863,
+    "offset_us": 6002
+   },
+   {
+    "left_index": 11,
+    "right_index": 13,
+    "t1_us": 254704,
+    "offset_us": 5995
+   },
+   {
+    "left_index": 12,
+    "right_index": 14,
+    "t1_us": 270613,
+    "offset_us": 6013
+   },
+   {
+    "left_index": 13,
+    "right_index": 15,
+    "t1_us": 286544,
+    "offset_us": 6000
+   },
+   {
+    "left_index": 14,
+    "right_index": 16,
+    "t1_us": 302468,
+    "offset_us": 6000
+   },
+   {
+    "left_index": 15,
+    "right_index": 19,
+    "t1_us": 350212,
+    "offset_us": 6009
+   },
+   {
+    "left_index": 16,
+    "right_index": 20,
+    "t1_us": 366134,
+    "offset_us": 6010
+   },
+   {
+    "left_index": 17,
+    "right_index": 21,
+    "t1_us": 382050,
+    "offset_us": 6012
+   },
+   {
+    "left_index": 18,
+    "right_index": 23,
+    "t1_us": 413896,
+    "offset_us": 6010
+   },
+   {
+    "left_index": 20,
+    "right_index": 25,
+    "t1_us": 461657,
+    "offset_us": 6000
+   },
+   {
+    "left_index": 21,
+    "right_index": 26,
+    "t1_us": 477572,
+    "offset_us": 5995
+   },
+   {
+    "left_index": 23,
+    "right_index": 27,
+    "t1_us": 525328,
+    "offset_us": 6001
+   },
+   {
+    "left_index": 24,
+    "right_index": 28,
+    "t1_us": 541254,
+    "offset_us": 5989
+   },
+   {
+    "left_index": 25,
+    "right_index": 29,
+    "t1_us": 557160,
+    "offset_us": 6021
+   },
+   {
+    "left_index": 27,
+    "right_index": 30,
+    "t1_us": 589002,
+    "offset_us": 6010
+   },
+   {
+    "left_index": 28,
+    "right_index": 32,
+    "t1_us": 620846,
+    "offset_us": 6004
+   }
+  ],
+  "competing_candidates": [
+   {
+    "offset_min_us": 5982,
+    "offset_max_us": 6021,
+    "pair_count": 24,
+    "left_observations": 24,
+    "right_observations": 24
+   }
+  ],
+  "exclusion": {
+   "offset_us": 5000,
+   "half_width_us": 7919.5,
+   "validated": true,
+   "provenance": "synthetic",
+   "basis": "synthetic ground truth"
+  },
+  "segments": [
+   {
+    "status": "anchored",
+    "pairs": 3,
+    "ref_t1_us": 39804,
+    "validity_interval_us": [
+     9,
+     79600
+    ],
+    "offset_interval_us": [
+     5977.0408,
+     6009.959
+    ],
+    "offset_us": 5993.4999,
+    "offset_uncertainty_us": 16.459100000000035
+   },
+   {
+    "status": "anchored",
+    "pairs": 6,
+    "ref_t1_us": 175108,
+    "validity_interval_us": [
+     127354,
+     222863
+    ],
+    "offset_interval_us": [
+     5991.6336,
+     6011.1852
+    ],
+    "offset_us": 6001.4094000000005,
+    "offset_uncertainty_us": 9.77579999999989
+   },
+   {
+    "status": "anchored",
+    "pairs": 5,
+    "ref_t1_us": 302458,
+    "validity_interval_us": [
+     254704,
+     350212
+    ],
+    "offset_interval_us": [
+     5986.631,
+     6020.002
+    ],
+    "offset_us": 6003.316500000001,
+    "offset_uncertainty_us": 16.685500000000047
+   },
+   {
+    "status": "anchored",
+    "pairs": 4,
+    "ref_t1_us": 413895,
+    "validity_interval_us": [
+     366134,
+     461657
+    ],
+    "offset_interval_us": [
+     5989.9998,
+     6029.5524
+    ],
+    "offset_us": 6009.776099999999,
+    "offset_uncertainty_us": 19.776299999999992
+   },
+   {
+    "status": "anchored",
+    "pairs": 4,
+    "ref_t1_us": 517366,
+    "validity_interval_us": [
+     477572,
+     557160
+    ],
+    "offset_interval_us": [
+     5993.0412,
+     6013.7776
+    ],
+    "offset_us": 6003.4094000000005,
+    "offset_uncertainty_us": 10.368200000000343
+   },
+   {
+    "status": "thin",
+    "pairs": 2,
+    "ref_t1_us": 604924,
+    "validity_interval_us": [
+     589002,
+     620846
+    ],
+    "offset_interval_us": [
+     5986.8156,
+     6027.1844
+    ],
+    "offset_us": 6007.0,
+    "offset_uncertainty_us": 20.184400000000096
+   }
+  ],
+  "observation_interval_us": [
+   9,
+   620846
+  ],
+  "validity_interval_us": [
+   9,
+   557160
+  ],
+  "conditions": [],
+  "assumptions": [
+   "timestamps are unwrapped device times of one clock epoch per receiver",
+   "fingerprints come from validated protocol decoding of complete packets",
+   "offset = receiver-2 time minus receiver-1 time of the same transmission"
+  ],
+  "physical_validation": "none"
+ }
+}

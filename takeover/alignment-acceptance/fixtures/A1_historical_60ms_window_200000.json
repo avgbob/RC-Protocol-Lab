@@ -1,0 +1,199 @@
+{
+ "left": [
+  {
+   "t_us": 0,
+   "fingerprint": "id-0"
+  },
+  {
+   "t_us": 10000,
+   "fingerprint": "id-1"
+  },
+  {
+   "t_us": 20000,
+   "fingerprint": "id-2"
+  },
+  {
+   "t_us": 30000,
+   "fingerprint": "id-3"
+  },
+  {
+   "t_us": 40000,
+   "fingerprint": "id-4"
+  },
+  {
+   "t_us": 50000,
+   "fingerprint": "id-5"
+  }
+ ],
+ "right": [
+  {
+   "t_us": 60500,
+   "fingerprint": "id-0"
+  },
+  {
+   "t_us": 70500,
+   "fingerprint": "id-1"
+  },
+  {
+   "t_us": 80500,
+   "fingerprint": "id-2"
+  },
+  {
+   "t_us": 90500,
+   "fingerprint": "id-3"
+  },
+  {
+   "t_us": 100500,
+   "fingerprint": "id-4"
+  },
+  {
+   "t_us": 110500,
+   "fingerprint": "id-5"
+  }
+ ],
+ "timestamp_error_us": {
+  "value": 10,
+  "validated": true,
+  "provenance": "synthetic ground truth"
+ },
+ "drift_bound_ppm": {
+  "value": 200,
+  "validated": true,
+  "provenance": "synthetic ground truth"
+ },
+ "exclusion": {
+  "offset_us": 500,
+  "half_width_us": 200000,
+  "validated": true,
+  "provenance": "synthetic",
+  "basis": "synthetic ground truth"
+ },
+ "truth_offset_us": 500,
+ "result": {
+  "format": "hdng-alignment/2",
+  "algorithm": "exclusion-gated-fingerprint-intersection/1",
+  "status": "valid",
+  "reason": "one transmission correspondence inside the exclusion window, consistent with every declared bound",
+  "clock_domains": [
+   "receiver-1",
+   "receiver-2"
+  ],
+  "packet_identity": {
+   "shared_fingerprints": 6,
+   "repeated_shared_fingerprints": 0,
+   "note": "same fingerprint = same bytes, not the same transmission"
+  },
+  "transmission_identity": {
+   "established": true,
+   "basis": "synthetic ground truth",
+   "pairs": 6,
+   "validated": true,
+   "min_observed_repeat_interval_us": null
+  },
+  "offset_us": 60500.0,
+  "offset_uncertainty_us": 21.0,
+  "drift_ppm": null,
+  "drift_uncertainty_ppm": null,
+  "drift": {
+   "status": "unavailable",
+   "reason": "one re-anchoring segment: drift is not observable"
+  },
+  "validity": {
+   "intervals_us": [
+    [
+     0,
+     50000
+    ]
+   ],
+   "extrapolation": "none",
+   "note": "receiver-1 clock; offset_at() refuses times outside these intervals"
+  },
+  "anchor_count": 6,
+  "accepted_anchors": [
+   {
+    "left_index": 0,
+    "right_index": 0,
+    "t1_us": 0,
+    "offset_us": 60500
+   },
+   {
+    "left_index": 1,
+    "right_index": 1,
+    "t1_us": 10000,
+    "offset_us": 60500
+   },
+   {
+    "left_index": 2,
+    "right_index": 2,
+    "t1_us": 20000,
+    "offset_us": 60500
+   },
+   {
+    "left_index": 3,
+    "right_index": 3,
+    "t1_us": 30000,
+    "offset_us": 60500
+   },
+   {
+    "left_index": 4,
+    "right_index": 4,
+    "t1_us": 40000,
+    "offset_us": 60500
+   },
+   {
+    "left_index": 5,
+    "right_index": 5,
+    "t1_us": 50000,
+    "offset_us": 60500
+   }
+  ],
+  "competing_candidates": [
+   {
+    "offset_min_us": 60500,
+    "offset_max_us": 60500,
+    "pair_count": 6,
+    "left_observations": 6,
+    "right_observations": 6
+   }
+  ],
+  "exclusion": {
+   "offset_us": 500,
+   "half_width_us": 200000,
+   "validated": true,
+   "provenance": "synthetic",
+   "basis": "synthetic ground truth"
+  },
+  "segments": [
+   {
+    "status": "anchored",
+    "pairs": 6,
+    "ref_t1_us": 25000,
+    "validity_interval_us": [
+     0,
+     50000
+    ],
+    "offset_interval_us": [
+     60479.0,
+     60521.0
+    ],
+    "offset_us": 60500.0,
+    "offset_uncertainty_us": 21.0
+   }
+  ],
+  "observation_interval_us": [
+   0,
+   50000
+  ],
+  "validity_interval_us": [
+   0,
+   50000
+  ],
+  "conditions": [],
+  "assumptions": [
+   "timestamps are unwrapped device times of one clock epoch per receiver",
+   "fingerprints come from validated protocol decoding of complete packets",
+   "offset = receiver-2 time minus receiver-1 time of the same transmission"
+  ],
+  "physical_validation": "none"
+ }
+}

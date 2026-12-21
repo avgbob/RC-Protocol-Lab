@@ -1,0 +1,8 @@
+hopdiag-ng/tests/fixtures/c1_hw_20261219/P051-20261220-053251/captures/A051.lines {'bind_a0': 1, 'bind_a1': 4, 'confirmation_50': 1, 'confirmation_51': 1} {'a0>a1': 1, 'a1>a1': 3} [['a0>a1', 63612]]
+hopdiag-ng/tests/fixtures/c1_hw_20261219/P051-20261220-053251/transcript.log {'bind_a0': 384, 'bind_a1': 4, 'confirmation_50': 1, 'confirmation_51': 1} {'a0>a0': 383, 'a0>a1': 1, 'a1>a1': 3} [['a0>a1', 63612]]
+hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R1-20261220-100101/captures/A047.lines {'bind_a0': 1, 'bind_a1': 2} {'a0>a1': 1, 'a1>a1': 1} [['a0>a1', 63631]]
+hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R1-20261220-100101/transcript.log {'bind_a0': 1348, 'bind_a1': 2} {'a0>a0': 1347, 'a0>a1': 1, 'a1>a1': 1} [['a0>a1', 63631]]
+hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/captures/A048.lines {'bind_a0': 917, 'bind_ack_empty': 1, 'bind_a1': 9, 'confirmation_51': 1} {'a0>a0': 916, 'a0>a1': 1, 'a1>a1': 8} [['a0>a1', 15878]]
+hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/transcript.log {'bind_a0': 1133, 'bind_ack_empty': 1, 'bind_a1': 9, 'confirmation_51': 1} {'a0>a0': 1132, 'a0>a1': 1, 'a1>a1': 8} [['a0>a1', 15878]]
+hopdiag-ng/tests/fixtures/c1_hw_20261219/S03-20261220-021920/captures/A056.lines {'bind_a0': 162, 'bind_a1': 9, 'bind_ack_empty': 1} {'a0>a0': 161, 'a0>a1': 1, 'a1>a1': 8} [['a0>a1', 15880]]
+sessions 6 with >1 instrument: []

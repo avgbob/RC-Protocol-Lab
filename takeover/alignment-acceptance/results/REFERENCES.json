@@ -1,0 +1,3 @@
+{"candidate":"b5339e6a62fdd60d62fce1ad1c62c6576ff6d5b5","codex_original":"483d9e249d7e3b7188720274df05f6162be8f3bc","original_audit":"70b51b9a1f7a0611d5428080a231e05b22d6c964",
+"candidate_blobs":{"alignment.py":"d054126cd4c86188cd7e334717303da7e194d4e7","bind_alignment.py":"6893ede7c40fb639b203cbc825a4d959faeb32c5","dual_alignment.py":"2528a10d132abd9b7e9bd6ab6b5dfd8cb94caf15","experiment_live.py":"46070927902661a98529b45d074e1550d830b0ea","ui.html":"980e596baca89c14075cc6393fcd9ee15c6c7565"},
+"verdicts":{"offline_software_correctness":"FAIL","synthetic_alignment_accuracy":"FAIL","integration_readiness":"FAIL","physical_timing_calibration":"NOT TESTED","overall_operational_readiness":"FAIL"}}

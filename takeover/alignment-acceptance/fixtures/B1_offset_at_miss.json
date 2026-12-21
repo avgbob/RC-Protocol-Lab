@@ -1,0 +1,1206 @@
+{
+ "left": [
+  {
+   "t_us": 180860,
+   "fingerprint": "u0"
+  },
+  {
+   "t_us": 196728,
+   "fingerprint": "u1"
+  },
+  {
+   "t_us": 244517,
+   "fingerprint": "u4"
+  },
+  {
+   "t_us": 260433,
+   "fingerprint": "u5"
+  },
+  {
+   "t_us": 276373,
+   "fingerprint": "u6"
+  },
+  {
+   "t_us": 292128,
+   "fingerprint": "u7"
+  },
+  {
+   "t_us": 323967,
+   "fingerprint": "u9"
+  },
+  {
+   "t_us": 387800,
+   "fingerprint": "u13"
+  },
+  {
+   "t_us": 403708,
+   "fingerprint": "u14"
+  },
+  {
+   "t_us": 419589,
+   "fingerprint": "u15"
+  },
+  {
+   "t_us": 451327,
+   "fingerprint": "u17"
+  },
+  {
+   "t_us": 467341,
+   "fingerprint": "u18"
+  },
+  {
+   "t_us": 483245,
+   "fingerprint": "u19"
+  },
+  {
+   "t_us": 515112,
+   "fingerprint": "u21"
+  },
+  {
+   "t_us": 530976,
+   "fingerprint": "u22"
+  },
+  {
+   "t_us": 562764,
+   "fingerprint": "u24"
+  },
+  {
+   "t_us": 578832,
+   "fingerprint": "u25"
+  },
+  {
+   "t_us": 594653,
+   "fingerprint": "u26"
+  },
+  {
+   "t_us": 610684,
+   "fingerprint": "u27"
+  },
+  {
+   "t_us": 642522,
+   "fingerprint": "u29"
+  },
+  {
+   "t_us": 658409,
+   "fingerprint": "u30"
+  },
+  {
+   "t_us": 674232,
+   "fingerprint": "u31"
+  },
+  {
+   "t_us": 690155,
+   "fingerprint": "u32"
+  },
+  {
+   "t_us": 706103,
+   "fingerprint": "u33"
+  },
+  {
+   "t_us": 738050,
+   "fingerprint": "u35"
+  },
+  {
+   "t_us": 753846,
+   "fingerprint": "u36"
+  },
+  {
+   "t_us": 769761,
+   "fingerprint": "u37"
+  },
+  {
+   "t_us": 785758,
+   "fingerprint": "u38"
+  },
+  {
+   "t_us": 801569,
+   "fingerprint": "u39"
+  },
+  {
+   "t_us": 849387,
+   "fingerprint": "u42"
+  },
+  {
+   "t_us": 881245,
+   "fingerprint": "u44"
+  },
+  {
+   "t_us": 897079,
+   "fingerprint": "u45"
+  },
+  {
+   "t_us": 913117,
+   "fingerprint": "u46"
+  },
+  {
+   "t_us": 960899,
+   "fingerprint": "u49"
+  },
+  {
+   "t_us": 992611,
+   "fingerprint": "u51"
+  },
+  {
+   "t_us": 1008635,
+   "fingerprint": "u52"
+  },
+  {
+   "t_us": 1024453,
+   "fingerprint": "u53"
+  },
+  {
+   "t_us": 1040453,
+   "fingerprint": "u54"
+  },
+  {
+   "t_us": 1056339,
+   "fingerprint": "u55"
+  },
+  {
+   "t_us": 1072357,
+   "fingerprint": "u56"
+  },
+  {
+   "t_us": 1104009,
+   "fingerprint": "u58"
+  },
+  {
+   "t_us": 1120072,
+   "fingerprint": "u59"
+  },
+  {
+   "t_us": 1136012,
+   "fingerprint": "u60"
+  },
+  {
+   "t_us": 1151838,
+   "fingerprint": "u61"
+  },
+  {
+   "t_us": 1167745,
+   "fingerprint": "u62"
+  },
+  {
+   "t_us": 1183773,
+   "fingerprint": "u63"
+  },
+  {
+   "t_us": 1199514,
+   "fingerprint": "u64"
+  },
+  {
+   "t_us": 1215441,
+   "fingerprint": "u65"
+  },
+  {
+   "t_us": 1231386,
+   "fingerprint": "u66"
+  },
+  {
+   "t_us": 1247404,
+   "fingerprint": "u67"
+  },
+  {
+   "t_us": 1295128,
+   "fingerprint": "u70"
+  },
+  {
+   "t_us": 1310962,
+   "fingerprint": "u71"
+  },
+  {
+   "t_us": 1326928,
+   "fingerprint": "u72"
+  },
+  {
+   "t_us": 1342917,
+   "fingerprint": "u73"
+  },
+  {
+   "t_us": 1358803,
+   "fingerprint": "u74"
+  },
+  {
+   "t_us": 1374752,
+   "fingerprint": "u75"
+  },
+  {
+   "t_us": 1390612,
+   "fingerprint": "u76"
+  },
+  {
+   "t_us": 1406643,
+   "fingerprint": "u77"
+  },
+  {
+   "t_us": 1422551,
+   "fingerprint": "u78"
+  },
+  {
+   "t_us": 1438388,
+   "fingerprint": "u79"
+  },
+  {
+   "t_us": 1470269,
+   "fingerprint": "u81"
+  },
+  {
+   "t_us": 1486093,
+   "fingerprint": "u82"
+  },
+  {
+   "t_us": 1502020,
+   "fingerprint": "u83"
+  },
+  {
+   "t_us": 1533990,
+   "fingerprint": "u85"
+  },
+  {
+   "t_us": 1565662,
+   "fingerprint": "u87"
+  },
+  {
+   "t_us": 1581570,
+   "fingerprint": "u88"
+  },
+  {
+   "t_us": 1597497,
+   "fingerprint": "u89"
+  },
+  {
+   "t_us": 1613468,
+   "fingerprint": "u90"
+  },
+  {
+   "t_us": 1645320,
+   "fingerprint": "u92"
+  },
+  {
+   "t_us": 1661161,
+   "fingerprint": "u93"
+  },
+  {
+   "t_us": 1677200,
+   "fingerprint": "u94"
+  },
+  {
+   "t_us": 1693136,
+   "fingerprint": "u95"
+  },
+  {
+   "t_us": 1708954,
+   "fingerprint": "u96"
+  },
+  {
+   "t_us": 1756709,
+   "fingerprint": "u99"
+  },
+  {
+   "t_us": 1772743,
+   "fingerprint": "u100"
+  },
+  {
+   "t_us": 1788637,
+   "fingerprint": "u101"
+  },
+  {
+   "t_us": 1820452,
+   "fingerprint": "u103"
+  },
+  {
+   "t_us": 1836391,
+   "fingerprint": "u104"
+  },
+  {
+   "t_us": 1852285,
+   "fingerprint": "u105"
+  },
+  {
+   "t_us": 1868180,
+   "fingerprint": "u106"
+  },
+  {
+   "t_us": 1884034,
+   "fingerprint": "u107"
+  },
+  {
+   "t_us": 1916011,
+   "fingerprint": "u109"
+  },
+  {
+   "t_us": 1931940,
+   "fingerprint": "u110"
+  },
+  {
+   "t_us": 1947749,
+   "fingerprint": "u111"
+  },
+  {
+   "t_us": 1963786,
+   "fingerprint": "u112"
+  },
+  {
+   "t_us": 1979734,
+   "fingerprint": "u113"
+  },
+  {
+   "t_us": 2011569,
+   "fingerprint": "u115"
+  },
+  {
+   "t_us": 2027344,
+   "fingerprint": "u116"
+  },
+  {
+   "t_us": 2059317,
+   "fingerprint": "u118"
+  },
+  {
+   "t_us": 2075094,
+   "fingerprint": "u119"
+  },
+  {
+   "t_us": 2107005,
+   "fingerprint": "u121"
+  },
+  {
+   "t_us": 2122840,
+   "fingerprint": "u122"
+  },
+  {
+   "t_us": 2138890,
+   "fingerprint": "u123"
+  },
+  {
+   "t_us": 2170766,
+   "fingerprint": "u125"
+  },
+  {
+   "t_us": 2186569,
+   "fingerprint": "u126"
+  },
+  {
+   "t_us": 2218419,
+   "fingerprint": "u128"
+  },
+  {
+   "t_us": 2234285,
+   "fingerprint": "u129"
+  },
+  {
+   "t_us": 2250187,
+   "fingerprint": "u130"
+  },
+  {
+   "t_us": 2266192,
+   "fingerprint": "u131"
+  },
+  {
+   "t_us": 2282153,
+   "fingerprint": "u132"
+  },
+  {
+   "t_us": 2298072,
+   "fingerprint": "u133"
+  },
+  {
+   "t_us": 2329874,
+   "fingerprint": "u135"
+  },
+  {
+   "t_us": 2345701,
+   "fingerprint": "u136"
+  },
+  {
+   "t_us": 2361710,
+   "fingerprint": "u137"
+  },
+  {
+   "t_us": 2377638,
+   "fingerprint": "u138"
+  },
+  {
+   "t_us": 2393439,
+   "fingerprint": "u139"
+  },
+  {
+   "t_us": 2409514,
+   "fingerprint": "u140"
+  },
+  {
+   "t_us": 2425375,
+   "fingerprint": "u141"
+  },
+  {
+   "t_us": 2457164,
+   "fingerprint": "u143"
+  },
+  {
+   "t_us": 2473131,
+   "fingerprint": "u144"
+  },
+  {
+   "t_us": 2489101,
+   "fingerprint": "u145"
+  },
+  {
+   "t_us": 2504867,
+   "fingerprint": "u146"
+  },
+  {
+   "t_us": 2520927,
+   "fingerprint": "u147"
+  },
+  {
+   "t_us": 2536824,
+   "fingerprint": "u148"
+  },
+  {
+   "t_us": 2552724,
+   "fingerprint": "u149"
+  },
+  {
+   "t_us": 2568637,
+   "fingerprint": "u150"
+  },
+  {
+   "t_us": 2584481,
+   "fingerprint": "u151"
+  },
+  {
+   "t_us": 2600512,
+   "fingerprint": "u152"
+  },
+  {
+   "t_us": 2632417,
+   "fingerprint": "u154"
+  },
+  {
+   "t_us": 2664230,
+   "fingerprint": "u156"
+  },
+  {
+   "t_us": 2680086,
+   "fingerprint": "u157"
+  },
+  {
+   "t_us": 2712004,
+   "fingerprint": "u159"
+  },
+  {
+   "t_us": 2727853,
+   "fingerprint": "u160"
+  },
+  {
+   "t_us": 2759616,
+   "fingerprint": "u162"
+  },
+  {
+   "t_us": 2791599,
+   "fingerprint": "u164"
+  },
+  {
+   "t_us": 2823361,
+   "fingerprint": "u166"
+  },
+  {
+   "t_us": 2839256,
+   "fingerprint": "u167"
+  },
+  {
+   "t_us": 2855258,
+   "fingerprint": "u168"
+  },
+  {
+   "t_us": 2871029,
+   "fingerprint": "u169"
+  },
+  {
+   "t_us": 2887025,
+   "fingerprint": "u170"
+  },
+  {
+   "t_us": 2918844,
+   "fingerprint": "u172"
+  },
+  {
+   "t_us": 2934771,
+   "fingerprint": "u173"
+  },
+  {
+   "t_us": 2950775,
+   "fingerprint": "u174"
+  },
+  {
+   "t_us": 2982458,
+   "fingerprint": "u176"
+  },
+  {
+   "t_us": 3014311,
+   "fingerprint": "u178"
+  },
+  {
+   "t_us": 3030286,
+   "fingerprint": "u179"
+  },
+  {
+   "t_us": 3062222,
+   "fingerprint": "u181"
+  },
+  {
+   "t_us": 3077952,
+   "fingerprint": "u182"
+  },
+  {
+   "t_us": 3109870,
+   "fingerprint": "u184"
+  },
+  {
+   "t_us": 3141765,
+   "fingerprint": "u186"
+  },
+  {
+   "t_us": 3157630,
+   "fingerprint": "u187"
+  },
+  {
+   "t_us": 3173535,
+   "fingerprint": "u188"
+  },
+  {
+   "t_us": 3189430,
+   "fingerprint": "u189"
+  },
+  {
+   "t_us": 3205443,
+   "fingerprint": "u190"
+  },
+  {
+   "t_us": 3221282,
+   "fingerprint": "u191"
+  },
+  {
+   "t_us": 3237277,
+   "fingerprint": "u192"
+  },
+  {
+   "t_us": 3300945,
+   "fingerprint": "u196"
+  },
+  {
+   "t_us": 3316740,
+   "fingerprint": "u197"
+  },
+  {
+   "t_us": 3332850,
+   "fingerprint": "u198"
+  },
+  {
+   "t_us": 3348692,
+   "fingerprint": "u199"
+  }
+ ],
+ "right": [
+  {
+   "t_us": 936859,
+   "fingerprint": "u0"
+  },
+  {
+   "t_us": 952734,
+   "fingerprint": "u1"
+  },
+  {
+   "t_us": 968600,
+   "fingerprint": "u2"
+  },
+  {
+   "t_us": 984666,
+   "fingerprint": "u3"
+  },
+  {
+   "t_us": 1016317,
+   "fingerprint": "u5"
+  },
+  {
+   "t_us": 1080081,
+   "fingerprint": "u9"
+  },
+  {
+   "t_us": 1111936,
+   "fingerprint": "u11"
+  },
+  {
+   "t_us": 1127880,
+   "fingerprint": "u12"
+  },
+  {
+   "t_us": 1143759,
+   "fingerprint": "u13"
+  },
+  {
+   "t_us": 1159735,
+   "fingerprint": "u14"
+  },
+  {
+   "t_us": 1175702,
+   "fingerprint": "u15"
+  },
+  {
+   "t_us": 1191608,
+   "fingerprint": "u16"
+  },
+  {
+   "t_us": 1255160,
+   "fingerprint": "u20"
+  },
+  {
+   "t_us": 1271193,
+   "fingerprint": "u21"
+  },
+  {
+   "t_us": 1287118,
+   "fingerprint": "u22"
+  },
+  {
+   "t_us": 1303066,
+   "fingerprint": "u23"
+  },
+  {
+   "t_us": 1334766,
+   "fingerprint": "u25"
+  },
+  {
+   "t_us": 1350708,
+   "fingerprint": "u26"
+  },
+  {
+   "t_us": 1366651,
+   "fingerprint": "u27"
+  },
+  {
+   "t_us": 1382725,
+   "fingerprint": "u28"
+  },
+  {
+   "t_us": 1414454,
+   "fingerprint": "u30"
+  },
+  {
+   "t_us": 1430452,
+   "fingerprint": "u31"
+  },
+  {
+   "t_us": 1446377,
+   "fingerprint": "u32"
+  },
+  {
+   "t_us": 1462159,
+   "fingerprint": "u33"
+  },
+  {
+   "t_us": 1494100,
+   "fingerprint": "u35"
+  },
+  {
+   "t_us": 1509953,
+   "fingerprint": "u36"
+  },
+  {
+   "t_us": 1541758,
+   "fingerprint": "u38"
+  },
+  {
+   "t_us": 1557813,
+   "fingerprint": "u39"
+  },
+  {
+   "t_us": 1589572,
+   "fingerprint": "u41"
+  },
+  {
+   "t_us": 1605530,
+   "fingerprint": "u42"
+  },
+  {
+   "t_us": 1637301,
+   "fingerprint": "u44"
+  },
+  {
+   "t_us": 1653394,
+   "fingerprint": "u45"
+  },
+  {
+   "t_us": 1669128,
+   "fingerprint": "u46"
+  },
+  {
+   "t_us": 1685059,
+   "fingerprint": "u47"
+  },
+  {
+   "t_us": 1701153,
+   "fingerprint": "u48"
+  },
+  {
+   "t_us": 1717060,
+   "fingerprint": "u49"
+  },
+  {
+   "t_us": 1732897,
+   "fingerprint": "u50"
+  },
+  {
+   "t_us": 1748846,
+   "fingerprint": "u51"
+  },
+  {
+   "t_us": 1764659,
+   "fingerprint": "u52"
+  },
+  {
+   "t_us": 1780659,
+   "fingerprint": "u53"
+  },
+  {
+   "t_us": 1796631,
+   "fingerprint": "u54"
+  },
+  {
+   "t_us": 1812547,
+   "fingerprint": "u55"
+  },
+  {
+   "t_us": 1828405,
+   "fingerprint": "u56"
+  },
+  {
+   "t_us": 1844275,
+   "fingerprint": "u57"
+  },
+  {
+   "t_us": 1876207,
+   "fingerprint": "u59"
+  },
+  {
+   "t_us": 1892142,
+   "fingerprint": "u60"
+  },
+  {
+   "t_us": 1955826,
+   "fingerprint": "u64"
+  },
+  {
+   "t_us": 1971744,
+   "fingerprint": "u65"
+  },
+  {
+   "t_us": 1987694,
+   "fingerprint": "u66"
+  },
+  {
+   "t_us": 2003603,
+   "fingerprint": "u67"
+  },
+  {
+   "t_us": 2019429,
+   "fingerprint": "u68"
+  },
+  {
+   "t_us": 2035343,
+   "fingerprint": "u69"
+  },
+  {
+   "t_us": 2051316,
+   "fingerprint": "u70"
+  },
+  {
+   "t_us": 2067296,
+   "fingerprint": "u71"
+  },
+  {
+   "t_us": 2083164,
+   "fingerprint": "u72"
+  },
+  {
+   "t_us": 2099161,
+   "fingerprint": "u73"
+  },
+  {
+   "t_us": 2114959,
+   "fingerprint": "u74"
+  },
+  {
+   "t_us": 2131004,
+   "fingerprint": "u75"
+  },
+  {
+   "t_us": 2146866,
+   "fingerprint": "u76"
+  },
+  {
+   "t_us": 2162755,
+   "fingerprint": "u77"
+  },
+  {
+   "t_us": 2194683,
+   "fingerprint": "u79"
+  },
+  {
+   "t_us": 2210600,
+   "fingerprint": "u80"
+  },
+  {
+   "t_us": 2242488,
+   "fingerprint": "u82"
+  },
+  {
+   "t_us": 2258357,
+   "fingerprint": "u83"
+  },
+  {
+   "t_us": 2274340,
+   "fingerprint": "u84"
+  },
+  {
+   "t_us": 2290232,
+   "fingerprint": "u85"
+  },
+  {
+   "t_us": 2306020,
+   "fingerprint": "u86"
+  },
+  {
+   "t_us": 2321965,
+   "fingerprint": "u87"
+  },
+  {
+   "t_us": 2337906,
+   "fingerprint": "u88"
+  },
+  {
+   "t_us": 2353862,
+   "fingerprint": "u89"
+  },
+  {
+   "t_us": 2369756,
+   "fingerprint": "u90"
+  },
+  {
+   "t_us": 2385701,
+   "fingerprint": "u91"
+  },
+  {
+   "t_us": 2401589,
+   "fingerprint": "u92"
+  },
+  {
+   "t_us": 2417563,
+   "fingerprint": "u93"
+  },
+  {
+   "t_us": 2449486,
+   "fingerprint": "u95"
+  },
+  {
+   "t_us": 2481256,
+   "fingerprint": "u97"
+  },
+  {
+   "t_us": 2497146,
+   "fingerprint": "u98"
+  },
+  {
+   "t_us": 2513093,
+   "fingerprint": "u99"
+  },
+  {
+   "t_us": 2529057,
+   "fingerprint": "u100"
+  },
+  {
+   "t_us": 2544927,
+   "fingerprint": "u101"
+  },
+  {
+   "t_us": 2576800,
+   "fingerprint": "u103"
+  },
+  {
+   "t_us": 2592732,
+   "fingerprint": "u104"
+  },
+  {
+   "t_us": 2608617,
+   "fingerprint": "u105"
+  },
+  {
+   "t_us": 2624553,
+   "fingerprint": "u106"
+  },
+  {
+   "t_us": 2640555,
+   "fingerprint": "u107"
+  },
+  {
+   "t_us": 2656301,
+   "fingerprint": "u108"
+  },
+  {
+   "t_us": 2688200,
+   "fingerprint": "u110"
+  },
+  {
+   "t_us": 2704093,
+   "fingerprint": "u111"
+  },
+  {
+   "t_us": 2720053,
+   "fingerprint": "u112"
+  },
+  {
+   "t_us": 2751941,
+   "fingerprint": "u114"
+  },
+  {
+   "t_us": 2799615,
+   "fingerprint": "u117"
+  },
+  {
+   "t_us": 2831524,
+   "fingerprint": "u119"
+  },
+  {
+   "t_us": 2863342,
+   "fingerprint": "u121"
+  },
+  {
+   "t_us": 2879404,
+   "fingerprint": "u122"
+  },
+  {
+   "t_us": 2911101,
+   "fingerprint": "u124"
+  },
+  {
+   "t_us": 2927096,
+   "fingerprint": "u125"
+  },
+  {
+   "t_us": 2943007,
+   "fingerprint": "u126"
+  },
+  {
+   "t_us": 2974769,
+   "fingerprint": "u128"
+  },
+  {
+   "t_us": 2990735,
+   "fingerprint": "u129"
+  },
+  {
+   "t_us": 3006654,
+   "fingerprint": "u130"
+  },
+  {
+   "t_us": 3022647,
+   "fingerprint": "u131"
+  },
+  {
+   "t_us": 3054481,
+   "fingerprint": "u133"
+  },
+  {
+   "t_us": 3070335,
+   "fingerprint": "u134"
+  },
+  {
+   "t_us": 3086308,
+   "fingerprint": "u135"
+  },
+  {
+   "t_us": 3102150,
+   "fingerprint": "u136"
+  },
+  {
+   "t_us": 3118200,
+   "fingerprint": "u137"
+  },
+  {
+   "t_us": 3149903,
+   "fingerprint": "u139"
+  },
+  {
+   "t_us": 3165810,
+   "fingerprint": "u140"
+  },
+  {
+   "t_us": 3181905,
+   "fingerprint": "u141"
+  },
+  {
+   "t_us": 3197785,
+   "fingerprint": "u142"
+  },
+  {
+   "t_us": 3213691,
+   "fingerprint": "u143"
+  },
+  {
+   "t_us": 3277366,
+   "fingerprint": "u147"
+  },
+  {
+   "t_us": 3293264,
+   "fingerprint": "u148"
+  },
+  {
+   "t_us": 3388794,
+   "fingerprint": "u154"
+  },
+  {
+   "t_us": 3404669,
+   "fingerprint": "u155"
+  },
+  {
+   "t_us": 3420737,
+   "fingerprint": "u156"
+  },
+  {
+   "t_us": 3436582,
+   "fingerprint": "u157"
+  },
+  {
+   "t_us": 3484301,
+   "fingerprint": "u160"
+  },
+  {
+   "t_us": 3500297,
+   "fingerprint": "u161"
+  },
+  {
+   "t_us": 3516141,
+   "fingerprint": "u162"
+  },
+  {
+   "t_us": 3532056,
+   "fingerprint": "u163"
+  },
+  {
+   "t_us": 3563872,
+   "fingerprint": "u165"
+  },
+  {
+   "t_us": 3579874,
+   "fingerprint": "u166"
+  },
+  {
+   "t_us": 3627580,
+   "fingerprint": "u169"
+  },
+  {
+   "t_us": 3659567,
+   "fingerprint": "u171"
+  },
+  {
+   "t_us": 3691426,
+   "fingerprint": "u173"
+  },
+  {
+   "t_us": 3723096,
+   "fingerprint": "u175"
+  },
+  {
+   "t_us": 3739059,
+   "fingerprint": "u176"
+  },
+  {
+   "t_us": 3771043,
+   "fingerprint": "u178"
+  },
+  {
+   "t_us": 3786857,
+   "fingerprint": "u179"
+  },
+  {
+   "t_us": 3802732,
+   "fingerprint": "u180"
+  },
+  {
+   "t_us": 3818627,
+   "fingerprint": "u181"
+  },
+  {
+   "t_us": 3834738,
+   "fingerprint": "u182"
+  },
+  {
+   "t_us": 3850526,
+   "fingerprint": "u183"
+  },
+  {
+   "t_us": 3882331,
+   "fingerprint": "u185"
+  },
+  {
+   "t_us": 3898343,
+   "fingerprint": "u186"
+  },
+  {
+   "t_us": 3914265,
+   "fingerprint": "u187"
+  },
+  {
+   "t_us": 3930222,
+   "fingerprint": "u188"
+  },
+  {
+   "t_us": 3946022,
+   "fingerprint": "u189"
+  },
+  {
+   "t_us": 3962072,
+   "fingerprint": "u190"
+  },
+  {
+   "t_us": 3993773,
+   "fingerprint": "u192"
+  },
+  {
+   "t_us": 4057622,
+   "fingerprint": "u196"
+  },
+  {
+   "t_us": 4073487,
+   "fingerprint": "u197"
+  },
+  {
+   "t_us": 4105248,
+   "fingerprint": "u199"
+  }
+ ],
+ "t1_us": 2218419.0,
+ "truth_offset_us": 756417.4875739999,
+ "returned": {
+  "status": "valid",
+  "offset_us": 756534.6396,
+  "uncertainty_us": 21.84380000003148,
+  "reason": "inside an anchored segment",
+  "conditions": []
+ },
+ "exclusion": {
+  "offset_us": 756012.013333,
+  "half_width_us": 7559.5,
+  "validated": true,
+  "provenance": "synthetic",
+  "basis": "synthetic ground truth"
+ },
+ "declared": {
+  "e": 100,
+  "ppm": 200
+ },
+ "actual": {
+  "err": 100,
+  "ppm": 199
+ }
+}
