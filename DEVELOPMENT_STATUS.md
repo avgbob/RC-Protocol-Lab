@@ -29,6 +29,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Tests
 
+- Rebuilt `dist/RC-Protocol-Lab-GUI-review.zip` with corrected experiment plan and SGF22 note; SHA-256 `d9f9f0064b7afe60a442366c945d7ae92776a32cede67f24ecec466d2a47e30d`; all 2,193 package checksums passed.
 - `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. Experiment API smoke test passed. `python3 tools/test_gui_browser.py` with system Chromium: passed, including plan view and P51 replay. Existing `test_app_gui.py` expects a separate Playwright browser install and cannot launch in this runtime.
 
 - `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 4 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
