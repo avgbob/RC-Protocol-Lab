@@ -163,11 +163,17 @@ static uint16_t p51_p99_us(const P51_Window &w)
 	return 65535;
 }
 static bool p51_service_body();
+#if defined(P51_CONTROL_USB)
+#include "P51_control.h"
+#endif
 // Called only from the main loop with a guarded interval before the RF callback.
 // The event queue is never formatted or sent to USB inside an RF callback.
 void p51_service()
 {
 	const uint16_t t0 = TCNT1;
+	#if defined(P51_CONTROL_USB)
+		if(p51_ctrl_service()) return;
+	#endif
 	const bool worked = p51_service_body();
 	const uint16_t us = (uint16_t)(TCNT1 - t0) >> 1;  // calls are far below the 32.7 ms wrap
 	if(us > p51_w.service_max_us) p51_w.service_max_us = us;
@@ -1048,6 +1054,11 @@ static uint16_t __attribute__((unused)) F35_callback()
 
 uint16_t SGF22_callback()
 {
+	#if defined(P51_DIAG_USB) && defined(P51_CONTROL_USB)
+		// An authorized aircraft-off bind run ends before any operational control packet.
+		if(p51_ctrl_owned && p51_ctrl_running && F35_state == F35_FLIGHT_SEND)
+		{ p51_ctrl_rf_off(); return SGF22_F35_DATA_PERIOD; }
+	#endif
 	#ifdef P51_DIAG_USB
 		// Callback lateness: loop() adds the return value to OCR1A only after this callback returns,
 		// so OCR1A still holds the deadline that fired. Includes the TX_MAIN_PAUSE/tx_pause() path

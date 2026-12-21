@@ -1,6 +1,7 @@
 #define MULTI_AIR
 #undef ENABLE_PPM
 #define P51_DIAG_USB
+#define P51_CONTROL_USB  // bench-only optional USB ownership; ENTER required
 #undef debug
 #undef debugln
 #undef debug_time

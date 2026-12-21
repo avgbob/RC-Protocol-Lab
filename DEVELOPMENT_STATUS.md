@@ -12,10 +12,13 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Built `dist/RC-Protocol-Lab-GUI-review.zip` with Windows launcher, bundled Python dependencies, preserved R2 fixtures, README and SHA-256 manifest. Extracted package self-test passed on Linux.
 - Exercised the real HTTP application in headless Chromium: created a Collection, imported a preserved R2 capture, rendered 81 events and saved `docs/screenshots/p51-replay.png`.
 - Added append-only P51 operator step history with start, pause, resume, retry, skip, complete and abort. The browser test exercises transitions; Collections export retains the history.
+- Implemented first optional P51 USB control source slice (`P51_control.h`) with HOPDIAG framing, bounded command parsing, RF-off entry, config readback, one-run authorization, bounded bind and watchdog. Built 66,584-byte development image using pinned toolchain; it has **not** passed integration or hardware validation.
+- Built with `P51_CONTROL_USB` disabled and reproduced the preserved R2 binary SHA-256 `e41004b8…` byte-for-byte.
+- Executed the actual C++ parser with a mocked radio: sequence replay, configuration, authorization, run, watchdog, stop and release passed.
 
 ## Current work
 
-- Priority changed to optional computer-controlled P51 diagnostic mode. `COMPUTER_CONTROL_REUSE_AUDIT.md` records recovered HOPDIAG and R2 components. Next: establish a safe state boundary and build capability, then implement the narrow control command set and simulator.
+- Integrate the computer-control host adapter and GUI runner. Audit RF and USB service boundaries and run more complete simulator/regression tests before preserving a flashable bench artifact.
 
 ## Tests
 
@@ -32,7 +35,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Windows execution has not been tested. The ZIP requires an existing Python 3 installation but no manual pip installation.
 - The P51 workflow tracks step state but does not yet select conditional next experiments from evidence.
 - Live USB capture has no hardware validation from this workspace.
-- Computer control is research and development only at this checkpoint; no computer-control firmware or flashable artifact exists yet.
+- Computer control remains research and development only; no flash approval or hardware validation exists.
+- The control-enabled binary exists only in `p51-control-build/` and is **not** a released or flash-approved artifact. It still needs scheduler/RF transition review and GUI integration.
 
 ## Resume
 

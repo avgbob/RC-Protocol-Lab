@@ -741,6 +741,12 @@ void SportQueue(const uint8_t *b)
 #ifdef P51_DIAG_USB
 void p51_service();
 #endif
+#if defined(P51_DIAG_USB) && defined(P51_CONTROL_USB)
+extern "C" uint32 usb_cdcacm_data_available(void);
+bool p51_ctrl_owned, p51_ctrl_running, p51_ctrl_authorized, p51_ctrl_start_requested;
+uint8_t p51_ctrl_rx, p51_ctrl_option, p51_ctrl_edge_rx, p51_ctrl_edge_option;
+static void p51_ctrl_rf_off();
+#endif
 void loop()
 { 
 	uint16_t next_callback, diff;
@@ -749,12 +755,18 @@ void loop()
 	while(1)
 	{
 		while(remote_callback==0 || IS_WAIT_BIND_on || IS_INPUT_SIGNAL_off)
+		{
+			#if defined(P51_DIAG_USB) && defined(P51_CONTROL_USB)
+				if(p51_ctrl_owned || (Serial && usb_cdcacm_data_available()))
+					p51_service(); // preserve normal idle behavior; controlled mode watchdog stays live
+			#endif
 			if(!Update_All())
 			{
 				cli();								// Disable global int due to RW of 16 bits registers
 				OCR1A=TCNT1;						// Callback should already have been called... Use "now" as new sync point.
 				sei();								// Enable global int
 			}
+		}
 		TX_MAIN_PAUSE_on;
 		tx_pause();
 		next_callback=remote_callback()<<1;
@@ -955,6 +967,27 @@ bool Update_All()
 			End_Bind();
 		}
 	#endif //ENABLE_BIND_CH
+	#if defined(P51_DIAG_USB) && defined(P51_CONTROL_USB)
+		if(p51_ctrl_owned)
+		{
+			if(mode_select == MODE_SERIAL && IS_INPUT_SIGNAL_on)
+			{
+				p51_ctrl_edge_option = rx_ok_buff[3];
+				p51_ctrl_edge_rx = (rx_ok_buff[2] & 0x0F) | (rx_len > 26 ? (rx_ok_buff[26] & 0x30) : 0);
+			}
+			if(protocol != PROTO_SGF22 || sub_protocol != SGF22_F35)
+			{
+				p51_ctrl_rf_off(); p51_ctrl_owned = false; p51_ctrl_authorized = false;
+				CHANGE_PROTOCOL_FLAG_on; // EdgeTX selected a different protocol
+			}
+			else
+			{
+				RX_num = p51_ctrl_rx; option = p51_ctrl_option;
+				if(!p51_ctrl_start_requested) CHANGE_PROTOCOL_FLAG_off;
+				p51_ctrl_start_requested = false;
+			}
+		}
+	#endif
 	if(IS_CHANGE_PROTOCOL_FLAG_on)
 	{ // Protocol needs to be changed or relaunched for bind
 		protocol_init();									// init new protocol
