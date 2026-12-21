@@ -90,6 +90,7 @@ class Lab:
             self.store.recover_abandoned()
             self.worker = threading.Thread(
                 target=jobs.loop, args=(self.store, timeout_s, self.stop.is_set), daemon=True,
+                name="hosted-worker",
             )
             self.worker.start()
 
@@ -510,22 +511,22 @@ def _accept_evidence(lab, body, actor):
 
 
 def _wait_for_job(lab, job_id):
-    """Run this job on the worker path, or wait if another worker already owns it."""
+    """Wait until a worker finishes this job. Do not claim it and do not analyze it.
+
+    The API process stays free of analyzer work, including when it was started
+    with --no-worker. A missing or stopped worker leaves the job queued and
+    this raises 504 once the deadline passes. The original bytes stay stored.
+    """
     deadline = time.monotonic() + max(1, lab.timeout_s)
     while True:
         current = lab.store.get_job(job_id)
         if current["status"] in ("succeeded", "failed", "cancelled"):
             return current
-        if time.monotonic() > deadline:
+        if time.monotonic() >= deadline:
             raise ApiError(
                 "analysis did not finish within the timeout. The original bytes remain in the evidence store.",
                 504,
             )
-        if current["status"] == "queued":
-            owned = lab.store.claim_job(job_id)
-            if owned:
-                jobs.run_job(lab.store, owned[0], lab.timeout_s, owned[1])
-                continue
         time.sleep(0.05)
 
 

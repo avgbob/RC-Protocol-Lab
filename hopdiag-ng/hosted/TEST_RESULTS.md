@@ -1,12 +1,15 @@
 # Test results
 
-Sandbox, after the P2-001..P2-006 corrections. Docker was not installed (`NO_DOCKER`). No container was built or started. No serial device was opened. No RF or firmware command was sent. Playwright Chromium was launched for the browser tests.
+Sandbox, after the P2-007..P2-009 corrections on parent `858cc804ed417e639a30d25483de9dbb75d77900`. Docker was not installed (`NO_DOCKER`). No container was built or started here. No serial device was opened. No RF or firmware command was sent. Playwright Chromium was launched for the browser tests. PostgreSQL was not started.
 
-On `6cbc70e`, before these edits, `python3 hopdiag-ng/hosted/tests/test_phase2_review.py` exited 1. The failures were: claim did not return an attempt, backup/restore left a database with no `evidence` table, `serve()` had no `queue_limit`, a contributor could record a hypothesis as someone else, and the Dockerfile still had an `ENTRYPOINT`.
+On `858cc80`, before these edits, `python3 hopdiag-ng/hosted/tests/test_phase2_review2.py` exited 1. The failures were: the default Compose file still interpolated `POSTGRES_PASSWORD`, `HOSTED_MAX_STORE_BYTES` stayed the literal `8589934592`, `compose-smoke.sh` wrote `.env` and ran `down -v` without a project name, `_wait_for_job` called `jobs.run_job`, restore followed a path-traversal member and a symlink blob, and backup followed a symlink `lab.sqlite`. Admission of the same bytes at two store caps already behaved, and a concurrent backup already verified or failed closed. Those two checks passed on the old commit as well.
+
+GitHub Actions run [50862325413](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50862325413) on `858cc80`: smoke job succeeded, Compose job `156987157518` failed with `error while interpolating services.postgres.environment.POSTGRES_PASSWORD: required variable POSTGRES_PASSWORD is missing a value`. No container from that job started.
 
 | Command | Result |
 | --- | --- |
-| `python3 hopdiag-ng/hosted/tests/test_phase2_review.py` | PASSED after the corrections. |
+| `python3 hopdiag-ng/hosted/tests/test_phase2_review2.py` | FAILED on `858cc80`. PASSED after the corrections. |
+| `python3 hopdiag-ng/hosted/tests/test_phase2_review.py` | PASSED. |
 | `python3 hopdiag-ng/hosted/tests/test_phase2.py` | PASSED. |
 | `python3 hopdiag-ng/hosted/tests/test_hosted_api.py` | PASSED, including `deploy.sh` exit non-zero and the text that nothing was built or started. |
 | `python3 hopdiag-ng/hosted/tests/test_hosted_serial.py` | PASSED. Fake Web Serial only. |
@@ -15,4 +18,4 @@ On `6cbc70e`, before these edits, `python3 hopdiag-ng/hosted/tests/test_phase2_r
 | `python3 hopdiag-ng/host/tests/test_hopdiag_log_browser.py` | PASSED. |
 | `python3 hopdiag-ng/host/tests/test_hopdiag_log_differential.py` | PASSED. |
 
-Not run: `docker build`, `docker compose up`, `compose-smoke.sh`, the new GitHub Actions Compose job, PostgreSQL DDL, Supabase, Entra, a physical Web Serial device. Actions run 50855909309 was the previous standalone image smoke, not this commit.
+Not run here: `docker build`, `docker compose up`, `compose-smoke.sh`, PostgreSQL DDL, Supabase, Entra, a physical Web Serial device. The Compose workflow rerun is whatever GitHub Actions records for the push of this commit. Until that run is green, the Compose job is not verified.

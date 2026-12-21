@@ -71,8 +71,11 @@ def main():
     check(sim.read(20) == b"fixture-bytes" and sim.evidence_class == "fixture", "simulated instrument replays fixture bytes")
 
     compose = open(os.path.join(HOSTED, "docker-compose.yml"), encoding="utf-8").read()
+    overlay = open(os.path.join(HOSTED, "docker-compose.postgres.yml"), encoding="utf-8").read()
     check("docker.sock" not in compose and "gpus:" not in compose, "compose does not mount the docker socket or request a GPU")
-    check('profiles: ["postgres"]' in compose, "PostgreSQL is an optional profile, not the default stack")
+    check('profiles: ["postgres"]' in overlay and "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}" in overlay
+          and "POSTGRES_PASSWORD" not in compose,
+          "PostgreSQL is an optional overlay and still requires a password")
     schema = open(os.path.join(HOSTED, "schema.postgres.sql"), encoding="utf-8").read()
     check("CREATE TABLE IF NOT EXISTS evidence" in schema and "bytea" not in schema, "Postgres schema keeps captures out of rows")
     hosted_src = "\n".join(open(os.path.join(HOSTED, name), encoding="utf-8").read() for name in ("server.py", "jobs.py", "worker.py", "transport.py"))

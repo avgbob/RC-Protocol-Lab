@@ -23,7 +23,7 @@ A failed analyzer is `status: failed` and `result.ok: false` even if `result.rep
 | POST | `/api/jobs` | `{evidence_id, confirm}`. Returns 202 `queued`. |
 | GET | `/api/jobs/{id}` | `queued`, `running`, `succeeded`, `failed`, or `cancelled`. |
 | POST | `/api/jobs/{id}/cancel` | Queued work is cancelled. A running analyzer is killed when the cancel flag is seen. |
-| POST | `/api/hopdiag-log/analyze` | Same body as the localhost page. Admits the bytes into the evidence store, queues one job, and runs that job on the worker path. HTTP 422 when the analyzer does not succeed. 507 when the store is full. 429 when the queue is full. It does not write `hopdiag-log-originals`. |
+| POST | `/api/hopdiag-log/analyze` | Same body as the localhost page. Admits the bytes into the evidence store and queues one job. The request then waits for a worker. It does not claim the job and it does not call the analyzer, including when the process was started with `--no-worker`. HTTP 200 when the worker reports `ok: true`. HTTP 422 when the worker reports failure or cancellation. HTTP 504 when the job is still unfinished at the timeout; the job stays queued and the original bytes remain stored. 507 when the store is full. 429 when the queue is full. It does not write `hopdiag-log-originals`. |
 | GET | `/api/agent/tools` | Allowlist. |
 | POST | `/api/agent/invoke` | `{tool, arguments, confirm}`. |
 | GET | `/api/export` | Zip of `manifest.json` and `blobs/<sha256>`. |

@@ -24,6 +24,10 @@ A contributor cannot call `record_hypothesis` or `propose_experiment` on `/api/a
 
 Job completion is accepted only from the attempt id issued at claim. A worker whose lease expired cannot heartbeat, finish, or overwrite a later attempt or a terminal state. A cancelled job whose worker disappeared is marked cancelled. It is not left queued, because a queued cancelled job cannot be claimed and would hold a queue slot.
 
+The API process does not claim jobs and does not run the analyzer. `POST /api/hopdiag-log/analyze` queues work and waits. With `--no-worker`, or with the worker container stopped, that wait ends in HTTP 504 and the job stays queued. Analysis runs only in the worker thread or the worker process.
+
+Restore does not extract a tar into the destination. Absolute names, `..`, symlinks, hard links, and device members are rejected. An existing store is not overwritten.
+
 ## What is not a public deployment
 
 `HOSTED_AUTH=dev-token` embeds a shared token and accepts `X-HDNG-Token`. The process refuses to bind anything except loopback in that mode. Do not publish that mode.

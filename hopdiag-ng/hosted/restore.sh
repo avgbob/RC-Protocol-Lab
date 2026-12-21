@@ -1,5 +1,6 @@
 #!/bin/sh
-# Restore a verified snapshot into an empty directory. Refuses to overwrite a live store.
+# Restore a verified snapshot. Hostile tar members are rejected.
+# The destination is not modified until the staged copy verifies.
 # Usage: restore.sh ARCHIVE.tar DEST
 set -eu
 HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
@@ -11,16 +12,4 @@ if [ ! -f "$1" ]; then
   echo "unsupported: archive $1 is missing. Nothing was restored." >&2
   exit 2
 fi
-if [ -e "$2/lab.sqlite" ]; then
-  echo "refusing to overwrite $2/lab.sqlite. Nothing was restored." >&2
-  exit 2
-fi
-mkdir -p "$2"
-tar -C "$2" -xf "$1"
-if ! python3 "$HERE/snapshot.py" verify "$2"; then
-  rm -f "$2/lab.sqlite" "$2/lab.sqlite-wal" "$2/lab.sqlite-shm" "$2/manifest.json"
-  rm -rf "$2/blobs"
-  echo "restored database failed verification. Nothing was restored." >&2
-  exit 2
-fi
-echo "restored into $2"
+exec python3 "$HERE/snapshot.py" restore "$1" "$2"
