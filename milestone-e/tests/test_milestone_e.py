@@ -14,8 +14,22 @@ from rf_trace_emu import TraceBoard         # noqa: E402
 from usbctl3_emu import Radio, frame       # noqa: E402
 
 NM = os.environ.get("NM", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin/arm-none-eabi-nm")
-E1 = os.environ.get("E1_ELF", "/tmp/e1.elf")
-C4 = os.environ.get("C4_ELF", "/tmp/c4r2.elf")
+IMG = ROOT / "hopdiag-usb-audit/fw/images"
+
+
+def _elf(env, rel):
+    """An explicit ELF, or the stored image's ELF (xz) unpacked once into a cache directory."""
+    if os.environ.get(env): return os.environ[env]
+    import lzma, tempfile
+    out = Path(tempfile.gettempdir()) / "milestone-e-elf" / (rel.replace("/", "_") + ".elf")
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(lzma.decompress((IMG / rel / "firmware.elf.xz").read_bytes()))
+    return str(out)
+
+
+E1 = _elf("E1_ELF", "development/e1")
+C4 = _elf("C4_ELF", "ctl-on-c4")
 
 
 def mk(elf, rx=0, ack_after=3, autobind=False):
