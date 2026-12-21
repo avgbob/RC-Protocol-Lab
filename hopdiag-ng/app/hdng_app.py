@@ -112,6 +112,17 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
+    if p and p[0] == "p51" and not APP.get("contributor"):
+        import p51_workflow as P51
+        if p == ["p51", "catalog"] and method == "GET":
+            return {"steps": P51.STEPS, "fixtures": P51.fixtures(), "mode": "offline-replay"}
+        if p == ["p51", "import"] and method == "POST":
+            if running():
+                raise ApiError("stop the current session before importing", 409)
+            return P51.import_fixture(st.open(body.get("collection", "")), body.get("fixture", ""))
+        if len(p) == 4 and p[1] == "session" and method == "GET":
+            return P51.view_session(st.open(p[2]).session(p[3]))
+        raise ApiError("unknown P51 route", 404)
     if APP.get("contributor"):
         # the contributor recorder: receive-only routes only (no TX service, no MPM-v2 bench, no imports)
         if p and p[0] == "contrib":
@@ -619,6 +630,9 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/" and method == "GET":
                 page = open(os.path.join(HERE, "recorder.html" if APP.get("contributor") else "ui.html"),
                             encoding="utf-8").read().replace("__TOKEN__", TOKEN).replace("__VERSION__", VERSION)
+                return self._send(200, page, "text/html; charset=utf-8")
+            if u.path == "/p51" and method == "GET" and not APP.get("contributor"):
+                page = open(os.path.join(HERE, "p51.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
                 return self._send(200, page, "text/html; charset=utf-8")
             if u.path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
