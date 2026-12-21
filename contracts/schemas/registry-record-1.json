@@ -1,0 +1,15 @@
+{
+  "format": "rc-lab-registry-record/1",
+  "description": "One record of the evidence / hypothesis / experiment / finding registry. The same JSON is stored by the localhost lab (files) and the hosted store (rows). Records are append-only: a change is a new record that supersedes an id.",
+  "kinds": {
+    "hypothesis": {"required": ["id", "kind", "statement", "status", "protocol_family", "created"],
+                   "status": ["proposed", "supported", "refuted", "inconclusive", "superseded"]},
+    "experiment": {"required": ["id", "kind", "definition_format", "definition_sha256", "status", "created"],
+                   "status": ["proposed-not-run", "approved", "run", "abandoned", "superseded"]},
+    "finding":    {"required": ["id", "kind", "summary", "evidence", "verification", "created"],
+                   "verification": ["unverified", "self-check", "independently-reproduced", "hardware-confirmed", "refuted"]},
+    "evidence":   {"required": ["id", "kind", "capture_sha256", "manifest_format", "created"]}
+  },
+  "common_optional": ["supersedes", "hypothesis_ids", "experiment_id", "contributor", "notes", "source_commit"],
+  "evidence_items": "finding.evidence is a list of {capture_sha256 | file+sha256 | commit}, each labelled observed | inferred | assumed"
+}

@@ -1,0 +1,21 @@
+{
+  "format": "rc-lab-capture-manifest/1",
+  "description": "Sidecar for one captured byte stream. The bytes are stored unchanged, outside the record, named by SHA-256. Shared by the localhost recorder, the hosted evidence store and analyzers.",
+  "required": {
+    "capture_sha256": "64 lowercase hex: SHA-256 of the original bytes exactly as received",
+    "size": "integer >= 1: byte count of the original",
+    "filename": "single file name, no path separators",
+    "transport": "one of: sim, replay, web-serial, native-serial, usb-cdc-tool",
+    "evidence_class": "one of: fixture, replay, contributor, preserved-simulator, historical-bench, bench (an operator LABEL; never promoted to verified by software)",
+    "class_is_operator_label": "true",
+    "clocks": "object; MUST contain firmware_timestamps_are_not_rf_timestamps=true and browser_timestamps_are_not_rf_timestamps=true when a browser was involved",
+    "commands_enabled": "false: no capture path sends firmware or RF commands"
+  },
+  "optional": {
+    "chunks": "list of {offset, length, browser_monotonic_ms, browser_unix_ms} as received",
+    "firmware_sha256": "64 hex: image the module ran, if known",
+    "device_label": "free text",
+    "experiment_id": "id of an hdng-experiment-definition this capture belongs to",
+    "contributor": "free text"
+  }
+}
