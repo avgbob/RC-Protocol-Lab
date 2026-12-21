@@ -20,9 +20,14 @@ def run_job(store, job_id, timeout_s):
         return
     job = store.get_job(job_id)
     evidence = store.get_evidence(job["evidence_id"])
-    content = store.read_blob(evidence["sha256"])
+    try:
+        content = store.read_blob(evidence["sha256"])
+    except Exception as exc:  # noqa: BLE001
+        store.finish_error(job_id, str(exc))
+        return
 
     def cancel():
+        store.heartbeat(job_id)
         return store.cancel_requested(job_id)
 
     try:

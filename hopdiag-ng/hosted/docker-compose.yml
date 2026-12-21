@@ -1,7 +1,6 @@
-# Local server deployment. Bind is loopback only.
+# Private server deployment. The published port is loopback only.
 # Ordinary analysis does not request a GPU. The Docker socket is not mounted.
-# `docker compose up` was not run in the environment that added this file.
-# The postgres service is a profile and is not part of the default stack.
+# This file is not proof that a container was started. See TEST_RESULTS.md.
 
 services:
   api:
@@ -11,25 +10,33 @@ services:
     image: protocol-lab:hosted
     user: "10001:10001"
     read_only: true
+    init: true
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 256
     tmpfs:
       - /tmp
     environment:
       HOSTED_BIND: 0.0.0.0
       HOSTED_PORT: "8080"
       HOSTED_ROOT: /var/lib/protocol-lab
-      HOSTED_TOKEN: ${HOSTED_TOKEN:?set HOSTED_TOKEN}
+      HOSTED_AUTH: local
+      HOSTED_BOOTSTRAP_USER: ${HOSTED_BOOTSTRAP_USER:-admin}
+      HOSTED_BOOTSTRAP_PASSWORD: ${HOSTED_BOOTSTRAP_PASSWORD:?set HOSTED_BOOTSTRAP_PASSWORD}
       HOSTED_TIMEOUT: "180"
       HOSTED_MAX_BYTES: "33554432"
+      HOSTED_MAX_STORE_BYTES: "8589934592"
     command: ["python3", "/opt/lab/hopdiag-ng/hosted/server.py", "--no-worker"]
     volumes:
       - labdata:/var/lib/protocol-lab
     ports:
       - "127.0.0.1:8088:8080"
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/ready', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 10s
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -40,10 +47,15 @@ services:
     image: protocol-lab:hosted
     user: "10001:10001"
     read_only: true
+    init: true
+    mem_limit: 1g
+    cpus: "2.0"
+    pids_limit: 256
     tmpfs:
       - /tmp
     environment:
       HOSTED_ROOT: /var/lib/protocol-lab
+      HOSTED_AUTH: local
       HOSTED_TIMEOUT: "180"
     command: ["python3", "/opt/lab/hopdiag-ng/hosted/worker.py"]
     volumes:
@@ -60,6 +72,8 @@ services:
   postgres:
     profiles: ["postgres"]
     image: postgres:16.6
+    mem_limit: 1g
+    cpus: "1.0"
     environment:
       POSTGRES_USER: lab
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}

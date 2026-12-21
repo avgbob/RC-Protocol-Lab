@@ -1,12 +1,14 @@
 """Evidence store. Bytes live in files named by SHA-256. Rows do not embed captures.
 
-SQLite is the store the tests run. schema.postgres.sql is the same model for
-PostgreSQL and for a Supabase Postgres database. This environment did not
-start PostgreSQL.
+Identical bytes are stored once. Each submission keeps its own provenance row.
+SQLite is the backend the tests run. schema.postgres.sql and pgstore.py are the
+PostgreSQL shape. This process does not start PostgreSQL and does not contact
+a live Supabase project.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -20,6 +22,10 @@ def _now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+def _later(seconds):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + seconds))
+
+
 class StoreError(Exception):
     def __init__(self, message, status=400):
         super().__init__(message)
@@ -27,18 +33,27 @@ class StoreError(Exception):
 
 
 class Store:
-    def __init__(self, root, max_running=2, queue_limit=8):
+    def __init__(self, root, max_running=2, queue_limit=8, max_store_bytes=512 << 20, lease_s=120):
         self.root = root
         self.blob_dir = os.path.join(root, "blobs")
         self.max_running = max_running
         self.queue_limit = queue_limit
+        self.max_store_bytes = max_store_bytes
+        self.lease_s = lease_s
         self.lock = threading.RLock()
         os.makedirs(self.blob_dir, exist_ok=True)
-        self.db = sqlite3.connect(os.path.join(root, "lab.sqlite"), check_same_thread=False)
+        self.db = sqlite3.connect(os.path.join(root, "lab.sqlite"), check_same_thread=False, timeout=5)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.execute("PRAGMA busy_timeout=5000")
         self._schema()
+        self.sweep_partial_blobs()
+
+    def ping(self):
+        with self.lock:
+            self.db.execute("SELECT 1")
+            return True
 
     def close(self):
         with self.lock:
@@ -55,10 +70,10 @@ class Store:
           id TEXT PRIMARY KEY, identity TEXT NOT NULL, sha256 TEXT,
           notes TEXT, created TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS evidence (
-          id TEXT PRIMARY KEY, sha256 TEXT NOT NULL UNIQUE, filename TEXT NOT NULL,
+          id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, filename TEXT NOT NULL,
           size INTEGER NOT NULL, transport TEXT NOT NULL, evidence_class TEXT NOT NULL,
           class_is_operator_label INTEGER NOT NULL, clocks_json TEXT NOT NULL,
-          manifest_json TEXT NOT NULL, contributor TEXT, created TEXT NOT NULL);
+          manifest_json TEXT NOT NULL, contributor TEXT, owner_id TEXT, created TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS sessions (
           id TEXT PRIMARY KEY, device_id TEXT, firmware_id TEXT, evidence_id TEXT,
           transport TEXT NOT NULL, state TEXT NOT NULL, clocks_json TEXT NOT NULL,
@@ -67,7 +82,8 @@ class Store:
           id TEXT PRIMARY KEY, evidence_id TEXT NOT NULL, status TEXT NOT NULL,
           ok INTEGER, stage TEXT, error TEXT, result_json TEXT,
           created TEXT NOT NULL, started TEXT, finished TEXT,
-          cancel_requested INTEGER NOT NULL DEFAULT 0);
+          cancel_requested INTEGER NOT NULL DEFAULT 0,
+          lease_until TEXT, recover_count INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS hypotheses (
           id TEXT PRIMARY KEY, statement TEXT NOT NULL, protocol_family TEXT,
           status TEXT NOT NULL, contributor TEXT, created TEXT NOT NULL);
@@ -77,8 +93,78 @@ class Store:
         CREATE TABLE IF NOT EXISTS findings (
           id TEXT PRIMARY KEY, experiment_id TEXT, job_id TEXT, summary TEXT NOT NULL,
           verification TEXT NOT NULL, created TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS accounts (
+          id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, role TEXT NOT NULL,
+          password_hash TEXT NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS auth_sessions (
+          id TEXT PRIMARY KEY, account_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+          csrf TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, last_seen TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS audit (
+          id TEXT PRIMARY KEY, at TEXT NOT NULL, actor TEXT, action TEXT NOT NULL,
+          target TEXT, detail TEXT, ip TEXT);
+        CREATE INDEX IF NOT EXISTS evidence_sha ON evidence(sha256);
+        CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status, created);
         """)
         self.db.commit()
+        self._migrate()
+
+    def _migrate(self):
+        evidence_cols = {row[1] for row in self.db.execute("PRAGMA table_info(evidence)")}
+        if "owner_id" not in evidence_cols:
+            self.db.execute("ALTER TABLE evidence ADD COLUMN owner_id TEXT")
+        job_cols = {row[1] for row in self.db.execute("PRAGMA table_info(jobs)")}
+        if "lease_until" not in job_cols:
+            self.db.execute("ALTER TABLE jobs ADD COLUMN lease_until TEXT")
+        if "recover_count" not in job_cols:
+            self.db.execute("ALTER TABLE jobs ADD COLUMN recover_count INTEGER NOT NULL DEFAULT 0")
+        indexes = list(self.db.execute("PRAGMA index_list(evidence)"))
+        for row in indexes:
+            if not row[2]:
+                continue
+            names = [info[2] for info in self.db.execute("PRAGMA index_info(%s)" % row[1])]
+            if names == ["sha256"]:
+                self._drop_sha_unique()
+                break
+        self.db.commit()
+
+    def _drop_sha_unique(self):
+        """Older databases used one row per hash and dropped later provenance."""
+        self.db.execute("ALTER TABLE evidence RENAME TO evidence_old")
+        self.db.execute("""
+            CREATE TABLE evidence (
+              id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, filename TEXT NOT NULL,
+              size INTEGER NOT NULL, transport TEXT NOT NULL, evidence_class TEXT NOT NULL,
+              class_is_operator_label INTEGER NOT NULL, clocks_json TEXT NOT NULL,
+              manifest_json TEXT NOT NULL, contributor TEXT, owner_id TEXT, created TEXT NOT NULL)
+        """)
+        old_cols = {row[1] for row in self.db.execute("PRAGMA table_info(evidence_old)")}
+        owner = "owner_id" if "owner_id" in old_cols else "NULL"
+        self.db.execute(
+            """INSERT INTO evidence (id,sha256,filename,size,transport,evidence_class,
+               class_is_operator_label,clocks_json,manifest_json,contributor,owner_id,created)
+               SELECT id,sha256,filename,size,transport,evidence_class,
+               class_is_operator_label,clocks_json,manifest_json,contributor,%s,created
+               FROM evidence_old""" % owner
+        )
+        self.db.execute("DROP TABLE evidence_old")
+        self.db.execute("CREATE INDEX IF NOT EXISTS evidence_sha ON evidence(sha256)")
+
+    def sweep_partial_blobs(self):
+        with self.lock:
+            for name in os.listdir(self.blob_dir):
+                if name.endswith(".tmp"):
+                    try:
+                        os.remove(os.path.join(self.blob_dir, name))
+                    except OSError:
+                        pass
+
+    def _used_bytes(self):
+        total = 0
+        for name in os.listdir(self.blob_dir):
+            path = os.path.join(self.blob_dir, name)
+            if os.path.isfile(path) and not name.endswith(".tmp"):
+                total += os.path.getsize(path)
+        return total
 
     def put_blob(self, digest, content):
         with self.lock:
@@ -88,25 +174,44 @@ class Store:
                     existing = handle.read()
                 if existing != content:
                     raise StoreError("SHA-256 %s is already stored with different bytes" % digest, 409)
+                if hashlib.sha256(existing).hexdigest() != digest:
+                    raise StoreError("stored bytes for %s do not match the recorded SHA-256. Nothing new was written." % digest, 409)
                 return path
-            temporary = path + ".tmp"
-            with open(temporary, "wb") as handle:
-                handle.write(content)
-            os.replace(temporary, path)
+            if self._used_bytes() + len(content) > self.max_store_bytes:
+                raise StoreError("the evidence store is full. Nothing was stored.", 507)
+            temporary = path + "." + uuid.uuid4().hex + ".tmp"
+            try:
+                with open(temporary, "wb") as handle:
+                    handle.write(content)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temporary, path)
+            except OSError as exc:
+                try:
+                    os.remove(temporary)
+                except OSError:
+                    pass
+                if isinstance(exc, OSError) and getattr(exc, "errno", None) == 28:
+                    raise StoreError("the disk is full. Nothing was stored.", 507) from exc
+                raise StoreError("the evidence bytes could not be stored (%s). Nothing was stored." % exc, 507) from exc
             return path
 
     def read_blob(self, digest):
         with self.lock:
             path = os.path.join(self.blob_dir, digest)
+            if not os.path.isfile(path):
+                raise StoreError("stored bytes for %s are missing. They were not returned as evidence." % digest, 409)
             with open(path, "rb") as handle:
-                return handle.read()
+                data = handle.read()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise StoreError("stored bytes for %s do not match the recorded SHA-256. They were not returned as evidence." % digest, 409)
+            return data
 
-    def add_evidence(self, digest, filename, content, transport, evidence_class, clocks, manifest, contributor=None):
+    def add_evidence(self, digest, filename, content, transport, evidence_class, clocks, manifest, contributor=None, owner_id=None):
         with self.lock:
+            if hashlib.sha256(content).hexdigest() != digest:
+                raise StoreError("the SHA-256 does not match the original bytes. Nothing was stored.")
             self.put_blob(digest, content)
-            row = self.db.execute("SELECT * FROM evidence WHERE sha256=?", (digest,)).fetchone()
-            if row:
-                return dict(row)
             item = {
                 "id": uuid.uuid4().hex,
                 "sha256": digest,
@@ -118,13 +223,14 @@ class Store:
                 "clocks_json": json.dumps(clocks),
                 "manifest_json": json.dumps(manifest),
                 "contributor": contributor,
+                "owner_id": owner_id,
                 "created": _now(),
             }
             self.db.execute(
                 """INSERT INTO evidence (id,sha256,filename,size,transport,evidence_class,
-                   class_is_operator_label,clocks_json,manifest_json,contributor,created)
+                   class_is_operator_label,clocks_json,manifest_json,contributor,owner_id,created)
                    VALUES (:id,:sha256,:filename,:size,:transport,:evidence_class,
-                   :class_is_operator_label,:clocks_json,:manifest_json,:contributor,:created)""",
+                   :class_is_operator_label,:clocks_json,:manifest_json,:contributor,:owner_id,:created)""",
                 item,
             )
             self.db.execute(
@@ -135,9 +241,18 @@ class Store:
             self.db.commit()
             return item
 
-    def list_evidence(self):
+    def list_evidence(self, owner_id=None):
         with self.lock:
-            return [dict(row) for row in self.db.execute("SELECT id,sha256,filename,size,transport,evidence_class,created FROM evidence ORDER BY created")]
+            if owner_id is None:
+                rows = self.db.execute(
+                    "SELECT id,sha256,filename,size,transport,evidence_class,contributor,owner_id,created FROM evidence ORDER BY created"
+                )
+            else:
+                rows = self.db.execute(
+                    "SELECT id,sha256,filename,size,transport,evidence_class,contributor,owner_id,created FROM evidence WHERE owner_id=? ORDER BY created",
+                    (owner_id,),
+                )
+            return [dict(row) for row in rows]
 
     def get_evidence(self, evidence_id):
         with self.lock:
@@ -171,22 +286,67 @@ class Store:
 
     def claim(self):
         with self.lock:
-            row = self.db.execute(
-                "SELECT id FROM jobs WHERE status='queued' ORDER BY created LIMIT 1"
-            ).fetchone()
-            if row is None:
-                return None
-            running = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status='running'").fetchone()["n"]
-            if running >= self.max_running:
-                return None
-            updated = self.db.execute(
-                "UPDATE jobs SET status='running', stage='analyzing', started=? WHERE id=? AND status='queued'",
-                (_now(), row["id"]),
+            self.db.commit()
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+                running = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status='running'").fetchone()["n"]
+                if running >= self.max_running:
+                    self.db.commit()
+                    return None
+                row = self.db.execute(
+                    """UPDATE jobs
+                       SET status='running', stage='analyzing', started=?, lease_until=?
+                       WHERE id=(
+                         SELECT id FROM jobs
+                         WHERE status='queued' AND cancel_requested=0
+                         ORDER BY created LIMIT 1
+                       )
+                       AND status='queued' AND cancel_requested=0
+                       RETURNING id""",
+                    (_now(), _later(self.lease_s)),
+                ).fetchone()
+                self.db.commit()
+                return row["id"] if row else None
+            except sqlite3.OperationalError as exc:
+                self.db.rollback()
+                raise StoreError("the database was locked (%s). The job was not claimed twice." % exc, 503) from exc
+
+    def heartbeat(self, job_id):
+        with self.lock:
+            self.db.execute(
+                "UPDATE jobs SET lease_until=? WHERE id=? AND status='running'",
+                (_later(self.lease_s), job_id),
             )
             self.db.commit()
-            if updated.rowcount != 1:
-                return None
-            return row["id"]
+
+    def recover_abandoned(self, max_recover=2):
+        """Requeue a running job whose lease expired. Give up after max_recover."""
+        with self.lock:
+            now = _now()
+            changed = 0
+            rows = self.db.execute(
+                "SELECT id, recover_count, lease_until FROM jobs WHERE status='running'"
+            ).fetchall()
+            for row in rows:
+                if row["lease_until"] and row["lease_until"] > now:
+                    continue
+                count = int(row["recover_count"] or 0)
+                if count >= max_recover:
+                    self.db.execute(
+                        """UPDATE jobs SET status='failed', ok=0, stage='abandoned', error=?, finished=?
+                           WHERE id=? AND status='running'""",
+                        ("abandoned by a worker and not restarted again. This is not a successful analysis.", now, row["id"]),
+                    )
+                else:
+                    self.db.execute(
+                        """UPDATE jobs SET status='queued', stage='requeued', recover_count=?,
+                           started=NULL, lease_until=NULL, error=?
+                           WHERE id=? AND status='running'""",
+                        (count + 1, "requeued after the worker lease expired", row["id"]),
+                    )
+                changed += 1
+            self.db.commit()
+            return changed
 
     def get_job(self, job_id):
         with self.lock:
@@ -224,16 +384,28 @@ class Store:
 
     def finish(self, job_id, result):
         with self.lock:
-            if self.cancel_requested(job_id):
+            row = self.db.execute(
+                "SELECT status, cancel_requested FROM jobs WHERE id=?", (job_id,)
+            ).fetchone()
+            if row is None:
+                raise StoreError("unknown job", 404)
+            if row["cancel_requested"] or row["status"] == "cancelled":
                 self._cancelled(job_id)
+                return
+            if row["status"] != "running":
                 return
             ok = bool(result.get("ok"))
             status = "succeeded" if ok else "failed"
-            self.db.execute(
-                "UPDATE jobs SET status=?, ok=?, stage=?, result_json=?, finished=?, error=? WHERE id=?",
+            updated = self.db.execute(
+                """UPDATE jobs SET status=?, ok=?, stage=?, result_json=?, finished=?, error=?
+                   WHERE id=? AND status='running' AND cancel_requested=0""",
                 (status, 1 if ok else 0, status, json.dumps(result), _now(), None if ok else "analyzer did not succeed", job_id),
             )
             self.db.commit()
+            if updated.rowcount != 1:
+                current = self.db.execute("SELECT status, cancel_requested FROM jobs WHERE id=?", (job_id,)).fetchone()
+                if current and (current["cancel_requested"] or current["status"] == "cancelled"):
+                    self._cancelled(job_id)
 
     def finish_error(self, job_id, message, cancelled=False):
         with self.lock:
@@ -252,6 +424,20 @@ class Store:
             (message, _now(), job_id),
         )
         self.db.commit()
+
+    def list_hypotheses(self):
+        with self.lock:
+            return [dict(row) for row in self.db.execute("SELECT * FROM hypotheses ORDER BY created")]
+
+    def list_findings(self):
+        with self.lock:
+            return [dict(row) for row in self.db.execute("SELECT * FROM findings ORDER BY created")]
+
+    def list_jobs(self):
+        with self.lock:
+            return [dict(row) for row in self.db.execute(
+                "SELECT id,evidence_id,status,ok,stage,error,created,started,finished FROM jobs ORDER BY created"
+            )]
 
     def add_hypothesis(self, statement, protocol_family, contributor):
         with self.lock:
@@ -309,16 +495,119 @@ class Store:
 
     def export_zip(self, destination):
         with self.lock:
+            evidence = [dict(row) for row in self.db.execute("SELECT * FROM evidence")]
+            seen = set()
+            blobs = {}
+            for item in evidence:
+                digest = item["sha256"]
+                if digest in seen:
+                    continue
+                blobs[digest] = self.read_blob(digest)
+                seen.add(digest)
             manifest = {
-                "evidence": [dict(row) for row in self.db.execute("SELECT * FROM evidence")],
-                "jobs": [dict(row) for row in self.db.execute("SELECT id,evidence_id,status,ok,stage,error,created,started,finished FROM jobs")],
+                "evidence": evidence,
+                "jobs": [dict(row) for row in self.db.execute(
+                    "SELECT id,evidence_id,status,ok,stage,error,created,started,finished,cancel_requested,recover_count FROM jobs"
+                )],
                 "hypotheses": [dict(row) for row in self.db.execute("SELECT * FROM hypotheses")],
                 "experiments": [dict(row) for row in self.db.execute("SELECT * FROM experiments")],
                 "findings": [dict(row) for row in self.db.execute("SELECT * FROM findings")],
-                "note": "Raw bytes are the blob files named by SHA-256. They are not embedded in the rows.",
+                "note": "Raw bytes are the blob files named by SHA-256. They are not embedded in the rows. One blob may belong to more than one submission.",
             }
-            with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr("manifest.json", json.dumps(manifest, indent=1))
-                for item in manifest["evidence"]:
-                    archive.write(os.path.join(self.blob_dir, item["sha256"]), "blobs/" + item["sha256"])
+            temporary = destination + ".tmp"
+            with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("manifest.json", json.dumps(manifest, indent=1, default=str))
+                for digest, content in blobs.items():
+                    archive.writestr("blobs/" + digest, content)
+            os.replace(temporary, destination)
             return destination
+
+    def create_account(self, username, password_hash, role):
+        with self.lock:
+            if role not in ("admin", "researcher", "contributor"):
+                raise StoreError("unknown role")
+            if self.db.execute("SELECT 1 FROM accounts WHERE username=?", (username,)).fetchone():
+                raise StoreError("that account already exists", 409)
+            item = {"id": uuid.uuid4().hex, "username": username, "role": role,
+                    "password_hash": password_hash, "disabled": 0, "created": _now()}
+            self.db.execute(
+                """INSERT INTO accounts (id,username,role,password_hash,disabled,created)
+                   VALUES (:id,:username,:role,:password_hash,:disabled,:created)""",
+                item,
+            )
+            self.db.commit()
+            return {"id": item["id"], "username": username, "role": role, "created": item["created"]}
+
+    def count_accounts(self):
+        with self.lock:
+            return self.db.execute("SELECT COUNT(*) AS n FROM accounts").fetchone()["n"]
+
+    def account_by_username(self, username):
+        with self.lock:
+            row = self.db.execute("SELECT * FROM accounts WHERE username=?", (username,)).fetchone()
+            return dict(row) if row else None
+
+    def account_by_id(self, account_id):
+        with self.lock:
+            row = self.db.execute("SELECT * FROM accounts WHERE id=?", (account_id,)).fetchone()
+            return dict(row) if row else None
+
+    def create_auth_session(self, account_id, token_hash, csrf, ttl_s=43200):
+        with self.lock:
+            item = {
+                "id": uuid.uuid4().hex,
+                "account_id": account_id,
+                "token_hash": token_hash,
+                "csrf": csrf,
+                "created": _now(),
+                "expires": _later(ttl_s),
+                "last_seen": _now(),
+            }
+            self.db.execute(
+                """INSERT INTO auth_sessions (id,account_id,token_hash,csrf,created,expires,last_seen)
+                   VALUES (:id,:account_id,:token_hash,:csrf,:created,:expires,:last_seen)""",
+                item,
+            )
+            self.db.commit()
+            return item
+
+    def auth_session(self, token_hash):
+        with self.lock:
+            row = self.db.execute(
+                """SELECT s.*, a.username, a.role, a.disabled FROM auth_sessions s
+                   JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=?""",
+                (token_hash,),
+            ).fetchone()
+            if row is None:
+                return None
+            item = dict(row)
+            if item["disabled"] or item["expires"] < _now():
+                return None
+            self.db.execute("UPDATE auth_sessions SET last_seen=? WHERE id=?", (_now(), item["id"]))
+            self.db.commit()
+            return item
+
+    def delete_auth_session(self, token_hash):
+        with self.lock:
+            self.db.execute("DELETE FROM auth_sessions WHERE token_hash=?", (token_hash,))
+            self.db.commit()
+
+    def audit(self, actor, action, target=None, detail=None, ip=None):
+        with self.lock:
+            item = {
+                "id": uuid.uuid4().hex, "at": _now(), "actor": actor, "action": action,
+                "target": target, "detail": detail, "ip": ip,
+            }
+            self.db.execute(
+                """INSERT INTO audit (id,at,actor,action,target,detail,ip)
+                   VALUES (:id,:at,:actor,:action,:target,:detail,:ip)""",
+                item,
+            )
+            self.db.commit()
+            return item
+
+    def list_audit(self, limit=100):
+        with self.lock:
+            return [dict(row) for row in self.db.execute(
+                "SELECT id,at,actor,action,target,detail,ip FROM audit ORDER BY at DESC LIMIT ?", (limit,)
+            )]

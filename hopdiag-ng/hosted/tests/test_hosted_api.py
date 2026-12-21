@@ -200,7 +200,8 @@ def main():
         shutil.rmtree(split, ignore_errors=True)
 
     script = subprocess.run(["sh", os.path.join(HOSTED, "deploy.sh")], capture_output=True, text=True, check=False)
-    check(script.returncode == 0 and "no image was built" in script.stdout, "deploy.sh does not claim an image was built when Docker is absent")
+    check(script.returncode != 0 and "Nothing was built" in script.stdout and "nothing was started" in script.stdout,
+          "deploy.sh fails closed when Docker is absent")
 
     print("HOSTED API " + ("PASSED" if fails == 0 else "FAILED"))
     return fails

@@ -1,23 +1,20 @@
 # Transport contract
 
-Every transport in this milestone is read-only. `write()` raises. No transport sends a firmware verb or an RF command.
+Transports are read-only. `ReadOnlyTransport.write` raises. The hosted service does not construct `serial.Serial`. The page has no `getWriter` and no `port.writable`.
 
-| Kind | Where it runs | What it does |
+| Transport | What it is | Tested here |
 | --- | --- | --- |
-| `sim` | Browser, bytes from `GET /api/sim-fixture` | Labeled fixture. Not a bench capture. |
-| `replay` | Browser file input, or `ReplayTransport` | Original file bytes. |
-| `web-serial` | Browser `navigator.serial` | `requestPort`, `open({baudRate})`, `readable.getReader()`. No `writable`. Permission refusal is an error and opens nothing. Not hardware-tested. |
-| `native-serial` | `NativeSerialReader` | Reads an already-open binary file. Does not construct a serial port. The localhost app keeps `hopdiag-ng/host/irx4/link.py` for its own receive-only workflow. |
+| sim | Labeled one-trial fixture served by the hosted API | Yes, browser and API |
+| replay | Operator-selected file, original bytes | Yes, API |
+| web-serial | Browser read loop | Simulated `navigator.serial` only |
+| native-serial | Read of a file the caller already opened | Yes, as a byte reader. No port was opened |
 
-Clocks, kept distinct:
+Clocks stay separate: `browser_monotonic_ms`, `browser_unix_ms`, firmware timestamps inside the log, and the server's row time. None of those is an RF timestamp. The API sets that flag on every submission.
 
-- `browser_monotonic_ms` from `performance.now()`
-- `browser_unix_ms` from `Date.now()`
-- firmware timestamps inside the capture
-- the lab server's clock on the stored row
+The browser buffer stops at 8 MiB unless a test sets `window.__ACQ_MAX`, and at 30 minutes unless `window.__ACQ_MAX_MS` is set. A partial line with no newline is not shown as a record. Stop closes the reader. IndexedDB key `hopdiag-acquire` / `current` can restore the buffer after refresh or a closed page. That recovery was tested in Chromium.
 
-None of these is an RF timestamp. The capture engine's device-microsecond clock map is unchanged and is not replaced by browser time.
+## USB side effects
 
-Partial reads stay in the raw buffer. A line without a newline is not shown as a finished record. The buffer pauses at 8 MiB (backpressure) until the operator resumes. Stop closes the reader and does not discard bytes. The buffer is saved in IndexedDB under `hopdiag-acquire` / `current` and can be recovered after reload.
+Read-only application code is not the same as a side-effect-free open. Primary Claude's `takeover/verification/DTR_RECONNECT_GUARANTEES.md` (merged here from takeover `f9bfabc`, not re-verified on hardware) says the Maple CDC stack can reset on a DTR fall at 1200 baud, and that a bus reset clears the RX ring. This page defaults to 115200 and never writes. Closing the port still drops DTR. This phase did not open a device, so it does not add a new guarantee.
 
-The original SHA-256 is of those bytes. A declared hash that does not match is rejected and nothing is stored.
+No live serial write, firmware verb, or RF control is enabled.

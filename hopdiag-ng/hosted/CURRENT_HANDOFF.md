@@ -1,29 +1,21 @@
 # Handoff for primary Claude
 
-Branch: `grok/hosted-protocol-lab`. Not merged. `main` was not modified. Firmware was not modified.
+Baseline to integrate: `grok/hosted-protocol-lab` at `55f414f9d0f5acd5e87f6c5315f8f33cfd2efb41` (draft PR #5). That branch was not moved.
 
-Please review and integrate. Do not treat the Dockerfile as a running service.
+Continuation: `grok/hosted-platform-phase2`. It contains takeover through `f9bfabc` plus the phase 2 work. Not merged. `main` was not modified. Firmware was not modified.
 
-This branch now contains takeover `884eee8` (which includes `7e1e636`: issue #4 checksum, combined regression logs, review ZIP, then the P51 timing-instrumentation commit). The hosted work was written on `9450b50` and merged forward. The only conflicts were the H-record checksum helper and its fixtures. The timing sources were not edited here and were not built or run.
+Please review. Do not treat the Dockerfile or Compose file as a running service.
 
-## Checksum boundary (issue #4)
+## What this phase added
 
-Takeover `379c0ac` rejects bytes after `*HH`, but `_firmware_lines` strips surrounding spaces first, so a trailing space would pass.
+Local accounts (administrator, researcher, contributor), session cookies, CSRF on cookie writes, login rate limiting, and an audit log. The hosted page in local mode does not embed an API token. The shared token remains only for loopback tests and is refused on any other bind. Entra ID and Supabase Auth are refused if selected, because no adapter is connected.
 
-This branch still removes only the line ending (CR/LF). A trailing space and extra bytes both fail. The error text includes `XOR checksum`, so takeover's `*3E junk` fixture and this branch's trailing-space fixture both pass. CRLF is accepted. Analyzer scripts were not edited.
+SQLite jobs are claimed with `BEGIN IMMEDIATE` so two connections cannot take the same job. Expired worker leases are requeued once and then failed, not marked successful. Cancel requested before finish stays cancelled. Identical bytes stay one blob and keep separate submission rows. Corrupt blobs are not exported. Backup and restore scripts work on a store directory without Docker.
 
-## What landed
+Web Serial was exercised with a fake `navigator.serial` in Playwright: permission refusal, partial lines, reconnect, backpressure, disconnect, duration limit, and IndexedDB recovery after the page is closed. No port was written. Opening a real USB CDC port can still change DTR; the page says so and points at `takeover/verification/DTR_RECONNECT_GUARANTEES.md`.
 
-The unified page gained an **Acquire** view. On the hosted server it reads a simulated instrument (labeled fixture), keeps the original bytes in the browser, and after `I authorize analysis of this capture` uploads them to a Python job. The worker runs the existing analyzers. The report is shown on the same page. A nonzero analyzer exit stays **Not a successful analysis.**
-
-The localhost app is still `hdng_app.py`. `__HOSTED__` is `0` there. Its log-analysis tests passed after the merge.
-
-## Contracts
-
-In this directory: `HOSTED_ARCHITECTURE.md`, `TRANSPORT_CONTRACT.md`, `HOSTED_API_CONTRACT.md`, `EVIDENCE_STORAGE.md`, `AI_RESEARCH_INTEGRATION.md`, `SECURITY_MODEL.md`, `DEPLOYMENT.md`, `TEST_RESULTS.md`.
-
-The repo-root `CURRENT_HANDOFF.md` was left as the takeover handoff. `takeover/ISSUE_4_STATUS.md` is takeover's own status; this branch did not re-run that 28-suite script.
+The agent surface is still deterministic. `POST /api/mcp` lists and calls the same tools. It does not call a model and it refuses serial tools.
 
 ## Not done
 
-No public DNS, no Azure resources, no Supabase project, no container run, no Web Serial hardware test, no live USB or RF control. The experiment engine is used only to reject unsafe proposals. It is not executed against an instrument. The review ZIP was taken from takeover and was not rebuilt here.
+No container was built or started. PostgreSQL was not executed: embedded startup failed (`chown` rejected, `su` could not drop root). The Postgres DDL and insert SQL were not applied to a server and not to a live Supabase project. No DNS, no Azure, no hardware, no RF, no firmware command. GitHub Actions workflow `.github/workflows/hosted-docker.yml` is in the branch and was not observed running from this sandbox.

@@ -1,6 +1,8 @@
 # Hosted API contract
 
-Base: the process from `hopdiag-ng/hosted/server.py`. Header `X-HDNG-Token` on every `/api/` route except `GET /api/health`.
+Base: the process from `hopdiag-ng/hosted/server.py`.
+
+Deployment auth is local (`POST /api/login`, cookie or `Authorization: Bearer`, `X-CSRF-Token` on cookie writes). `GET /api/health` and `GET /api/ready` need no account. The shared `X-HDNG-Token` header exists only when the process was started in loopback `dev-token` mode, which the tests use. It is refused on any other bind.
 
 Authorization sentence, when required: `I authorize analysis of this capture`.
 
@@ -8,8 +10,12 @@ A failed analyzer is `status: failed` and `result.ok: false` even if `result.rep
 
 | Method | Path | Behavior |
 | --- | --- | --- |
-| GET | `/api/health` | No token. `commands_enabled: false`. |
-| GET | `/` | Same `ui.html`, `__HOSTED__` = 1. |
+| GET | `/api/health` | No account. `commands_enabled: false`. |
+| GET | `/api/ready` | No account. Store ping and writable blob directory. |
+| POST | `/api/login` | Local accounts only. Sets `lab_session`. |
+| POST | `/api/accounts` | Administrator. |
+| GET | `/api/audit` | Administrator. |
+| GET | `/` | Same `ui.html`, `__HOSTED__` = 1. Local mode embeds no token. |
 | GET | `/api/state` | Small hosted state so the page can route. |
 | GET | `/api/hopdiag-log/compatibility` | Existing analyzer inventory. `deployment` is `hosted-python`. `default_build` is null. |
 | GET | `/api/sim-fixture` | One-trial fixture bytes. `evidence_class` is `fixture`. |

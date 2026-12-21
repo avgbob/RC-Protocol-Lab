@@ -26,9 +26,10 @@ def main():
     parser.add_argument("--once", action="store_true", help="run queued jobs that are already waiting, then exit")
     args = parser.parse_args()
     store = Store(args.root)
+    recovered = store.recover_abandoned()
     if args.once:
         ran = jobs.drain(store, args.timeout)
-        print("worker ran %d job(s)" % ran)
+        print("worker ran %d job(s); recovered %d" % (ran, recovered))
         return
     jobs.loop(store, args.timeout, lambda: False)
 

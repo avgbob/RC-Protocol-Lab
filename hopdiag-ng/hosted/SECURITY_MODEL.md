@@ -1,12 +1,35 @@
 # Security model
 
-- The hosted process binds to `127.0.0.1` unless `HOSTED_BIND` is set. Compose publishes `127.0.0.1:8088` only.
-- API calls need `X-HDNG-Token`. The page embeds that token the same way the localhost app does. This is single-operator access, not accounts. Do not expose it to the public internet without a reviewed proxy and a real login. Neither was added.
-- Analysis and upload require the exact authorization sentence.
-- Transports cannot write. The worker does not import a serial-port constructor.
-- Experiment proposals that are not receive-only are rejected.
-- Agent tools cannot bypass that list.
-- Containers are non-root (uid 10001), read-only, `cap_drop: ALL`, `no-new-privileges`. The Docker socket is not mounted. No GPU is requested.
-- Uploads over the configured size are 413. The queue has a cap. Analyzers have a timeout and can be cancelled.
-- Original bytes are stored only after the hash check. A mismatch stores nothing.
-- `lab.strugglebussolutions.org` was not created. No cloud resource was created.
+The hosted lab is read-only toward instruments. It does not open a serial port, flash firmware, or send an RF command. Authorization to analyze a file is not authorization to transmit.
+
+## Accounts
+
+`HOSTED_AUTH=local` is the deployment default.
+
+| Role | Can do | Cannot do |
+| --- | --- | --- |
+| administrator | accounts, audit, export, all evidence, analysis | serial, firmware, RF |
+| researcher | read evidence, run approved analysis, hypotheses, experiments, reports | create accounts, export the whole store, serial |
+| contributor | submit and read their own evidence, queue analysis of their own evidence | other people's evidence, export, audit, serial |
+
+Passwords are stored as scrypt hashes. The password is not written to the audit log and is not put in the HTML.
+
+Sessions are random secrets. The database stores only SHA-256 of the secret. The browser gets an `HttpOnly` `SameSite=Strict` cookie. Cookie writes also require `X-CSRF-Token`. A bearer token is returned only when the client sends `X-Return-Token: 1`, for non-browser tools.
+
+Eight failed sign-ins per username and client address in five minutes return 429. The limiter is per API process.
+
+Evidence submission and job creation still require the exact sentence `I authorize analysis of this capture`.
+
+## What is not a public deployment
+
+`HOSTED_AUTH=dev-token` embeds a shared token and accepts `X-HDNG-Token`. The process refuses to bind anything except loopback in that mode. Do not publish that mode.
+
+Selecting `entra` or `supabase` exits before listen. There is no adapter and no silent fallback to the shared token. Microsoft Entra ID (nonprofit tenant) and Supabase Auth remain possible later. They were not configured here, and no paid directory was created.
+
+## Secrets
+
+Compose reads `HOSTED_BOOTSTRAP_PASSWORD` from the environment. `.env` is not committed. The one-time generated password, if the operator does not set one, is printed once on the server's stdout at first boot. It is not written into the page.
+
+## Limits
+
+Request `Content-Length` and decoded capture size are both capped. The store has a byte cap. The queue has a cap. Export deletes its temporary directory after the response is built.
