@@ -17,7 +17,9 @@ Docker was not installed. PostgreSQL was not installed. No serial device was ope
 | `python3 hopdiag-ng/hosted/tests/test_phase2_review2.py` | PASSED. |
 | `python3 hopdiag-ng/hosted/tests/test_hosted_api.py` | PASSED. `deploy.sh` still exits non-zero and says nothing was built or started. |
 
-GitHub Actions run [50871933988](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50871933988) on `bfa191e`: unit job `157020795362` passed and Compose job `157020795861` passed. Postgres job `157020795848` stayed inside `test_phase3_postgres.py`. A read left the connection in a transaction, the next `transaction()` block was only a savepoint, and the second connection waited on `pg_advisory_xact_lock`. The run was cancelled. That is not a PostgreSQL pass. The next commit keeps autocommit on except inside an explicit transaction and sets `lock_timeout` to 5s.
+Actions run [50871933988](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50871933988) on `bfa191e`: unit job `157020795362` passed and Compose job `157020795861` passed. Postgres job `157020795848` stayed inside `test_phase3_postgres.py`. A read left the connection in a transaction, the next `transaction()` block was only a savepoint, and the second connection waited on `pg_advisory_xact_lock`. The run was cancelled. That is not a PostgreSQL pass.
+
+Actions run [50874574489](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50874574489) on `ea54f79`: unit job `157029966583` passed and Compose job `157029966767` passed. Postgres job `157029966765` failed in `export_portable` with `sqlite3.OperationalError: 11 values for 12 columns`. The behavioral checks before the export had passed, including two connections, claim, cancel, and lease recovery. The insert placeholder is corrected in the following commit. That failure is not a PostgreSQL pass. The autocommit change is what stopped the hang. `lock_timeout` is 5s.
 
 ## Phase 2 record
 

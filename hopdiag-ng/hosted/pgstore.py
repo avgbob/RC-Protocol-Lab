@@ -369,7 +369,7 @@ class PostgresStore:
             db.execute(
                 """INSERT INTO evidence (id,sha256,filename,size,transport,evidence_class,class_is_operator_label,
                    clocks_json,manifest_json,contributor,owner_id,created)
-                   VALUES (?,?,?,?,?,?,1,?,?,?,?)""",
+                   VALUES (?,?,?,?,?,?,1,?,?,?,?,?)""",
                 (row["id"], row["sha256"], row["filename"], row["size"], row["transport"], row["evidence_class"],
                  row["clocks_json"], row["manifest_json"], row["contributor"], row["owner_id"], row["created"]),
             )
