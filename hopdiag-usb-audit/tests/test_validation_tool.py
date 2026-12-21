@@ -78,6 +78,20 @@ class Selftest(unittest.TestCase):
         self.assertEqual(r.returncode, 2); self.assertIn("selftest only", r.stderr)
 
 
+class SupersededImage(unittest.TestCase):
+    def test_c1_module_is_refused_before_anything_is_armed(self):
+        import io
+        t = V.SelftestTransport(); M = t.M; old = M.FW_ID; M.FW_ID = "p51r2c1"          # a module still running c1
+        try:
+            st = V.Stage("usbctl1", Path(tempfile.mkdtemp()))
+            link = L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO())
+            with self.assertRaisesRegex(L.FirmwareSuperseded, "SUPERSEDED FOR HARDWARE"):
+                V.stage_usbctl1(link, V.SimOperator(None, t), st)
+            self.assertNotIn(" ARM ", link.journal.getvalue())
+        finally:
+            M.FW_ID = old
+
+
 class Confirmations(unittest.TestCase):
     def test_missing_confirmation_stops_before_arm(self):
         t = V.SelftestTransport(); op = V.SimOperator(None, t)

@@ -28,21 +28,42 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
-## Deliverables (built from this branch; deterministic)
+## USBCTL1 correction (2026-12-21): status
+
+- **USBCTL1 c1 `510b8ec1…` is SUPERSEDED FOR HARDWARE.** It has IV-F001/F002/F003 plus IV-F012, all reproduced on the compiled image by `takeover/verification/repro_usbctl1.py`. IV-F002 is worse than registered: one restart per idle pass on another protocol. The image is preserved, and it rebuilds from `ac04210`.
+- **USBCTL2 c2 `5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2`** (67,916 B; source `765e009`; `fw=p51r2c2`) is a candidate.
+  - All 20 IV-differential disagreements are resolved (0 in 400 streams); they came from the first, reconnect-edge F012 design.
+  - IV `run_regression.sh` passes; `run_all.sh` passes all 122 checks.
+  - **Verdict: NOT READY FOR HARDWARE** until a separate reviewer accepts it; details in `takeover/HARDWARE_READINESS.md`.
+- Contract revision c2: `hopdiag-usb-audit/CONTROL_PROTOCOL.md`. TFIX1 stays separate.
+
+## GUI integration: what is integrated where (Milestone C reconciled with IV-F014)
+
+| Path | Protocol | State |
+|---|---|---|
+| GUI **simulator** (`/api/control-simulator`, `control_sim_job.py` → `p51ctl_experiment.py` → `p51ctl_link.ModelTransport`) | protocol 1 (now c2 semantics) | **integrated**, offline-tested, browser-tested |
+| GUI **live control** of a real module | — | **not integrated.** The only live control action in the GUI was Codex's P51_CTRL_1; it is shown disabled (TAKEOVER-D2). No GUI path opens a port for protocol-1 control |
+| CLI `p51ctl_host.py` and bench tool `p51_validation.py` | protocol 1 c2, via `p51ctl_link.SerialTransport` | **live-capable**, but run only by the operator; hardware unvalidated |
+| GUI read-only P51 recorder | none (passive) | unchanged |
+
+The independent review's first statement, "the GUI does not use the protocol", was based on a stale ref, and its round 2 withdrew it (IV-F014). The accurate statement: the GUI uses protocol 1 **in simulation only**. Live protocol-1 control exists in the CLI and bench tools, not in the GUI.
+
+## Deliverables (built from this branch; deterministic; NOT YET CLEARED FOR HARDWARE)
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `01a1fcf109062d4b633ceee1a40ebda523320e6c3f479aa0673ede8ace6b93a9` | 293,781 | 27 files; manifest, extracted self-test both stages PASS (Linux) |
-| `dist/RC-Protocol-Lab-GUI-review.zip` | `641a9e79bc4ebfd9befcc6eb284da8bf1ec16c08508de483d0255a8b9e7a26f1` | 16,211,567 | 2,249 authenticated files, extracted browser flow PASS (Linux) |
-| `hopdiag-usb-audit/host/Run-Validation.ps1` | `fbd2b9caa6e18aa32ddb8019f8fa4a036b5482d632ce8bd3d813b9a62ea2500b` | 3,853 | not run: no PowerShell here |
-| `hopdiag-usb-audit/host/Run-P51CTL.ps1` | `961d83b6d7894989bd244716d44da05aa7da46ab3e5e955bab01dbe866cc423b` | 1,073 | unchanged since `a08b0c0`; superseded for the bench session by Run-Validation |
+| `dist/P51-Hardware-Validation-Package.zip` | `4cd6f6afbaecadf63c281c5b56f2d9cc71682f156a63fb2a3749b579a100ff21` | 297,545 | 27 files; manifest; extracted self-test both stages PASS (Linux) |
+| `dist/RC-Protocol-Lab-GUI-review.zip` | `26d3a7dfd2584fd5b36d59744fb43e1fc31067403aac7ec567b36680716c99f0` | 16,222,040 | 2,250 authenticated files; extracted browser flow PASS (Linux); no c1 image |
+| `hopdiag-usb-audit/host/Run-Validation.ps1` | `15e3819c56eea113889f1a76a0e34a4d1d2dd0affe3e02102e3d6d158c82c77d` | | not run: no PowerShell here |
+| `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |
 
 ## Reference images (full hashes in TAKEOVER_AUDIT §4)
 
 | Image | SHA-256 (start) | Bytes | Status |
 |---|---|---:|---|
 | R2 | `e41004b8` | 63,060 | rebuilt bit-exact; reference |
-| USBCTL1 | `510b8ec1` | 67,716 | bench-only; HW pending |
+| USBCTL1 | `510b8ec1` | 67,716 | **SUPERSEDED FOR HARDWARE** (IV-F001..F003, F012) |
+| USBCTL2 | `5a45c491` | 67,916 | candidate; separate review pending |
 | TFIX1 | `b3be0d35` | 63,076 | bench-only; HW pending |
 | Codex P51_CTRL_1 | `769b51ad` | 66,696 | **superseded** (TAKEOVER-D2); kept, not offered |
 
@@ -75,7 +96,7 @@ python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
 
 ## Exact next steps
 
-1. Operator: the bench session in `HARDWARE_VALIDATION_PLAN.md`; return `P51-validation-evidence.zip`. Then the takeover analyses it, and any combined USBCTL1+TFIX1 candidate is considered only after both pass.
+1. **Separate reviewer:** review USBCTL2 (`takeover/HARDWARE_READINESS.md`). **Operator:** decide whether the first bench session waits for the instrumented timing builds (IV D-10). Only then run the bench session in `HARDWARE_VALIDATION_PLAN.md`. No combined USBCTL2+TFIX1 image until both pass separately.
 2. Offline meanwhile: §6 edge-case to test mapping (U2); Milestone E per-parameter table for the 11 SGF22 parameters (`op_slot_us` and `bind_identity` need safety review); integrate the `antigravity/hopdiag-qa` Windows findings.
 3. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
 

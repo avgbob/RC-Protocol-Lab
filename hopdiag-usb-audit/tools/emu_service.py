@@ -115,6 +115,7 @@ def check_integrity(buf):
 def base(elf, nm, option, ctl):
     e = Emu(elf, nm)
     e.w8("option", option); e.w8("RX_num", 0); e.w8("protocol_flags", 0x80)   # bit 7 set: BIND_DONE
+    e.w8("protocol", 97); e.w8("sub_protocol", 5)   # SGF22 / F35, as on the bench (c2 refuses control out of scope)
     e.service(); e.service()                                                   # first calls: SESSION line, init
     return e
 

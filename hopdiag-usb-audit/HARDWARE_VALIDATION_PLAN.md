@@ -1,5 +1,7 @@
 # P51 hardware validation: one bench session, one evidence package
 
+> **NOT YET CLEARED FOR HARDWARE.** The package now carries **USBCTL2** (`5a45c491…`), which corrects IV-F001/F002/F003/F012. It was implemented and self-checked in one session. Run it only after a separate reviewer accepts it: see `takeover/HARDWARE_READINESS.md`. The earlier package (`01a1fcf1…`, with USBCTL1 `510b8ec1…`) is superseded for hardware.
+
 Takeover Milestone D. This replaces the separate first-test, idle-capture and TFIX1 procedures as the thing to run. `FIRST_HARDWARE_TEST.md` and `HARDWARE_VALIDATION_CHECKLIST.md` stay as the detailed rationale. **Nothing here has been run on hardware.** The tool and this procedure were rehearsed offline against the protocol model and the firmware's own control core.
 
 ## What you need
@@ -17,7 +19,7 @@ Takeover Milestone D. This replaces the separate first-test, idle-capture and TF
 | Step | Where | Time | Transmitter actions |
 |---|---|---|---|
 | 0. Rehearsal: `.\Run-Validation.cmd -SelfTest` | PC only | 1 min | none |
-| A. Flash **USBCTL1**, then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
+| A. Flash **USBCTL2** (`images\P51_R2_USBCTL2_…`), then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` (the stage keeps its name) | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
 | B. Flash **TFIX1**, then `.\Run-Validation.cmd -Stage TFIX1 -Port COM4` | bench | ~2 min | RF on · Bind |
 | C. Flash your normal firmware back; RF off | bench | | |
 | Return `validation\P51-validation-evidence.zip` | | | |
@@ -28,16 +30,19 @@ Every physical action is a prompt that waits for Enter. Ctrl-C aborts; if contro
 
 R2 reference values come from the preserved R2 hardware capture `R2-bind-load-rx00-20261220-231839` (RX00, option 0, Bind, 60 s, aircraft not bound). They are recomputed by this tool's analyser in `tests/test_validation_tool.py`.
 
-### Stage A: USBCTL1 (`510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc`, 67,716 B)
+### Stage A: USBCTL2 (`5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2`, 67,916 B)
 
 | ID | Check | Pass |
 |---|---|---|
-| U1 | Identity and capabilities (read-only) | `fw=p51r2c1`, `CAPS;p=1;pr=0-9;lm=120;lk=2000`, `tx=RX00 opt=2` |
+| U1 | Identity and capabilities (read-only) | `fw=p51r2c2`, `CAPS;p=1;pr=0-9;lm=120;lk=2000`, `tx=RX00 opt=2`. A module answering `p51r2c1` is refused as superseded before anything is armed |
 | U2 | Idle service cost, 60 s, no commands sent | `service_max_us` ≤ 500 (R2 idle 177–233) |
 | U2b | Idle callback lateness | `late_max_us` ≤ 10 (R2 5) |
 | U3a/U3 | Four confirmations, then the control lifecycle: firmware refusals (SET before ARM, ARM without confirmations, reserved BIND, bad checksum, reused seq), ARM, apply RX01 confirmed by STATUS **and** by IDENT 090013 in the log, STOP and revert to 080014, link watchdog (`REVOKED_LINK` after 2 s silence), lease expiry (`REVOKED_LEASE`) | all 14 steps |
+| U3b | **IV-F001 on hardware**: APPLY and STOP in one USB write | epoch unchanged, no IDENT record, `act=RX00` (no restart) |
 | U4 | Bind load present | ≥ 1,500 A0 intervals in 60 s (R2: 2,829) |
-| U4b | **Worst-case service cost**: STATUS (the most expensive reply, about 8,700 instructions) every 100 ms during the A0 bind load | ≤ 500 µs target. 500–1,000 µs is reported as FAIL, because it is over the design target. Above 1,000 µs is a hard fail. Offline estimate about 430 µs; R2 under load 234 µs |
+| U4b | **Service execution time**: wall time per `p51_service()` call including interrupts (`LOG_TIMING` a, measured with TCNT1), with STATUS (the costliest reply: 8,976 instructions in c2, against 8,411 in c1) every 100 ms during the A0 bind load | < 1,500 µs, a hard limit: `loop()` starts a call only with more than 1,500 µs left (TIMING_BUDGET.md). Offline range 130–600 µs; R2 under load 234 µs |
+| U4f | **Callback margin** after a service call. Lower bound = 1,500 − service max; this is guaranteed by the guard, not measured per call | ≥ 500 µs, i.e. service max ≤ 1,000 µs. A direct per-call margin needs the instrumented build (`P51_TIMING_INSTR`, IV D-10), which is not built |
+| U4g | Service p99 under load (`LOG_TIMING` b, bucketed) | ≤ 500 µs |
 | U4c | Bind-poll lateness under load | ≤ 65 µs (R2 42; R-2 bind-poll allowance) |
 | U4d | STATUS replies under load | ≥ 95 % answered, 0 bad lines |
 | U4e | TIMER2 lost-compare rate (USBCTL1 keeps R2's scheduler) | reported. FAIL only if above 2× R2's rate (152/2,829), which would mean the control service perturbs the scheduler |
@@ -73,7 +78,7 @@ Passive: the tool sends nothing to this image.
 
 ## §17: is a 25 s first session adequate?
 
-**No, not for timing.** The original first test runs about 25 s and sends STATUS only a few times, with no RF workload, so it never measures the worst case: the most expensive reply during the heaviest RF schedule. U4 adds that measurement, about 600 STATUS replies during 60 s of A0 bind traffic. It is the measurement that the 430 µs estimate against the 500 µs target needs.
+**No, not for timing.** The original first test runs about 25 s and sends STATUS only a few times, with no RF workload, so it never measures the worst case: the most expensive reply during the heaviest RF schedule. U4 adds that measurement, about 600 STATUS replies during 60 s of A0 bind traffic. The governing quantity is not the earlier "430 µs against a 500 µs target" (IV-F005): it is the 1,500 µs `loop()` guard. So U4b judges measured execution time against the guard, and U4f judges the margin it leaves.
 
 **What this session establishes:**
 - functional control, the radio veto and USB loss on real hardware;

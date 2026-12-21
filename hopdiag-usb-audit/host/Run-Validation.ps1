@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $images = @{
-    "USBCTL1" = @{ File = "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc"; Bytes = 67716 }
+    "USBCTL1" = @{ File = "P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"; Bytes = 67916 }   # stage USBCTL1 runs the USBCTL2 image
     "TFIX1"   = @{ File = "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";   Sha = "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b"; Bytes = 63076 }
 }
 
@@ -39,7 +39,7 @@ if ($Port -notmatch '^COM\d{1,3}$') { Write-Host "Give -Port COMn (Device Manage
 
 # The image you flashed must be exactly this one.
 $img = $images[$Stage]
-$path = @((Join-Path $here "images\$($img.File)"), (Join-Path $here "..\fw\images\ctl-on\$($img.File)"),
+$path = @((Join-Path $here "images\$($img.File)"), (Join-Path $here "..\fw\images\ctl-on-c2\$($img.File)"),
           (Join-Path $here "..\fw\images\tfix\$($img.File)")) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $path) { Write-Host "Image $($img.File) not found next to this script." -ForegroundColor Red; exit 2 }
 $sha = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()

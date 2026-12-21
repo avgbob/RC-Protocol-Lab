@@ -14,14 +14,35 @@ class Release(unittest.TestCase):
         sys.path.insert(0, str(LAB / "p51-v13/tools")); import inspect_protocol_table as P
         want = {r["variant"]: r for r in json.loads((ROOT / "fw/images/variants.json").read_text())}
         for v in ("ctl-on", "tfix"):
-            img = ROOT / "fw/images" / v / want[v]["binary"]
+            d = want[v].get("image_dir", v)
+            img = ROOT / "fw/images" / d / want[v]["binary"]
             self.assertEqual(hashlib.sha256(img.read_bytes()).hexdigest(), want[v]["sha256"])
             new = out / v / want[v]["binary"]
             self.assertEqual(new.read_bytes(), img.read_bytes(), v)
-            prov = json.loads((ROOT / "fw/images" / v / "BENCH_PROVENANCE.json").read_text())
+            prov = json.loads((ROOT / "fw/images" / d / "BENCH_PROVENANCE.json").read_text())
             self.assertEqual(prov["sha256"], want[v]["sha256"]); self.assertEqual(prov["hardware_validation"], "not performed")
             sg = [e for e in P.decode(out / v / "firmware.elf", new, A.gcc) if e["name"] == "SGF22"][0]
             self.assertEqual(sg["optionName"], "OPTION_OPTION")
+
+
+class SupersededC1(unittest.TestCase):
+    def test_c1_preserved_and_rebuilds_from_its_source_commit(self):
+        """USBCTL1 c1 (510b8ec1) stays committed unchanged and rebuilds bit-exact from git ac04210's control source,
+        so the superseded image remains reproducible evidence."""
+        want = {r["variant"]: r for r in json.loads((ROOT / "fw/images/variants.json").read_text())}["ctl-on"]["supersedes"]
+        img = ROOT / "fw/images/ctl-on/P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"
+        self.assertEqual(hashlib.sha256(img.read_bytes()).hexdigest(), want["sha256"])
+        with tempfile.TemporaryDirectory() as td:
+            arc = subprocess.run(["git", "-C", str(LAB), "archive", want["source_commit"], "hopdiag-usb-audit/fw/control-src"],
+                                 capture_output=True, check=True).stdout
+            subprocess.run(["tar", "-x", "-C", td], input=arc, check=True)
+            src = Path(td) / "hopdiag-usb-audit/fw/control-src/Multiprotocol"
+            cfg = src / "_MyConfig.h"; cfg.write_text(cfg.read_text() + "#define P51_USB_CONTROL\n")
+            out = Path(td) / "out"
+            subprocess.run([sys.executable, str(LAB / "p51-v13/build_bench_reproducible.py"), "--board", A.board, "--gcc", A.gcc,
+                            "--out", str(out), "--name", "c1.bin", "--label", "BENCH-ONLY, HARDWARE-UNVALIDATED", "--src", str(src)],
+                           check=True, capture_output=True)
+            self.assertEqual((out / "c1.bin").read_bytes(), img.read_bytes())
 
 
 if __name__ == "__main__":

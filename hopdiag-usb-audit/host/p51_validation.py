@@ -24,8 +24,8 @@ import p51ctl_link as L  # noqa: E402
 import p51ctl_host as H  # noqa: E402
 
 VERSION = "p51-validation/1"
-IMAGES = {"usbctl1": ("P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
-                      "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc", 67716),
+IMAGES = {"usbctl1": ("P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",          # stage name kept; image is USBCTL2
+                      "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2", 67916),
           "tfix1": ("P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
                     "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b", 63076)}
 # R2 hardware baseline, recomputed with this tool's analyser from the preserved raw capture (not re-run):
@@ -33,7 +33,10 @@ IMAGES = {"usbctl1": ("P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
 R2_BASELINE = {"capture": "R2-bind-load-rx00-20261220-231839", "a0_intervals": 2829, "a0_median_us": 15910,
                "a0_one_period_late": 152, "service_max_us": 234, "late_max_us": 42,
                "idle_service_max_us_range": [177, 233], "idle_late_max_us": 5}
-CRIT = {"service_max_us_target": 500, "service_max_us_limit": 1000, "late_max_us_bind_limit": 65,
+# Timing (TIMING_BUDGET.md, IV-F005): loop() starts a service call only with > 1,500 us before the next RF callback, so
+# per-call wall time < 1,500 us keeps the RF schedule; margin_lower_bound = 1,500 - service_max (guaranteed, not measured).
+CRIT = {"guard_us": 1500, "margin_min_us": 500, "service_p99_us_limit": 500,
+        "service_max_us_target": 500, "service_max_us_limit": 1000, "late_max_us_bind_limit": 65,
         "late_max_us_idle_limit": 10, "min_a0_intervals": 1500, "a0_median_tol_us": 3, "load_seconds": 60,
         "idle_seconds": 60, "status_period_s": 0.1, "veto_wait_s": 30, "reconnect_wait_s": 30}
 
@@ -167,9 +170,9 @@ def stage_usbctl1(link, op, st):
     # U1 identity, read-only
     info = link.open(); stat = link.status()
     st.data["identity"] = info; st.data["initial_status"] = stat
-    if not st.check("U1", "module answers as USBCTL1 protocol 1", info["fw"] == "p51r2c1" and
+    if not st.check("U1", "module answers as USBCTL2 protocol 1", info["fw"] == L.ACCEPTED_FW and
                     info["caps"]["raw"] == "CAPS;p=1;pr=0-9;lm=120;lk=2000", f"{info['fw']} {info['caps']['raw']}",
-                    "fw=p51r2c1, CAPS;p=1;pr=0-9;lm=120;lk=2000"):
+                    f"fw={L.ACCEPTED_FW}, CAPS;p=1;pr=0-9;lm=120;lk=2000 (p51r2c1 is refused as superseded)"):
         return
     if not st.check("U1b", "radio on RX 00, Option 2", stat.get("tx") == "RX00" and stat.get("opt") == 2,
                     f"tx={stat.get('tx')} opt={stat.get('opt')}", "tx=RX00 opt=2"):
@@ -193,6 +196,15 @@ def stage_usbctl1(link, op, st):
         return
     ft = _lifecycle(link, conf)
     st.data["lifecycle"] = ft
+    # U3b IV-F001 on hardware: APPLY and STOP in ONE write; no restart, no IDENT 090013, epoch unchanged
+    link.arm("f1", 30, conf); link.command("SET", "preset", "RX01"); v = link.command("VALIDATE")
+    e0 = link.status()["epoch"]; mark = len(link.p_lines); s = link.next_seq(); link.next_seq()
+    link.send_raw(L.frame(f"{s} APPLY {v.code.rsplit('_', 1)[1]}") + "\r\n" + L.frame(f"{s + 1} STOP"), s + 1)
+    link.pump(1.0); st1 = link.status()
+    idents = [l for l in link.p_lines[mark:] if l.split(",")[3] == "IDENT"]
+    st.check("U3b", "APPLY+STOP in one write: no restart (IV-F001)", st1["epoch"] == e0 and not idents and
+             st1["act"] == "RX00", f"epoch {e0}->{st1['epoch']}, IDENT records {len(idents)}, act={st1['act']}",
+             "epoch unchanged, no IDENT, act=RX00")
     bad = [s for s in ft if s["pass"] is False]
     st.check("U3", "control lifecycle: apply RX01, revert, link watchdog, lease expiry", not bad,
              f"{len(ft) - len(bad)}/{len(ft)} steps" + (f"; failed: {[s['step'] for s in bad]}" if bad else ""),
@@ -205,13 +217,19 @@ def stage_usbctl1(link, op, st):
     load = analyse(window(link, mark), link.replies[n0:]); load["status_polls"] = polls; st.data["load"] = load
     st.check("U4", "bind load present (A0 sends logged)", load["a0_intervals"] >= CRIT["min_a0_intervals"],
              load["a0_intervals"], f">= {CRIT['min_a0_intervals']} A0 intervals (R2 {R2_BASELINE['a0_intervals']})")
-    smax = load["service_max_us"]
-    st.check("U4b", "worst service cost with STATUS under bind load", smax is not None and
-             smax <= CRIT["service_max_us_target"], smax,
-             f"<= {CRIT['service_max_us_target']} µs target; > {CRIT['service_max_us_limit']} µs is a hard fail "
-             f"(offline estimate ~430 µs; R2 under load {R2_BASELINE['service_max_us']})")
-    if smax is not None and CRIT["service_max_us_target"] < smax <= CRIT["service_max_us_limit"]:
-        st.checks[-1]["verdict"] = "FAIL"; st.checks[-1]["note"] = "above the 500 µs design target (limit 1,000)"
+    smax = load["service_max_us"]; p99 = load["service_p99_us_max"]
+    margin = CRIT["guard_us"] - smax if smax is not None else None
+    load["callback_margin_lower_bound_us"] = margin
+    st.check("U4b", "service execution time (wall, incl. interrupts) under bind load + STATUS every 100 ms",
+             smax is not None and smax < CRIT["guard_us"], smax,
+             f"< {CRIT['guard_us']} µs (the loop() guard: hard limit); offline range 130-600 µs; R2 under load "
+             f"{R2_BASELINE['service_max_us']} µs")
+    st.check("U4f", "callback margin after a service call (lower bound = 1,500 - service max)",
+             margin is not None and margin >= CRIT["margin_min_us"], margin,
+             f">= {CRIT['margin_min_us']} µs, i.e. service max <= {CRIT['guard_us'] - CRIT['margin_min_us']} µs "
+             "(direct per-call margin needs the instrumented build, IV D-10)")
+    st.check("U4g", "service p99 under load", p99 is not None and p99 <= CRIT["service_p99_us_limit"], p99,
+             f"<= {CRIT['service_p99_us_limit']} µs (LOG_TIMING b, bucketed)")
     st.check("U4c", "bind-poll lateness under load", load["late_max_us"] is not None and
              load["late_max_us"] <= CRIT["late_max_us_bind_limit"], load["late_max_us"],
              f"<= {CRIT['late_max_us_bind_limit']} µs (R2 {R2_BASELINE['late_max_us']})")

@@ -46,7 +46,7 @@ class CaseC_Static(unittest.TestCase):
 
     def test_added_functions_are_control_and_libc(self):
         for n in DIFF["only_b"]:
-            self.assertTrue(n.startswith("p51ctl::") or n in ("strchr", "strcmp", "strcpy", "strrchr", "strtok", "__strtok_r"), n)
+            self.assertTrue(n.startswith("p51ctl::") or n.startswith("p51ctl_") or n in ("strchr", "strcmp", "strcpy", "strrchr", "strtok", "__strtok_r"), n)
 
 
 class CaseCDE_Executed(unittest.TestCase):

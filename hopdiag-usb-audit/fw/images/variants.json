@@ -19,12 +19,19 @@
  },
  {
   "variant": "ctl-on",
-  "binary": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
-  "bytes": 67716,
-  "sha256": "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc",
-  "headroom": 53092,
+  "binary": "P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+  "bytes": 67916,
+  "sha256": "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2",
+  "headroom": 52892,
   "define": "#define P51_USB_CONTROL",
-  "source": "hopdiag-usb-audit/fw/control-src/Multiprotocol"
+  "source": "hopdiag-usb-audit/fw/control-src/Multiprotocol",
+  "image_dir": "ctl-on-c2",
+  "supersedes": {
+   "sha256": "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc",
+   "image_dir": "ctl-on",
+   "source_commit": "ac04210",
+   "status": "SUPERSEDED FOR HARDWARE (IV-F001..F003, IV-F012)"
+  }
  },
  {
   "variant": "tfix-off",

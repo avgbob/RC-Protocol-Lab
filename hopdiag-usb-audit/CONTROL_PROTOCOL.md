@@ -4,13 +4,18 @@ This is the executable contract shared by the firmware, the GUI adapter and the 
 
 **Status:** implemented in firmware and tested offline. Not validated on hardware.
 
+**Revision c2 (USBCTL2, `fw=p51r2c2`, image `5a45c491…`, 2026-12-21).** It corrects IV-F001, IV-F002, IV-F003 and IV-F012 from `claude/independent-research-verification`. The protocol number stays 1: every change adds a code, a revocation reason or a `;key=value` item, which protocol-1 hosts must already ignore.
+- **c1** (`fw=p51r2c1`, image `510b8ec1…`) is **SUPERSEDED FOR HARDWARE**. Hosts refuse it by name.
+- c2 is **not independently accepted**. It was implemented and self-checked in one session; acceptance needs a separate reviewer (`takeover/HARDWARE_READINESS.md`).
+
 | Role | Implementation |
 |---|---|
 | Firmware (authoritative) | `fw/control-src/Multiprotocol/P51_usb_control.h`, plus the glue in `SGF22_nrf24l01.ino` under `P51_USB_CONTROL` |
 | Second implementation (Python, for GUI adapters and simulators) | `tools/p51ctl_model.py` |
 | Shared fixtures | `tests/fw_vectors.json`, generated from the firmware core |
-| Agreement checks | `tests/test_model_vs_firmware.py` (3,000 random streams, 217,778 service calls compared byte for byte); `tests/test_model_fixtures.py` |
-| Firmware parser tests | `tests/test_p51ctl_firmware.py` (33) |
+| Agreement checks | `tests/test_model_vs_firmware.py` (3,000 random streams; c2 adds scope changes, two commands per USB chunk, two-call idle passes and scripted APPLY + revocation; 305,465 service calls compared byte for byte); `tests/test_model_fixtures.py` |
+| Firmware parser tests | `tests/test_p51ctl_firmware.py` (44, including the c2 regressions; each is mutation-checked) |
+| Compiled-image reproduction (c1 and c2) | `takeover/verification/repro_usbctl1.py` (libmaple-faithful USB stub); the independent suite `independent-verification/run_regression.sh` |
 | Compiled-code checks | `tests/test_phase_i.py` (the replies of the compiled image, run in an emulator, equal the model) |
 
 If the model and the firmware disagree, the firmware is authoritative and the model has the bug.
@@ -29,20 +34,27 @@ If the model and the firmware disagree, the firmware is authoritative and the mo
   ```
 
   - `seq` echoes the host line's sequence number. It is 0 only when the line had no parseable seq, and for unsolicited lines.
-  - `fw=p51r2c1` identifies this firmware.
+  - `fw=p51r2c2` identifies this firmware. A host must refuse `p51r2c1` (superseded) and any identity it does not know.
   - `exp=RX<nn>` is the preset running now (`act`).
   - `cfg` is that preset's configuration hash.
   - `s` is the control session number (increments on HELLO).
   - `e` is the logger epoch: it increments at each protocol restart, as do the logger's `EPOCH` records.
-- **Unsolicited line:** `Z,0,OK,REVOKED_<WHY>,...`, with WHY one of LEASE, LINK, OPTION, USB, TX or BIND. It is sent once when authorisation ends for a reason other than a host command.
+- **Unsolicited line:** `Z,0,OK,REVOKED_<WHY>,...`, with WHY one of LEASE, LINK, OPTION, USB, TX, BIND or **SCOPE** (c2). It is sent once when authorisation ends for a reason other than a host command.
 - **Bounded work per firmware service call:**
   - at most 64 bytes read and at most one line executed;
   - at most one reply formatted, and only after the previous reply has been fully sent (backpressure: unread input stays in the USB buffer);
   - replies are written between log lines, never inside one.
 - **Duplicates:**
-  - A line with the same seq **and** the same text as the previous accepted line is a retransmission: the previous reply is sent again unchanged, and the command is not executed again.
+  - A line with the same seq **and** the same text as the previous accepted line is a retransmission. Handling changed in c2 (IV-F003):
+    - **Read-only verbs** (PING, STATUS, CAPS, VERBS) are executed again, so the reply is current.
+    - **Any other verb** is not executed again. The reply repeats the original outcome (`OK`/`ERR` and code) with `;rep=1` appended to the code, and carries the **current** `exp/cfg/s/e` fields.
+    - A host must never update a displayed configuration from a `;rep=1` reply; it reads STATUS instead.
+    - c1 replayed the original reply byte for byte, including its by then stale `exp/cfg/e`.
   - The same seq with different text gives `ERR,SEQ_REUSED` and is not executed.
   - STOP and HELLO are never blocked by the duplicate memory. HELLO clears it, so a host may restart its numbering after HELLO.
+- **Connecting** (c2, IV-F012):
+  - While no USB host is attached (`Serial` false: DTR low or not configured), the module drains and discards its CDC receive buffer. libmaple clears that buffer only on a USB bus reset, so without the drain, bytes from a vanished host would execute after a DTR-only reconnect.
+  - A host must send a blank line, then HELLO, after every connect, before any other command. It retries HELLO if no reply comes; HELLO is safe to repeat.
 
 ## 2. Verbs
 
@@ -54,7 +66,7 @@ If the model and the firmware disagree, the firmware is authoritative and the mo
 | STATUS | – | – | `STATUS;tx=RXnn;req=RXnn;pend=RXnn;act=RXnn;eff=RXnn;arm=0/1;lease=<s>;opt=<n>;rst=0/1` (`--` = none) | – |
 | HELLO | – | – | `SESSION` (revokes; new session) | – |
 | STOP | – | – | `STOPPED` (revokes; reverts) | – |
-| ARM | nonce(1–8 chars) lease_s(1–120) letters ⊇ PMRF | option 2 | `ARMED_<s>` | OPTION_NOT_PERMIT, SYNTAX, LEASE_RANGE, PREREQ_MISSING, ALREADY_ARMED, BIND_ACTIVE |
+| ARM | nonce(1–8 chars) lease_s(1–120) letters ⊇ PMRF | option 2, SGF22/F35 | `ARMED_<s>` | OPTION_NOT_PERMIT, **NOT_P51** (c2), SYNTAX, LEASE_RANGE, PREREQ_MISSING, ALREADY_ARMED, BIND_ACTIVE |
 | RENEW | nonce lease_s(1–120) | armed | `RENEWED` | RENEW_REFUSED |
 | DISARM | – | option 2 | `DISARMED` (revokes; reverts) | OPTION_NOT_PERMIT |
 | SET | `preset RXnn` (or `preset n`) | armed | `REQUESTED_RXnn` | NOT_ARMED, SYNTAX, PRESET_RANGE |
@@ -69,10 +81,11 @@ If the model and the firmware disagree, the firmware is authoritative and the mo
 1. the always-allowed verbs (PING, CAPS, VERBS, STATUS, STOP, HELLO);
 2. reserved verbs (UNSUPPORTED);
 3. option 2 (OPTION_NOT_PERMIT);
-4. ARM, RENEW, DISARM;
-5. armed (NOT_ARMED);
-6. SET, VALIDATE, APPLY;
-7. UNKNOWN_VERB.
+4. the radio selected SGF22 subtype F35 (NOT_P51; c2, IV-F002);
+5. ARM, RENEW, DISARM;
+6. armed (NOT_ARMED);
+7. SET, VALIDATE, APPLY;
+8. UNKNOWN_VERB.
 
 ## 3. Configuration semantics
 
@@ -93,7 +106,18 @@ During that restart, `F35_initialize_identity` takes its preset from `p51ctl::in
 
 So the transmitter always wins.
 
-**Revocation** (STOP, DISARM, HELLO, lease, link, option, USB, TX, BIND) clears requested, pending and effective. If a computer preset is running, it raises the same restart to return to EdgeTX. An APPLY whose restart has not yet happened is cancelled without any restart.
+**Revocation** (STOP, DISARM, HELLO, lease, link, option, USB, TX, BIND, SCOPE) clears requested, pending and effective. If a computer preset is running, it raises the same restart to return to EdgeTX.
+
+**An APPLY whose restart has not yet happened is cancelled without any restart.**
+- This is true from c2 (IV-F001). c1 left the shared restart flag set, so APPLY followed by STOP in one USB chunk still restarted.
+- The glue withdraws its own pending flag. This is sound because every radio-side restart request is raised and consumed inside a single `Update_All()` call: a flag pending at a service call is the control's own. `takeover/verification/test_restart_invariant.py` fails if that structure changes.
+- A restart that the radio requested for any reason (model, range, bind, bind channel) is never withdrawn.
+- **Bind:** APPLY is refused while binding (`BIND_ACTIVE`). A bind started at the radio is raised and consumed by `Update_All()` together with any pending control restart. That restart then runs the radio's configuration with the bind, revokes control (`REVOKED_BIND`) and does not use the computer preset.
+
+**Scope** (c2, IV-F002): control exists only while the radio selects SGF22 subtype F35, the only protocol whose restart consults the presets.
+- Outside that scope, every state-changing verb answers NOT_P51.
+- Anything held is revoked with REVOKED_SCOPE.
+- The glue never raises a restart. c1 restarted another protocol on every idle pass while armed.
 
 ## 4. Configuration hash
 

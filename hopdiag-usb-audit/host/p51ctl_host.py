@@ -70,7 +70,7 @@ def first_test(link, auto):
         info = link.open()
     except L.ProtocolError as e:
         step("identity", False, str(e)); return steps
-    if not step("identity", info["fw"] == "p51r2c1" and info["caps"]["p"] == PROTO, info["caps"]["raw"]):
+    if not step("identity", info["fw"] == L.ACCEPTED_FW and info["caps"]["p"] == PROTO, info["caps"]["raw"]):
         return steps
     st = link.status()
     if not step("option 2 set at the radio", st and st.get("opt") == 2, st): return steps

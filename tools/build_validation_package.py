@@ -11,9 +11,9 @@ OUT = ROOT / "dist" / "P51-Hardware-Validation-Package.zip"
 TOP = "P51-Hardware-Validation-Package"
 A = ROOT / "hopdiag-usb-audit"
 IMAGES = {
-    "images/P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin":
-        (A / "fw/images/ctl-on/P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
-         "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc"),
+    "images/P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin":
+        (A / "fw/images/ctl-on-c2/P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+         "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"),
     "images/P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin":
         (A / "fw/images/tfix/P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b"),
@@ -29,7 +29,7 @@ FILES = {
     "host/p51ctl_host.py": A / "host/p51ctl_host.py",
     "host/p51ctl_link.py": ROOT / "hopdiag-ng/host/p51ctl_link.py",
     "host/p51ctl_model.py": A / "tools/p51ctl_model.py",
-    "images/USBCTL1_BENCH_PROVENANCE.json": A / "fw/images/ctl-on/BENCH_PROVENANCE.json",
+    "images/USBCTL2_BENCH_PROVENANCE.json": A / "fw/images/ctl-on-c2/BENCH_PROVENANCE.json",
     "images/TFIX1_BENCH_PROVENANCE.json": A / "fw/images/tfix/BENCH_PROVENANCE.json",
     "reference/CONTROL_PROTOCOL.md": A / "CONTROL_PROTOCOL.md",
     "reference/FIRST_HARDWARE_TEST.md": A / "FIRST_HARDWARE_TEST.md",
@@ -41,7 +41,7 @@ README = """P51 hardware validation package (BENCH-ONLY, aircraft OFF)
 
 1. Read HARDWARE_VALIDATION_PLAN.md (one session, about 25 minutes, two flashes).
 2. Rehearse on the PC, no hardware:   Run-Validation.cmd -SelfTest
-3. Flash images\\P51_R2_USBCTL1_..., then:   Run-Validation.cmd -Stage USBCTL1 -Port COM4
+3. Flash images\\P51_R2_USBCTL2_..., then:   Run-Validation.cmd -Stage USBCTL1 -Port COM4   (stage name; USBCTL2 image)
 4. Flash images\\P51_R2_TFIX1_..., then:     Run-Validation.cmd -Stage TFIX1 -Port COM4
 5. Flash your normal firmware back. Return validation\\P51-validation-evidence.zip.
 

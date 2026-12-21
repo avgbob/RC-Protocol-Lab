@@ -29,6 +29,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PROTO = 1
+ACCEPTED_FW = "p51r2c2"          # USBCTL2: IV-F001/F002/F003/F012 corrected
+SUPERSEDED_FW = {"p51r2c1": "USBCTL1 510b8ec1 is SUPERSEDED FOR HARDWARE (IV-F001..F003, IV-F012); flash USBCTL2"}
 LINE_LIMIT = 512                  # module lines are short (< 160 B); longer means framing loss, counted as malformed
 IDEMPOTENT = frozenset({"PING", "STATUS", "CAPS", "VERBS"})
 CONFIRMATIONS = {"P": "propellers removed", "M": "motors disconnected", "R": "aircraft restrained or unpowered",
@@ -42,6 +44,10 @@ class ProtocolError(Exception):
 
 class FirmwareChanged(ProtocolError):
     """fw= changed between replies: a different image answered."""
+
+
+class FirmwareSuperseded(ProtocolError):
+    """The module runs a control image that must not be used (a known-defective version)."""
 
 
 class Unsupported(ProtocolError):
@@ -112,6 +118,12 @@ class Reply:
     def unsolicited(self):
         return self.seq == 0 and self.code.startswith("REVOKED_")
 
+    @property
+    def replay(self):
+        """A retransmission answered from duplicate memory (';rep=1', c2). Its code is the ORIGINAL outcome; never
+        update a displayed configuration from it (IV-F003 / D-6). Its state fields are current."""
+        return ";rep=1" in self.code
+
 
 def parse_reply(line: str):
     """A checksummed Z line -> Reply, or None if it is not a well-formed protocol-1 reply."""
@@ -181,7 +193,7 @@ class Link:
     transport: object
     raw_sink: object = None          # binary file: every byte read, before parsing
     journal: object = None           # text file: one line per event (tx, replies, revocations)
-    expect_fw: str | None = None     # optional: refuse anything else (e.g. "p51r2c1")
+    expect_fw: str | None = ACCEPTED_FW   # refuse any other control image; None accepts any non-superseded one
     timeout: float = 1.0             # default per-command reply timeout (s)
     settle_s: float = 1.5            # how long apply_preset polls STATUS for the restart to take effect
     journal_log_lines: bool = False  # also journal every P, line (the CLI's timestamped capture log)
@@ -301,12 +313,20 @@ class Link:
         return None
 
     # ---- protocol operations
-    def open(self):
-        """HELLO, CAPS, VERBS. Returns the identity. Never arms."""
+    def open(self, hello_attempts=3):
+        """Blank line, then HELLO (retried: HELLO is never blocked by duplicate memory and is safe to repeat), CAPS,
+        VERBS. Required after every (re)connect before any other command (CONTROL_PROTOCOL.md §1). Never arms."""
         self.verbs = frozenset()
-        h = self.command("HELLO")
+        self.transport.write(b"\r\n"); self._log("tx", "<blank line: resynchronise framing>")
+        h = None
+        for _ in range(hello_attempts):
+            h = self.command("HELLO", retries=0)
+            if h is not None:
+                break
         if h is None:
             raise ProtocolError("no reply to HELLO: not a protocol-1 module, or not connected")
+        if h.fw in SUPERSEDED_FW:
+            raise FirmwareSuperseded(f"{h.fw}: {SUPERSEDED_FW[h.fw]}")
         if self.expect_fw and h.fw != self.expect_fw:
             raise FirmwareChanged(f"expected firmware {self.expect_fw}, module reports {h.fw}")
         c = self.command("CAPS")
@@ -448,9 +468,10 @@ class ModelTransport:
         self.pending += f"{body}*{xor(body.encode()):02X}\n".encode()
 
     def _step(self):
+        """One loop() idle pass: TWO service calls, then Update_All's restart if the flag is set (IV-F009)."""
         m = self.module
         m.now = 1000 + int(self.t * 1000)
-        out = m.service()
+        out = m.service() + m.service()
         if m.flag:
             p = m.protocol_init()
             self._plog("EPOCH", m.epoch)

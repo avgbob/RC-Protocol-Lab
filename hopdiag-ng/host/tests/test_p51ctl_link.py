@@ -35,15 +35,15 @@ class FirmwareTransport:
         self.t = 0.0; self.pending = b""; self.chunk = chunk; self.closed = False
 
     def _env(self):
-        self.fw.set(self.option, self.edgetx, self.binding, self.host)
+        self.fw.set(self.option, self.edgetx, self.binding, self.host, getattr(self, "in_scope", 1))
 
     def write(self, data):
         self.fw.L.h_feed(data, len(data))
 
     def read(self):
         self.t += 0.01; self.fw.at(1000 + int(self.t * 1000)); self._env()
-        self.pending += self.fw.service().encode("latin-1")
-        if self.fw.st("restart_req"):
+        self.pending += (self.fw.service() + self.fw.service()).encode("latin-1")   # loop(): two calls per pass
+        if self.fw.L.h_flag():                                   # Update_All consumes the glue's flag
             self.fw.init()
         if self.chunk:
             b, self.pending = self.pending[:self.chunk], self.pending[self.chunk:]
@@ -88,7 +88,7 @@ class Framing(unittest.TestCase):
                     continue
                 r = L.parse_reply(line)
                 self.assertIsNotNone(r, line); n += 1
-                self.assertEqual(r.fw, "p51r2c1")
+                self.assertEqual(r.fw, L.ACCEPTED_FW)
                 if r.code.startswith("STATUS;"):
                     st = L.parse_status(r.code)
                     self.assertIn("eff", st); self.assertIn("act", st)
@@ -131,7 +131,7 @@ class Lifecycle(unittest.TestCase):
             with self.subTest(name):
                 k, _ = self.link(make)
                 info = k.open()
-                self.assertEqual(info["fw"], "p51r2c1"); self.assertTrue(info["control_permitted"])
+                self.assertEqual(info["fw"], L.ACCEPTED_FW); self.assertTrue(info["control_permitted"])
                 self.assertIn("APPLY", info["verbs"]); self.assertNotIn("BIND", info["verbs"])
                 self.assertEqual(info["caps"]["lm"], 120); self.assertEqual(info["caps"]["presets"], list(range(10)))
 
@@ -242,7 +242,7 @@ class Lifecycle(unittest.TestCase):
         k, t = self.link(devices()[0][1]); k.open()
         orig = t.module.ack
         def other(seq, ok, code):
-            orig(seq, ok, code); body = t.module.out.rpartition("*")[0].replace("fw=p51r2c1", "fw=other")
+            orig(seq, ok, code); body = t.module.out.rpartition("*")[0].replace(f"fw={L.ACCEPTED_FW}", "fw=other")
             t.module.out = f"{body}*{L.xor(body.encode()):02X}\n"
         t.module.ack = other
         with self.assertRaises(L.FirmwareChanged):
@@ -252,6 +252,64 @@ class Lifecycle(unittest.TestCase):
         k, t = self.link(devices()[0][1]); k.open(); k.seq = 65534
         a = k.command("PING"); b = k.command("PING")
         self.assertEqual((a.seq, b.seq), (65535, 1))
+
+
+class C2Host(unittest.TestCase):
+    """Host behaviour for USBCTL2 (c2)."""
+
+    def link(self, make=None, **kw):
+        t = (make or L.ModelTransport)(**kw)
+        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO()), t
+
+    def test_superseded_c1_refused_by_name(self):
+        k, t = self.link()
+        orig = t.module.ack
+        def as_c1(seq, ok, code):
+            orig(seq, ok, code); body = t.module.out.rpartition("*")[0].replace(f"fw={L.ACCEPTED_FW}", "fw=p51r2c1")
+            t.module.out = f"{body}*{L.xor(body.encode()):02X}\n"
+        t.module.ack = as_c1
+        with self.assertRaisesRegex(L.FirmwareSuperseded, "SUPERSEDED FOR HARDWARE"):
+            k.open()
+        self.assertNotIn(" ARM ", k.journal.getvalue())
+
+    def test_open_survives_a_lost_first_hello(self):
+        k, t = self.link(); k.timeout = 0.3
+        real = t.write; dropped = {"n": 0}
+        def lossy(data):
+            if b"HELLO" in data and not dropped["n"]:
+                dropped["n"] = 1; return                         # the first HELLO never reaches the module
+            real(data)
+        t.write = lossy
+        self.assertEqual(k.open()["fw"], L.ACCEPTED_FW)
+        self.assertEqual(k.journal.getvalue().count(" HELLO*"), 2)
+
+    def test_replay_is_marked_and_state_fields_current(self):
+        for name, make in devices():
+            with self.subTest(name):
+                k, t = self.link(make); k.open(); k.arm("n1", 30, ALL)
+                k.command("SET", "preset", "RX04"); v = k.command("VALIDATE"); s = k.next_seq()
+                a = k.send_raw(L.frame(f"{s} APPLY {v.code.rsplit('_', 1)[1]}"), s); k.pump(0.3)
+                b = k.send_raw(L.frame(f"{s} APPLY {v.code.rsplit('_', 1)[1]}"), s)
+                self.assertFalse(a.replay); self.assertTrue(b.replay); self.assertEqual(b.code, a.code + ";rep=1")
+                self.assertEqual((b.exp, b.cfg), ("RX04", k.status()["cfg"]))
+
+    def test_out_of_scope_not_p51_and_revocation(self):
+        k, t = self.link(); k.open()
+        t.module.in_scope = False
+        self.assertEqual(k.arm("n1", 30, ALL).code, "NOT_P51")
+        t.module.in_scope = True; k.arm("n1", 30, ALL); k.apply_preset(4)
+        t.module.in_scope = False; k.hold(0.3)
+        self.assertIn("REVOKED_SCOPE", [r.code for r in k.revocations]); self.assertFalse(k.armed)
+
+    def test_apply_and_stop_in_one_write_causes_no_restart(self):
+        for name, make in devices():
+            with self.subTest(name):
+                k, t = self.link(make); k.open(); k.arm("n1", 30, ALL)
+                k.command("SET", "preset", "RX04"); v = k.command("VALIDATE"); e0 = k.status()["epoch"]
+                s = k.next_seq(); k.next_seq()
+                k.send_raw(L.frame(f"{s} APPLY {v.code.rsplit('_', 1)[1]}") + "\r\n" + L.frame(f"{s + 1} STOP"), s + 1)
+                k.pump(0.5); st = k.status()
+                self.assertEqual((st["eff"], st["act"], st["epoch"]), ("RX00", "RX00", e0))
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ def _idents(p_lines):
 
 
 def execute(outdir, transport, *, confirmations, preset=1, baseline_s=1, capture_s=1, provenance="SIMULATED",
-            cancel=lambda: False, expect_fw="p51r2c1"):
+            cancel=lambda: False, expect_fw=L.ACCEPTED_FW):
     if provenance not in ("SIMULATED", "LIVE-UNVALIDATED"):
         raise ValueError("unknown provenance")
     if not 1 <= baseline_s <= 60 or not 1 <= capture_s <= 60:
