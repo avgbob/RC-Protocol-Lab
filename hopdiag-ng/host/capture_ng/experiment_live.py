@@ -287,6 +287,7 @@ class LiveExperiment:
                    'provenance': 'LIVE-UNVALIDATED', 'quality': {'integrity': integrity, 'evidence_sufficient': valid,
                    'coverage': segment.get('coverage'), 'loss': loss, 'complete': segment.get('complete')},
                    'first_observed': first, 'observed_classes': classes, 'clock': cap.get('clock'),
+                   'alignment': self.state.get('alignment') if cap2 is not None else None,
                    'capture_cut': {'ok': cap.get('ok'), 'why': cap.get('why'), 'uncertainty_s': cap.get('now_uncertainty_s')}}
             entry = self.session.add_capture(rec, lines)
             capture_id = entry['id']
