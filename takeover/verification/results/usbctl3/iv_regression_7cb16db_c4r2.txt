@@ -1,0 +1,51 @@
+== original 510b8ec1: findings (3 expected failures)
+xxx.......
+----------------------------------------------------------------------
+Ran 10 tests in 1.120s
+
+OK (expected failures=3)
+== original: scope sweep (defect expected)
+
+336 combinations; problems: 55
+.
+----------------------------------------------------------------------
+Ran 1 test in 32.599s
+
+OK
+== original: differential (defect expected)
+.
+----------------------------------------------------------------------
+Ran 1 test in 30.910s
+
+OK
+== candidate /tmp/c4r2.elf: findings (--fixed)
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 1.117s
+
+OK
+== candidate: scope sweep
+
+336 combinations; problems: 0
+.
+----------------------------------------------------------------------
+Ran 1 test in 39.770s
+
+OK
+== candidate: differential
+F
+======================================================================
+FAIL: test_streams (__main__.Differential.test_streams)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/iv7/independent-verification/tests/test_iv_differential.py", line 20, in test_streams
+    self.assertEqual(kinds, set())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'reply_differs'
+'restart_missing'
+
+----------------------------------------------------------------------
+Ran 1 test in 34.300s
+
+FAILED (failures=1)

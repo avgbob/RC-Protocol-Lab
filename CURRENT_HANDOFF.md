@@ -40,6 +40,30 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## USBCTL3 status (15:58, interim; the final entry replaces this)
+
+- **Candidate c4 r2 `1fa0363e…`** (68,964 B, `fw=p51r2c4`, source `1dd2fd3`, tree clean). Rebuilt byte-identically; `ctl4-off` == R2.
+- **c4 r1 `23c1b078…`** (source `df0ceca`) is preserved in `fw/images/experimental/ctl4-r1`, superseded: the pinned IV differential showed a revert raised during a radio bind.
+- **Order followed:**
+  1. R-02..R-05 reproduced with the reviewer's pinned run (`REVIEW_R02_R05_REPRODUCTION.md`);
+  2. tests first (`e398296`: `usbctl3_emu.py`, `test_usbctl3_matrix.py`);
+  3. contract (`6858f46`: `CONTROL_PROTOCOL.md` §3.2);
+  4. source (`df0ceca`, r2 `1dd2fd3`);
+  5. images (`c641876`).
+- **Gates on r2:**
+  - F001/F002/F003/F012 contract holds;
+  - latch and bootloader 8/8;
+  - IV findings `--fixed` and the 336-sweep OK;
+  - IV differential: only explained classes (`USBCTL3_REPORT.md` §4.3, draft);
+  - PC corpus c2/c3x/c4 44/44;
+  - restart invariant OK;
+  - reviewer `adv_cost` 10,123 max.
+  
+  Evidence: `takeover/verification/results/usbctl3/`.
+- **Running:** the full matrix over c4, c4 r1, c1, c2 and c3x r1/r4/r5 (`/tmp/matrix_final.json`).
+- **Remaining:** commit the matrix results and `usbctl3_expected_failures.json`; finalize `USBCTL3_REPORT.md`; add the `usbctl3` review package (definition drafted in the working tree); apply the E3 doc corrections (single-state 8,976 → maxima); run the combined regression; push.
+- **Resume:** `takeover/REVIEWER_HANDOFF_USBCTL3.md` (draft in the working tree, uncommitted).
+
 ## Codex hosted integration review merged (operator 15:11): `9348540`
 
 - Merged normally as `1596333`. Only the evidence and the host-harness test correction are new: phase 3 was already integrated as `c7c0d21`.
