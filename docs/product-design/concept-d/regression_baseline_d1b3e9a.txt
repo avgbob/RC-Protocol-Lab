@@ -1,0 +1,10 @@
+0 0s :: node --test hopdiag-ng/app/ux/tests/test_guidance_units.js :: # todo 0 # duration_ms 327.010236 
+0 36s :: python3 tools/ux/test_ux_workflows.py ::  53 checks, 0 failed 
+0 57s :: python3 hopdiag-ng/host/tests/test_app_gui.py :: ok   after the application is stopped nothing is left listening on its port FAILURES: 0 
+0 0s :: python3 hopdiag-ng/host/tests/test_p51ctl_link.py ::  OK 
+0 0s :: python3 hopdiag-ng/host/tests/test_p51ctl_experiment.py ::  OK 
+0 1s :: python3 hopdiag-ng/host/tests/test_control_state.py ::  OK 
+0 0s :: python3 hopdiag-ng/host/tests/test_p51_workflow.py ::  OK 
+0 3s :: python3 tools/test_gui_browser.py :: browser replay PASSED /tmp/br7/docs/screenshots/p51-replay.png 
+0 3s :: python3 hopdiag-ng/host/tests/test_hopdiag_log_browser.py :: ok   submitting without the authorization sentence is refused in the page HOPDIAG BROWSER PASSED 
+0 3s :: python3 hopdiag-ng/hosted/tests/test_hosted_browser.py :: ok   a reloaded page recovers the saved capture bytes HOSTED BROWSER PASSED 

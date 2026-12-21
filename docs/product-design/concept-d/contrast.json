@@ -1,0 +1,40 @@
+{
+ "d-dark": {
+  "ink/bg": 14.77,
+  "ink/panel": 13.63,
+  "ink-2/panel": 6.54,
+  "ink-3/panel": 3.38,
+  "chrome-ink/chrome": 15.7,
+  "chrome-ink-2/chrome": 7.4,
+  "accent-ink/accent": 9.28,
+  "accent/panel": 8.37,
+  "ok/ok-bg": 6.06,
+  "warn/warn-bg": 6.89,
+  "bad/bad-bg": 4.86,
+  "info/info-bg": 6.01,
+  "sim/sim-bg": 6.09,
+  "rf/rf-bg": 5.69,
+  "stop/panel": 3.37,
+  "focus/panel": 8.37,
+  "white/stop": 4.96
+ },
+ "d-light": {
+  "ink/bg": 16.4,
+  "ink/panel": 17.72,
+  "ink-2/panel": 7.73,
+  "ink-3/panel": 4.83,
+  "chrome-ink/chrome": 17.72,
+  "chrome-ink-2/chrome": 7.73,
+  "accent-ink/accent": 5.42,
+  "accent/panel": 5.42,
+  "ok/ok-bg": 5.29,
+  "warn/warn-bg": 5.55,
+  "bad/bad-bg": 5.42,
+  "info/info-bg": 4.98,
+  "sim/sim-bg": 5.64,
+  "rf/rf-bg": 5.22,
+  "stop/panel": 5.88,
+  "focus/panel": 5.42,
+  "white/stop": 5.88
+ }
+}
