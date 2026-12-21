@@ -19,7 +19,7 @@ Integration branch: `claude/unified-protocol-lab-takeover` in `avgbob/RC-Protoco
 |---|---|---|---|
 | `6e15f51`, `de365be` | `codex/unified-protocol-lab-gui` | yes | Head is **`3a9b200`** (2026-12-21 14:01 UTC), well past both |
 | `codex/hopdiag-tx` | | yes | `eb88faa` |
-| `779115b`, `f766ad6` | `codex/p51-v13-experiment` | **NO** | Branch does not exist in either repo. Neither commit is reachable from any fetched ref. See §6 |
+| `779115b`, `f766ad6` | `codex/p51-v13-experiment` | **Recovered 2026-12-21** | Absent at audit time. The operator restored the branch from a local repository, unrewritten; head `1b00123`, and both commits are verified ancestors. See `P51_V13_EXPERIMENT_RECONCILIATION.md` |
 | `cfa0382`, `d6c4fbf` | `codex/p51-configurable-diagnostic-audit` | yes | Head `d6c4fbf`; both are ancestors of the GUI branch |
 | `ac04210`, `a93fdd1` | `claude/hopdiag-usb-regression-audit` | yes | Head `ac04210` |
 | `c060cb7ef036…` | `claude/p51-diagnostic-corrective-implementation` "maybe bundle only" | yes, **on the remote** | Branch head `897aca5`; it was published after its handoff said it had not been |
@@ -61,7 +61,7 @@ All of these were hashed from the files on the takeover branch. The R2 rows were
 | Bench-only (80a675f) | `7298e090a06c41d558d794a89c7d62c8c59335a1ef7671b48a88bb7579118d99` | 61,556 | `p51-v13/bench-only-build/` | not rebuilt |
 | Option gate (35b400c) | `0d42c629ed999226335393dc13789b9d7ff7ea05e3b5ef182fea59bff2aa9512` | 61,588 | `p51-v13/option-gate-build/` | not rebuilt |
 | Configurable kit | `a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d` | 61,492 | `p51-v13/contributor-kit/firmware/` | not rebuilt |
-| **P51 V13 stock-ID (recovery)** | `5c2772aacfa46c056efb48ab847a1181cbd09258b63011028e1c60291a262547` | ? | **not in any repository**, by design | n/a |
+| **P51 V13 stock-ID (recovery)** | `5c2772aacfa46c056efb48ab847a1181cbd09258b63011028e1c60291a262547` | 59,948 | `1b00123:p51-v13/dist/P51_V13_STOCK_ID_AETR.bin` (recovered branch); hash verified | n/a (original) |
 
 **Correction to the assignment:** the stock-ID hash in §13 is truncated to 57 hex digits. The full 64-digit value above comes from `p51-v13/contributor-r2-run/CONTRIBUTOR_README.md`. The artifact itself is not stored anywhere I can reach. The contributor README says the operator must supply and authenticate their own copy, so it cannot be verified here.
 
@@ -80,8 +80,8 @@ All of these were hashed from the files on the takeover branch. The R2 rows were
 
 | Missing | Why it matters | Recovery attempted | Can work continue? |
 |---|---|---|---|
-| `codex/p51-v13-experiment`, `779115b`, `f766ad6` | Named as Codex's P51 V13 experiment line | `ls-remote` on both repos; fetched all `codex/*`, `claude/*` and key research branches to depth 300; `grep` for the IDs across all fetched trees. The closest match is the fork branch `experimental/p51-stock-compatibility` (`595400d`), with `tools/p51_experiment/` built on V13 `0030585`. | Yes. The P51 V13 material that the later branches depend on is in `p51-v13/` (recovered V13 source, `RECOVERY_MANIFEST.md`). Ask the operator if a local copy or bundle exists |
-| `P51_V13_STOCK_ID_AETR.bin` | Recovery image for contributor tests | Searched all fetched trees. The documented policy is operator-supplied | Yes for offline work; needed before any contributor aircraft test |
+| ~~`codex/p51-v13-experiment`, `779115b`, `f766ad6`~~ **RESOLVED 2026-12-21** (operator restore; see reconciliation) | Named as Codex's P51 V13 experiment line | `ls-remote` on both repos; fetched all `codex/*`, `claude/*` and key research branches to depth 300; `grep` for the IDs across all fetched trees. The closest match is the fork branch `experimental/p51-stock-compatibility` (`595400d`), with `tools/p51_experiment/` built on V13 `0030585`. | Yes. The P51 V13 material that the later branches depend on is in `p51-v13/` (recovered V13 source, `RECOVERY_MANIFEST.md`). Ask the operator if a local copy or bundle exists |
+| ~~`P51_V13_STOCK_ID_AETR.bin`~~ **RESOLVED**: on the recovered branch, hash matches | Recovery image for contributor tests | Searched all fetched trees. The documented policy is operator-supplied | Yes for offline work; needed before any contributor aircraft test |
 | `p51-claude-consolidated.bundle` | Said to hold the unpublished `c060cb7` work | Not needed: `c060cb7` is reachable on the remote | n/a |
 | Research branches not fetched in full (12) | Historical evidence | Heads recorded; fetch on demand | Yes |
 
@@ -109,5 +109,5 @@ The GUI's existing control workflow (`computer_control_runner.py`, `control_simu
 
 - Nothing about hardware behaviour. Every timing figure is emulated or modelled.
 - Windows execution.
-- The contents of `779115b`/`f766ad6`.
+- ~~The contents of `779115b`/`f766ad6`~~: since recovered and reconciled. Also corrected the 20 Dec inventory's "no published build source" for the four V13 diagnostic images (CRLF hashing).
 - An independent review of Codex's GUI code beyond running its tests.
