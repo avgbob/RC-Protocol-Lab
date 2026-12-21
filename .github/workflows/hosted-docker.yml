@@ -34,3 +34,10 @@ jobs:
           test "$ready" = 1
           curl -sf http://127.0.0.1:8088/api/health | grep -q '"commands_enabled": false'
           docker rm -f lab
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the Compose deployment
+        run: sh hopdiag-ng/hosted/compose-smoke.sh

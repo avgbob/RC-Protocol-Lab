@@ -46,6 +46,11 @@ def tool_list():
     ]
 
 
+def _research_writer(role):
+    if role not in ("admin", "researcher"):
+        raise StoreError("this account cannot record hypotheses or experiments", 403)
+
+
 def _actor_role(actor):
     if not actor:
         return "admin", None
@@ -162,12 +167,22 @@ def invoke(store, name, arguments, confirm, actor=None):
         _own(store, actor, str(arguments.get("evidence_id") or ""))
         return {"job": store.enqueue(str(arguments.get("evidence_id") or "")), "commands_enabled": False}
     if name == "record_hypothesis":
+        _research_writer(role)
         statement = str(arguments.get("statement") or "").strip()
         if not statement:
             raise StoreError("a hypothesis needs a statement")
-        contributor = arguments.get("contributor") or (actor or {}).get("username")
-        return store.add_hypothesis(statement, arguments.get("protocol_family"), contributor)
+        described = arguments.get("described_as", arguments.get("contributor"))
+        if described is not None:
+            described = str(described)
+        return store.add_hypothesis(
+            statement,
+            arguments.get("protocol_family"),
+            author_id=owner,
+            author_username=(actor or {}).get("username"),
+            described_as=described,
+        )
     if name == "propose_experiment":
+        _research_writer(role)
         definition = arguments.get("definition")
         if not isinstance(definition, dict):
             raise StoreError("definition must be an object")

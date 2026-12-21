@@ -16,7 +16,7 @@ sh deploy.sh --up     # build and start, loopback port 127.0.0.1:8088
 
 If `docker` is missing, `deploy.sh` prints `unsupported: docker is not available. Nothing was built and nothing was started.` and exits 2. That is the result in this sandbox.
 
-The API listens on `0.0.0.0` only inside the container. The published port is `127.0.0.1:8088`. Auth mode is `local`. `HOSTED_ALLOWED_HOSTS` defaults to `localhost`, `127.0.0.1`, and `::1`, which matches that published port and the in-container healthcheck. Do not add a public hostname until one is deliberately served. The container user is 10001, the root filesystem is read-only, capabilities are dropped, and the Docker socket is not mounted. Memory and CPU limits are set on the services. `/api/ready` is the healthcheck. The worker starts by recovering expired leases and keeps doing so while it runs.
+The image uses `CMD`, not `ENTRYPOINT`. Compose replaces that command: the API process is `server.py --no-worker` and the worker process is `worker.py`. The worker healthcheck is disabled so it does not inherit the API probe. The image creates `/var/lib/protocol-lab` owned by uid 10001 so a fresh named volume is writable by that user. The API listens on `0.0.0.0` only inside the container. The published port is `127.0.0.1:8088`. Auth mode is `local`. `HOSTED_ALLOWED_HOSTS` defaults to `localhost`, `127.0.0.1`, and `::1`. Do not add a public hostname until one is deliberately served. The container user is 10001, the root filesystem is read-only, capabilities are dropped, and the Docker socket is not mounted. Memory and CPU limits are set on the services. `/api/ready` is the API healthcheck.
 
 Postgres is the Compose profile `postgres`. It is not in the default stack. Enabling it applies `schema.postgres.sql` on an empty volume. That was not done here. Do not point it at a live Supabase project without a separate decision.
 
@@ -33,6 +33,6 @@ Rollback: `docker compose stop`, keep the previous image tag, and restore a back
 
 ## Smoke
 
-`python3 hopdiag-ng/hosted/tests/test_phase2.py` is the in-process smoke that was actually run. `.github/workflows/hosted-docker.yml` builds the image and curls `/api/ready` on a GitHub runner. It was not observed to run from this sandbox. A green workflow is still not a hardware test and not a public deploy.
+`python3 hopdiag-ng/hosted/tests/test_phase2.py` and `test_phase2_review.py` are the in-process checks that were actually run. `.github/workflows/hosted-docker.yml` builds the image and, in a second job, runs `compose-smoke.sh` (login, evidence, queued analysis, cancel, worker recovery, API restart, backup/restore). GitHub Actions run 50855909309 passed the older standalone smoke only. The Compose job was not observed from this sandbox, and Docker is not installed here, so `compose-smoke.sh` was not executed. A green workflow would still not be a hardware test or a public deploy.
 
 `lab.strugglebussolutions.org` is not configured.

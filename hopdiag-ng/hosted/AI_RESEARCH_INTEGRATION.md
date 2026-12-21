@@ -9,7 +9,7 @@ The lab exposes deterministic tools. No tool calls a model. No tool opens a seri
 {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_evidence","arguments":{}}}
 ```
 
-`tools/call` for `analyze_evidence` still requires the exact consent sentence. Unknown names and the forbidden set (`open_serial`, `write_serial`, `firmware_flash`, `rf_start`, `transmit`, `shell`, `exec`, and the other names in `agent.FORBIDDEN`) return an error. A contributor only sees their own evidence. `compare_results` is refused for a contributor. `evidence_report` is markdown built from stored rows. `model_called` is false.
+`tools/call` for `analyze_evidence` still requires the exact consent sentence. Unknown names and the forbidden set (`open_serial`, `write_serial`, `firmware_flash`, `rf_start`, `transmit`, `shell`, `exec`, and the other names in `agent.FORBIDDEN`) return an error. A contributor only sees their own evidence. `compare_results`, `record_hypothesis`, and `propose_experiment` are refused for a contributor, on both `/api/agent/invoke` and `/api/mcp`. The hypothesis author is the signed-in account. A supplied name is `described_as`, not attribution. `evidence_report` is markdown built from stored rows. `model_called` is false.
 
 ## Providers
 

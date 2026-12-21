@@ -26,6 +26,8 @@ services:
       HOSTED_TIMEOUT: "180"
       HOSTED_MAX_BYTES: "33554432"
       HOSTED_MAX_STORE_BYTES: "8589934592"
+      HOSTED_QUEUE_LIMIT: ${HOSTED_QUEUE_LIMIT:-8}
+      HOSTED_MAX_RUNNING: ${HOSTED_MAX_RUNNING:-2}
       HOSTED_EXPORT_MAX_BYTES: ${HOSTED_EXPORT_MAX_BYTES:-536870912}
       HOSTED_ALLOWED_HOSTS: "${HOSTED_ALLOWED_HOSTS:-localhost,127.0.0.1,::1}"
     command: ["python3", "/opt/lab/hopdiag-ng/hosted/server.py", "--no-worker"]
@@ -59,7 +61,12 @@ services:
       HOSTED_ROOT: /var/lib/protocol-lab
       HOSTED_AUTH: local
       HOSTED_TIMEOUT: "180"
+      HOSTED_MAX_STORE_BYTES: "8589934592"
+      HOSTED_QUEUE_LIMIT: ${HOSTED_QUEUE_LIMIT:-8}
+      HOSTED_MAX_RUNNING: ${HOSTED_MAX_RUNNING:-2}
     command: ["python3", "/opt/lab/hopdiag-ng/hosted/worker.py"]
+    healthcheck:
+      disable: true
     volumes:
       - labdata:/var/lib/protocol-lab
     depends_on:

@@ -10,7 +10,7 @@ The hosted lab is read-only toward instruments. It does not open a serial port, 
 | --- | --- | --- |
 | administrator | accounts, audit, export, all evidence, analysis | serial, firmware, RF |
 | researcher | read evidence, run approved analysis, hypotheses, experiments, reports | create accounts, export the whole store, serial |
-| contributor | submit and read their own evidence, queue analysis of their own evidence | other people's evidence, export, audit, serial |
+| contributor | submit and read their own evidence, queue analysis of their own evidence | other people's evidence, export, audit, hypotheses, experiments, serial |
 
 Passwords are stored as scrypt hashes. The password is not written to the audit log and is not put in the HTML.
 
@@ -19,6 +19,10 @@ Sessions are random secrets. The database stores only SHA-256 of the secret. The
 Eight failed sign-ins per username and client address in five minutes return 429. The limiter is per API process.
 
 Evidence submission and job creation still require the exact sentence `I authorize analysis of this capture`.
+
+A contributor cannot call `record_hypothesis` or `propose_experiment` on `/api/agent/invoke` or `/api/mcp`. A researcher or administrator can. The stored author is the authenticated account id and username. A name sent in the request is kept as `described_as` or `described_contributor` and is not attribution.
+
+Job completion is accepted only from the attempt id issued at claim. A worker whose lease expired cannot heartbeat, finish, or overwrite a later attempt or a terminal state. A cancelled job whose worker disappeared is marked cancelled. It is not left queued, because a queued cancelled job cannot be claimed and would hold a queue slot.
 
 ## What is not a public deployment
 

@@ -83,10 +83,12 @@ class Store:
           ok INTEGER, stage TEXT, error TEXT, result_json TEXT,
           created TEXT NOT NULL, started TEXT, finished TEXT,
           cancel_requested INTEGER NOT NULL DEFAULT 0,
-          lease_until TEXT, recover_count INTEGER NOT NULL DEFAULT 0);
+          lease_until TEXT, recover_count INTEGER NOT NULL DEFAULT 0,
+          attempt_id TEXT);
         CREATE TABLE IF NOT EXISTS hypotheses (
           id TEXT PRIMARY KEY, statement TEXT NOT NULL, protocol_family TEXT,
-          status TEXT NOT NULL, contributor TEXT, created TEXT NOT NULL);
+          status TEXT NOT NULL, contributor TEXT, created TEXT NOT NULL,
+          author_id TEXT, author_username TEXT, described_as TEXT);
         CREATE TABLE IF NOT EXISTS experiments (
           id TEXT PRIMARY KEY, name TEXT NOT NULL, definition_json TEXT NOT NULL,
           hypothesis_id TEXT, status TEXT NOT NULL, created TEXT NOT NULL);
@@ -117,6 +119,15 @@ class Store:
             self.db.execute("ALTER TABLE jobs ADD COLUMN lease_until TEXT")
         if "recover_count" not in job_cols:
             self.db.execute("ALTER TABLE jobs ADD COLUMN recover_count INTEGER NOT NULL DEFAULT 0")
+        if "attempt_id" not in job_cols:
+            self.db.execute("ALTER TABLE jobs ADD COLUMN attempt_id TEXT")
+        hyp_cols = {row[1] for row in self.db.execute("PRAGMA table_info(hypotheses)")}
+        if "author_id" not in hyp_cols:
+            self.db.execute("ALTER TABLE hypotheses ADD COLUMN author_id TEXT")
+        if "author_username" not in hyp_cols:
+            self.db.execute("ALTER TABLE hypotheses ADD COLUMN author_username TEXT")
+        if "described_as" not in hyp_cols:
+            self.db.execute("ALTER TABLE hypotheses ADD COLUMN described_as TEXT")
         indexes = list(self.db.execute("PRAGMA index_list(evidence)"))
         for row in indexes:
             if not row[2]:
@@ -295,56 +306,103 @@ class Store:
                     return None
                 row = self.db.execute(
                     """UPDATE jobs
-                       SET status='running', stage='analyzing', started=?, lease_until=?
+                       SET status='running', stage='analyzing', started=?, lease_until=?, attempt_id=?
                        WHERE id=(
                          SELECT id FROM jobs
                          WHERE status='queued' AND cancel_requested=0
                          ORDER BY created LIMIT 1
                        )
                        AND status='queued' AND cancel_requested=0
-                       RETURNING id""",
-                    (_now(), _later(self.lease_s)),
+                       RETURNING id, attempt_id""",
+                    (_now(), _later(self.lease_s), uuid.uuid4().hex),
                 ).fetchone()
                 self.db.commit()
-                return row["id"] if row else None
+                return (row["id"], row["attempt_id"]) if row else None
             except sqlite3.OperationalError as exc:
                 self.db.rollback()
                 raise StoreError("the database was locked (%s). The job was not claimed twice." % exc, 503) from exc
 
-    def heartbeat(self, job_id):
+    def claim_job(self, job_id):
+        """Claim one specific queued job. Returns (job_id, attempt_id) or None."""
         with self.lock:
-            self.db.execute(
-                "UPDATE jobs SET lease_until=? WHERE id=? AND status='running'",
-                (_later(self.lease_s), job_id),
+            self.db.commit()
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+                running = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status='running'").fetchone()["n"]
+                if running >= self.max_running:
+                    self.db.commit()
+                    return None
+                row = self.db.execute(
+                    """UPDATE jobs
+                       SET status='running', stage='analyzing', started=?, lease_until=?, attempt_id=?
+                       WHERE id=? AND status='queued' AND cancel_requested=0
+                       RETURNING id, attempt_id""",
+                    (_now(), _later(self.lease_s), uuid.uuid4().hex, job_id),
+                ).fetchone()
+                self.db.commit()
+                return (row["id"], row["attempt_id"]) if row else None
+            except sqlite3.OperationalError as exc:
+                self.db.rollback()
+                raise StoreError("the database was locked (%s). The job was not claimed twice." % exc, 503) from exc
+
+    def heartbeat(self, job_id, attempt_id):
+        """Extend the lease only for the attempt that still owns the job."""
+        with self.lock:
+            updated = self.db.execute(
+                """UPDATE jobs SET lease_until=?
+                   WHERE id=? AND status='running' AND attempt_id=?""",
+                (_later(self.lease_s), job_id, attempt_id),
             )
             self.db.commit()
+            return updated.rowcount == 1
 
     def recover_abandoned(self, max_recover=2):
-        """Requeue a running job whose lease expired. Give up after max_recover."""
+        """Requeue an expired lease, or cancel a job the worker can never claim.
+
+        Jobs left queued with cancel_requested=1 are not claimable and used to
+        hold a queue slot forever. An update matches attempt_id so a stale
+        recovery cannot clear a worker that still owns the row.
+        """
         with self.lock:
             now = _now()
             changed = 0
+            stuck = self.db.execute(
+                """UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', finished=?, error=?
+                   WHERE status='queued' AND cancel_requested=1""",
+                (now, "cancelled before the analyzer started. This is not a successful analysis."),
+            )
+            if stuck.rowcount and stuck.rowcount > 0:
+                changed += stuck.rowcount
             rows = self.db.execute(
-                "SELECT id, recover_count, lease_until FROM jobs WHERE status='running'"
+                """SELECT id, recover_count, lease_until, cancel_requested, attempt_id
+                   FROM jobs WHERE status='running'"""
             ).fetchall()
             for row in rows:
                 if row["lease_until"] and row["lease_until"] > now:
                     continue
-                count = int(row["recover_count"] or 0)
-                if count >= max_recover:
-                    self.db.execute(
-                        """UPDATE jobs SET status='failed', ok=0, stage='abandoned', error=?, finished=?
-                           WHERE id=? AND status='running'""",
-                        ("abandoned by a worker and not restarted again. This is not a successful analysis.", now, row["id"]),
+                if row["cancel_requested"]:
+                    updated = self.db.execute(
+                        """UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', error=?, finished=?
+                           WHERE id=? AND status='running' AND attempt_id IS ?""",
+                        ("cancelled after the worker stopped. This is not a successful analysis.", now, row["id"], row["attempt_id"]),
                     )
                 else:
-                    self.db.execute(
-                        """UPDATE jobs SET status='queued', stage='requeued', recover_count=?,
-                           started=NULL, lease_until=NULL, error=?
-                           WHERE id=? AND status='running'""",
-                        (count + 1, "requeued after the worker lease expired", row["id"]),
-                    )
-                changed += 1
+                    count = int(row["recover_count"] or 0)
+                    if count >= max_recover:
+                        updated = self.db.execute(
+                            """UPDATE jobs SET status='failed', ok=0, stage='abandoned', error=?, finished=?
+                               WHERE id=? AND status='running' AND attempt_id IS ?""",
+                            ("abandoned by a worker and not restarted again. This is not a successful analysis.", now, row["id"], row["attempt_id"]),
+                        )
+                    else:
+                        updated = self.db.execute(
+                            """UPDATE jobs SET status='queued', stage='requeued', recover_count=?,
+                               started=NULL, lease_until=NULL, attempt_id=NULL, error=?
+                               WHERE id=? AND status='running' AND attempt_id IS ?""",
+                            (count + 1, "requeued after the worker lease expired", row["id"], row["attempt_id"]),
+                        )
+                if updated.rowcount and updated.rowcount > 0:
+                    changed += updated.rowcount
             self.db.commit()
             return changed
 
@@ -382,46 +440,54 @@ class Store:
             self.db.commit()
             return self.get_job(job_id)
 
-    def finish(self, job_id, result):
+    def finish(self, job_id, result, attempt_id):
+        """Record a result only for the attempt that still owns the running job."""
         with self.lock:
             row = self.db.execute(
-                "SELECT status, cancel_requested FROM jobs WHERE id=?", (job_id,)
+                "SELECT status, cancel_requested, attempt_id FROM jobs WHERE id=?", (job_id,)
             ).fetchone()
             if row is None:
                 raise StoreError("unknown job", 404)
-            if row["cancel_requested"] or row["status"] == "cancelled":
-                self._cancelled(job_id)
-                return
-            if row["status"] != "running":
-                return
+            if row["attempt_id"] != attempt_id or row["status"] != "running":
+                return False
+            if row["cancel_requested"]:
+                self._finish_owned(job_id, attempt_id, "cancelled", "analysis cancelled. The original file was not modified.")
+                return False
             ok = bool(result.get("ok"))
             status = "succeeded" if ok else "failed"
             updated = self.db.execute(
                 """UPDATE jobs SET status=?, ok=?, stage=?, result_json=?, finished=?, error=?
-                   WHERE id=? AND status='running' AND cancel_requested=0""",
-                (status, 1 if ok else 0, status, json.dumps(result), _now(), None if ok else "analyzer did not succeed", job_id),
+                   WHERE id=? AND status='running' AND cancel_requested=0 AND attempt_id=?""",
+                (status, 1 if ok else 0, status, json.dumps(result), _now(),
+                 None if ok else "analyzer did not succeed", job_id, attempt_id),
             )
             self.db.commit()
-            if updated.rowcount != 1:
-                current = self.db.execute("SELECT status, cancel_requested FROM jobs WHERE id=?", (job_id,)).fetchone()
-                if current and (current["cancel_requested"] or current["status"] == "cancelled"):
-                    self._cancelled(job_id)
+            return updated.rowcount == 1
 
-    def finish_error(self, job_id, message, cancelled=False):
+    def finish_error(self, job_id, message, cancelled=False, attempt_id=None):
+        """Fail or cancel only the attempt that still owns the running job."""
         with self.lock:
-            if cancelled or self.cancel_requested(job_id):
-                self._cancelled(job_id, message)
-                return
-            self.db.execute(
-                "UPDATE jobs SET status='failed', ok=0, stage='failed', error=?, finished=? WHERE id=?",
-                (message, _now(), job_id),
+            row = self.db.execute(
+                "SELECT status, cancel_requested, attempt_id FROM jobs WHERE id=?", (job_id,)
+            ).fetchone()
+            if row is None or attempt_id is None or row["attempt_id"] != attempt_id or row["status"] != "running":
+                return False
+            if cancelled or row["cancel_requested"]:
+                self._finish_owned(job_id, attempt_id, "cancelled", message)
+                return True
+            updated = self.db.execute(
+                """UPDATE jobs SET status='failed', ok=0, stage='failed', error=?, finished=?
+                   WHERE id=? AND status='running' AND attempt_id=? AND cancel_requested=0""",
+                (message, _now(), job_id, attempt_id),
             )
             self.db.commit()
+            return updated.rowcount == 1
 
-    def _cancelled(self, job_id, message="analysis cancelled. The original file was not modified."):
+    def _finish_owned(self, job_id, attempt_id, status, message):
         self.db.execute(
-            "UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', error=?, finished=? WHERE id=? AND status!='cancelled'",
-            (message, _now(), job_id),
+            """UPDATE jobs SET status=?, ok=0, stage=?, error=?, finished=?
+               WHERE id=? AND status='running' AND attempt_id=?""",
+            (status, status, message, _now(), job_id, attempt_id),
         )
         self.db.commit()
 
@@ -439,19 +505,26 @@ class Store:
                 "SELECT id,evidence_id,status,ok,stage,error,created,started,finished FROM jobs ORDER BY created"
             )]
 
-    def add_hypothesis(self, statement, protocol_family, contributor):
+    def add_hypothesis(self, statement, protocol_family, contributor=None, author_id=None,
+                       author_username=None, described_as=None):
+        """The author is the authenticated account. described_as is not attribution."""
+        author_username = author_username or contributor
         with self.lock:
             item = {
                 "id": uuid.uuid4().hex,
                 "statement": statement,
                 "protocol_family": protocol_family,
                 "status": "proposed",
-                "contributor": contributor,
+                "contributor": author_username,
+                "author_id": author_id,
+                "author_username": author_username,
+                "described_as": described_as,
                 "created": _now(),
             }
             self.db.execute(
-                """INSERT INTO hypotheses (id,statement,protocol_family,status,contributor,created)
-                   VALUES (:id,:statement,:protocol_family,:status,:contributor,:created)""",
+                """INSERT INTO hypotheses
+                   (id,statement,protocol_family,status,contributor,created,author_id,author_username,described_as)
+                   VALUES (:id,:statement,:protocol_family,:status,:contributor,:created,:author_id,:author_username,:described_as)""",
                 item,
             )
             self.db.commit()

@@ -12,8 +12,10 @@ Cancel sets `cancel_requested`. `finish` will not mark that job succeeded.
 
 `export_zip` refuses when the unique blob bytes, or the zip itself, exceed `max_bytes` (API: `HOSTED_EXPORT_MAX_BYTES`, default 512 MiB). The refusal is 413 and does not leave the temporary zip. An exception inside a job, including a missing blob, marks that job `failed` and does not stop the worker.
 
-`backup.sh ROOT DEST.tar` and `restore.sh ARCHIVE DEST` copy `lab.sqlite` and `blobs/`. Restore refuses to overwrite an existing `lab.sqlite`. These scripts do not need Docker. They were run in this sandbox.
+`backup.sh ROOT DEST.tar` takes an SQLite online backup, so the open WAL is folded into `lab.sqlite`, then copies each blob named by an evidence row and writes `manifest.json`. Restore checks `PRAGMA integrity_check`, requires the `evidence` table, and checks every referenced blob hash. A failed check removes the extracted files and exits non-zero. Restore still refuses to overwrite an existing `lab.sqlite`. These scripts do not need Docker. They were run in this sandbox against a database that still had its WAL open.
+
+Each claim stores `attempt_id`. Heartbeat, finish, failure, and recovery update a row only when that attempt still owns it.
 
 PostgreSQL DDL is `schema.postgres.sql`. `pgstore.probe` connects with psycopg and, on failure, raises without opening SQLite. `pgstore.INSERT_EVIDENCE` has no `ON CONFLICT` merge. That SQL was not executed, because PostgreSQL could not be started here and no live Supabase project was contacted.
 
-Do not point `HOSTED_DATABASE_URL` at a production database until the Postgres methods have been run against a real server. The API process uses SQLite unless that work is finished.
+`schema.postgres.sql` now includes `jobs.attempt_id` and hypothesis author columns so the intended shape matches SQLite. That file was not executed. `pgstore.py` still only probes and defines an insert. Do not point `HOSTED_DATABASE_URL` at a production database until those methods have been run against a real server. The API process uses SQLite.

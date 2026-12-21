@@ -23,12 +23,12 @@ A failed analyzer is `status: failed` and `result.ok: false` even if `result.rep
 | POST | `/api/jobs` | `{evidence_id, confirm}`. Returns 202 `queued`. |
 | GET | `/api/jobs/{id}` | `queued`, `running`, `succeeded`, `failed`, or `cancelled`. |
 | POST | `/api/jobs/{id}/cancel` | Queued work is cancelled. A running analyzer is killed when the cancel flag is seen. |
-| POST | `/api/hopdiag-log/analyze` | Same body as the localhost page. Synchronous. Stores the bytes. |
+| POST | `/api/hopdiag-log/analyze` | Same body as the localhost page. Admits the bytes into the evidence store, queues one job, and runs that job on the worker path. HTTP 422 when the analyzer does not succeed. 507 when the store is full. 429 when the queue is full. It does not write `hopdiag-log-originals`. |
 | GET | `/api/agent/tools` | Allowlist. |
 | POST | `/api/agent/invoke` | `{tool, arguments, confirm}`. |
 | GET | `/api/export` | Zip of `manifest.json` and `blobs/<sha256>`. |
 
-Limits: `HOSTED_MAX_BYTES` (default 32 MiB) returns 413. More than 8 queued or running jobs returns 429. Analyzer timeout defaults to 180 seconds.
+Limits: `HOSTED_MAX_BYTES` (default 32 MiB) returns 413. `HOSTED_MAX_STORE_BYTES` (default 512 MiB) returns 507. `HOSTED_QUEUE_LIMIT` (default 8) and `HOSTED_MAX_RUNNING` (default 2) return 429. Analyzer timeout defaults to 180 seconds. The server process reads those variables. A client-supplied contributor name is descriptive metadata. The stored owner is the authenticated account.
 
 `evidence_class` is an operator label (`class_is_operator_label`). The server does not promote it to verified historical evidence.
 

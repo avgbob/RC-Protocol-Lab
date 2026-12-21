@@ -108,16 +108,17 @@ def main():
         thread.start()
     for thread in threads:
         thread.join()
-    check(sorted(item or "" for item in claimed).count(job["id"]) == 1 and claimed.count(None) == 1,
+    ids = [item[0] if item else None for item in claimed]
+    check(ids.count(job["id"]) == 1 and ids.count(None) == 1,
           "two connections claim one queued job only once")
     running = store.get_job(job["id"])
     check(running["status"] == "running", "the claimed job is running")
     store.request_cancel(job["id"])
-    store.finish(job["id"], {"ok": True, "report": "should not win"})
+    store.finish(job["id"], {"ok": True, "report": "should not win"}, running["attempt_id"])
     check(store.get_job(job["id"])["status"] == "cancelled", "cancel requested before finish stays cancelled")
     fresh = store.enqueue(second["id"])
-    store.claim()
-    store.finish(fresh["id"], {"ok": False, "report": "CROSS-CHECK FAIL"})
+    owned = store.claim()
+    store.finish(fresh["id"], {"ok": False, "report": "CROSS-CHECK FAIL"}, owned[1])
     check(store.get_job(fresh["id"])["status"] == "failed", "a false analyzer result is not success")
     abandoned = store.enqueue(first["id"])
     store.db.execute(

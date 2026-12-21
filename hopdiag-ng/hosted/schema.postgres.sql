@@ -1,3 +1,5 @@
+-- SQLite in store.py is the database that was tested. This file is the
+-- intended PostgreSQL shape, including attempt_id. It was not executed.
 -- PostgreSQL schema for the hosted lab. Supabase Postgres can run this DDL.
 -- Raw captures are files named by SHA-256, not embedded in these rows.
 -- One blob may have many submission rows. Provenance is not collapsed.
@@ -93,7 +95,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   finished timestamptz,
   cancel_requested boolean NOT NULL DEFAULT false,
   lease_until timestamptz,
-  recover_count integer NOT NULL DEFAULT 0
+  recover_count integer NOT NULL DEFAULT 0,
+  attempt_id text
 );
 CREATE TABLE IF NOT EXISTS hypotheses (
   id text PRIMARY KEY,
@@ -101,7 +104,10 @@ CREATE TABLE IF NOT EXISTS hypotheses (
   protocol_family text,
   status text NOT NULL,
   contributor text,
-  created timestamptz NOT NULL
+  created timestamptz NOT NULL,
+  author_id text,
+  author_username text,
+  described_as text
 );
 CREATE TABLE IF NOT EXISTS experiments (
   id text PRIMARY KEY,

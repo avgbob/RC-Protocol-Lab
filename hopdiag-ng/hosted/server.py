@@ -21,6 +21,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -65,7 +66,8 @@ def _json_depth(value, depth, limit=32):
 
 class Lab:
     def __init__(self, root, token, max_bytes, timeout_s, max_running, with_worker, auth_mode="token",
-                 max_capture=None, max_store_bytes=512 << 20, bootstrap=None, allowed_hosts=None, max_export_bytes=512 << 20):
+                 max_capture=None, max_store_bytes=512 << 20, bootstrap=None, allowed_hosts=None,
+                 max_export_bytes=512 << 20, queue_limit=8):
         self.root = root
         self.auth_mode = auth_mode
         self.token = token if auth_mode == "token" else ""
@@ -74,7 +76,7 @@ class Lab:
         self.max_export_bytes = max_export_bytes
         self.allowed_hosts = {item.lower() for item in (allowed_hosts or ("localhost", "127.0.0.1", "::1"))}
         self.timeout_s = timeout_s
-        self.store = Store(root, max_running=max_running, max_store_bytes=max_store_bytes)
+        self.store = Store(root, max_running=max_running, queue_limit=queue_limit, max_store_bytes=max_store_bytes)
         self.limiter = auth.RateLimiter()
         self.created_bootstrap = False
         self.stop = threading.Event()
@@ -98,7 +100,7 @@ class Lab:
 
 def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=180, max_running=2,
           with_worker=True, auth_mode="token", max_capture=None, max_store_bytes=512 << 20, bootstrap=None,
-          allowed_hosts=None, max_export_bytes=512 << 20):
+          allowed_hosts=None, max_export_bytes=512 << 20, queue_limit=8):
     if auth_mode == "token" and not auth.loopback(host):
         raise RuntimeError("shared-token authentication is loopback-only. Refusing to bind %s. Nothing was started." % host)
     if auth_mode not in ("token", "local"):
@@ -106,7 +108,7 @@ def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=1
     lab = Lab(
         root, token, max_bytes, timeout_s, max_running, with_worker,
         auth_mode=auth_mode, max_capture=max_capture, max_store_bytes=max_store_bytes, bootstrap=bootstrap,
-        allowed_hosts=allowed_hosts, max_export_bytes=max_export_bytes,
+        allowed_hosts=allowed_hosts, max_export_bytes=max_export_bytes, queue_limit=queue_limit,
     )
     httpd = ThreadingHTTPServer((host, port), handler_for(lab))
     httpd.lab = lab
@@ -371,15 +373,25 @@ def handler_for(lab):
                 body = self._read_body() if method == "POST" else {}
                 if path == "/api/hopdiag-log/analyze" and method == "POST":
                     self._require(("admin", "researcher"))
-                    content, filename = _content(body, lab.max_capture)
-                    result = HA.analyze_capture(
-                        content, body.get("confirm", ""), filename,
-                        preserve_dir=os.path.join(lab.root, "hopdiag-log-originals"),
-                        timeout_s=lab.timeout_s, deployment="hosted-python",
-                    )
-                    _remember(lab, content, filename, "replay", "replay", {}, result["capture_sha256"], actor)
-                    result["_status"] = 200 if result.get("ok") else 422
-                    return self._json(result.pop("_status"), result)
+                    admitted = dict(body)
+                    admitted.setdefault("transport", "replay")
+                    admitted.setdefault("evidence_class", "replay")
+                    item = _accept_evidence(lab, admitted, actor)
+                    job = lab.store.enqueue(item["id"])
+                    lab.store.audit(actor["username"], "enqueue", job["id"], item["id"], self._client_ip())
+                    current = _wait_for_job(lab, job["id"])
+                    result = dict(current.get("result") or {})
+                    if current["status"] == "succeeded" and result.get("ok") is True:
+                        return self._json(200, result)
+                    if result:
+                        result["ok"] = False
+                        result.setdefault("error", current.get("error") or "analyzer did not succeed")
+                        return self._json(422, result)
+                    return self._json(422, {
+                        "ok": False,
+                        "error": current.get("error") or "analyzer did not succeed",
+                        "capture_sha256": item["sha256"],
+                    })
                 if path == "/api/evidence" and method == "POST":
                     return self._json(200, _accept_evidence(lab, body, actor))
                 if path == "/api/jobs" and method == "POST":
@@ -473,6 +485,7 @@ def _accept_evidence(lab, body, actor):
     clocks["browser_timestamps_are_not_rf_timestamps"] = True
     digest = hashlib.sha256(content).hexdigest()
     owner = None if actor["id"] == "dev-token" else actor["id"]
+    described = body.get("contributor")
     manifest = {
         "capture_sha256": digest,
         "size": len(content),
@@ -485,24 +498,35 @@ def _accept_evidence(lab, body, actor):
         "commands_enabled": False,
         "owner": actor["username"],
     }
+    if described is not None and str(described) != actor["username"]:
+        manifest["described_contributor"] = str(described)
     item = lab.store.add_evidence(
         digest, filename, content, transport, evidence_class, clocks, manifest,
-        body.get("contributor") or actor["username"], owner,
+        actor["username"], owner,
     )
     lab.store.audit(actor["username"], "submit-evidence", item["id"], digest, None)
     item["commands_enabled"] = False
     return item
 
 
-def _remember(lab, content, filename, transport, evidence_class, clocks, digest, actor):
-    try:
-        owner = None if actor["id"] == "dev-token" else actor["id"]
-        lab.store.add_evidence(digest, filename, content, transport, evidence_class, clocks or {
-            "firmware_timestamps_are_not_rf_timestamps": True,
-            "browser_timestamps_are_not_rf_timestamps": True,
-        }, {"capture_sha256": digest, "transport": transport, "commands_enabled": False}, actor["username"], owner)
-    except StoreError:
-        return
+def _wait_for_job(lab, job_id):
+    """Run this job on the worker path, or wait if another worker already owns it."""
+    deadline = time.monotonic() + max(1, lab.timeout_s)
+    while True:
+        current = lab.store.get_job(job_id)
+        if current["status"] in ("succeeded", "failed", "cancelled"):
+            return current
+        if time.monotonic() > deadline:
+            raise ApiError(
+                "analysis did not finish within the timeout. The original bytes remain in the evidence store.",
+                504,
+            )
+        if current["status"] == "queued":
+            owned = lab.store.claim_job(job_id)
+            if owned:
+                jobs.run_job(lab.store, owned[0], lab.timeout_s, owned[1])
+                continue
+        time.sleep(0.05)
 
 
 def main():
@@ -513,6 +537,9 @@ def main():
     parser.add_argument("--token", default=os.environ.get("HOSTED_TOKEN", ""))
     parser.add_argument("--auth", default=os.environ.get("HOSTED_AUTH", "local"))
     parser.add_argument("--max-bytes", type=int, default=int(os.environ.get("HOSTED_MAX_BYTES", str(32 << 20))))
+    parser.add_argument("--max-store-bytes", type=int, default=int(os.environ.get("HOSTED_MAX_STORE_BYTES", str(512 << 20))))
+    parser.add_argument("--queue-limit", type=int, default=int(os.environ.get("HOSTED_QUEUE_LIMIT", "8")))
+    parser.add_argument("--max-running", type=int, default=int(os.environ.get("HOSTED_MAX_RUNNING", "2")))
     parser.add_argument("--timeout", type=int, default=int(os.environ.get("HOSTED_TIMEOUT", "180")))
     parser.add_argument("--no-worker", action="store_true")
     parser.add_argument("--allowed-hosts", default=os.environ.get("HOSTED_ALLOWED_HOSTS", "localhost,127.0.0.1,::1"))
@@ -549,8 +576,10 @@ def main():
     try:
         httpd = serve(
             args.root, token, host=args.host, port=args.port, max_bytes=args.max_bytes,
-            timeout_s=args.timeout, with_worker=not args.no_worker, auth_mode=mode, bootstrap=bootstrap,
-            allowed_hosts=hosts, max_export_bytes=args.max_export_bytes,
+            timeout_s=args.timeout, max_running=args.max_running, with_worker=not args.no_worker,
+            auth_mode=mode, bootstrap=bootstrap, allowed_hosts=hosts,
+            max_export_bytes=args.max_export_bytes, max_store_bytes=args.max_store_bytes,
+            queue_limit=args.queue_limit,
         )
     except RuntimeError as exc:
         sys.stderr.write(str(exc) + "\n")
