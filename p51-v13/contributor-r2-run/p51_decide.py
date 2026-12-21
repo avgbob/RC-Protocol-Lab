@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "r2-research"))
+sys.path[:0] = [str(HERE), str(HERE.parent / "r2-research")]
 import r2_evidence as ev  # noqa: E402
 
 BIND = 15910
