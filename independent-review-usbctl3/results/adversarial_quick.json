@@ -1,0 +1,1155 @@
+{
+ "totals": {
+  "HELD": 52,
+  "BROKEN": 10
+ },
+ "cost": {
+  "transfer": {
+   "max_instr_per_service_call": 12817,
+   "max_main_stack_bytes": 912
+  },
+  "irq": {
+   "max_instr_per_service_call": 12817,
+   "max_main_stack_bytes": 912
+  },
+  "stale": {
+   "max_instr_per_service_call": 10038,
+   "max_main_stack_bytes": 912
+  },
+  "transactions": {
+   "max_instr_per_service_call": 13127,
+   "max_main_stack_bytes": 912
+  },
+  "loss": {
+   "max_instr_per_service_call": 12817,
+   "max_main_stack_bytes": 912
+  },
+  "pressure": {
+   "max_instr_per_service_call": 13811,
+   "max_main_stack_bytes": 912
+  },
+  "time": {
+   "max_instr_per_service_call": 12817,
+   "max_main_stack_bytes": 912
+  },
+  "fuzz": {
+   "max_instr_per_service_call": 14023,
+   "max_main_stack_bytes": 912
+  }
+ },
+ "cases": [
+  {
+   "case": "T1_apply_stop_one_transfer",
+   "image": "c4",
+   "guarantee": "STOP in the same transfer cancels APPLY with 0 restarts",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "codes": [
+     "APPLIED_RX04",
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ]
+   }
+  },
+  {
+   "case": "T1_apply_stop_one_transfer",
+   "image": "c3xr5",
+   "guarantee": "STOP in the same transfer cancels APPLY with 0 restarts",
+   "result": "BROKEN",
+   "observed": {
+    "restarts": 2,
+    "codes": [
+     "APPLIED_RX04",
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0"
+    ]
+   }
+  },
+  {
+   "case": "T2_fragment_at_every_byte",
+   "image": "c4",
+   "guarantee": "APPLY+STOP split at any byte: 0 restarts if any STOP byte was already in the ring, else exactly 2; always ends on the radio preset",
+   "result": "HELD",
+   "observed": {
+    "histogram": {
+     "('apply_incomplete', 0)": 19,
+     "('apply_only', 2)": 2,
+     "('stop_partial', 0)": 10
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "T3_one_write_two_packets_0",
+   "image": "c4",
+   "guarantee": "final state is the radio preset; restarts are 0 or 2 (second packet not yet in the ring is outside the snapshot)",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "released_before_second_packet": true
+   }
+  },
+  {
+   "case": "T3_one_write_two_packets_1",
+   "image": "c4",
+   "guarantee": "final state is the radio preset; restarts are 0 or 2 (second packet not yet in the ring is outside the snapshot)",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "released_before_second_packet": false
+   }
+  },
+  {
+   "case": "T3_one_write_two_packets_2",
+   "image": "c4",
+   "guarantee": "final state is the radio preset; restarts are 0 or 2 (second packet not yet in the ring is outside the snapshot)",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "released_before_second_packet": false
+   }
+  },
+  {
+   "case": "T4_newer_partial_line_LF",
+   "image": "c4",
+   "guarantee": "input that arrives after APPLY executed never postpones release (CONTROL_PROTOCOL 3.2.2 item 6)",
+   "result": "HELD",
+   "observed": {
+    "passes_waited": 1,
+    "restarted": true,
+    "last": [
+     "APPLIED_RX04"
+    ]
+   }
+  },
+  {
+   "case": "T4_newer_partial_line_CRLF",
+   "image": "c4",
+   "guarantee": "input that arrives after APPLY executed never postpones release (CONTROL_PROTOCOL 3.2.2 item 6)",
+   "result": "BROKEN",
+   "observed": {
+    "passes_waited": 400,
+    "restarted": false,
+    "last": [
+     "APPLIED_RX04"
+    ]
+   }
+  },
+  {
+   "case": "I1_stop_packet_in_apply_call",
+   "image": "c4",
+   "guarantee": "an interrupt at any instruction leaves control revoked, RF on, the radio preset active, 0 or exactly 2 restarts",
+   "result": "HELD",
+   "observed": {
+    "positions": 61,
+    "restarts": {
+     "0": 61
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "I1_stop_packet_in_next_call",
+   "image": "c4",
+   "guarantee": "an interrupt at any instruction leaves control revoked, RF on, the radio preset active, 0 or exactly 2 restarts",
+   "result": "HELD",
+   "observed": {
+    "positions": 61,
+    "restarts": {
+     "0": 33,
+     "2": 28
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "I1_bus_reset_in_apply_call",
+   "image": "c4",
+   "guarantee": "an interrupt at any instruction leaves control revoked, RF on, the radio preset active, 0 or exactly 2 restarts",
+   "result": "HELD",
+   "observed": {
+    "positions": 61,
+    "restarts": {
+     "0": 61
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "I1_bus_reset_in_next_call",
+   "image": "c4",
+   "guarantee": "an interrupt at any instruction leaves control revoked, RF on, the radio preset active, 0 or exactly 2 restarts",
+   "result": "HELD",
+   "observed": {
+    "positions": 61,
+    "restarts": {
+     "0": 37,
+     "2": 24
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "I1_dtr_cycle_in_apply_call",
+   "image": "c4",
+   "guarantee": "an interrupt at any instruction leaves control revoked, RF on, the radio preset active, 0 or exactly 2 restarts",
+   "result": "HELD",
+   "observed": {
+    "positions": 61,
+    "restarts": {
+     "0": 61
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "I1_dtr_cycle_in_next_call",
+   "image": "c4",
+   "guarantee": "an interrupt at any instruction leaves control revoked, RF on, the radio preset active, 0 or exactly 2 restarts",
+   "result": "HELD",
+   "observed": {
+    "positions": 61,
+    "restarts": {
+     "0": 36,
+     "2": 25
+    },
+    "bad": []
+   }
+  },
+  {
+   "case": "S1_replies_in_usb_ring_cross_reopen",
+   "image": "c2",
+   "guarantee": "a reply is never delivered to a later connection (3.2.4)",
+   "result": "BROKEN",
+   "observed": {
+    "delivered_to_new_connection": [
+     "Z,5,OK,PING,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*73",
+     "Z,6,OK,PING,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*70",
+     "Z,7,OK,PING,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*71"
+    ],
+    "n": 3,
+    "then": [
+     "SESSION"
+    ]
+   }
+  },
+  {
+   "case": "S1_replies_in_usb_ring_cross_reopen",
+   "image": "c3xr5",
+   "guarantee": "a reply is never delivered to a later connection (3.2.4)",
+   "result": "BROKEN",
+   "observed": {
+    "delivered_to_new_connection": [
+     "Z,5,OK,PING,fw=p51r2c3x,exp=RX00,cfg=fb75353a,s=1,e=1*0A",
+     "Z,6,OK,PING,fw=p51r2c3x,exp=RX00,cfg=fb75353a,s=1,e=1*09",
+     "Z,7,OK,PING,fw=p51r2c3x,exp=RX00,cfg=fb75353a,s=1,e=1*08"
+    ],
+    "n": 3,
+    "then": [
+     "SESSION"
+    ]
+   }
+  },
+  {
+   "case": "S1_replies_in_usb_ring_cross_reopen",
+   "image": "c4",
+   "guarantee": "a reply is never delivered to a later connection (3.2.4)",
+   "result": "BROKEN",
+   "observed": {
+    "delivered_to_new_connection": [
+     "Z,5,OK,PING,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=1,e=1*75",
+     "Z,6,OK,PING,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=1,e=1*76",
+     "Z,7,OK,PING,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=1,e=1*77"
+    ],
+    "n": 3,
+    "then": [
+     "SESSION"
+    ]
+   }
+  },
+  {
+   "case": "S2_same_after_bus_reset",
+   "image": "c4",
+   "guarantee": "a bus reset empties the ring: nothing old is delivered",
+   "result": "HELD",
+   "observed": {
+    "delivered": []
+   }
+  },
+  {
+   "case": "S3_bus_reset_during_reply_copy",
+   "image": "c4",
+   "guarantee": "no byte of an old reply reaches the next connection when the reset interrupts the send",
+   "result": "BROKEN",
+   "observed": {
+    "positions": 61,
+    "leaking_positions": 5,
+    "example": [
+     [
+      7646,
+      [
+       "Z,5,OK,VERBS;HELLO.PING.CAPS.VERBS.STATUS.STOP.ARM.RENEW.DISARM.ARMED_60,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=1,e=1*64"
+      ],
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "case": "X1_second_apply_stop_staged",
+   "image": "c4",
+   "guarantee": "never runs the second preset before commit; reverts to the radio with the minimum restarts",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "expected": 1,
+    "contract_table_says": 0,
+    "final": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "X1_second_apply_stop_released",
+   "image": "c4",
+   "guarantee": "never runs the second preset before commit; reverts to the radio with the minimum restarts",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "expected": 1,
+    "contract_table_says": 0,
+    "final": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "X1_second_apply_stop_committed",
+   "image": "c4",
+   "guarantee": "never runs the second preset before commit; reverts to the radio with the minimum restarts",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "expected": 2,
+    "contract_table_says": 2,
+    "final": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "X2_radio_rx_while_armed",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX03",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX03",
+     "eff": "RX03",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_rx_while_staged",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX03",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX03",
+     "eff": "RX03",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_rx_while_released",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX03",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX03",
+     "eff": "RX03",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_rx_while_applied",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX03",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX03",
+     "eff": "RX03",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_other_protocol_while_armed",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_other_protocol_while_staged",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_other_protocol_while_released",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_other_protocol_while_applied",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "BROKEN",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX04",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_bind_while_armed",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_bind_while_staged",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_bind_while_released",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_bind_while_applied",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_autobind_while_armed",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "status": null,
+    "radio_wait_for_bind": true
+   }
+  },
+  {
+   "case": "X2_radio_autobind_while_staged",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "status": null,
+    "radio_wait_for_bind": true
+   }
+  },
+  {
+   "case": "X2_radio_autobind_while_released",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "status": null,
+    "radio_wait_for_bind": true
+   }
+  },
+  {
+   "case": "X2_radio_autobind_while_applied",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": null,
+    "radio_wait_for_bind": true
+   }
+  },
+  {
+   "case": "X2_radio_same_rx_model_while_armed",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX04",
+     "pend": "RX04",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "1",
+     "lease": "60",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_same_rx_model_while_staged",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX04",
+     "eff": "RX04",
+     "arm": "1",
+     "lease": "60",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_same_rx_model_while_released",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX04",
+     "eff": "RX04",
+     "arm": "1",
+     "lease": "60",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_same_rx_model_while_applied",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX04",
+     "eff": "RX04",
+     "arm": "1",
+     "lease": "60",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_option_while_armed",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "0",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_option_while_staged",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "0",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_option_while_released",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "0",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X2_radio_option_while_applied",
+   "image": "c4",
+   "guarantee": "the radio wins: control revoked, radio preset runs",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "0",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "radio_wait_for_bind": false
+   }
+  },
+  {
+   "case": "X3_model_reselected_same_receiver",
+   "image": "c4",
+   "guarantee": "selecting a (different) model with the same receiver number returns control to the radio",
+   "result": "BROKEN",
+   "observed": {
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX04",
+     "eff": "RX04",
+     "arm": "1",
+     "lease": "60",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "L1_radio_signal_lost_released_500ms",
+   "image": "c4",
+   "guarantee": "control is revoked no later than the first service after the radio returns",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "computer_preset_loaded_during_loss": true,
+    "codes": [
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ],
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "L1_radio_signal_lost_released_5000ms",
+   "image": "c4",
+   "guarantee": "control is revoked no later than the first service after the radio returns",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "computer_preset_loaded_during_loss": true,
+    "codes": [
+     "REVOKED_LINK",
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ],
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "L1_radio_signal_lost_applied_500ms",
+   "image": "c4",
+   "guarantee": "control is revoked no later than the first service after the radio returns",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "computer_preset_loaded_during_loss": false,
+    "codes": [
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ],
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "L1_radio_signal_lost_applied_5000ms",
+   "image": "c4",
+   "guarantee": "control is revoked no later than the first service after the radio returns",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "computer_preset_loaded_during_loss": false,
+    "codes": [
+     "REVOKED_LINK",
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ],
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "L1_radio_signal_lost_applied_70000ms",
+   "image": "c4",
+   "guarantee": "control is revoked no later than the first service after the radio returns",
+   "result": "HELD",
+   "observed": {
+    "restarts": 2,
+    "computer_preset_loaded_during_loss": false,
+    "codes": [
+     "REVOKED_LEASE",
+     "STOPPED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ],
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    }
+   }
+  },
+  {
+   "case": "P1_saturate_then_resume",
+   "image": "c4",
+   "guarantee": "every command read gets exactly one reply, in order, none lost or duplicated",
+   "result": "HELD",
+   "observed": {
+    "replies": 60,
+    "expected": 60,
+    "in_order": true
+   }
+  },
+  {
+   "case": "P2_watchdog_during_backpressure",
+   "image": "c4",
+   "guarantee": "link watchdog revokes while the host reads nothing; the late APPLY has no effect",
+   "result": "HELD",
+   "observed": {
+    "restarts": 0,
+    "status": {
+     "tx": "RX00",
+     "req": "RX--",
+     "pend": "RX--",
+     "act": "RX00",
+     "eff": "RX00",
+     "arm": "0",
+     "lease": "0",
+     "opt": "2",
+     "rst": "0",
+     "stg": "RX--"
+    },
+    "tail": [
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--",
+     "NOT_ARMED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ]
+   }
+  },
+  {
+   "case": "P3_binary_garbage",
+   "image": "c4",
+   "guarantee": "garbage never executes, never crashes; the next line works",
+   "result": "HELD",
+   "observed": {
+    "codes": {
+     "LINE_TOO_LONG": 1,
+     "PING": 1
+    }
+   }
+  },
+  {
+   "case": "P4_25_bus_resets",
+   "image": "c4",
+   "guarantee": "repeated resets: one revert, then the next host is served",
+   "result": "HELD",
+   "observed": {
+    "restarts": 1,
+    "codes": [
+     "SESSION",
+     "PING"
+    ]
+   }
+  },
+  {
+   "case": "P5_stale_after_dtr",
+   "image": "c4",
+   "guarantee": "nothing from the old connection executes; the new host arms cleanly",
+   "result": "HELD",
+   "observed": {
+    "codes": [
+     "REVOKED_USB",
+     "SESSION",
+     "ARMED_60"
+    ]
+   }
+  },
+  {
+   "case": "P5_stale_after_reset",
+   "image": "c4",
+   "guarantee": "nothing from the old connection executes; the new host arms cleanly",
+   "result": "HELD",
+   "observed": {
+    "codes": [
+     "REVOKED_USB",
+     "SESSION",
+     "ARMED_60"
+    ]
+   }
+  },
+  {
+   "case": "P6_endpoint_reenable_threshold",
+   "image": "c4",
+   "guarantee": "the OUT endpoint is re-enabled at 192 unread bytes, as 3.2.1 states",
+   "result": "BROKEN",
+   "observed": {
+    "full_at": 192,
+    "reenabled_at": 64
+   }
+  },
+  {
+   "case": "C1_lease_across_millis_wrap",
+   "image": "c4",
+   "guarantee": "lease ends on time and STATUS shows the remaining lease across the 49.7-day wrap",
+   "result": "BROKEN",
+   "observed": {
+    "shown_lease_before_wrap": "0",
+    "armed_after_expiry": "1"
+   }
+  },
+  {
+   "case": "C2_lease_expires_before_apply_read",
+   "image": "c4",
+   "guarantee": "an expired lease refuses APPLY",
+   "result": "HELD",
+   "observed": {
+    "codes": [
+     "PENDING_RX04_8ac7be0a",
+     "REVOKED_LEASE",
+     "NOT_ARMED",
+     "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"
+    ]
+   }
+  },
+  {
+   "case": "F1_random_interleavings",
+   "image": "c4",
+   "guarantee": "random commands, radio, USB and interrupt events: RF never stopped by control, no restart raised during a bind, always recovers to radio control",
+   "result": "HELD",
+   "observed": {
+    "sequences": 60,
+    "steps": 1679,
+    "verbs": {
+     "APPLY": 564,
+     "SET": 379,
+     "ARM": 287,
+     "PING": 140,
+     "STATUS": 153,
+     "HELLO": 149,
+     "RENEW": 133,
+     "VALIDATE": 132,
+     "BOGUS": 142,
+     "DISARM": 137,
+     "STOP": 150
+    },
+    "violations": {},
+    "example": null
+   }
+  }
+ ]
+}

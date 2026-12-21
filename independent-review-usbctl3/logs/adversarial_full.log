@@ -11,3 +11,4 @@ BROKEN c4 T4_newer_partial_line_CRLF {"passes_waited": 400, "restarted": false, 
 == irq
 HELD   c4 I1_stop_packet_in_apply_call {"positions": 414, "restarts": {"0": 414}, "bad": []}
 HELD   c4 I1_stop_packet_in_next_call {"positions": 542, "restarts": {"0": 292, "2": 250}, "bad": []}
+HELD   c4 I1_bus_reset_in_apply_call {"positions": 414, "restarts": {"0": 414}, "bad": []}

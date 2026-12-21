@@ -1,0 +1,10 @@
+== c2 -> c4
+removed: []
+added: ['__wrap_SetDeviceAddress', '__wrap_usb_cdcacm_set_hooks', 'p51ctl_iface_hook(unsigned int, void*)', 'p51ctl_stale_left()', 'p51ctl_take()']
+changed: ['SGF22_init()', 'USBSerial::begin()', '__frame_dummy_init_array_entry', '__stm32_vector_table', 'p51_service()', 'p51ctl::ack(unsigned short, bool, char const*)', 'p51ctl::init()', 'p51ctl::revoke(p51ctl::Why)', 'quorem', 'usbReset']
+unchanged: 446
+== c3xr5 -> c4
+removed: []
+added: ['__wrap_SetDeviceAddress', 'p51ctl_stale_left()']
+changed: ['SGF22_init()', '__frame_dummy_init_array_entry', '__irq_dma1_channel7', '__stm32_vector_table', 'p51_service()', 'p51ctl::ack(unsigned short, bool, char const*)', 'p51ctl::init()', 'p51ctl::revoke(p51ctl::Why)', 'quorem', 'usbReset']
+unchanged: 449

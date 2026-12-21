@@ -1,0 +1,130 @@
+{
+ "restart_not_allowed_by_spec": {
+  "at": 25,
+  "issue": {
+   "kind": "restart_not_allowed_by_spec",
+   "at": 25
+  },
+  "ops": [
+   [
+    "cmd",
+    1,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    2,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    3,
+    "VALIDATE"
+   ],
+   [
+    "time",
+    2900
+   ],
+   [
+    "option",
+    2
+   ],
+   [
+    "cmd",
+    4,
+    "STATUS"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "cmd",
+    5,
+    "RENEW n 30"
+   ],
+   [
+    "cmd",
+    6,
+    "APPLY good"
+   ],
+   [
+    "cmd",
+    7,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    8,
+    "SET preset RX04"
+   ],
+   [
+    "cmd",
+    9,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    9,
+    "SET preset RX04"
+   ],
+   [
+    "loop"
+   ],
+   [
+    "time",
+    63900
+   ],
+   [
+    "rx",
+    0
+   ],
+   [
+    "time",
+    64000
+   ],
+   [
+    "cmd",
+    10,
+    "VALIDATE"
+   ],
+   [
+    "cmd",
+    11,
+    "HELLO"
+   ],
+   [
+    "cmd",
+    12,
+    "ARM n 60 PMRF"
+   ],
+   [
+    "cmd",
+    13,
+    "SET preset RX01"
+   ],
+   [
+    "cmd",
+    14,
+    "VALIDATE"
+   ],
+   [
+    "bind",
+    false
+   ],
+   [
+    "cmd",
+    15,
+    "SET preset RX12"
+   ],
+   [
+    "bind",
+    true
+   ],
+   [
+    "cmd",
+    16,
+    "VALIDATE"
+   ]
+  ]
+ }
+}

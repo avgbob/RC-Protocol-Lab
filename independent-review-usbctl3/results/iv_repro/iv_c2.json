@@ -1,0 +1,89 @@
+{
+ "IV-F001": {
+  "STOP": {
+   "replies": [
+    "APPLIED_RX04",
+    "STOPPED"
+   ],
+   "flag_pending_after_pass": false,
+   "restarts_caused": 0,
+   "contract_holds": true
+  },
+  "DISARM": {
+   "replies": [
+    "APPLIED_RX04",
+    "DISARMED"
+   ],
+   "flag_pending_after_pass": false,
+   "restarts_caused": 0,
+   "contract_holds": true
+  },
+  "HELLO": {
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ],
+   "flag_pending_after_pass": false,
+   "restarts_caused": 0,
+   "contract_holds": true
+  }
+ },
+ "IV-F002": {
+  "protocol": "Bayang(14)",
+  "replies": [
+   "SESSION",
+   "NOT_P51",
+   "NOT_P51",
+   "NOT_P51",
+   "NOT_P51"
+  ],
+  "apply": [
+   "NOT_P51"
+  ],
+  "restarts_caused": 0,
+  "contract_holds": true
+ },
+ "IV-F003": {
+  "first": "Z,5,OK,APPLIED_RX04,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*77",
+  "replay": "Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*29",
+  "status": "Z,6,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX04;eff=RX04;arm=1;lease=60;opt=2;rst=0,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*3B",
+  "epoch_now": 2,
+  "replay_fields": {
+   "exp": "RX04",
+   "cfg": "8ac7be0a",
+   "e": "2"
+  },
+  "current_fields": {
+   "exp": "RX04",
+   "cfg": "8ac7be0a",
+   "e": "2"
+  },
+  "contract_holds": true
+ },
+ "bind_between_apply_and_restart": {
+  "flag_pending": true,
+  "restarts": 1,
+  "status": [
+   "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0"
+  ],
+  "unsolicited": [
+   "REVOKED_BIND"
+  ]
+ },
+ "IV-F012_stub": {
+  "after_reconnect": [
+   "PENDING_RX04_8ac7be0a",
+   "STOPPED"
+  ],
+  "stale_line_executed": false
+ },
+ "IV-F012_new_host": {
+  "after_reconnect": [
+   "SESSION",
+   "CAPS;p=1;pr=0-9;lm=120;lk=2000"
+  ],
+  "stale_executed": false,
+  "new_host_served": true,
+  "contract_holds": true
+ }
+}
