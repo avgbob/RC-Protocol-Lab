@@ -1,0 +1,77 @@
+{
+ "a": {
+  "tab_order_first_12": [
+   "skip:Skip to content",
+   "opensearch:Search or run a comm",
+   "BUTTON:Learn",
+   "BUTTON:Workbench",
+   "BUTTON:Research",
+   "A:",
+   "A:",
+   "p-work:",
+   "A:",
+   "A:",
+   "A:",
+   "p-research:"
+  ],
+  "focus_ring_visible": true,
+  "ctrl_k_opens_palette": true,
+  "g_i_goes_to_inventory": true,
+  "record_opens_typed_auth_dialog": true,
+  "escape_cancels_without_recording": true,
+  "tabs_to_reach_enabled_stop": 11,
+  "enter_on_stop_stops_run": true,
+  "unnamed_controls": {},
+  "js_errors": []
+ },
+ "b": {
+  "tab_order_first_12": [
+   "skip:Skip to content",
+   "opensearch:Search or run a comm",
+   "BUTTON:Learn",
+   "BUTTON:Workbench",
+   "BUTTON:Research",
+   "A:OVERVIEW",
+   "A:PROJECTS",
+   "p-work:WORKBENCH",
+   "A:LIVE CAPTURE",
+   "A:EXPERIMENTS",
+   "A:ANALYSIS",
+   "p-research:EVIDENCE"
+  ],
+  "focus_ring_visible": true,
+  "ctrl_k_opens_palette": true,
+  "g_i_goes_to_inventory": true,
+  "record_opens_typed_auth_dialog": true,
+  "escape_cancels_without_recording": true,
+  "tabs_to_reach_enabled_stop": 11,
+  "enter_on_stop_stops_run": true,
+  "unnamed_controls": {},
+  "js_errors": []
+ },
+ "c": {
+  "tab_order_first_12": [
+   "skip:Skip to content",
+   "opensearch:Search or run a comm",
+   "BUTTON:Learn",
+   "BUTTON:Workbench",
+   "BUTTON:Research",
+   "railproj:Two-receiver timing ",
+   "A:Overview\ng\no",
+   "A:Projects\ng\np",
+   "p-work:Workbench\ng\nw",
+   "A:Live capture\ng\nc",
+   "A:Experiments\ng\ne",
+   "A:Analysis\ng\na"
+  ],
+  "focus_ring_visible": true,
+  "ctrl_k_opens_palette": true,
+  "g_i_goes_to_inventory": true,
+  "record_opens_typed_auth_dialog": true,
+  "escape_cancels_without_recording": true,
+  "tabs_to_reach_enabled_stop": 11,
+  "enter_on_stop_stops_run": true,
+  "unnamed_controls": {},
+  "js_errors": []
+ }
+}
