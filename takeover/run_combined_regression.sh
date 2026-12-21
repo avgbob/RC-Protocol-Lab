@@ -15,6 +15,8 @@ else echo "usb_audit_run_all                  SKIPPED (set GCC_BIN and BOARD)" |
 run c3x_core_corpus         env FWCTL_VARIANT=c3x $P hopdiag-usb-audit/tests/test_p51ctl_firmware.py
 run c3x_differential        env FWCTL_VARIANT=c3x $P hopdiag-usb-audit/tests/test_model_vs_firmware.py
 run restart_invariant        $P takeover/verification/test_restart_invariant.py
+run c4_core_corpus           env FWCTL_VARIANT=c4 $P hopdiag-usb-audit/tests/test_p51ctl_firmware.py
+run usbctl3_matrix_stored    $P takeover/verification/test_usbctl3_matrix.py --from-json takeover/verification/results/usbctl3/matrix_final.json
 if [ -n "$GCC_BIN" ]; then
   xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c2/firmware.elf.xz > "$LOG/usbctl2.elf"
   xz -dkc hopdiag-usb-audit/fw/images/experimental/ctl3x/firmware.elf.xz > "$LOG/ctl3x_r1.elf"
@@ -23,6 +25,13 @@ if [ -n "$GCC_BIN" ]; then
   run dtr_race               $P takeover/verification/test_dtr_race.py --elf "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
   run reconnect_latch_c3x    $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/ctl3x.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
   run c3x_adversarial        $P takeover/verification/test_c3x_adversarial.py --elf "$LOG/ctl3x.elf" --r1 "$LOG/ctl3x_r1.elf" --r4 "$LOG/ctl3x_r4.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
+  xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz > "$LOG/usbctl3.elf"
+  run reconnect_latch_c4     $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/usbctl3.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm" --fw p51r2c4
+  # R-01 and the USBCTL3 boundary/ownership cases re-executed on EVERY image (historical failures listed in
+  # takeover/verification/usbctl3_expected_failures.json; anything else, or a candidate failure, fails this suite)
+  run usbctl3_matrix_all_images env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_matrix.py --jobs 2 --cases \
+      B1_r01_cap_rate0_STOP B1_r01_cap_rate8_STOP B1_r01_cap_rate64_STOP B2_r01_session10_rate64 B7_inflight_stop \
+      B4_between_calls_STOP B6_host_stops_resumes C1_reset_after_latch C4_lifecycle D2_autobind_arm B8_bind_without_restart
 fi
 for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experiment_api test_experiment_live \
          test_experiment_plan test_experiment_dual test_recorder_lifecycle test_ng_reader \

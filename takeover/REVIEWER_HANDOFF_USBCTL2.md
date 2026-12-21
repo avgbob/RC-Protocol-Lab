@@ -126,7 +126,7 @@ Mutation testing done by the author, for you to spot-check rather than trust:
    - Should the bench session test USBCTL2, or should c3x be reviewed and replace it?
    - Run `test_reconnect_latch_c3x.py` and check the bootloader differential (B1, B2).
 5. **The timing estimate.** Bench checks U4b, U4f and U4g (`hopdiag-usb-audit/HARDWARE_VALIDATION_PLAN.md`) cover:
-   - instruction counts: STATUS 8,976; all commands +320–575 vs c1;
+   - instruction counts: STATUS 8,976 (correction, independent review R-05: 8,976 is one state; the maximum per call over all states is 9,315 for c2, 9,643 for c3x r1, 9,696 for r4/r5; for USBCTL3 see takeover/verification/USBCTL3_REPORT.md §5); all commands +320–575 vs c1;
    - the 1,500 µs guard.
 
    Are the criteria right? Steps T3 and A of the plan measure them on hardware.

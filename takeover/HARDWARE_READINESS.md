@@ -32,7 +32,7 @@ The offline evidence is complete. What blocks hardware is the review process, no
 | Model ≡ firmware | 3,000 streams, 305,465 calls, extended generator (mutation-checked) | independent-implementation differential (same author) |
 | IV suite | `run_regression.sh` with `ELF=c2`: PASSED. IV differential: 400 streams, 0 disagreements | IV's methods run by the implementing session: **self-check** |
 | Radio ownership: RX change, Option 2 veto, bind, STOP, lease, reconnect | firmware-core tests; host-layer tests on two devices; bench checks U3, U5 and U6 prepared | offline; **hardware pending** |
-| Timing | Exact instruction counts: STATUS 8,976 (c1 8,411); about 130–600 µs estimated against the 1,500 µs guard | emulation; **hardware pending** (U4b, U4f, U4g) |
+| Timing | Exact instruction counts: STATUS 8,976 (c1 8,411) (correction, independent review R-05: 8,976 is one state; the maximum per call over all states is 9,315 for c2, 9,643 for c3x r1, 9,696 for r4/r5; for USBCTL3 see takeover/verification/USBCTL3_REPORT.md §5); about 130–600 µs estimated against the 1,500 µs guard | emulation; **hardware pending** (U4b, U4f, U4g) |
 
 **Emulator USB stubs (corrected 2026-12-21):** `emu_service.Emu` and IV `iv_ctl_emu` used to stub `usb_cdcacm_data_available()` as 0 while no host was attached, which hid IV-F012. Both now return the ring count, as libmaple does. Reconnect guarantees and non-guarantees: `takeover/verification/DTR_RECONNECT_GUARANTEES.md`.
 

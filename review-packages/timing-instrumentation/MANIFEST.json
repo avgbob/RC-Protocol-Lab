@@ -1,7 +1,7 @@
 {
  "package": "timing-instrumentation",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "2bd814b526174359f712fe2cf3084827ad96d39c",
+ "built_from_commit": "fca1a7d044f3a44dad574bd3463d566a346aae35",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {
   "hopdiag-usb-audit/fw/images/timing/r2-ti/P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
@@ -50,18 +50,18 @@
  },
  "documents": {
   "takeover/timing/TIMING_INSTRUMENTATION.md": {
-   "sha256": "5f1393174ce18f5aafdffb2ba584f192dd371f745929956c642a2cc99c9b625e",
-   "bytes": 18286
+   "sha256": "3e99eb3800ee49bdce94b3d499d929254cc5fb487367ccebf96fd3f989d7ca9b",
+   "bytes": 18494
   },
   "hopdiag-usb-audit/HARDWARE_VALIDATION_PLAN.md": {
-   "sha256": "e9031b120505e6ebd62896fdcc0927d0e018b0f5afd5fb42fd23b526f8e3bfbc",
-   "bytes": 13800
+   "sha256": "70897fd7d208ed0f19fe0802dc49608f792875348455ae879a5ee81a70932960",
+   "bytes": 14008
   }
  },
  "source_trees": {
   "takeover/timing": {
    "files": 9,
-   "tree_sha256": "bfd559b8e1f33be300b206f87c262e74268e17d3b467d377f35af50d9b0e5372"
+   "tree_sha256": "0925193b845dd2282d1c6eadb49ff5d329265caab9667b5c91f6056c4168d675"
   }
  }
 }

@@ -606,12 +606,17 @@ def main():
     ap.add_argument("--images", nargs="*", default=[n for n in IMAGES if IMAGES[n][0].exists()])
     ap.add_argument("--cases", nargs="*"); ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--json")
     ap.add_argument("--expected", default=str(HERE / "usbctl3_expected_failures.json"))
+    ap.add_argument("--from-json", help="classify a stored run (as written by --json) instead of executing the cases")
     a = ap.parse_args()
     cases = [c for c in CASES if not a.cases or any(c.startswith(p) for p in a.cases)]
-    for img in a.images: elf_path(img)
-    work = [(i, c) for i in a.images for c in cases]
-    with multiprocessing.Pool(a.jobs) as p:
-        res = list(p.imap(run_one, work, chunksize=1))
+    if a.from_json:
+        stored = json.loads(Path(a.from_json).read_text())
+        res = [(i, c, stored[i][c]["verdict"], stored[i][c]["detail"]) for i in a.images if i in stored for c in cases if c in stored[i]]
+    else:
+        for img in a.images: elf_path(img)
+        work = [(i, c) for i in a.images for c in cases]
+        with multiprocessing.Pool(a.jobs) as p:
+            res = list(p.imap(run_one, work, chunksize=1))
     exp = json.loads(Path(a.expected).read_text()) if Path(a.expected).exists() else {}
     bad = 0; table = {}
     for img, case, verdict, d in res:

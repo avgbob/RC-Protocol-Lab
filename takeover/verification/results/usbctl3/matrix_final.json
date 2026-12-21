@@ -1,0 +1,5623 @@
+{
+ "c4": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7889
+   }
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7889
+   }
+  },
+  "B7_inflight_stop": {
+   "verdict": "PASS",
+   "detail": {
+    "host_bytes_when_checked": 4,
+    "max_instr_per_call": 7493
+   }
+  },
+  "B3_before_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_bus_reset": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_bus_reset": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B5_fragmented_stop": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 10177
+   }
+  },
+  "B5_continuous": {
+   "verdict": "PASS",
+   "detail": {
+    "restart_pass": 3,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7493
+   }
+  },
+  "B6_host_stops_link": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7493
+   }
+  },
+  "B8_radio_change_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "B8_bind_without_restart": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "D2_autobind_arm": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6457
+   }
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 9816
+   }
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6459
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "C2_reset_variants": {
+   "verdict": "PASS",
+   "detail": {
+    "a": [
+     "REVOKED_USB",
+     "SESSION",
+     "PING"
+    ],
+    "b": [
+     "SESSION",
+     "PING"
+    ],
+    "c": 0,
+    "max_instr_per_call": 7496
+   }
+  },
+  "C3_replug": {
+   "verdict": "PASS",
+   "detail": {
+    "dtr0=False": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "dtr0=True": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "max_instr_per_call": 10129
+   }
+  },
+  "C4_lifecycle": {
+   "verdict": "PASS",
+   "detail": {
+    "dtr_fall_rise": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "usb_absent_observed": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "unconfigured": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "bus_reset": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "max_instr_per_call": 10556
+   }
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 7165
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "F1_duplicates": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 10121
+   }
+  },
+  "F1_duplicate_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  }
+ },
+ "c4-r1": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7889
+   }
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7493
+   }
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7496
+   }
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7747
+   }
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 65,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7748
+   }
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7888
+   }
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 66,
+    "fw": "p51r2c4",
+    "max_instr_per_call": 7889
+   }
+  },
+  "B7_inflight_stop": {
+   "verdict": "PASS",
+   "detail": {
+    "host_bytes_when_checked": 4,
+    "max_instr_per_call": 7493
+   }
+  },
+  "B3_before_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_bus_reset": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_bus_reset": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B3_before_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     0,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B5_fragmented_stop": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 10177
+   }
+  },
+  "B5_continuous": {
+   "verdict": "PASS",
+   "detail": {
+    "restart_pass": 3,
+    "max_instr_per_call": 7496
+   }
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7493
+   }
+  },
+  "B6_host_stops_link": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7493
+   }
+  },
+  "B8_radio_change_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "B8_bind_without_restart": {
+   "verdict": "FAIL",
+   "detail": "control restart raised during a radio bind {\"restarts\": 2, \"flags\": [true, false, false, false, false, false]}"
+  },
+  "D2_autobind_arm": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6457
+   }
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 9816
+   }
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6459
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "C2_reset_variants": {
+   "verdict": "PASS",
+   "detail": {
+    "a": [
+     "REVOKED_USB",
+     "SESSION",
+     "PING"
+    ],
+    "b": [
+     "SESSION",
+     "PING"
+    ],
+    "c": 0,
+    "max_instr_per_call": 7496
+   }
+  },
+  "C3_replug": {
+   "verdict": "PASS",
+   "detail": {
+    "dtr0=False": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "dtr0=True": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "max_instr_per_call": 10129
+   }
+  },
+  "C4_lifecycle": {
+   "verdict": "PASS",
+   "detail": {
+    "dtr_fall_rise": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "usb_absent_observed": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "unconfigured": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "bus_reset": [
+     "REVOKED_USB",
+     "NEED_HELLO"
+    ],
+    "max_instr_per_call": 10556
+   }
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 7165
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "F1_duplicates": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 10121
+   }
+  },
+  "F1_duplicate_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7496
+   }
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7165
+   }
+  }
+ },
+ "c1": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 1}"
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B7_inflight_stop": {
+   "verdict": "FAIL",
+   "detail": "STOP not processed while the reply was in flight {\"restarts\": 1, \"flag\": false}"
+  },
+  "B3_before_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_option": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_link": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_scope": {
+   "verdict": "FAIL",
+   "detail": "revocation notice {\"codes\": [\"APPLIED_RX04\"]}"
+  },
+  "B3_before_bind": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_reconnect": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_tx_change": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 6521
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 1, \"want\": 0}"
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 1, \"want\": 0}"
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 1, \"want\": 0}"
+  },
+  "B5_fragmented_stop": {
+   "verdict": "FAIL",
+   "detail": "fragmented STOP did not cancel the staged APPLY {\"restarts\": 2}"
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6283
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "FAIL",
+   "detail": "coalesced APPLY..STOP restarted {\"restarts\": 2}"
+  },
+  "B5_continuous": {
+   "verdict": "FAIL",
+   "detail": "release not at the snapshot bound {\"restart_pass\": 1}"
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B6_host_stops_link": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B8_radio_change_staged": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 1]}"
+  },
+  "B8_bind_without_restart": {
+   "verdict": "FAIL",
+   "detail": "revert after the bind {\"restarts\": 1}"
+  },
+  "D2_autobind_arm": {
+   "verdict": "FAIL",
+   "detail": "ARM not refused {\"got\": [\"ARMED_60\"]}"
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "FAIL",
+   "detail": "the radio's waiting restart was disturbed {\"restarts\": 1, \"wait\": true, \"flag\": true}"
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6163
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6212
+   }
+  },
+  "C2_reset_variants": {
+   "verdict": "FAIL",
+   "detail": "stage released after a reset {\"restarts\": 1}"
+  },
+  "C3_replug": {
+   "verdict": "FAIL",
+   "detail": "ARM accepted without HELLO after a replug {\"codes\": [\"ALREADY_ARMED\"]}"
+  },
+  "C4_lifecycle": {
+   "verdict": "FAIL",
+   "detail": "a reply of the earlier connection was delivered {\"old\": [\"Z,50,OK,STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*05\"]}"
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 6212
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "FAIL",
+   "detail": "pre-DTR bytes {\"seqs\": [0, 60, 61]}"
+  },
+  "F1_duplicates": {
+   "verdict": "FAIL",
+   "detail": "replay {\"rep\": [\"Z,5,OK,APPLIED_RX04,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*74\"]}"
+  },
+  "F1_duplicate_staged": {
+   "verdict": "FAIL",
+   "detail": "replay while staged {\"codes\": [\"APPLIED_RX04\", \"APPLIED_RX04\"]}"
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6212
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6212
+   }
+  }
+ },
+ "c2": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "PASS",
+   "detail": {
+    "apply_reply_bytes": 64,
+    "fw": "p51r2c2",
+    "max_instr_per_call": 6902
+   }
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B7_inflight_stop": {
+   "verdict": "FAIL",
+   "detail": "STOP not processed while the reply was in flight {\"restarts\": 1, \"flag\": false}"
+  },
+  "B3_before_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_option": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_link": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_bind": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_reconnect": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_tx_change": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 6902
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 6902
+   }
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 6902
+   }
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "same_pass": 0,
+    "next_pass": 2,
+    "max_instr_per_call": 6902
+   }
+  },
+  "B5_fragmented_stop": {
+   "verdict": "FAIL",
+   "detail": "fragmented STOP did not cancel the staged APPLY {\"restarts\": 2}"
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6643
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "FAIL",
+   "detail": "coalesced APPLY..STOP restarted {\"restarts\": 2}"
+  },
+  "B5_continuous": {
+   "verdict": "FAIL",
+   "detail": "release not at the snapshot bound {\"restart_pass\": 1}"
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B6_host_stops_link": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B8_radio_change_staged": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 1]}"
+  },
+  "B8_bind_without_restart": {
+   "verdict": "FAIL",
+   "detail": "revert after the bind {\"restarts\": 1}"
+  },
+  "D2_autobind_arm": {
+   "verdict": "FAIL",
+   "detail": "ARM not refused {\"got\": [\"ARMED_60\"]}"
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "FAIL",
+   "detail": "the radio's waiting restart was disturbed {\"restarts\": 1, \"wait\": true, \"flag\": true}"
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6551
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6555
+   }
+  },
+  "C2_reset_variants": {
+   "verdict": "FAIL",
+   "detail": "stage released after a reset {\"restarts\": 1}"
+  },
+  "C3_replug": {
+   "verdict": "FAIL",
+   "detail": "ARM accepted without HELLO after a replug {\"codes\": [\"ALREADY_ARMED\"]}"
+  },
+  "C4_lifecycle": {
+   "verdict": "FAIL",
+   "detail": "a reply of the earlier connection was delivered {\"old\": [\"Z,50,OK,STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*06\"]}"
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 6555
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "FAIL",
+   "detail": "pre-DTR bytes {\"seqs\": [0, 60, 61]}"
+  },
+  "F1_duplicates": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 9281
+   }
+  },
+  "F1_duplicate_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6902
+   }
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6555
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 6555
+   }
+  }
+ },
+ "c3x-r1": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B7_inflight_stop": {
+   "verdict": "FAIL",
+   "detail": "STOP not processed while the reply was in flight {\"restarts\": 1, \"flag\": false}"
+  },
+  "B3_before_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_option": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_link": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_bind": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B3_before_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_tx_change": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7520
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B5_fragmented_stop": {
+   "verdict": "FAIL",
+   "detail": "fragmented STOP did not cancel the staged APPLY {\"restarts\": 2}"
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7163
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "FAIL",
+   "detail": "coalesced APPLY..STOP restarted {\"restarts\": 2}"
+  },
+  "B5_continuous": {
+   "verdict": "FAIL",
+   "detail": "release not at the snapshot bound {\"restart_pass\": 1}"
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B6_host_stops_link": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B8_radio_change_staged": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 1]}"
+  },
+  "B8_bind_without_restart": {
+   "verdict": "FAIL",
+   "detail": "revert after the bind {\"restarts\": 1}"
+  },
+  "D2_autobind_arm": {
+   "verdict": "FAIL",
+   "detail": "ARM not refused {\"got\": [\"ARMED_60\"]}"
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "FAIL",
+   "detail": "the radio's waiting restart was disturbed {\"restarts\": 1, \"wait\": true, \"flag\": true}"
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7084
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "FAIL",
+   "detail": "new host not served {\"got\": []}"
+  },
+  "C2_reset_variants": {
+   "verdict": "FAIL",
+   "detail": "reset inside the discard {\"got\": []}"
+  },
+  "C3_replug": {
+   "verdict": "FAIL",
+   "detail": "ARM accepted without HELLO after a replug {\"codes\": [\"ALREADY_ARMED\"]}"
+  },
+  "C4_lifecycle": {
+   "verdict": "FAIL",
+   "detail": "a reply of the earlier connection was delivered {\"old\": [\"Z,50,OK,STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0,fw=p51r2c3x,exp=RX00,cfg=fb75353a,s=1,e=1*7F\"]}"
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 7092
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7092
+   }
+  },
+  "F1_duplicates": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 9595
+   }
+  },
+  "F1_duplicate_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7520
+   }
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7092
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7092
+   }
+  }
+ },
+ "c3x-r4": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B7_inflight_stop": {
+   "verdict": "FAIL",
+   "detail": "STOP not processed while the reply was in flight {\"restarts\": 1, \"flag\": false}"
+  },
+  "B3_before_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_option": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_link": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_bind": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_tx_change": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B5_fragmented_stop": {
+   "verdict": "FAIL",
+   "detail": "fragmented STOP did not cancel the staged APPLY {\"restarts\": 2}"
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7217
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "FAIL",
+   "detail": "coalesced APPLY..STOP restarted {\"restarts\": 2}"
+  },
+  "B5_continuous": {
+   "verdict": "FAIL",
+   "detail": "release not at the snapshot bound {\"restart_pass\": 1}"
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B6_host_stops_link": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B8_radio_change_staged": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 1]}"
+  },
+  "B8_bind_without_restart": {
+   "verdict": "FAIL",
+   "detail": "revert after the bind {\"restarts\": 1}"
+  },
+  "D2_autobind_arm": {
+   "verdict": "FAIL",
+   "detail": "ARM not refused {\"got\": [\"ARMED_60\"]}"
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "FAIL",
+   "detail": "the radio's waiting restart was disturbed {\"restarts\": 1, \"wait\": true, \"flag\": true}"
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7166
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "FAIL",
+   "detail": "new host not served {\"got\": []}"
+  },
+  "C2_reset_variants": {
+   "verdict": "FAIL",
+   "detail": "stage released after a reset {\"restarts\": 1}"
+  },
+  "C3_replug": {
+   "verdict": "FAIL",
+   "detail": "ARM accepted without HELLO after a replug {\"codes\": [\"ALREADY_ARMED\"]}"
+  },
+  "C4_lifecycle": {
+   "verdict": "FAIL",
+   "detail": "a reply of the earlier connection was delivered {\"old\": [\"Z,50,OK,STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0,fw=p51r2c3x,exp=RX00,cfg=fb75353a,s=1,e=1*7F\"]}"
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 7178
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7178
+   }
+  },
+  "F1_duplicates": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 9644
+   }
+  },
+  "F1_duplicate_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7602
+   }
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7178
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7178
+   }
+  }
+ },
+ "c3x-r5": {
+  "B1_r01_cap_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_cap_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate0_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate1_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate8_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate16_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate32_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate48_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B1_r01_ring_rate64_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_epoch100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session9_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session9_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate1": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session10_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate16": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate32": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate48": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session10_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session99_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session99_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate0": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 1, \"total\": 2}"
+  },
+  "B2_r01_session100_rate8": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B2_r01_session100_rate64": {
+   "verdict": "FAIL",
+   "detail": "restarts {\"window\": 2, \"total\": 2}"
+  },
+  "B7_inflight_stop": {
+   "verdict": "FAIL",
+   "detail": "STOP not processed while the reply was in flight {\"restarts\": 1, \"flag\": false}"
+  },
+  "B3_before_STOP": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_STOP": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_DISARM": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_DISARM": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_HELLO": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [2, 0], \"want\": [0, 0]}"
+  },
+  "B4_after_HELLO": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_option": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_option": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_lease": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_lease": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_link": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_link": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_scope": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_scope": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_bind": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bind": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_usb_loss": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_usb_loss": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_reconnect": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_reconnect": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     2,
+     0
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B3_before_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_bus_reset": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 0], \"want\": [2, 0]}"
+  },
+  "B3_before_tx_change": {
+   "verdict": "FAIL",
+   "detail": "stage released before the snapshot ended {\"restarts\": 1}"
+  },
+  "B4_after_tx_change": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts": [
+     1,
+     1
+    ],
+    "max_instr_per_call": 7602
+   }
+  },
+  "B4_between_calls_STOP": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B4_between_calls_DISARM": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B4_between_calls_HELLO": {
+   "verdict": "FAIL",
+   "detail": "same_pass {\"got\": 2, \"want\": 0}"
+  },
+  "B5_fragmented_stop": {
+   "verdict": "FAIL",
+   "detail": "fragmented STOP did not cancel the staged APPLY {\"restarts\": 2}"
+  },
+  "B5_fragmented_apply": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7217
+   }
+  },
+  "B5_coalesced": {
+   "verdict": "FAIL",
+   "detail": "coalesced APPLY..STOP restarted {\"restarts\": 2}"
+  },
+  "B5_continuous": {
+   "verdict": "FAIL",
+   "detail": "release not at the snapshot bound {\"restart_pass\": 1}"
+  },
+  "B6_host_stops_resumes": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B6_host_stops_link": {
+   "verdict": "FAIL",
+   "detail": "restart while the host was not reading {\"restarts\": 1}"
+  },
+  "B8_radio_change_staged": {
+   "verdict": "FAIL",
+   "detail": "restarts (control, radio) {\"got\": [1, 1]}"
+  },
+  "B8_bind_without_restart": {
+   "verdict": "FAIL",
+   "detail": "revert after the bind {\"restarts\": 1}"
+  },
+  "D2_autobind_arm": {
+   "verdict": "FAIL",
+   "detail": "ARM not refused {\"got\": [\"ARMED_60\"]}"
+  },
+  "D5_autobind_turns_on": {
+   "verdict": "FAIL",
+   "detail": "the radio's waiting restart was disturbed {\"restarts\": 1, \"wait\": true, \"flag\": true}"
+  },
+  "D3_wait_bind_flag_owned": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7166
+   }
+  },
+  "C1_reset_after_latch": {
+   "verdict": "FAIL",
+   "detail": "new host not served {\"got\": []}"
+  },
+  "C2_reset_variants": {
+   "verdict": "FAIL",
+   "detail": "stage released after a reset {\"restarts\": 1}"
+  },
+  "C3_replug": {
+   "verdict": "FAIL",
+   "detail": "ARM accepted without HELLO after a replug {\"codes\": [\"ALREADY_ARMED\"]}"
+  },
+  "C4_lifecycle": {
+   "verdict": "FAIL",
+   "detail": "a reply of the earlier connection was delivered {\"old\": [\"Z,50,OK,STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0,fw=p51r2c3x,exp=RX00,cfg=fb75353a,s=1,e=1*7F\"]}"
+  },
+  "C5_irq_dtr_in_read": {
+   "verdict": "PASS",
+   "detail": {
+    "1": 0,
+    "5": 0,
+    "15": 0,
+    "max_instr_per_call": 7178
+   }
+  },
+  "C6_before_dtr": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7178
+   }
+  },
+  "F1_duplicates": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 9644
+   }
+  },
+  "F1_duplicate_staged": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7602
+   }
+  },
+  "F3_session_isolation": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7178
+   }
+  },
+  "F5_overlong": {
+   "verdict": "PASS",
+   "detail": {
+    "max_instr_per_call": 7178
+   }
+  }
+ }
+}

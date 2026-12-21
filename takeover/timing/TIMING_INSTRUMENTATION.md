@@ -239,7 +239,7 @@ The three builds are preserved unchanged.
 
 **The gated stage that does: `TI-USBCTL2-LOAD`.**
 
-- Procedure: HELLO, then STATUS (read-only; the most expensive reply, 8,976 emulated instructions) every 100 ms during 60 s of bind load.
+- Procedure: HELLO, then STATUS (read-only; the most expensive reply, 8,976 emulated instructions (correction, independent review R-05: 8,976 is one state; the maximum per call over all states is 9,315 for c2, 9,643 for c3x r1, 9,696 for r4/r5; for USBCTL3 see takeover/verification/USBCTL3_REPORT.md §5)) every 100 ms during 60 s of bind load.
 - No ARM, SET or APPLY.
 - Checks:
   - L1: firmware id;
