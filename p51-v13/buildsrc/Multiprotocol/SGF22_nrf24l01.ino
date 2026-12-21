@@ -36,6 +36,7 @@ static const P51_Config p51_configs[] = {
 	{0x08, 0x14,  0, false, false, true }  // RX08 reconnect only
 };
 static P51_Config p51_config;
+static uint8_t p51_post_ack_a0;
 #endif
 #if defined(P51_DIAG_USB)
 extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
@@ -44,13 +45,14 @@ enum P51_Event : uint8_t {
 	P51_A0_LISTEN, P51_ACK_EMPTY, P51_A1_SEND, P51_A1_TX_DONE,
 	P51_A1_TX_TIMEOUT, P51_A1_REPLY, P51_A1_RX_TIMEOUT,
 	P51_A1_ECHO_OK, P51_A1_ECHO_BAD, P51_FLIGHT_START,
-	P51_OP_REPLY, P51_LOG_OVERFLOW, P51_LOG_METRICS
+	P51_OP_REPLY, P51_LOG_OVERFLOW, P51_LOG_METRICS,
+	P51_A0_POST_ACK, P51_RECONNECT
 };
 static const char *const p51_event_name[] = {
 	"IDENT", "A0_SEND", "A0_TX_DONE", "A0_TX_TIMEOUT", "A0_LISTEN",
 	"ACK_EMPTY", "A1_SEND", "A1_TX_DONE", "A1_TX_TIMEOUT", "A1_REPLY",
 	"A1_RX_TIMEOUT", "A1_ECHO_OK", "A1_ECHO_BAD", "FLIGHT_START",
-	"OP_REPLY", "LOG_OVERFLOW", "LOG_METRICS"
+	"OP_REPLY", "LOG_OVERFLOW", "LOG_METRICS", "A0_POST_ACK", "RECONNECT"
 };
 struct P51_Record {
 	uint32_t tick, a, b, c;
@@ -568,9 +570,18 @@ static void __attribute__((unused)) F35_init()
 	F35_initialize_identity();
 	#ifdef P51_DIAG_USB
 		p51_a0_sent = 0;
+		p51_post_ack_a0 = 0;
 	#endif
 	SGF22_RF_init();
 	p51_log(IDENT, ((uint32_t)rx_tx_addr[1] << 16) | ((uint32_t)rx_tx_addr[2] << 8) | rx_tx_addr[3], rx_tx_addr[4], ((uint32_t)hopping_frequency[0] << 24) | ((uint32_t)hopping_frequency[1] << 16) | ((uint32_t)hopping_frequency[2] << 8) | hopping_frequency[3]);
+	#ifdef P51_DIAG_USB
+		if(p51_config.reconnect)
+		{
+			p51_log(RECONNECT, RX_num, 0, 0);
+			F35_start_flight();
+			return;
+		}
+	#endif
 	if(!IS_BIND_IN_PROGRESS)
 	{
 		F35_start_flight();
@@ -643,11 +654,31 @@ static uint16_t __attribute__((unused)) F35_callback()
 			XN297_SetTxRxMode(TXRX_OFF);
 			#ifdef P51_DIAG_USB
 				p51_log(A0_LISTEN, p51_a0_sent, rx ? len : 255, F35_elapsed);
-
+				if(p51_post_ack_a0)
+				{
+					p51_log(A0_POST_ACK, 3 - p51_post_ack_a0, rx ? len : 255, 0);
+					if(--p51_post_ack_a0 == 0)
+					{
+						F35_state = F35_CONFIRM_A1;
+						bind_counter = p51_config.a1_count;
+						if(p51_config.listen)
+							XN297_SetRXAddr((uint8_t*)"\xC7\x95\x3C\xBB\xA5", 6);
+					}
+					else F35_state = F35_ACQUIRE_SEND_A0;
+					return F35_elapsed >= SGF22_F35_BIND_PERIOD ? F35_POLL_US : SGF22_F35_BIND_PERIOD - F35_elapsed;
+				}
 			#endif
 			if(ack)
 			{
 				p51_log(ACK_EMPTY, p51_a0_sent, F35_elapsed, 0);
+				#ifdef P51_DIAG_USB
+					if(p51_config.stock_grid)
+					{
+						p51_post_ack_a0 = 2;
+						F35_state = F35_ACQUIRE_SEND_A0;
+						return F35_elapsed >= SGF22_F35_BIND_PERIOD ? F35_POLL_US : SGF22_F35_BIND_PERIOD - F35_elapsed;
+					}
+				#endif
 				debugln("F35 bind ACK detected");
 				F35_state = F35_CONFIRM_A1;
 				#ifdef P51_DIAG_USB
