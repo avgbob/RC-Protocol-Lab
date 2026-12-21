@@ -11,14 +11,15 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added explicit-confirmation, read-only P51 USB recording using the preserved R2 recorder. The GUI displays status and retains partial evidence on cancellation.
 - Built `dist/RC-Protocol-Lab-GUI-review.zip` with Windows launcher, bundled Python dependencies, preserved R2 fixtures, README and SHA-256 manifest. Extracted package self-test passed on Linux.
 - Exercised the real HTTP application in headless Chromium: created a Collection, imported a preserved R2 capture, rendered 81 events and saved `docs/screenshots/p51-replay.png`.
+- Added append-only P51 operator step history with start, pause, resume, retry, skip, complete and abort. The browser test exercises transitions; Collections export retains the history.
 
 ## Current work
 
-- Improve the P51 guided workflow beyond static instructions: persistent step state, explicit pause/retry/skip/abort, and conditional next steps.
+- Add evidence-driven conditional guidance, stronger live serial tests, broader generic research views, and Windows runtime verification.
 
 ## Tests
 
-- `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 3 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
+- `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 4 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
 - `python3 tools/test_gui_browser.py`: passed in Linux Chromium.
 - Extracted ZIP: every SHA256SUMS entry matched; `python3 hopdiag-ng/app/hdng_app.py --self-test` passed.
 
@@ -29,7 +30,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - The live P51 COM path is source-reviewed and has approval-gate tests; it has not been tested on hardware in this workspace.
 - The current source checkout alone is not a standalone Windows review package.
 - Windows execution has not been tested. The ZIP requires an existing Python 3 installation but no manual pip installation.
-- The P51 workflow lacks persistent step state and conditional guidance; the plan cards are instructional.
+- The P51 workflow tracks step state but does not yet select conditional next experiments from evidence.
 - Live USB capture has no hardware validation from this workspace.
 
 ## Resume

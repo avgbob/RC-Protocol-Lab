@@ -61,6 +61,18 @@ class P51WorkflowTests(unittest.TestCase):
                 spawn.assert_not_called()
             self.assertEqual(c.sessions(), [])
 
+    def test_workflow_state_is_append_only_and_exported(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = app.ST.Store(str(Path(d) / "original")).create("P51")
+            for action in ("start", "pause", "resume", "complete"):
+                state = p51.workflow_action(c, "D1", action)
+            self.assertEqual(state["steps"]["D1"], "completed")
+            self.assertEqual(len(state["events"]), 4)
+            with self.assertRaises(ValueError):
+                p51.workflow_action(c, "D1", "complete")
+            restored = app.ST.Store(str(Path(d) / "restored")).import_zip(c.export())
+            self.assertEqual(p51.workflow_state(restored)["steps"]["D1"], "completed")
+
 
 if __name__ == "__main__":
     unittest.main()

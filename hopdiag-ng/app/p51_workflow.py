@@ -7,6 +7,7 @@ import sys
 import re
 import subprocess
 import threading
+from datetime import datetime, timezone
 
 BASE = Path(__file__).resolve().parents[2] / "p51-v13"
 sys.path.insert(0, str(BASE / "contributor-r2-run"))
@@ -17,6 +18,7 @@ EVIDENCE = BASE / "r2-research" / "evidence"
 RECORDER = BASE / "consolidated-build-r2" / "bench_recorder.py"
 ACTIVE = None
 ACTIVE_LOCK = threading.Lock()
+STEP_ACTIONS = {"start", "pause", "resume", "retry", "skip", "complete", "abort"}
 STEPS = [
     {"id": "D1", "title": "RX08 stock reconnect", "rx": 8, "seconds": 60,
      "objective": "Check operational replies with the stock identity; this can be reconnection.",
@@ -39,6 +41,40 @@ STEPS = [
      "instruction": "Keep aircraft OFF. Select RX00, option 0. Record while manually enabling bind in EdgeTX.",
      "question": "Are A0 timeout alternation and timer anomalies visible?"},
 ]
+
+
+def workflow_events(collection):
+    path = Path(collection.dir) / "p51_workflow.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def workflow_state(collection):
+    events = workflow_events(collection)
+    state = {x["id"]: "not_started" for x in STEPS}
+    for item in events:
+        action = item["action"]
+        state[item["step"]] = {"start": "in_progress", "pause": "paused", "resume": "in_progress",
+                                "retry": "in_progress", "skip": "skipped", "complete": "completed",
+                                "abort": "aborted"}[action]
+    return {"steps": state, "events": events}
+
+
+def workflow_action(collection, step, action, note=""):
+    if step not in {x["id"] for x in STEPS} or action not in STEP_ACTIONS:
+        raise ValueError("unknown step or action")
+    old = workflow_state(collection)["steps"][step]
+    allowed = {"not_started": {"start", "skip"}, "in_progress": {"pause", "retry", "complete", "abort"},
+               "paused": {"resume", "retry", "skip", "abort"}, "skipped": {"retry"},
+               "completed": {"retry"}, "aborted": {"retry"}}
+    if action not in allowed[old]:
+        raise ValueError(f"cannot {action} {step} while {old}")
+    event = {"utc": datetime.now(timezone.utc).isoformat(), "step": step, "action": action,
+             "previous": old, "note": str(note)[:500]}
+    with (Path(collection.dir) / "p51_workflow.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(event, sort_keys=True) + "\n")
+    return workflow_state(collection)
 
 
 def fixtures():

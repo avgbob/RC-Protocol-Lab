@@ -116,6 +116,10 @@ def api(method, path, q, body):
         import p51_workflow as P51
         if p == ["p51", "catalog"] and method == "GET":
             return {"steps": P51.STEPS, "fixtures": P51.fixtures(), "mode": "offline-replay"}
+        if len(p) == 3 and p[1] == "workflow" and method == "GET":
+            return P51.workflow_state(st.open(p[2]))
+        if len(p) == 3 and p[1] == "workflow" and method == "POST":
+            return P51.workflow_action(st.open(p[2]), body.get("step"), body.get("action"), body.get("note", ""))
         if p == ["p51", "import"] and method == "POST":
             if running():
                 raise ApiError("stop the current session before importing", 409)
