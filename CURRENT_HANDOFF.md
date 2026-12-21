@@ -40,6 +40,16 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## Codex hosted integration review merged (operator 15:11): `9348540`
+
+- Merged normally as `1596333`. Only the evidence and the host-harness test correction are new: phase 3 was already integrated as `c7c0d21`.
+- **Codex's harness correction was not adopted as written.** Its new assertion ("every reply logs 255") fails in this environment, and the original ("logs 2") fails in Codex's.
+  - Root cause: undefined behaviour in the reference firmware's `XN297_ReadEnhancedPayload`, which CRC-checks never-received stack bytes when a reply is longer than requested. `-O0`/`-O1` give 2 ×504; `-O2` gives 255 ×504.
+  - The test now asserts only deterministic properties (`3c617d0`).
+  - See `takeover/codex-hosted-integration/HARNESS_UB_FINDING.md`. No firmware was changed.
+- The stale `usbctl-comparative` manifest was regenerated; `build_review_packages --check` matches.
+- **Combined regression on the committed tree `3c617d0`: 41/41 PASS** (`takeover/codex-hosted-integration/takeover-merge-regression/`).
+
 ## Hosted phase 3 INTEGRATED (operator 14:30): `03b1923` merged as `c7c0d21`
 
 - **Review:** `takeover/PR6_PHASE3_INTEGRATION_REVIEW.md`; evidence in `takeover/hosted/phase3_review_evidence/`.
