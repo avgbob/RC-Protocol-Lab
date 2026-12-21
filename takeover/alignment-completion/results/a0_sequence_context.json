@@ -1,0 +1,105 @@
+{
+ "source": "A048 (single receiver)",
+ "a0": 917,
+ "slots": 1297,
+ "fitted_period_us": 15919.041,
+ "loss_fraction": 0.293,
+ "wander": {
+  "sd_us": 45.6,
+  "min_us": -98.0,
+  "max_us": 76.0,
+  "rms_slot_to_slot_change_us": 3.9
+ },
+ "simulation": {
+  "overlap_slots": 300,
+  "candidate_shifts": "+-8",
+  "loss": 0.293,
+  "rows": [
+   {
+    "hypothesis": "H-TX",
+    "white_sigma_us": 0,
+    "trials": 150,
+    "correct_shift_rate": 1.0,
+    "median_second_best_over_best": null,
+    "p10_second_best_over_best": null
+   },
+   {
+    "hypothesis": "H-TX",
+    "white_sigma_us": 5,
+    "trials": 150,
+    "correct_shift_rate": 0.9,
+    "median_second_best_over_best": 1.2,
+    "p10_second_best_over_best": 1.04
+   },
+   {
+    "hypothesis": "H-TX",
+    "white_sigma_us": 10,
+    "trials": 150,
+    "correct_shift_rate": 0.347,
+    "median_second_best_over_best": 1.05,
+    "p10_second_best_over_best": 1.01
+   },
+   {
+    "hypothesis": "H-TX",
+    "white_sigma_us": 20,
+    "trials": 150,
+    "correct_shift_rate": 0.1,
+    "median_second_best_over_best": 1.04,
+    "p10_second_best_over_best": 1.01
+   },
+   {
+    "hypothesis": "H-TX",
+    "white_sigma_us": 40,
+    "trials": 150,
+    "correct_shift_rate": 0.047,
+    "median_second_best_over_best": 1.04,
+    "p10_second_best_over_best": 1.01
+   },
+   {
+    "hypothesis": "H-RX",
+    "white_sigma_us": 0,
+    "trials": 150,
+    "correct_shift_rate": null,
+    "median_second_best_over_best": 1.03,
+    "p10_second_best_over_best": 1.01
+   },
+   {
+    "hypothesis": "H-RX",
+    "white_sigma_us": 5,
+    "trials": 150,
+    "correct_shift_rate": null,
+    "median_second_best_over_best": 1.02,
+    "p10_second_best_over_best": 1.0
+   },
+   {
+    "hypothesis": "H-RX",
+    "white_sigma_us": 10,
+    "trials": 150,
+    "correct_shift_rate": null,
+    "median_second_best_over_best": 1.03,
+    "p10_second_best_over_best": 1.0
+   },
+   {
+    "hypothesis": "H-RX",
+    "white_sigma_us": 20,
+    "trials": 150,
+    "correct_shift_rate": null,
+    "median_second_best_over_best": 1.03,
+    "p10_second_best_over_best": 1.0
+   },
+   {
+    "hypothesis": "H-RX",
+    "white_sigma_us": 40,
+    "trials": 150,
+    "correct_shift_rate": null,
+    "median_second_best_over_best": 1.03,
+    "p10_second_best_over_best": 1.01
+   }
+  ]
+ },
+ "interpretation": [
+  "under H-TX the shift is recovered while white noise stays small relative to the wander",
+  "under H-RX the matcher still returns a \"best\" shift: the score ratio, not the existence of a minimum, is what separates the hypotheses, and its threshold cannot be set from one receiver",
+  "therefore sequence context is a HYPOTHESIS-GRADE method until a two-receiver capture shows which hypothesis holds; it is not used to authorise any decision"
+ ]
+}

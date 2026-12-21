@@ -14,7 +14,7 @@ from pathlib import Path
 import link as L
 from experiment_plan import next_run, recommend_next, validate, _step
 from frames import decode_line
-from alignment import align
+import dual_alignment as DA
 from guided import GuidedStep, RxConfig
 from readerlink import ReaderLink
 
@@ -151,8 +151,10 @@ class LiveExperiment:
                                                                           chip=cfg['chip'], preset=cfg['preset'],
                                                                           min_dbm=cfg['min_dbm']))
                 self.step2.ensure_receiving()
-                self.state['retune'] = 'waiting_for_ten_shared_a0'
+                self.state['retune'] = 'waiting_for_valid_alignment'
                 self.state['shared_a0'] = 0
+                self.state['monitor_error'] = None
+                self.state['alignment'] = None
             spec = _step(self.definition, sid)
             self.step.instruction_shown(' '.join(spec.get('operator', [])), step=sid)
             self.state.update(step=sid, assignment=decision, phase='awaiting_record', decision=decision)
@@ -189,45 +191,70 @@ class LiveExperiment:
             return self.view()
 
     def _monitor_d(self):
-        """Retune r2 only after 10 matching, CRC-valid A0 frames and before observed ACK.
+        """Retune receiver 2 only after a VALID alignment with >= 10 paired bind frames, before any observed ACK.
 
-        This uses raw packet equality, not an assumed shared device clock.
-        """
-        seen = [[], []]
+        Alignment comes from dual_alignment.compute (protocol phase order + generic engine); a `conditional`,
+        `ambiguous`, `insufficient_evidence`, `invalid` or `stale` result never retunes. Observations are kept in
+        bounded rolling windows (unwrapped, per clock epoch). Any monitor failure is shown to the operator and fails
+        closed: receiver 2 stays on its channel (AR-08, AR-11)."""
+        roll = [DA.Rolling(), DA.Rolling()]
         cursor = list(self.monitor_cursor)
         ack = False
-        while not self.monitor_stop.wait(.02):
+        last_eval = 0.0
+        try:
+            while not self.monitor_stop.wait(.05):
+                with self.lock:
+                    if self.state['phase'] != 'recording' or not self.step2:
+                        return
+                    fresh = False
+                    for i, reader in enumerate((self.link.reader, self.second_link.reader)):
+                        for rec in reader.store.since(cursor[i]):
+                            cursor[i] = rec['seq'] + 1
+                            if rec['kind'] != 'line' or rec.get('lk') != 'raw': continue
+                            decoded = decode_line(rec['text'])
+                            if decoded['class'] == 'bind_ack_empty': ack = True
+                            roll[i].add(rec, decoded); fresh = True
+                    now = time.monotonic()
+                    if not fresh and now - last_eval < 1.0:
+                        continue
+                    if now - last_eval < .25 and not ack:
+                        continue
+                    last_eval = now
+                    newest = roll[0].recs[-1]['t_us'] if roll[0].recs else None
+                    alignment = DA.compute(list(roll[0].recs), list(roll[1].recs), newest_t1_us=newest)
+                    alignment['window'] = {'size': DA.WINDOW, 'receiver_1': len(roll[0].recs),
+                                           'receiver_2': len(roll[1].recs),
+                                           'epoch_resets': [roll[0].resets, roll[1].resets],
+                                           'dropped': [roll[0].dropped, roll[1].dropped]}
+                    self.state['alignment'] = alignment
+                    self.state['shared_a0'] = alignment['anchor_count']
+                    if ack:
+                        self.state['retune'] = 'ack_before_shared_threshold'
+                        self._save()
+                        return
+                    if alignment['status'] == 'valid' and alignment['anchor_count'] >= 10:
+                        cfg = self.definition['receiver_config']
+                        target_ch = _step(self.definition, self.state['step'])['instruments'][1]['retune_to']
+                        self.step2.cfg = RxConfig(target_ch, length=cfg['length'], sync=cfg['sync'], chip=cfg['chip'],
+                                                  preset=cfg['preset'], min_dbm=cfg['min_dbm'])
+                        try:
+                            self.step2.ensure_receiving()
+                            self.state['retune'] = 'r2_on_ch21'
+                        except Exception as exc:
+                            self.state['retune'] = f'retune_failed: {exc}'
+                        self._save()
+                        return
+                    self.state['retune'] = ('waiting_for_valid_alignment' if alignment['status'] != 'conditional' else
+                                            'blocked_conditional_alignment')
+                    self._save()
+        except Exception as exc:                       # visible, fail closed: no retune after a monitor failure
             with self.lock:
-                if self.state['phase'] != 'recording' or not self.step2:
-                    return
-                for i, reader in enumerate((self.link.reader, self.second_link.reader)):
-                    for rec in reader.store.since(cursor[i]):
-                        cursor[i] = rec['seq'] + 1
-                        if rec['kind'] != 'line' or rec.get('lk') != 'raw': continue
-                        decoded = decode_line(rec['text'])
-                        if decoded['class'] == 'bind_ack_empty': ack = True
-                        if decoded['class'] != 'bind_a0': continue
-                        seen[i].append({'t_us': decoded['t_us'],
-                                        'fingerprint': decoded['address'] + ':' + decoded['payload']})
-                alignment = align(*seen)
-                self.state['alignment'] = alignment
-                self.state['shared_a0'] = len(alignment['accepted_anchors'])
-                if ack:
-                    self.state['retune'] = 'ack_before_shared_threshold'
-                    self._save()
-                    return
-                if alignment['status'] == 'valid' and self.state['shared_a0'] >= 10:
-                    cfg = self.definition['receiver_config']
-                    target_ch = _step(self.definition, self.state['step'])['instruments'][1]['retune_to']
-                    self.step2.cfg = RxConfig(target_ch, length=cfg['length'], sync=cfg['sync'], chip=cfg['chip'],
-                                              preset=cfg['preset'], min_dbm=cfg['min_dbm'])
-                    try:
-                        self.step2.ensure_receiving()
-                        self.state['retune'] = 'r2_on_ch21'
-                    except Exception as exc:
-                        self.state['retune'] = f'retune_failed: {exc}'
-                    self._save()
-                    return
+                self.state['monitor_error'] = f'{type(exc).__name__}: {exc}'
+                self.state['retune'] = 'monitor_failed_no_retune'
+                prev = self.state.get('alignment') or {}
+                self.state['alignment'] = {**prev, 'status': 'invalid', 'reason': 'alignment monitor failed: '
+                                           f'{type(exc).__name__}: {exc}', 'authorises_automatic_action': False}
+                self._save()
 
     def _automatic_finish(self):
         try:
@@ -287,8 +314,19 @@ class LiveExperiment:
                    'provenance': 'LIVE-UNVALIDATED', 'quality': {'integrity': integrity, 'evidence_sufficient': valid,
                    'coverage': segment.get('coverage'), 'loss': loss, 'complete': segment.get('complete')},
                    'first_observed': first, 'observed_classes': classes, 'clock': cap.get('clock'),
-                   'alignment': self.state.get('alignment') if cap2 is not None else None,
+                   'alignment': None,
                    'capture_cut': {'ok': cap.get('ok'), 'why': cap.get('why'), 'uncertainty_s': cap.get('now_uncertainty_s')}}
+            final = host_diag = None
+            if cap2 is not None:
+                frames2 = cap2.get('segments', {}).get('action', {}).get('frames', [])
+                try:
+                    final = DA.post_hoc(frames, frames2)
+                    host_diag = DA.host_coarse_diagnostic(frames, frames2) if frames and frames2 else \
+                        {'status': 'insufficient_evidence', 'reason': 'a receiver captured no frames'}
+                except Exception as exc:                # fail closed and visible
+                    final = {'format': 'hdng-alignment/2', 'status': 'invalid', 'authorises_automatic_action': False,
+                             'reason': f'post-hoc alignment failed: {type(exc).__name__}: {exc}'}
+            rec['alignment'] = final
             entry = self.session.add_capture(rec, lines)
             capture_id = entry['id']
             if cap2 is not None:
@@ -303,7 +341,7 @@ class LiveExperiment:
                                             'outcome': 'completed' if integrity2 else 'incomplete_evidence',
                                             'phase': sid, 'provenance': 'LIVE-UNVALIDATED',
                                             'quality': {'integrity': integrity2, 'coverage': seg2.get('coverage'), 'loss': loss2},
-                                            'clock': cap2.get('clock'), 'alignment': self.state.get('alignment'),
+                                            'clock': cap2.get('clock'), 'alignment': final,
                                             'first_observed': decode_line(lines2[0]) if lines2 else None}, lines2)
                 capture_id += '/' + entry2['id']
                 valid = valid and integrity2 and self.state.get('retune') == 'r2_on_ch21' and bool(lines2)
@@ -311,8 +349,12 @@ class LiveExperiment:
                    'signature': json.dumps(signature, sort_keys=True), 'reason': reason}
             if cap2 is not None:
                 run['alignment_evidence'] = {
-                    'format': 'hdng-alignment-evidence/1',
-                    'result': self.state.get('alignment'),
+                    'format': 'hdng-alignment-evidence/2',
+                    'result': final,
+                    'live_monitor_result': self.state.get('alignment'),
+                    'monitor_error': self.state.get('monitor_error'),
+                    'host_time_diagnostic': host_diag,
+                    'bounds': {'timestamp_error_us': DA.TIMESTAMP_ERROR, 'drift_bound_ppm': DA.DRIFT_BOUND},
                     'captures': [
                         {'id': entry['id'], 'lines_sha256': entry['lines_sha256']},
                         {'id': entry2['id'], 'lines_sha256': entry2['lines_sha256']},

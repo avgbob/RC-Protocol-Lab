@@ -1,0 +1,161 @@
+{
+ "question": "host receipt timing as an independent coarse reference (differential USB latency, buffering, OS scheduling, firmware polling, correlated delays)",
+ "transcripts": [
+  {
+   "transcript": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P050-20261220-042747/transcript.log",
+   "raw_lines": 2160,
+   "span_s": 583.9,
+   "host_clock_smallest_positive_steps_us": [
+    15000,
+    16000,
+    31000,
+    47000,
+    62000,
+    63000
+   ],
+   "rate_ppm_device_vs_host": 12.19,
+   "envelope_window_minima": 110,
+   "envelope_minima_scatter_us": {
+    "p5": -6354,
+    "p50": 9594,
+    "p95": 48157,
+    "min": -8934,
+    "max": 63254
+   },
+   "excess_delay_us": {
+    "p50": 31152,
+    "p90": 57092,
+    "p99": 67207,
+    "max": 74479
+   },
+   "lines_sharing_previous_host_time": 1592,
+   "batched_lines": 723
+  },
+  {
+   "transcript": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P051-20261220-053251/transcript.log",
+   "raw_lines": 5916,
+   "span_s": 1010.7,
+   "host_clock_smallest_positive_steps_us": [
+    15000,
+    16000,
+    46000,
+    47000,
+    62000,
+    63000
+   ],
+   "rate_ppm_device_vs_host": 10.15,
+   "envelope_window_minima": 520,
+   "envelope_minima_scatter_us": {
+    "p5": -6062,
+    "p50": 8008,
+    "p95": 49601,
+    "min": -11577,
+    "max": 1313723
+   },
+   "excess_delay_us": {
+    "p50": 32146,
+    "p90": 62623,
+    "p99": 1986000,
+    "max": 2674048
+   },
+   "lines_sharing_previous_host_time": 2979,
+   "batched_lines": 2955
+  },
+  {
+   "transcript": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P052-20261220-071813/transcript.log",
+   "raw_lines": 10856,
+   "span_s": 607.3,
+   "host_clock_smallest_positive_steps_us": [
+    16000,
+    46000,
+    47000,
+    62000,
+    63000,
+    78000
+   ],
+   "rate_ppm_device_vs_host": -8.96,
+   "envelope_window_minima": 312,
+   "envelope_minima_scatter_us": {
+    "p5": -5493,
+    "p50": 3709,
+    "p95": 37275,
+    "min": -9198,
+    "max": 636672
+   },
+   "excess_delay_us": {
+    "p50": 34320,
+    "p90": 63320,
+    "p99": 1400467,
+    "max": 1749605
+   },
+   "lines_sharing_previous_host_time": 7518,
+   "batched_lines": 7291
+  },
+  {
+   "transcript": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R1-20261220-100101/transcript.log",
+   "raw_lines": 51734,
+   "span_s": 2753.7,
+   "host_clock_smallest_positive_steps_us": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "rate_ppm_device_vs_host": -46.95,
+   "envelope_window_minima": 736,
+   "envelope_minima_scatter_us": {
+    "p5": -1800,
+    "p50": 17,
+    "p95": 7549603,
+    "min": -3086,
+    "max": 37383013
+   },
+   "excess_delay_us": {
+    "p50": 34695,
+    "p90": 91020,
+    "p99": 22090843,
+    "max": 38947895
+   },
+   "lines_sharing_previous_host_time": 0,
+   "batched_lines": 42159
+  },
+  {
+   "transcript": "hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/transcript.log",
+   "raw_lines": 26583,
+   "span_s": 1641.8,
+   "host_clock_smallest_positive_steps_us": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "rate_ppm_device_vs_host": -46.82,
+   "envelope_window_minima": 461,
+   "envelope_minima_scatter_us": {
+    "p5": -1845,
+    "p50": -79,
+    "p95": 5503116,
+    "min": -2795,
+    "max": 65427379
+   },
+   "excess_delay_us": {
+    "p50": 33769,
+    "p90": 67041,
+    "p99": 50656851,
+    "max": 67201035
+   },
+   "lines_sharing_previous_host_time": 0,
+   "batched_lines": 18873
+  }
+ ],
+ "cannot_establish": [
+  "the constant minimum transport delay of any receiver (unobservable from one clock pair)",
+  "the DIFFERENTIAL minimum delay of two receivers (no simultaneous two-receiver transcript exists)",
+  "whether two readers on one host share stalls (correlation) - needs a two-receiver session"
+ ],
+ "note": "single-receiver evidence; bounds the VARIATION of the envelope, not its constant part"
+}

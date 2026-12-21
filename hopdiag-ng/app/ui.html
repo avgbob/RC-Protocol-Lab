@@ -276,6 +276,35 @@ async function submitAcquire(){
 }
 async function sha256Bytes(buf){const d=await crypto.subtle.digest("SHA-256", buf);return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");}
 /* ---------------------------------------------------------------- generic guided experiment definitions */
+/* ---------------------------------------------------------------- two-receiver alignment (hdng-alignment/2) */
+const AL_TEXT={valid:"valid",conditional:"conditional (depends on unvalidated assumptions)",ambiguous:"ambiguous",insufficient_evidence:"insufficient evidence",invalid:"invalid",stale:"stale (no recent anchor)"};
+const AL_CLASS={valid:"b-ok",conditional:"b-warn",ambiguous:"b-warn",insufficient_evidence:"b-off",invalid:"b-bad",stale:"b-bad"};
+function alignTimelines(al){const obs=al.receivers_observed||[];const r1=obs[0]||{},r2=obs[1]||{};
+ if(r1.first_t_us==null||r2.first_t_us==null)return `<p class="small mut" data-align-timelines="none">No bind frames on ${r1.first_t_us==null?"receiver 1":"receiver 2"}: no timeline to draw.</p>`;
+ const accepted=["valid","conditional"].includes(al.status);const W=640,X0=110,X1=W-10;
+ const bar=(y,lo,hi,a,b,cls,title)=>{const sx=t=>X0+(X1-X0)*(t-lo)/Math.max(1,hi-lo);return `<rect class="${cls}" x="${sx(a).toFixed(1)}" y="${y}" width="${Math.max(2,sx(b)-sx(a)).toFixed(1)}" height="14"><title>${esc(title)}</title></rect>`;};
+ const span=(o)=>[o.first_t_us,o.last_t_us];const [a1,b1]=span(r1),[a2,b2]=span(r2);
+ const segs=(al.segments||[]).filter(x=>x.status==="anchored");
+ let row2=`<text x="4" y="62" class="small">receiver 2</text>${bar(50,a2,b2,a2,b2,"tl-obs","receiver-2 observations (own clock)")}<text x="${X0}" y="84" class="small mut">own clock: ${esc(((b2-a2)/1e6).toFixed(3))} s observed${accepted?"":" · not mapped onto receiver 1"}</text>`;
+ if(accepted){row2=`<text x="4" y="62" class="small">receiver 2</text>${bar(50,a1,b1,a2-al.offset_us,b2-al.offset_us,"tl-obs","receiver-2 observations mapped with the conditional offset")}${segs.map(x=>bar(50,a1,b1,x.validity_interval_us[0],x.validity_interval_us[1],"tl-val","mapped only inside this validity interval")).join("")}<text x="${X0}" y="84" class="small mut">mapped through ${segs.length} anchored segment(s) only; ${al.status==="conditional"?"conditional on unvalidated assumptions":"validated"}</text>`;}
+ return `<figure class="card" data-align-timelines="${accepted?"mapped":"separate"}"><figcaption class="small"><b>Receiver timelines</b> (${accepted?"receiver 2 drawn on receiver-1 time inside validity intervals only":"two independent clocks, not mapped"})</figcaption>
+ <svg viewBox="0 0 ${W} 92" width="100%" role="img" aria-label="receiver timelines"><style>.tl-obs{fill:var(--mut,#888);opacity:.45}.tl-val{fill:var(--warn,#b60);opacity:.8}</style>
+ <text x="4" y="22" class="small">receiver 1</text>${bar(10,a1,b1,a1,b1,"tl-obs","receiver-1 observations (own clock)")}${segs.map(x=>bar(10,a1,b1,x.validity_interval_us[0],x.validity_interval_us[1],"tl-val","anchored validity interval")).join("")}${row2}</svg></figure>`;}
+function alignView(al){if(!al)return `<p class="small mut" data-align-status="none">Alignment: not computed yet.</p>`;
+ const st=al.status||"invalid";const dr=al.drift||{status:"unavailable",reason:"not reported"};const v=al.validity||{intervals_us:[]};const ti=al.transmission_identity||{};const ae=al.alias_exclusion||{};
+ const off=["valid","conditional"].includes(st)&&al.offset_us!=null?`${esc(Math.round(al.offset_us))} ± ${esc(Math.round(al.offset_uncertainty_us))} µs (latest anchored segment; receiver-2 minus receiver-1)`:"unavailable";
+ const drift=dr.status==="bounded"?`bounded within ${esc(dr.ppm_interval[0])} … ${esc(dr.ppm_interval[1])} ppm over ${esc((dr.span_us/1e6).toFixed(2))} s (interval, no point estimate)`:`unavailable — ${esc(dr.reason||"")}`;
+ return `<section class="card" data-align-status="${esc(st)}"><h3>Two-receiver alignment</h3>
+ <p><span class="badge ${AL_CLASS[st]||"b-bad"}">${esc(AL_TEXT[st]||st)}</span> ${esc(al.reason||"")}</p>
+ <p><b>Automatic retune authorised:</b> ${al.authorises_automatic_action?"yes":"no"}${st==="conditional"?" — a conditional alignment never retunes the second receiver":""}. <b>Hardware-validated:</b> no.</p>
+ <dl class="kv"><dt>Packet identity</dt><dd>${esc((al.packet_identity||{}).shared_fingerprints??0)} shared fingerprint(s) (same bytes ≠ same transmission)</dd>
+ <dt>Transmission identity</dt><dd>${ti.established?`established for ${esc(ti.pairs)} pair(s) by ${esc(ti.basis)}`:"not established"}</dd>
+ <dt>Alias exclusion</dt><dd>${esc(ae.status||"none")}${ae.feasible_slot_shifts?` · feasible slot shifts ${esc(ae.feasible_slot_shifts.join(", "))}`:""}${ae.reason?` · ${esc(ae.reason)}`:""}</dd>
+ <dt>Clock offset</dt><dd data-align-offset>${off}</dd><dt>Drift</dt><dd data-align-drift>${drift}</dd>
+ <dt>Validity</dt><dd data-align-validity>${v.intervals_us.length?v.intervals_us.map(x=>`${esc(x[0])}–${esc(x[1])} µs`).join("; ")+" (receiver-1 clock, no extrapolation)":"none"}</dd>
+ <dt>Competing correspondences</dt><dd>${esc((al.competing_candidates||[]).length)}</dd></dl>
+ ${(al.conditions||[]).length?`<p class="small"><b>Conditional on unvalidated inputs:</b> ${al.conditions.map(c=>`${esc(c.input)} = ${esc(c.value)} (${esc(c.provenance)})`).join("; ")}</p>`:""}
+ ${alignTimelines(al)}${raw("alignment result",al)}</section>`;}
 async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);const {collections}=await api("collections");
  const key=`hdng-experiment-session-${id}`;let liveRef=localStorage.getItem(key);
  main.innerHTML=`<p><a href="#/">Collections</a> / Guided experiment</p><h2>${esc(d.subject)}</h2>
@@ -306,7 +335,7 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   <p><b>Recording:</b> ${v.phase==="recording"?"active":"inactive"} · <b>Remaining:</b> ${Math.ceil(v.remaining_seconds||0)} s · <b>Raw bytes:</b> ${v.reader_stats?.bytes??"unknown"} · <b>Disconnects:</b> ${v.reader_stats?.disconnects??"unknown"}</p>
   <p><b>Integrity and evidence:</b> ${esc(v.runs.length?`${v.runs.filter(x=>x.valid).length} valid of ${v.runs.length} captured; review each immutable capture for transport integrity and sufficiency`:"no completed capture")}</p>
   <p><b>Next:</b> ${esc(decision.state||"choose a step")} — ${esc(decision.reason||"")}</p>
-  ${v.retune?`<p>Second receiver: ${esc(v.retune)}. Alignment: ${esc(v.alignment?.status||"insufficient evidence")} — ${esc(v.alignment?.reason||"")}. Unique anchors: ${esc(v.alignment?.accepted_anchors?.length||0)}; competing offsets: ${esc(v.alignment?.competing_candidates?.length||0)}. Offset: ${esc(v.alignment?.offset_us??"unavailable")} ± ${esc(v.alignment?.offset_uncertainty_us??"unavailable")} µs; drift: unavailable. Receiver timelines remain independent outside the measured validity interval. Physical accuracy is unvalidated.</p>`:""}
+  ${v.retune?`<p><b>Second receiver:</b> ${esc(v.retune)}.</p>${v.monitor_error?`<div class="err" role="alert" data-monitor-error>Alignment monitor failed: ${esc(v.monitor_error)}. Receiver 2 was not retuned.</div>`:""}${alignView(v.alignment)}`:""}
   ${v.error?`<div class="err">${esc(v.error)}</div>`:""}
   <div class="row"><label for="exstep">Step</label><select id="exstep">${d.steps.map(x=>`<option value="${esc(x.id)}" ${x.id===(decision.step||v.step)?"selected":""}>${esc(x.id)}${x.optional?" (optional)":""}</option>`).join("")}</select>
   <label class="in"><input id="exopt" type="checkbox"> Opt in to an optional channel</label>
@@ -318,7 +347,8 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   <button class="dang" data-ex="stop" ${v.phase==="stopped"?"disabled":""}>Stop session and receiver</button>
   <button class="sec" data-ex="resume_connection" ${v.connected||v.phase==="stopped"?"disabled":""}>Reconnect instrument</button></div>
   ${v.assignment?`<div class="prompt" data-exprompt><p><b>Power-on order for this run: ${esc(v.assignment.order)}</b></p><div data-excard></div></div>`:""}
-  <p class="small">Completed runs: ${v.runs.map(x=>`${esc(x.step)}/${esc(x.order)} → ${esc(x.capture)} (${x.valid?"evidence usable":"incomplete evidence"})`).join("; ")||"none"}</p>`;
+  <p class="small">Completed runs: ${v.runs.map(x=>`${esc(x.step)}/${esc(x.order)} → ${esc(x.capture)} (${x.valid?"evidence usable":"incomplete evidence"})`).join("; ")||"none"}</p>
+  ${v.runs.filter(x=>x.alignment_evidence).map(x=>`<details class="card"><summary>Run ${esc(x.step)}/${esc(x.order)}: alignment evidence (${esc(x.alignment_evidence.result?.status||"none")})</summary>${alignView(x.alignment_evidence.result)}${x.alignment_evidence.host_time_diagnostic?raw("host receipt time (diagnostic only, not used)",x.alignment_evidence.host_time_diagnostic):""}</details>`).join("")}`;
   const exc=$("#exlive [data-excard]");if(exc)UPL.guide.card(exc,UPL.instr.fromExperimentStep(d,d.steps.find(x=>x.id===v.step)||{}),UPL.guide.txConfig(cid),{hideHeadline:true});
   $("#exlive").querySelectorAll("[data-ex]").forEach(btn=>btn.onclick=act(async()=>{const body={action:btn.dataset.ex};
    if(body.action==="choose"){body.step=$("#exstep").value;body.optional=$("#exopt").checked;}
