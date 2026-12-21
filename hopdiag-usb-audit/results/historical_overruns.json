@@ -1,0 +1,182 @@
+{
+ "f35bridge/hopdiag32/agent2/lab/bench-1217-act/raw_20261217_113546.log": {
+  "fw": "unknown",
+  "minutes": 3.5,
+  "O_records": 0,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {}
+ },
+ "f35bridge/hopdiag32/agent3/lab/bench-1217-act/raw_20261217_113930.log": {
+  "fw": "hopdiag 3.2-usb",
+  "minutes": 46.5,
+  "O_records": 323,
+  "abs_dev_ge_3000": [
+   [
+    822121,
+    5245
+   ],
+   [
+    822122,
+    -3755
+   ],
+   [
+    878671,
+    3377
+   ],
+   [
+    878672,
+    -3377
+   ]
+  ],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 423,
+   "txto_total": 173
+  }
+ },
+ "f35bridge/hopdiag32/agent4/lab/bench-1217-act/raw_20261217_122608.log": {
+  "fw": "hopdiag 3.2-usb",
+  "minutes": 5.7,
+  "O_records": 2,
+  "abs_dev_ge_3000": [
+   [
+    1040436,
+    3020
+   ],
+   [
+    1040437,
+    -3020
+   ]
+  ],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 425,
+   "txto_total": 174
+  }
+ },
+ "f35bridge/hopdiag32/fix1/lab/bench-1217-act/raw_20261217_112101.log": {
+  "fw": "hopdiag 3.2-usb",
+  "minutes": 12.9,
+  "O_records": 100,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 100,
+   "txto_total": 50
+  }
+ },
+ "f35bridge/hopdiag32/lab/bench-1217/raw_20261217_111802.log": {
+  "fw": "hopdiag 3.2-usb",
+  "minutes": 1.6,
+  "O_records": 0,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 0,
+   "txto_total": 0
+  }
+ },
+ "f35bridge/hopdiag33/lab/bench-1217-v33/raw_20261217_123440.log": {
+  "fw": "unknown",
+  "minutes": 1.4,
+  "O_records": 0,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {}
+ },
+ "f35bridge/hopdiag33/lab/bench-1217-v33/raw_20261217_123617.log": {
+  "fw": "hopdiag 3.3-usb",
+  "minutes": 109.9,
+  "O_records": 1403,
+  "abs_dev_ge_3000": [
+   [
+    163745,
+    5332
+   ],
+   [
+    163746,
+    -3748
+   ],
+   [
+    867696,
+    32443
+   ],
+   [
+    876592,
+    32441
+   ],
+   [
+    928952,
+    32442
+   ],
+   [
+    1047365,
+    32441
+   ]
+  ],
+  "timer2_revolution_events": [
+   {
+    "slot": 867696,
+    "dev_prev": 324,
+    "dev": 32443,
+    "sum": 32767
+   },
+   {
+    "slot": 876592,
+    "dev_prev": 327,
+    "dev": 32441,
+    "sum": 32768
+   },
+   {
+    "slot": 928952,
+    "dev_prev": 326,
+    "dev": 32442,
+    "sum": 32768
+   },
+   {
+    "slot": 1047365,
+    "dev_prev": 326,
+    "dev": 32441,
+    "sum": 32767
+   }
+  ],
+  "last_status": {
+   "ovr_total": 1404,
+   "txto_total": 700
+  }
+ },
+ "f35bridge/hopdiag34/lab/bench-1217-v34/raw_20261217_144341.log": {
+  "fw": "hopdiag 3.4-usb",
+  "minutes": 53.8,
+  "O_records": 48,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 49,
+   "txto_total": 96
+  }
+ },
+ "f35bridge/hopdiag341/host_r2/lab/bench-1217-v341/raw_20261217_160400.log": {
+  "fw": "hopdiag 3.4.1-usb",
+  "minutes": 45.5,
+  "O_records": 22,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 23,
+   "txto_total": 11
+  }
+ },
+ "f35bridge/hopdiag341/host_r3/lab/bench-1217-v341/raw_20261217_165010.log": {
+  "fw": "hopdiag 3.4.1-usb",
+  "minutes": 12.7,
+  "O_records": 0,
+  "abs_dev_ge_3000": [],
+  "timer2_revolution_events": [],
+  "last_status": {
+   "ovr_total": 23,
+   "txto_total": 11
+  }
+ }
+}
