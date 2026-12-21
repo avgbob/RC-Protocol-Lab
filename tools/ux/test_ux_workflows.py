@@ -195,7 +195,7 @@ def main():
                 d1 = page.locator("[data-p51card=D1]").inner_text()
                 check("Receiver number (RX)" in d1 and "08" in d1 and "Option" in d1, "P51 D1 shows EdgeTX RX and Option as settings")
                 check(page.locator("#stopbar").get_attribute("hidden") is not None, "RF stop bar hidden while no control run is active")
-                check(page.locator("header .st-rf").is_visible(), "P51 header states the page includes RF control")
+                check("RF control disabled" in page.locator("header").inner_text() and page.locator("#control").is_disabled(), "P51 header states the superseded RF control is disabled, matching the disabled button")
                 check(page.locator("#controlstop.btn-stop").count() == 1, "emergency RF stop uses the stop style")
 
                 # ---------------------------------------------------------------- resolutions

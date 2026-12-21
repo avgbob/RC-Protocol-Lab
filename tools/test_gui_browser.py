@@ -61,11 +61,14 @@ def main():
                 page.get_by_text("Repetitions are totals across both power-on orders.").wait_for()
                 assert page.get_by_text("three of four operational channels", exact=False).count() >= 1
                 assert page.locator("#exsecondary").is_visible()
+                for box in ("#simP", "#simM", "#simR", "#simF"):
+                    page.locator(box).check()
                 page.locator("#simconfirm").fill("I authorize a simulated aircraft-off A0 experiment")
                 page.get_by_role("button", name="Run simulation").click()
                 page.locator("#simstate").get_by_text("Evidence archive:").wait_for(timeout=12000)
                 assert "SIMULATED" in page.locator("#simstate").inner_text()
-                assert "review_before_aircraft_on" in page.locator("#simstate").inner_text()
+                assert "review_before_hardware" in page.locator("#simstate").inner_text()
+                assert "Apply confirmed by STATUS: true" in page.locator("#simstate").inner_text()
                 page.get_by_role("link", name="Collections").first.click()
                 page.get_by_role("link", name="P51 browser replay").click()
                 page.get_by_role("link", name="P51 R2 workflow").click()

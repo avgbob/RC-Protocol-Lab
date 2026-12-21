@@ -13,6 +13,10 @@ COPY = [
     "p51-v13/r2-research", "p51-v13/contributor-kit/vendor",
     "p51-v13/computer-control-bench", "p51-v13/computer_control_runner.py",
     "p51-v13/control_simulator.py", "p51-v13/control_experiment.py", "p51-v13/contributor_r2_analysis.py",
+    # protocol 1 (USBCTL1): model used by the GUI simulator, contract, CLI host tool, bench images (takeover, D5)
+    "hopdiag-usb-audit/tools/p51ctl_model.py", "hopdiag-usb-audit/CONTROL_PROTOCOL.md",
+    "hopdiag-usb-audit/FIRST_HARDWARE_TEST.md", "hopdiag-usb-audit/HARDWARE_VALIDATION_CHECKLIST.md",
+    "hopdiag-usb-audit/host", "hopdiag-usb-audit/fw/images",
 ]
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache")
 LAUNCH = """@echo off
@@ -35,9 +39,10 @@ README = """RC Protocol Lab GUI — review build
 
 Double-click Start-RC-Protocol-Lab.cmd. The browser opens locally on 127.0.0.1:8765.
 Python 3 is required; the application and bundled pyserial need no pip installation.
-For a hardware-free test, create a Collection, open its passive P51 transition study, and run the simulated computer-controlled A0 experiment. Its evidence is explicitly marked SIMULATED. Historical P51 R2 replay is also available.
+For a hardware-free test, create a Collection, open its passive P51 transition study, and run the simulated USB control experiment (protocol 1). It needs the four physical confirmations, applies a preset, confirms it from STATUS and confirms the revert after STOP. Its evidence is explicitly marked SIMULATED. Historical P51 R2 replay is also available.
 The P51 live recorder is read-only USB; its COM port opens only after the exact operator confirmation. EdgeTX and aircraft actions remain manual.
-The optional computer-control page uses a separate BENCH-ONLY UNVALIDATED image. It can send bind RF only after explicit aircraft-off authorization. Do not flash this image before operator review and timing validation.
+The older P51_CTRL_1 computer-control action is shown as unavailable: it is superseded (see p51-v13/computer-control-bench/SUPERSEDED.md).
+Protocol 1 bench tools for the first hardware test (aircraft off) are in hopdiag-usb-audit/host (Run-P51CTL.ps1) with the procedure in hopdiag-usb-audit/FIRST_HARDWARE_TEST.md. The USBCTL1 and TFIX1 images in hopdiag-usb-audit/fw/images are BENCH-ONLY and HARDWARE-UNVALIDATED.
 No production firmware is modified. Hardware behavior and Windows execution have not been validated by this Linux build.
 To test from a command prompt: Start-RC-Protocol-Lab.cmd --self-test
 """

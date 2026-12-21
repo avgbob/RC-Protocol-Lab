@@ -5,9 +5,9 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="appbar">
  <b class="brand">HOPDIAG-NG Collections</b>
- <span class="st st-ok" title="Capture sessions in Collections only configure a receiver and read captured data: no transmit, bind or replay. The separate P51 R2 workflow page contains a bench-only RF control experiment with its own authorization.">Sessions RECEIVE-ONLY</span>
+ <span class="st st-ok" title="Capture sessions in Collections only configure a receiver and read captured data: no transmit, bind or replay.">Sessions RECEIVE-ONLY</span>
  <span class="st st-idle" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline</span>
- <nav aria-label="Main"><a href="#/" data-nav="">Collections</a><a href="/p51">P51 R2 workflow <span class="st st-rf" title="This page contains a bench-only experiment that transmits A0 bind packets after explicit authorization">RF control</span></a><a href="#/caps" data-nav="caps">Capabilities</a><a href="#/hw" data-nav="hw">Hardware check</a><a href="/guide">Practice</a></nav>
+ <nav aria-label="Main"><a href="#/" data-nav="">Collections</a><a href="/p51">P51 R2 workflow</a><a href="#/caps" data-nav="caps">Capabilities</a><a href="#/hw" data-nav="hw">Hardware check</a><a href="/guide">Practice</a></nav>
  <span class="sp"></span><a id="runlink" href="#/run" class="st st-rec" hidden>Session running</a>
  <span class="ver" title="candidate, not hardware-validated">__VERSION__ (not HW-validated)</span>
 </header>
@@ -60,7 +60,7 @@ function hwView(){main.innerHTML=`<h2>Hardware check</h2>
 /* ---------------------------------------------------------------- home */
 async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
  const list=collections.filter(c=>showArch||!c.archived);
- main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying. <span class="small">The separate P51 R2 workflow page (header link) also contains a bench-only experiment that <b>does</b> transmit; it is marked <span class="st st-rf">RF control</span> and needs its own typed authorization.</span></div>
+ main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying. <span class="small">The separate P51 R2 workflow page lists a computer-control experiment; that live path is currently <b>disabled</b> (superseded, TAKEOVER-D2) and protocol-1 control is available only as a simulation.</span></div>
  <div class="row"><h2>Collections</h2><span class="sp"></span><label class="in small"><input type="checkbox" id="arch" ${showArch?"checked":""}> Show archived</label></div>
  ${list.length?`<div class="grid g2">${list.map(c=>`<article class="card"><div class="row"><h3><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></h3>${c.archived?'<span class="badge b-off">archived</span>':""}</div>
   <p class="mut small">${esc(c.description||"No description")}</p><p class="small">${c.sessions} session${c.sessions===1?"":"s"} · created ${esc(c.created.slice(0,10))}</p></article>`).join("")}</div>`
@@ -91,10 +91,12 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  <label for="exconfirm">Type: I approve receive-only capture on PORT (and SECOND_PORT if used)</label><input id="exconfirm" type="text" size="65" required>
  <p><button ${collections.length?"":"disabled"}>Connect and verify</button></p></form>
  <div id="exlive" aria-live="polite"></div></section>
- <section class="card"><h3>Simulated computer-controlled A0 experiment</h3><p class="small">No COM port, firmware, radio or aircraft is used. The host A0 workflow runs against a simulated USB transport and exports verified evidence.</p>
+ <section class="card"><h3>Simulated USB control experiment (protocol 1, USBCTL1)</h3><p class="small">No COM port, firmware, radio or aircraft is used. The shared protocol-1 host layer runs against the protocol model: open, ARM with the four physical confirmations, apply a preset, confirm it from STATUS, STOP, and confirm the revert. It then exports verified evidence. Simulated, not hardware evidence.</p>
  <form id="simstart"><label for="simcoll">Collection</label><select id="simcoll">${collections.filter(c=>!c.archived).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
- <label for="simbaseline">Logging-off baseline (s)</label><input id="simbaseline" type="number" min="1" max="60" value="1">
- <label for="simcapture">Logged A0 window (s)</label><input id="simcapture" type="number" min="1" max="60" value="1">
+ <label for="simpreset">Preset to apply</label><select id="simpreset">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${n===1?"selected":""}>RX0${n}</option>`).join("")}</select>
+ <label for="simbaseline">Armed baseline before apply (s)</label><input id="simbaseline" type="number" min="1" max="60" value="1">
+ <label for="simcapture">Hold after apply (s)</label><input id="simcapture" type="number" min="1" max="60" value="1">
+ <fieldset><legend>Physical prerequisites (required before every ARM)</legend><label class="in"><input type="checkbox" id="simP"> P: propellers removed</label> <label class="in"><input type="checkbox" id="simM"> M: motors disconnected</label> <label class="in"><input type="checkbox" id="simR"> R: aircraft restrained or unpowered</label> <label class="in"><input type="checkbox" id="simF"> F: transmitter failsafe checked</label></fieldset>
  <label for="simconfirm">Type: I authorize a simulated aircraft-off A0 experiment</label><input id="simconfirm" type="text" size="58">
  <p><button ${collections.length?"":"disabled"}>Run simulation</button> <button type="button" class="dang" id="simstop">Emergency stop simulation</button></p></form><div id="simstate" aria-live="polite"></div></section>`;
  async function refresh(){if(!liveRef)return;const [cid,sid]=liveRef.split("/");try{const v=await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`);const inst=v.instrument||{};const decision=v.decision||{};
@@ -129,13 +131,14 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  async function simRefresh(){const v=await api("control-simulator/status");const z=v.summary||{};
  $("#simstate").innerHTML=`<p><b>SIMULATED</b> · ${esc(v.status)} · ${v.active?"running":"idle"} · ${esc(v.session||"")}</p>
  ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}</p>
- <div class="grid g2"><div><b>Requested</b>${kv(z.requested)}</div><div><b>Effective (read back)</b>${kv(z.effective)}</div></div>
+ <div class="grid g2"><div><b>Requested</b>${kv(z.requested)}</div><div><b>Effective after STOP (from STATUS)</b>${kv(z.effective)}</div></div>
+ <p>Apply confirmed by STATUS: <b>${esc(String(z.apply?.effective_confirmed))}</b> · Revocations: ${esc((z.revocations||[]).join(", ")||"none")}</p>
  <p><b>Recording integrity</b></p>${kv(z.integrity)}<p>Next: ${esc(z.next?.id)} — ${esc(z.next?.why)}</p>${raw("Simulator summary",z)}
  <p>Evidence archive: <code>${esc(z.archive)}</code> · SHA-256 ${esc(z.archive_sha256)}</p>`:""}
  ${v.error?`<div class="err">${esc(v.error)}</div>`:""}`;
  $("#simstop").disabled=!v.active;}
  $("#simstart").onsubmit=act(async()=>{await api("control-simulator/start","POST",{collection:$("#simcoll").value,
-  baseline_seconds:Number($("#simbaseline").value),capture_seconds:Number($("#simcapture").value),confirm:$("#simconfirm").value});await simRefresh();});
+  baseline_seconds:Number($("#simbaseline").value),capture_seconds:Number($("#simcapture").value),preset:Number($("#simpreset").value),confirmations:{P:$("#simP").checked,M:$("#simM").checked,R:$("#simR").checked,F:$("#simF").checked},confirm:$("#simconfirm").value});await simRefresh();});
  $("#simstop").onclick=act(async()=>{await api("control-simulator/stop","POST",{});await simRefresh();});
  await refresh();await simRefresh();timer=setInterval(()=>{if(liveRef)refresh().catch(fail);simRefresh().catch(fail);},1000);}
 /* ---------------------------------------------------------------- capabilities */
