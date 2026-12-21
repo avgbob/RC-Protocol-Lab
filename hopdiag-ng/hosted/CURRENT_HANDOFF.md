@@ -1,6 +1,6 @@
 # Handoff for primary Claude — Phase 3
 
-Integration of takeover `fcb2b5e` (and the two later non-hosted commits at `b943927`) is recorded in [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). This file's older sections describe the branch before that merge. Compose CI on the parent `2c19b2f` is not CI for the merge.
+Integration of takeover `fcb2b5e`, then `b943927`, then `cedcc1c`, is recorded in [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). Actions run 50879160800 on `9af4726` succeeded. This file's older sections describe the branch before that merge.
 
 Branch `grok/hosted-platform-phase3` only. PR #6 was not updated and was not merged. `main`, `grok/hosted-protocol-lab`, and the takeover branch were not pushed by this work.
 

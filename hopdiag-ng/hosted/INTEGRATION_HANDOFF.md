@@ -2,7 +2,11 @@
 
 Branch `grok/hosted-platform-phase3` only. PR #6 was not updated and was not merged. `main`, `grok/hosted-protocol-lab`, and `claude/unified-protocol-lab-takeover` were not pushed.
 
-This file is the integration record. The phase 3 notes below it in `CURRENT_HANDOFF.md` still describe `2c19b2f` and earlier. Compose CI for the merge itself is not in this commit. A later note on this branch records the Actions run id for the exact SHA that was pushed. Do not treat the parent's green run as this merge.
+This file is the integration record. The phase 3 notes in `CURRENT_HANDOFF.md` still describe `2c19b2f` and earlier. Do not treat the parent's green run as this merge.
+
+Actions run [50879160800](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50879160800) on `9af4726150b9be05f7b091afdf2638fba1d685d1` succeeded. That SHA is the merge of takeover `cedcc1c` and does not contain this paragraph. Unit job `157045963860`, Compose job `157045962902`, Postgres job `157045962306`. It was `workflow_dispatch` because the `cedcc1c` merge does not touch the workflow path filter. The same workflow's push run [50879046174](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50879046174) on `df4a7cb` also succeeded; that SHA is an ancestor, not the tip.
+
+The commit after this paragraph rewrites only `review-packages/*/MANIFEST.json`. Hosted behavior does not change in that commit. `tools/build_review_packages.py --check` matches there. Because that commit is outside the workflow path filter, its Actions run is a separate `workflow_dispatch` on that exact SHA.
 
 | Ref | Commit | Role |
 | --- | --- | --- |
@@ -10,6 +14,7 @@ This file is the integration record. The phase 3 notes below it in `CURRENT_HAND
 | Takeover review head | `fcb2b5ea88789521dfda60c173262c14772aa942` | `takeover/PR6_INTEGRATION_REVIEW.md`. Verdict there: NOT INTEGRATED. |
 | Integration merge of `fcb2b5e` | `b6dd0578651b508556bd72da0f765708c952829d` | First parent `2c19b2f`, second parent `fcb2b5e`. |
 | Follow-up merge of `b943927` | `9626d6c9a78ab3c0c88a7d07aa6f20ee013776d5` | R-01 note and USBCTL3 resume only. No hosted code in that diff. |
+| Merge of takeover `cedcc1c` | `9af4726150b9be05f7b091afdf2638fba1d685d1` | R-02 through R-05 reproduction notes. No hosted files. Actions run 50879160800. |
 | PR #6 / phase 2 | `a9ab0480bb17d89a2c90b56412cd2cff3cfbcc18` | Not moved. |
 | Phase 1 | `55f414f9d0f5acd5e87f6c5315f8f33cfd2efb41` | Not moved. |
 | `main` | `45136b9` | Not moved. |

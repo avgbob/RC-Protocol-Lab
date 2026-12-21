@@ -1,6 +1,6 @@
 # Known limitations
 
-- The integration merge does not make the parent's Actions run apply to the merge commit. Until a run id is written for the pushed SHA, Compose CI for the merge has not been shown.
+- Actions run 50879160800 executed the merged tree at `9af4726`. A later commit that only rewrites review-package manifests does not change hosted behavior. SIGKILL during archive or restore is still not power loss.
 - `p51ctl_model.py` uses a Python 3.12 f-string. Python 3.10 cannot import it. The model and the firmware were not edited to hide that.
 - `server.py` exits if `HOSTED_DATABASE_URL` is set. The HTTP API does not speak PostgreSQL. `PostgresStore` covers evidence, quota, and jobs, not accounts, sessions, or audit. A sandbox run that skips `test_phase3_postgres.py` did not execute the DDL.
 - HS256 simulation is not Microsoft Entra ID and not Supabase Auth. It starts only when `HOSTED_IDENTITY_SIMULATION=1` and the issuer, audience, and secret are set. There is no JWKS and no RS256.

@@ -1,8 +1,10 @@
 # Test results
 
-## Integration merge, local sandbox, before Compose CI on the merge commit
+## Integration merge
 
-See [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). Docker was not installed. PostgreSQL was not contacted. No serial device was opened. No RF or firmware command was sent.
+Local sandbox notes are below. Docker was not installed here. The Compose and PostgreSQL execution record for the merged tree is Actions run [50879160800](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50879160800) on `9af4726150b9be05f7b091afdf2638fba1d685d1`: unit `157045963860`, compose `157045962902`, postgres `157045962306`, all success. That run is not a hardware test.
+
+See [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). PostgreSQL was not contacted on this machine. No serial device was opened. No RF or firmware command was sent.
 
 `test_hosted_api.py` passed on CPython 3.12.15, including the ported takeover negative block (deep JSON 400, export 413, stale lease failure, next job after a failed job, `/ux/` whitelist, separate Postgres overlay). `test_phase3_postgres.py` printed SKIP and exited 0 because `HOSTED_DATABASE_URL` was unset. That is not a PostgreSQL pass.
 
