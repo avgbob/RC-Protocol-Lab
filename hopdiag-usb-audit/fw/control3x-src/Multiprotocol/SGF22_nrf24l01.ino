@@ -108,7 +108,8 @@ static uint8_t p51_a1_unobserved;
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
 #define P51CTL_FW_ID "p51r2c3x"  // c3x r4 (r2: pending reply dropped at a new connection; r3: observed absence is a boundary;
-                                 // r4: a poll stops reading when a new connection begins during it). EXPERIMENTAL (not a candidate until reviewed): c2 + USB connection latch
+                                 // r4: a poll stops reading when a new connection begins during it;
+                                 // r5: the logger also ends its session at a new connection). EXPERIMENTAL (not a candidate until reviewed): c2 + USB connection latch
 // ---- c3x: USB connection latch (takeover/verification/RECONNECT_LATCH_C3X.md) --------------------------------------
 // libmaple calls the CDC interface-setup hook in the USB interrupt for every SET_CONTROL_LINE_STATE, right after it
 // stores the new DTR/RTS. The Maple serial class installs its own (bootloader reset: 1200 baud + DTR fall, "1EAF"),
@@ -340,6 +341,21 @@ static bool p51_service_body()
 		p51_window_reset(p51_w);
 		p51_was_recording = true;
 	}
+	#ifdef P51_USB_CONTROL
+	{	// c3x r5: a new USB connection (DTR rise, latched in the USB interrupt) ends the logger session exactly like an
+		// observed disconnect, even when no service call saw Serial false: the partial line is not continued to the new
+		// host (counted as partial loss) and output resumes with a SESSION marker whose leading '\n' ends any fragment.
+		static uint32_t log_gen;
+		const uint32_t g = p51ctl_usb_generation();
+		if(g != log_gen)
+		{	log_gen = g;
+			if(p51_connected)
+			{	if(p51_line_len && p51_line_kind == 0) { ++p51_partial_lost; ++p51_w.partial; }
+				if(p51_line_len && p51_line_kind == 1) p51_log_dropped += p51_line_count;
+				p51_line_len = p51_line_pos = 0;
+				p51_connected = false;
+				p51_session_reason = 0; } } }
+	#endif
 	if(!Serial)
 	{   // Keep queued records (drop-newest when full); they are reported after SESSION.
 		if(p51_connected)

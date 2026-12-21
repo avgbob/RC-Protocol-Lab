@@ -207,6 +207,37 @@ class Adversarial(unittest.TestCase):
         self.assertEqual(stale_seen(lk, 70), [71], "r1 sends the old HELLO's pending reply to the new host")
 
 
+def logger_after_fast_reconnect(elf):
+    """Old host takes only 7 bytes of a P line, then DTR falls and rises between two service calls. Returns the lines
+    the NEW host receives."""
+    m, u = module(elf=elf); m.raw = True
+    for _ in range(8): m.call_service()
+    m.e.out.clear()
+    for k in range(4): m.e.record(1, k, 2, 3)
+    m.e.tx_accept = 7; m.call_service(); m.e.out.clear()               # a partial P line went to the old host
+    u.line_state(0); u.line_state(1)                                    # fast reconnect, unseen by any service call
+    m.e.tx_accept = 64
+    for _ in range(8): m.call_service()
+    return [l for l in bytes(m.e.out).decode("latin-1").split("\n") if l.strip()]
+
+
+class LoggerBoundary(unittest.TestCase):
+    """Evidence-stream integrity (not control safety): r5 ends the logger session at a new connection."""
+
+    def test_E1_new_host_stream_starts_with_session_and_has_no_fragment(self):
+        lines = logger_after_fast_reconnect(A.elf)
+        self.assertTrue(lines and lines[0].startswith("P,") and ",SESSION," in lines[0], lines[:3])
+        self.assertEqual([l for l in lines if not l.startswith(("P,", "Z,"))], [], "no fragment of the old line")
+        self.assertTrue(any(",A0_SEND," in l or ",IDENT," in l for l in lines), "queued records still delivered")
+
+    def test_E2_r4_lacks_it(self):
+        """Negative control: r4 continues the old partial line to the new host and emits no SESSION marker."""
+        if not A.r4:
+            self.skipTest("--r4 not given")
+        lines = logger_after_fast_reconnect(A.r4)
+        self.assertTrue([l for l in lines if not l.startswith(("P,", "Z,"))] or not any(",SESSION," in l for l in lines), lines[:3])
+
+
 class Concurrency(unittest.TestCase):
     def test_C1_latch_at_every_instruction_of_a_discarding_and_reading_poll(self):
         """A DTR rise at each instruction boundary of a service call that is discarding stale bytes and reading new ones:
@@ -272,7 +303,7 @@ class Concurrency(unittest.TestCase):
 def main():
     global A
     ap = argparse.ArgumentParser()
-    ap.add_argument("--elf", required=True); ap.add_argument("--r1"); ap.add_argument("--nm", required=True)
+    ap.add_argument("--elf", required=True); ap.add_argument("--r1"); ap.add_argument("--r4"); ap.add_argument("--nm", required=True)
     A, rest = ap.parse_known_args()
     unittest.main(argv=[sys.argv[0]] + rest, verbosity=2)
 
