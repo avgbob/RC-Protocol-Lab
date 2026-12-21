@@ -32,7 +32,8 @@ That reduces the risk of shared blind spots but does not remove it. A re-run by 
 | IV-F009 | Experimental methodology | Original test assumptions (one service call per restart) | Confirmed |
 | IV-F010 | Timing or reliability (pre-existing) | MULTI scheduler: periods ≥ 16.384 ms | Confirmed (EMU), unchanged by TFIX1 |
 | IV-F011 | Compatibility | Takeover branch carries IV-F001 to IV-F003 | Confirmed (git) |
-| IV-F012 | Timing or reliability, suspected | Stale USB RX bytes across reconnect | Suspected (INF) |
+| IV-F012 | Timing or reliability | Stale USB RX bytes across reconnect | **Confirmed** (SRC libmaple + EMU, faithful stub; DTR-only reconnects). Fixed in takeover USBCTL2 (SELF-CHECK) |
+| IV-F015 | Experimental methodology | Emulator USB stub hid stale bytes (`data_available` = 0 without host) | Confirmed (SRC); fixed in `tools/iv_ctl_emu.py` |
 | IV-F013 | Compatibility | IV patch vs takeover host layer and fixtures | Checked: takeover suites pass; 2 firmware tests and `fw_vectors.json` encode the old replay semantics |
 | IV-F014 | Documentation discrepancy (mine) | Earlier "GUI does not use protocol" statement | Corrected: it was based on a stale remote ref |
 

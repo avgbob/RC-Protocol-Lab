@@ -1,5 +1,12 @@
 # DEVELOPER_ACTIONS (for the development session on `claude/unified-protocol-lab-takeover`)
 
+**Status 2026-12-21 (after takeover `f93d5fa`; SELF-CHECK, see SELFCHECK_USBCTL2_20261221.md):**
+- Done in takeover, by its own design: D-1 (USBCTL2 `5a45c491`), D-2, D-3, D-4a (validation U3b), D-4c (blank line + HELLO), D-5 (plan criteria now use the 1.5 ms guard), D-6 (`Reply.replay`), D-12.
+- Partly done: D-4b (STATUS every 100 ms under bind load, U4).
+- Open: D-7, D-8, D-11, D-13.
+- **D-10 (instrumented timing builds):** awaiting an operator decision.
+
+
 Affected commits: `ac04210` (origin) and its merge `757e9ca` on the takeover branch. Re-checked against takeover head `878127c`. The original image is blocked for hardware (`blocked/USBCTL1_510b8ec1_BLOCKED.md`). Acceptance of a replacement: `ELF=<candidate> sh run_regression.sh` (standalone; REPRODUCTION.md).
 
 | ID | Action | Finding | Priority |

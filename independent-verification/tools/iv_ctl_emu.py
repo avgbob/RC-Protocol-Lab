@@ -68,7 +68,10 @@ class Fw:
         p, n = uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R1); k = min(n, len(self.inbuf))
         uc.mem_write(p, bytes(self.inbuf[:k])); del self.inbuf[:k]; return k
 
-    def _avail(self, uc): return len(self.inbuf) if self.host else 0
+    # libmaple usb_cdcacm_data_available() is the ring count with NO host/DTR condition (usb_cdcacm.c:447, board
+    # 1.3.1). The earlier stub returned 0 without a host, which hid stale bytes from any drain (found 2026-12-21,
+    # SELF-CHECK continuation; same error in hopdiag-usb-audit/tools/emu_service.py).
+    def _avail(self, uc): return len(self.inbuf)
 
     def w8(self, n, v): self.u.mem_write(self.sym[n], bytes([v & 0xFF]))
     def r8(self, n): return self.u.mem_read(self.sym[n], 1)[0]

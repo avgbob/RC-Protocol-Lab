@@ -28,6 +28,18 @@ class Findings(unittest.TestCase):
     def fw(self): return Fw(A.elf)
 
     @defect
+    def test_F012_stale_input_never_runs_and_new_host_is_served(self):
+        """IV-F012: a line left in the CDC ring by a vanished host must not execute after a DTR-only reconnect,
+        and the new host's first lines must (libmaple-faithful USB stub)."""
+        f = self.fw(); armed_pending(f); f.send(frame("5 STOP")); f.service(3); f.replies()
+        f.send(frame("6 ARM n2 60 PMRF"))                     # old host wrote, then vanished before it was read
+        f.host = False; f.service(4)
+        f.host = True; f.send(frame("1 HELLO") + frame("2 CAPS")); f.service(6)
+        codes = [r["code"] for r in f.replies()]
+        self.assertFalse(any(c.startswith("ARMED") for c in codes), codes)
+        self.assertIn("SESSION", codes); self.assertTrue(any(c.startswith("CAPS;") for c in codes), codes)
+
+    @defect
     def test_F001_revocation_before_restart_causes_no_restart(self):
         """CONTROL_PROTOCOL.md s3: 'An APPLY whose restart has not yet happened is cancelled without any restart.'"""
         for rev in ("STOP", "DISARM", "HELLO"):
