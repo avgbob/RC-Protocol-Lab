@@ -36,3 +36,17 @@
 | P-2 | R2 preset table (RX00–RX09) differs between source and image | Not applicable | Confirmed absent: the image's `p51_configs` (0x08010cae, 70 bytes) matches the source row for row | BIN |
 
 No HW-NEW evidence exists. Every hardware statement above is historical, from the F-35 bench on 2026-12-17.
+
+## Status in the new BENCH-ONLY images (offline evidence only; no hardware)
+
+| ID | USBCTL1 (`510b8ec1`, R2 + control) | TFIX1 (`b3be0d35`, R2 + timer correction) | Evidence |
+|---|---|---|---|
+| S-1 lost compare | Confirmed present (scheduler unchanged by design) | Confirmed absent in compiled code under emulation: 0 of 288 sub-tick offsets, 0 of 2,604 injected delays, 0 wraparound cases. R2's compiled loop() loses the compare in 34 of 288 offsets and 508 of 2,604 delays | EXE `test_timer_fix.py` (Unicorn + TIMER2 model); BIN instruction order |
+| S-3 work in the RF callback | Confirmed absent: only `SGF22_init()` and `p51_service()` differ from R2; `SGF22_callback()` and `loop()` identical | Not applicable | EXE `test_phase_i.py` (layout-normalised ELF diff) |
+| T-1 seq reuse acknowledged falsely | Confirmed absent (`SEQ_REUSED`) | Not applicable | EXE (firmware core, model, compiled code) |
+| T-2 framing errors with seq 0 | Confirmed absent (seq echoed) | Not applicable | EXE |
+| T-3 no disconnect watchdog | Confirmed absent (2 s link, USB, lease, option, TX, bind) | Not applicable | EXE, including compiled code |
+| T-4 no identity in acks | Confirmed absent (fw, exp, cfg, s, e) | Not applicable | EXE |
+| R-3 USB-started RF | Confirmed absent outside the existing protocol restart, which runs only after option 2, ARM with PMRF, VALIDATE and APPLY with a matching hash; BIND is `UNSUPPORTED` | Not applicable | EXE |
+| R-4 USB throttle | Confirmed absent (no channel code changed: `SGF22_callback()` identical) | Not applicable | EXE |
+| R-5 live hop or timing changes | Confirmed absent (presets RX00–RX09 only, at restart) | Not applicable | EXE |

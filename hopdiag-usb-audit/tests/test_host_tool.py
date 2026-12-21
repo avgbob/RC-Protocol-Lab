@@ -21,5 +21,15 @@ class HostTool(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
 
 
+class WrapSignature(unittest.TestCase):
+    def test_detects_one_period_late(self):
+        sys.path.insert(0, str(ROOT / "host")); import p51ctl_host as H
+        P = lambda t, ev: f"P,1,{t},{ev},0,0,0,"
+        ls = [P(0, "EPOCH")] + [P(i * 15910 + (32768 if i >= 5 else 0), "A0_SEND") for i in range(10)]
+        self.assertEqual(H.wrap_events(ls)["A0_SEND"]["one_period_late"], 1)
+        ls = [P(0, "EPOCH")] + [P(i * 15910 + (2 * 15910 if i >= 5 else 0), "A0_SEND") for i in range(10)]   # a dropped record
+        self.assertEqual(H.wrap_events(ls)["A0_SEND"]["one_period_late"], 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

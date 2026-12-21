@@ -2,6 +2,8 @@
 
 Nothing here has been run, and no item may be reported as validated without the listed measurement.
 
+The executable first step is `FIRST_HARDWARE_TEST.md`. It covers H0, H4 (service_max_us from LOG_TIMING), H5, H6 (link watchdog), lease expiry and H8 (aircraft off, so the throttle is not exercised). H2 and H3 are now offline facts: the compiled-out images equal R2, and only `SGF22_init()` and `p51_service()` differ in the control image.
+
 **Bench:** IRX4 Plus, EdgeTX radio, P-51 restrained, propellers off, motors disconnected. Transmit only on the bench.
 
 | # | Check | Measurement | Pass |

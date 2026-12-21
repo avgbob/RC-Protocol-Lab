@@ -1,44 +1,36 @@
 # Handoff to the GUI developer (Codex)
 
-Do not merge this branch into the GUI branch without explicit authorisation. Everything here is offline.
+Do not merge this branch into the GUI branch without explicit authorisation. Nothing here has been validated on hardware.
 
-## Safe to reuse
-- The line framing `<seq> <VERB> [ARGS]*XX` (XOR checksum, uppercase hex on send).
-- The intake limits: 63-character lines, one line per service call.
-- The HOPDIAG host-tool parsing of `Z,` ack lines and `J,` status lines (`tools/hopdiag_host/*`) as a starting point.
-- R2's log records (`SESSION`, `EPOCH`, window counters) as the GUI's session and epoch source.
+## Build the GUI adapter against one contract
+- **Specification:** `CONTROL_PROTOCOL.md`, protocol 1. It covers grammar, verbs, codes, error order, the configuration semantics (tx/req/pend/eff/act), the hash rule, the lifecycle, versions and reserved verbs.
+- **Simulator:** `tools/p51ctl_model.py` (`Module`). It is pure Python and has no dependencies. It is a second implementation that agrees byte for byte with the firmware core over 3,000 random streams (`tests/test_model_vs_firmware.py`). Use it as the GUI's offline device; do not write another.
+- **Fixtures:** `tests/fw_vectors.json`, generated from the firmware core. Your adapter's parser must reproduce them (`tests/test_model_fixtures.py` shows how).
+- **Reference host:** `host/p51ctl_host.py` shows framing, reply matching by seq, unsolicited `Z,0,...` lines, interleaved `P,` log lines, keep-alive and STOP on exit.
 
-## Reuse with changes (see INTEGRATION_DESIGN.md §1)
-- Duplicate handling must not assume the HOPDIAG behaviour. A reused seq with different text now gets `ERR,SEQ_REUSED`, not a false OK.
-- Framing errors now echo the seq.
-- Every ack carries `fw`, `exp`, `cfg`, `s` and `e`. The GUI must check `fw` and `cfg` on every ack.
+## Rules the GUI must follow
+- On connect, send HELLO, then CAPS. Refuse to arm if `p` is greater than 1. Ignore unknown `;key=value` and `,key=value` items.
+- Check `fw` and `cfg` on every reply.
+- Show tx, req, pend, eff and act separately (from STATUS).
+- Ask four physical confirmations (P propellers off, M motors disconnected, R restrained, F failsafe checked) before every ARM.
+- Send a PING at least every 500 ms while armed: the link watchdog revokes after 2 s.
+- Never retry APPLY automatically. A missing reply is "unknown"; read STATUS.
+- Keep STOP visible at all times. Send STOP on close, error or loss of focus while armed.
+- Treat `Z,0,OK,REVOKED_*` as authoritative and re-read STATUS.
+- Option 2 at the radio is required. Moving it off 2 is the transmitter's veto.
 
-## Must not reuse
-- In-callback service.
+## Do not reuse from HOPDIAG
+- The in-callback service.
 - INIT and INIT AUTO.
 - Control-surface overrides.
 - ROW, SR and TMAP.
 - BIND and IDENT3 from USB.
-- Any verb that changes throttle, channels, identity or hop order outside the reviewed presets.
-- 0x26 or any non-table P-51 parameter.
+- Any verb that changes throttle, channels, identity or hop order outside reviewed presets.
+- 0x26.
+
+## Coming later (reserved, `ERR,UNSUPPORTED` in protocol 1)
+`LOG`, `PARAM` (the 11 research parameters), `EXP` (automated aircraft-off runs) and `BIND START|STOP`. See CONTROL_PROTOCOL.md §6–7. Design the GUI so these appear as capabilities discovered from CAPS/VERBS, not as hard-coded screens.
 
 ## Corrections to earlier statements
-- Phase 7 said "no receiver model exists". Source-derived **Bayang-family** models (Silverware, LiteSilverware, RX_Bayang_Servo) exist, and their sources are now preserved (`receiver-sources/`). There is still no SGF22/P-51 receiver model.
-- The TIMER2 lost compare is not R2-specific. It is compiled into every HOPDIAG image and V11REF, and probably occurred on hardware in HOPDIAG 3.3 (4 events in 110 min).
-
-## Contract and tests
-- `tests/vectors.json` holds input and expected ack lines from the reference model.
-- The GUI's parser and the future firmware must both reproduce them.
-- `tests/test_p51ctl_model.py` documents the behaviour behind every Phase H requirement.
-
-## GUI behaviour required
-See INTEGRATION_DESIGN.md §6. In short:
-- separate EdgeTX, computer, pending, active and effective values;
-- four physical confirmations before ARM;
-- PING at least every 500 ms while armed;
-- STOP always visible;
-- no automatic APPLY retries;
-- unknown is not the same as failed.
-
-## Hardware validation
-`HARDWARE_VALIDATION_CHECKLIST.md` (nothing executed).
+- Phase 7: Bayang-family receiver models exist (`receiver-sources/`); there is no SGF22/P-51 receiver model.
+- The TIMER2 lost compare is compiled into every HOPDIAG image, V11REF and R2. The R2 machine code reproduces it in emulation, and TFIX1 removes it in emulation. Neither has been checked on hardware.

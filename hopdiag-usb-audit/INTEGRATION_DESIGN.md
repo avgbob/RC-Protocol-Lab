@@ -1,6 +1,14 @@
 # Minimal optional computer control for R2: design, parameters, authorisation, GUI specification (Phases F, G, H)
 
-**Status: design only.** No firmware has been changed or built.
+**Status: implemented (with the changes below) as USBCTL1 protocol 1.** Where this design and `CONTROL_PROTOCOL.md` differ, `CONTROL_PROTOCOL.md` and the firmware are authoritative.
+
+The implementation changed four things against this design:
+- reply codes: `REQUESTED_RXnn`, `APPLIED_RXnn`;
+- every reply has a `*XX` checksum;
+- the configuration hash is FNV-1a-32 over the preset row, not SHA-256;
+- APPLY takes effect through the existing protocol restart.
+
+The reference model and its vectors described below were replaced by `tools/p51ctl_model.py` (now a second implementation, checked byte for byte against the firmware) and `tests/fw_vectors.json`.
 
 The executable reference model is `tools/p51ctl_model.py`. It is checked by `tests/test_p51ctl_model.py` (14 tests). Its shared vectors in `tests/vectors.json` are the contract for the firmware and for the GUI.
 

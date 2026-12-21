@@ -1,8 +1,25 @@
 # HOPDIAG USB-control regression audit and integration readiness
 
-Offline audit. No hardware was flashed and no RF was transmitted. R2 is unchanged.
+Offline audit, then a minimal implementation. No hardware was flashed and no RF was transmitted. R2 is unchanged.
 
-    GCC_BIN=<xpack bin> sh hopdiag-usb-audit/run_all.sh     # 36 offline tests
+    GCC_BIN=<xpack bin> BOARD=<STM32F1/1.3.1> sh hopdiag-usb-audit/run_all.sh     # 80 offline tests
+
+## Second round: implementation (see DEVELOPMENT_STATUS.md)
+
+| Item | File |
+|---|---|
+| Protocol 1 contract | CONTROL_PROTOCOL.md |
+| Control firmware (source tree, core header) | fw/control-src/Multiprotocol/P51_usb_control.h, SGF22_nrf24l01.ino (P51_USB_CONTROL) |
+| Timer correction (separate tree) | fw/timerfix-src/Multiprotocol/Multiprotocol.ino (P51_TIMER_FIX) |
+| Builds | fw/build_variants.py; images in fw/images/{ctl-on,tfix} with provenance |
+| Python second implementation | tools/p51ctl_model.py |
+| Executable harnesses | harness/p51ctl_harness.cpp, tools/emu_service.py, tools/emu_scheduler.py, tools/elf_fndiff.py |
+| Tests | tests/test_p51ctl_firmware.py, test_model_vs_firmware.py, test_model_fixtures.py, test_phase_i.py, test_timer_fix.py, test_release_images.py, test_host_tool.py |
+| Fixtures | tests/fw_vectors.json |
+| Host tool (Windows/Linux) | host/p51ctl_host.py, host/Run-P51CTL.ps1 |
+| First hardware test and R2 recovery | FIRST_HARDWARE_TEST.md |
+
+## First round: audit
 
 | # | Deliverable | File |
 |---|---|---|
@@ -16,9 +33,9 @@ Offline audit. No hardware was flashed and no RF was transmitted. R2 is unchange
 | 8 | USB transport audit | audit §5; tests/test_hopdiag_host_protocol.py |
 | 9 | Radio-state audit | audit §6 |
 | 10 | Automated tests | tests/ (4 files); run_all.sh |
-| 11 | Differential results | audit §7: A vs B done; C to E not executed |
+| 11 | Differential results | audit §7 (A vs B); C to E done offline on compiled code in round 2 (results/phase_i_*.json) |
 | 12 | Integration design | INTEGRATION_DESIGN.md; tools/p51ctl_model.py |
-| 13 | Minimal patches | None justified yet (design §1; the scheduler fix needs a separate commit and build) |
+| 13 | Minimal patches | Round 2: USBCTL1 control and TFIX1, as separate trees, commits and images |
 | 14 | GUI command and capability specification | INTEGRATION_DESIGN.md §6; tests/vectors.json |
 | 15 | Hardware validation checklist | HARDWARE_VALIDATION_CHECKLIST.md |
 | 16 | Codex handoff | CODEX_HANDOFF.md |

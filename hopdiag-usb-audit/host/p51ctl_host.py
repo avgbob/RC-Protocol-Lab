@@ -4,6 +4,8 @@
     python p51ctl_host.py --port COM5 probe                 read-only: identity, capabilities, status
     python p51ctl_host.py --port COM5 first-test            the first bench procedure (FIRST_HARDWARE_TEST.md)
     python p51ctl_host.py --selftest first-test             the same procedure against the protocol model, no hardware
+    python p51ctl_host.py --port COM5 capture --seconds 600  passive: record the log of ANY R2-family image (R2, TFIX1,
+                                                             USBCTL1) and summarise LOG_TIMING / LOG_COUNTS; sends nothing
 
 Every byte received is written to a capture file (p51ctl_capture_<time>.log) and a JSON report is written next to
 it. The tool never sends a command that changes RF configuration without the four operator confirmations, and it
@@ -202,16 +204,43 @@ def first_test(h, auto):
     return steps
 
 
+def wrap_events(p_lines):
+    """Consecutive A0_SEND / A1_SEND records whose spacing exceeds the typical spacing by one TIMER2 period
+    (32,768 us +/- 300): the signature of a lost compare. The record tick is micros() (SysTick), independent of TIMER2.
+    The late_max_us metric of R2 does not show these (it is computed from the 16-bit timer difference)."""
+    out = {}
+    for ev in ("A0_SEND", "A1_SEND"):
+        ticks = [int(l.split(",")[2]) for l in p_lines if l.split(",")[3] in (ev, "EPOCH")]
+        kinds = [l.split(",")[3] for l in p_lines if l.split(",")[3] in (ev, "EPOCH")]
+        d = [(b - a) & 0xFFFFFFFF for a, b, ka, kb in zip(ticks, ticks[1:], kinds, kinds[1:]) if ka == ev and kb == ev]
+        if not d: out[ev] = {"intervals": 0}; continue
+        med = sorted(d)[len(d) // 2]
+        out[ev] = {"intervals": len(d), "median_us": med, "one_period_late": sum(1 for x in d if abs(x - med - 32768) <= 300)}
+    return out
+
+
+def capture(h, seconds):
+    """Passive recording. LOG_TIMING: a=service_max_us b=service_p99_us c=late_max_us."""
+    h.pump(seconds)
+    t = [l.split(",") for l in h.p_lines if l.split(",")[3] == "LOG_TIMING"]
+    m = [l.split(",") for l in h.p_lines if l.split(",")[3] == "LOG_METRICS"]
+    return {"seconds": seconds, "p_lines": len(h.p_lines), "bad_lines": h.bad, "reports": len(t),
+            "service_max_us": max((int(f[4]) for f in t), default=None), "service_p99_us_max": max((int(f[5]) for f in t), default=None),
+            "late_max_us": max((int(f[6]) for f in t), default=None), "timer2_wrap_signature": wrap_events(h.p_lines),
+            "option_values_seen": sorted({int(f[6]) for f in m})}
+
+
 def main():
     ap = argparse.ArgumentParser(); g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--port"); g.add_argument("--selftest", action="store_true")
-    ap.add_argument("action", choices=["probe", "first-test"]); ap.add_argument("--out", default=".")
+    ap.add_argument("action", choices=["probe", "first-test", "capture"]); ap.add_argument("--out", default=".")
+    ap.add_argument("--seconds", type=float, default=60)
     a = ap.parse_args()
     stamp = time.strftime("%Y%m%d_%H%M%S"); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     port = ModelPort() if a.selftest else SerialPort(a.port)
     h = Host(port, out / f"p51ctl_capture_{stamp}.log")
     try:
-        res = probe(h) if a.action == "probe" else first_test(h, auto=a.selftest)
+        res = probe(h) if a.action == "probe" else capture(h, a.seconds) if a.action == "capture" else first_test(h, auto=a.selftest)
     except KeyboardInterrupt:
         res = {"aborted": True}
     finally:

@@ -1,0 +1,47 @@
+[
+ {
+  "variant": "r2",
+  "binary": "P51_R2_REBUILD.bin",
+  "bytes": 63060,
+  "sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+  "headroom": 57748,
+  "define": null,
+  "source": "p51-v13/buildsrc/Multiprotocol"
+ },
+ {
+  "variant": "ctl-off",
+  "binary": "P51_R2_CTL_COMPILED_OUT.bin",
+  "bytes": 63060,
+  "sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+  "headroom": 57748,
+  "define": null,
+  "source": "hopdiag-usb-audit/fw/control-src/Multiprotocol"
+ },
+ {
+  "variant": "ctl-on",
+  "binary": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+  "bytes": 67716,
+  "sha256": "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc",
+  "headroom": 53092,
+  "define": "#define P51_USB_CONTROL",
+  "source": "hopdiag-usb-audit/fw/control-src/Multiprotocol"
+ },
+ {
+  "variant": "tfix-off",
+  "binary": "P51_R2_TFIX_COMPILED_OUT.bin",
+  "bytes": 63060,
+  "sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+  "headroom": 57748,
+  "define": null,
+  "source": "hopdiag-usb-audit/fw/timerfix-src/Multiprotocol"
+ },
+ {
+  "variant": "tfix",
+  "binary": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+  "bytes": 63076,
+  "sha256": "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b",
+  "headroom": 57732,
+  "define": "#define P51_TIMER_FIX",
+  "source": "hopdiag-usb-audit/fw/timerfix-src/Multiprotocol"
+ }
+]
