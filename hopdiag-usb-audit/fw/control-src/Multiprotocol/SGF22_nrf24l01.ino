@@ -95,6 +95,32 @@ static bool p51_off_pending;
 static uint8_t p51_skip_late;           // ignore lateness of the first callback after protocol init
 // Passive A1 completion: index of the A1 whose TX_DS has not been observed yet (0 = none)
 static uint8_t p51_a1_unobserved;
+#ifdef P51_USB_CONTROL
+// Optional computer control (P51_usb_control.h). Runs only from p51_service() in loop() idle time, never in the
+// RF callback. Its only RF effect: the existing protocol restart (as an EdgeTX receiver-number change) with a
+// preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
+extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
+extern "C" uint32 usb_cdcacm_data_available(void);
+#define P51CTL_FW_ID "p51r2c1"
+static uint32_t p51ctl_now_ms() { return millis(); }
+static uint8_t p51ctl_option() { return option; }
+static uint8_t p51ctl_edgetx_preset() { return RX_num; }
+static bool p51ctl_binding() { return IS_BIND_IN_PROGRESS; }
+static bool p51ctl_host_present() { return Serial; }
+static int p51ctl_read_byte() { if(!Serial || !usb_cdcacm_data_available()) return -1; uint8_t c; usb_cdcacm_rx(&c, 1); return c; }
+static bool p51ctl_preset_row(uint8_t i, uint8_t row[7])
+{
+	if(i >= sizeof(p51_configs) / sizeof(p51_configs[0])) return false;
+	const P51_Config &c = p51_configs[i];
+	row[0] = c.high; row[1] = c.low; row[2] = c.a1_count; row[3] = c.listen; row[4] = c.stock_grid; row[5] = c.reconnect; row[6] = c.cold_a1;
+	return true;
+}
+static uint16_t p51ctl_epoch() { return p51_epoch; }
+#include "P51_usb_control.h"
+static bool p51ctl_ready;
+static uint32_t p51ctl_restart_count;
+static void p51ctl_ensure() { if(!p51ctl_ready) { p51ctl::init(); p51ctl_ready = true; } }
+#endif
 // EdgeTX SGF22 option 0 records; option 1 suppresses event recording.
 static bool p51_recording() { return option != 1; }
 static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, const uint8_t *raw = 0, uint8_t raw_len = 0)
@@ -165,10 +191,37 @@ static uint16_t p51_p99_us(const P51_Window &w)
 static bool p51_service_body();
 // Called only from the main loop with a guarded interval before the RF callback.
 // The event queue is never formatted or sent to USB inside an RF callback.
+#ifdef P51_USB_CONTROL
+// 0 nothing, 1 input processed, 2 a reply chunk was sent (the logger is skipped for this call to bound its cost)
+static uint8_t p51_ctl_service()
+{
+	p51ctl_ensure();
+	uint8_t r = p51ctl::poll() ? 1 : 0;
+	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on) { CHANGE_PROTOCOL_FLAG_on; ++p51ctl_restart_count; }
+	if(!Serial) { p51ctl::out_drop(); return r; }
+	const char *p;
+	const uint8_t avail = p51ctl::out_avail(p);
+	if(avail && !p51_line_len && (p51_connected || !p51_recording()))
+	{   // replies go between log lines, never inside one
+		const uint8_t chunk = avail > 64 ? 64 : avail;
+		const uint32_t sent = usb_cdcacm_tx((const uint8_t*)p, chunk);
+		const uint8_t accepted = sent > chunk ? chunk : sent;
+		p51ctl::out_consume(accepted);
+		p51_w.usb_bytes += accepted;
+		return 2;
+	}
+	return r;
+}
+#endif
 void p51_service()
 {
 	const uint16_t t0 = TCNT1;
+	#ifdef P51_USB_CONTROL
+		const uint8_t ctl = p51_ctl_service();
+		const bool worked = ctl == 2 ? true : (p51_service_body() || ctl);
+	#else
 	const bool worked = p51_service_body();
+	#endif
 	const uint16_t us = (uint16_t)(TCNT1 - t0) >> 1;  // calls are far below the 32.7 ms wrap
 	if(us > p51_w.service_max_us) p51_w.service_max_us = us;
 	if(worked)
@@ -731,7 +784,13 @@ static void __attribute__((unused)) F35_initialize_identity()
 	#ifdef P51_DIAG_USB
 		// As in f192b16 F35_select_identity, the radio receiver number
 		// selects the complete identity before CRC and hop derivation.
+		#ifdef P51_USB_CONTROL
+			p51ctl_ensure();
+			const uint8_t p51_preset = p51ctl::init_preset(RX_num, IS_BIND_IN_PROGRESS);
+			p51_config = p51_configs[p51_preset < sizeof(p51_configs) / sizeof(p51_configs[0]) ? p51_preset : 0];
+		#else
 		p51_config = p51_configs[RX_num < sizeof(p51_configs) / sizeof(p51_configs[0]) ? RX_num : 0];
+		#endif
 		rx_tx_addr[1] = p51_config.high;
 		rx_tx_addr[3] = p51_config.low;
 	#endif
