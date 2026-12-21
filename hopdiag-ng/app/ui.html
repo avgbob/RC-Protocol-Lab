@@ -16,10 +16,14 @@
 <script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script>
 <script>
 "use strict";
-const TOKEN="__TOKEN__";const HOSTED=("__HOSTED__"==="1");const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null;
+const TOKEN="__TOKEN__";const AUTH="__AUTH__";const HOSTED=("__HOSTED__"==="1");const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null,CSRF="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(path,method="GET",body){const r=await fetch("/api/"+path,{method,headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
- const j=await r.json().catch(()=>({error:"bad answer"}));if(!r.ok)throw new Error(j.error||r.statusText);return j;}
+function authHeaders(){const headers={"Content-Type":"application/json"};if(TOKEN)headers["X-HDNG-Token"]=TOKEN;if(CSRF)headers["X-CSRF-Token"]=CSRF;return headers;}
+async function api(path,method="GET",body){const r=await fetch("/api/"+path,{method,credentials:"same-origin",headers:authHeaders(),body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({error:"bad answer"}));if(r.status===401 && HOSTED && AUTH==="local"){await showLogin();throw new Error(j.error||"sign in required");}if(!r.ok)throw new Error(j.error||r.statusText);return j;}
+function showLogin(){if(document.getElementById("login"))return Promise.resolve();return new Promise(resolve=>{main.innerHTML=`<form id="login" class="card"><h2>Sign in</h2><p>Local account. This page does not contain an API token. The simulated instrument and the analyzers stay read-only.</p><label for="user">Account</label><input id="user" name="username" autocomplete="username" required><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required><p><button>Sign in</button></p><div id="loginerr"></div></form>`;
+ $("#login").onsubmit=async ev=>{ev.preventDefault();const r=await fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("#user").value,password:$("#pw").value})});const j=await r.json().catch(()=>({}));if(!r.ok){$("#loginerr").innerHTML=`<div class="err" role="alert">${esc(j.error||"sign in failed")}</div>`;return;}CSRF=j.csrf||"";resolve();route();};});}
+async function boot(){if(!(HOSTED && AUTH==="local")){route();return;}const r=await fetch("/api/session",{credentials:"same-origin"});if(r.ok){const j=await r.json();CSRF=j.csrf||"";route();return;}await showLogin();}
 function fail(e){const d=document.createElement("div");d.className="err";d.setAttribute("role","alert");d.textContent=e.message||String(e);main.prepend(d);d.scrollIntoView({block:"nearest"});}
 const act=fn=>async ev=>{if(ev)ev.preventDefault();try{await fn(ev);}catch(e){fail(e);}};
 if(HOSTED){const b=document.querySelector("#deploybadge");if(b){b.textContent="Hosted lab · explicit upload";b.title="No serial command is sent. Browser clocks are not RF timestamps.";}}
@@ -99,7 +103,7 @@ async function hopdiagAnalyze(){
   const bytes=new Uint8Array(buf); let binary="";
   for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
   $("#haout").innerHTML=`<p class="small">Original file SHA-256 <code>${localHex}</code>. Waiting for the analyzer.</p>`;
-  const response=await fetch("/api/hopdiag-log/analyze",{method:"POST",headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify({filename:file.name, content_b64:btoa(binary), confirm:$("#hac").value})});
+  const response=await fetch("/api/hopdiag-log/analyze",{method:"POST",credentials:"same-origin",headers:authHeaders(),body:JSON.stringify({filename:file.name, content_b64:btoa(binary), confirm:$("#hac").value})});
   const body=await response.json().catch(()=>({error:"the application did not return JSON"}));
   if(!response.ok || body.ok!==true || body.exitCode!==0){
     const report=body.report?`<pre>${esc(body.report)}</pre>`:"";
@@ -114,7 +118,8 @@ async function hopdiagAnalyze(){
    <p class="small">Build ${esc(body.build)} · <code>${esc(body.tool)}</code> · ${esc(body.kind)}<br>Analyzer SHA-256 <code>${esc(body.tool_sha256)}</code><br>Original SHA-256 <code>${esc(body.capture_sha256)}</code> ${same?'<span class="badge b-ok">matches the file</span>':'<span class="badge b-bad">does not match the file</span>'}${body.preserved?`<br>Preserved as <code>${esc(body.preserved)}</code>`:""}</p>
    <pre>${esc(body.report)}</pre>${sr}</div>`;
  });}
-const ACQ_MAX=8*1024*1024;
+const ACQ_MAX=Number(window.__ACQ_MAX||(8*1024*1024));
+const ACQ_MAX_MS=Number(window.__ACQ_MAX_MS||(30*60*1000));
 let ACQ=null;
 function bytesOf(list){const n=list.reduce((s,c)=>s+c.length,0);const out=new Uint8Array(n);let o=0;for(const c of list){out.set(c,o);o+=c.length;}return out;}
 function toB64(bytes){let binary="";for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));return btoa(binary);}
@@ -128,7 +133,7 @@ function renderAcquire(){
   <p class="small">Original SHA-256 <code data-sha="${esc(cap.sha)}">${esc(cap.sha)}</code><br>
   Browser monotonic ${esc(cap.clocks.browser_monotonic_ms)} ms · browser unix ${esc(cap.clocks.browser_unix_ms)}.<br>
   These browser clocks are not RF timestamps. Firmware timestamps inside the bytes are a different clock and are not RF timestamps.</p>
-  <p class="small">${cap.paused?'<span class="badge b-bad">backpressure: read paused</span> ':""}${esc(partial)}</p>
+  <p class="small">${cap.paused?'<span class="badge b-bad">backpressure: read paused</span> ':""}${cap.disconnected?'<span class="badge b-bad">disconnected</span> ':""}${cap.limit?`<span class="badge b-bad">${esc(cap.limit)}</span> `:""}${esc(partial)}</p>
   <pre>${esc(cap.preview.slice(-1500))}</pre>`;
 }
 async function remember(){
@@ -153,6 +158,7 @@ function pushChunk(chunk){
 async function acquireView(){
  main.innerHTML=`<h2>Read-only acquisition</h2>
  <p>Choose a transport, keep the original bytes in this browser, then authorize analysis. <b>No serial command is sent.</b> Web Serial hardware has not been tested by automation. The simulated instrument is a labeled fixture, not a bench capture.</p>
+ <div class="note" role="note">Opening a USB serial port can change DTR even though this page never writes. On the Maple CDC stack a DTR fall at 1200 baud can reset the module; this page defaults to 115200 and does not send firmware or RF commands. Closing the port still drops DTR. That is not a certification that the device was left unchanged. Primary Claude's USBCTL2 notes are in takeover/verification/DTR_RECONNECT_GUARANTEES.md. This browser test does not open real hardware.</div>
  <div class="note" role="note">Firmware time, browser monotonic time, browser wall time and the lab server's clock are different clocks. None of them is assumed to be the RF timestamp.</div>
  <div class="card"><label for="acqkind">Transport</label>
   <select id="acqkind"><option value="sim">Simulated instrument (fixture)</option><option value="replay">Replay a recorded file</option><option value="web-serial">Browser Web Serial (read-only)</option></select>
@@ -175,7 +181,7 @@ async function acquireView(){
 async function startAcquire(){
  const kind=$("#acqkind").value;
  stopReader();
- ACQ={bytes:new Uint8Array(),chunks:[],clocks:{browser_monotonic_ms:performance.now(),browser_unix_ms:Date.now()},paused:false,preview:"",sha:"",transport:kind,evidence_class:kind==="sim"?"fixture":kind==="replay"?"replay":"contributor",filename:kind==="sim"?"sim-instrument.lines":"capture.lines",reader:null,port:null};
+ ACQ={bytes:new Uint8Array(),chunks:[],clocks:{browser_monotonic_ms:performance.now(),browser_unix_ms:Date.now()},paused:false,preview:"",sha:"",transport:kind,evidence_class:kind==="sim"?"fixture":kind==="replay"?"replay":"contributor",filename:kind==="sim"?"sim-instrument.lines":"capture.lines",reader:null,port:null,disconnected:false,limit:"",started:performance.now()};
  if(kind==="sim"){
   if(!HOSTED) throw new Error("The simulated instrument is served by the hosted lab. On the localhost application, use Replay a recorded file.");
   const spec=await api("sim-fixture");
@@ -194,28 +200,29 @@ async function startAcquire(){
   return;
  }
  if(!("serial" in navigator)) throw new Error("This browser has no Web Serial. Use Chrome or Edge. No device was opened.");
+ const baud=Number($("#acqbaud").value);
+ if(baud===1200) throw new Error("1200 baud is the Maple reset-to-bootloader signal. Opening and closing at 1200 baud can reset a MULTI module. Nothing was opened.");
  let port;
  try{port=await navigator.serial.requestPort();}
  catch(e){throw new Error("Serial permission was refused or no device was chosen. Nothing was opened.");}
  ACQ.port=port;
- const baud=Number($("#acqbaud").value)||115200;
- // 1200 baud is the Maple "reset to bootloader" signal: closing the port (DTR falls) at 1200 resets a MULTI module
- if(baud===1200){ACQ.port=null;throw new Error("1200 baud is refused: on a MULTI module it is the reset-to-bootloader signal. Nothing was opened.");}
- await port.open({baudRate:baud});
+ await port.open({baudRate:baud||115200});
  const reader=port.readable.getReader();
  ACQ.reader=reader;
  readWebSerial(reader);
 }
 async function readWebSerial(reader){
+ const started=performance.now();
  try{
   while(ACQ && ACQ.reader===reader){
+   if(performance.now()-started>ACQ_MAX_MS){ACQ.paused=true;ACQ.limit="duration limit";$("#acqresume").hidden=false;renderAcquire();break;}
    if(ACQ.paused){$("#acqresume").hidden=false;await new Promise(r=>setTimeout(r,200));continue;}
    const {value,done}=await reader.read();
-   if(done) break;
+   if(done){ACQ.disconnected=true;break;}
    if(value && pushChunk(value)===false){$("#acqresume").hidden=false;}
    await remember();
   }
- }catch(e){if(ACQ) fail(e);} 
+ }catch(e){if(ACQ){ACQ.disconnected=true;ACQ.reader=null;renderAcquire();fail(e);}}
  finally{await remember();}
 }
 function stopReader(){
@@ -229,7 +236,7 @@ async function recoverAcquire(){
  const saved=await loadAcquire();
  if(!saved || !saved.bytes) throw new Error("no saved buffer in this browser");
  stopReader();
- ACQ={bytes:new Uint8Array(saved.bytes),chunks:saved.chunks||[],clocks:saved.clocks||{},paused:false,preview:"",sha:"",transport:saved.transport,evidence_class:saved.evidence_class,filename:saved.filename||"recovered.lines",reader:null,port:null};
+ ACQ={bytes:new Uint8Array(saved.bytes),chunks:saved.chunks||[],clocks:saved.clocks||{},paused:false,preview:"",sha:"",transport:saved.transport,evidence_class:saved.evidence_class,filename:saved.filename||"recovered.lines",reader:null,port:null,disconnected:false,limit:"",started:performance.now()};
  await remember();
 }
 function showAnalysis(body, localHex, responseOk){
@@ -252,7 +259,7 @@ async function submitAcquire(){
  const payload={filename:ACQ.filename, content_b64:toB64(ACQ.bytes), confirm:$("#acqconfirm").value, transport:ACQ.transport, evidence_class:ACQ.evidence_class, clocks:ACQ.clocks, chunks:ACQ.chunks, declared_sha256:localHex};
  $("#acqout").innerHTML=`<p class="small">Original SHA-256 <code>${localHex}</code>. Waiting for the analyzer.</p>`;
  if(!HOSTED){
-  const response=await fetch("/api/hopdiag-log/analyze",{method:"POST",headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const response=await fetch("/api/hopdiag-log/analyze",{method:"POST",credentials:"same-origin",headers:authHeaders(),body:JSON.stringify(payload)});
   const body=await response.json().catch(()=>({error:"the application did not return JSON"}));
   showAnalysis(body, localHex, response.ok);
   return;
@@ -612,6 +619,6 @@ async function capDialog(cid,sid,aid){const c=await api(`collections/${cid}/sess
   $("#cmpo").innerHTML=`<p class="small">${esc(r.a)}: ${A.frames} frames (${A.distinct} distinct), state ${esc(A.phase||"-")} · ${esc(r.b)}: ${B.frames} frames (${B.distinct} distinct), state ${esc(B.phase||"-")}. ${esc(r.note)}</p>
   <table><thead><tr><th scope="col">Byte</th><th scope="col">${esc(r.a)}</th><th scope="col">${esc(r.b)}</th><th scope="col">Difference</th></tr></thead><tbody>${r.bytes.map(x=>`<tr><td>${x.byte}</td><td><code>${x.a.join(" ")}</code>${x.a_values>4?" …":""} <span class="mut small">(${x.a_values})</span></td><td><code>${x.b.join(" ")}</code>${x.b_values>4?" …":""} <span class="mut small">(${x.b_values})</span></td><td>${x.kind==="same constant"?'<span class="mut">same constant</span>':"<b>"+esc(x.kind)+"</b>"}</td></tr>`).join("")||'<tr><td colspan="4" class="mut">No frames to compare.</td></tr>'}</tbody></table>`;}catch(e){$("#cmpo").innerHTML=`<div class="err" role="alert">${esc(e.message)}</div>`;}};
  d.showModal();$("#dc").onclick=()=>d.close();$("#dc").focus();}
-setInterval(async()=>{if(timer)return;try{const s=await api("state");$("#runlink").hidden=!s.running;}catch(e){}},4000);
-route();
+setInterval(async()=>{if(timer||(HOSTED&&AUTH==="local"&&!CSRF))return;try{const s=await api("state");$("#runlink").hidden=!s.running;}catch(e){}},4000);
+boot();
 </script></body></html>

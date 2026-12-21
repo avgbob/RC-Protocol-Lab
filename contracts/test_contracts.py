@@ -13,11 +13,19 @@ class Capture(unittest.TestCase):
         got = {}
 
         class Store:
-            def add_evidence(self, digest, filename, content, transport, evidence_class, clocks, manifest, contributor=None):
-                got.update(manifest); return {"id": "x"}
-        lab = type("Lab", (), {"store": Store()})()
+            def add_evidence(self, digest, filename, content, transport, evidence_class, clocks, manifest,
+                             contributor=None, owner_id=None):
+                got.update(manifest)
+                return {"id": "x"}
+
+            def audit(self, *args, **kwargs):
+                return None
+
+        lab = type("Lab", (), {"store": Store(), "max_capture": 1 << 20})()
+        actor = {"id": "dev-token", "username": "dev-token", "role": "admin"}
         server._accept_evidence(lab, {"confirm": HA.CONFIRM, "content_b64": base64.b64encode(b"H,1*00\n").decode(),
-                                      "filename": "a.lines", "transport": "web-serial", "evidence_class": "contributor"})
+                                      "filename": "a.lines", "transport": "web-serial", "evidence_class": "contributor"},
+                                actor)
         self.assertEqual(V.capture_manifest(got), [])
 
     def test_negative(self):

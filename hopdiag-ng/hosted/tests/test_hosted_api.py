@@ -71,8 +71,11 @@ def main():
     check(sim.read(20) == b"fixture-bytes" and sim.evidence_class == "fixture", "simulated instrument replays fixture bytes")
 
     compose = open(os.path.join(HOSTED, "docker-compose.yml"), encoding="utf-8").read()
+    overlay = open(os.path.join(HOSTED, "docker-compose.postgres.yml"), encoding="utf-8").read()
     check("docker.sock" not in compose and "gpus:" not in compose, "compose does not mount the docker socket or request a GPU")
-    check('profiles: ["postgres"]' in compose, "PostgreSQL is an optional profile, not the default stack")
+    check('profiles: ["postgres"]' in overlay and "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}" in overlay
+          and "POSTGRES_PASSWORD" not in compose,
+          "PostgreSQL is an optional overlay and still requires a password")
     schema = open(os.path.join(HOSTED, "schema.postgres.sql"), encoding="utf-8").read()
     check("CREATE TABLE IF NOT EXISTS evidence" in schema and "bytea" not in schema, "Postgres schema keeps captures out of rows")
     hosted_src = "\n".join(open(os.path.join(HOSTED, name), encoding="utf-8").read() for name in ("server.py", "jobs.py", "worker.py", "transport.py"))
@@ -243,19 +246,34 @@ def main():
         check(status == 413, "an export over the size limit is refused")
         # a worker that dies mid-job: the job is failed with a reason, and the queue slot comes back
         status, job = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
-        jid = httpd.lab.store.claim()
-        httpd.lab.store.db.execute("UPDATE jobs SET started='2000-01-01T00:00:00Z' WHERE id=?", (jid,)); httpd.lab.store.db.commit()
-        n = httpd.lab.store.recover_stale(360)
+        owned = httpd.lab.store.claim()
+        check(isinstance(owned, tuple) and len(owned) == 2, "claim returns the job id and the attempt that owns it")
+        jid, _attempt = owned
+        httpd.lab.store.db.execute(
+            "UPDATE jobs SET started='2000-01-01T00:00:00Z', lease_until='2000-01-01T00:00:00Z', recover_count=2 WHERE id=?",
+            (jid,),
+        )
+        httpd.lab.store.db.commit()
+        n = httpd.lab.store.recover_abandoned()
         status, dead = call(port, "token", "GET", "/api/jobs/" + jid)
-        check(n == 1 and dead["status"] == "failed" and "worker stopped" in dead["error"], "a stale running job is failed with its reason")
+        check(n == 1 and dead["status"] == "failed" and "not a successful analysis" in (dead.get("error") or ""),
+              "a stale running job is failed with its reason")
+        status, slot = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
+        check(status == 202 and slot.get("status") == "queued", "a failed stale job does not hold the queue slot")
         # an unexpected exception in a job fails that job and does not kill the worker
         status, job2 = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
         os.rename(os.path.join(rev, "blobs", ev["sha256"]), os.path.join(rev, "blobs", "moved"))
         ran = J.drain(httpd.lab.store, 30)
         status, broke = call(port, "token", "GET", "/api/jobs/" + job2["id"])
-        check(ran == 1 and broke["status"] == "failed" and "FileNotFoundError" in (broke["error"] or ""), "a missing blob fails the job instead of the worker")
+        check(ran >= 1 and broke["status"] == "failed" and "missing" in (broke.get("error") or "").lower(),
+              "a missing blob fails the job instead of the worker")
         os.rename(os.path.join(rev, "blobs", "moved"), os.path.join(rev, "blobs", ev["sha256"]))
         check(not glob.glob(os.path.join(rev, "blobs", "*.tmp")), "no temporary blob files are left behind")
+        status, job3 = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
+        ran_next = J.drain(httpd.lab.store, 60)
+        status, nxt = call(port, "token", "GET", "/api/jobs/" + job3["id"])
+        check(ran_next >= 1 and nxt["status"] == "succeeded" and (nxt.get("result") or {}).get("ok") is True,
+              "the worker runs a later job after an earlier job failed")
     finally:
         httpd.lab.close()
         httpd.shutdown()
@@ -285,12 +303,12 @@ def main():
     check("baud===1200" in ui and "reset-to-bootloader" in ui, "Web Serial refuses 1200 baud (Maple reset-to-bootloader signal)")
 
     script = subprocess.run(["sh", os.path.join(HOSTED, "deploy.sh")], capture_output=True, text=True, check=False)
-    if shutil.which("docker"):
-        env_file = os.path.join(HOSTED, ".env")
-        check(os.path.exists(env_file) or (script.returncode == 1 and ".env" in script.stdout and "built" not in script.stdout),
-              "deploy.sh with Docker present stops without a .env and claims nothing was built")
+    if shutil.which("docker") and os.path.isfile(os.path.join(HOSTED, ".env")):
+        check(script.returncode != 0 and "Nothing was started" in script.stdout,
+              "deploy.sh refuses to start containers without --up")
     else:
-        check(script.returncode == 0 and "no image was built" in script.stdout, "deploy.sh does not claim an image was built when Docker is absent")
+        check(script.returncode != 0 and "Nothing was built" in script.stdout and "nothing was started" in script.stdout,
+              "deploy.sh fails closed when Docker is absent or unconfigured")
 
     print("HOSTED API " + ("PASSED" if fails == 0 else "FAILED"))
     return fails
