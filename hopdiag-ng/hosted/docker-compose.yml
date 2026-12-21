@@ -1,0 +1,79 @@
+# Local server deployment. Bind is loopback only.
+# Ordinary analysis does not request a GPU. The Docker socket is not mounted.
+# `docker compose up` was not run in the environment that added this file.
+# The postgres service is a profile and is not part of the default stack.
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: hopdiag-ng/hosted/Dockerfile
+    image: protocol-lab:hosted
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOSTED_BIND: 0.0.0.0
+      HOSTED_PORT: "8080"
+      HOSTED_ROOT: /var/lib/protocol-lab
+      HOSTED_TOKEN: ${HOSTED_TOKEN:?set HOSTED_TOKEN}
+      HOSTED_TIMEOUT: "180"
+      HOSTED_MAX_BYTES: "33554432"
+    command: ["python3", "/opt/lab/hopdiag-ng/hosted/server.py", "--no-worker"]
+    volumes:
+      - labdata:/var/lib/protocol-lab
+    ports:
+      - "127.0.0.1:8088:8080"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  worker:
+    image: protocol-lab:hosted
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOSTED_ROOT: /var/lib/protocol-lab
+      HOSTED_TIMEOUT: "180"
+    command: ["python3", "/opt/lab/hopdiag-ng/hosted/worker.py"]
+    volumes:
+      - labdata:/var/lib/protocol-lab
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: protocol_lab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./schema.postgres.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d protocol_lab"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  labdata:
+  pgdata:

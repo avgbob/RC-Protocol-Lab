@@ -39,7 +39,7 @@ svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10
  <h1>HOPDIAG-NG Collections</h1>
  <span class="badge b-rx" title="This application can only configure a receiver and read captured data. It has no transmit, bind or replay function.">RECEIVE-ONLY</span>
  <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
- <nav aria-label="Main"><a href="#/">Collections</a><a href="#/analyze">Log analysis</a><a href="/p51">P51 R2 workflow</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
+ <nav aria-label="Main"><a href="#/">Collections</a><a href="#/acquire">Acquire</a><a href="#/analyze">Log analysis</a><a href="/p51">P51 R2 workflow</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
  <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
  <span class="mut small">__VERSION__ · candidate, not hardware-validated</span>
 </header>
@@ -47,19 +47,21 @@ svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <script>
 "use strict";
-const TOKEN="__TOKEN__";const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null;
+const TOKEN="__TOKEN__";const HOSTED=("__HOSTED__"==="1");const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(path,method="GET",body){const r=await fetch("/api/"+path,{method,headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
  const j=await r.json().catch(()=>({error:"bad answer"}));if(!r.ok)throw new Error(j.error||r.statusText);return j;}
 function fail(e){const d=document.createElement("div");d.className="err";d.setAttribute("role","alert");d.textContent=e.message||String(e);main.prepend(d);d.scrollIntoView({block:"nearest"});}
 const act=fn=>async ev=>{if(ev)ev.preventDefault();try{await fn(ev);}catch(e){fail(e);}};
+if(HOSTED){const b=document.querySelector("header .b-off");if(b){b.textContent="Hosted lab · explicit upload";b.title="No serial command is sent. Browser clocks are not RF timestamps.";}}
 let PROV="";const lab=l=>`${PROV?`<span class="lab" style="background:var(--warnbg);color:var(--warn)">${esc(PROV)}</span> `:""}<span class="lab ${esc(l)}">${esc(l)}</span>`;
 const fmtT=s=>{s=Math.round(s);return (s>=60?Math.floor(s/60)+" min ":"")+(s%60)+" s";};
 function go(h){location.hash=h;}
 window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
- try{if(!h.length)await home();else if(h[0]==="analyze")await hopdiagAnalyze();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
+ if(HOSTED && !h.length){go("#/acquire");return;}
+ try{if(!h.length)await home();else if(h[0]==="acquire")await acquireView();else if(h[0]==="analyze")await hopdiagAnalyze();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
   else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
 /* ---------------------------------------------------------------- hardware check */
@@ -103,7 +105,7 @@ async function hopdiagAnalyze(){
  const rows=compat.builds.map(b=>`<tr><td>${esc(b.build)}</td><td><code>${esc(b.hd)}</code>${b.hd_sha256?`<br><span class="small mut">${esc(b.hd_sha256.slice(0,16))}…</span>`:`<br><span class="badge b-bad">file missing</span>`}</td><td>${b.sr?`<code>${esc(b.sr)}</code>`:"not in this version"}</td><td class="small">${esc(b.note)}</td></tr>`).join("");
  main.innerHTML=`<h2>Hopdiag log analysis</h2>
  <p>This submits a log you already have to the existing Python analyzer for the build named in a checksum-valid H record. It does not open a serial port and it does not send a command. There is no default build. A .lines, .log or .txt file is text. A binary .raw file is refused. A text logger .raw file is accepted only when its lines are already firmware text.</p>
- <div class="note" role="note"><b>Localhost Python, not a hosted site.</b> This page talks to the application running on this computer. It is not a zero-install hosted deployment, and it is not hardware-validated.</div>
+ <div class="note" role="note">${HOSTED?"<b>Hosted Python on this lab server.</b> The browser does not install a backend and it does not send a serial command. This is not hardware-validated.":"<b>Localhost Python, not a hosted site.</b> This page talks to the application running on this computer. It is not a zero-install hosted deployment, and it is not hardware-validated."}</div>
  <table><thead><tr><th scope="col">Build token</th><th scope="col">f35hd_analyze.py</th><th scope="col">f35sr_analyze.py</th><th scope="col">Compatibility</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="small mut">Identical f35hd copies: ${compat.identical_f35hd_copies.map(g=>esc(g.join(", "))).join("; ")||"none"}.</p>
  <form class="card" id="ha"><h3>Submit a capture</h3>
@@ -134,6 +136,156 @@ async function hopdiagAnalyze(){
    <p class="small">Build ${esc(body.build)} · <code>${esc(body.tool)}</code> · ${esc(body.kind)}<br>Analyzer SHA-256 <code>${esc(body.tool_sha256)}</code><br>Original SHA-256 <code>${esc(body.capture_sha256)}</code> ${same?'<span class="badge b-ok">matches the file</span>':'<span class="badge b-bad">does not match the file</span>'}${body.preserved?`<br>Preserved as <code>${esc(body.preserved)}</code>`:""}</p>
    <pre>${esc(body.report)}</pre>${sr}</div>`;
  });}
+const ACQ_MAX=8*1024*1024;
+let ACQ=null;
+function bytesOf(list){const n=list.reduce((s,c)=>s+c.length,0);const out=new Uint8Array(n);let o=0;for(const c of list){out.set(c,o);o+=c.length;}return out;}
+function toB64(bytes){let binary="";for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));return btoa(binary);}
+function idb(){return new Promise((resolve,reject)=>{const r=indexedDB.open("hopdiag-acquire",1);r.onupgradeneeded=()=>r.result.createObjectStore("buffers");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+async function saveAcquire(rec){const db=await idb();await new Promise((resolve,reject)=>{const tx=db.transaction("buffers","readwrite");tx.objectStore("buffers").put(rec,"current");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function loadAcquire(){const db=await idb();return await new Promise((resolve,reject)=>{const tx=db.transaction("buffers","readonly");const q=tx.objectStore("buffers").get("current");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});}
+function renderAcquire(){
+ const cap=ACQ; if(!cap){$("#acqstat").textContent="No capture yet.";return;}
+ const partial=cap.preview.endsWith("\n")?"":" (last line is a partial read and is not a record)";
+ $("#acqstat").innerHTML=`<p data-capture="open"><b>${esc(cap.transport)}</b> · ${esc(cap.evidence_class)} · ${cap.bytes.length} bytes</p>
+  <p class="small">Original SHA-256 <code data-sha="${esc(cap.sha)}">${esc(cap.sha)}</code><br>
+  Browser monotonic ${esc(cap.clocks.browser_monotonic_ms)} ms · browser unix ${esc(cap.clocks.browser_unix_ms)}.<br>
+  These browser clocks are not RF timestamps. Firmware timestamps inside the bytes are a different clock and are not RF timestamps.</p>
+  <p class="small">${cap.paused?'<span class="badge b-bad">backpressure: read paused</span> ':""}${esc(partial)}</p>
+  <pre>${esc(cap.preview.slice(-1500))}</pre>`;
+}
+async function remember(){
+ if(!ACQ) return;
+ const sha=await sha256Bytes(ACQ.bytes.buffer);
+ ACQ.sha=sha;
+ const text=new TextDecoder("utf-8",{fatal:false}).decode(ACQ.bytes);
+ const end=text.lastIndexOf("\n");
+ ACQ.preview=end>=0?text.slice(0,end+1):"";
+ ACQ.clocks.browser_monotonic_ms=performance.now();
+ ACQ.clocks.browser_unix_ms=Date.now();
+ try{await saveAcquire({bytes:ACQ.bytes.buffer,filename:ACQ.filename,transport:ACQ.transport,evidence_class:ACQ.evidence_class,clocks:ACQ.clocks,chunks:ACQ.chunks,paused:ACQ.paused});}catch(e){}
+ renderAcquire();
+}
+function pushChunk(chunk){
+ if(!ACQ) return;
+ if(ACQ.bytes.length+chunk.length>ACQ_MAX){ACQ.paused=true;renderAcquire();return false;}
+ ACQ.chunks.push({n:chunk.length,browser_monotonic_ms:performance.now(),browser_unix_ms:Date.now()});
+ ACQ.bytes=bytesOf([ACQ.bytes, chunk]);
+ return true;
+}
+async function acquireView(){
+ main.innerHTML=`<h2>Read-only acquisition</h2>
+ <p>Choose a transport, keep the original bytes in this browser, then authorize analysis. <b>No serial command is sent.</b> Web Serial hardware has not been tested by automation. The simulated instrument is a labeled fixture, not a bench capture.</p>
+ <div class="note" role="note">Firmware time, browser monotonic time, browser wall time and the lab server's clock are different clocks. None of them is assumed to be the RF timestamp.</div>
+ <div class="card"><label for="acqkind">Transport</label>
+  <select id="acqkind"><option value="sim">Simulated instrument (fixture)</option><option value="replay">Replay a recorded file</option><option value="web-serial">Browser Web Serial (read-only)</option></select>
+  <label for="acqbaud">Web Serial baud rate</label><input id="acqbaud" type="number" value="115200" min="300" max="2000000">
+  <label for="acqfile">Replay file</label><input id="acqfile" type="file" accept=".lines,.log,.txt,.raw,text/plain">
+  <p><button type="button" id="acqstart">Start read</button> <button type="button" class="sec" id="acqstop">Stop</button> <button type="button" class="sec" id="acqrecover">Recover saved buffer</button> <button type="button" class="sec" id="acqresume" hidden>Resume read</button></p>
+  <div id="acqstat" aria-live="polite"><p class="mut">No capture yet.</p></div></div>
+ <form class="card" id="acqform"><h3>Authorize analysis</h3>
+  <label for="acqconfirm">Authorization</label><input id="acqconfirm" type="text" size="52" required autocomplete="off" spellcheck="false">
+  <p class="small mut">Type exactly: I authorize analysis of this capture</p>
+  <p><button>Authorize and analyze</button></p></form>
+ <div id="acqout" aria-live="polite"></div>`;
+ $("#acqstart").onclick=act(startAcquire);
+ $("#acqstop").onclick=act(stopAcquire);
+ $("#acqrecover").onclick=act(recoverAcquire);
+ $("#acqresume").onclick=()=>{if(ACQ){ACQ.paused=false;$("#acqresume").hidden=true;renderAcquire();}};
+ $("#acqform").onsubmit=act(submitAcquire);
+ if(ACQ) renderAcquire();
+}
+async function startAcquire(){
+ const kind=$("#acqkind").value;
+ stopReader();
+ ACQ={bytes:new Uint8Array(),chunks:[],clocks:{browser_monotonic_ms:performance.now(),browser_unix_ms:Date.now()},paused:false,preview:"",sha:"",transport:kind,evidence_class:kind==="sim"?"fixture":kind==="replay"?"replay":"contributor",filename:kind==="sim"?"sim-instrument.lines":"capture.lines",reader:null,port:null};
+ if(kind==="sim"){
+  if(!HOSTED) throw new Error("The simulated instrument is served by the hosted lab. On the localhost application, use Replay a recorded file.");
+  const spec=await api("sim-fixture");
+  const raw=Uint8Array.from(atob(spec.content_b64),c=>c.charCodeAt(0));
+  pushChunk(raw);
+  ACQ.filename=spec.filename; ACQ.evidence_class=spec.evidence_class;
+  await remember();
+  return;
+ }
+ if(kind==="replay"){
+  const file=$("#acqfile").files[0]; if(!file) throw new Error("choose a recorded file");
+  ACQ.filename=file.name;
+  const raw=new Uint8Array(await file.arrayBuffer());
+  let off=0; while(off<raw.length){const n=Math.min(64, raw.length-off); if(pushChunk(raw.subarray(off,off+n))===false) break; off+=n;}
+  await remember();
+  return;
+ }
+ if(!("serial" in navigator)) throw new Error("This browser has no Web Serial. Use Chrome or Edge. No device was opened.");
+ let port;
+ try{port=await navigator.serial.requestPort();}
+ catch(e){throw new Error("Serial permission was refused or no device was chosen. Nothing was opened.");}
+ ACQ.port=port;
+ await port.open({baudRate:Number($("#acqbaud").value)||115200});
+ const reader=port.readable.getReader();
+ ACQ.reader=reader;
+ readWebSerial(reader);
+}
+async function readWebSerial(reader){
+ try{
+  while(ACQ && ACQ.reader===reader){
+   if(ACQ.paused){$("#acqresume").hidden=false;await new Promise(r=>setTimeout(r,200));continue;}
+   const {value,done}=await reader.read();
+   if(done) break;
+   if(value && pushChunk(value)===false){$("#acqresume").hidden=false;}
+   await remember();
+  }
+ }catch(e){if(ACQ) fail(e);} 
+ finally{await remember();}
+}
+function stopReader(){
+ if(!ACQ) return;
+ const reader=ACQ.reader; ACQ.reader=null;
+ if(reader) reader.cancel().catch(()=>{});
+ if(ACQ.port){const port=ACQ.port; ACQ.port=null; port.close().catch(()=>{});}
+}
+async function stopAcquire(){stopReader();await remember();}
+async function recoverAcquire(){
+ const saved=await loadAcquire();
+ if(!saved || !saved.bytes) throw new Error("no saved buffer in this browser");
+ stopReader();
+ ACQ={bytes:new Uint8Array(saved.bytes),chunks:saved.chunks||[],clocks:saved.clocks||{},paused:false,preview:"",sha:"",transport:saved.transport,evidence_class:saved.evidence_class,filename:saved.filename||"recovered.lines",reader:null,port:null};
+ await remember();
+}
+function showAnalysis(body, localHex, responseOk){
+ const failed=!responseOk || body.ok!==true || body.exitCode!==0 || (body.status && body.status!=="succeeded" && body.result);
+ const result=body.result || body;
+ const bad=body.status==="failed" || body.status==="cancelled" || result.ok===false || body.ok===false;
+ if(bad || (result.exitCode!=null && result.exitCode!==0 && body.status!=="succeeded")){
+  const report=result.report?`<pre>${esc(result.report)}</pre>`:"";
+  $("#acqout").innerHTML=`<div class="err" role="alert" data-result="failed"><b>Not a successful analysis.</b> ${esc(body.error||result.crossCheck||body.error||("status "+(body.status||result.exitCode)))}<br><span class="small">Original SHA-256 <code>${esc(localHex)}</code>${result.capture_sha256?` · returned <code>${esc(result.capture_sha256)}</code>`:""}</span></div>${report}`;
+  return;
+ }
+ const same=result.capture_sha256===localHex;
+ $("#acqout").innerHTML=`<div class="card" data-result="success"><p><b>${esc(result.crossCheck||"No cross-check line")}</b></p>
+  <p class="small">Build ${esc(result.build)} · <code>${esc(result.tool)}</code> · hosted ${esc(result.deployment||"")}<br>Original SHA-256 <code>${esc(result.capture_sha256)}</code> ${same?'<span class="badge b-ok">matches the file</span>':'<span class="badge b-bad">does not match the file</span>'}</p>
+  <pre>${esc(result.report||"")}</pre></div>`;
+}
+async function submitAcquire(){
+ if(!ACQ || !ACQ.bytes.length) throw new Error("read a capture before authorizing analysis");
+ const localHex=await sha256Bytes(ACQ.bytes.buffer);
+ const payload={filename:ACQ.filename, content_b64:toB64(ACQ.bytes), confirm:$("#acqconfirm").value, transport:ACQ.transport, evidence_class:ACQ.evidence_class, clocks:ACQ.clocks, chunks:ACQ.chunks, declared_sha256:localHex};
+ $("#acqout").innerHTML=`<p class="small">Original SHA-256 <code>${localHex}</code>. Waiting for the analyzer.</p>`;
+ if(!HOSTED){
+  const response=await fetch("/api/hopdiag-log/analyze",{method:"POST",headers:{"X-HDNG-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const body=await response.json().catch(()=>({error:"the application did not return JSON"}));
+  showAnalysis(body, localHex, response.ok);
+  return;
+ }
+ const evidence=await api("evidence","POST",payload);
+ const job=await api("jobs","POST",{evidence_id:evidence.id, confirm:$("#acqconfirm").value});
+ for(let i=0;i<90;i++){
+  const cur=await api("jobs/"+job.id);
+  if(cur.status==="queued" || cur.status==="running"){ $("#acqout").innerHTML=`<p class="small" data-job="${esc(cur.status)}">Analysis ${esc(cur.status)} · ${esc(cur.stage||"")}. Original SHA-256 <code>${localHex}</code></p>`; await new Promise(r=>setTimeout(r,200)); continue; }
+  showAnalysis(cur, localHex, cur.status==="succeeded");
+  return;
+ }
+ throw new Error("the analysis job did not finish");
+}
 async function sha256Bytes(buf){const d=await crypto.subtle.digest("SHA-256", buf);return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");}
 /* ---------------------------------------------------------------- generic guided experiment definitions */
 async function experimentView(id){const d=await api(`experiments/${encodeURIComponent(id)}`);const {collections}=await api("collections");

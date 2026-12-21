@@ -14,7 +14,7 @@ Open the page on this computer, choose Log analysis, pick a `.lines`, `.log`, `.
 
 A binary `.raw` file is refused. There is no conversion from binary evidence into the text analyzer. A `.raw` file is accepted only when it is already UTF-8 logger text.
 
-The build comes only from checksum-valid H records. `hopdiag 3.1` and `hopdiag,3.1` are both accepted. `3.4-usb` selects 3.4 and `3.4.1-usb` selects 3.4.1. A token such as `hopdiag341-usb` or `sim` is not parsed as a build. A bad checksum, two builds, or an unknown build is an error and does not fall back to 3.1.
+The build comes only from checksum-valid H records. `hopdiag 3.1` and `hopdiag,3.1` are both accepted. `3.4-usb` selects 3.4 and `3.4.1-usb` selects 3.4.1. A token such as `hopdiag341-usb` or `sim` is not parsed as a build. A bad checksum, two builds, or an unknown build is an error and does not fall back to 3.1. `*HH` must be the end of the H record. The line ending is the only suffix that is removed. Extra bytes, including a space or more hex digits, are rejected and the build token is not used. That is the checksum boundary in GitHub issue #4. The analyzer scripts were not modified.
 
 HTTP 200 means `ok` is true, which requires every analyzer that ran to exit 0. A nonzero exit is HTTP 422. The report is still returned, and the page shows it under **Not a successful analysis.** A retain-one report does not override a failed `f35hd_analyze.py` run.
 
