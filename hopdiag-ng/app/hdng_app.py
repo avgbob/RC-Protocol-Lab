@@ -24,7 +24,7 @@ from urllib.parse import parse_qs, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4"), os.path.join(ROOT, "host", "imports")]
+sys.path[:0] = [os.path.join(ROOT, "host", "hdcoll"), os.path.join(ROOT, "host", "irx4"), os.path.join(ROOT, "host", "imports"), os.path.join(ROOT, "host", "capture_ng")]
 sys.path.append(os.path.join(ROOT, "host", "third_party", "mpmv2_cb6da60", "lib", "pyserial"))   # pyserial if none is installed
 import derive as AN  # noqa: E402
 import link as L  # noqa: E402
@@ -112,6 +112,22 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
+    if p and p[0] == "experiments" and not APP.get("contributor"):
+        from experiment_plan import validate, next_run
+        definition_path = os.path.join(ROOT, "..", "p51-v13", "contributor-r2-run", "p51_transition_capture.experiment.json")
+        with open(definition_path, encoding="utf-8") as f:
+            definition = validate(json.load(f), L.check_command)
+        if p == ["experiments"] and method == "GET":
+            return {"experiments": [{"id": definition["id"], "subject": definition["subject"],
+                                      "status": definition["status"], "receive_only": True}]}
+        if p == ["experiments", definition["id"]] and method == "GET":
+            return definition
+        if p == ["experiments", definition["id"], "next"] and method == "POST":
+            step, runs = body.get("step"), body.get("runs", [])
+            if step not in {x["id"] for x in definition["steps"]} or not isinstance(runs, list) or len(runs) > 100:
+                raise ApiError("invalid experiment step or run history")
+            return next_run(definition, step, runs)
+        raise ApiError("unknown experiment route", 404)
     if p and p[0] == "p51" and not APP.get("contributor"):
         import p51_workflow as P51
         if p == ["p51", "catalog"] and method == "GET":

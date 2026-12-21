@@ -25,9 +25,11 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
-- Integrate the corrected transition-capture definition from Claude commit `2aa1463` into the generic Collections guided-capture infrastructure. The definition and verbatim historical study are recovered; next add executable adaptive planning and receive-only capture integration.
+- Generic receive-only experiment definition loader and adaptive repetition planner are implemented with tests. Next connect the plan to actual GuidedStep capture and Collections UI; the current endpoint is planning-only and does not operate hardware.
 
 ## Tests
+
+- `python3 hopdiag-ng/host/tests/test_experiment_plan.py`: 4 passed. `python3 -m py_compile hopdiag-ng/app/hdng_app.py`: passed. Existing `test_app_gui.py` cannot launch because Playwright Chromium is absent from this runtime.
 
 - `python3 hopdiag-ng/host/tests/test_p51_workflow.py`: 4 passed. `python3 -m py_compile` passed for the new adapter and app. The pre-existing Collections exporter emits `ResourceWarning` for unclosed scan handles; export still verified.
 - `python3 tools/test_gui_browser.py`: passed in Linux Chromium.
