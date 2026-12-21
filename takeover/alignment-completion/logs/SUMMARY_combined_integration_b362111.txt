@@ -1,0 +1,46 @@
+usb_audit_run_all                  PASS  ALL OFFLINE CHECKS PASSED
+c3x_core_corpus                    PASS  Ran 44 tests in 0.544s
+c3x_differential                   PASS  Ran 1 test in 0.894s
+restart_invariant                  PASS  Ran 2 tests in 0.791s
+dtr_race                           PASS  Ran 7 tests in 8.441s
+reconnect_latch_c3x                PASS  Ran 8 tests in 16.253s
+c3x_adversarial                    PASS  Ran 14 tests in 235.981s
+test_p51ctl_link                   PASS  Ran 23 tests in 0.409s
+test_p51ctl_experiment             PASS  Ran 6 tests in 0.025s
+test_p51_workflow                  PASS  Ran 12 tests in 0.054s
+test_experiment_api                PASS  Ran 1 test in 0.758s
+test_experiment_live               PASS  Ran 6 tests in 3.191s
+test_experiment_plan               PASS  Ran 5 tests in 0.001s
+test_experiment_dual               PASS  Ran 3 tests in 23.175s
+test_recorder_lifecycle            PASS  Ran 1 test in 0.107s
+test_ng_reader                     PASS  
+test_hopdiag_log_analyze           PASS  HOPDIAG LOG ANALYSIS PASSED
+test_hopdiag_log_differential      PASS  HOPDIAG DIFFERENTIAL PASSED
+test_hopdiag_log_browser           PASS  HOPDIAG BROWSER PASSED
+test_transmitter_evidence          PASS  Ran 5 tests in 0.003s
+test_control_state                 PASS  Ran 8 tests in 0.002s
+test_alignment                     PASS  Ran 15 tests in 0.001s
+test_alignment_regressions         PASS  Ran 33 tests in 0.557s
+test_bind_alignment                PASS  Ran 9 tests in 0.708s
+test_alignment_gui                 PASS  Ran 5 tests in 8.555s
+test_control_experiment            PASS  Ran 3 tests in 2.087s
+test_control_simulator             PASS  Ran 4 tests in 2.017s
+test_computer_control_runner       PASS  Ran 4 tests in 0.005s
+test_hosted_api                    PASS  HOSTED API PASSED
+test_hosted_browser                PASS  HOSTED BROWSER PASSED
+shared_contracts                   PASS  Ran 3 tests in 0.041s
+review_manifests                   PASS  
+test_scheduler_service             PASS  Ran 14 tests in 0.005s
+test_option_logging                PASS  Ran 5 tests in 0.000s
+test_p51_decide                    PASS  Ran 9 tests in 0.061s
+host_harness                       PASS  Ran 43 tests in 34.071s
+verify_stage1                      PASS  
+verify_stage2                      PASS  
+verify_stage3                      PASS  
+verify_stage4                      PASS  
+verify_stage6                      FAIL  
+ux_workflows                       PASS  
+app_gui                            PASS  
+gui_browser                        PASS  browser replay PASSED /tmp/integ/docs/screenshots/p51-replay.png
+extracted_gui_package              PASS  browser replay PASSED /tmp/tmp0noa1oo_/RC-Protocol-Lab-GUI-review/docs/screenshots/p51-replay.png
+overall: FAIL
