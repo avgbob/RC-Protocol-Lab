@@ -9,6 +9,7 @@ Variants (each a separate image; nothing is combined unless named so):
   ctl-on      fw/control-src + '#define P51_USB_CONTROL'         optional computer control
   tfix-off    fw/timerfix-src, P51_TIMER_FIX not defined         must be byte-identical to r2
   tfix        fw/timerfix-src + '#define P51_TIMER_FIX'          R2 + TIMER2 correction only; no control code
+  codex-ctl   p51-v13/buildsrc + '#define P51_CONTROL_USB'       Codex P51_CTRL_1 bench image, must be 769b51ad
 The '+define' variants are built from a temporary copy whose _MyConfig.h gains one line; nothing in the tree changes."""
 import argparse, hashlib, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -17,16 +18,20 @@ HERE = Path(__file__).resolve().parent
 LAB = HERE.parents[1]
 RECIPE = LAB / "p51-v13/build_bench_reproducible.py"
 R2_SHA = "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4"
+CODEX_CTL_SHA = "769b51ad3050e33961a95fe9152ebd61fd82e4c7d939bc17922f4018f503a4db"  # p51-v13/computer-control-bench
 VARIANTS = {
     "r2": (LAB / "p51-v13/buildsrc/Multiprotocol", None),
     "ctl-off": (HERE / "control-src/Multiprotocol", None),
     "ctl-on": (HERE / "control-src/Multiprotocol", "#define P51_USB_CONTROL"),
     "tfix-off": (HERE / "timerfix-src/Multiprotocol", None),
     "tfix": (HERE / "timerfix-src/Multiprotocol", "#define P51_TIMER_FIX"),
+    "codex-ctl": (LAB / "p51-v13/buildsrc/Multiprotocol",
+                  "#define P51_CONTROL_USB  // bench-only optional USB ownership; ENTER required"),
 }
 NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
          "ctl-on": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
-         "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
+         "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+         "codex-ctl": "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin"}
 
 
 def build(name, board, gcc, out):
@@ -55,10 +60,12 @@ def main():
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
-    res = [build(n, a.board, a.gcc, out) for n in (a.only or VARIANTS)]
+    default = [n for n in VARIANTS if n != "codex-ctl"]  # codex-ctl is opt-in: --only codex-ctl
+    res = [build(n, a.board, a.gcc, out) for n in (a.only or default)]
     by = {r["variant"]: r for r in res}
     if "r2" in by: assert by["r2"]["sha256"] == R2_SHA, "R2 rebuild differs from the published image"
     if "tfix-off" in by: assert by["tfix-off"]["sha256"] == R2_SHA, "compiled-out timer fix is not byte-identical to R2"
+    if "codex-ctl" in by: assert by["codex-ctl"]["sha256"] == CODEX_CTL_SHA, "Codex control image does not reproduce"
     if "ctl-off" in by: assert by["ctl-off"]["sha256"] == R2_SHA, "compiled-out control build is not byte-identical to R2"
     (out / "variants.json").write_text(json.dumps(res, indent=1) + "\n")
     for r in res:
