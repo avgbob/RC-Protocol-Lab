@@ -387,6 +387,11 @@ def api(method, path, q, body):
             return c.rename(body.get("name", ""))
         if method == "POST" and p[2] == "setup":
             return c.describe(body.get("description"), body.get("controls"))
+        if method == "POST" and p[2] == "transmitter":        # BR-1
+            try:
+                return c.set_transmitter(body)
+            except ValueError as exc:
+                raise ApiError(str(exc)) from exc
         if method == "POST" and p[2] == "archive":
             return c.archive(bool(body.get("archived", True)))
         if method == "POST" and p[2] == "verify":
@@ -800,6 +805,17 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/p51" and method == "GET" and not APP.get("contributor"):
                 page = open(os.path.join(HERE, "p51.html"), encoding="utf-8").read().replace("__TOKEN__", TOKEN)
                 return self._send(200, page, "text/html; charset=utf-8")
+            if u.path.startswith("/ux/") and method == "GET":
+                # shared UI assets (design tokens, transmitter guidance); static files from app/ux only
+                name = u.path[4:]
+                kinds = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+                f = os.path.join(HERE, "ux", name)
+                if not re.fullmatch(r"[a-z0-9_-]+\.(js|css)", name) or not os.path.isfile(f):
+                    return self._send(404, "not found", "text/plain")
+                return self._send(200, open(f, "rb").read(), kinds[os.path.splitext(name)[1]])
+            if u.path == "/guide" and method == "GET" and not APP.get("contributor"):
+                # practice mode and component preview: no token, no API calls, no hardware
+                return self._send(200, open(os.path.join(HERE, "ux", "guide.html"), "rb").read(), "text/html; charset=utf-8")
             if u.path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
             if u.path == "/report" and method == "GET":

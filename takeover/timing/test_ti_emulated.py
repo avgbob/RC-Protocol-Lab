@@ -158,7 +158,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", required=True); ap.add_argument("--nm", required=True); ap.add_argument("--json")
     a = ap.parse_args()
-    pairs = [("r2", False), ("r2-ti", True), ("tfix", False), ("tfix-ti", True), ("ctl-on", False), ("ctl-ti", True)]
+    pairs = [("r2", False), ("r2-ti", True), ("tfix", False), ("tfix-ti", True), ("ctl-on", False), ("ctl-ti", True), ("ctl3x", False), ("ctl3x-ti", True)]
     report, ok = {}, True
     for v, inst in pairs:
         r = (scenario if inst else scenario_ref)(str(Path(a.dir) / v / "firmware.elf"), a.nm)

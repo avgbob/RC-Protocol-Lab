@@ -47,6 +47,9 @@ VERSION = "hosted-0.2"
 CLASSES = {"fixture", "replay", "contributor", "preserved-simulator", "historical-bench"}
 TRANSPORTS = {"sim", "replay", "web-serial", "native-serial"}
 NAME = re.compile(r"[^/\\:*?\"<>|]{1,180}")
+# Request-time export ceiling. A test can lower this without rebuilding the process.
+# The handler uses the smaller of this value and the server's own max_export_bytes.
+EXPORT_MAX = int(os.environ.get("HOSTED_EXPORT_MAX_BYTES", str(512 << 20)))
 
 
 class ApiError(Exception):
@@ -277,7 +280,7 @@ def handler_for(lab):
                 return {}
             try:
                 body = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
                 raise ApiError("request is not JSON", 400) from exc
             if not isinstance(body, dict):
                 raise ApiError("request must be a JSON object", 400)
@@ -324,6 +327,15 @@ def handler_for(lab):
                             .replace("__AUTH__", "local" if lab.auth_mode == "local" else "token")
                             .replace("__VERSION__", VERSION).replace("__HOSTED__", "1"))
                     return self._send(200, page, "text/html; charset=utf-8")
+                if path.startswith("/ux/") and method == "GET":
+                    # Design-system assets. Same whitelist as the localhost app. Host allowlist already applied.
+                    name = path[4:]
+                    kinds = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+                    asset = os.path.join(APP, "ux", name)
+                    if (not re.fullmatch(r"[a-z0-9_-]+\.(js|css)", name) or os.path.islink(asset)
+                            or not os.path.isfile(asset)):
+                        return self._send(404, "not found", "text/plain")
+                    return self._send(200, open(asset, "rb").read(), kinds[os.path.splitext(name)[1]])
                 if path == "/api/login" and method == "POST":
                     return self._login()
                 if path == "/api/session" and method == "GET":
@@ -375,7 +387,8 @@ def handler_for(lab):
                     folder = tempfile.mkdtemp(prefix="hosted-export-")
                     try:
                         destination = os.path.join(folder, "lab-export.zip")
-                        lab.store.export_zip(destination, lab.max_export_bytes)
+                        cap = min(int(lab.max_export_bytes), int(EXPORT_MAX))
+                        lab.store.export_zip(destination, cap)
                         data = open(destination, "rb").read()
                     finally:
                         shutil.rmtree(folder, ignore_errors=True)

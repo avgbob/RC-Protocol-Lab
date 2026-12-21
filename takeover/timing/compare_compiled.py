@@ -12,7 +12,7 @@ in particular loop(), SGF22_callback(), the TIMER2/TIMER3 handlers and the radio
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 
-PAIRS = [("r2", "r2-ti"), ("tfix", "tfix-ti"), ("ctl-on", "ctl-ti")]
+PAIRS = [("r2", "r2-ti"), ("tfix", "tfix-ti"), ("ctl-on", "ctl-ti"), ("ctl3x", "ctl3x-ti")]
 EXPECTED = {"p51_service()", "p51_note_callback(unsigned short)", "__irq_usart2", "p51ti_usart2_body()"}
 MUST_BE_UNCHANGED = {"loop", "SGF22_callback()", "setup", "ISR_COMPB()", "Update_All()", "protocol_init()",
                      "update_serial_data()", "__irq_usart3"}

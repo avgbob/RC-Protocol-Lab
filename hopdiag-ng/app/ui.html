@@ -1,50 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HOPDIAG-NG Collections</title>
-<style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#18202c;--mut:#566074;--line:#d9dde5;--acc:#1d4ed8;--acc-ink:#fff;--ok:#0f6b3c;--okbg:#dff5e8;--warn:#8a4b00;--warnbg:#fdecc8;--bad:#9b1c1c;--badbg:#fde2e2;--meas:#cdeff5;--deriv:#dfe4ff;--infer:#fdeebb;--unres:#fbdcdc;--chip:#eceff4;--focus:#f59e0b}
-@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181e27;--ink:#e6eaf1;--mut:#9aa5b8;--line:#2b3442;--acc:#7aa2ff;--acc-ink:#0b1220;--ok:#7be0a6;--okbg:#123524;--warn:#ffd58a;--warnbg:#3a2b0c;--bad:#ffb0b0;--badbg:#3d1515;--meas:#0f3a43;--deriv:#232b5c;--infer:#4a3b0a;--unres:#4a1c1c;--chip:#222a36}}
-*{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc)}:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:8px;z-index:9}
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header h1{font-size:1.05rem;margin:0}header nav{display:flex;gap:14px;margin-left:8px}header nav a{text-decoration:none;font-weight:600}
-.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
-.b-rx{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}.b-off{background:var(--chip);color:var(--mut)}.b-run{background:var(--warnbg);color:var(--warn)}
-.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}.b-ok{background:var(--okbg);color:var(--ok)}
-main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}h2{font-size:1.3rem;margin:.2rem 0 .6rem}h3{font-size:1.02rem;margin:0 0 .4rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
-.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.sp{flex:1}.mut{color:var(--mut)}.small{font-size:.88rem}
-button,.btn{font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer;text-decoration:none;display:inline-block}
-button.sec{background:transparent;color:var(--acc)}button.dang{border-color:var(--bad);background:transparent;color:var(--bad)}button:disabled{opacity:.5;cursor:not-allowed}
-input[type=text],input[type=number],select,textarea{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
-label{font-weight:600;display:block;margin:8px 0 3px}label.in{display:flex;gap:8px;font-weight:400;align-items:flex-start;margin:6px 0}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.85rem;color:var(--mut)}
-.lab{font-size:.72rem;font-weight:800;padding:2px 6px;border-radius:5px;letter-spacing:.03em;color:var(--ink)}
-.MEASURED{background:var(--meas)}.DERIVED{background:var(--deriv)}.INFERRED{background:var(--infer)}.UNRESOLVED{background:var(--unres)}
-.tile{background:var(--chip);border-radius:10px;padding:10px 12px}.tile b{font-size:1.5rem;display:block;line-height:1.2}
-.prompt{border:2px solid var(--acc);border-radius:12px;padding:16px;background:var(--card);font-size:1.12rem;margin-bottom:14px}
-.banner{border-left:5px solid var(--ok);background:var(--okbg);color:var(--ink);padding:10px 14px;border-radius:8px;margin-bottom:14px}
-.note{border-left:5px solid var(--warn);background:var(--warnbg);padding:10px 14px;border-radius:8px;margin:10px 0}
-.err{border-left:5px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:8px;margin:10px 0}
-code,pre{font:.85rem/1.4 Consolas,ui-monospace,monospace}pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-all}
-.ev{font:inherit;font-size:.8rem;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-weight:600;margin:1px}
-details>summary{cursor:pointer;font-weight:700;padding:4px 0}ol.steps{padding-left:1.2rem;margin:.3rem 0}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:880px;width:94vw;padding:16px}dialog::backdrop{background:rgba(0,0,0,.45)}
-svg text{fill:var(--mut);font-size:11px}.empty{text-align:center;padding:30px 10px;color:var(--mut)}
-</style></head><body>
+<link rel="stylesheet" href="/ux/tokens.css"><link rel="stylesheet" href="/ux/app.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header>
- <h1>HOPDIAG-NG Collections</h1>
- <span class="badge b-rx" title="This application can only configure a receiver and read captured data. It has no transmit, bind or replay function.">RECEIVE-ONLY</span>
- <span class="badge b-off" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline · local data</span>
- <nav aria-label="Main"><a href="#/">Collections</a><a href="#/acquire">Acquire</a><a href="#/analyze">Log analysis</a><a href="/p51">P51 R2 workflow</a><a href="#/caps">What the module can do</a><a href="#/hw">Hardware check</a></nav>
- <span class="sp"></span><a id="runlink" href="#/run" class="badge b-run" hidden>Session running</a>
- <span class="mut small">__VERSION__ · candidate, not hardware-validated</span>
+<header class="appbar">
+ <b class="brand">HOPDIAG-NG Collections</b>
+ <span class="st st-ok" title="Capture sessions in Collections only configure a receiver and read captured data: no transmit, bind or replay.">Sessions RECEIVE-ONLY</span>
+ <span class="st st-idle" id="deploybadge" title="All data stays in a folder on this computer. Nothing is uploaded.">Offline</span>
+ <nav aria-label="Main"><a href="#/" data-nav="">Collections</a><a href="#/acquire" data-nav="acquire">Acquire</a><a href="#/analyze" data-nav="analyze">Log analysis</a><a href="/p51">P51 R2 workflow</a><a href="#/caps" data-nav="caps">Capabilities</a><a href="#/hw" data-nav="hw">Hardware check</a><a href="/guide">Practice</a></nav>
+ <span class="sp"></span><a id="runlink" href="#/run" class="st st-rec" hidden>Session running</a>
+ <span class="ver" title="candidate, not hardware-validated">__VERSION__ (not HW-validated)</span>
 </header>
 <main id="main" tabindex="-1"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script>
 <script>
 "use strict";
 const TOKEN="__TOKEN__";const AUTH="__AUTH__";const HOSTED=("__HOSTED__"==="1");const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null,CSRF="";
@@ -57,16 +26,25 @@ function showLogin(){if(document.getElementById("login"))return Promise.resolve(
 async function boot(){if(!(HOSTED && AUTH==="local")){route();return;}const r=await fetch("/api/session",{credentials:"same-origin"});if(r.ok){const j=await r.json();CSRF=j.csrf||"";route();return;}await showLogin();}
 function fail(e){const d=document.createElement("div");d.className="err";d.setAttribute("role","alert");d.textContent=e.message||String(e);main.prepend(d);d.scrollIntoView({block:"nearest"});}
 const act=fn=>async ev=>{if(ev)ev.preventDefault();try{await fn(ev);}catch(e){fail(e);}};
-if(HOSTED){const b=document.querySelector("header .b-off");if(b){b.textContent="Hosted lab · explicit upload";b.title="No serial command is sent. Browser clocks are not RF timestamps.";}}
+if(HOSTED){const b=document.querySelector("#deploybadge");if(b){b.textContent="Hosted lab · explicit upload";b.title="No serial command is sent. Browser clocks are not RF timestamps.";}}
 let PROV="";const lab=l=>`${PROV?`<span class="lab" style="background:var(--warnbg);color:var(--warn)">${esc(PROV)}</span> `:""}<span class="lab ${esc(l)}">${esc(l)}</span>`;
 const fmtT=s=>{s=Math.round(s);return (s>=60?Math.floor(s/60)+" min ":"")+(s%60)+" s";};
 function go(h){location.hash=h;}
+function sectIndex(){const hs=[...main.querySelectorAll(":scope > .card > h3, :scope > section.card > h3, :scope > details.card > summary")].filter(x=>x.textContent.trim());if(hs.length<4)return;
+ const nav=document.createElement("nav");nav.className="sectidx";nav.setAttribute("aria-label","Sections on this page");
+ hs.forEach((x,i)=>{const host=x.closest(".card");host.id=host.id||"sect-"+i;const a=document.createElement("a");a.href="#";a.textContent=x.textContent.trim().split("(")[0].slice(0,40);
+  a.onclick=e=>{e.preventDefault();if(host.tagName==="DETAILS")host.open=true;host.scrollIntoView({block:"start"});};nav.append(a);});
+ const at=main.querySelector(".row");(at||main.firstChild).after(nav);}
+const kv=o=>o&&typeof o==="object"?`<dl class="kv">${Object.entries(o).map(([k,v])=>`<dt>${esc(k.replace(/_/g," "))}</dt><dd>${esc(v&&typeof v==="object"?(Array.isArray(v)?v.join(", "):Object.entries(v).map(([a,b])=>a+": "+(b&&typeof b==="object"?JSON.stringify(b):b)).join(" · ")):v)}</dd>`).join("")}</dl>`:`<span>${esc(o??"unavailable")}</span>`;
+const raw=(t,o)=>`<details><summary class="small">${esc(t)} (technical details)</summary><pre>${esc(JSON.stringify(o,null,1))}</pre></details>`;
 window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
  if(HOSTED && !h.length){go("#/acquire");return;}
+ const navKey=["caps","hw","acquire","analyze"].includes(h[0])?h[0]:"";document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ if(h[0]!=="run"&&FOCUS&&FOCUS.open)FOCUS.hide();
  try{if(!h.length)await home();else if(h[0]==="acquire")await acquireView();else if(h[0]==="analyze")await hopdiagAnalyze();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
-  else if(h[0]==="c"&&h[2]==="s")await sessionView(h[1],h[3]);else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
+  else if(h[0]==="c"&&h[2]==="s"){await sessionView(h[1],h[3]);sectIndex();}else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
 /* ---------------------------------------------------------------- hardware check */
 function hwView(){main.innerHTML=`<h2>Hardware check</h2>
@@ -88,7 +66,7 @@ function hwView(){main.innerHTML=`<h2>Hardware check</h2>
 /* ---------------------------------------------------------------- home */
 async function home(){const {collections}=await api("collections");const showArch=sessionStorage.getItem("arch")==="1";
  const list=collections.filter(c=>showArch||!c.archived);
- main.innerHTML=`<div class="banner" role="note"><b>Receive-only.</b> This application listens. It cannot transmit, bind, replay or control a model. The only radio source in an investigation is the transmitter you are studying.</div>
+ main.innerHTML=`<div class="banner" role="note"><b>Capture sessions are receive-only.</b> They listen: no transmit, bind, replay or model control. The only radio source in a session is the transmitter you are studying. <span class="small">The separate P51 R2 workflow page lists a computer-control experiment; that live path is currently <b>disabled</b> (superseded, TAKEOVER-D2) and protocol-1 control is available only as a simulation.</span></div>
  <div class="row"><h2>Collections</h2><span class="sp"></span><label class="in small"><input type="checkbox" id="arch" ${showArch?"checked":""}> Show archived</label></div>
  ${list.length?`<div class="grid g2">${list.map(c=>`<article class="card"><div class="row"><h3><a href="#/c/${esc(c.id)}">${esc(c.name)}</a></h3>${c.archived?'<span class="badge b-off">archived</span>':""}</div>
   <p class="mut small">${esc(c.description||"No description")}</p><p class="small">${c.sessions} session${c.sessions===1?"":"s"} · created ${esc(c.created.slice(0,10))}</p></article>`).join("")}</div>`
@@ -323,7 +301,7 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  <p><button ${collections.length?"":"disabled"}>Run simulation</button> <button type="button" class="dang" id="simstop">Emergency stop simulation</button></p></form><div id="simstate" aria-live="polite"></div></section>`;
  async function refresh(){if(!liveRef)return;const [cid,sid]=liveRef.split("/");try{const v=await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`);const inst=v.instrument||{};const decision=v.decision||{};
   $("#exstart").hidden=v.phase!=="stopped";$("#exlive").innerHTML=`<p><b>Session:</b> ${esc(sid)} · <b>Phase:</b> ${esc(v.phase)} · <b>Connected:</b> ${v.connected?"yes":"no"}</p>
-  <p><b>Firmware:</b> ${esc(inst.fw||"unavailable")} · <b>Capabilities:</b> ${esc(JSON.stringify(inst.chips||{}))} · <b>Second instrument:</b> ${v.secondary_connected?"verified":"not connected"}</p>
+  <p><b>Firmware:</b> ${esc(inst.fw||"unavailable")} · <b>Radio chips answering:</b> ${Object.entries(inst.chips||{}).map(([k,v])=>`<span class="st ${v?"st-ok":"st-bad"}">${esc(k)} ${v?"yes":"no"}</span>`).join(" ")||"unknown"} · <b>Second instrument:</b> ${v.secondary_connected?"verified":"not connected"}</p>
   <p><b>Requested:</b> ${esc(v.assignment?`step ${v.step}, ch ${v.assignment.channel}, ${v.assignment.order}`:"none")} · <b>Effective:</b> ${esc(v.assignment&&v.connected?`verified hdng-rx on ch ${v.assignment.channel}`:"unverified")}</p>
   <p><b>Recording:</b> ${v.phase==="recording"?"active":"inactive"} · <b>Remaining:</b> ${Math.ceil(v.remaining_seconds||0)} s · <b>Raw bytes:</b> ${v.reader_stats?.bytes??"unknown"} · <b>Disconnects:</b> ${v.reader_stats?.disconnects??"unknown"}</p>
   <p><b>Integrity and evidence:</b> ${esc(v.runs.length?`${v.runs.filter(x=>x.valid).length} valid of ${v.runs.length} captured; review each immutable capture for transport integrity and sufficiency`:"no completed capture")}</p>
@@ -332,15 +310,16 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   ${v.error?`<div class="err">${esc(v.error)}</div>`:""}
   <div class="row"><label for="exstep">Step</label><select id="exstep">${d.steps.map(x=>`<option value="${esc(x.id)}" ${x.id===(decision.step||v.step)?"selected":""}>${esc(x.id)}${x.optional?" (optional)":""}</option>`).join("")}</select>
   <label class="in"><input id="exopt" type="checkbox"> Opt in to an optional channel</label>
-  <button class="sec" data-ex="choose" ${!v.connected||!["awaiting_setup","paused"].includes(v.phase)?"disabled":""}>Prepare selected run</button>
-  <button class="sec" data-ex="record" ${v.phase!=="awaiting_record"?"disabled":""}>Record</button>
-  <button class="sec" data-ex="now" ${v.phase!=="awaiting_now"?"disabled":""}>NOW: power on in the shown order</button>
-  <button class="sec" data-ex="finish" ${v.phase!=="recording"?"disabled":""}>Finish capture</button>
+  <button class="${["awaiting_setup","paused"].includes(v.phase)&&v.connected?"":"sec"}" data-ex="choose" ${!v.connected||!["awaiting_setup","paused"].includes(v.phase)?"disabled":""}>Prepare selected run</button>
+  <button class="${v.phase==="awaiting_record"?"":"sec"}" data-ex="record" ${v.phase!=="awaiting_record"?"disabled":""}>Record</button>
+  <button class="${v.phase==="awaiting_now"?"":"sec"}" data-ex="now" ${v.phase!=="awaiting_now"?"disabled":""}>NOW: power on in the shown order</button>
+  <button class="${v.phase==="recording"?"":"sec"}" data-ex="finish" ${v.phase!=="recording"?"disabled":""}>Finish capture</button>
   <button class="sec" data-ex="pause" ${!["awaiting_setup","awaiting_record","awaiting_now"].includes(v.phase)?"disabled":""}>Pause</button>
   <button class="dang" data-ex="stop" ${v.phase==="stopped"?"disabled":""}>Stop session and receiver</button>
   <button class="sec" data-ex="resume_connection" ${v.connected||v.phase==="stopped"?"disabled":""}>Reconnect instrument</button></div>
-  ${v.assignment?`<p class="prompt"><b>${esc(v.assignment.order)}</b>: ${esc((d.steps.find(x=>x.id===v.step)||{}).operator?.join(" ")||"")}</p>`:""}
+  ${v.assignment?`<div class="prompt" data-exprompt><p><b>Power-on order for this run: ${esc(v.assignment.order)}</b></p><div data-excard></div></div>`:""}
   <p class="small">Completed runs: ${v.runs.map(x=>`${esc(x.step)}/${esc(x.order)} → ${esc(x.capture)} (${x.valid?"evidence usable":"incomplete evidence"})`).join("; ")||"none"}</p>`;
+  const exc=$("#exlive [data-excard]");if(exc)UPL.guide.card(exc,UPL.instr.fromExperimentStep(d,d.steps.find(x=>x.id===v.step)||{}),UPL.guide.txConfig(cid),{hideHeadline:true});
   $("#exlive").querySelectorAll("[data-ex]").forEach(btn=>btn.onclick=act(async()=>{const body={action:btn.dataset.ex};
    if(body.action==="choose"){body.step=$("#exstep").value;body.optional=$("#exopt").checked;}
    await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`,"POST",body);await refresh();}));
@@ -351,8 +330,10 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
   liveRef=`${cid}/${v.session}`;localStorage.setItem(key,liveRef);await refresh();});
  async function simRefresh(){const v=await api("control-simulator/status");const z=v.summary||{};
  $("#simstate").innerHTML=`<p><b>SIMULATED</b> · ${esc(v.status)} · ${v.active?"running":"idle"} · ${esc(v.session||"")}</p>
- ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}<br>Requested: ${esc(JSON.stringify(z.requested))}<br>Effective after STOP (from STATUS): ${esc(JSON.stringify(z.effective))}<br>Apply confirmed by STATUS: ${esc(String(z.apply?.effective_confirmed))} · Revocations: ${esc((z.revocations||[]).join(", ")||"none")}</p>
- <p>Recording integrity: ${esc(JSON.stringify(z.integrity))} · Next: ${esc(z.next?.id)} — ${esc(z.next?.why)}</p>
+ ${z.firmware_identity?`<p>Firmware model: ${esc(z.firmware_identity)} · Capabilities: ${esc(z.capabilities)}</p>
+ <div class="grid g2"><div><b>Requested</b>${kv(z.requested)}</div><div><b>Effective after STOP (from STATUS)</b>${kv(z.effective)}</div></div>
+ <p>Apply state: <b>${esc(z.apply?.state?.state||"not attempted")}</b> <span class="small mut">(${esc(z.apply?.state?.basis||"")}; requested ≠ acknowledged ≠ confirmed by STATUS readback)</span> · Revocations: ${esc((z.revocations||[]).join(", ")||"none")}</p>
+ <p><b>Recording integrity</b></p>${kv(z.integrity)}<p>Next: ${esc(z.next?.id)} — ${esc(z.next?.why)}</p>${raw("Simulator summary",z)}
  <p>Evidence archive: <code>${esc(z.archive)}</code> · SHA-256 ${esc(z.archive_sha256)}</p>`:""}
  ${v.error?`<div class="err">${esc(v.error)}</div>`:""}`;
  $("#simstop").disabled=!v.active;}
@@ -375,7 +356,7 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
   <button class="sec" id="ren">Rename</button><button class="sec" id="ver">Check capture hashes</button><button class="sec" id="exp">Export (zip)</button><button class="sec" id="arc">${c.archived?"Restore":"Archive"}</button></div>
  <div id="msg" aria-live="polite"></div>
  <div class="grid g2"><form class="card" id="setup"><h3>Setup</h3><label for="de">What is being investigated</label><textarea id="de" rows="2" cols="50" maxlength="600">${esc(c.description||"")}</textarea>
-  <fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600">Controls on the transmitter</legend><p class="mut small">Only used to choose the guided steps ("hold throttle at full"). It is never used to decode.</p>
+  <fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600">Controls on the transmitter</legend><p class="mut small">Only used to choose the guided steps ("hold throttle at full"). It is never used to decode.</p>${ctl.length?"":'<p class="note small" role="note"><b>No controls declared yet.</b> Guided control steps need them. Add each control, or fill in the 4-channel template below.</p>'}
   <div id="ctl"></div><button type="button" class="sec" id="addc">Add a control</button> <button type="button" class="sec" id="tpl4">Fill in: 4-channel toy aircraft (P-51, F-35 class)</button><p class="small mut">The template only names the controls and how they move. It contains no radio or protocol values: everything about the link is measured.</p></fieldset><p><button>Save setup</button></p></form>
  <div class="card"><h3>Sessions</h3>${c.sessions.length?`<table><thead><tr><th scope="col">Session</th><th scope="col">Instrument</th><th scope="col">Status</th><th scope="col">Captures</th></tr></thead><tbody>
   ${c.sessions.map(s=>`<tr><td><a href="#/c/${esc(c.id)}/s/${esc(s.id)}">${esc(s.id)}</a></td><td>${esc(modeName(s.mode))}</td><td>${statusBadge(s.status)}</td><td>${s.captures}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">No sessions yet. A session is one guided run of captures.</p>'}
@@ -388,8 +369,14 @@ async function collView(id){const c=await api("collections/"+id);const ctl=c.con
    <p><button class="sec">Import and analyse</button></p></form>
   <p><button id="news" ${ST.running?"disabled":""}>New capture session</button> ${ST.running?'<span class="small mut">A session is running.</span>':""}</p>
   ${c.exports.length?`<p class="small mut">Exports in <code>${esc(c.path)}</code>: ${c.exports.map(esc).join(", ")}</p>`:""}</div></div>
+ <section class="card" id="txcard"><h3>Transmitter guidance</h3><p class="small mut">Which transmitter you hold during this collection's sessions, and its stick mode. Used only to draw the requested stick movement next to each instruction; it changes nothing that is captured or analysed. Kept in this browser and recorded with the Collection when saved (operator-declared).</p><div id="txform"></div>
+  <p class="small"><a href="/guide">Practise the movements</a> before a session (sends nothing).</p></section>
  <section class="card"><h3>Guided experiment definitions</h3><p><a href="#/experiment/p51-a1-to-control-transition-v1">P51 A1-to-control passive transition study</a></p><p class="small mut">Receive-only plan with adaptive repetition; independent instrument and aircraft setup are required.</p></section>
  <section class="card" id="ready"><h3>Contributor checklist</h3><p class="small mut">Loading…</p></section><div id="wiz"></div>`;
+ if(c.transmitter)UPL.guide.adoptTxConfig(id,c.transmitter.config);              // BR-1: the Collection's recorded configuration wins
+ UPL.guide.persist=(cid,cfg)=>api(`collections/${encodeURIComponent(cid)}/transmitter`,"POST",cfg).then(r=>{const s=$("#txsaved");if(s)s.textContent=`Recorded with this Collection (${r.transmitter.recorded_utc}); new sessions keep a copy.`;});
+ UPL.guide.onPersistError=e=>fail(e);
+ $("#txform").append(UPL.guide.settingsForm(id,ctl));$("#txform").insertAdjacentHTML("beforeend",`<p class="small mut" id="txsaved" role="status">${c.transmitter?`Recorded with this Collection (${esc(c.transmitter.recorded_utc)}); new sessions keep a copy.`:"Not yet recorded with this Collection."}</p>`);
  readyPanel(id).catch(e=>{$("#ready").innerHTML=`<h3>Contributor checklist</h3><div class="err">${esc(e.message)}</div>`;});
  const box=$("#ctl");const addRow=(n="",k="oneway")=>{const d=document.createElement("div");d.className="row";d.innerHTML=`<input type="text" aria-label="Control name" value="${esc(n)}" maxlength="20" pattern="[a-z0-9]+" placeholder="throttle"><select aria-label="Kind of control"><option value="oneway" ${k==="oneway"?"selected":""}>one-way (rest at one end)</option><option value="centred" ${k==="centred"?"selected":""}>self-centring</option></select><button type="button" class="sec">Remove</button>`;d.querySelector("button").onclick=()=>d.remove();box.append(d);};
  ctl.forEach(x=>addRow(x[0],x[1]));$("#addc").onclick=()=>addRow();
@@ -479,9 +466,15 @@ function wizard(c,pre){const w=$("#wiz");const corp=ST.corpora;
 /* ---------------------------------------------------------------- running session */
 let lastPrompt="";
 let termNext=0,termSess=null;
-async function runView(){main.innerHTML=`<div id="rv"></div><details class="card" id="term"><summary>Live terminal (instrument transcript, for troubleshooting)</summary><pre id="termout" style="max-height:22rem;overflow:auto;font-size:.78rem;white-space:pre-wrap" aria-live="off"></pre></details>`;
- lastPrompt="";termNext=0;termSess=null;await drawRun();timer=setInterval(()=>{drawRun().catch(()=>{});if($("#term")&&$("#term").open)drawTerm().catch(()=>{});},900);
+let FOCUS=null;const CTRL={};let promptKey="",armAt=0,shownAt=0;
+const PHASE_WORDS={tx_off:"Baseline: everything off",tx_on:"Transmitter on, aircraft off",startup:"Power aircraft and bind",rx_only:"Transmitter off, aircraft on",final_off:"Everything off",link_rest:"Controls at rest",link_settle:"Controls at rest"};
+function phaseWords(ph){if(!ph)return "not started";if(PHASE_WORDS[ph])return PHASE_WORDS[ph];const m=/^(link|ready|retry|offer)_([a-z0-9]+)_?(.*)$/.exec(ph);
+ if(m)return ({link:"Control step",ready:"Getting ready",retry:"Repeat step",offer:"Optional step"})[m[1]]+": "+m[2]+(m[3]?" "+m[3].replace(/_\d+$/,"").replace("_"," "):"");return ph.replace(/_/g," ");}
+async function runView(){main.innerHTML=`<div id="rvhead"></div><div id="pbox" aria-live="assertive"></div><div id="rv"></div><details class="card" id="term"><summary>Live terminal (instrument transcript, for troubleshooting)</summary><pre id="termout" style="max-height:22rem;overflow:auto;font-size:.78rem;white-space:pre-wrap" aria-live="off"></pre></details>`;
+ if(!FOCUS)FOCUS=UPL.guide.Focus();
+ lastPrompt="";promptKey="";termNext=0;termSess=null;await drawRun();timer=setInterval(()=>{drawRun().catch(()=>{});if($("#term")&&$("#term").open)drawTerm().catch(()=>{});},900);
  $("#term").ontoggle=()=>{if($("#term").open)drawTerm().catch(()=>{});};}
+document.addEventListener("keydown",e=>{if(e.key==="f"&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||"")&&location.hash.startsWith("#/run")&&FOCUS&&!FOCUS.open){e.preventDefault();FOCUS.show();}});
 async function drawTerm(){const o=$("#termout");if(!o)return;const t=await api("terminal?after="+termNext);if(t.session!==termSess){termSess=t.session;termNext=0;o.textContent="";if(t.session&&t.next&&!t.lines.length)return;}
  if(t.lines.length){const atEnd=o.scrollTop+o.clientHeight>=o.scrollHeight-8;o.textContent+=t.lines.join("\n")+"\n";termNext=t.next;const L=o.textContent.split("\n");if(L.length>3000)o.textContent=L.slice(-3000).join("\n");if(atEnd)o.scrollTop=o.scrollHeight;}}
 function reqText(r){if(!r)return "idle";const q=r.request;const hz=q.rate?(q.rate>=1e6?q.rate/1e6+" Mbit/s":q.rate/1000+" kbit/s"):"";
@@ -489,25 +482,46 @@ function reqText(r){if(!r)return "idle";const q=r.request;const hz=q.rate?(q.rat
  if(q.kind==="rssitrace")return `Energy trace on ${2400+q.ch} MHz for ${q.ms} ms, threshold ${q.min_dbm} dBm`;
  return `Raw capture on ${2400+q.ch} MHz (channel ${q.ch}), ${hz}, sync ${q.sync}${q.alt?" or "+q.alt:""}, ${q.len} bytes, ${q.seconds} s`;}
 async function drawRun(){const st=await api("state");const r=st.running||st.last;PROV=r?({sim:"SIMULATED",replay:"RECORDED",irx4:"LIVE-UNVALIDATED"}[r.mode]||""):"";const el=$("#rv");if(!el)return;$("#runlink").hidden=!st.running;
- if(!r){el.innerHTML='<div class="card empty"><h3>No session is running</h3><p><a href="#/">Open a collection</a> to start one.</p></div>';return;}
+ const hd=$("#rvhead"),pb=$("#pbox");
+ if(!r){hd.innerHTML="";pb.innerHTML="";el.innerHTML='<div class="card empty"><h3>No session is running</h3><p><a href="#/">Open a collection</a> to start one.</p></div>';return;}
+ if(!CTRL[r.collection]){CTRL[r.collection]={controls:[]};api("collections/"+r.collection).then(c=>{CTRL[r.collection]=c;promptKey="";}).catch(()=>{});}
+ const cfg=UPL.guide.txConfig(r.collection),controls=CTRL[r.collection].controls||[];
  const done=["finished","stopped","error"].includes(r.status);
- const head=`<p class="small"><a href="#/c/${esc(r.collection)}">Collection</a> / session ${esc(r.session)}</p>
- <div class="row"><h2>Capture session</h2>${statusBadge(r.status.replace("_"," "))}<span class="badge b-rx">receive-only</span><span class="badge b-off">${esc(modeName(r.mode))}${r.identity&&r.identity.simulated?" (simulator "+esc(r.identity.simulator_version||"")+", models firmware source "+esc(r.identity.models_firmware_source||"")+"; no module)":""}</span><span class="sp"></span>
-  ${done?`<a class="btn" href="#/c/${esc(r.collection)}/s/${esc(r.session)}">View results</a>`:`<button class="sec" id="pz">${r.pause_requested?"Continue":"Pause"}</button>${r.pause_requested&&r.status!=="paused"?'<span class="small mut">pausing after this step</span>':""}<button class="dang" id="stp">Stop and keep results</button>`}</div>`;
- const pk=r.prompt?r.prompt.text:r.recovery?"R"+r.recovery.text:"";
- const prompt=r.prompt?`<div class="prompt" role="alertdialog" aria-live="assertive" aria-label="Operator action"><b>Your turn.</b> ${esc(r.prompt.text)}<br><span class="small mut">The capture continues when you choose Done. Skip if this step is not possible with your transmitter.</span><br><br><button id="pd">Done</button> <button class="sec" id="ps">Skip this step</button></div>`
-  :r.recovery?`<div class="prompt" role="alertdialog" aria-live="assertive" style="border-color:var(--bad)"><b>Module not answering.</b> ${esc(r.recovery.text)}<br><span class="small mut">${esc(r.recovery.note||"")}</span><br><br><button id="pr">Retry</button> <button class="sec" id="stp2">Stop and keep results</button></div>`:"";
+ const ins=r.prompt?UPL.instr.fromEngine(r.prompt,controls,cfg,r.current):null;
+ const A=(a,guard)=>act(async()=>{if(guard&&performance.now()<armAt){UPL.guide.log("press_ignored_rearm",{button:a[0]});return;}await api("session/"+a[0],"POST",a[1]||{});drawRun();});
+ /* head + action bar: prompt answers | focus, pause | stop (UX-03) */
+ const hdHtml=`<p class="small"><a href="#/c/${esc(r.collection)}">Collection</a> / session ${esc(r.session)}</p>
+ <div class="row"><h2>Capture session</h2>${statusBadge(r.status.replace("_"," "))}<span class="st st-ok">receive-only</span><span class="badge b-off">${esc(modeName(r.mode))}${r.identity&&r.identity.simulated?" (simulator "+esc(r.identity.simulator_version||"")+", models firmware source "+esc(r.identity.models_firmware_source||"")+"; no module)":""}</span>${PROV==="SIMULATED"?'<span class="st st-sim">SIMULATED</span>':""}</div>
+ <div class="actionbar" role="toolbar" aria-label="Session actions">${done?`<a class="btn" href="#/c/${esc(r.collection)}/s/${esc(r.session)}">View results</a>`:
+  `${r.prompt?'<button id="pd">Done ✓</button><button class="sec" id="ps">Skip this step</button>':r.recovery?'<button id="pr">Retry</button>':'<span class="small mut">No action needed from you right now.</span>'}
+  <span class="sp"></span><button class="sec" id="fm" title="Large instruction view for the bench (F)">Focus mode</button><button class="sec" id="pz">${r.pause_requested?"Continue":"Pause"}</button>${r.pause_requested&&r.status!=="paused"?'<span class="small mut">pausing after this step</span>':""}<button class="dang" id="stp">■ Stop and keep results</button>`}</div>`;
+ if(hd._html!==hdHtml){const hadFocus=document.activeElement&&document.activeElement.id;hd.innerHTML=hdHtml;hd._html=hdHtml;if(hadFocus&&$("#"+hadFocus))$("#"+hadFocus).focus();}
+ /* prompt area: re-rendered only when the instruction changes, so the animation and focus are stable */
+ const pk=r.prompt?r.prompt.phase+"|"+r.prompt.text+"|"+JSON.stringify(cfg)+"|"+controls.length:r.recovery?"R"+r.recovery.text:"";
+ if(pk!==promptKey){promptKey=pk;armAt=performance.now()+600;shownAt=performance.now();
+  if(ins){const box=document.createElement("div");box.className="prompt";box.setAttribute("role","alertdialog");box.setAttribute("aria-label","Operator action");pb.replaceChildren(box);
+   UPL.guide.card(box.appendChild(document.createElement("div")),ins,cfg,{provenance:PROV==="SIMULATED"?"SIMULATED: your transmitter has no effect":"",onSettings:()=>go("#/c/"+r.collection),
+    actions:'<p class="small mut">The capture continues when you choose Done. Skip if this step is not possible with your transmitter.</p>'});}
+  else if(r.recovery){pb.innerHTML=`<div class="prompt" role="alertdialog" style="border-color:var(--bad)"><p class="act-stage">ERROR · RECOVERY</p><h3>Module not answering</h3><p>${esc(r.recovery.text)}</p><p class="small mut">${esc(r.recovery.note||"")}</p><p class="small"><b>Kept:</b> every capture stored before this point. <b>Next:</b> check the USB cable and module, then choose Retry, or stop and keep the results.</p></div>`;UPL.guide.play("error",null,{phase:"recovery"});}
+  else pb.innerHTML="";
+  const b=$("#pd")||$("#pr");if(b&&!FOCUS.open)b.focus();}
+ else if(ins&&ins.timing.type==="capture_window"){const t=pb.querySelector(".timing");if(t){const tmp=document.createElement("div");UPL.guide.card(tmp,ins,cfg,{reducedMotion:true});const nt=tmp.querySelector(".timing");if(nt)t.replaceWith(nt);if(tmp._anim)tmp._anim.stop();}}
+ /* focus mode mirrors the same state and calls the same actions */
+ FOCUS.update({ins,cfg,title:"Capture session "+r.session,provenance:PROV==="SIMULATED"?"SIMULATED":"",recording:r.current?true:(r.status==="running"||r.status==="waiting_operator"?false:null),
+  health:r.reader_stats?{ok:!r.reader_stats.disconnects,text:`${r.reader_stats.disconnects||0} disconnects`}:null,safety:"Propellers off. Receive-only session.",done,error:r.error,
+  message:r.error?r.error:done?"The session has ended. Open its results from the page.":"",progress:`${r.captures} captures · budget ${r.budget.used} of ${r.budget.max}`,
+  paused:r.status==="paused",shownFor:(performance.now()-shownAt)/1000,
+  onDone:r.prompt?()=>A(["answer",{answer:"done"}])():null,onSkip:r.prompt?()=>A(["answer",{answer:"skip"}])():null,
+  onPause:done?null:()=>A([r.pause_requested?"resume":"pause"])(),onStop:done?null:()=>A(["stop"])(),stopLabel:"STOP AND KEEP RESULTS"});
  const nx=r.next?`<div class="card"><h3>Next best capture</h3><p><b>${esc(r.next.choice)}</b></p><p class="small"><span class="mut">Question:</span> ${esc(r.next.question)}<br><span class="mut">Why this one:</span> ${esc(r.next.reason)}</p></div>`:"";
- el.innerHTML=head+(r.error?`<div class="err" role="alert"><b>Stopped with an error.</b> ${esc(r.error)}<br><span class="small">Everything captured before the error is kept. You can resume the session from its results page.</span></div>`:"")+
- `<div id="pbox">${prompt}</div><div class="grid g3"><div class="tile"><span class="small mut">Elapsed</span><b>${fmtT(r.elapsed_s)}</b></div><div class="tile"><span class="small mut">Captures stored</span><b>${r.captures}</b><span class="small mut">budget ${r.budget.used} of ${r.budget.max}${r.stored_replayed?`, ${r.stored_replayed} from stored`:""}</span></div><div class="tile"><span class="small mut">Operator state</span><b style="font-size:1.05rem">${esc(r.phase||"not started")}</b></div></div>
+ el.innerHTML=(r.error?`<div class="err" role="alert"><b>Stopped with an error.</b> ${esc(r.error)}<br><span class="small">Everything captured before the error is kept. You can resume the session from its results page.</span></div>`:"")+
+ `<div class="grid g3"><div class="tile"><span class="small mut">Elapsed</span><b>${fmtT(r.elapsed_s)}</b></div><div class="tile"><span class="small mut">Captures stored</span><b>${r.captures}</b><span class="small mut">budget ${r.budget.used} of ${r.budget.max}${r.stored_replayed?`, ${r.stored_replayed} from stored`:""}</span></div><div class="tile" title="phase id: ${esc(r.phase||"")}"><span class="small mut">Current step</span><b style="font-size:1.05rem">${esc(phaseWords(r.phase))}</b></div></div>
  ${r.autonomous&&r.autonomous.enabled?`<div class="card" style="margin-top:14px"><h3>Automatic follow-up</h3>${r.autonomous.journal?`<p><b>Done.</b> ${esc(r.autonomous.journal.established_before.length+" → "+r.autonomous.journal.established_after.length)} link properties established with ${r.autonomous.journal.acquisitions} more capture(s): ${Object.entries(r.autonomous.journal.counts).map(([k,v])=>esc(v+" "+k)).join(", ")}.<br><span class="small mut">Stopped because: ${esc(r.autonomous.journal.stop)}</span></p>`:r.autonomous.last?`<p aria-live="polite">${esc(r.autonomous.last)}</p>`:'<p class="mut">Starts after the guided steps.</p>'}${r.reconnects&&r.reconnects.length?`<p class="small">Reconnected automatically ${r.reconnects.filter(x=>x.ok).length} time(s); nothing captured was lost.</p>`:""}</div>`:""}
  <div class="card" style="margin-top:14px"><h3>Module is doing now</h3><p aria-live="polite">${esc(reqText(r.current))}${r.current?` <span class="mut small">(${fmtT(r.current.running_s)})</span>`:""}</p></div>
  <div class="grid g2">${nx}<div class="card"><h3>Findings so far</h3>${r.findings.length?`<table><tbody>${r.findings.slice(-12).reverse().map(f=>`<tr><td>${lab(f.label)}</td><td>${esc(f.statement)}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">Nothing yet.</p>'}</div></div>
  <details class="card"><summary>Activity log</summary><table><tbody>${r.progress.slice().reverse().map(p=>`<tr><td class="mut small">${esc(p.stage||"")}</td><td class="small">${esc(p.msg||"")}</td></tr>`).join("")}</tbody></table></details>`;
- const A=a=>act(async()=>{await api("session/"+a[0],"POST",a[1]||{});drawRun();});
- if($("#pz"))$("#pz").onclick=A([r.pause_requested?"resume":"pause"]);if($("#stp"))$("#stp").onclick=A(["stop"]);if($("#stp2"))$("#stp2").onclick=A(["stop"]);
- if($("#pd")){$("#pd").onclick=A(["answer",{answer:"done"}]);$("#ps").onclick=A(["answer",{answer:"skip"}]);}if($("#pr"))$("#pr").onclick=A(["answer",{answer:"retry"}]);
- if(pk!==lastPrompt){lastPrompt=pk;const b=$("#pd")||$("#pr");if(b)b.focus();}
+ if($("#pz"))$("#pz").onclick=A([r.pause_requested?"resume":"pause"]);if($("#stp"))$("#stp").onclick=A(["stop"]);if($("#fm"))$("#fm").onclick=()=>FOCUS.show($("#fm"));
+ if($("#pd")){$("#pd").onclick=A(["answer",{answer:"done"}],true);$("#ps").onclick=A(["answer",{answer:"skip"}],true);}if($("#pr"))$("#pr").onclick=A(["answer",{answer:"retry"}]);
  if(done&&timer){clearInterval(timer);timer=null;}}
 /* ---------------------------------------------------------------- session results */
 function spectrum(surveys){if(!surveys.length)return '<p class="mut">No energy survey in this session.</p>';

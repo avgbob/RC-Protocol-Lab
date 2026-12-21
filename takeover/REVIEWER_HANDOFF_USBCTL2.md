@@ -1,5 +1,7 @@
 # Reviewer handoff: USBCTL2 (`5a45c491…`), for a separate reviewer
 
+> **Superseded as the entry point (2026-12-21, 12:07 decision):** use `review-packages/usbctl-comparative/`, which reviews USBCTL2 and c3x r4 comparatively, with a verified manifest. This file stays as background.
+
 You are the **separate reviewer** the operator requires.
 
 The session that wrote this document designed, implemented and verified USBCTL2, and also ran the independent-
@@ -120,6 +122,9 @@ Mutation testing done by the author, for you to spot-check rather than trust:
 4. **F012 and the reconnect races.** Read `takeover/verification/DTR_RECONNECT_GUARANTEES.md`.
    - **Do you accept the stated non-guarantees N1 and N2, and the judgement in its §4** that host-side measures (G3, G4, G6) are adequate on an aircraft-off bench?
    - Or do you require a firmware change? Note that the obvious one disables the Maple bootloader resets.
+4b. **c3x (experimental).** `takeover/verification/RECONNECT_LATCH_C3X.md` closes N1 and N2 with a chained USB hook.
+   - Should the bench session test USBCTL2, or should c3x be reviewed and replace it?
+   - Run `test_reconnect_latch_c3x.py` and check the bootloader differential (B1, B2).
 5. **The timing estimate.** Bench checks U4b, U4f and U4g (`hopdiag-usb-audit/HARDWARE_VALIDATION_PLAN.md`) cover:
    - instruction counts: STATUS 8,976; all commands +320–575 vs c1;
    - the 1,500 µs guard.

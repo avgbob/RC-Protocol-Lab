@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dir", required=True); ap.add_argument("--nm", required=True)
     ap.add_argument("--json"); a = ap.parse_args()
     out = {}
-    for ref, ti in (("r2", "r2-ti"), ("tfix", "tfix-ti"), ("ctl-on", "ctl-ti")):
+    for ref, ti in (("r2", "r2-ti"), ("tfix", "tfix-ti"), ("ctl-on", "ctl-ti"), ("ctl3x", "ctl3x-ti")):
         m0, m1 = measure(f"{a.dir}/{ref}/firmware.elf", a.nm), measure(f"{a.dir}/{ti}/firmware.elf", a.nm)
         row = {}
         for k in m0:

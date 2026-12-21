@@ -68,7 +68,7 @@ def main():
                 page.locator("#simstate").get_by_text("Evidence archive:").wait_for(timeout=12000)
                 assert "SIMULATED" in page.locator("#simstate").inner_text()
                 assert "review_before_hardware" in page.locator("#simstate").inner_text()
-                assert "Apply confirmed by STATUS: true" in page.locator("#simstate").inner_text()
+                assert "Apply state: confirmed" in page.locator("#simstate").inner_text()   # BR-3: readback-confirmed, not just acknowledged
                 page.get_by_role("link", name="Collections").first.click()
                 page.get_by_role("link", name="P51 browser replay").click()
                 page.get_by_role("link", name="P51 R2 workflow").click()

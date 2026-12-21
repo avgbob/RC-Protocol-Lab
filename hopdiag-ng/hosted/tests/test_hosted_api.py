@@ -202,9 +202,113 @@ def main():
         httpd.shutdown()
         shutil.rmtree(split, ignore_errors=True)
 
+    # ---- integration review (takeover, PR #5): negative regressions for defects found and fixed
+    import http.client, glob, store as S, jobs as J
+    rev = tempfile.mkdtemp(prefix="hosted-review-")
+    httpd = server.serve(rev, "token", port=0, with_worker=False)
+    port = httpd.server_address[1]
+
+    def raw(method, path, headers, body=b""):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        c.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        for k, v in headers.items():
+            c.putheader(k, v)
+        c.endheaders(); c.send(body)
+        r = c.getresponse(); data = r.read(); c.close()
+        return r.status, data
+
+    try:
+        st, page = raw("GET", "/", {"Host": "evil.example:%d" % port})
+        check(st == 421 and b"token" not in page.lower().replace(b"tokens", b""), "DNS rebinding: a foreign Host never receives the page or its token")
+        st, _ = raw("GET", "/api/health", {"Host": "attacker.test"})
+        check(st == 421, "DNS rebinding: a foreign Host is refused on the API too")
+        st, _ = raw("GET", "/api/health", {"Host": "localhost:%d" % port})
+        check(st == 200, "loopback Host names are served")
+        st, body = raw("POST", "/api/evidence", {"Host": "127.0.0.1", "X-HDNG-Token": "token", "Content-Length": "-1"})
+        check(st == 400 and b"negative" in body, "a negative Content-Length is refused (no unbounded read)")
+        st, body = raw("POST", "/api/evidence", {"Host": "127.0.0.1", "X-HDNG-Token": "token", "Content-Length": "abc"})
+        check(st == 400, "a non-numeric Content-Length is a 400, not a 500")
+        deep = b"[" * 100000 + b"]" * 100000
+        st, body = raw("POST", "/api/jobs", {"Host": "127.0.0.1", "X-HDNG-Token": "token", "Content-Length": str(len(deep))}, deep)
+        check(st == 400, "deeply nested JSON is a 400, not a 500")
+        status, state = call(port, "token", "GET", "/api/state")
+        check(status == 200 and "root" not in state, "/api/state does not disclose the server's storage path")
+        before = set(glob.glob(os.path.join(tempfile.gettempdir(), "hosted-export-*")))
+        for _ in range(3):
+            call(port, "token", "GET", "/api/export")
+        after = set(glob.glob(os.path.join(tempfile.gettempdir(), "hosted-export-*")))
+        check(after <= before, "export leaves no temporary directory behind")
+        status, ev = call(port, "token", "POST", "/api/evidence", {"filename": "a.lines", "content_b64": base64.b64encode(trial).decode("ascii"),
+                                                                     "confirm": CONFIRM, "transport": "replay", "evidence_class": "fixture"})
+        server.EXPORT_MAX, saved = 10, server.EXPORT_MAX
+        status, body = call(port, "token", "GET", "/api/export")
+        server.EXPORT_MAX = saved
+        check(status == 413, "an export over the size limit is refused")
+        # a worker that dies mid-job: the job is failed with a reason, and the queue slot comes back
+        status, job = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
+        owned = httpd.lab.store.claim()
+        check(isinstance(owned, tuple) and len(owned) == 2, "claim returns the job id and the attempt that owns it")
+        jid, _attempt = owned
+        httpd.lab.store.db.execute(
+            "UPDATE jobs SET started='2000-01-01T00:00:00Z', lease_until='2000-01-01T00:00:00Z', recover_count=2 WHERE id=?",
+            (jid,),
+        )
+        httpd.lab.store.db.commit()
+        n = httpd.lab.store.recover_abandoned()
+        status, dead = call(port, "token", "GET", "/api/jobs/" + jid)
+        check(n == 1 and dead["status"] == "failed" and "not a successful analysis" in (dead.get("error") or ""),
+              "a stale running job is failed with its reason")
+        status, slot = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
+        check(status == 202 and slot.get("status") == "queued", "a failed stale job does not hold the queue slot")
+        # an unexpected exception in a job fails that job and does not kill the worker
+        status, job2 = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
+        os.rename(os.path.join(rev, "blobs", ev["sha256"]), os.path.join(rev, "blobs", "moved"))
+        ran = J.drain(httpd.lab.store, 30)
+        status, broke = call(port, "token", "GET", "/api/jobs/" + job2["id"])
+        check(ran >= 1 and broke["status"] == "failed" and "missing" in (broke.get("error") or "").lower(),
+              "a missing blob fails the job instead of the worker")
+        os.rename(os.path.join(rev, "blobs", "moved"), os.path.join(rev, "blobs", ev["sha256"]))
+        check(not glob.glob(os.path.join(rev, "blobs", "*.tmp")), "no temporary blob files are left behind")
+        status, job3 = call(port, "token", "POST", "/api/jobs", {"evidence_id": ev["id"], "confirm": CONFIRM})
+        ran_next = J.drain(httpd.lab.store, 60)
+        status, nxt = call(port, "token", "GET", "/api/jobs/" + job3["id"])
+        check(ran_next >= 1 and nxt["status"] == "succeeded" and (nxt.get("result") or {}).get("ok") is True,
+              "the worker runs a later job after an earlier job failed")
+    finally:
+        httpd.lab.close()
+        httpd.shutdown()
+        shutil.rmtree(rev, ignore_errors=True)
+    # UX integration: the page's design-system assets must load in the hosted lab too (they 404'd after the merge)
+    ux = tempfile.mkdtemp(prefix="hosted-ux-"); httpd = server.serve(ux, "token", port=0, with_worker=False)
+    try:
+        page = urllib.request.urlopen("http://127.0.0.1:%d/" % httpd.server_address[1], timeout=10).read().decode()
+        import re as _re
+        assets = _re.findall(r'(?:href|src)="(/ux/[^"]+)"', page)
+        got = []
+        for a_ in assets:
+            try:
+                got.append(urllib.request.urlopen("http://127.0.0.1:%d%s" % (httpd.server_address[1], a_), timeout=10).status)
+            except urllib.error.HTTPError as exc:
+                got.append(exc.code)
+        check(len(assets) >= 5 and all(s == 200 for s in got), "every /ux/ asset the hosted page references is served (%s)" % dict(zip(assets, got)))
+        for bad in ("/ux/../hosted/server.py", "/ux/guide.html", "/ux/x.py", "/ux/%2e%2e/server.py"):
+            try:
+                code = urllib.request.urlopen("http://127.0.0.1:%d%s" % (httpd.server_address[1], bad), timeout=10).status
+            except urllib.error.HTTPError as exc:
+                code = exc.code
+            check(code == 404, "the /ux/ route serves only whitelisted assets (%s -> %s)" % (bad, code))
+    finally:
+        httpd.lab.close(); httpd.shutdown(); shutil.rmtree(ux, ignore_errors=True)
+    ui = open(os.path.join(REPO, "hopdiag-ng", "app", "ui.html"), encoding="utf-8").read()
+    check("baud===1200" in ui and "reset-to-bootloader" in ui, "Web Serial refuses 1200 baud (Maple reset-to-bootloader signal)")
+
     script = subprocess.run(["sh", os.path.join(HOSTED, "deploy.sh")], capture_output=True, text=True, check=False)
-    check(script.returncode != 0 and "Nothing was built" in script.stdout and "nothing was started" in script.stdout,
-          "deploy.sh fails closed when Docker is absent")
+    if shutil.which("docker") and os.path.isfile(os.path.join(HOSTED, ".env")):
+        check(script.returncode != 0 and "Nothing was started" in script.stdout,
+              "deploy.sh refuses to start containers without --up")
+    else:
+        check(script.returncode != 0 and "Nothing was built" in script.stdout and "nothing was started" in script.stdout,
+              "deploy.sh fails closed when Docker is absent or unconfigured")
 
     print("HOSTED API " + ("PASSED" if fails == 0 else "FAILED"))
     return fails

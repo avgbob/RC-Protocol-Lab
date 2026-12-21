@@ -40,6 +40,162 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## RESUME PLAN (operator brief 13:24): read this first in a new session
+
+**Architecture (mandatory).** The lab is **offline-first**, with one core engine in three modes: a standalone
+offline workstation, a private LAN laboratory, and an optional hosted collaborative platform.
+
+- Nothing essential may need internet access, cloud authentication, a hosted database or an AI subscription: analysis, evidence management, experiment design, visualization, and approved local hardware operation.
+- Grok owns hosted infrastructure, persistence, authentication, portable research bundles and external AI integration, through the versioned contracts in `contracts/`.
+
+**PR #6 status (13:24 brief, step 1 done):** *not integration-compatible* (6 files / 16 hunks in conflict; UX integration and `/ux/` route absent; H3 regression; H4 and lease coverage to be shown). Conditions for Grok: `takeover/PR6_INTEGRATION_REVIEW.md` and `takeover/handoffs/TO_GROK_20261221.md` §6. The re-review resumes when the rebased commit and its Compose CI exist.
+
+**Order of work:**
+
+1. **PR #6 integration review.** Head `grok/hosted-platform-phase2` @ `a9ab0480bb17d89a2c90b56412cd2cff3cfbcc18`; the operator reports Actions runs 50866508575 and 50866728857 green (standalone smoke and Compose). An isolated CI run is **not** proof of integration.
+   1. In a scratch worktree from the takeover head, reproduce the six reported defects on the *uncorrected* PR #6 head (job recovery, stale worker results, backup integrity, storage enforcement, user authorization, Compose startup), and the four follow-up findings (Compose CI, API/worker separation, backup hardening, storage configuration).
+   2. Merge `a9ab048` into the scratch branch and check that it preserves:
+      - the hosted `/ux/` route and its tests;
+      - the Host allowlist and the H1–H11 corrections;
+      - the BR-1 transmitter provenance;
+      - the BR-3 control states;
+      - the shared contracts (`contracts/test_contracts.py`);
+      - all firmware gates and reference hashes (`run_all.sh`; `tools/build_review_packages.py --check`).
+   3. Run the full combined regression on the *committed* merge.
+   4. Merge into the takeover branch only if everything passes. Use a merge commit, never squash.
+2. **Milestone 2: two-receiver alignment** (IV-F016/F017; code `p51-v13/.../LiveExperiment`; review `independent-verification/TWO_RECEIVER_ALIGNMENT_REVIEW.md` on the IV branch).
+   - Separate meaningful packet bytes (A0 bytes 0–16) from buffer tails (bytes 17+ are noise).
+   - Ambiguity-aware anchors: anchor uniqueness, and rejection of repeated identical packets and periodic ambiguity.
+   - Confidence, ambiguity, uncertainty and validity in the result.
+   - Drift estimate with propagated uncertainty, periodic re-anchoring, and gap handling.
+   - A historical negative control (A048 must report *ambiguous*, not aligned) and controlled synthetic recovery.
+   - A low residual is never treated as proof.
+   - Show confidence, ambiguity and validity in the GUI and the exported evidence. Never label anything hardware-validated.
+3. **Milestone E:** the 11 SGF22 parameters (`PARAMETER_ROADMAP.json`, `SGF22_INIT_EVIDENCE.md`). Validated ranges, defaults unchanged, deterministic configuration, readback with the BR-3 states, explicit authorization, regression tests.
+4. **Transition experiment engine**, offline and simulated only.
+5. **Evidence and hypothesis management:** immutable originals; `rc-lab-registry-record/1`; observation vs inference; competing explanations.
+6. **Historical research:** preserved captures first.
+
+**Standing gates:**
+
+- c3x r5 `84c3d567…` is the *candidate*, not accepted. Preserve r1–r5, USBCTL2 and every reference hash and reproduction test.
+- Independent acceptance stays separate from developer verification.
+- No flashing, RF, `main` merge, public deployment or DNS change without explicit authorization.
+
+## Milestone 1: UX integration and issue #4 (2026-12-21): done
+
+- **Merge** `design/unified-protocol-lab-ux` (`b8d0cd6`) → `47ad36f`.
+  - Conflict resolved in `ui.html`: the UX header and router, plus Acquire, Log analysis and the hosted routes.
+  - The UX branch's stray `.pyc` was removed.
+- **Integration defect fixed:** in the hosted lab, every `/ux/` design-system asset returned 404. Fixed with a whitelisted route and tests.
+- **BR-1 (capture provenance):** the operator's transmitter configuration is recorded with the Collection (`POST collections/<id>/transmitter`).
+  - It is validated against the UI's profiles, labelled **operator-declared**, and snapshotted into every new `session.json`.
+  - An old session keeps its own copy.
+  - Tests: `test_transmitter_evidence.py`.
+- **BR-3 (state distinctions):** every APPLY record carries `state` (requested / acknowledged / confirmed / refused / unknown) with its basis (`p51ctl_link.control_state`).
+  - "Confirmed" requires a STATUS readback.
+  - The UI shows the state and its basis.
+  - Tests: `test_control_state.py`; the browser test now asserts "confirmed".
+- **BR-7:** the GUI review package includes `app/ux` (9 files): `7465bd804bf19dabd0e85412a07281e968c5a40ec74ecee338446dd2182b31c4`, 16,336,415 B; extracted test PASS (2,293 files).
+- **Already held:**
+  - UX-23: the unavailable control button stays disabled;
+  - clock-domain separation: browser and firmware clocks are labelled not-RF in manifests and the UI.
+- **Issue #4:** acceptance criteria complete (`takeover/ISSUE_4_STATUS.md`); recommend closing.
+- **Combined regression on committed head `55fc5f2`: 41/41 suites PASS** (adds `ux_workflows`, `app_gui`, `test_transmitter_evidence`, `test_control_state`).
+- **Open from the UX branch (low or medium; not blocking):**
+  - D-2 / BR-2: structured engine actions;
+  - D-3: the activity log closes on every redraw;
+  - D-4: the schematic Q X7;
+  - D-7: no Windows run;
+  - D-9 / BR-4: `prompt()` approvals;
+  - BR-5 and BR-6.
+
+## Checkpoint closed (2026-12-21, 12:56 request)
+
+- **`CONTROL_PROTOCOL.md` §1.1** describes c3x's connection semantics:
+  - connection boundaries (DTR rise; observed absence, including bus reset);
+  - exact stale discard;
+  - revocation and command ownership;
+  - `NEED_HELLO`;
+  - reply isolation (r2);
+  - the logger boundary (r5);
+  - the residual and assumption H1.
+- **Logger investigation:** under r4 a fast reconnect gave the new host a fragment of the old P line and no `SESSION` marker (observed, E1/E2). That is evidence integrity, not control safety.
+- **c3x r5** `84c3d567…` (TI: `3ac65b87…`) fixes it as a separate revision. r4 `8ee0df35…` is preserved. The tool's c3x stages now gate on r5.
+- **Combined regression on committed tree `d84e127`: 37/37 suites PASS.** This includes `run_all`, the hosted suites, the contracts, the review manifests, the c3x core corpus, the c3x differential, `dtr_race`, `reconnect_latch_c3x` and `c3x_adversarial` (r5, with r1 and r4 negative controls).
+- **Validation package** `26fc2a93ef415eb4e6393e5d7914dbcf6cf3541a1f1ab8beceaf3ccb1bcb962c` (569,706 B).
+- All of this is **author verification**. Independent acceptance is still required (`review-packages/`).
+
+## PR #6 (Grok, hosted Phase 2): NOT integrated (operator, 12:38)
+
+- An independent review reproduced **six defects**: job recovery, stale worker results, backup integrity, storage enforcement, user authorization, and Docker Compose startup. Grok is assigned the corrections.
+- **When the corrected PR #6 arrives:**
+  1. independently reproduce the six original defects on the uncorrected head;
+  2. review each fix and keep a negative test for it;
+  3. run the hosted suites, `contracts/test_contracts.py` and the full combined regression;
+  4. verify that no takeover firmware work or evidence regressed: reference hashes, `run_all.sh`, review manifests (`tools/build_review_packages.py --check`), and the USBCTL2/c3x gates.
+- Phase 2 is not integrated until the corrected branch passes that review. (12:56) Follow-up review: Compose CI fails; API/worker separation incomplete; backup hardening gaps; storage configuration discrepancy. Integration also requires **actual Compose CI** passing on the corrected commit. PR #5 integration stays as accepted.
+
+## Coordination and review packages (2026-12-21)
+
+- **Shared contracts with Grok:** `contracts/SHARED_INTERFACE_CONTRACTS.md`.
+  - It sets ownership: control is local-only and Claude's; hosted, auth and storage are Grok's.
+  - Versioned schemas: capture manifest, registry records; a validator; a test against the hosted code.
+  - Handoff to Grok: `takeover/handoffs/TO_GROK_20261221.md` (the 11 corrections and the reconnect findings).
+- **Independent reviewer packages:** `review-packages/` (`usbctl-comparative`, `timing-instrumentation`, `hosted-security`).
+  - Each has its build, known answers, labelled claims, questions to challenge, and criteria.
+  - Manifests are machine-generated; the combined regression checks they are current.
+
+## Operator decisions of 12:07: c3x preferred experimental successor; matrix and overhead revised
+
+- **c3x r4** `8ee0df35…` (`fw/images/experimental/ctl3x-r4`). r1 is preserved as a negative control.
+  - Pre-review hardening found and fixed **three defects** (r2 pending reply, r3 bus reset, r4 rise during a poll).
+  - Evidence: the harness and the model cover c3x; the 44-test corpus and a 600-stream differential agree; 12 adversarial and concurrency tests run on libmaple's **real** receive code.
+  - Cost vs USBCTL2: +496 B flash, +24 B RAM, +8 B stack, +4 % worst call, 63-instruction masked window.
+  - Build: integrates through `arduino-cli --build-property` with no libmaple fork.
+  - Details: `takeover/verification/RECONNECT_LATCH_C3X.md`. **Not accepted; USBCTL2 stays the reference.**
+- **Instrumented c3x** `cea5b892…` (`experimental/ctl3x-r4-ti`): instrumentation kept separate from the functional change.
+- **Hardware matrix:** if review accepts c3x, USBCTL2 is not flashed (4 flashes + restore). Stages `C3X`, `TI-C3X` and `TI-C3X-LOAD` are gated on an ACCEPT for c3x's hash.
+- **The 5 µs criterion was not supported** (R2 data: ±5 µs between-run noise). Replaced by M11, a paired per-window probe cost inside one capture, plus a ±15 µs bootstrap guard and distributions (M12). See TIMING_INSTRUMENTATION §11.
+
+## Timing follow-up (2026-12-21, 11:45 request)
+
+- **Overhead validation on hardware:** `overhead_validation.json` compares the reference and TI builds (median per-window `LOG_TIMING` service max under bind load; |Δ| ≤ 5 µs).
+- **The passive USBCTL2-TI stage does not exercise the command path.** The new stage `TI-USBCTL2-LOAD` does: HELLO, then STATUS every 100 ms under bind load, with checks L1–L7. It is **gated** on a separate reviewer's ACCEPT for USBCTL2 `5a45c491…`.
+- See `takeover/timing/TIMING_INSTRUMENTATION.md` §10. The three TI images are unchanged.
+
+## PR #5 (Grok hosted lab) integrated (2026-12-21)
+
+- Merge commit `0213c26` brings in `grok/hosted-protocol-lab` @ `55f414f` with its history. The next commit holds the review fixes.
+- Review document: `takeover/PR5_HOSTED_INTEGRATION_REVIEW.md`.
+- **11 defects fixed (H1–H11), each with a negative regression test:**
+  - DNS rebinding token theft (Host allowlist);
+  - unbounded read on a negative `Content-Length`;
+  - a temporary-directory leak on every export, and no export cap;
+  - stale `running` jobs never recovered;
+  - an unexpected exception killing the worker;
+  - fixed-name blob temporary files across processes;
+  - Web Serial accepting 1200 baud (the Maple reset signal);
+  - the storage path disclosed by `/api/state`;
+  - a non-constant-time token comparison;
+  - 500s on malformed input;
+  - a Docker-environment test assumption.
+- **H-record rule:** the strict CR/LF-only rule is kept. All 69 historical H records end exactly at `*HH`.
+- **Tests:** the five hosted/analyzer suites PASS. The combined regression, now 32 suites including the hosted suites, `dtr_race` and `reconnect_latch_c3x`, PASS.
+- **Docker:** `compose config` is valid and loopback-only. The image is **not built**: the registry is unreachable here.
+- **Not verified:** Postgres, a real Web Serial device, and production security. Loopback and a single operator only; **not deployed**.
+- **Issue #4:** stays open until the UX integration check (#13).
+
+## Experimental c3x: fast-reconnect gap closed (2026-12-21)
+
+- `takeover/verification/RECONNECT_LATCH_C3X.md`.
+- Image `27309597…`, 68,332 B, in `fw/images/experimental/ctl3x`. **Not a candidate** until reviewed.
+- How it works: a USB-interrupt latch on each DTR rise discards exactly the old connection's bytes and requires HELLO. Maple's bootloader hook is kept, chained through `--wrap`.
+- Evidence: 8 tests on the compiled image, the bootloader behaviour identical to USBCTL2, and a mutation check.
+- Cost: +416 B flash; +312 instructions in the worst call.
+- USBCTL2 `5a45c491` is unchanged.
+- Separately: the recipe's `source_tree_clean` flag now checks the tree actually built.
+
 ## USBCTL2 reviewer handoff and reconnect guarantees (2026-12-21, task #12)
 
 - `takeover/REVIEWER_HANDOFF_USBCTL2.md`: the self-contained brief for the separate reviewer. It covers the pinned environment with download URLs and hashes, the rebuild, defect reproductions, commands, the mutation table, limitations, assumptions, and six questions for the verdict.
@@ -84,8 +240,8 @@ The independent review's first statement, "the GUI does not use the protocol", w
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `3c697dbc15b0167a900ae45150216d1854b8fedc90c51d2a38b15540573fb4ad` | 459,984 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
-| `dist/RC-Protocol-Lab-GUI-review.zip` | `0c85c68a21fa1576c8f79e1b07df5b8c181958d8b71d59b6bcba31669296a8a7` | 16,243,520 | issue #4 build: 2,259 files; extracted browser flow PASS (Linux); its copy of the validation plan predates the TI stages (rebuilt after UX integration, #13) |
+| `dist/P51-Hardware-Validation-Package.zip` | `26fc2a93ef415eb4e6393e5d7914dbcf6cf3541a1f1ab8beceaf3ccb1bcb962c` | 569,706 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
+| `dist/RC-Protocol-Lab-GUI-review.zip` | `7465bd804bf19dabd0e85412a07281e968c5a40ec74ecee338446dd2182b31c4` | 16,336,415 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |
 

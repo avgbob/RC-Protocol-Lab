@@ -56,6 +56,62 @@ If the model and the firmware disagree, the firmware is authoritative and the mo
   - While no USB host is attached (`Serial` false: DTR low or not configured), the module drains and discards its CDC receive buffer. libmaple clears that buffer only on a USB bus reset, so without the drain, bytes from a vanished host would execute after a DTR-only reconnect.
   - A host must send a blank line, then HELLO, after every connect, before any other command. It retries HELLO if no reply comes; HELLO is safe to repeat.
 
+### 1.1 Connection semantics in the experimental revision c3x (r4 control, r5 logger)
+
+`fw=p51r2c3x`:
+
+- **r4** `8ee0df35…`: the control revision reviewed in `review-packages/usbctl-comparative`.
+- **r5** `84c3d567…`: r4 plus a logger change only, and the bench candidate.
+
+Both are **experimental and hardware-unvalidated**. Neither is accepted, and USBCTL2 (c2) remains the reference.
+The protocol number stays 1: c3x adds one error code (`NEED_HELLO`) and changes when a session ends; it adds no verb.
+A host written for c2 that follows §1 ("blank line, then HELLO after every connect") works unchanged.
+
+**Connection.**
+
+- A *connection* begins at every DTR rise, i.e. a host opening the port. It is latched in the USB interrupt, independently of the main loop.
+- A connection also ends whenever the loop observes no host: DTR low, or not configured, as after a USB bus reset (libmaple clears its receive ring on a bus reset but keeps the old DTR level).
+- An RTS-only change, or DTR re-asserted while already high, is not a new connection.
+
+**At every connection boundary:**
+
+| What | Rule |
+|---|---|
+| Input already in the receive ring when DTR rose | discarded, exactly by byte position. It is **never** parsed, including a complete line, a HELLO or an APPLY. Discarding is bounded at 64 bytes per service call; no newer byte is read until it is done |
+| A line being read when the boundary occurs | the poll stops reading; the partial line is dropped |
+| Ownership | revoked (`REVOKED_USB`, sent to the new host as the usual unsolicited line). An APPLY whose restart is pending follows the USBCTL2 revoke rule: at most one restart to the computer preset and back; the EdgeTX preset is in effect afterwards |
+| Duplicate memory | cleared |
+| A reply formatted for the old connection and not yet sent (r2) | dropped, never sent to the new host |
+| Commands before HELLO | `HELLO`, `PING`, `CAPS`, `VERBS`, `STATUS` and `STOP` are answered. Every other verb (including reserved ones) gets `Z,seq,ERR,NEED_HELLO,…` and has no effect. HELLO opens the session; a stale HELLO cannot, because it is discarded with the stale input |
+| Logger (P lines, r5) | the logger session ends too. A partly sent P line is not continued to the new host; it is counted as a partial loss. Output resumes with a `SESSION` marker whose leading `\n` ends any fragment |
+
+**Control-plane safety vs evidence-stream integrity.** These are separate properties.
+
+- *Control-plane safety* (r4): no command from an earlier connection executes in a later one, and no reply crosses connections.
+- *Evidence integrity* (r5): every capture begins at a `SESSION` marker that accounts for losses.
+
+A fragment reaching a new host under r4 could not affect control: it is not a control line, and it carries no
+`Z,` prefix. It only made that capture start mid-record.
+
+**Residual (r5).** A DTR rise *during* the loop's USB send of a P line can let that call's remaining bytes through.
+The next line starts with `\n` and is a `SESSION` marker, so such a fragment is terminated, carries no `P,`
+prefix, and is visible to the host as one non-record line.
+
+**Host obligations** (unchanged from §1, now enforced):
+
+- send a blank line, then HELLO, after every open;
+- skip replies whose kind does not match the command (`p51ctl_link.EXPECT`);
+- never open the port at 1200 baud (Maple reset-to-bootloader).
+
+**Assumption H1** (not verified for Windows and macOS): a host's unsent data is discarded or delivered before its DTR
+falls, never after the next host's DTR rise.
+
+Evidence:
+
+- `takeover/verification/test_c3x_adversarial.py`, `test_reconnect_latch_c3x.py`;
+- `FWCTL_VARIANT=c3x` firmware-core tests and differential;
+- `takeover/verification/RECONNECT_LATCH_C3X.md`.
+
 ## 2. Verbs
 
 | Verb | Args | Requires | OK code | ERR codes |

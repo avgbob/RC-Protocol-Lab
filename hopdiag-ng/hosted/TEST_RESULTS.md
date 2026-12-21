@@ -1,5 +1,19 @@
 # Test results
 
+## Integration merge, local sandbox, before Compose CI on the merge commit
+
+See [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). Docker was not installed. PostgreSQL was not contacted. No serial device was opened. No RF or firmware command was sent.
+
+`test_hosted_api.py` passed on CPython 3.12.15, including the ported takeover negative block (deep JSON 400, export 413, stale lease failure, next job after a failed job, `/ux/` whitelist, separate Postgres overlay). `test_phase3_postgres.py` printed SKIP and exited 0 because `HOSTED_DATABASE_URL` was unset. That is not a PostgreSQL pass.
+
+`test_control_state.py` and `test_p51ctl_link.py` passed on 3.12.15. They do not import on 3.10.22: `p51ctl_model.py` line 115 is a nested f-string. The file was not edited.
+
+`tools/ux/test_ux_workflows.py` passed 53 checks after `hopdiag-ng/sim` was present. `tools/test_gui_browser.py` passed, including `Apply state: confirmed`, when the app process was 3.12. `tools/test_extracted_gui_package.py` passed (2293 files). `hopdiag-ng/host/tests/test_app_gui.py` finished with `FAILURES: 0` on Python 3.12 with Playwright. `node hopdiag-ng/app/ux/tests/test_guidance_units.js` passed 18 tests.
+
+Not run: `hopdiag-usb-audit/run_all.sh` (`GCC_BIN` and `BOARD` unset). `verify_stage6.py` (external multiprotocol checkout absent). `compose-smoke.sh` (no Docker). `tools/build_review_packages.py --check` failed for `hosted-security` source trees until the manifest is rebuilt from the merge; usbctl and timing already matched.
+
+Parent Actions run [50874954001](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50874954001) on `2c19b2f` succeeded: compose job `157031313157`, postgres job `157031313605`, unit job `157031313676`. That run is not this merge.
+
 ## Phase 3, local sandbox, after `9192950`
 
 Docker was not installed. PostgreSQL was not installed. No serial device was opened. No RF or firmware command was sent. No Entra tenant, Supabase project, OpenHands session, Claude session, or Codex session was opened.

@@ -163,6 +163,36 @@ class Store:
         return Collection(self, cid)
 
 
+TX_PROFILES = ("frsky-qx7", "generic-2stick")          # app/ux/transmitter.js PROFILES
+TX_ORDERS = ("AETR", "TAER", "RETA")                    # app/ux/transmitter.js CHANNEL_ORDERS
+
+
+def validate_transmitter(c):
+    if not isinstance(c, dict):
+        raise ValueError("transmitter configuration must be an object")
+    if c.get("profile") not in TX_PROFILES:
+        raise ValueError("unknown transmitter profile")
+    mode = c.get("mode")
+    if mode is not None and mode not in (1, 2, 3, 4):
+        raise ValueError("stick mode must be 1-4 or unset")
+    order = c.get("channelOrder")
+    if order is not None and order not in TX_ORDERS:
+        raise ValueError("unknown channel order")
+    module = str(c.get("module") or "")
+    if len(module) > 40:
+        raise ValueError("module name too long")
+    custom = c.get("custom") or {}
+    if not isinstance(custom, dict) or len(custom) > 16:
+        raise ValueError("custom mapping must be an object of at most 16 controls")
+    clean = {}
+    for k, v in custom.items():
+        if not re.fullmatch(r"[a-z0-9]{1,20}", str(k)) or not isinstance(v, dict) or v.get("stick") not in ("left", "right") \
+                or v.get("axis") not in ("x", "y"):
+            raise ValueError("custom mapping entries are {stick: left|right, axis: x|y} for lower-case control names")
+        clean[k] = {"stick": v["stick"], "axis": v["axis"]}
+    return {"profile": c["profile"], "mode": mode, "channelOrder": order, "module": module, "custom": clean}
+
+
 class Collection:
     def __init__(self, store, cid):
         self.store, self.id = store, cid
@@ -192,6 +222,14 @@ class Collection:
             kw["controls"] = controls
         return self._update("setup edited", **kw)
 
+    def set_transmitter(self, config):
+        """BR-1: the transmitter the operator says they hold, recorded with the Collection (operator-declared; the
+        firmware never sees it). Validated against the profiles of app/ux/transmitter.js."""
+        cfg = validate_transmitter(config)
+        rec = {"config": cfg, "recorded_utc": utc(), "state": "operator-declared",
+               "note": "what the operator says they hold; used only to draw requested movements; not firmware-confirmed"}
+        return self._update("transmitter configuration recorded", transmitter=rec)
+
     def archive(self, flag=True):
         return self._update("archived" if flag else "restored", archived=bool(flag))
 
@@ -214,6 +252,7 @@ class Collection:
         _write_json(os.path.join(d, "session.json"), {
             "format": "hdng-session/1", "id": sid, "collection": self.id, "created": utc(), "mode": mode,
             "instrument": instrument, "settings": settings, "status": "created", "receive_only": True,
+            "transmitter": self.meta().get("transmitter"),     # BR-1 snapshot at session creation (operator-declared)
             "hardware_validated_path": False}, exclusive=True)
         return Session(self, sid)
 

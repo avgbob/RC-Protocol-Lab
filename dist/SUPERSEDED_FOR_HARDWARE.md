@@ -18,12 +18,15 @@ TFIX1 (`b3be0d35…`) is not affected by these findings. It is still held back w
 
 | File | SHA-256 | Bytes |
 |---|---|---:|
-| `dist/P51-Hardware-Validation-Package.zip` (USBCTL2 `5a45c491…` + TFIX1 `b3be0d35…` + instrumented R2-TI `20f286c9…`, TFIX1-TI `7a81a75e…`, USBCTL2-TI `3ab1641f…`) | `3c697dbc15b0167a900ae45150216d1854b8fedc90c51d2a38b15540573fb4ad` | 459,984 |
+| `dist/P51-Hardware-Validation-Package.zip` (USBCTL2 `5a45c491…` + TFIX1 `b3be0d35…` + instrumented R2-TI `20f286c9…`, TFIX1-TI `7a81a75e…`, USBCTL2-TI `3ab1641f…`) | `26fc2a93ef415eb4e6393e5d7914dbcf6cf3541a1f1ab8beceaf3ccb1bcb962c` | 569,706 |
 | `dist/RC-Protocol-Lab-GUI-review.zip` (c1 image no longer included; issue #4 build) | `0c85c68a21fa1576c8f79e1b07df5b8c181958d8b71d59b6bcba31669296a8a7` | 16,243,520 |
 
 Earlier builds of the replacement, not superseded for any defect, only out of date:
 
 - package `4cd6f6af…` (297,545 B): same USBCTL2 and TFIX1 images, no timing stages;
+- package `1133230e…` (569,574 B): c3x stages gated on r4 (now r5);
+- package `b6b64ab6…` (462,759 B): before the c3x stages and the revised overhead criteria;
+- package `3c697dbc…` (459,984 B): same images; before the overhead cross-check and the gated TI-USBCTL2-LOAD stage;
 - package `9957c219…` (459,579 B): same images; host layer before the stale-reply rule (DTR document G4);
 - GUI review `26d3a7df…` (16,222,040 B): before the issue #4 checksum fix.
 

@@ -51,7 +51,8 @@ class Module:
     service() is one glue service call and returns the reply text taken by the host; protocol_init() is the
     firmware's protocol restart."""
 
-    def __init__(self):
+    def __init__(self, variant="c2"):
+        self.variant = variant           # "c3x": the experimental USB connection latch (fw/control3x-src)
         self.option, self.edgetx, self.binding, self.host, self.epoch, self.now = 2, 0, False, True, 1, 1000
         self.in_scope = True       # the radio selected SGF22/F35 (c2)
         self.withdrawn = 0
@@ -64,6 +65,7 @@ class Module:
         self.requested = self.pending = self.override = self.active = NOSEL; self.pending_hash = 0; self.restart_req = False
         self.session = 0; self.have_last = False; self.last_seq = 0; self.last_hash = 0; self.last_ok = False; self.last_code = ""
         self.code = ""; self.code_ok = False; self.flushed = 0
+        self.taken = self.cut = self.gen = self.usb_gen = 0; self.need_hello = False; self.reconnects = 0
         self.inl = bytearray(); self.in_over = False; self.out = ""; self.note = 0
 
     # ---- firmware entry points
@@ -110,7 +112,7 @@ class Module:
     def ack(self, seq, ok, code):
         self.code = code[:CODE_MAX]; self.code_ok = ok
         a = self.active if self.active != NOSEL else self.edgetx
-        body = (f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={FW_ID},exp=RX{a:02d},cfg={cfg_hash(a):08x},"
+        body = (f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={"p51r2c3x" if self.variant == "c3x" else FW_ID},exp=RX{a:02d},cfg={cfg_hash(a):08x},"
                 f"s={self.session & 0xFFFF},e={self.epoch & 0xFFFF}")
         self.out = f"{body}*{xor(body):02X}\n"
 
@@ -148,7 +150,10 @@ class Module:
         if v == "VERBS": return self.ack(seq, True, "VERBS;HELLO.PING.CAPS.VERBS.STATUS.STOP.ARM.RENEW.DISARM.SET.VALIDATE.APPLY")
         if v == "STATUS": return self.status(seq)
         if v == "STOP": self.revoke(1); return self.ack(seq, True, "STOPPED")
-        if v == "HELLO": self.revoke(3); self.session = (self.session + 1) & 0xFFFF; return self.ack(seq, True, "SESSION")
+        if v == "HELLO":
+            self.revoke(3); self.session = (self.session + 1) & 0xFFFF; self.need_hello = False
+            return self.ack(seq, True, "SESSION")
+        if self.variant == "c3x" and self.need_hello: return self.ack(seq, False, "NEED_HELLO")
         if v in ("BIND", "LOG", "EXP", "PARAM"): return self.ack(seq, False, "UNSUPPORTED")
         if self.option != OPTION_PERMIT: return self.ack(seq, False, "OPTION_NOT_PERMIT")
         if not self.in_scope: return self.ack(seq, False, "NOT_P51")
@@ -209,11 +214,29 @@ class Module:
         self.have_last = True; self.last_seq = seq; self.last_hash = h; self.last_ok = self.code_ok; self.last_code = self.code
         if t[1] == "HELLO": self.have_last = False
 
+    def dtr_rise(self):
+        """c3x: SET_CONTROL_LINE_STATE with DTR rising (USB interrupt): latch the stream position and a generation."""
+        self.cut = (self.taken + len(self.inbuf)) & 0xFFFFFFFF; self.gen = (self.gen + 1) & 0xFFFFFFFF
+
+    def _take(self, k):
+        self.inbuf = self.inbuf[k:]; self.taken = (self.taken + k) & 0xFFFFFFFF
+
+    def stale_left(self):
+        d = (self.cut - self.taken) & 0xFFFFFFFF
+        return 0 if d & 0x80000000 else d
+
     def tick(self, now):
+        if self.variant == "c3x" and self.gen != self.usb_gen:
+            self.usb_gen = self.gen; self.reconnects += 1
+            if self.armed or self.override != NOSEL: self.revoke(7)
+            self.inl = bytearray(); self.in_over = False; self.have_last = False; self.need_hello = True
+            self.out = ""
         if not self.host:
             if self.armed or self.override != NOSEL: self.revoke(7)
+            if self.variant == "c3x":
+                self.cut = self.taken; self.need_hello = True; self.have_last = False   # r3
             self.inl = bytearray(); self.in_over = False
-            k = min(READ_MAX, len(self.inbuf)); self.inbuf = self.inbuf[k:]; self.flushed += k   # c2: stale input
+            k = min(READ_MAX, len(self.inbuf)); self._take(k); self.flushed += k   # c2: stale input
             return
         if self.option != OPTION_PERMIT:
             if self.armed or self.override != NOSEL or self.requested != NOSEL: self.revoke(6)
@@ -229,13 +252,18 @@ class Module:
         now = self.now
         self.tick(now)
         if not self.host: return False
+        if self.variant == "c3x":
+            k = min(READ_MAX, self.stale_left(), len(self.inbuf))
+            if k: self._take(k); self.flushed += k
+            if self.stale_left(): return k > 0
         if self.out: return False
         if self.note:
             n, self.note = self.note, 0
             self.ack(0, True, f"REVOKED_{WHY[n] if n < len(WHY) else 'NONE'}"); return True
         n = 0; worked = False
         while n < READ_MAX and self.inbuf:
-            c = self.inbuf[0]; self.inbuf = self.inbuf[1:]; n += 1; worked = True
+            if self.variant == "c3x" and self.gen != self.usb_gen: break   # r4 (no effect without concurrency)
+            c = self.inbuf[0]; self._take(1); n += 1; worked = True
             if c in (13, 10):
                 if not self.inl: continue
                 if self.in_over: self.ack(0, False, "LINE_TOO_LONG")

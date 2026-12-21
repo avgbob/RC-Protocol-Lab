@@ -50,7 +50,21 @@ Compose reads `HOSTED_BOOTSTRAP_PASSWORD` from the environment. `.env` is not co
 
 `/api/state` does not return the storage path.
 
-Export is limited by `HOSTED_EXPORT_MAX_BYTES` (512 MiB). A larger store is 413. The temporary export directory is removed after the response is built.
+Export is limited by `HOSTED_EXPORT_MAX_BYTES` (512 MiB) and by the process `EXPORT_MAX`, whichever is smaller. A larger store is 413. The temporary export directory is removed after the response is built, including when the cap refuses the export.
+
+`/ux/` serves only the design-system `.css` and `.js` files next to the page, by the same whitelist as the localhost app. Traversal and other suffixes are 404. The Host allowlist applies to those files too.
+
+The page shows control `Apply state` from the record (`requested`, `acknowledged`, `confirmed`, `refused`, or `unknown`) and its basis. Confirmed means a STATUS readback. The hosted service does not invent that state and does not send the control protocol.
+
+## Three modes
+
+The same engines, evidence formats, and experiment definitions run in three ways. None of the essential research functions require the internet, a cloud account, a hosted database, or an AI subscription.
+
+| Mode | What it is | What it does not need |
+| --- | --- | --- |
+| Offline standalone | `hdng_app.py` on this computer. `__HOSTED__` is 0. | network, Docker, an account provider |
+| Self-hosted Docker | Compose on loopback, local accounts, SQLite. | a public DNS name, a cloud database |
+| Optional cloud or AI | Simulated identity only, until a real provider is chosen. Agent tools are local and read-only toward hardware. | not required for analysis or evidence |
 
 Web Serial refuses 1200 baud before the browser requests or opens a port. That rate is the Maple reset-to-bootloader signal. The page still does not write. Closing a port that was opened at another baud can still drop DTR.
 

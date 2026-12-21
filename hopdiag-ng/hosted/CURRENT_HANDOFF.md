@@ -1,5 +1,7 @@
 # Handoff for primary Claude — Phase 3
 
+Integration of takeover `fcb2b5e` (and the two later non-hosted commits at `b943927`) is recorded in [INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md). This file's older sections describe the branch before that merge. Compose CI on the parent `2c19b2f` is not CI for the merge.
+
 Branch `grok/hosted-platform-phase3` only. PR #6 was not updated and was not merged. `main`, `grok/hosted-protocol-lab`, and the takeover branch were not pushed by this work.
 
 | Ref | Commit |
@@ -8,7 +10,7 @@ Branch `grok/hosted-platform-phase3` only. PR #6 was not updated and was not mer
 | Phase 3 persistence checkpoint | `9192950d718582d07e7d926973e86fbd0c816aff` |
 | Phase 1 `grok/hosted-protocol-lab` | `55f414f9d0f5acd5e87f6c5315f8f33cfd2efb41` |
 | `main` | `45136b9` (not moved) |
-| Takeover, last observed, not merged | `fcb2b5ea88789521dfda60c173262c14772aa942` |
+| Takeover review head incorporated by the integration merge | `fcb2b5ea88789521dfda60c173262c14772aa942` |
 
 The commit that adds the Postgres class, identity simulator, MCP handshake, and diagnostics is the child of `9192950` on this branch. Actions workflow `hosted-phase3.yml` runs only on `grok/hosted-platform-phase3`. The phase 2 workflow was not retargeted.
 

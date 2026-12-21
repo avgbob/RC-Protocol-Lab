@@ -23,11 +23,34 @@ Takeover Milestone D. This replaces the separate first-test, idle-capture and TF
 | T2. Flash **TFIX1-TI**, then `-Stage TI-TFIX1` | bench | ~2 min | RF on · Bind |
 | B. Flash **TFIX1**, then `.\Run-Validation.cmd -Stage TFIX1 -Port COM4` | bench | ~2 min | RF on · Bind |
 | T3. Flash **USBCTL2-TI**, then `-Stage TI-USBCTL2` | bench | ~2 min | RF on · Bind |
+| T3b. **Gated:** only with a separate reviewer's ACCEPT for USBCTL2. Same USBCTL2-TI image, no extra flash: `-Stage TI-USBCTL2-LOAD -AcceptedReview <verdict.md>` (HELLO + STATUS every 100 ms under bind load) | bench | ~2 min | RF on · Bind |
 | A. Flash **USBCTL2** (`images\P51_R2_USBCTL2_…`), then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` (the stage keeps its name) | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
 | C. Flash your normal firmware back; RF off | bench | | |
 | Return `validation\P51-validation-evidence.zip` | | | |
 
 The T stages are **measurement only**: they run instrumented builds that measure service time, callback margin, interrupt share and lost compares directly (`takeover/timing/TIMING_INSTRUMENTATION.md`). They are passive: nothing is sent to the module. Steps T1, T2 and B do not depend on the separate review of USBCTL2; T3 and A carry the USBCTL2 code and wait for it. All of it waits for authorization to operate hardware. If only part is authorized, keep this order and stop where the authorization ends.
+
+### Revised matrix (operator decision 12:07): if review accepts c3x, USBCTL2 is not flashed
+
+The separate review decides which control candidate goes to the bench. Only that candidate's steps run.
+
+| Path | Flashes | Steps |
+|---|---|---|
+| **c3x accepted (preferred)** | 4 + restore | T1 R2-TI · T2 TFIX1-TI · B TFIX1 · **T3c** c3x-TI: `-Stage TI-C3X`, then (same image) `-Stage TI-C3X-LOAD` · **Ac** c3x: `-Stage C3X` (the full U-check set against `fw=p51r2c3x`, plus R1 `NEED_HELLO` before HELLO and R2 a fast close/reopen leaves nothing stale) · restore |
+| USBCTL2 accepted, c3x not | 4 + restore | T1 · T2 · B · T3 + T3b (USBCTL2-TI, passive then load) · A (USBCTL2) · restore |
+| Comparative evidence required by the reviewer | 6 + restore | both columns; USBCTL2 first, so the c3x run is the last state of the module |
+
+Every control step, passive or not, is gated in the tool on a verdict file that says ACCEPT for **that** image's hash:
+
+- `-AcceptedReview`;
+- c3x r4 `8ee0df35…`;
+- USBCTL2 `5a45c491…` for its load stage.
+
+T1, T2 and B need hardware authorization only.
+
+**Overhead acceptance** (TIMING_INSTRUMENTATION §11). The primary check is **M11**, the paired per-window probe
+cost inside one capture. The cross-image comparison is a ±15 µs gross guard with a bootstrap 95 % interval. All
+stages report distributions over every window (**M12**), not only maxima.
 
 Every physical action is a prompt that waits for Enter. Ctrl-C aborts; if control is armed, STOP is sent first. The launcher prints each image's SHA-256 and size and refuses a mismatch before opening the port. You confirm that exactly that file was flashed.
 
@@ -81,6 +104,8 @@ Passive: the tool sends nothing to this image.
 | M8 | lost compares: R2-TI and USBCTL2-TI detector ≥ A0-interval count (positive control); TFIX1-TI 0 and 0 | as stated |
 | M9 | USART2 RX interrupt share / max | reported |
 | M2, M10 | no Z lines; capture integrity | 0; 0 bad, 0 dropped |
+
+Overhead on hardware: `overhead_validation.json` compares TFIX1 with TFIX1-TI, and USBCTL2 with USBCTL2-TI (median per-window `LOG_TIMING` service max under bind load; |Δ| ≤ 5 µs). The gated T3b checks L1–L7 measure the control-command path. See TIMING_INSTRUMENTATION §10.
 
 M7 replaces the assumed margin bound of U4f (1,500 − service max) with a measured value. U4f stays as the check on the uninstrumented image.
 

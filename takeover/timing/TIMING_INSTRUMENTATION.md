@@ -214,3 +214,92 @@ python3 hopdiag-usb-audit/host/p51_validation.py --selftest --stage timing-all -
   "exclusive" figure.
 - The instrumented images differ from the subjects of acceptance (Section 5). Their measurements bound the references'
   timing: same code plus ≤ 45 instructions per service call. They do not replace acceptance testing of the uninstrumented images.
+
+## 10. Validating the overhead on hardware, and the command workload (added 2026-12-21, operator request 11:45)
+
+The three builds are preserved unchanged.
+
+**How the estimated overhead is validated on hardware.**
+
+- `LOG_TIMING`'s service maximum is measured with TIMER2, in the uninstrumented images and their TI builds alike.
+- The session runs the same procedure (60 s bind load) on TFIX1 and TFIX1-TI, and on USBCTL2 and USBCTL2-TI.
+- `p51_validation.py` writes `overhead_validation.json` into the evidence folder. For each pair it gives the median of
+  the per-window service maxima, and the difference.
+- **Criterion:** |difference| ≤ 5 µs. That is the emulated estimate of ≤ 1.25 µs per call, plus TIMER2's 0.5 µs
+  ticks, plus window-to-window jitter.
+- Two direct measurements back this up:
+  - `TI_INFO.a`, the cycles of one CYCCNT read pair;
+  - M5, DWT vs TIMER2 agreement per window.
+- Tests: a self-test pair passes; a fabricated +20 µs instrumented series fails.
+
+**Does the passive USBCTL2-TI stage exercise the control workload? No.**
+
+- It sends nothing, so the command path never runs: parse, execute, format the reply.
+- Its numbers bound USBCTL2's idle cost only.
+
+**The gated stage that does: `TI-USBCTL2-LOAD`.**
+
+- Procedure: HELLO, then STATUS (read-only; the most expensive reply, 8,976 emulated instructions) every 100 ms during 60 s of bind load.
+- No ARM, SET or APPLY.
+- Checks:
+  - L1: firmware id;
+  - L2: STATUS answered ≥ 90 %, ≥ 300 polls;
+  - L3: bind load present;
+  - L4: clock agreement;
+  - L5: worst service call under the 1,500 µs guard;
+  - L6: margin ≥ 500 µs, none negative;
+  - L7: lost-compare detector agrees with the A0 method.
+- **Gate:** the tool refuses this stage unless `--accepted-review` (launcher `-AcceptedReview`) names a verdict file
+  saying ACCEPT for USBCTL2 `5a45c491…`. A REJECT, a missing file, or a verdict for another image is refused.
+- It reuses the USBCTL2-TI image, so it costs no extra flash when run right after step T3.
+- It still requires hardware authorization.
+
+
+## 11. Is a 5 µs cross-run overhead criterion supported? No. Revised (2026-12-21, operator decision 12:07)
+
+**Measured on real hardware data**: the preserved R2 bind-load capture, 55 one-second windows.
+
+| Per-window `LOG_TIMING` field | min | p25 | median | p75 | max |
+|---|---:|---:|---:|---:|---:|
+| service max (µs) | 169 | 212 | 222 | 225 | 234 |
+| p99 (µs) | 200 | 400 | 400 | 400 | 400 (bucketed: no resolution) |
+| late max (µs) | 0 | 40 | 41 | 41 | 42 |
+
+- Two bootstrap resamples of the *same* run differ in median service max by −5…+5 µs (95 %) and −6…+7 µs (99 %).
+- The two halves of the capture differ by 8 µs.
+
+So a ±5 µs cross-run criterion sits **at the noise floor**:
+
+- it cannot resolve the expected 0.6–1.25 µs;
+- it fails a perfect build about 5 % of the time, or more if conditions drift;
+- maxima are the least stable statistic.
+
+**Revised criteria** (implemented in `p51_validation.py`):
+
+| Check | What | Why |
+|---|---|---|
+| **M11 (primary)** | In each window of one TI capture: `LOG_TIMING` service max (TIMER2, includes the two probe calls) − `TI_SVC` wall max (DWT, excludes them). Distribution over the about 120 idle and load windows. Pass: median in [−1, 3] µs and p90 ≤ 4 µs | paired on the same calls: no between-run noise; directly the probe cost (+ TIMER2's <1 µs truncation) |
+| Cross-image guard | median of per-window service max, reference vs TI build, same session; bootstrap 95 % CI (4,000 resamples, fixed seed) must stay within ±15 µs | catches gross unexpected overhead; its ±5 µs noise is reported, not used as the threshold |
+| **M12** | min/p10/p50/p90/max over all windows: service wall, margin, interrupt share | distributions instead of single maxima |
+| `TI_INFO` | cycles of one CYCCNT read pair | direct, per capture |
+
+**Instrumentation not covered by M11:**
+
+- the 18-instruction probe at RF-callback entry;
+- the 21-instruction USART2 wrapper.
+
+They are bounded by their instruction counts (≤ 0.5 µs and ≤ 0.6 µs at CPI 2); their effect on lateness is below
+`late_max`'s observed spread (0–42 µs).
+
+**Repeated measurements.** Every TI stage records about 60 idle and about 60 load windows, so each criterion is a
+distribution. Repeating a stage adds windows to the same evidence folder, and `overhead_validation.json` uses all of
+them. Sample-size guidance: about 60 windows per side gives the ±5 µs median resolution above. Halving the noise
+needs about 4× the windows, roughly 4 minutes of bind load, which is not worth the bench time for a ±15 µs guard.
+
+**Instrumented c3x.** `ctl3x-ti` (`cea5b892…`, 69,052 B, `fw/images/experimental/ctl3x-r4-ti`) is c3x r4 plus the
+same probes.
+
+- The functional change (ctl3x) and the instrumentation (`-ti`) stay separately identifiable.
+- `compare_compiled.py`: only the three probed functions differ.
+- `test_ti_emulated.py`: PASS.
+- Same probe cost (45 / 18 / 21 instructions).
