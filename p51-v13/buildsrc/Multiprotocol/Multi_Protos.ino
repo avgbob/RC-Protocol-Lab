@@ -498,7 +498,11 @@ const mm_protocol_definition multi_protocols[] = {
 		{PROTO_SCORPIO,    STR_SCORPIO,   NO_SUBTYPE,            0, OPTION_NONE,    0, 0, SW_CYRF,   SCORPIO_init,    SCORPIO_callback    },
 	#endif
 	#if defined(SGF22_NRF24L01_INO)
+		#ifdef P51_DIAG_USB
+		{PROTO_SGF22,      STR_SGF22,     STR_SUBTYPE_SGF22,     6, OPTION_OPTION,  0, 0, SW_NRF,    SGF22_init,      SGF22_callback      },
+		#else
 		{PROTO_SGF22,      STR_SGF22,     STR_SUBTYPE_SGF22,     6, OPTION_NONE,    0, 0, SW_NRF,    SGF22_init,      SGF22_callback      },
+		#endif
 	#endif
 	#if defined(SHENQI_NRF24L01_INO)
 		{PROTO_SHENQI,     STR_SHENQI,    NO_SUBTYPE,            0, OPTION_NONE,    0, 0, SW_NRF,    SHENQI_init,     SHENQI_callback     },

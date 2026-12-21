@@ -51,6 +51,14 @@ class RecorderTests(unittest.TestCase):
         self.assertEqual(Progress("configurable", log_option=1).summary()["integrity"], "logging_disabled")
         self.assertEqual(Progress("configurable").summary()["integrity"], "no_diagnostic_data")
 
+    def test_option_one_with_metrics_is_unexpected_logging(self):
+        p = Progress("configurable", rx_number=7, log_option=1)
+        for n in range(30):
+            p.feed(encode_event(n, n * 1_000_000, "LOG_METRICS", 2, 0, 0))
+        self.assertEqual(p.summary()["integrity"], "unexpected_logging_while_disabled")
+        self.assertFalse(p.data_loss)
+        self.assertIn("Unexpected diagnostic", p.stage())
+
     def test_full_confirmation_payload_and_timestamps(self):
         line = encode_event(7, 123456, "A1_REPLY", 6, 1, 0, b"\x51\x00\x00\x09\x00\x13")
         event, error = parse_line(line)

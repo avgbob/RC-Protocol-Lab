@@ -91,7 +91,9 @@ class Progress:
         c = self.counts
         if self.data_loss:
             return "DATA LOSS DETECTED: capture is partial; inspect raw bytes and repeat before classification."
-        if self.log_option == 1 and not c:
+        if self.log_option == 1:
+            if c:
+                return "Unexpected diagnostic records while logging was selected off; verify the module option value and firmware."
             return "Logging intentionally disabled; RF behavior is not observable in this capture."
         if self.rx_number in (7, 8):
             if self.identity is None:
@@ -192,7 +194,8 @@ class Progress:
                 "overflow_records": self.overflow_records, "dropped_events": self.dropped_events,
                 "echo_failures": self.echo_failures, "data_loss": self.data_loss,
                 "integrity": ("corrupt_or_overflow" if self.data_loss else
-                              "logging_disabled" if self.log_option == 1 and not self.counts else
+                              "unexpected_logging_while_disabled" if self.log_option == 1 and self.counts else
+                              "logging_disabled" if self.log_option == 1 else
                               "no_diagnostic_data" if not self.counts else
                               "incomplete_evidence" if self.identity is None or not self.counts["FLIGHT_START"] else
                               "complete_capture"),

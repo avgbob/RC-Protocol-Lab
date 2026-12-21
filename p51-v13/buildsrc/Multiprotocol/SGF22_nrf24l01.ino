@@ -87,6 +87,15 @@ static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, cons
 // The event queue is never formatted or sent to USB inside an RF callback.
 void p51_service()
 {
+	// EdgeTX option is live. A disabled logger must not drain a pending
+	// partial USB line or generate a deferred overflow record.
+	if(!p51_recording())
+	{
+		p51_tail = p51_head;
+		p51_line_len = p51_line_pos = 0;
+		p51_log_dropped = 0;
+		return;
+	}
 	if(!Serial)
 	{
 		p51_log_dropped += (p51_head - p51_tail) & 63;

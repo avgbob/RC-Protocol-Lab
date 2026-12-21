@@ -30,7 +30,7 @@ for folder, entries in ((root / "buildsrc/Multiprotocol", provenance["source_fil
             assert hashlib.sha256(upstream).hexdigest() == digest, name
             assert upstream.replace(b"\r\n", b"\n") == raw, name
             continue
-        if name in ("SGF22_nrf24l01.ino", "Multiprotocol.ino"):
+        if name in ("SGF22_nrf24l01.ino", "Multiprotocol.ino", "Multi_Protos.ino"):
             original = subprocess.check_output(["git", "-C", str(root.parent), "show",
                                                 "bcb056cc34bed0dfd59768eaa9989cdefae98540:p51-v13/buildsrc/Multiprotocol/" + name])
             assert hashlib.sha256(original.replace(b"\n", b"\r\n")).hexdigest() == digest, name
