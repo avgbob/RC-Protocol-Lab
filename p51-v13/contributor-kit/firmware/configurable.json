@@ -1,0 +1,9 @@
+{
+  "filename": "P51_CONFIGURABLE_AETR.bin",
+  "sha256": "a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d",
+  "bytes": 61492,
+  "signature": "multi-x00001b81-01030477",
+  "fqbn": "multi4in1:STM32F1:multistm32f103cb:debug_option=native",
+  "channel_order": "AETR",
+  "configuration": "EdgeTX RX00-08; option 0 logs, option 1 suppresses logs"
+}

@@ -83,7 +83,7 @@ static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, cons
 	if(cost > p51_log_max_us) p51_log_max_us = cost;
 }
 #define p51_log(event,a,b,c) p51_record(P51_##event,a,b,c)
-// Called only from the main loop when at least 2 ms remain before the RF callback.
+// Called only from the main loop when at least 5 ms remain before the RF callback.
 // The event queue is never formatted or sent to USB inside an RF callback.
 void p51_service()
 {
@@ -534,9 +534,9 @@ static void __attribute__((unused)) F35_initialize_identity()
 }
 
 #ifdef P51_DIAG_USB
-// Bounded version of the preserved CONFIRM_LISTEN decoder. The nRF fixed
-// receive width is eight; a six-byte confirmation consumes at most ten raw
-// bytes including PCF and CRC fragments. Never trust a corrupt PCF length.
+// Bounded version of the preserved CONFIRM_LISTEN decoder. RX width is ten
+// for a six-byte response; XN297_ReceivePayload(raw, 8) adds two CRC bytes.
+// Never trust a corrupt PCF length.
 extern bool xn297_crc;
 extern uint8_t xn297_addr_len;
 extern uint8_t xn297_rx_addr[5];
@@ -697,12 +697,12 @@ static uint16_t __attribute__((unused)) F35_callback()
 		}
 
 		case F35_CONFIRM_A1:
-			F35_send_bind(0xA1);
 			#ifdef P51_DIAG_USB
 				p51_log(A1_SEND, p51_config.a1_count - bind_counter + 1, bind_counter, 0);
 			#else
 				p51_log(A1_SEND, SGF22_F35_A1_COUNT - bind_counter + 1, bind_counter, 0);
 			#endif
+			F35_send_bind(0xA1);
 			#ifdef P51_DIAG_USB
 				--bind_counter;
 				F35_elapsed = F35_FIRST_POLL_US;

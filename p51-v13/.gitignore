@@ -1,0 +1,3 @@
+buildout/
+contributor-kit/__pycache__/
+contributor-kit/vendor/**/__pycache__/

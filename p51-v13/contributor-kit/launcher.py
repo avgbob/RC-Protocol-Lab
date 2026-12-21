@@ -135,8 +135,12 @@ def capture(variant, port, seconds, rx_number, log_option):
         meta["usb_error"] = str(exc)
     if pending:
         (folder / "trailing_fragment.bin").write_bytes(pending)
+        meta["trailing_fragment_bytes"] = len(pending)
     meta["ended_utc"] = utc()
     meta.update(progress.summary())
+    if meta.get("usb_error") or meta.get("trailing_fragment_bytes"):
+        meta["integrity"] = "partial"
+        meta["stage"] = "USB error or trailing fragment: capture is partial."
     (folder / "summary.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print("\nResult:", progress.stage())
     print("Recommendation:", progress.recommendation()[1])

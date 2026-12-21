@@ -10,6 +10,7 @@ s = (Path(__file__).parent / "buildsrc/Multiprotocol/SGF22_nrf24l01.ino").read_t
 main = (Path(__file__).parent / "buildsrc/Multiprotocol/Multiprotocol.ino").read_text()
 callback = s.split("static uint16_t __attribute__((unused)) F35_callback()", 1)[1].split("uint16_t SGF22_callback()", 1)[0]
 service = s.split("void p51_service()", 1)[1].split("#else", 1)[0]
+writer = s.split("static void p51_record(", 1)[1].split("#define p51_log", 1)[0]
 assert "usb_cdcacm_tx" not in callback
 assert "snprintf" not in callback
 assert "p51_service" not in callback
@@ -28,4 +29,8 @@ assert '"A1_RX_TIMEOUT"' in s and '"A1_REPLY"' in s
 # The option switch occurs only in the event writer and service; RF state,
 # delay returns, and radio calls cannot branch on logging mode.
 assert not re.search(r"\boption\b|p51_recording", callback)
-print("Logger isolation, six-byte payload, loss report, and option-independent RF scheduling: PASS")
+for instrumentation in (writer, service):
+    assert not re.search(r"\b(F35_state|F35_elapsed|bind_counter|packet_count|rx_tx_addr|hopping_frequency)\s*(?:=|\+\+|--)", instrumentation)
+    assert "XN297_" not in instrumentation
+assert "cli(); diff=OCR1A-TCNT1; sei();" in main
+print("Logger isolation, six-byte payload, loss report, and option-independent logical RF scheduling: PASS")

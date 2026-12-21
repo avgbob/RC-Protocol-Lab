@@ -801,6 +801,7 @@ void loop()
 					Update_All();
 					#ifdef P51_DIAG_USB
 						// Service one USB chunk only when a long idle gap remains.
+						cli(); diff=OCR1A-TCNT1; sei();
 						if(diff > 10000) p51_service();
 					#endif
 					#ifdef DEBUG_SERIAL
