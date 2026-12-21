@@ -30,6 +30,7 @@ for t in test_p51ctl_link test_p51ctl_experiment test_p51_workflow test_experime
 for t in test_control_experiment test_control_simulator test_computer_control_runner; do run "$t" $P p51-v13/tools/$t.py; done
 for t in test_hosted_api test_hosted_browser; do run "$t" $P hopdiag-ng/hosted/tests/$t.py; done   # Grok PR #5
 run shared_contracts         $P contracts/test_contracts.py
+run review_manifests         $P tools/build_review_packages.py --check
 run test_scheduler_service   $P p51-v13/test_scheduler_service.py
 run test_option_logging      $P p51-v13/test_option_logging.py
 run test_p51_decide          $P p51-v13/contributor-r2-run/test_p51_decide.py

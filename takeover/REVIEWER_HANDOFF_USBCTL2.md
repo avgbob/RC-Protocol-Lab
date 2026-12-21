@@ -1,5 +1,7 @@
 # Reviewer handoff: USBCTL2 (`5a45c491…`), for a separate reviewer
 
+> **Superseded as the entry point (2026-12-21, 12:07 decision):** use `review-packages/usbctl-comparative/`, which reviews USBCTL2 and c3x r4 comparatively, with a verified manifest. This file stays as background.
+
 You are the **separate reviewer** the operator requires.
 
 The session that wrote this document designed, implemented and verified USBCTL2, and also ran the independent-

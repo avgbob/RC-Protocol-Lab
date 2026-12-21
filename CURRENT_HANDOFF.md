@@ -40,6 +40,26 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## PR #6 (Grok, hosted Phase 2): NOT integrated (operator, 12:38)
+
+- An independent review reproduced **six defects**: job recovery, stale worker results, backup integrity, storage enforcement, user authorization, and Docker Compose startup. Grok is assigned the corrections.
+- **When the corrected PR #6 arrives:**
+  1. independently reproduce the six original defects on the uncorrected head;
+  2. review each fix and keep a negative test for it;
+  3. run the hosted suites, `contracts/test_contracts.py` and the full combined regression;
+  4. verify that no takeover firmware work or evidence regressed: reference hashes, `run_all.sh`, review manifests (`tools/build_review_packages.py --check`), and the USBCTL2/c3x gates.
+- Phase 2 is not integrated until the corrected branch passes that review. PR #5 integration stays as accepted.
+
+## Coordination and review packages (2026-12-21)
+
+- **Shared contracts with Grok:** `contracts/SHARED_INTERFACE_CONTRACTS.md`.
+  - It sets ownership: control is local-only and Claude's; hosted, auth and storage are Grok's.
+  - Versioned schemas: capture manifest, registry records; a validator; a test against the hosted code.
+  - Handoff to Grok: `takeover/handoffs/TO_GROK_20261221.md` (the 11 corrections and the reconnect findings).
+- **Independent reviewer packages:** `review-packages/` (`usbctl-comparative`, `timing-instrumentation`, `hosted-security`).
+  - Each has its build, known answers, labelled claims, questions to challenge, and criteria.
+  - Manifests are machine-generated; the combined regression checks they are current.
+
 ## Operator decisions of 12:07: c3x preferred experimental successor; matrix and overhead revised
 
 - **c3x r4** `8ee0df35…` (`fw/images/experimental/ctl3x-r4`). r1 is preserved as a negative control.

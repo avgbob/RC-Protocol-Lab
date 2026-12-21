@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Write review-packages/<name>/MANIFEST.json: exact hashes of every source tree file and binary a reviewer needs,
+computed from the working tree (never typed by hand), plus the commit. verify.py in each package re-checks them.
+    python3 tools/build_review_packages.py [--check]"""
+import hashlib, json, subprocess, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+A = "hopdiag-usb-audit/"
+PACKAGES = {
+    "usbctl-comparative": {
+        "binaries": [A + "fw/images/ctl-on-c2/P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+                     A + "fw/images/experimental/ctl3x-r4/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
+                     A + "fw/images/experimental/ctl3x/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
+                     A + "fw/images/ctl-on/P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+                     "p51-v13/consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin"],
+        "elfs": [A + "fw/images/ctl-on-c2/firmware.elf.xz", A + "fw/images/experimental/ctl3x-r4/firmware.elf.xz",
+                 A + "fw/images/experimental/ctl3x/firmware.elf.xz", A + "fw/images/ctl-on/firmware.elf.xz"],
+        "source_trees": [A + "fw/control-src/Multiprotocol", A + "fw/control3x-src/Multiprotocol"],
+        "fixtures": [A + "tests/fw_vectors.json", "takeover/verification/results/repro_c1_510b8ec1.json",
+                     "takeover/verification/results/repro_c2_5a45c491.json", "takeover/verification/results/c3x_r4_cost.json"],
+        "documents": [A + "CONTROL_PROTOCOL.md", "takeover/verification/DTR_RECONNECT_GUARANTEES.md",
+                      "takeover/verification/RECONNECT_LATCH_C3X.md", "takeover/REVIEWER_HANDOFF_USBCTL2.md"],
+    },
+    "timing-instrumentation": {
+        "binaries": [A + f"fw/images/{d}" for d in (
+            "timing/r2-ti/P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+            "timing/tfix-ti/P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+            "timing/ctl-ti/P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+            "experimental/ctl3x-r4-ti/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
+            "tfix/P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin")],
+        "elfs": [],
+        "source_trees": ["takeover/timing"],
+        "fixtures": ["takeover/timing/results_compiled_diff.json", "takeover/timing/results_emulated.json",
+                     "takeover/timing/results_overhead.json",
+                     "p51-v13/r2-research/evidence/R2-bind-load-rx00-20261220-231839/usb.raw"],
+        "documents": ["takeover/timing/TIMING_INSTRUMENTATION.md", A + "HARDWARE_VALIDATION_PLAN.md"],
+    },
+    "hosted-security": {
+        "binaries": [], "elfs": [],
+        "source_trees": ["hopdiag-ng/hosted", "contracts"],
+        "fixtures": ["hopdiag-ng/host/tests/data/hopdiag_one_trial.lines"],
+        "documents": ["takeover/PR5_HOSTED_INTEGRATION_REVIEW.md", "contracts/SHARED_INTERFACE_CONTRACTS.md"],
+    },
+}
+
+
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def tree(rel):
+    files = sorted(f for f in (ROOT / rel).rglob("*") if f.is_file() and "__pycache__" not in f.parts)
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.relative_to(ROOT).as_posix().encode() + b"\0" + sha(f).encode() + b"\n")
+    return {"files": len(files), "tree_sha256": h.hexdigest()}
+
+
+def manifest(name):
+    spec = PACKAGES[name]
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    m = {"package": name, "format": "rc-lab-review-package/1", "built_from_commit": commit,
+         "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them."}
+    for k in ("binaries", "elfs", "fixtures", "documents"):
+        m[k] = {r: {"sha256": sha(ROOT / r), "bytes": (ROOT / r).stat().st_size} for r in spec[k]}
+    m["source_trees"] = {r: tree(r) for r in spec["source_trees"]}
+    return m
+
+
+def main():
+    check = "--check" in sys.argv
+    for name in PACKAGES:
+        d = ROOT / "review-packages" / name; d.mkdir(parents=True, exist_ok=True)
+        m = manifest(name)
+        f = d / "MANIFEST.json"
+        if check:
+            old = json.loads(f.read_text())
+            for k in ("binaries", "elfs", "fixtures", "documents", "source_trees"):
+                if old[k] != m[k]:
+                    sys.exit(f"{name}: {k} changed since the manifest was written; rebuild it")
+            print(f"{name}: manifest matches the tree")
+        else:
+            f.write_text(json.dumps(m, indent=1) + "\n"); print(f"{name}: {f.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,34 @@
+{
+ "package": "hosted-security",
+ "format": "rc-lab-review-package/1",
+ "built_from_commit": "85fb78421efd1d0e6457d9d518524cf0bd110fb3",
+ "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
+ "binaries": {},
+ "elfs": {},
+ "fixtures": {
+  "hopdiag-ng/host/tests/data/hopdiag_one_trial.lines": {
+   "sha256": "25d51930232cf2fe80a0fa677f503b2532f50611603764f757dab995dc249aa8",
+   "bytes": 423
+  }
+ },
+ "documents": {
+  "takeover/PR5_HOSTED_INTEGRATION_REVIEW.md": {
+   "sha256": "c4c7ce02fbe8079177a9efef5087a7e958f9dc31819a28d6b5d45f3cd4ed27c6",
+   "bytes": 6837
+  },
+  "contracts/SHARED_INTERFACE_CONTRACTS.md": {
+   "sha256": "54dd47ead8c6ea52336f21449ecfbb57e95d8324b4f0af5b7645c7620d79e64d",
+   "bytes": 3974
+  }
+ },
+ "source_trees": {
+  "hopdiag-ng/hosted": {
+   "files": 23,
+   "tree_sha256": "db8d78c6316ac4acd1b73bd657741dea6688948bad55cb55cab58158ad1fb162"
+  },
+  "contracts": {
+   "files": 5,
+   "tree_sha256": "d9b7b6fc9ff3db10c61d1cd8d2e835bcfb5581984babfe3e070a8b36c28cd416"
+  }
+ }
+}

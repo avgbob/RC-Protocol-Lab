@@ -1,0 +1,63 @@
+{
+ "package": "timing-instrumentation",
+ "format": "rc-lab-review-package/1",
+ "built_from_commit": "85fb78421efd1d0e6457d9d518524cf0bd110fb3",
+ "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
+ "binaries": {
+  "hopdiag-usb-audit/fw/images/timing/r2-ti/P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "20f286c9062d6b46bb418aa3704d5b833d6866f4074c8b5e5f1aad7a52fe80f9",
+   "bytes": 63708
+  },
+  "hopdiag-usb-audit/fw/images/timing/tfix-ti/P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "7a81a75e2d597a916eba26e99acbf7fb8b2278d01cf67e9c56dc03d3ff26c7d0",
+   "bytes": 63708
+  },
+  "hopdiag-usb-audit/fw/images/timing/ctl-ti/P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd",
+   "bytes": 68564
+  },
+  "hopdiag-usb-audit/fw/images/experimental/ctl3x-r4-ti/P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "cea5b8923a45df0f9188fec3f9acfbf96f9d9d31972bc903186f4ed9876f323d",
+   "bytes": 69052
+  },
+  "hopdiag-usb-audit/fw/images/tfix/P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b",
+   "bytes": 63076
+  }
+ },
+ "elfs": {},
+ "fixtures": {
+  "takeover/timing/results_compiled_diff.json": {
+   "sha256": "59e220a6af4adad6f0580116a6e162d0c31bb10716730a22a7755da28a0f9866",
+   "bytes": 2464
+  },
+  "takeover/timing/results_emulated.json": {
+   "sha256": "ada9522edf0974b283a7ecd74045774676c269dfa35e9a0ffa1a53698c15d8f3",
+   "bytes": 4703
+  },
+  "takeover/timing/results_overhead.json": {
+   "sha256": "3dfe6da71cd010027e0fb51db7ea7ff9e8ed3348870b9428b80725875201b8b0",
+   "bytes": 1305
+  },
+  "p51-v13/r2-research/evidence/R2-bind-load-rx00-20261220-231839/usb.raw": {
+   "sha256": "58376dbbb4cd6dd108ab881b9045c2395cf4b0bab8d1abe96ebdd2a02fa04334",
+   "bytes": 309977
+  }
+ },
+ "documents": {
+  "takeover/timing/TIMING_INSTRUMENTATION.md": {
+   "sha256": "5f1393174ce18f5aafdffb2ba584f192dd371f745929956c642a2cc99c9b625e",
+   "bytes": 18286
+  },
+  "hopdiag-usb-audit/HARDWARE_VALIDATION_PLAN.md": {
+   "sha256": "e9031b120505e6ebd62896fdcc0927d0e018b0f5afd5fb42fd23b526f8e3bfbc",
+   "bytes": 13800
+  }
+ },
+ "source_trees": {
+  "takeover/timing": {
+   "files": 9,
+   "tree_sha256": "bfd559b8e1f33be300b206f87c262e74268e17d3b467d377f35af50d9b0e5372"
+  }
+ }
+}

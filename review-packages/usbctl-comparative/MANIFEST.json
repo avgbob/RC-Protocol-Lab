@@ -1,0 +1,92 @@
+{
+ "package": "usbctl-comparative",
+ "format": "rc-lab-review-package/1",
+ "built_from_commit": "85fb78421efd1d0e6457d9d518524cf0bd110fb3",
+ "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
+ "binaries": {
+  "hopdiag-usb-audit/fw/images/ctl-on-c2/P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2",
+   "bytes": 67916
+  },
+  "hopdiag-usb-audit/fw/images/experimental/ctl3x-r4/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "8ee0df3568e75436421821a7593ab8c24836327817848ff6b70f71ceaa6a4aed",
+   "bytes": 68412
+  },
+  "hopdiag-usb-audit/fw/images/experimental/ctl3x/P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "273095974b1c34f226249f9e29d2d125507ee283d349cdf793c1e8fba0071638",
+   "bytes": 68332
+  },
+  "hopdiag-usb-audit/fw/images/ctl-on/P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
+   "sha256": "510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc",
+   "bytes": 67716
+  },
+  "p51-v13/consolidated-build-r2/P51_BENCH_CONSOLIDATED_R2_UNVALIDATED_AETR.bin": {
+   "sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4",
+   "bytes": 63060
+  }
+ },
+ "elfs": {
+  "hopdiag-usb-audit/fw/images/ctl-on-c2/firmware.elf.xz": {
+   "sha256": "a06aee1f495dfc18ce718add08937e50ba5068a5ed774e83cc53f46a82dfc0ea",
+   "bytes": 272056
+  },
+  "hopdiag-usb-audit/fw/images/experimental/ctl3x-r4/firmware.elf.xz": {
+   "sha256": "b141c44787b89d755ae1056d9f0cc3b1a36606eb2a1e06b8ba9e0626a68b6278",
+   "bytes": 273108
+  },
+  "hopdiag-usb-audit/fw/images/experimental/ctl3x/firmware.elf.xz": {
+   "sha256": "88ab9c8beb7652b430b3ee54ed56821baaa3fdc25b42157342ff5cec37321634",
+   "bytes": 272924
+  },
+  "hopdiag-usb-audit/fw/images/ctl-on/firmware.elf.xz": {
+   "sha256": "9f9315a05d5abfb5ba308d6752d1e6ec4f9b3085308976c0f3a417a5280098d0",
+   "bytes": 270804
+  }
+ },
+ "fixtures": {
+  "hopdiag-usb-audit/tests/fw_vectors.json": {
+   "sha256": "6066cab72591eab35fd0f13da44c4062c0d943b4673460a6e3997e3743cb48a7",
+   "bytes": 2284
+  },
+  "takeover/verification/results/repro_c1_510b8ec1.json": {
+   "sha256": "5b1096b535eea86d6bba80a206f12ecc071540d8f3eafb2e1b1a42ec5bdbca8c",
+   "bytes": 1809
+  },
+  "takeover/verification/results/repro_c2_5a45c491.json": {
+   "sha256": "fbbfa57ce42bc180bcd22f9c5b2a472037448da21f154228c540ef8c2fefe892",
+   "bytes": 1780
+  },
+  "takeover/verification/results/c3x_r4_cost.json": {
+   "sha256": "cf9eddacdf75292c48b1efbbc6e24c278fdf0ac9a9c058c6dba2153ec9e19c2f",
+   "bytes": 677
+  }
+ },
+ "documents": {
+  "hopdiag-usb-audit/CONTROL_PROTOCOL.md": {
+   "sha256": "dfaeee8897218ba3dc15a58a77a0065ee14f5daf712afd6917acc562321131fd",
+   "bytes": 13091
+  },
+  "takeover/verification/DTR_RECONNECT_GUARANTEES.md": {
+   "sha256": "e6d0872143fbfb79743fe6d7d0832e60be940e18a701c602f5a407759dd663ea",
+   "bytes": 9064
+  },
+  "takeover/verification/RECONNECT_LATCH_C3X.md": {
+   "sha256": "4e7b314c0d2c67ba895b90f627da7a66e9c64244c647944ca87062fbc1ddd2a9",
+   "bytes": 13897
+  },
+  "takeover/REVIEWER_HANDOFF_USBCTL2.md": {
+   "sha256": "8ea99226fe6b80932fffe7f85ab6d4f9600a4a40e2956bd87d0ab3610cf911ad",
+   "bytes": 10531
+  }
+ },
+ "source_trees": {
+  "hopdiag-usb-audit/fw/control-src/Multiprotocol": {
+   "files": 145,
+   "tree_sha256": "cb022de52e974d0cfd2d69a7a2025e608186d78dcd6517319f90a174e9248044"
+  },
+  "hopdiag-usb-audit/fw/control3x-src/Multiprotocol": {
+   "files": 145,
+   "tree_sha256": "e845871bc01adfffcca746a55dd8e476f2aab0cf2bb9d7d5c8b072394a07ba4d"
+  }
+ }
+}
