@@ -13,8 +13,8 @@
   - `p51ctl_experiment.py` is the aircraft-off lifecycle (6 outcome tests).
   - The GUI simulator now uses protocol 1, with four separate P/M/R/F confirmations, enforced server-side.
   - The live P51_CTRL_1 action is shown unavailable (D2).
-  - Review package rebuilt deterministically: `dist/RC-Protocol-Lab-GUI-review.zip`, SHA-256 `cdaa676c6ac73cd314fefbe5c34d6432c4211fa55a7b9a3452033f712d91b417`, 16,200,599 B, 2,246 authenticated files, extracted browser flow passes on Linux.
-  - Remaining for C: the CLI `hopdiag-usb-audit/host/p51ctl_host.py` still has its own parser. Move it onto `p51ctl_link`, keeping `test_host_tool` unchanged.
+  - Review package rebuilt deterministically: `dist/RC-Protocol-Lab-GUI-review.zip`, SHA-256 `38162ba3588c51f8e5ecb0f47964a99e664d4df81877e126b3c9bd78960fb1c9`, 16,200,412 B, 2,246 authenticated files, extracted browser flow passes on Linux.
+  - The CLI `hopdiag-usb-audit/host/p51ctl_host.py` now uses `p51ctl_link` too, so CLI and GUI share one parser. Its 22-step `--selftest first-test` gives identical step names and verdicts before and after, and it runs from the extracted package.
 
 ## Reference images (full hashes in TAKEOVER_AUDIT §4)
 
@@ -54,8 +54,7 @@ python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
 
 ## Exact next steps
 
-1. Move the CLI `p51ctl_host.py` onto `p51ctl_link` (one parser), with `test_host_tool` and `--selftest first-test` unchanged.
-2. Milestone D: timing pass/fail criteria (§17), plus a TFIX1 vs R2 hardware procedure and a decision on whether the 25 s first session is enough. Also the §6 edge-case to test mapping (U2).
+1. Milestone D: timing pass/fail criteria (§17), plus a TFIX1 vs R2 hardware procedure and a decision on whether the 25 s first session is enough. Also the §6 edge-case to test mapping (U2).
 3. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
 
 ## Status-document map (§24)

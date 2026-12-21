@@ -184,6 +184,7 @@ class Link:
     expect_fw: str | None = None     # optional: refuse anything else (e.g. "p51r2c1")
     timeout: float = 1.0             # default per-command reply timeout (s)
     settle_s: float = 1.5            # how long apply_preset polls STATUS for the restart to take effect
+    journal_log_lines: bool = False  # also journal every P, line (the CLI's timestamped capture log)
     seq: int = 0
     fw: str | None = None
     caps: dict | None = None
@@ -233,14 +234,26 @@ class Link:
         elif line.startswith("P,"):
             if checksum_ok(line):
                 self.p_lines.append(line)
+                if self.journal_log_lines:
+                    self._log("p", line)
             else:
-                self.bad_lines += 1
+                self.bad_lines += 1; self._log("bad", line)
         else:
             self.other_lines += 1
 
     def _next_seq(self):
         self.seq = self.seq % 65535 + 1         # 1..65535 then wraps to 1
         return self.seq
+
+    next_seq = _next_seq
+
+    def send_raw(self, raw, want_seq, timeout=None):
+        """DIAGNOSTIC ONLY: put an exact line on the wire (e.g. a bad checksum, a reused seq, a reserved verb) to test
+        the FIRMWARE's own refusal, and return the reply carrying `want_seq`. No local gating, no retry. Never use it
+        for a command meant to change state."""
+        n0 = len(self.replies)
+        self._send(raw if raw.endswith("\n") else raw + "\r\n")
+        return self._await(want_seq, n0, self.timeout if timeout is None else timeout)
 
     def _send(self, raw):
         self.transport.write(raw.encode("ascii"))

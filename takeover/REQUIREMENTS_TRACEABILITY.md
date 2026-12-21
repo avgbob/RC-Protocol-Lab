@@ -19,7 +19,7 @@ Source: master takeover assignment §§3–29 (operator, 2026-12-21). Status voc
 | T2 | R2 vs TFIX1 HW comparison procedure (§8) | Not started | | | |
 | G1 | Recover Codex GUI, keep working functions (§9) | Offline validated | `hopdiag-ng/app`, `/p51` | Codex suites all pass; browser and extracted package pass | Windows untested |
 | G2 | Unsupported operations visibly unavailable (§9) | Implemented, offline validated | `p51.html` disabled with reason; server refusal | `test_p51_workflow` default-refusal test | Audit the rest of the GUI for other live controls |
-| P1 | Shared host protocol layer used by CLI and GUI (§10) | Implemented (GUI); offline validated | `hopdiag-ng/host/p51ctl_link.py` | 18 tests vs firmware core + model; fixtures; mutation | CLI `p51ctl_host.py` not yet moved onto it |
+| P1 | Shared host protocol layer used by CLI and GUI (§10) | Implemented (GUI + CLI); offline validated | `hopdiag-ng/host/p51ctl_link.py` | 18 tests vs firmware core + model; fixtures; mutation | |
 | P2 | Effective-config records, never infer apply (§10) | Implemented, offline validated | `Link.apply_preset` (bounded STATUS poll), `p51ctl_experiment` | apply/revert from STATUS + IDENT log tests | HW pending |
 | P3 | Reserved verbs stay unsupported (§10) | Implemented (firmware + host) | firmware `ERR,UNSUPPORTED`; host refuses verbs absent from VERBS | `test_reserved_verbs_refused_locally` | |
 | R1 | 11 SGF22 parameters recovered with semantics (§11) | Recovered | `PARAMETER_ROADMAP.json` (11 names), `SGF22_INIT_EVIDENCE.md` | | Per-parameter table (§11 fields) not yet written; `op_slot_us` and `bind_identity` need safety review |
