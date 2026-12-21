@@ -87,7 +87,7 @@ def _connect(url, search_path=None):
             "psycopg is not installed. PostgreSQL was not contacted and SQLite was not used as a substitute."
         ) from exc
     try:
-        conn = psycopg.connect(url, connect_timeout=5, row_factory=dict_row)
+        conn = psycopg.connect(url, connect_timeout=5, row_factory=dict_row, autocommit=True)
     except Exception as exc:
         raise PostgresUnavailable(
             "PostgreSQL is not reachable (%s). Nothing was stored and SQLite was not used as a substitute."
@@ -99,7 +99,10 @@ def _connect(url, search_path=None):
             raise PostgresUnavailable("invalid PostgreSQL search_path. SQLite was not used as a substitute.")
         conn.execute("SET search_path TO %s" % search_path)
     # Lease text is compared in UTC. Do not inherit the server time zone.
+    # Autocommit keeps a read from holding an advisory lock across the next call.
     conn.execute("SET TIME ZONE 'UTC'")
+    conn.execute("SET lock_timeout = '5s'")
+    conn.execute("SET statement_timeout = '30s'")
     return conn
 
 

@@ -17,7 +17,7 @@ Docker was not installed. PostgreSQL was not installed. No serial device was ope
 | `python3 hopdiag-ng/hosted/tests/test_phase2_review2.py` | PASSED. |
 | `python3 hopdiag-ng/hosted/tests/test_hosted_api.py` | PASSED. `deploy.sh` still exits non-zero and says nothing was built or started. |
 
-GitHub Actions workflow `.github/workflows/hosted-phase3.yml` is the place that runs Compose and a disposable `postgres:16.6`. The run id is not known until that workflow is observed. Do not cite a Postgres or Compose pass for this commit before that.
+GitHub Actions run [50871933988](https://github.com/avgbob/RC-Protocol-Lab/actions/runs/50871933988) on `bfa191e`: unit job `157020795362` passed and Compose job `157020795861` passed. Postgres job `157020795848` stayed inside `test_phase3_postgres.py`. A read left the connection in a transaction, the next `transaction()` block was only a savepoint, and the second connection waited on `pg_advisory_xact_lock`. The run was cancelled. That is not a PostgreSQL pass. The next commit keeps autocommit on except inside an explicit transaction and sets `lock_timeout` to 5s.
 
 ## Phase 2 record
 
