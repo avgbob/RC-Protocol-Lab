@@ -36,6 +36,16 @@ IMAGES = {"usbctl1": ("P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",      
           "ti-usbctl2": ("P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
                          "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd", 68564)}
 TI_STAGES = ("ti-r2", "ti-tfix1", "ti-usbctl2")
+# The passive TI-USBCTL2 stage sends nothing, so the control's command path (parse, execute, format a reply) never
+# runs. TI-USBCTL2-LOAD measures it: HELLO, then STATUS (the most expensive reply) every 100 ms under bind load. It is
+# gated: it talks to the control interface, so it runs only after a separate reviewer has accepted USBCTL2.
+IMAGES["ti-usbctl2-load"] = IMAGES["ti-usbctl2"]
+GATED = {"ti-usbctl2-load": "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"}
+# Instrumentation overhead, validated on hardware: LOG_TIMING's service maximum is measured by TIMER2 in the
+# uninstrumented image and in its TI build alike. Same procedure, same session => the difference of the per-window
+# medians under bind load bounds the probe cost. Emulated estimate: 44-45 instructions = 0.6-1.25 us per call.
+OVERHEAD_PAIRS = (("tfix1", "ti-tfix1"), ("usbctl1", "ti-usbctl2"))
+OVERHEAD_LIMIT_US = 5          # estimate (<= 1.25 us) + TIMER2 0.5 us ticks + window-to-window jitter
 # R2 hardware baseline, recomputed with this tool's analyser from the preserved raw capture (not re-run):
 # p51-v13/r2-research/evidence/R2-bind-load-rx00-20261220-231839/usb.raw (RX00, option 0, Bind, 60 s, aircraft not bound)
 R2_BASELINE = {"capture": "R2-bind-load-rx00-20261220-231839", "a0_intervals": 2829, "a0_median_us": 15910,
@@ -64,6 +74,7 @@ def analyse(p_lines, replies=()):
     a0 = w["A0_SEND"]
     return {"records": len(rec), "kinds": kinds, "timing_reports": len(t),
             "service_max_us": max((int(f[4]) for f in t), default=None),
+            "service_max_series": [int(f[4]) for f in t],
             "service_p99_us_max": max((int(f[5]) for f in t), default=None),
             "late_max_us": max((int(f[6]) for f in t), default=None),
             "log_dropped": sum(int(f[5]) for f in c if f[5].isdigit()),
@@ -127,6 +138,66 @@ def ti_analyse(p_lines):
             "dwt_vs_timer2_max_abs_us": round(max(agree), 2) if agree else None,
             "probe_cyc": max((r["probe_cyc"] for r in rows), default=None),
             "reporting_ok": bool(rows) and all(r["version"] == 1 and r["clock_hz"] == 72000000 for r in rows)}
+
+
+def acceptance_gate(stage, review_path):
+    """A gated stage runs only with a reviewer's verdict file that says ACCEPT for the exact image it rests on."""
+    need = GATED.get(stage)
+    if not need:
+        return True, ""
+    if not review_path or not Path(review_path).is_file():
+        return False, f"{stage} needs --accepted-review <the separate reviewer's verdict file> (USBCTL2 {need[:8]}…)"
+    text = Path(review_path).read_text(errors="ignore")
+    if need not in text or "ACCEPT" not in text or "REJECT" in text:
+        return False, f"{review_path} is not an ACCEPT verdict for USBCTL2 {need[:8]}…"
+    return True, str(review_path)
+
+
+def stage_timing_load(link, op, st):
+    """Control-command workload on USBCTL2-TI: HELLO, then STATUS every 100 ms for 60 s of bind load. No ARM, no SET,
+    no APPLY: STATUS is read-only and is the most expensive reply. Criteria as M5-M8, on the loaded windows."""
+    info = link.open()
+    st.check("L1", "module is the USBCTL2 build (fw p51r2c2)", info["fw"] == "p51r2c2", info["fw"], "p51r2c2")
+    op.act("Press BIND on the radio now (aircraft stays OFF; the module sends A0 for up to a minute).")
+    mark = len(link.p_lines); n0 = len(link.replies); end = link.transport.now() + CRIT["load_seconds"]; polls = 0
+    while link.transport.now() < end:
+        link.command("STATUS", timeout=0.3); polls += 1; link.pump(CRIT["status_period_s"])
+    lines = window(link, mark)
+    a = analyse(lines, link.replies[n0:]); ti = ti_analyse(lines)
+    st.data.update(load=a, ti_load={k: v for k, v in ti.items() if k != "rows"}, ti_rows={"load": ti["rows"]}, status_polls=polls)
+    answered = sum(1 for r in link.replies[n0:] if r.code.startswith("STATUS;"))
+    st.check("L2", "STATUS load delivered and answered", answered >= 0.9 * polls and polls >= 300, f"{answered}/{polls}", ">= 90%, >= 300")
+    st.check("L3", "bind load present", a["a0_intervals"] >= CRIT["min_a0_intervals"], a["a0_intervals"], f">= {CRIT['min_a0_intervals']}")
+    st.check("L4", "two clocks agree under command load", (ti["dwt_vs_timer2_max_abs_us"] or 99) <= CRIT["clock_agree_us"],
+             ti["dwt_vs_timer2_max_abs_us"], f"<= {CRIT['clock_agree_us']} µs")
+    st.check("L5", "measured worst service call (command path) below the guard", (ti["svc_wall_max_us"] or 1e9) < CRIT["guard_us"],
+             f"{ti['svc_wall_max_us']} µs wall, {ti['svc_excl_max_us']} µs exclusive", f"< {CRIT['guard_us']} (target <= {CRIT['service_max_us_target']})")
+    st.check("L6", "measured margin under command load", ti["margin_min_us"] is not None and ti["margin_min_us"] >= CRIT["margin_min_us"]
+             and ti["margin_neg"] == 0, f"min {ti['margin_min_us']} µs, <0 {ti['margin_neg']}", f">= {CRIT['margin_min_us']} µs")
+    st.check("L7", "lost-compare detector agrees with the A0 method", ti["long_gaps"] >= a["a0_one_period_late"],
+             f"{ti['long_gaps']} vs {a['a0_one_period_late']}", "detector >= A0 count")
+
+
+def overhead_validation(out):
+    """Cross-stage: per-window median of LOG_TIMING service max (TIMER2) under bind load, reference vs TI build."""
+    def latest(stage):
+        files = sorted((out / stage).glob("result_*.json")) if (out / stage).is_dir() else []
+        return json.loads(files[-1].read_text()) if files else None
+    rows = []
+    for ref, ti in OVERHEAD_PAIRS:
+        a, b = latest(ref), latest(ti)
+        if not (a and b):
+            rows.append({"pair": [ref, ti], "verdict": "NOT RUN"}); continue
+        sa = sorted((a["data"].get("load") or {}).get("service_max_series") or [])
+        sb = sorted((b["data"].get("load") or {}).get("service_max_series") or [])
+        if not (sa and sb):
+            rows.append({"pair": [ref, ti], "verdict": "NO DATA"}); continue
+        ma, mb = sa[len(sa) // 2], sb[len(sb) // 2]
+        rows.append({"pair": [ref, ti], "median_ref_us": ma, "median_ti_us": mb, "delta_us": mb - ma,
+                     "limit_us": OVERHEAD_LIMIT_US, "estimate_us": "0.6-1.25 per call (emulated)",
+                     "verdict": "PASS" if -OVERHEAD_LIMIT_US <= mb - ma <= OVERHEAD_LIMIT_US else "FAIL"})
+    (out / "overhead_validation.json").write_text(json.dumps(rows, indent=1) + "\n")
+    return rows
 
 
 def window(link, since_p):
@@ -497,7 +568,7 @@ def run_stage(stage, a, out):
     stamp = time.strftime("%Y%m%d_%H%M%S")
     st = Stage(stage, sdir)
     if a.selftest:
-        t = SelftestTransport(wraps=a.selftest_wraps, ti=stage in TI_STAGES)
+        t = SelftestTransport(wraps=a.selftest_wraps, ti=stage in TI_STAGES or stage in GATED)
         op = SimOperator(None, t)
     else:
         t = L.SerialTransport(a.port); op = Operator(None)
@@ -510,6 +581,8 @@ def run_stage(stage, a, out):
             final = stage_usbctl1(link, op, st) or link
         elif stage in TI_STAGES:
             stage_timing(stage)(link, op, st)
+        elif stage == "ti-usbctl2-load":
+            stage_timing_load(link, op, st)
         else:
             stage_tfix1(link, op, st)
     except KeyboardInterrupt:
@@ -539,7 +612,8 @@ def run_stage(stage, a, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True); g.add_argument("--port"); g.add_argument("--selftest", action="store_true")
-    ap.add_argument("--stage", choices=["usbctl1", "tfix1", *TI_STAGES, "all", "timing-all"], required=True)
+    ap.add_argument("--stage", choices=["usbctl1", "tfix1", *TI_STAGES, *GATED, "all", "timing-all"], required=True)
+    ap.add_argument("--accepted-review", help="gated stages: the separate reviewer's ACCEPT verdict file for USBCTL2")
     ap.add_argument("--image", help="the .bin file you flashed (its SHA-256 is recorded and checked)")
     ap.add_argument("--out", default="validation"); ap.add_argument("--selftest-wraps", type=float, default=0.0)
     a = ap.parse_args()
@@ -547,7 +621,14 @@ def main():
         ap.error(f"--stage {a.stage} is selftest only: each hardware stage needs its own flash")
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     stages = {"all": ["usbctl1", "tfix1"], "timing-all": list(TI_STAGES)}.get(a.stage, [a.stage])
+    for s in stages:
+        ok, why = acceptance_gate(s, a.accepted_review)
+        if not ok:
+            ap.error(why)
     results = [run_stage(s, a, out) for s in stages]
+    ov = overhead_validation(out)
+    for r in ov:
+        print(f"overhead {r['pair'][1]} vs {r['pair'][0]}: {r['verdict']}" + (f" (delta {r['delta_us']} us)" if "delta_us" in r else ""))
     z = package(out)
     print(f"\nEvidence package: {z}\nSHA-256 {hashlib.sha256(z.read_bytes()).hexdigest()}")
     sys.exit(0 if all(r["verdict"] == "PASS" for r in results) else 1)

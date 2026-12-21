@@ -214,3 +214,42 @@ python3 hopdiag-usb-audit/host/p51_validation.py --selftest --stage timing-all -
   "exclusive" figure.
 - The instrumented images differ from the subjects of acceptance (Section 5). Their measurements bound the references'
   timing: same code plus ≤ 45 instructions per service call. They do not replace acceptance testing of the uninstrumented images.
+
+## 10. Validating the overhead on hardware, and the command workload (added 2026-12-21, operator request 11:45)
+
+The three builds are preserved unchanged.
+
+**How the estimated overhead is validated on hardware.**
+
+- `LOG_TIMING`'s service maximum is measured with TIMER2, in the uninstrumented images and their TI builds alike.
+- The session runs the same procedure (60 s bind load) on TFIX1 and TFIX1-TI, and on USBCTL2 and USBCTL2-TI.
+- `p51_validation.py` writes `overhead_validation.json` into the evidence folder. For each pair it gives the median of
+  the per-window service maxima, and the difference.
+- **Criterion:** |difference| ≤ 5 µs. That is the emulated estimate of ≤ 1.25 µs per call, plus TIMER2's 0.5 µs
+  ticks, plus window-to-window jitter.
+- Two direct measurements back this up:
+  - `TI_INFO.a`, the cycles of one CYCCNT read pair;
+  - M5, DWT vs TIMER2 agreement per window.
+- Tests: a self-test pair passes; a fabricated +20 µs instrumented series fails.
+
+**Does the passive USBCTL2-TI stage exercise the control workload? No.**
+
+- It sends nothing, so the command path never runs: parse, execute, format the reply.
+- Its numbers bound USBCTL2's idle cost only.
+
+**The gated stage that does: `TI-USBCTL2-LOAD`.**
+
+- Procedure: HELLO, then STATUS (read-only; the most expensive reply, 8,976 emulated instructions) every 100 ms during 60 s of bind load.
+- No ARM, SET or APPLY.
+- Checks:
+  - L1: firmware id;
+  - L2: STATUS answered ≥ 90 %, ≥ 300 polls;
+  - L3: bind load present;
+  - L4: clock agreement;
+  - L5: worst service call under the 1,500 µs guard;
+  - L6: margin ≥ 500 µs, none negative;
+  - L7: lost-compare detector agrees with the A0 method.
+- **Gate:** the tool refuses this stage unless `--accepted-review` (launcher `-AcceptedReview`) names a verdict file
+  saying ACCEPT for USBCTL2 `5a45c491…`. A REJECT, a missing file, or a verdict for another image is refused.
+- It reuses the USBCTL2-TI image, so it costs no extra flash when run right after step T3.
+- It still requires hardware authorization.

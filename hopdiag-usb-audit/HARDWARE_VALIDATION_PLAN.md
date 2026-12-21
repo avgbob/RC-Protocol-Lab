@@ -23,6 +23,7 @@ Takeover Milestone D. This replaces the separate first-test, idle-capture and TF
 | T2. Flash **TFIX1-TI**, then `-Stage TI-TFIX1` | bench | ~2 min | RF on · Bind |
 | B. Flash **TFIX1**, then `.\Run-Validation.cmd -Stage TFIX1 -Port COM4` | bench | ~2 min | RF on · Bind |
 | T3. Flash **USBCTL2-TI**, then `-Stage TI-USBCTL2` | bench | ~2 min | RF on · Bind |
+| T3b. **Gated:** only with a separate reviewer's ACCEPT for USBCTL2. Same USBCTL2-TI image, no extra flash: `-Stage TI-USBCTL2-LOAD -AcceptedReview <verdict.md>` (HELLO + STATUS every 100 ms under bind load) | bench | ~2 min | RF on · Bind |
 | A. Flash **USBCTL2** (`images\P51_R2_USBCTL2_…`), then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` (the stage keeps its name) | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
 | C. Flash your normal firmware back; RF off | bench | | |
 | Return `validation\P51-validation-evidence.zip` | | | |
@@ -81,6 +82,8 @@ Passive: the tool sends nothing to this image.
 | M8 | lost compares: R2-TI and USBCTL2-TI detector ≥ A0-interval count (positive control); TFIX1-TI 0 and 0 | as stated |
 | M9 | USART2 RX interrupt share / max | reported |
 | M2, M10 | no Z lines; capture integrity | 0; 0 bad, 0 dropped |
+
+Overhead on hardware: `overhead_validation.json` compares TFIX1 with TFIX1-TI, and USBCTL2 with USBCTL2-TI (median per-window `LOG_TIMING` service max under bind load; |Δ| ≤ 5 µs). The gated T3b checks L1–L7 measure the control-command path. See TIMING_INSTRUMENTATION §10.
 
 M7 replaces the assumed margin bound of U4f (1,500 − service max) with a measured value. U4f stays as the check on the uninstrumented image.
 

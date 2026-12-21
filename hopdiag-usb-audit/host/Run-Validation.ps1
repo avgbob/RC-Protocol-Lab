@@ -3,13 +3,16 @@
 #   .\Run-Validation.ps1 -SelfTest                 offline rehearsal of both stages against the protocol model
 #   .\Run-Validation.ps1 -Stage USBCTL1 -Port COM4  after flashing the USBCTL1 image
 #   .\Run-Validation.ps1 -Stage TFIX1   -Port COM4  after flashing the TFIX1 image
+#   .\Run-Validation.ps1 -Stage TI-USBCTL2-LOAD -Port COM4 -AcceptedReview <verdict.md>   GATED: only after a separate
+#                                                  reviewer accepted USBCTL2; sends HELLO + STATUS (read-only)
 #   .\Run-Validation.ps1 -Stage TI-R2 | TI-TFIX1 | TI-USBCTL2 -Port COM4   instrumented timing builds (measurement only;
 #                                                  passive, nothing is sent to the module; see TIMING_INSTRUMENTATION.md)
 #
 # Both stages write into the same .\validation folder; the last run leaves .\validation\P51-validation-evidence.zip,
 # the single file to return. Uses the bundled pyserial: no pip install. Procedure: HARDWARE_VALIDATION_PLAN.md.
 param(
-    [ValidateSet("USBCTL1", "TFIX1", "TI-R2", "TI-TFIX1", "TI-USBCTL2")][string]$Stage,
+    [ValidateSet("USBCTL1", "TFIX1", "TI-R2", "TI-TFIX1", "TI-USBCTL2", "TI-USBCTL2-LOAD")][string]$Stage,
+    [string]$AcceptedReview = "",
     [string]$Port = "",
     [switch]$SelfTest,
     [string]$Out = ".\validation"
@@ -22,6 +25,7 @@ $images = @{
     "TI-R2"      = @{ File = "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";         Sha = "20f286c9062d6b46bb418aa3704d5b833d6866f4074c8b5e5f1aad7a52fe80f9"; Bytes = 63708 }
     "TI-TFIX1"   = @{ File = "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin";   Sha = "7a81a75e2d597a916eba26e99acbf7fb8b2278d01cf67e9c56dc03d3ff26c7d0"; Bytes = 63708 }
     "TI-USBCTL2" = @{ File = "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd"; Bytes = 68564 }
+    "TI-USBCTL2-LOAD" = @{ File = "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"; Sha = "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd"; Bytes = 68564 }   # gated: -AcceptedReview
 }
 
 # Python 3: the py launcher first, then python on PATH.
@@ -61,7 +65,8 @@ Write-Host "Hash and size match. This file must be the one flashed to the module
 $ans = Read-Host "Has exactly this image been flashed, and is the radio on MULTI SGF22 F35, AETR, RX 00, Option 2? Type YES"
 if ($ans -ne "YES") { Write-Host "Stopped before opening $Port." ; exit 4 }
 
-& $python @pyArgs $tool --port $Port --stage $Stage.ToLower() --image $path --out $Out
+$extra = @(); if ($AcceptedReview) { $extra = @("--accepted-review", $AcceptedReview) }
+& $python @pyArgs $tool --port $Port --stage $Stage.ToLower() --image $path --out $Out @extra
 $code = $LASTEXITCODE
 $zip = Join-Path $Out "P51-validation-evidence.zip"
 if (Test-Path $zip) {

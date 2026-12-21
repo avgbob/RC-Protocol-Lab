@@ -40,6 +40,12 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## Timing follow-up (2026-12-21, 11:45 request)
+
+- **Overhead validation on hardware:** `overhead_validation.json` compares the reference and TI builds (median per-window `LOG_TIMING` service max under bind load; |Δ| ≤ 5 µs).
+- **The passive USBCTL2-TI stage does not exercise the command path.** The new stage `TI-USBCTL2-LOAD` does: HELLO, then STATUS every 100 ms under bind load, with checks L1–L7. It is **gated** on a separate reviewer's ACCEPT for USBCTL2 `5a45c491…`.
+- See `takeover/timing/TIMING_INSTRUMENTATION.md` §10. The three TI images are unchanged.
+
 ## PR #5 (Grok hosted lab) integrated (2026-12-21)
 
 - Merge commit `0213c26` brings in `grok/hosted-protocol-lab` @ `55f414f` with its history. The next commit holds the review fixes.
@@ -116,7 +122,7 @@ The independent review's first statement, "the GUI does not use the protocol", w
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `3c697dbc15b0167a900ae45150216d1854b8fedc90c51d2a38b15540573fb4ad` | 459,984 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
+| `dist/P51-Hardware-Validation-Package.zip` | `b6b64ab66410463d321d6ef551a3b1f1a489042ff8a034050686280ca9f05041` | 462,759 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
 | `dist/RC-Protocol-Lab-GUI-review.zip` | `21efe3768aebca7bbbab01b6336119fee33ec1ff4e2af1ca27a3c4e2c9f64ffe` | 16,285,733 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |

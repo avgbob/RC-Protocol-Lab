@@ -126,7 +126,38 @@ class TimingStages(unittest.TestCase):
         for s in V.TI_STAGES:
             name, sha, size = V.IMAGES[s]
             self.assertEqual((by[name]["sha256"], by[name]["bytes"]), (sha, size), s)
-        self.assertIn("ValidateSet(\"USBCTL1\", \"TFIX1\", \"TI-R2\", \"TI-TFIX1\", \"TI-USBCTL2\")", ps1)
+        self.assertIn("ValidateSet(\"USBCTL1\", \"TFIX1\", \"TI-R2\", \"TI-TFIX1\", \"TI-USBCTL2\", \"TI-USBCTL2-LOAD\")", ps1)
+
+
+class GatedLoadAndOverhead(unittest.TestCase):
+    """TI-USBCTL2-LOAD runs only with a separate reviewer's ACCEPT for USBCTL2; overhead is validated across stages."""
+
+    def test_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = run("--selftest", "--stage", "ti-usbctl2-load", "--out", d)
+            self.assertEqual(r.returncode, 2); self.assertIn("accepted-review", r.stderr)
+            for text in ("Verdict: REJECT 5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2",
+                         "Verdict: ACCEPT 510b8ec18043cf885cc2b214fd402e7f6e239dc70f053851b131fee122d1d1cc"):
+                f = Path(d) / "v.md"; f.write_text(text)
+                r = run("--selftest", "--stage", "ti-usbctl2-load", "--accepted-review", str(f), "--out", d)
+                self.assertEqual(r.returncode, 2, text)
+            f.write_text("Verdict: ACCEPT USBCTL2 5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2")
+            r = run("--selftest", "--stage", "ti-usbctl2-load", "--accepted-review", str(f), "--out", d)
+            self.assertEqual(r.returncode, 0, r.stdout[-1500:])
+
+    def test_overhead_pass_and_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            for s in ("tfix1", "ti-tfix1"):
+                run("--selftest", "--stage", s, "--out", d)
+            rows = json.loads((Path(d) / "overhead_validation.json").read_text())
+            row = next(r for r in rows if r["pair"] == ["tfix1", "ti-tfix1"])
+            self.assertEqual(row["verdict"], "PASS"); self.assertEqual(row["delta_us"], 0)
+            # an instrumented build 20 us slower per window fails the check
+            f = sorted((Path(d) / "ti-tfix1").glob("result_*.json"))[-1]
+            res = json.loads(f.read_text()); res["data"]["load"]["service_max_series"] = [x + 20 for x in res["data"]["load"]["service_max_series"]]
+            f.write_text(json.dumps(res))
+            rows = V.overhead_validation(Path(d))
+            self.assertEqual(next(r for r in rows if r["pair"] == ["tfix1", "ti-tfix1"])["verdict"], "FAIL")
 
 
 class SupersededImage(unittest.TestCase):
