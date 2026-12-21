@@ -112,7 +112,8 @@ class Module:
     def ack(self, seq, ok, code):
         self.code = code[:CODE_MAX]; self.code_ok = ok
         a = self.active if self.active != NOSEL else self.edgetx
-        body = (f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={"p51r2c3x" if self.variant == "c3x" else FW_ID},exp=RX{a:02d},cfg={cfg_hash(a):08x},"
+        fw = "p51r2c3x" if self.variant == "c3x" else FW_ID   # outside the f-string: Python < 3.12 cannot nest quotes
+        body = (f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={fw},exp=RX{a:02d},cfg={cfg_hash(a):08x},"
                 f"s={self.session & 0xFFFF},e={self.epoch & 0xFFFF}")
         self.out = f"{body}*{xor(body):02X}\n"
 
