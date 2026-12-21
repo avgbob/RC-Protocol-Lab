@@ -1,0 +1,210 @@
+{
+  "suites": [
+    {
+      "suite": "usb_audit_run_all",
+      "status": "PASS",
+      "detail": "ALL OFFLINE CHECKS PASSED"
+    },
+    {
+      "suite": "c3x_core_corpus",
+      "status": "PASS",
+      "detail": "Ran 44 tests in 0.494s"
+    },
+    {
+      "suite": "c3x_differential",
+      "status": "PASS",
+      "detail": "Ran 1 test in 0.702s"
+    },
+    {
+      "suite": "restart_invariant",
+      "status": "PASS",
+      "detail": "Ran 1 test in 0.202s"
+    },
+    {
+      "suite": "dtr_race",
+      "status": "PASS",
+      "detail": "Ran 7 tests in 8.555s"
+    },
+    {
+      "suite": "reconnect_latch_c3x",
+      "status": "PASS",
+      "detail": "Ran 8 tests in 15.842s"
+    },
+    {
+      "suite": "c3x_adversarial",
+      "status": "PASS",
+      "detail": "Ran 14 tests in 222.308s"
+    },
+    {
+      "suite": "test_p51ctl_link",
+      "status": "PASS",
+      "detail": "Ran 23 tests in 0.361s"
+    },
+    {
+      "suite": "test_p51ctl_experiment",
+      "status": "PASS",
+      "detail": "Ran 6 tests in 0.019s"
+    },
+    {
+      "suite": "test_p51_workflow",
+      "status": "PASS",
+      "detail": "Ran 12 tests in 0.038s"
+    },
+    {
+      "suite": "test_experiment_api",
+      "status": "PASS",
+      "detail": "Ran 1 test in 0.660s"
+    },
+    {
+      "suite": "test_experiment_live",
+      "status": "PASS",
+      "detail": "Ran 6 tests in 3.154s"
+    },
+    {
+      "suite": "test_experiment_plan",
+      "status": "PASS",
+      "detail": "Ran 5 tests in 0.001s"
+    },
+    {
+      "suite": "test_experiment_dual",
+      "status": "PASS",
+      "detail": "Ran 1 test in 7.621s"
+    },
+    {
+      "suite": "test_recorder_lifecycle",
+      "status": "PASS",
+      "detail": "Ran 1 test in 0.097s"
+    },
+    {
+      "suite": "test_ng_reader",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "test_hopdiag_log_analyze",
+      "status": "PASS",
+      "detail": "HOPDIAG LOG ANALYSIS PASSED"
+    },
+    {
+      "suite": "test_hopdiag_log_differential",
+      "status": "PASS",
+      "detail": "HOPDIAG DIFFERENTIAL PASSED"
+    },
+    {
+      "suite": "test_hopdiag_log_browser",
+      "status": "PASS",
+      "detail": "HOPDIAG BROWSER PASSED"
+    },
+    {
+      "suite": "test_transmitter_evidence",
+      "status": "PASS",
+      "detail": "Ran 5 tests in 0.007s"
+    },
+    {
+      "suite": "test_control_state",
+      "status": "PASS",
+      "detail": "Ran 8 tests in 0.003s"
+    },
+    {
+      "suite": "test_control_experiment",
+      "status": "PASS",
+      "detail": "Ran 3 tests in 2.076s"
+    },
+    {
+      "suite": "test_control_simulator",
+      "status": "PASS",
+      "detail": "Ran 4 tests in 2.018s"
+    },
+    {
+      "suite": "test_computer_control_runner",
+      "status": "PASS",
+      "detail": "Ran 4 tests in 0.001s"
+    },
+    {
+      "suite": "test_hosted_api",
+      "status": "PASS",
+      "detail": "HOSTED API PASSED"
+    },
+    {
+      "suite": "test_hosted_browser",
+      "status": "PASS",
+      "detail": "HOSTED BROWSER PASSED"
+    },
+    {
+      "suite": "shared_contracts",
+      "status": "PASS",
+      "detail": "Ran 3 tests in 0.033s"
+    },
+    {
+      "suite": "review_manifests",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "test_scheduler_service",
+      "status": "PASS",
+      "detail": "Ran 14 tests in 0.006s"
+    },
+    {
+      "suite": "test_option_logging",
+      "status": "PASS",
+      "detail": "Ran 5 tests in 0.000s"
+    },
+    {
+      "suite": "test_p51_decide",
+      "status": "PASS",
+      "detail": "Ran 9 tests in 0.052s"
+    },
+    {
+      "suite": "host_harness",
+      "status": "PASS",
+      "detail": "Ran 43 tests in 25.555s"
+    },
+    {
+      "suite": "verify_stage1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "verify_stage2",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "verify_stage3",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "verify_stage4",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "verify_stage6",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "ux_workflows",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "app_gui",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "suite": "gui_browser",
+      "status": "PASS",
+      "detail": "browser replay PASSED /workspace/RC-Protocol-Lab/docs/screenshots/p51-replay.png"
+    },
+    {
+      "suite": "extracted_gui_package",
+      "status": "PASS",
+      "detail": "browser replay PASSED /tmp/tmpt7xa0fx1/RC-Protocol-Lab-GUI-review/docs/screenshots/p51-replay.png"
+    }
+  ],
+  "overall": "PASS"
+}
