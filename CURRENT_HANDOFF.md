@@ -59,6 +59,7 @@
   - UX-23: the unavailable control button stays disabled;
   - clock-domain separation: browser and firmware clocks are labelled not-RF in manifests and the UI.
 - **Issue #4:** acceptance criteria complete (`takeover/ISSUE_4_STATUS.md`); recommend closing.
+- **Combined regression on committed head `55fc5f2`: 41/41 suites PASS** (adds `ux_workflows`, `app_gui`, `test_transmitter_evidence`, `test_control_state`).
 - **Open from the UX branch (low or medium; not blocking):**
   - D-2 / BR-2: structured engine actions;
   - D-3: the activity log closes on every redraw;

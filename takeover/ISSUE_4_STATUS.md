@@ -29,7 +29,7 @@ completed". Both are now done:
   - `test_app_gui`, `test_gui_browser`, `test_hopdiag_log_browser` and `test_hosted_browser`: PASS;
   - the extracted GUI package passes (`7465bd80…`).
 - **The strict H-record rule is unchanged:** analyzer, differential and browser suites all PASS.
-- **Full combined regression on the committed head:** see CURRENT_HANDOFF.
+- **Full combined regression on committed head `55fc5f2`: 41/41 suites PASS.**
 
 **Recommendation to the operator:** close issue #4. GitHub comments from this session are refused (403), so this
 file is the record.
