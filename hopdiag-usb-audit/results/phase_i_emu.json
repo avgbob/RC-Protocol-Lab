@@ -1,0 +1,261 @@
+{
+ "r2": {
+  "control_compiled_in": false,
+  "idle_option0": {
+   "max": {
+    "instructions": 3633,
+    "est_us_cpi1": 50.5,
+    "est_us_cpi2": 100.9
+   },
+   "median_instr": 94,
+   "usb_bytes": 271
+  },
+  "idle_option1": {
+   "max": {
+    "instructions": 43,
+    "est_us_cpi1": 0.6,
+    "est_us_cpi2": 1.2
+   },
+   "median_instr": 43,
+   "usb_bytes": 0
+  },
+  "idle_option2": {
+   "max": {
+    "instructions": 3633,
+    "est_us_cpi1": 50.5,
+    "est_us_cpi2": 100.9
+   },
+   "median_instr": 94,
+   "usb_bytes": 271
+  },
+  "log_drain_63": {
+   "record_call_max": {
+    "instructions": 94,
+    "est_us_cpi1": 1.3,
+    "est_us_cpi2": 2.6
+   },
+   "service_max": {
+    "instructions": 4396,
+    "est_us_cpi1": 61.1,
+    "est_us_cpi2": 122.1
+   },
+   "service_calls": 66,
+   "usb_bytes": 2303,
+   "integrity": {
+    "lines": {
+     "P": 65,
+     "Z": 0
+    },
+    "bad": [],
+    "n_bad": 0
+   }
+  },
+  "partial_and_backpressure": {
+   "tx_calls": 155,
+   "partial_tx": 131,
+   "integrity": {
+    "lines": {
+     "P": 22,
+     "Z": 0
+    },
+    "bad": [],
+    "n_bad": 0
+   }
+  }
+ },
+ "ctl": {
+  "control_compiled_in": true,
+  "idle_option0": {
+   "max": {
+    "instructions": 3794,
+    "est_us_cpi1": 52.7,
+    "est_us_cpi2": 105.4
+   },
+   "median_instr": 178,
+   "usb_bytes": 271
+  },
+  "idle_option1": {
+   "max": {
+    "instructions": 125,
+    "est_us_cpi1": 1.7,
+    "est_us_cpi2": 3.5
+   },
+   "median_instr": 125,
+   "usb_bytes": 0
+  },
+  "idle_option2": {
+   "max": {
+    "instructions": 3790,
+    "est_us_cpi1": 52.6,
+    "est_us_cpi2": 105.3
+   },
+   "median_instr": 174,
+   "usb_bytes": 271
+  },
+  "log_drain_63": {
+   "record_call_max": {
+    "instructions": 94,
+    "est_us_cpi1": 1.3,
+    "est_us_cpi2": 2.6
+   },
+   "service_max": {
+    "instructions": 4555,
+    "est_us_cpi1": 63.3,
+    "est_us_cpi2": 126.5
+   },
+   "service_calls": 66,
+   "usb_bytes": 2303,
+   "integrity": {
+    "lines": {
+     "P": 65,
+     "Z": 0
+    },
+    "bad": [],
+    "n_bad": 0
+   }
+  },
+  "partial_and_backpressure": {
+   "tx_calls": 155,
+   "partial_tx": 131,
+   "integrity": {
+    "lines": {
+     "P": 22,
+     "Z": 0
+    },
+    "bad": [],
+    "n_bad": 0
+   }
+  },
+  "commands": {
+   "per_command": [
+    {
+     "cmd": "HELLO",
+     "service_max": {
+      "instructions": 4492,
+      "est_us_cpi1": 62.4,
+      "est_us_cpi2": 124.8
+     },
+     "flag_after": 0
+    },
+    {
+     "cmd": "CAPS",
+     "service_max": {
+      "instructions": 6737,
+      "est_us_cpi1": 93.6,
+      "est_us_cpi2": 187.1
+     },
+     "flag_after": 0
+    },
+    {
+     "cmd": "ARM",
+     "service_max": {
+      "instructions": 6168,
+      "est_us_cpi1": 85.7,
+      "est_us_cpi2": 171.3
+     },
+     "flag_after": 0
+    },
+    {
+     "cmd": "SET",
+     "service_max": {
+      "instructions": 6216,
+      "est_us_cpi1": 86.3,
+      "est_us_cpi2": 172.7
+     },
+     "flag_after": 0
+    },
+    {
+     "cmd": "VALIDATE",
+     "service_max": {
+      "instructions": 6116,
+      "est_us_cpi1": 84.9,
+      "est_us_cpi2": 169.9
+     },
+     "flag_after": 0
+    },
+    {
+     "cmd": "APPLY",
+     "service_max": {
+      "instructions": 6525,
+      "est_us_cpi1": 90.6,
+      "est_us_cpi2": 181.2
+     },
+     "flag_after": 2
+    },
+    {
+     "cmd": "STATUS",
+     "service_max": {
+      "instructions": 8715,
+      "est_us_cpi1": 121.0,
+      "est_us_cpi2": 242.1
+     },
+     "flag_after": 2
+    },
+    {
+     "cmd": "STOP",
+     "service_max": {
+      "instructions": 4436,
+      "est_us_cpi1": 61.6,
+      "est_us_cpi2": 123.2
+     },
+     "flag_after": 2
+    },
+    {
+     "cmd": "STATUS",
+     "service_max": {
+      "instructions": 8411,
+      "est_us_cpi1": 116.8,
+      "est_us_cpi2": 233.6
+     },
+     "flag_after": 2
+    }
+   ],
+   "replies": [
+    "Z,1,OK,SESSION,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*3B",
+    "Z,2,OK,CAPS;p=1;pr=0-9;lm=120;lk=2000,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*37",
+    "Z,3,OK,ARMED_60,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*61",
+    "Z,4,OK,REQUESTED_RX04,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*61",
+    "Z,5,OK,PENDING_RX04_8ac7be0a,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*6B",
+    "Z,6,OK,APPLIED_RX04,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*76",
+    "Z,7,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX--;eff=RX04;arm=1;lease=60;opt=2;rst=1,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*33",
+    "Z,8,OK,STOPPED,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*25",
+    "Z,9,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX--;eff=RX00;arm=0;lease=0;opt=2;rst=0,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=0*0F"
+   ],
+   "integrity": {
+    "lines": {
+     "P": 5,
+     "Z": 9
+    },
+    "bad": [],
+    "n_bad": 0
+   }
+  },
+  "intake_overlong": {
+   "service_max": {
+    "instructions": 5763,
+    "est_us_cpi1": 80.0,
+    "est_us_cpi2": 160.1
+   },
+   "reply": [
+    "Z,0,ERR,LINE_TOO_LONG,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=0,e=0*74"
+   ]
+  },
+  "interleave_backlog": {
+   "integrity": {
+    "lines": {
+     "P": 32,
+     "Z": 5
+    },
+    "bad": [],
+    "n_bad": 0
+   },
+   "z_lines": 5,
+   "p_lines": 32
+  },
+  "link_watchdog": {
+   "armed_before": 1,
+   "armed_after": 0
+  }
+ },
+ "_note": "Unicorn execution of the compiled Thumb code. Instruction counts are exact for the emulated paths; microseconds are estimates (72 MHz, CPI 1-2), not hardware measurements."
+}

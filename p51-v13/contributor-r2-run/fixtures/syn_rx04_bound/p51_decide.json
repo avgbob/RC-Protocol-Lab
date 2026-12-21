@@ -1,0 +1,52 @@
+{
+ "capture": "syn_rx04_bound",
+ "records": 758,
+ "invalid_lines": 0,
+ "unexplained_sequence_gaps": [],
+ "session_marker": true,
+ "capture_usable": true,
+ "experiments": [
+  {
+   "rx": 4,
+   "preset": "090013, stock grid (2 extra A0, A1 on grid) + listen",
+   "identity": "090013",
+   "acquisition": {
+    "a0_sent": 5,
+    "ack_empty": 1
+   },
+   "confirmation": {
+    "a1_sent": 28,
+    "a1_tx_done": 28,
+    "a1_tx_timeout": 0,
+    "a1_latched_ok": 0,
+    "a1_latched_not": 0,
+    "a1_replies": 23,
+    "reply_codes": {
+     "51": 23
+    },
+    "echo_ok": 23,
+    "echo_bad": 0,
+    "a1_interval_us": [
+     15910
+    ]
+   },
+   "flight": {
+    "entered": true,
+    "reconnect": false,
+    "op_replies": 623,
+    "op_replies_per_s": 250.6,
+    "op_reply_lengths": {
+     "1": 623
+    }
+   },
+   "lost_timer_revolutions": [],
+   "verdict": "OPERATIONAL_REPLIES_AFTER_BIND",
+   "cannot_conclude": [
+    "shows that THIS identity was accepted for operation; not that the earlier failure had one single cause",
+    "for RX04: does not show which of its changes (extra A0, A1 grid, listening, 28 A1) is necessary",
+    "replies are the receiver's short status frames; also record whether surfaces and motor respond",
+    "a 50/51 reply shows the receiver answered the A1; it does not by itself prove identity commitment"
+   ]
+  }
+ ]
+}

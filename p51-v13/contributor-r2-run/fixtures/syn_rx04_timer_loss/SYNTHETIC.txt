@@ -1,0 +1,1 @@
+SYNTHETIC and HAND-MODIFIED: syn_rx04_bound with +32,768 us from the 8th A1_SEND on.

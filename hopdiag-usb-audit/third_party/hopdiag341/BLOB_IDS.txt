@@ -1,0 +1,4 @@
+9cfa13de6f8cabe31cac955b1c5c15c9659ac114 Multiprotocol/F35_hopdiag_core.h
+84ef27fbe42b0d72d98897b1d73f5bc9a2dfcc0a Multiprotocol/SGF22_nrf24l01.ino
+595253d167003b8f4e82b3f9e0cac61a0452a500 tools/hopdiag_sim/sim.cpp
+source: b051bf229f1ff0b2380f7aa97b800619ff76a93b (re-issued; original 0acc1a85), branch f35-hopdiag341-20261217 from firmware/hopdiag_diag_branches_incremental_from_V11.bundle

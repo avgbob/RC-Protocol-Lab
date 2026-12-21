@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Build the firmware variants of this audit with the pinned R2 recipe (p51-v13/build_bench_reproducible.py).
+
+    python3 build_variants.py --board <STM32F1/1.3.1> --gcc <xpack bin> --out <dir> [--only NAME ...]
+
+Variants (each a separate image; nothing is combined unless named so):
+  r2          p51-v13/buildsrc unchanged                         must be e41004b8 (the published R2)
+  ctl-off     fw/control-src, P51_USB_CONTROL not defined        must be byte-identical to r2
+  ctl-on      fw/control-src + '#define P51_USB_CONTROL'         optional computer control
+  tfix-off    fw/timerfix-src, P51_TIMER_FIX not defined         must be byte-identical to r2
+  tfix        fw/timerfix-src + '#define P51_TIMER_FIX'          R2 + TIMER2 correction only; no control code
+The '+define' variants are built from a temporary copy whose _MyConfig.h gains one line; nothing in the tree changes."""
+import argparse, hashlib, json, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LAB = HERE.parents[1]
+RECIPE = LAB / "p51-v13/build_bench_reproducible.py"
+R2_SHA = "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4"
+VARIANTS = {
+    "r2": (LAB / "p51-v13/buildsrc/Multiprotocol", None),
+    "ctl-off": (HERE / "control-src/Multiprotocol", None),
+    "ctl-on": (HERE / "control-src/Multiprotocol", "#define P51_USB_CONTROL"),
+    "tfix-off": (HERE / "timerfix-src/Multiprotocol", None),
+    "tfix": (HERE / "timerfix-src/Multiprotocol", "#define P51_TIMER_FIX"),
+}
+NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
+         "ctl-on": "P51_R2_USBCTL1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
+         "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
+
+
+def build(name, board, gcc, out):
+    src, define = VARIANTS[name]
+    if not src.is_dir():
+        return {"variant": name, "skipped": "source missing"}
+    with tempfile.TemporaryDirectory() as td:
+        s = src
+        if define:
+            s = Path(td) / "Multiprotocol"; shutil.copytree(src, s)
+            cfg = s / "_MyConfig.h"; cfg.write_text(cfg.read_text() + define + "\n")
+        o = out / name
+        r = subprocess.run([sys.executable, str(RECIPE), "--board", board, "--gcc", gcc, "--out", str(o), "--name", NAMES[name],
+                            "--label", "BENCH-ONLY, HARDWARE-UNVALIDATED"] + ([] if name == "r2" else ["--src", str(s)]),
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"{name}: build failed\n{r.stdout}\n{r.stderr}\n" + (o / "build.log").read_text()[-4000:])
+    img = (o / NAMES[name]).read_bytes()
+    return {"variant": name, "binary": NAMES[name], "bytes": len(img), "sha256": hashlib.sha256(img).hexdigest(),
+            "headroom": 120808 - len(img), "define": define, "source": str(src.relative_to(LAB))}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--board", required=True); ap.add_argument("--gcc", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--only", nargs="*")
+    a = ap.parse_args()
+    out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
+    res = [build(n, a.board, a.gcc, out) for n in (a.only or VARIANTS)]
+    by = {r["variant"]: r for r in res}
+    if "r2" in by: assert by["r2"]["sha256"] == R2_SHA, "R2 rebuild differs from the published image"
+    if "tfix-off" in by: assert by["tfix-off"]["sha256"] == R2_SHA, "compiled-out timer fix is not byte-identical to R2"
+    if "ctl-off" in by: assert by["ctl-off"]["sha256"] == R2_SHA, "compiled-out control build is not byte-identical to R2"
+    (out / "variants.json").write_text(json.dumps(res, indent=1) + "\n")
+    for r in res:
+        print(json.dumps(r))
+
+
+if __name__ == "__main__":
+    main()

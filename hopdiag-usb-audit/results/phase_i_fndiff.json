@@ -1,0 +1,26 @@
+{
+ "only_a": [],
+ "only_b": [
+  "__strtok_r",
+  "p51ctl::ack(unsigned short, bool, char const*)",
+  "p51ctl::cfg_hash(unsigned char)",
+  "p51ctl::init()",
+  "p51ctl::num(char const*, unsigned long, unsigned long, unsigned long&)",
+  "p51ctl::put_preset(char*, unsigned char)",
+  "p51ctl::revoke(p51ctl::Why)",
+  "strchr",
+  "strcmp",
+  "strcpy",
+  "strrchr",
+  "strtok"
+ ],
+ "changed": [
+  "SGF22_init()",
+  "p51_service()"
+ ],
+ "same": 439,
+ "data_tables_equal": {
+  "__stm32_vector_table": true,
+  "__frame_dummy_init_array_entry": true
+ }
+}
