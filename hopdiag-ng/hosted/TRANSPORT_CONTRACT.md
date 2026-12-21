@@ -15,6 +15,6 @@ The browser buffer stops at 8 MiB unless a test sets `window.__ACQ_MAX`, and at 
 
 ## USB side effects
 
-Read-only application code is not the same as a side-effect-free open. Primary Claude's `takeover/verification/DTR_RECONNECT_GUARANTEES.md` (merged here from takeover `f9bfabc`, not re-verified on hardware) says the Maple CDC stack can reset on a DTR fall at 1200 baud, and that a bus reset clears the RX ring. This page defaults to 115200 and never writes. Closing the port still drops DTR. This phase did not open a device, so it does not add a new guarantee.
+Read-only application code is not the same as a side-effect-free open. Primary Claude's `takeover/verification/DTR_RECONNECT_GUARANTEES.md` (present from takeover `f9bfabc`, not re-verified on hardware) says the Maple CDC stack can reset on a DTR fall at 1200 baud, and that a bus reset clears the RX ring. The page refuses baud 1200 before `navigator.serial.requestPort` and before `port.open`. The default remains 115200. The page never writes. Closing a port that was opened at another rate still drops DTR. This phase did not open a device, so it does not add a new guarantee.
 
 No live serial write, firmware verb, or RF control is enabled.

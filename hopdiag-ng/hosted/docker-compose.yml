@@ -26,6 +26,8 @@ services:
       HOSTED_TIMEOUT: "180"
       HOSTED_MAX_BYTES: "33554432"
       HOSTED_MAX_STORE_BYTES: "8589934592"
+      HOSTED_EXPORT_MAX_BYTES: ${HOSTED_EXPORT_MAX_BYTES:-536870912}
+      HOSTED_ALLOWED_HOSTS: "${HOSTED_ALLOWED_HOSTS:-localhost,127.0.0.1,::1}"
     command: ["python3", "/opt/lab/hopdiag-ng/hosted/server.py", "--no-worker"]
     volumes:
       - labdata:/var/lib/protocol-lab

@@ -30,6 +30,18 @@ Selecting `entra` or `supabase` exits before listen. There is no adapter and no 
 
 Compose reads `HOSTED_BOOTSTRAP_PASSWORD` from the environment. `.env` is not committed. The one-time generated password, if the operator does not set one, is printed once on the server's stdout at first boot. It is not written into the page.
 
+## Request boundary
+
+`Host` must be `localhost`, `127.0.0.1`, or `::1` unless `HOSTED_ALLOWED_HOSTS` names more. Any other host, including a DNS-rebinding name pointed at loopback, gets 421 on every path. The public name `lab.strugglebussolutions.org` is not on that list.
+
+`Content-Length` must be a non-negative integer. A negative or non-numeric value is 400 and the body is not read. JSON nested more than 32 levels is 400. The shared development token, when that mode is on, is compared with `hmac.compare_digest`.
+
+`/api/state` does not return the storage path.
+
+Export is limited by `HOSTED_EXPORT_MAX_BYTES` (512 MiB). A larger store is 413. The temporary export directory is removed after the response is built.
+
+Web Serial refuses 1200 baud before the browser requests or opens a port. That rate is the Maple reset-to-bootloader signal. The page still does not write. Closing a port that was opened at another baud can still drop DTR.
+
 ## Limits
 
 Request `Content-Length` and decoded capture size are both capped. The store has a byte cap. The queue has a cap. Export deletes its temporary directory after the response is built.

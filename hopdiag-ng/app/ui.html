@@ -222,11 +222,13 @@ async function startAcquire(){
   return;
  }
  if(!("serial" in navigator)) throw new Error("This browser has no Web Serial. Use Chrome or Edge. No device was opened.");
+ const baud=Number($("#acqbaud").value);
+ if(baud===1200) throw new Error("1200 baud is the Maple reset-to-bootloader signal. Opening and closing at 1200 baud can reset a MULTI module. Nothing was opened.");
  let port;
  try{port=await navigator.serial.requestPort();}
  catch(e){throw new Error("Serial permission was refused or no device was chosen. Nothing was opened.");}
  ACQ.port=port;
- await port.open({baudRate:Number($("#acqbaud").value)||115200});
+ await port.open({baudRate:baud||115200});
  const reader=port.readable.getReader();
  ACQ.reader=reader;
  readWebSerial(reader);

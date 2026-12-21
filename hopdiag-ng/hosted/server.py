@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -51,14 +52,27 @@ class ApiError(Exception):
         self.status = status
 
 
+def _json_depth(value, depth, limit=32):
+    if depth > limit:
+        raise ApiError("JSON is nested too deeply", 400)
+    if isinstance(value, dict):
+        for item in value.values():
+            _json_depth(item, depth + 1, limit)
+    elif isinstance(value, list):
+        for item in value:
+            _json_depth(item, depth + 1, limit)
+
+
 class Lab:
     def __init__(self, root, token, max_bytes, timeout_s, max_running, with_worker, auth_mode="token",
-                 max_capture=None, max_store_bytes=512 << 20, bootstrap=None):
+                 max_capture=None, max_store_bytes=512 << 20, bootstrap=None, allowed_hosts=None, max_export_bytes=512 << 20):
         self.root = root
         self.auth_mode = auth_mode
         self.token = token if auth_mode == "token" else ""
         self.max_bytes = max_bytes
         self.max_capture = max_bytes if max_capture is None else max_capture
+        self.max_export_bytes = max_export_bytes
+        self.allowed_hosts = {item.lower() for item in (allowed_hosts or ("localhost", "127.0.0.1", "::1"))}
         self.timeout_s = timeout_s
         self.store = Store(root, max_running=max_running, max_store_bytes=max_store_bytes)
         self.limiter = auth.RateLimiter()
@@ -83,7 +97,8 @@ class Lab:
 
 
 def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=180, max_running=2,
-          with_worker=True, auth_mode="token", max_capture=None, max_store_bytes=512 << 20, bootstrap=None):
+          with_worker=True, auth_mode="token", max_capture=None, max_store_bytes=512 << 20, bootstrap=None,
+          allowed_hosts=None, max_export_bytes=512 << 20):
     if auth_mode == "token" and not auth.loopback(host):
         raise RuntimeError("shared-token authentication is loopback-only. Refusing to bind %s. Nothing was started." % host)
     if auth_mode not in ("token", "local"):
@@ -91,6 +106,7 @@ def serve(root, token, host="127.0.0.1", port=0, max_bytes=32 << 20, timeout_s=1
     lab = Lab(
         root, token, max_bytes, timeout_s, max_running, with_worker,
         auth_mode=auth_mode, max_capture=max_capture, max_store_bytes=max_store_bytes, bootstrap=bootstrap,
+        allowed_hosts=allowed_hosts, max_export_bytes=max_export_bytes,
     )
     httpd = ThreadingHTTPServer((host, port), handler_for(lab))
     httpd.lab = lab
@@ -139,7 +155,8 @@ def handler_for(lab):
 
         def _actor(self):
             if lab.auth_mode == "token":
-                if lab.token and self.headers.get("X-HDNG-Token") == lab.token:
+                presented = self.headers.get("X-HDNG-Token") or ""
+                if lab.token and hmac.compare_digest(presented, lab.token):
                     return {"id": "dev-token", "username": "dev-token", "role": "admin", "via": "token", "csrf": ""}
                 return None
             header = self.headers.get("Authorization") or ""
@@ -214,8 +231,20 @@ def handler_for(lab):
                 raise StoreError("unknown evidence", 404)
             return item
 
+        def _content_length(self):
+            raw_n = self.headers.get("Content-Length")
+            if raw_n is None or raw_n == "":
+                return 0
+            try:
+                n = int(raw_n)
+            except ValueError as exc:
+                raise ApiError("Content-Length is not an integer", 400) from exc
+            if n < 0:
+                raise ApiError("Content-Length must not be negative", 400)
+            return n
+
         def _read_body(self):
-            n = int(self.headers.get("Content-Length") or 0)
+            n = self._content_length()
             if n > lab.max_bytes:
                 raise ApiError("request too large", 413)
             raw = self.rfile.read(n) if n else b""
@@ -224,14 +253,29 @@ def handler_for(lab):
             try:
                 body = json.loads(raw.decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                raise ApiError("request is not JSON") from exc
+                raise ApiError("request is not JSON", 400) from exc
             if not isinstance(body, dict):
-                raise ApiError("request must be a JSON object")
+                raise ApiError("request must be a JSON object", 400)
+            _json_depth(body, 0)
             return body
+
+        def _host_allowed(self):
+            host = (self.headers.get("Host") or "").strip().lower()
+            if host.startswith("["):
+                name = host[1:].split("]", 1)[0]
+            elif host.count(":") == 1:
+                name = host.split(":", 1)[0]
+            else:
+                name = host
+            return name in lab.allowed_hosts
 
         def _handle(self, method):
             path = urlparse(self.path).path
             try:
+                if not self._host_allowed():
+                    return self._json(421, {"error": "this host is not allowed to use the lab", "ok": False})
+                if self.headers.get("Content-Length") not in (None, ""):
+                    self._content_length()
                 if path == "/api/health" and method == "GET":
                     return self._json(200, {
                         "ok": True, "service": "hosted-protocol-lab", "read_only": True,
@@ -270,7 +314,7 @@ def handler_for(lab):
                 if path == "/api/state" and method == "GET":
                     return self._json(200, {
                         "version": VERSION, "receive_only": True, "hardware_validated": False,
-                        "hosted": True, "commands_enabled": False, "root": lab.root,
+                        "hosted": True, "commands_enabled": False,
                         "running": None, "sim_worlds": [], "corpora": [], "checks": [],
                         "instruments": [], "allowlist": [],
                         "capabilities": {"hardware_validated": False, "commands_enabled": False},
@@ -306,7 +350,7 @@ def handler_for(lab):
                     folder = tempfile.mkdtemp(prefix="hosted-export-")
                     try:
                         destination = os.path.join(folder, "lab-export.zip")
-                        lab.store.export_zip(destination)
+                        lab.store.export_zip(destination, lab.max_export_bytes)
                         data = open(destination, "rb").read()
                     finally:
                         shutil.rmtree(folder, ignore_errors=True)
@@ -471,6 +515,8 @@ def main():
     parser.add_argument("--max-bytes", type=int, default=int(os.environ.get("HOSTED_MAX_BYTES", str(32 << 20))))
     parser.add_argument("--timeout", type=int, default=int(os.environ.get("HOSTED_TIMEOUT", "180")))
     parser.add_argument("--no-worker", action="store_true")
+    parser.add_argument("--allowed-hosts", default=os.environ.get("HOSTED_ALLOWED_HOSTS", "localhost,127.0.0.1,::1"))
+    parser.add_argument("--max-export-bytes", type=int, default=int(os.environ.get("HOSTED_EXPORT_MAX_BYTES", str(512 << 20))))
     args = parser.parse_args()
     requested = args.auth
     try:
@@ -499,10 +545,12 @@ def main():
             password = auth.new_secret()
             generated = True
         bootstrap = (username, password)
+    hosts = tuple(part.strip() for part in args.allowed_hosts.split(",") if part.strip())
     try:
         httpd = serve(
             args.root, token, host=args.host, port=args.port, max_bytes=args.max_bytes,
             timeout_s=args.timeout, with_worker=not args.no_worker, auth_mode=mode, bootstrap=bootstrap,
+            allowed_hosts=hosts, max_export_bytes=args.max_export_bytes,
         )
     except RuntimeError as exc:
         sys.stderr.write(str(exc) + "\n")

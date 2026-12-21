@@ -8,7 +8,9 @@ SQLite is the tested backend (`lab.sqlite`, WAL, `busy_timeout` 5s). Job claim u
 
 Cancel sets `cancel_requested`. `finish` will not mark that job succeeded.
 
-`read_blob` recomputes SHA-256. A mismatch is an error and export fails. Partial `*.tmp` files are deleted on open and are never treated as blobs. `max_store_bytes` refuses a new blob that would exceed the cap.
+`read_blob` recomputes SHA-256. A mismatch is an error and export fails. Partial `*.tmp` files are deleted on open and are never treated as blobs. Blob writes use a unique temporary name and `fsync` before rename. `max_store_bytes` refuses a new blob that would exceed the cap.
+
+`export_zip` refuses when the unique blob bytes, or the zip itself, exceed `max_bytes` (API: `HOSTED_EXPORT_MAX_BYTES`, default 512 MiB). The refusal is 413 and does not leave the temporary zip. An exception inside a job, including a missing blob, marks that job `failed` and does not stop the worker.
 
 `backup.sh ROOT DEST.tar` and `restore.sh ARCHIVE DEST` copy `lab.sqlite` and `blobs/`. Restore refuses to overwrite an existing `lab.sqlite`. These scripts do not need Docker. They were run in this sandbox.
 

@@ -4,6 +4,7 @@
 import base64
 import hashlib
 import os
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -130,6 +131,43 @@ def main():
     store.db.commit()
     check(store.recover_abandoned() == 1 and store.get_job(abandoned["id"])["status"] == "failed",
           "a job abandoned twice is failed, not success")
+
+    import jobs as jobmod
+    boom = Store(tempfile.mkdtemp(prefix="phase2-boom-"))
+    payload = b"boom-bytes"
+    digest_b = hashlib.sha256(payload).hexdigest()
+    ev = boom.add_evidence(digest_b, "boom.lines", payload, "replay", "contributor", {}, {}, "ada", "owner")
+    missing = boom.enqueue(ev["id"])
+    os.remove(os.path.join(boom.blob_dir, digest_b))
+    ran = jobmod.drain(boom, 5)
+    missed = boom.get_job(missing["id"])
+    check(ran == 1 and missed["status"] == "failed" and "missing" in missed["error"] and "success" not in missed["status"],
+          "a missing blob fails the job and the worker continues")
+    ev2 = boom.add_evidence(digest_b, "again.lines", payload, "replay", "contributor", {}, {}, "ada", "owner")
+    second = boom.enqueue(ev2["id"])
+    original_get = boom.get_job
+
+    def explode(job_id):
+        if job_id == second["id"]:
+            raise RuntimeError("database exploded")
+        return original_get(job_id)
+
+    boom.get_job = explode
+    ran = jobmod.drain(boom, 5)
+    boom.get_job = original_get
+    exploded = original_get(second["id"])
+    check(ran == 1 and exploded["status"] == "failed" and "RuntimeError" in (exploded["error"] or ""),
+          "a non-analyzer exception fails the job instead of killing the worker")
+    third = boom.enqueue(ev2["id"])
+    ran = jobmod.drain(boom, 5)
+    check(ran == 1 and boom.get_job(third["id"])["status"] in ("failed", "succeeded", "cancelled"),
+          "the next job is still claimed after an earlier job exception")
+
+    ui = open(os.path.join(APP, "ui.html"), encoding="utf-8").read()
+    open_at = ui.find("port.open(")
+    guard = ui.rfind("baud===1200", 0, open_at)
+    check(guard != -1 and "Nothing was opened" in ui[guard:open_at],
+          "Web Serial refuses 1200 baud before the port is opened")
 
     proc = subprocess.run(
         [sys.executable, "-c", "import sys; sys.stdout.write('x'*200000); sys.stderr.write('y'*100000)"],
@@ -262,10 +300,91 @@ def main():
     check(serial["error"]["code"] == 403, "the mcp endpoint refuses a serial tool")
     status, tools = call(port, token, "POST", "/api/mcp", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     check(all(item["serial"] is False for item in tools["result"]["tools"]), "mcp tools are not serial tools")
+
+    safety = server.serve(tempfile.mkdtemp(prefix="phase2-safety-"), "safety-token", port=0,
+                          with_worker=False, auth_mode="token", max_export_bytes=8)
+    sport = safety.server_address[1]
+
+    def raw_status(request):
+        sock = socket.create_connection(("127.0.0.1", sport), 5)
+        try:
+            sock.sendall(request)
+            sock.settimeout(2)
+            data = b""
+            try:
+                while b"\r\n" not in data:
+                    chunk = sock.recv(4096)
+                    if not chunk:
+                        break
+                    data += chunk
+            except socket.timeout:
+                pass
+        finally:
+            sock.close()
+        return data.split(b"\r\n", 1)[0]
+
+    check(b" 400 " in raw_status(
+        b"POST /api/login HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: -1\r\nConnection: close\r\n\r\n"),
+          "a negative Content-Length is rejected")
+    check(b" 400 " in raw_status(
+        b"POST /api/login HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: nope\r\nConnection: close\r\n\r\n"),
+          "a non-numeric Content-Length is rejected")
+    foreign = urllib.request.Request("http://127.0.0.1:%d/api/health" % sport, headers={"Host": "evil.example"})
+    try:
+        urllib.request.urlopen(foreign, timeout=5)
+        check(False, "a foreign Host is rejected")
+    except urllib.error.HTTPError as exc:
+        check(exc.code == 421, "a foreign Host is rejected")
+    foreign_page = urllib.request.Request("http://127.0.0.1:%d/" % sport, headers={"Host": "evil.example"})
+    try:
+        urllib.request.urlopen(foreign_page, timeout=5)
+        check(False, "a foreign Host cannot load the page")
+    except urllib.error.HTTPError as exc:
+        check(exc.code == 421, "a foreign Host cannot load the page")
+    token_header = {"X-HDNG-Token": "safety-token"}
+    status, state = call(sport, None, "GET", "/api/state", extra=token_header)
+    check(status == 200 and "root" not in state, "state does not disclose the storage path")
+    nested = {"confirm": HA.CONFIRM}
+    cursor = nested
+    for _ in range(40):
+        cursor["n"] = {}
+        cursor = cursor["n"]
+    status, deep = call(sport, None, "POST", "/api/evidence", nested, extra=token_header)
+    check(status == 400 and "nested" in deep.get("error", ""), "deeply nested JSON is rejected")
+    status, stored = call(sport, None, "POST", "/api/evidence", {
+        "filename": "cap.lines", "content_b64": base64.b64encode(b"0123456789abcdef").decode("ascii"),
+        "confirm": HA.CONFIRM, "transport": "replay", "evidence_class": "replay",
+    }, extra=token_header)
+    check(status == 200 and bool(stored.get("sha256")), "evidence is stored before the export cap is applied")
+    status, exported = call(sport, None, "GET", "/api/export", extra=token_header)
+    check(isinstance(exported, dict) and exported.get("ok") is False and status == 413,
+          "an export over the byte cap is refused")
+    before = {name for name in os.listdir(tempfile.gettempdir()) if name.startswith("hosted-export-")}
+    roomy = server.serve(tempfile.mkdtemp(prefix="phase2-export-"), "export-token", port=0,
+                         with_worker=False, auth_mode="token")
+    rport = roomy.server_address[1]
+    export_header = {"X-HDNG-Token": "export-token"}
+    call(rport, None, "POST", "/api/evidence", {
+        "filename": "cap.lines", "content_b64": base64.b64encode(b"ok").decode("ascii"),
+        "confirm": HA.CONFIRM, "transport": "replay", "evidence_class": "replay",
+    }, extra=export_header)
+    codes = []
+    for _ in range(3):
+        req = urllib.request.Request("http://127.0.0.1:%d/api/export" % rport, headers=export_header)
+        with urllib.request.urlopen(req, timeout=30) as res:
+            res.read()
+            codes.append(res.status)
+    after = {name for name in os.listdir(tempfile.gettempdir()) if name.startswith("hosted-export-")}
+    check(codes == [200, 200, 200] and not (after - before), "three exports succeed and leave no temporary directory")
+
     httpd.lab.close()
     httpd.shutdown()
     other.lab.close()
     other.shutdown()
+    safety.lab.close()
+    safety.shutdown()
+    roomy.lab.close()
+    roomy.shutdown()
     print("PHASE2 " + ("PASSED" if fails == 0 else "FAILED"))
     return fails
 

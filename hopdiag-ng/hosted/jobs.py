@@ -15,6 +15,16 @@ import hopdiag_log_analyze as HA  # noqa: E402
 
 
 def run_job(store, job_id, timeout_s):
+    try:
+        _execute(store, job_id, timeout_s)
+    except Exception as exc:  # noqa: BLE001
+        try:
+            store.finish_error(job_id, "%s: %s. This is not a successful analysis." % (type(exc).__name__, exc))
+        except Exception:
+            return
+
+
+def _execute(store, job_id, timeout_s):
     if store.cancel_requested(job_id):
         store.finish_error(job_id, "cancelled before the analyzer started", cancelled=True)
         return
@@ -52,7 +62,10 @@ def run_job(store, job_id, timeout_s):
 def drain(store, timeout_s, limit=20):
     ran = 0
     while ran < limit:
-        job_id = store.claim()
+        try:
+            job_id = store.claim()
+        except Exception:
+            return ran
         if job_id is None:
             return ran
         run_job(store, job_id, timeout_s)
@@ -60,9 +73,21 @@ def drain(store, timeout_s, limit=20):
     return ran
 
 
-def loop(store, timeout_s, stop, idle_s=0.05):
+def loop(store, timeout_s, stop, idle_s=0.05, recover_s=30):
+    last = 0.0
     while not stop():
-        job_id = store.claim()
+        now = time.monotonic()
+        if now - last >= recover_s:
+            try:
+                store.recover_abandoned()
+            except Exception:
+                pass
+            last = now
+        try:
+            job_id = store.claim()
+        except Exception:
+            time.sleep(idle_s)
+            continue
         if job_id is None:
             time.sleep(idle_s)
             continue

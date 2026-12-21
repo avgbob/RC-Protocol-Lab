@@ -493,17 +493,20 @@ class Store:
             self.db.commit()
             return item
 
-    def export_zip(self, destination):
+    def export_zip(self, destination, max_bytes=None):
         with self.lock:
             evidence = [dict(row) for row in self.db.execute("SELECT * FROM evidence")]
-            seen = set()
             blobs = {}
+            total = 0
             for item in evidence:
                 digest = item["sha256"]
-                if digest in seen:
+                if digest in blobs:
                     continue
-                blobs[digest] = self.read_blob(digest)
-                seen.add(digest)
+                data = self.read_blob(digest)
+                total += len(data)
+                if max_bytes is not None and total > max_bytes:
+                    raise StoreError("export is larger than the configured limit. Nothing was exported.", 413)
+                blobs[digest] = data
             manifest = {
                 "evidence": evidence,
                 "jobs": [dict(row) for row in self.db.execute(
@@ -514,12 +517,21 @@ class Store:
                 "findings": [dict(row) for row in self.db.execute("SELECT * FROM findings")],
                 "note": "Raw bytes are the blob files named by SHA-256. They are not embedded in the rows. One blob may belong to more than one submission.",
             }
-            temporary = destination + ".tmp"
-            with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr("manifest.json", json.dumps(manifest, indent=1, default=str))
-                for digest, content in blobs.items():
-                    archive.writestr("blobs/" + digest, content)
-            os.replace(temporary, destination)
+            temporary = destination + "." + uuid.uuid4().hex + ".tmp"
+            try:
+                with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                    archive.writestr("manifest.json", json.dumps(manifest, indent=1, default=str))
+                    for digest, content in blobs.items():
+                        archive.writestr("blobs/" + digest, content)
+                if max_bytes is not None and os.path.getsize(temporary) > max_bytes:
+                    raise StoreError("export is larger than the configured limit. Nothing was exported.", 413)
+                os.replace(temporary, destination)
+            except Exception:
+                try:
+                    os.remove(temporary)
+                except OSError:
+                    pass
+                raise
             return destination
 
     def create_account(self, username, password_hash, role):
