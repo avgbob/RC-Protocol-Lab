@@ -25,11 +25,15 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
+- Added `p51-v13/control_simulator.py`, a purely simulated P51_CTRL_1 transport plus proposed atomic configuration contract. It supports capabilities, sequence replay, readback, validation, authorization, bounded runs, STOP/RELEASE, timeouts and watchdog. The actual `run_aircraft_off` host runner completed two simulated phases; no RF or serial port was used. `P51_CONTROL_HEADER_AUDIT.md` distinguishes current executable firmware commands from simulator-only proposals. Next connect the simulator to the unified GUI and lifecycle runner.
+
 - Hardened guided capture across browser inactivity, USB loss/reconnect and interrupted-process recovery. Reconnect re-verifies receive-only identity before another run; disconnect degrades capture evidence. Raw partial tails are preserved and final session state reports them. P51 event review now paginates and filters against the full raw record set. Next add a controllable USB simulator and acceptance flow.
 
 - Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `python3 p51-v13/tools/test_control_simulator.py`: 4 passed, including real host runner, atomic config/readback, invalid combination, retries, watchdog and disconnect.
 
 - `test_experiment_live.py`: 5 passed, including disconnect/reconnect, browser closure and partial tail. `test_p51_workflow.py`: 6 passed, including full event pagination/filter. `test_ng_reader.py`: passed. Chromium replay passed.
 
