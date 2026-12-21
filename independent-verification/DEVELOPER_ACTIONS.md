@@ -12,3 +12,4 @@ Affected commits: `ac04210` (origin) and its merge `757e9ca` on the takeover bra
 | D-6 | The GUI must never update the displayed active configuration from a reply carrying `;rep=1` (after D-1), nor from a reply with a stale `e=` | IV-F003 | Medium |
 | D-7 | PARAM design: no independent first-hop field; derived-row reporting for identities; bundle the stock-handshake parameters | Parameter audit | When PARAM starts |
 | D-8 | Optional: firmware rejects ARM within 1 s after HELLO unless it is a new line, or requires a session token in ARM | IV-F004 | Low |
+| D-9 | Commit the raw `P51-Diagnostic-Export-20261221_093358.zip` (SHA-256 866a73e7…88d5) with a manifest, so the failing-run A0/A1 timing can be analysed (E-0, hypothesis H-T) | Evidence preservation | High (cheap, unblocks offline research) |

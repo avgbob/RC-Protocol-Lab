@@ -11,6 +11,10 @@
 | E Methodology | First-test review, timing budget, experiment designs E-0 to E-5 |
 | F Continuous integration review | Takeover branch inspected only at its merge commit (757e9ca); full review pending |
 
-**Not done:** UPL GUI and host review; the E-0 offline analysis; F-35 questions; SGF22 comparative work.
+**Unified Protocol Lab:** the GUI on the takeover branch does not use the USB control protocol yet (no references in `hopdiag-ng/gui` or `capture_ng`), so no GUI-vs-firmware state review is possible yet. The two-receiver alignment (4e11088) is pending review.
+
+**E-0:** partly done (the successful run shows no wrap in its A1 phase). Blocked for the failing runs: the raw export is not in the repository (D-9).
+
+**Not done:** full UPL host and GUI review; F-35 questions; SGF22 comparative work.
 
 **Independence caveat:** see FINDINGS_REGISTER.md.

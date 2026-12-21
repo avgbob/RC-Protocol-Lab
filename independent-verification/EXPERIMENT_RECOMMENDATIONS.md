@@ -16,6 +16,11 @@ All experiments run aircraft-off or bench-restrained, executed by the operator. 
 | 8. Inconclusive | Logs lacking A1 records |
 | 9–11 | No repetitions or physical requirements |
 
+**Status (this round): partly done, then blocked.**
+- **Successful 22:25 run** (tick values quoted in `p51-v13/recovered-independent-audit/DIAGNOSTIC_RESULTS.md`, takeover branch): A1 #1 at 109,246,943 µs and A1 #14 at 109,453,528 µs. That is 206,585 µs for 13 intervals, against 206,830 µs nominal (13 × 15,910). **No wrap occurred in the A1 phase of the successful run** (a wrap would add 32,768 µs).
+- **Failing runs:** their raw `usb.raw` files (`P51-Diagnostic-Export-20261221_093358.zip`, SHA-256 `866a73e7…88d5`) are summarised on the takeover branch, but **the archive itself is not in any branch.**
+- **Next step:** preserve the archive in the repository (DEVELOPER_ACTIONS D-9). E-0 then takes minutes.
+
 ## E-1: RX01 bind (novel address, same row and order as stock); the existing D-2
 
 | Field | Content |
@@ -39,6 +44,8 @@ Same template, with handshake as the independent variable.
 - **Inconclusive:** CONF without OP. Then H-I is next.
 
 ## E-2: A1→operation transition capture (receive-only)
+
+Codex commit `4e11088` ("measured A0 alignment" for two receivers, on `codex/unified-protocol-lab-gui` and merged into the takeover branch) appears to address part of the clock-alignment concern below. **Not yet reviewed here.**
 
 **Review of `p51_transition_capture.experiment.json`** (Codex-corrected version, now on the takeover branch):
 - It correctly marks a 75% blind fraction and unvalidated clock alignment.
