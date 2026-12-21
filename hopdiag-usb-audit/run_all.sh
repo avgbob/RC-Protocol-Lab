@@ -18,6 +18,8 @@ echo "== control core (firmware source)";    python3 -W ignore "$HERE/tests/test
 echo "== model vs firmware";                 python3 -W ignore "$HERE/tests/test_model_vs_firmware.py"
 echo "== model fixtures";                    python3 -W ignore "$HERE/tests/test_model_fixtures.py"
 echo "== host tool";                         python3 -W ignore "$HERE/tests/test_host_tool.py"
+echo "== hardware validation tool (selftest)"; python3 -W ignore "$HERE/tests/test_validation_tool.py"
+echo "== shared host layer (model + firmware core)"; python3 -W ignore "$ROOT/hopdiag-ng/host/tests/test_p51ctl_link.py"
 echo "== Phase I on compiled images";        python3 -W ignore "$HERE/tests/test_phase_i.py" --board "$BOARD" --gcc "$GCC_BIN"
 echo "== TFIX1 on compiled loop()";          python3 -W ignore "$HERE/tests/test_timer_fix.py" --board "$BOARD" --gcc "$GCC_BIN"
 echo "== release images reproduce";          python3 -W ignore "$HERE/tests/test_release_images.py" --board "$BOARD" --gcc "$GCC_BIN"
