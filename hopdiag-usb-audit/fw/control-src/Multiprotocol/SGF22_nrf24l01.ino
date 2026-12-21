@@ -192,13 +192,15 @@ static bool p51_service_body();
 // Called only from the main loop with a guarded interval before the RF callback.
 // The event queue is never formatted or sent to USB inside an RF callback.
 #ifdef P51_USB_CONTROL
-// 0 nothing, 1 input processed, 2 a reply chunk was sent (the logger is skipped for this call to bound its cost)
+// 0 nothing, 1 input processed, 2 a reply was formatted or a reply chunk sent (the logger is skipped for this call)
 static uint8_t p51_ctl_service()
 {
 	p51ctl_ensure();
+	const bool had_reply = p51ctl::S.out_len;
 	uint8_t r = p51ctl::poll() ? 1 : 0;
+	if(!had_reply && p51ctl::S.out_len) r = 2;   // a reply was formatted in this call: skip the logger too (one formatting per call)
 	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on) { CHANGE_PROTOCOL_FLAG_on; ++p51ctl_restart_count; }
-	if(!Serial) { p51ctl::out_drop(); return r; }
+	if(!Serial) { p51ctl::out_drop(); return r == 2 ? 1 : r; }
 	const char *p;
 	const uint8_t avail = p51ctl::out_avail(p);
 	if(avail && !p51_line_len && (p51_connected || !p51_recording()))
