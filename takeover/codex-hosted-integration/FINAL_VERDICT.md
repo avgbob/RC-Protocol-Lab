@@ -7,3 +7,7 @@ The documented pinned ARM toolchain and board archives matched their SHA-256 has
 This acceptance covers **software integration and offline reference checks**. It does not certify physical hardware readiness, RF behavior, flashing, production cloud identity, real third-party MCP clients, or power-loss durability. Those require their separate reviews.
 
 Primary Claude should fetch this branch, verify the final SHA and exact-SHA CI, check the latest takeover head, then merge this branch into the takeover branch. Do not merge obsolete PR #6 or overwrite USBCTL3 development.
+
+## Latest takeover compatibility
+
+As of `df0ceca`, primary Claude has independently merged Phase 3. This branch's remaining merge contribution is the narrow host-harness correction and evidence. The isolated merge has no conflicts. The latest takeover head itself has a stale USBCTL comparative review manifest after USBCTL3 changes, so acceptance of this review branch does not waive that takeover-side manifest gate. Primary Claude should refresh the manifest and recheck it before accepting the combined head.
