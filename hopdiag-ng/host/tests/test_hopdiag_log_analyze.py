@@ -220,6 +220,14 @@ def main():
         bad = trial.replace(b"*3E\n", b"*00\n", 1)
         status, corrupt = post(PORT, token, "broken.lines", bad, CONFIRM)
         check(status == 400 and "XOR checksum" in corrupt["error"], "a corrupt H record is not trusted")
+        extra = trial.replace(b"*3E\n", b"*3EAA\n", 1)
+        status, tail = post(PORT, token, "tail.lines", extra, CONFIRM)
+        check(status == 400 and "checksum does not end the record" in tail["error"],
+              "bytes after *HH are not a valid H checksum")
+        spaced = trial.replace(b"*3E\n", b"*3E \n", 1)
+        status, space = post(PORT, token, "space.lines", spaced, CONFIRM)
+        check(status == 400 and "checksum does not end the record" in space["error"],
+              "a trailing space after *HH is not an allowed suffix")
         conflict = trial + checksummed("H,5,6000,hopdiag,3.4,8,146,0,0,0")
         status, both = post(PORT, token, "conflict.lines", conflict, CONFIRM)
         check(status == 400 and "more than one build" in both["error"], "conflicting checksum-valid H records are rejected")

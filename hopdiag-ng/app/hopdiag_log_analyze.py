@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 
 CONFIRM = "I authorize analysis of this capture"
 TEXT_SUFFIXES = {".lines", ".log", ".txt"}
@@ -83,7 +84,7 @@ def compatibility():
     }
 
 
-def analyze_capture(content, confirm, filename, preserve_dir=None):
+def analyze_capture(content, confirm, filename, preserve_dir=None, timeout_s=180, cancel=None, deployment="localhost-python"):
     if confirm != CONFIRM:
         raise AnalyzeError("explicit authorization required. Type exactly: %s" % CONFIRM)
     if not isinstance(content, (bytes, bytearray)):
@@ -105,10 +106,14 @@ def analyze_capture(content, confirm, filename, preserve_dir=None):
                 % (build, row["hd"], digest),
                 503,
             )
+        if cancel and cancel():
+            raise AnalyzeError("analysis cancelled before it started. The original file was not modified.", 499)
         working, newline_added = _working_text(text)
-        hd = _run_hd(hd_path, working)
+        hd = _run_hd(hd_path, working, timeout_s, cancel)
         sr = None
         if row["sr"] and _wants_sr(text):
+            if cancel and cancel():
+                raise AnalyzeError("analysis cancelled. The original file was not modified.", 499)
             sr_path = os.path.join(root, row["sr"])
             if not os.path.isfile(sr_path):
                 raise AnalyzeError(
@@ -116,7 +121,7 @@ def analyze_capture(content, confirm, filename, preserve_dir=None):
                     % (build, row["sr"], digest),
                     503,
                 )
-            sr = _run_sr(sr_path, working, full_ident=build == "3.4.1")
+            sr = _run_sr(sr_path, working, full_ident=build == "3.4.1", timeout_s=timeout_s, cancel=cancel)
         cross = next((line for line in hd["report"].splitlines() if line.startswith("ANALYZER CROSS-CHECK:")), None)
         ok = hd["exitCode"] == 0 and (sr is None or sr["exitCode"] == 0)
         return {
@@ -136,7 +141,7 @@ def analyze_capture(content, confirm, filename, preserve_dir=None):
             "retain_one": sr,
             "sends_commands": False,
             "hardware_validated": False,
-            "deployment": "localhost-python",
+            "deployment": deployment,
         }
     except AnalyzeError as exc:
         if preserved:
@@ -197,13 +202,15 @@ def _is_logger_text(text):
 
 def _select_build(text, digest):
     found = []
-    for line in _firmware_lines(text):
+    for raw in text.splitlines():
+        line = _record_body(raw)
         if not line.startswith("H,"):
             continue
-        if not _xor_ok(line):
+        reason = _checksum_status(line)
+        if reason:
             raise AnalyzeError(
-                "an H record failed its XOR checksum, so its build token was not trusted. Nothing was analyzed. SHA-256 %s."
-                % digest
+                "an H record %s, so its build token was not trusted. Nothing was analyzed. SHA-256 %s."
+                % (reason, digest)
             )
         fields = line.split("*", 1)[0].split(",")
         if len(fields) < 5:
@@ -254,17 +261,47 @@ def _int_field(value):
     return value.isdigit() or (value.startswith("-") and value[1:].isdigit())
 
 
-def _xor_ok(line):
+def _record_body(raw):
+    """Firmware record after the line ending is removed.
+
+    CR/LF is not part of the record. No other suffix is removed: a space or
+    extra digit after *HH is still part of the record and fails the checksum
+    boundary check (GitHub issue #4).
+    """
+    if not raw or raw[0] in "#>":
+        return ""
+    line = raw.lstrip(" \t")
+    if not line or line[0] in "#>":
+        return ""
+    if len(line) >= 4 and line[:4].isdigit() and " " in line[:40]:
+        line = line.split(" ", 1)[1].lstrip(" \t")
+    return line
+
+
+def _checksum_status(line):
+    """None when *HH is the end of the record and matches. Otherwise a reason.
+
+    The only allowed suffix is the line ending, and the caller has already
+    removed it. Extra bytes after the two checksum digits are not accepted.
+    """
     star = line.rfind("*")
-    if star < 0 or star + 3 > len(line):
-        return False
-    check = line[star + 1:star + 3]
-    if len(check) != 2 or any(ch not in "0123456789ABCDEFabcdef" for ch in check):
-        return False
+    if star < 0:
+        return "has no XOR checksum"
+    tail = line[star + 1:]
+    if len(tail) != 2:
+        return "checksum does not end the record"
+    if any(ch not in "0123456789ABCDEFabcdef" for ch in tail):
+        return "checksum is not two hexadecimal digits"
     total = 0
     for ch in line[:star]:
         total ^= ord(ch)
-    return check.upper() == "%02X" % total
+    if tail.upper() != "%02X" % total:
+        return "XOR checksum does not match"
+    return None
+
+
+def _xor_ok(line):
+    return _checksum_status(line) is None
 
 
 def _firmware_lines(text):
@@ -295,13 +332,13 @@ def _working_text(text):
     return text + "\n", True
 
 
-def _run_hd(script, text):
+def _run_hd(script, text, timeout_s=180, cancel=None):
     with tempfile.TemporaryDirectory(prefix="hdng-log-") as folder:
         path = os.path.join(folder, "capture.lines")
         out = os.path.join(folder, "out")
         with open(path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
-        result = _spawn([os.environ.get("HDNG_PYTHON", "python3"), script, path, "--out", out, "--no-windows"])
+        result = _spawn([os.environ.get("HDNG_PYTHON", "python3"), script, path, "--out", out, "--no-windows"], timeout_s, cancel)
         report = ""
         report_path = os.path.join(out, "report.txt")
         if os.path.isfile(report_path):
@@ -312,7 +349,7 @@ def _run_hd(script, text):
         return {"exitCode": result.returncode, "report": report, "stderr": (result.stderr or "")[-2000:]}
 
 
-def _run_sr(script, text, full_ident):
+def _run_sr(script, text, full_ident, timeout_s=180, cancel=None):
     with tempfile.TemporaryDirectory(prefix="hdng-sr-") as folder:
         path = os.path.join(folder, "capture.lines")
         csv_path = os.path.join(folder, "retain.csv")
@@ -321,7 +358,7 @@ def _run_sr(script, text, full_ident):
         cmd = [os.environ.get("HDNG_PYTHON", "python3"), script, path, "--csv", csv_path]
         if full_ident:
             cmd.append("--full-ident")
-        result = _spawn(cmd)
+        result = _spawn(cmd, timeout_s, cancel)
         return {
             "tool": os.path.relpath(script, repo_root()),
             "tool_sha256": _file_sha(script),
@@ -331,13 +368,31 @@ def _run_sr(script, text, full_ident):
         }
 
 
-def _spawn(cmd):
+def _spawn(cmd, timeout_s=180, cancel=None):
+    if cancel is None:
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise AnalyzeError("the analyzer did not finish within %s seconds. The original file was not modified." % timeout_s, 504) from exc
+        except OSError as exc:
+            raise AnalyzeError("the analyzer could not be started (%s). The original file was not modified." % exc, 503) from exc
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise AnalyzeError("the analyzer did not finish within 180 seconds. The original file was not modified.", 504) from exc
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     except OSError as exc:
         raise AnalyzeError("the analyzer could not be started (%s). The original file was not modified." % exc, 503) from exc
+    deadline = time.monotonic() + timeout_s
+    while proc.poll() is None:
+        if cancel():
+            proc.kill()
+            proc.communicate()
+            raise AnalyzeError("analysis cancelled. The original file was not modified.", 499)
+        if time.monotonic() > deadline:
+            proc.kill()
+            proc.communicate()
+            raise AnalyzeError("the analyzer did not finish within %s seconds. The original file was not modified." % timeout_s, 504)
+        time.sleep(0.05)
+    out, err = proc.communicate()
+    return subprocess.CompletedProcess(cmd, proc.returncode, out or "", err or "")
 
 
 def _preserve(directory, digest, content):
