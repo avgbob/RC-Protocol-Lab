@@ -1,0 +1,71 @@
+{
+ "r2-ti": {
+  "idle_service": {
+   "ref_instr": 94,
+   "ti_instr": 139,
+   "added_instr": 45,
+   "added_us_cpi1": 0.62,
+   "added_us_cpi2": 1.25
+  },
+  "note_callback": {
+   "ref_instr": 17,
+   "ti_instr": 35,
+   "added_instr": 18,
+   "added_us_cpi1": 0.25,
+   "added_us_cpi2": 0.5
+  },
+  "usart2_isr_no_byte": {
+   "ref_instr": 23,
+   "ti_instr": 44,
+   "added_instr": 21,
+   "added_us_cpi1": 0.29,
+   "added_us_cpi2": 0.58
+  }
+ },
+ "tfix-ti": {
+  "idle_service": {
+   "ref_instr": 94,
+   "ti_instr": 139,
+   "added_instr": 45,
+   "added_us_cpi1": 0.62,
+   "added_us_cpi2": 1.25
+  },
+  "note_callback": {
+   "ref_instr": 17,
+   "ti_instr": 35,
+   "added_instr": 18,
+   "added_us_cpi1": 0.25,
+   "added_us_cpi2": 0.5
+  },
+  "usart2_isr_no_byte": {
+   "ref_instr": 23,
+   "ti_instr": 44,
+   "added_instr": 21,
+   "added_us_cpi1": 0.29,
+   "added_us_cpi2": 0.58
+  }
+ },
+ "ctl-ti": {
+  "idle_service": {
+   "ref_instr": 181,
+   "ti_instr": 225,
+   "added_instr": 44,
+   "added_us_cpi1": 0.61,
+   "added_us_cpi2": 1.22
+  },
+  "note_callback": {
+   "ref_instr": 17,
+   "ti_instr": 35,
+   "added_instr": 18,
+   "added_us_cpi1": 0.25,
+   "added_us_cpi2": 0.5
+  },
+  "usart2_isr_no_byte": {
+   "ref_instr": 23,
+   "ti_instr": 44,
+   "added_instr": 21,
+   "added_us_cpi1": 0.29,
+   "added_us_cpi2": 0.58
+  }
+ }
+}

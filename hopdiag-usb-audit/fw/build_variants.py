@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 LAB = HERE.parents[1]
 RECIPE = LAB / "p51-v13/build_bench_reproducible.py"
 R2_SHA = "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4"
+TFIX1_SHA = "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b"
+USBCTL2_SHA = "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"
 CODEX_CTL_SHA = "769b51ad3050e33961a95fe9152ebd61fd82e4c7d939bc17922f4018f503a4db"  # p51-v13/computer-control-bench
 VARIANTS = {
     "r2": (LAB / "p51-v13/buildsrc/Multiprotocol", None),
@@ -26,13 +28,20 @@ VARIANTS = {
     "ctl-on": (HERE / "control-src/Multiprotocol", "#define P51_USB_CONTROL"),
     "tfix-off": (HERE / "timerfix-src/Multiprotocol", None),
     "tfix": (HERE / "timerfix-src/Multiprotocol", "#define P51_TIMER_FIX"),
+    # instrumented timing builds (P51_TIMING_INSTR, takeover/timing): same probes in all three
+    "r2-ti": (LAB / "p51-v13/buildsrc/Multiprotocol", "#define P51_TIMING_INSTR"),
+    "tfix-ti": (HERE / "timerfix-src/Multiprotocol", "#define P51_TIMER_FIX\n#define P51_TIMING_INSTR"),
+    "ctl-ti": (HERE / "control-src/Multiprotocol", "#define P51_USB_CONTROL\n#define P51_TIMING_INSTR"),
     "codex-ctl": (LAB / "p51-v13/buildsrc/Multiprotocol",
                   "#define P51_CONTROL_USB  // bench-only optional USB ownership; ENTER required"),
 }
 NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
          "ctl-on": "P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin", "tfix-off": "P51_R2_TFIX_COMPILED_OUT.bin",
          "tfix": "P51_R2_TFIX1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
-         "codex-ctl": "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin"}
+         "codex-ctl": "P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin",
+         "r2-ti": "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+         "tfix-ti": "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+         "ctl-ti": "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
 
 
 def build(name, board, gcc, out):
@@ -61,11 +70,13 @@ def main():
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
-    default = [n for n in VARIANTS if n != "codex-ctl"]  # codex-ctl is opt-in: --only codex-ctl
+    default = [n for n in VARIANTS if n != "codex-ctl" and not n.endswith("-ti")]  # opt-in: --only codex-ctl / *-ti
     res = [build(n, a.board, a.gcc, out) for n in (a.only or default)]
     by = {r["variant"]: r for r in res}
     if "r2" in by: assert by["r2"]["sha256"] == R2_SHA, "R2 rebuild differs from the published image"
     if "tfix-off" in by: assert by["tfix-off"]["sha256"] == R2_SHA, "compiled-out timer fix is not byte-identical to R2"
+    if "tfix" in by: assert by["tfix"]["sha256"] == TFIX1_SHA, "TFIX1 changed: instrumentation hooks must be inert when off"
+    if "ctl-on" in by: assert by["ctl-on"]["sha256"] == USBCTL2_SHA, "USBCTL2 changed: instrumentation hooks must be inert when off"
     if "codex-ctl" in by: assert by["codex-ctl"]["sha256"] == CODEX_CTL_SHA, "Codex control image does not reproduce"
     if "ctl-off" in by: assert by["ctl-off"]["sha256"] == R2_SHA, "compiled-out control build is not byte-identical to R2"
     (out / "variants.json").write_text(json.dumps(res, indent=1) + "\n")

@@ -1,0 +1,152 @@
+{
+ "r2-ti": {
+  "reference": "r2",
+  "added": [
+   "p51ti_usart2_body()",
+   "p51ti_window_reset(P51_TiWindow&)"
+  ],
+  "removed": [],
+  "changed": [
+   "__irq_usart2",
+   "p51_note_callback(unsigned short)",
+   "p51_service()"
+  ],
+  "sizes": {
+   "__irq_usart2": [
+    82,
+    23
+   ],
+   "p51_note_callback(unsigned short)": [
+    32,
+    64
+   ],
+   "p51_service()": [
+    499,
+    660
+   ],
+   "p51ti_usart2_body()": [
+    0,
+    82
+   ],
+   "p51ti_window_reset(P51_TiWindow&)": [
+    0,
+    7
+   ]
+  },
+  "unexpected": [],
+  "must_be_unchanged_but_changed": [],
+  "tables": {
+   "__stm32_vector_table": {
+    "entries": 59,
+    "same_targets": true,
+    "diff": []
+   },
+   "__frame_dummy_init_array_entry": {
+    "entries": 11,
+    "same_targets": true,
+    "diff": []
+   }
+  },
+  "unchanged_functions": 440
+ },
+ "tfix-ti": {
+  "reference": "tfix",
+  "added": [
+   "p51ti_usart2_body()",
+   "p51ti_window_reset(P51_TiWindow&)"
+  ],
+  "removed": [],
+  "changed": [
+   "__irq_usart2",
+   "p51_note_callback(unsigned short)",
+   "p51_service()"
+  ],
+  "sizes": {
+   "__irq_usart2": [
+    82,
+    23
+   ],
+   "p51_note_callback(unsigned short)": [
+    32,
+    64
+   ],
+   "p51_service()": [
+    499,
+    660
+   ],
+   "p51ti_usart2_body()": [
+    0,
+    82
+   ],
+   "p51ti_window_reset(P51_TiWindow&)": [
+    0,
+    7
+   ]
+  },
+  "unexpected": [],
+  "must_be_unchanged_but_changed": [],
+  "tables": {
+   "__stm32_vector_table": {
+    "entries": 59,
+    "same_targets": true,
+    "diff": []
+   },
+   "__frame_dummy_init_array_entry": {
+    "entries": 11,
+    "same_targets": true,
+    "diff": []
+   }
+  },
+  "unchanged_functions": 440
+ },
+ "ctl-ti": {
+  "reference": "ctl-on",
+  "added": [
+   "p51ti_usart2_body()",
+   "p51ti_window_reset(P51_TiWindow&)"
+  ],
+  "removed": [],
+  "changed": [
+   "__irq_usart2",
+   "p51_note_callback(unsigned short)",
+   "p51_service()"
+  ],
+  "sizes": {
+   "__irq_usart2": [
+    82,
+    23
+   ],
+   "p51_note_callback(unsigned short)": [
+    32,
+    64
+   ],
+   "p51_service()": [
+    1396,
+    1566
+   ],
+   "p51ti_usart2_body()": [
+    0,
+    82
+   ],
+   "p51ti_window_reset(P51_TiWindow&)": [
+    0,
+    7
+   ]
+  },
+  "unexpected": [],
+  "must_be_unchanged_but_changed": [],
+  "tables": {
+   "__stm32_vector_table": {
+    "entries": 59,
+    "same_targets": true,
+    "diff": []
+   },
+   "__frame_dummy_init_array_entry": {
+    "entries": 11,
+    "same_targets": true,
+    "diff": []
+   }
+  },
+  "unchanged_functions": 453
+ }
+}

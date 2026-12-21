@@ -4,7 +4,8 @@
 #   GCC_BIN=<xpack bin> BOARD=<STM32F1/1.3.1> sh takeover/run_combined_regression.sh [LOGDIR]
 # Exit status is non-zero if any suite fails; every suite still runs, and each has its own log in LOGDIR.
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
-LOG=${1:-$ROOT/takeover/regression_logs}; mkdir -p "$LOG"; FAIL=0; : > "$LOG/SUMMARY.txt"
+# Default LOGDIR is outside the tree: repository scans (the hopdiag differential) must not see these logs.
+LOG=${1:-${TMPDIR:-/tmp}/rc-lab-regression}; mkdir -p "$LOG"; FAIL=0; : > "$LOG/SUMMARY.txt"
 run() { name=$1; shift
   if "$@" > "$LOG/$name.log" 2>&1; then r=PASS; else r=FAIL; FAIL=1; fi
   printf '%-34s %s  %s\n' "$name" "$r" "$(grep -E '^Ran [0-9]+|PASSED|FAILED|ALL OFFLINE' "$LOG/$name.log" | tail -1)" | tee -a "$LOG/SUMMARY.txt"; }
