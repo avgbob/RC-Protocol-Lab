@@ -1,5 +1,8 @@
 # Independent audit follow-up at bcb056cc
 
+> **Correction (claude/p51-diagnostic-corrective-implementation).** "`TXRX_OFF` … lowers CE": on STM32 builds `NRF_CE_off`/`NRF_CE_on` are empty macros (`Pins.h` 254–255), so no source-level CE operation toggles CE; that CE is held active on the IRX4 Plus is a board-level statement from the F35 calibration report, not an electrical measurement here. `TXRX_OFF` writes STATUS and CONFIG=0 only.
+
+
 ## Readiness
 
 **Contributor kit is not ready for a diagnostic operational trial.** The existing binary is preserved unchanged at SHA-256 `a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d`. No firmware was built. Host-only recorder corrections are in a separate audit commit. The operational USB service defect requires a firmware correction and a measured service-time bound before a reviewed rebuild.

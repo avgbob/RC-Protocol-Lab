@@ -1,0 +1,13 @@
+test_capture_has_no_blocking_operator_input (test_recorder.RecorderTests.test_capture_has_no_blocking_operator_input) ... ok
+test_detects_loss_and_rejects_full_classification (test_recorder.RecorderTests.test_detects_loss_and_rejects_full_classification) ... ok
+test_disabled_and_no_data (test_recorder.RecorderTests.test_disabled_and_no_data) ... ok
+test_echo_mismatch_is_valid_rf_observation (test_recorder.RecorderTests.test_echo_mismatch_is_valid_rf_observation) ... ok
+test_full_confirmation_payload_and_timestamps (test_recorder.RecorderTests.test_full_confirmation_payload_and_timestamps) ... ok
+test_invalid_six_byte_response_is_rejected (test_recorder.RecorderTests.test_invalid_six_byte_response_is_rejected) ... ok
+test_reconnect_incomplete_and_unexpected_bind (test_recorder.RecorderTests.test_reconnect_incomplete_and_unexpected_bind) ... ok
+test_reconnect_presets_never_recommend_binding (test_recorder.RecorderTests.test_reconnect_presets_never_recommend_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK

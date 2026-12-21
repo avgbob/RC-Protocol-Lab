@@ -1,5 +1,8 @@
 # Logger and provenance review checkpoint
 
+> **Correction (claude/p51-diagnostic-corrective-implementation).** Statements below that the diagnostic "offers at most two `p51_service()` calls" per interval, that two calls bound the time budget to 1,000 µs, and that "the maximum useful drain … is one record … per operational packet" are incorrect for the source. The two-call block sits inside the repeating `Update_All` wait loop (`Multiprotocol.ino` 790–835), so the call count per gap is bounded by time; each call starts only with more than 1,500 µs remaining, so the deadline condition is that a *single* call stays below that margin. The `!Serial` discard described here was replaced (EPOCH/SESSION accounting). See `consolidated-build/P51_CONSOLIDATED_DESIGN.md` §2, §7.
+
+
 Base branch `codex/p51-configurable-diagnostic` at `bcb056cc34bed0dfd59768eaa9989cdefae98540` and host audit `53e2978cde10f706467233f9e28f548804ee1d9b` are preserved. The original 61,492-byte binary remains SHA-256 `a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d`. The source correction was built into a separately named bench-only image; it did not replace the original binary or kit.
 
 ## Existing USB mechanisms

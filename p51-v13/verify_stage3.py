@@ -18,7 +18,7 @@ assert "p51_flush" not in callback
 assert "p51_recording() { return option != 1; }" in s
 assert "service_count<2" in main and "diff <= 3000" in main
 assert "usb_cdcacm_tx" in service
-assert "p51_line_pos += sent > chunk ? chunk : sent" in service
+assert "const uint8_t accepted = sent > chunk ? chunk : sent;" in service and "p51_line_pos += accepted;" in service
 assert "P51_LOG_OVERFLOW" in service and "++p51_log_dropped" in s
 assert "p51_log_max_us" in service
 assert "r.raw_len = raw_len > 6 ? 6 : raw_len" in s

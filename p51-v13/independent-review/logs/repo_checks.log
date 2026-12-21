@@ -1,0 +1,55 @@
+# pinned commit: 76d1f7c57a55da1d6c5e7cd4d42d96aeeb6e54a7
+$ python3 verify_stage1.py
+RX00: 550800148f row=3 selector=0 hops=(21, 52, 36, 68) A1=14
+RX01: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=14
+RX02: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=28
+RX03: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=28
+RX04: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=28
+RX05: 5541000f72 row=0 selector=0 hops=(12, 42, 27, 57) A1=14
+RX06: 5541000f72 row=0 selector=0 hops=(12, 42, 27, 57) A1=28
+RX07: 55090013f1 row=3 selector=0 hops=(21, 52, 36, 68) A1=0
+RX08: 550800148f row=3 selector=0 hops=(21, 52, 36, 68) A1=0
+exit=0
+$ python3 verify_stage2.py
+Confirmation TX completion, TX timeout, RX timeout and bounded decode paths present
+exit=0
+$ python3 verify_stage3.py
+Logger isolation, six-byte payload, loss report, and option-independent logical RF scheduling: PASS
+exit=0
+$ python3 verify_stage4.py
+Stock-grid A0 tail and RX07/08 operational-only path: PASS
+exit=0
+$ python3 verify_stage6.py
+Original package, signature, reconstructed source and build-object hashes: PASS (61492 bytes; 17 kit files)
+Checked-out host scripts may differ from the original ZIP; this verifier authenticates the preserved package.
+exit=0
+$ python3 -m unittest -v test_scheduler_service
+test_backpressure_overflow_and_disabled (test_scheduler_service.SchedulerService.test_backpressure_overflow_and_disabled) ... ok
+test_bind_and_confirmation_have_service_opportunities (test_scheduler_service.SchedulerService.test_bind_and_confirmation_have_service_opportunities) ... ok
+test_burst_exceeds_sustained_service_and_overflows (test_scheduler_service.SchedulerService.test_burst_exceeds_sustained_service_and_overflows) ... ok
+test_guard_does_not_prove_unmeasured_runtime (test_scheduler_service.SchedulerService.test_guard_does_not_prove_unmeasured_runtime) ... ok
+test_host_disconnection_discards_and_recovers (test_scheduler_service.SchedulerService.test_host_disconnection_discards_and_recovers) ... ok
+test_reconnect_same_operational_sequence (test_scheduler_service.SchedulerService.test_reconnect_same_operational_sequence) ... ok
+test_short_backpressure_recovers (test_scheduler_service.SchedulerService.test_short_backpressure_recovers) ... ok
+test_sustained_operational_replies_drain (test_scheduler_service.SchedulerService.test_sustained_operational_replies_drain) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+exit=0
+$ (cd contributor-kit && python3 -m unittest -v test_recorder)
+test_capture_has_no_blocking_operator_input (test_recorder.RecorderTests.test_capture_has_no_blocking_operator_input) ... ok
+test_detects_loss_and_rejects_full_classification (test_recorder.RecorderTests.test_detects_loss_and_rejects_full_classification) ... ok
+test_disabled_and_no_data (test_recorder.RecorderTests.test_disabled_and_no_data) ... ok
+test_echo_mismatch_is_valid_rf_observation (test_recorder.RecorderTests.test_echo_mismatch_is_valid_rf_observation) ... ok
+test_full_confirmation_payload_and_timestamps (test_recorder.RecorderTests.test_full_confirmation_payload_and_timestamps) ... ok
+test_invalid_six_byte_response_is_rejected (test_recorder.RecorderTests.test_invalid_six_byte_response_is_rejected) ... ok
+test_reconnect_incomplete_and_unexpected_bind (test_recorder.RecorderTests.test_reconnect_incomplete_and_unexpected_bind) ... ok
+test_reconnect_presets_never_recommend_binding (test_recorder.RecorderTests.test_reconnect_presets_never_recommend_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+exit=0

@@ -1,0 +1,61 @@
+E1  service calls per 2,750 us operational gap (RX07, reply every slot, 20 s)
+    fmt=    50 us  calls/gap min=68 max=80 mode=80  overruns=0  max_lateness_after_bind=0.0 us
+    fmt=   120 us  calls/gap min=48 max=74 mode=74  overruns=0  max_lateness_after_bind=0.0 us
+    fmt=   250 us  calls/gap min=12 max=66 mode=66  overruns=0  max_lateness_after_bind=0.0 us
+    fmt=   500 us  calls/gap min=3 max=48 mode=48  overruns=0  max_lateness_after_bind=0.0 us
+    fmt=  1000 us  calls/gap min=2 max=14 mode=14  overruns=0  max_lateness_after_bind=0.0 us
+
+E2  serialized line lengths, RX03 bind with 50/51 replies then 30 s flight
+    A0_LISTEN      n=    3 min=33 max=35
+    A0_SEND        n=    3 min=24 max=28
+    A0_TX_DONE     n=    3 min=31 max=33
+    A1_ECHO_OK     n=   23 min=34 max=36
+    A1_REPLY       n=   23 min=43 max=45
+    A1_RX_TIMEOUT  n=    5 min=38 max=38
+    A1_SEND        n=   28 min=30 max=32
+    A1_TX_DONE     n=   28 min=34 max=37
+    ACK_EMPTY      n=    1 min=34 max=34
+    FLIGHT_START   n=    1 min=37 max=37
+    IDENT          n=    1 min=29 max=29
+    LOG_METRICS    n=   31 min=36 max=38
+    OP_REPLY       n= 7940 min=34 max=39
+    all            n=8090 median=38 p99=39 max=45
+    synthetic worst (all fields at maximum width): 82 bytes
+    OP_REPLY stream at 251.9/s x max 39 B = 9824 B/s
+
+E3  host drain rate at which RX07 full-rate replies start to drop (20 s)
+      6000 B/s  produced= 5041 lost= 1816 overflow_records=0 seq_gaps=1704
+      8000 B/s  produced= 5041 lost=  745 overflow_records=0 seq_gaps=661
+      9000 B/s  produced= 5043 lost=  219 overflow_records=0 seq_gaps=145
+     10000 B/s  produced= 5060 lost=    1 overflow_records=0 seq_gaps=0
+     11000 B/s  produced= 5060 lost=    1 overflow_records=0 seq_gaps=0
+     12000 B/s  produced= 5060 lost=    1 overflow_records=0 seq_gaps=0
+     16000 B/s  produced= 5060 lost=    0 overflow_records=0 seq_gaps=0
+     64000 B/s  produced= 5060 lost=    0 overflow_records=0 seq_gaps=0
+
+E4  host stall length vs loss (RX07 full-rate replies, stall starts at 3 s)
+    stall   50 ms  dropped_reported=   0 overflow_records=0 data_loss=False
+    stall  150 ms  dropped_reported=   0 overflow_records=0 data_loss=False
+    stall  220 ms  dropped_reported=   0 overflow_records=0 data_loss=False
+    stall  250 ms  dropped_reported=   0 overflow_records=0 data_loss=False
+    stall  300 ms  dropped_reported=   6 overflow_records=1 data_loss=True
+    stall  500 ms  dropped_reported=  57 overflow_records=1 data_loss=True
+    stall 1000 ms  dropped_reported= 182 overflow_records=1 data_loss=True
+
+E5  A0_TX_DONE 'b' (F35_elapsed) versus model TX_DS time; send callback 180 us > first poll 125 us
+    A0_TX_DONE b values: {500: 32} | model TX_DS 500 us after entry; first poll actually ran 55 us late
+
+E6  radio state before each transmission (CONFIG value the TX_EN call starts from)
+    v13    RX00  A0[0E,00,00]  A1#1=00 A1#2+=[2]  first CTRL=02 later CTRL=[0]
+    diag   RX00  A0[0E,00,00]  A1#1=00 A1#2+=[0]  first CTRL=00 later CTRL=[0]
+    diag   RX03  A0[0E,00,00]  A1#1=00 A1#2+=[0]  first CTRL=00 later CTRL=[0]
+    diag   RX04  A0[0E,00,00...]  A1#1=00 A1#2+=[0]  first CTRL=00 later CTRL=[0]
+    diag   RX07  A0[-]  no A1  first CTRL=0E later CTRL=[0]
+    diag80 RX00  A0[0E,00,00]  A1#1=00 A1#2+=[2]  first CTRL=02 later CTRL=[0]
+    diag80 RX03  A0[0E,00,00]  A1#1=00 A1#2+=[0]  first CTRL=00 later CTRL=[0]
+
+E7  pre-connection records (module init before port open, bind at 3 s)
+    76d1f7c discard-on-disconnect: integrity=corrupt_or_overflow overflow_records=1 stage='DATA LOSS DETECTED: capture is partial; inspect raw bytes an'
+    bcb056c keep-on-disconnect: integrity=complete_capture overflow_records=0 stage='Module identity 080014. Empty ACK, A1 and flight start recor'
+    RX07 reconnect as instructed: identity=None replies={1: 756} stage='DATA LOSS DETECTED: capture is partial; '
+    RX08 reconnect as instructed: identity=None replies={1: 756} stage='DATA LOSS DETECTED: capture is partial; '

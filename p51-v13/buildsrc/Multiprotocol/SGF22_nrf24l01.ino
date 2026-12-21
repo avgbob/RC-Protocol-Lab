@@ -22,18 +22,19 @@ Multiprotocol is distributed in the hope that it will be useful,
 #if defined(P51_DIAG_USB)
 struct P51_Config {
 	uint8_t high, low, a1_count;
-	bool listen, stock_grid, reconnect;
+	bool listen, stock_grid, reconnect, cold_a1;
 };
 static const P51_Config p51_configs[] = {
-	{0x08, 0x14, 14, false, false, false}, // RX00 stock identity baseline
-	{0x09, 0x13, 14, false, false, false}, // RX01 same hop row, new identity
-	{0x09, 0x13, 28, false, false, false}, // RX02 duration only
-	{0x09, 0x13, 28, true,  false, false}, // RX03 confirmation listen
-	{0x09, 0x13, 28, true,  true,  false}, // RX04 stock grid
-	{0x41, 0x0F, 14, false, false, false}, // RX05 generated identity
-	{0x41, 0x0F, 28, true,  true,  false}, // RX06 generated, stock grid
-	{0x09, 0x13,  0, false, false, true }, // RX07 reconnect only
-	{0x08, 0x14,  0, false, false, true }  // RX08 reconnect only
+	{0x08, 0x14, 14, false, false, false, false}, // RX00 stock identity baseline (V13 A1 path)
+	{0x09, 0x13, 14, false, false, false, false}, // RX01 same hop row, new identity
+	{0x09, 0x13, 28, false, false, false, false}, // RX02 duration only
+	{0x09, 0x13, 28, true,  false, false, false}, // RX03 confirmation listen
+	{0x09, 0x13, 28, true,  true,  false, false}, // RX04 stock grid (2 extra A0 + grid) and listen
+	{0x41, 0x0F, 14, false, false, false, false}, // RX05 generated identity
+	{0x41, 0x0F, 28, true,  true,  false, false}, // RX06 generated, stock grid
+	{0x09, 0x13,  0, false, false, true,  false}, // RX07 reconnect only
+	{0x08, 0x14,  0, false, false, true,  false}, // RX08 reconnect only
+	{0x08, 0x14, 14, false, false, false, true }  // RX09 RX00 with power-down after each A1 (conditional)
 };
 static P51_Config p51_config;
 static uint8_t p51_post_ack_a0;
@@ -46,13 +47,18 @@ enum P51_Event : uint8_t {
 	P51_A1_TX_TIMEOUT, P51_A1_REPLY, P51_A1_RX_TIMEOUT,
 	P51_A1_ECHO_OK, P51_A1_ECHO_BAD, P51_FLIGHT_START,
 	P51_OP_REPLY, P51_LOG_OVERFLOW, P51_LOG_METRICS,
-	P51_A0_POST_ACK, P51_RECONNECT
+	P51_A0_POST_ACK, P51_RECONNECT,
+	// consolidated build additions
+	P51_EPOCH, P51_SESSION, P51_LOG_TIMING, P51_LOG_COUNTS,
+	P51_OFF_TIMING, P51_OFF_COUNTS, P51_A1_TX_LATCHED
 };
 static const char *const p51_event_name[] = {
 	"IDENT", "A0_SEND", "A0_TX_DONE", "A0_TX_TIMEOUT", "A0_LISTEN",
 	"ACK_EMPTY", "A1_SEND", "A1_TX_DONE", "A1_TX_TIMEOUT", "A1_REPLY",
 	"A1_RX_TIMEOUT", "A1_ECHO_OK", "A1_ECHO_BAD", "FLIGHT_START",
-	"OP_REPLY", "LOG_OVERFLOW", "LOG_METRICS", "A0_POST_ACK", "RECONNECT"
+	"OP_REPLY", "LOG_OVERFLOW", "LOG_METRICS", "A0_POST_ACK", "RECONNECT",
+	"EPOCH", "SESSION", "LOG_TIMING", "LOG_COUNTS",
+	"OFF_TIMING", "OFF_COUNTS", "A1_TX_LATCHED"
 };
 struct P51_Record {
 	uint32_t tick, a, b, c;
@@ -65,70 +71,255 @@ static uint16_t p51_seq, p51_log_max_us;
 static uint32_t p51_log_dropped, p51_a0_sent;
 static char p51_line[112];
 static uint8_t p51_line_len, p51_line_pos;
+// Kind of the line in p51_line: 0 ring record, 1 LOG_OVERFLOW (count in p51_line_count), 2 other synthesized.
+static uint8_t p51_line_kind;
+static uint32_t p51_line_count;
+// Session, epoch and window state.
+static bool p51_connected;              // USB host connected at the previous service call
+static uint8_t p51_session_reason;      // next SESSION: 0 USB (re)connection, 1 logging re-enabled
+static uint16_t p51_session, p51_epoch;
+static uint32_t p51_pre_drops;          // records dropped while no host was connected (pre-capture loss)
+static uint16_t p51_partial_lost;       // records lost in flight at a disconnect (since last SESSION)
+static bool p51_was_recording = true;   // option state at the previous service call
+static uint8_t p51_report_phase;        // 0 idle, 1..3 = SESSION/metrics lines still to emit
+static uint8_t p51_report_kind;         // which report is being emitted
+// Measurement window counters (reset at option 0->1 and 1->0 transitions; see P51_CONSOLIDATED_DESIGN.md)
+struct P51_Window {
+	uint16_t service_max_us, late_max_us;
+	uint32_t service_hist[8];           // working service calls: <25,<50,<100,<200,<400,<800,<1600,>=1600 us
+	uint32_t late25, late100, usb_bytes, dropped, partial, suppressed, callbacks;
+	uint8_t high_water;
+};
+static P51_Window p51_w, p51_off;      // live window, frozen logging-off window awaiting report
+static bool p51_off_pending;
+static uint8_t p51_skip_late;           // ignore lateness of the first callback after protocol init
+// Passive A1 completion: index of the A1 whose TX_DS has not been observed yet (0 = none)
+static uint8_t p51_a1_unobserved;
 // EdgeTX SGF22 option 0 records; option 1 suppresses event recording.
 static bool p51_recording() { return option != 1; }
 static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, const uint8_t *raw = 0, uint8_t raw_len = 0)
 {
-	if(!p51_recording()) return;
+	if(!p51_recording()) { ++p51_w.suppressed; return; }
 	const uint32_t start = micros();
 	const uint16_t seq = p51_seq++;
 	const uint8_t next = (p51_head + 1) & 63;
-	if(next == p51_tail) { ++p51_log_dropped; return; }
+	if(next == p51_tail)
+	{
+		++p51_log_dropped; ++p51_w.dropped;
+		if(!p51_connected) ++p51_pre_drops;
+		return;
+	}
 	P51_Record &r = p51_records[p51_head];
 	r.tick = start; r.seq = seq; r.event = event;
 	r.a = a; r.b = b; r.c = c; r.raw_len = raw_len > 6 ? 6 : raw_len;
 	for(uint8_t i = 0; i < r.raw_len; ++i) r.raw[i] = raw[i];
 	p51_head = next;
+	const uint8_t depth = (p51_head - p51_tail) & 63;
+	if(depth > p51_w.high_water) p51_w.high_water = depth;
 	const uint16_t cost = (uint16_t)(micros() - start);
 	if(cost > p51_log_max_us) p51_log_max_us = cost;
 }
 #define p51_log(event,a,b,c) p51_record(P51_##event,a,b,c)
+// Called by the main loop immediately before every RF callback (Multiprotocol.ino).
+// TCNT1 counts 0.5 us ticks; the 16-bit difference is valid for lateness below 32.7 ms.
+void p51_note_callback(uint16_t late_ticks)
+{
+	if(p51_skip_late) { --p51_skip_late; return; }
+	if(late_ticks & 0x8000) late_ticks = 0;          // compare not yet reached: not late
+	const uint16_t late_us = late_ticks >> 1;
+	++p51_w.callbacks;
+	if(late_us > p51_w.late_max_us) p51_w.late_max_us = late_us;
+	if(late_us > 25) ++p51_w.late25;
+	if(late_us > 100) ++p51_w.late100;
+}
+// Experiment boundary (F35_init). Unsent records of the previous experiment are discarded and counted.
+static void p51_new_epoch()
+{
+	uint32_t discarded = (p51_head - p51_tail) & 63;
+	if(p51_line_len && p51_line_kind == 0) ++discarded;
+	if(p51_line_len && p51_line_kind == 1) p51_log_dropped += p51_line_count;
+	if(!p51_connected)
+	{	// records of the previous experiment dropped before any host saw them: report here, not in SESSION
+		discarded += p51_pre_drops;
+		p51_log_dropped = p51_log_dropped > p51_pre_drops ? p51_log_dropped - p51_pre_drops : 0;
+		p51_pre_drops = 0;
+	}
+	p51_tail = p51_head;
+	p51_line_len = p51_line_pos = 0;
+	p51_a1_unobserved = 0;
+	p51_skip_late = 1;
+	++p51_epoch;
+	p51_record(P51_EPOCH, p51_epoch, RX_num, discarded);
+}
+static void p51_window_reset(P51_Window &w) { memset(&w, 0, sizeof w); }
+static uint16_t p51_p99_us(const P51_Window &w)
+{
+	static const uint16_t edge[8] = {25, 50, 100, 200, 400, 800, 1600, 65535};
+	uint32_t n = 0, k = 0;
+	for(uint8_t i = 0; i < 8; ++i) n += w.service_hist[i];
+	if(!n) return 0;
+	const uint32_t need = n - n / 100;               // ceil-ish 99th percentile rank
+	for(uint8_t i = 0; i < 8; ++i) { k += w.service_hist[i]; if(k >= need) return edge[i]; }
+	return 65535;
+}
+static bool p51_service_body();
 // Called only from the main loop with a guarded interval before the RF callback.
 // The event queue is never formatted or sent to USB inside an RF callback.
 void p51_service()
 {
+	const uint16_t t0 = TCNT1;
+	const bool worked = p51_service_body();
+	const uint16_t us = (uint16_t)(TCNT1 - t0) >> 1;  // calls are far below the 32.7 ms wrap
+	if(us > p51_w.service_max_us) p51_w.service_max_us = us;
+	if(worked)
+	{
+		uint8_t b = 0;
+		while(b < 7 && us >= (25u << b)) ++b;
+		++p51_w.service_hist[b];
+	}
+}
+static void p51_fill(P51_Record &r, P51_Event event, uint32_t a, uint32_t b, uint32_t c, uint16_t seq)
+{
+	r.tick = micros(); r.seq = seq; r.event = event; r.a = a; r.b = b; r.c = c; r.raw_len = 0;
+}
+static bool p51_service_body()
+{
 	// EdgeTX option is live. A disabled logger must not drain a pending
-	// partial USB line or generate a deferred overflow record.
+	// partial USB line or generate a deferred overflow record (35b400c).
+	// Measurement counters keep running; the logging-off window is frozen
+	// when logging is re-enabled and reported once (OFF_TIMING/OFF_COUNTS).
 	if(!p51_recording())
 	{
+		if(p51_was_recording)
+		{   // 0 -> 1: start the logging-off measurement window; queued/pending output is suppressed
+			const uint32_t queued = ((p51_head - p51_tail) & 63) + (p51_line_len && p51_line_kind == 0 ? 1 : 0);
+			p51_window_reset(p51_w);
+			p51_w.suppressed = queued + p51_pre_drops;	// undelivered pre-connection drops end here too
+			p51_pre_drops = 0;
+			p51_was_recording = false;
+			p51_connected = false;	// output resumes with a new SESSION marker when logging is re-enabled
+			p51_session_reason = 1;
+		}
 		p51_tail = p51_head;
 		p51_line_len = p51_line_pos = 0;
 		p51_log_dropped = 0;
-		return;
+		p51_report_phase = 0;
+		return false;
+	}
+	if(!p51_was_recording)
+	{   // 1 -> 0: freeze the logging-off window for one report, start a new live window
+		p51_off = p51_w;
+		p51_off_pending = true;
+		p51_window_reset(p51_w);
+		p51_was_recording = true;
 	}
 	if(!Serial)
-	{
-		p51_log_dropped += (p51_head - p51_tail) & 63;
-		p51_tail = p51_head;
-		p51_line_len = p51_line_pos = 0;
-		return;
+	{   // Keep queued records (drop-newest when full); they are reported after SESSION.
+		if(p51_connected)
+		{
+			if(p51_line_len && p51_line_kind == 0) { ++p51_partial_lost; ++p51_w.partial; }
+			if(p51_line_len && p51_line_kind == 1) p51_log_dropped += p51_line_count;
+			p51_line_len = p51_line_pos = 0;
+			p51_connected = false;
+			p51_session_reason = 0;
+		}
+		return false;
 	}
 	static uint32_t last_metrics;
 	if(!p51_line_len)
 	{
+		// Marker lines (SESSION, OFF_*, LOG_METRICS/TIMING/COUNTS) carry the sequence number of the
+		// next ordinary record and do not consume one, so record sequence numbers stay monotonic
+		// even though markers are emitted ahead of queued records.
+		const uint16_t next_seq = ((p51_head - p51_tail) & 63) ? p51_records[p51_tail].seq : p51_seq;
 		P51_Record r;
-		if(p51_tail != p51_head)
+		p51_line_kind = 2;
+		bool lead_newline = false;
+		if(!p51_connected)
+		{   // New USB session. Leading '\n' terminates any stale CDC prefix from an earlier session.
+			// seq = first sequence number that follows (backlog or next new record); it is not consumed.
+			const uint8_t backlog = (p51_head - p51_tail) & 63;
+			p51_connected = true;
+			++p51_session;
+			p51_fill(r, P51_SESSION, p51_session, backlog, p51_pre_drops, next_seq);
+			r.raw_len = 5;
+			r.raw[0] = p51_partial_lost >> 8; r.raw[1] = p51_partial_lost;
+			r.raw[2] = p51_epoch >> 8; r.raw[3] = p51_epoch;
+			r.raw[4] = p51_session_reason;
+			p51_session_reason = 0;
+			// Pre-connection drops are reported here (SESSION.c), not again as LOG_OVERFLOW.
+			p51_log_dropped = p51_log_dropped > p51_pre_drops ? p51_log_dropped - p51_pre_drops : 0;
+			p51_pre_drops = 0; p51_partial_lost = 0;
+			lead_newline = true;
+		}
+		else if(p51_off_pending)
+		{   // Logging re-enabled: report the frozen logging-off window.
+			if(p51_report_kind != P51_OFF_TIMING)
+			{
+				p51_fill(r, P51_OFF_TIMING, p51_off.service_max_us, p51_p99_us(p51_off), p51_off.late_max_us, next_seq);
+				p51_report_kind = P51_OFF_TIMING;
+			}
+			else
+			{
+				p51_fill(r, P51_OFF_COUNTS, p51_off.late100, p51_off.callbacks, p51_off.suppressed, next_seq);
+				const uint16_t l25 = p51_off.late25 > 65535 ? 65535 : p51_off.late25;
+				r.raw_len = 2; r.raw[0] = l25 >> 8; r.raw[1] = l25;
+				p51_report_kind = 0;
+				p51_off_pending = false;
+			}
+		}
+		else if(p51_report_phase)
+		{   // second and third line of the once-per-second report (always emitted, even under load)
+			if(p51_report_phase == 2)
+			{
+				p51_fill(r, P51_LOG_TIMING, p51_w.service_max_us, p51_p99_us(p51_w), p51_w.late_max_us, next_seq);
+				p51_w.service_max_us = 0; p51_w.late_max_us = 0;   // maxima are per report interval
+				p51_report_phase = 3;
+			}
+			else
+			{
+				p51_fill(r, P51_LOG_COUNTS, p51_w.usb_bytes, p51_w.dropped, p51_w.partial, next_seq);
+				const uint16_t l100 = p51_w.late100 > 65535 ? 65535 : p51_w.late100;
+				const uint16_t l25 = p51_w.late25 > 65535 ? 65535 : p51_w.late25;
+				r.raw_len = 6;
+				r.raw[0] = p51_w.high_water;
+				r.raw[1] = l100 >> 8; r.raw[2] = l100;
+				r.raw[3] = l25 >> 8; r.raw[4] = l25;
+				r.raw[5] = p51_epoch;
+				p51_report_phase = 0;
+			}
+		}
+		else if(micros() - last_metrics >= 1000000)
+		{   // Once per second, ahead of queued records, so loss stays visible under sustained traffic.
+			last_metrics = micros();
+			p51_fill(r, P51_LOG_METRICS, p51_log_max_us, (p51_head - p51_tail) & 63, option, next_seq);
+			p51_report_phase = 2;
+		}
+		else if(p51_tail != p51_head)
 		{
 			r = p51_records[p51_tail];
 			p51_tail = (p51_tail + 1) & 63;
+			p51_line_kind = 0;
 		}
 		else if(p51_log_dropped)
 		{
-			r.tick = micros(); r.seq = p51_seq++; r.event = P51_LOG_OVERFLOW;
-			r.a = p51_log_dropped; r.b = p51_log_max_us; r.c = 0; r.raw_len = 0;
+			p51_fill(r, P51_LOG_OVERFLOW, p51_log_dropped, p51_log_max_us, 0, p51_seq++);
+			p51_line_kind = 1; p51_line_count = p51_log_dropped;
 			p51_log_dropped = 0;
 		}
-		else if(p51_recording() && micros() - last_metrics >= 1000000)
-		{
-			last_metrics = micros(); r.tick = last_metrics; r.seq = p51_seq++;
-			r.event = P51_LOG_METRICS; r.a = p51_log_max_us;
-			r.b = (p51_head - p51_tail) & 63; r.c = option; r.raw_len = 0;
-		}
-		else return;
-		int n = snprintf(p51_line, sizeof p51_line, "P,%u,%lu,%s,%lu,%lu,%lu,",
+		else return false;
+		int n = 0;
+		if(lead_newline) p51_line[n++] = '\n';
+		const int m = snprintf(p51_line + n, sizeof p51_line - n, "P,%u,%lu,%s,%lu,%lu,%lu,",
 			(unsigned)r.seq, (unsigned long)r.tick, p51_event_name[r.event],
 			(unsigned long)r.a, (unsigned long)r.b, (unsigned long)r.c);
-		if(n < 0 || n >= (int)sizeof p51_line - 20) return;
+		if(m < 0 || n + m >= (int)sizeof p51_line - 20)
+		{   // cannot happen with the current field widths (longest prefix 76 bytes); never lose silently
+			if(p51_line_kind == 0) { ++p51_log_dropped; ++p51_w.dropped; }
+			return true;
+		}
+		const int body = n;
+		n += m;
 		static const char hex[] = "0123456789ABCDEF";
 		for(uint8_t i = 0; i < r.raw_len; ++i)
 		{
@@ -136,15 +327,18 @@ void p51_service()
 			p51_line[n++] = hex[r.raw[i] & 15];
 		}
 		uint8_t x = 0;
-		for(int i = 0; i < n; ++i) x ^= (uint8_t)p51_line[i];
+		for(int i = body; i < n; ++i) x ^= (uint8_t)p51_line[i];
 		p51_line[n++] = '*'; p51_line[n++] = hex[x >> 4]; p51_line[n++] = hex[x & 15];
 		p51_line[n++] = '\n'; p51_line_len = n; p51_line_pos = 0;
 	}
 	const uint8_t remain = p51_line_len - p51_line_pos;
 	const uint8_t chunk = remain > 64 ? 64 : remain;
 	const uint32_t sent = usb_cdcacm_tx((const uint8_t*)p51_line + p51_line_pos, chunk);
-	p51_line_pos += sent > chunk ? chunk : sent;
+	const uint8_t accepted = sent > chunk ? chunk : sent;
+	p51_line_pos += accepted;
+	p51_w.usb_bytes += accepted;
 	if(p51_line_pos == p51_line_len) p51_line_len = p51_line_pos = 0;
+	return true;
 }
 #else
 #define p51_log(event,a,b,c) ((void)0)
@@ -219,6 +413,7 @@ enum F35_State {
 	#ifdef P51_DIAG_USB
 	F35_CONFIRM_WAIT_TX,
 	F35_CONFIRM_LISTEN,
+	F35_CONFIRM_COLD_OFF,	// RX09 only: observe TX_DS 600 us after A1, then power down
 	#endif
 	F35_FLIGHT_SEND,
 	F35_FLIGHT_WAIT_TX,
@@ -582,6 +777,9 @@ static uint8_t p51_read_confirm()
 
 static void __attribute__((unused)) F35_init()
 {
+	#ifdef P51_DIAG_USB
+		p51_new_epoch();	// experiment boundary: unsent records of the previous experiment are discarded and counted
+	#endif
 	F35_initialize_identity();
 	#ifdef P51_DIAG_USB
 		p51_a0_sent = 0;
@@ -713,18 +911,33 @@ static uint16_t __attribute__((unused)) F35_callback()
 
 		case F35_CONFIRM_A1:
 			#ifdef P51_DIAG_USB
+				// Passive completion check of the previous A1: one STATUS read, no register write.
+				// TX_DS stays latched until F35_send_bind -> XN297_SetTxRxMode(TX_EN) clears it below.
+				if(p51_a1_unobserved)
+				{
+					p51_log(A1_TX_LATCHED, p51_a1_unobserved, XN297_IsPacketSent() ? 1 : 0, SGF22_F35_BIND_PERIOD);
+					p51_a1_unobserved = 0;
+				}
 				p51_log(A1_SEND, p51_config.a1_count - bind_counter + 1, bind_counter, 0);
 			#else
 				p51_log(A1_SEND, SGF22_F35_A1_COUNT - bind_counter + 1, bind_counter, 0);
 			#endif
 			F35_send_bind(0xA1);
 			#ifdef P51_DIAG_USB
-				// RX00/01/02/05 preserve V13's confirmation radio path.
-				// A1_SEND records a requested write; TX_DS is deliberately unobserved.
-				if(!p51_config.listen && !p51_config.stock_grid)
+				// RX00/01/02/05 preserve V13's confirmation radio-register writes. TX_DS of
+				// this A1 is read passively at the next callback (A1_TX_LATCHED).
+				if(!p51_config.listen && !p51_config.stock_grid && !p51_config.cold_a1)
 				{
+					p51_a1_unobserved = p51_config.a1_count - bind_counter + 1;
 					if(--bind_counter == 0) F35_start_flight();
 					return SGF22_F35_BIND_PERIOD;
+				}
+				if(p51_config.cold_a1)
+				{	// RX09: same A1 write and start time; one extra callback at +600 us
+					p51_a1_unobserved = p51_config.a1_count - bind_counter + 1;
+					--bind_counter;
+					F35_state = F35_CONFIRM_COLD_OFF;
+					return F35_TX_TIMEOUT_US;
 				}
 				--bind_counter;
 				F35_elapsed = F35_FIRST_POLL_US;
@@ -747,7 +960,9 @@ static uint16_t __attribute__((unused)) F35_callback()
 					return F35_POLL_US;
 				}
 				p51_log(A1_TX_TIMEOUT, p51_config.a1_count - bind_counter, F35_elapsed, 0);
-				XN297_SetTxRxMode(TXRX_OFF);
+				// No power-down: V13 never interrupts an A1. Completion is re-checked
+				// passively at the next callback.
+				p51_a1_unobserved = p51_config.a1_count - bind_counter;
 			}
 			else
 			{
@@ -779,12 +994,36 @@ static uint16_t __attribute__((unused)) F35_callback()
 						packet_in[0], p51_config.a1_count - bind_counter, 0);
 			}
 			else p51_log(A1_RX_TIMEOUT, p51_config.a1_count - bind_counter, F35_elapsed, 0);
+			// Return to V13's inter-A1 state (powered PTX standby) through power-down:
+			// never a direct PRX->PTX switch while CE is held active.
+			XN297_SetTxRxMode(TX_EN);
 			if(!bind_counter) F35_start_flight(); else F35_state = F35_CONFIRM_A1;
 			return SGF22_F35_BIND_PERIOD - F35_elapsed;
+		}
+
+		case F35_CONFIRM_COLD_OFF:
+		{	// RX09: observe completion 600 us after the A1 deadline; power down only after TX_DS
+			// so an unfinished transmission is never truncated.
+			const bool done = XN297_IsPacketSent();
+			p51_log(A1_TX_LATCHED, p51_a1_unobserved, done ? 1 : 0, F35_TX_TIMEOUT_US);
+			if(done)
+			{
+				XN297_SetTxRxMode(TXRX_OFF);
+				p51_a1_unobserved = 0;
+			}
+			if(!bind_counter) F35_start_flight(); else F35_state = F35_CONFIRM_A1;
+			return SGF22_F35_BIND_PERIOD - F35_TX_TIMEOUT_US;
 		}
 		#endif
 
 		case F35_FLIGHT_SEND:
+			#ifdef P51_DIAG_USB
+				if(p51_a1_unobserved)
+				{	// last A1: read before F35_send_control's TX_EN clears STATUS
+					p51_log(A1_TX_LATCHED, p51_a1_unobserved, XN297_IsPacketSent() ? 1 : 0, SGF22_F35_BIND_PERIOD);
+					p51_a1_unobserved = 0;
+				}
+			#endif
 			#ifdef SGF22_HUB_TELEMETRY
 				F35_telem_tick();
 			#endif
@@ -809,6 +1048,12 @@ static uint16_t __attribute__((unused)) F35_callback()
 
 uint16_t SGF22_callback()
 {
+	#ifdef P51_DIAG_USB
+		// Callback lateness: loop() adds the return value to OCR1A only after this callback returns,
+		// so OCR1A still holds the deadline that fired. Includes the TX_MAIN_PAUSE/tx_pause() path
+		// between the compare flag and this point (a few us). 2 register reads, 0.5 us ticks.
+		p51_note_callback((uint16_t)(TCNT1 - OCR1A));
+	#endif
 	if(sub_protocol == SGF22_F35)
 		return F35_callback();
 

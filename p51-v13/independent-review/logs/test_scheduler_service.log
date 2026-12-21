@@ -1,0 +1,13 @@
+test_backpressure_overflow_and_disabled (test_scheduler_service.SchedulerService.test_backpressure_overflow_and_disabled) ... ok
+test_bind_and_confirmation_have_service_opportunities (test_scheduler_service.SchedulerService.test_bind_and_confirmation_have_service_opportunities) ... ok
+test_burst_exceeds_sustained_service_and_overflows (test_scheduler_service.SchedulerService.test_burst_exceeds_sustained_service_and_overflows) ... ok
+test_guard_does_not_prove_unmeasured_runtime (test_scheduler_service.SchedulerService.test_guard_does_not_prove_unmeasured_runtime) ... ok
+test_host_disconnection_discards_and_recovers (test_scheduler_service.SchedulerService.test_host_disconnection_discards_and_recovers) ... ok
+test_reconnect_same_operational_sequence (test_scheduler_service.SchedulerService.test_reconnect_same_operational_sequence) ... ok
+test_short_backpressure_recovers (test_scheduler_service.SchedulerService.test_short_backpressure_recovers) ... ok
+test_sustained_operational_replies_drain (test_scheduler_service.SchedulerService.test_sustained_operational_replies_drain) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

@@ -4,8 +4,16 @@ import hashlib
 import json
 import subprocess
 import zipfile
+import os
+
+# DIY-Multiprotocol-TX-Module checkout containing commit 0030585a (Multi.txt provenance check).
+# Default: a sibling of the RC-Protocol-Lab checkout. Override with P51_MULTI_REPO=<path>.
 
 root = Path(__file__).resolve().parent
+MULTI_REPO = os.environ.get("P51_MULTI_REPO", str(root.parents[1] / "DIY-Multiprotocol-TX-Module"))
+if not Path(MULTI_REPO, ".git").exists():
+    raise SystemExit(f"verify_stage6: DIY-Multiprotocol-TX-Module checkout not found at {MULTI_REPO}; "
+                     "clone it there (needs commit 0030585a) or set P51_MULTI_REPO")
 kit = root / "contributor-kit"
 manifest = json.loads((kit / "firmware/configurable.json").read_text())
 provenance = json.loads((kit / "BUILD_PROVENANCE.json").read_text())
@@ -25,7 +33,7 @@ for folder, entries in ((root / "buildsrc/Multiprotocol", provenance["source_fil
         if b"\r" not in raw and hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest() == digest:
             continue
         if name == "Multi.txt":
-            upstream = subprocess.check_output(["git", "-C", str(root.parents[1] / "DIY-Multiprotocol-TX-Module"),
+            upstream = subprocess.check_output(["git", "-C", MULTI_REPO,
                                                 "show", "0030585a:Multiprotocol/Multi.txt"])
             assert hashlib.sha256(upstream).hexdigest() == digest, name
             assert upstream.replace(b"\r\n", b"\n") == raw, name
