@@ -40,6 +40,22 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## Checkpoint closed (2026-12-21, 12:56 request)
+
+- **`CONTROL_PROTOCOL.md` §1.1** describes c3x's connection semantics:
+  - connection boundaries (DTR rise; observed absence, including bus reset);
+  - exact stale discard;
+  - revocation and command ownership;
+  - `NEED_HELLO`;
+  - reply isolation (r2);
+  - the logger boundary (r5);
+  - the residual and assumption H1.
+- **Logger investigation:** under r4 a fast reconnect gave the new host a fragment of the old P line and no `SESSION` marker (observed, E1/E2). That is evidence integrity, not control safety.
+- **c3x r5** `84c3d567…` (TI: `3ac65b87…`) fixes it as a separate revision. r4 `8ee0df35…` is preserved. The tool's c3x stages now gate on r5.
+- **Combined regression on committed tree `d84e127`: 37/37 suites PASS.** This includes `run_all`, the hosted suites, the contracts, the review manifests, the c3x core corpus, the c3x differential, `dtr_race`, `reconnect_latch_c3x` and `c3x_adversarial` (r5, with r1 and r4 negative controls).
+- **Validation package** `26fc2a93ef415eb4e6393e5d7914dbcf6cf3541a1f1ab8beceaf3ccb1bcb962c` (569,706 B).
+- All of this is **author verification**. Independent acceptance is still required (`review-packages/`).
+
 ## PR #6 (Grok, hosted Phase 2): NOT integrated (operator, 12:38)
 
 - An independent review reproduced **six defects**: job recovery, stale worker results, backup integrity, storage enforcement, user authorization, and Docker Compose startup. Grok is assigned the corrections.
@@ -48,7 +64,7 @@
   2. review each fix and keep a negative test for it;
   3. run the hosted suites, `contracts/test_contracts.py` and the full combined regression;
   4. verify that no takeover firmware work or evidence regressed: reference hashes, `run_all.sh`, review manifests (`tools/build_review_packages.py --check`), and the USBCTL2/c3x gates.
-- Phase 2 is not integrated until the corrected branch passes that review. PR #5 integration stays as accepted.
+- Phase 2 is not integrated until the corrected branch passes that review. (12:56) Follow-up review: Compose CI fails; API/worker separation incomplete; backup hardening gaps; storage configuration discrepancy. Integration also requires **actual Compose CI** passing on the corrected commit. PR #5 integration stays as accepted.
 
 ## Coordination and review packages (2026-12-21)
 
@@ -154,7 +170,7 @@ The independent review's first statement, "the GUI does not use the protocol", w
 
 | File | SHA-256 | Bytes | Verified |
 |---|---|---:|---|
-| `dist/P51-Hardware-Validation-Package.zip` | `1133230e5d44a73a19c34cf2e763f91ed753ab64f802926714500ed4217c28b9` | 569,574 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
+| `dist/P51-Hardware-Validation-Package.zip` | `26fc2a93ef415eb4e6393e5d7914dbcf6cf3541a1f1ab8beceaf3ccb1bcb962c` | 569,706 | 34 files incl. the three TI images; manifest verifies; extracted self-test of all five stages PASS (Linux) |
 | `dist/RC-Protocol-Lab-GUI-review.zip` | `21efe3768aebca7bbbab01b6336119fee33ec1ff4e2af1ca27a3c4e2c9f64ffe` | 16,285,733 | PR #5 integrated (hosted lab + review fixes); 2,283 entries; deterministic; extracted package test PASS (2,282 authenticated files, Linux) |
 | `hopdiag-usb-audit/host/Run-Validation.ps1` | `9b19a81601bdb08d7c7802457951eacd3d82555a30ed1eabbe1f790d0420158d` | | not run: no PowerShell here; its stage/hash table is tested against the tool and images |
 | `dist/SUPERSEDED_FOR_HARDWARE.md` | | | lists superseded and replacement hashes |
