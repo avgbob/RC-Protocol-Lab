@@ -28,7 +28,7 @@ class Base(unittest.TestCase):
 class Identity(Base):
     def test_ack_fields_and_checksum(self):
         a = self.c("PING")
-        self.assertEqual((a["seq"], a["ok"], a["code"], a["fw"], a["exp"]), (1, True, "PING", "p51r2c1", "RX00"))
+        self.assertEqual((a["seq"], a["ok"], a["code"], a["fw"], a["exp"]), (1, True, "PING", "p51r2c2", "RX00"))   # c2: new identity; c1 (510b8ec1) is superseded
         self.assertEqual(a["cfg"], self.f.hash(0)); self.assertIn("s", a); self.assertIn("e", a)
 
     def test_caps_and_verbs(self):
@@ -154,10 +154,117 @@ class Revocation(Base):
         self.assertFalse(self.f.st("armed")); self.assertEqual(self.f.st("override"), 255)
 
 
+class C2Corrections(Base):
+    """Independent regressions for IV-F001/F002/F003/F012 and the bind case, in the firmware core with the c2 glue.
+    pass_() is what compiled loop() does per idle pass: TWO service calls, then Update_All's restart (IV-F009)."""
+
+    def pass_(self, t=None):
+        if t is not None: self.f.at(t)
+        out = self.f.service() + self.f.service()
+        if self.f.L.h_flag(): self.f.init()
+        return out
+
+    def validated(self, p="RX04"):
+        self.armed(); self.c(f"SET preset {p}"); v = self.c("VALIDATE"); return v["code"].rsplit("_", 1)[1]
+
+    def test_F001_revocation_in_same_pass_withdraws_restart(self):
+        for rev in ("STOP", "DISARM", "HELLO"):
+            with self.subTest(rev):
+                self.setUp(); h = self.validated(); r0 = self.f.L.h_restarts(); e0 = self.f.st("active")
+                self.n += 1; raw = frame(f"{self.n} APPLY {h}") + "\n" + frame(f"{self.n + 1} {rev}") + "\n"; self.n += 1
+                self.f.L.h_feed(raw.encode("latin-1"), len(raw))
+                self.pass_(); self.pass_(); self.pass_()
+                self.assertFalse(self.f.L.h_flag()); self.assertEqual(self.f.st("active"), e0)
+                self.assertGreaterEqual(self.f.L.h_withdrawn(), 1)
+
+    def test_F001_apply_alone_still_restarts_once(self):
+        h = self.validated(); r0 = self.f.L.h_restarts()
+        self.c(f"APPLY {h}"); self.pass_(); self.pass_()
+        self.assertEqual(self.f.st("active"), 4); self.assertEqual(self.f.L.h_restarts() - r0, 1)
+
+    def test_F001_radio_restart_never_withdrawn(self):
+        # a radio request is raised and consumed inside Update_All: the control glue never sees it pending
+        h = self.validated(); self.c(f"APPLY {h}")
+        self.f.L.h_radio_restart(); self.f.init()          # radio model change consumed together with ours
+        self.pass_(); self.assertFalse(self.f.L.h_flag()); self.assertEqual(self.f.L.h_withdrawn(), 0)
+
+    def test_F002_out_of_scope_refused_and_never_restarted(self):
+        self.f.set(scope=0); self.c("HELLO")
+        a = self.c("ARM n1 60 PMRF"); self.assertEqual((a["ok"], a["code"]), (False, "NOT_P51"))
+        r0 = self.f.L.h_restarts()
+        for t in range(10): self.pass_(2000 + t * 10)
+        self.assertEqual(self.f.L.h_restarts(), r0)
+
+    def test_F002_scope_loss_while_armed_revokes_and_stops_storm(self):
+        h = self.validated(); self.c(f"APPLY {h}"); self.pass_(); self.assertEqual(self.f.st("active"), 4)
+        self.f.set(scope=0); self.f.L.h_radio_restart(); self.f.init()   # radio switched to another protocol
+        r0 = self.f.L.h_restarts(); out = ""
+        for t in range(50): out += self.pass_(5000 + t * 10)
+        self.assertEqual(self.f.L.h_restarts(), r0)                         # c1: one restart per pass
+        self.assertIn("REVOKED_SCOPE", out); self.assertFalse(self.f.st("armed"))
+
+    def test_F003_replay_has_current_fields(self):
+        h = self.validated(); self.n += 1; s = self.n
+        a = fields(self.f.cmd(f"{s} APPLY {h}")); self.pass_(); self.pass_()
+        b = fields(self.f.cmd(f"{s} APPLY {h}")); st = self.c("STATUS")
+        self.assertEqual(b["code"], "APPLIED_RX04;rep=1")
+        for k in ("exp", "cfg", "e"): self.assertEqual(b[k], st[k], k)
+        self.assertNotEqual(a["e"], b["e"])
+
+    def test_F003_readonly_retransmission_is_fresh(self):
+        # The SAME line twice in a row (a true retransmission), with a radio-side change in between: the second
+        # STATUS must be re-executed (fresh content, current epoch), not replayed.
+        self.armed(); self.n += 1; s = self.n
+        a = fields(self.f.cmd(f"{s} STATUS"))
+        self.f.L.h_radio_restart(); self.f.init()                     # radio restart: new epoch, no host command
+        b = fields(self.f.cmd(f"{s} STATUS"))
+        self.assertNotIn("rep=1", b["code"]); self.assertNotEqual(a["e"], b["e"]); self.assertEqual(self.f.st("lines"), 4)   # HELLO, ARM, STATUS, STATUS
+
+    def test_F012_queued_input_discarded_after_reconnect(self):
+        self.armed(); self.c("STOP")
+        raw = frame(f"{self.n + 1} ARM n2 60 PMRF") + "\n"; self.f.L.h_feed(raw.encode(), len(raw))
+        self.f.set(host=0); self.pass_(); self.f.set(host=1)
+        out = "".join(self.pass_() for _ in range(3))
+        self.assertNotIn("ARMED", out); self.assertFalse(self.f.st("armed"))
+        self.assertIn("SESSION", self.f.cmd(f"{self.n + 5} HELLO"))         # the new host works normally
+
+    def test_F012_new_host_first_line_not_discarded(self):
+        # the reconnect race found by the IV differential: a new host's first line, written right after it attaches,
+        # must execute (stale bytes were drained while no host was attached)
+        raw = frame(f"{self.n + 1} PING") + "\n"; self.f.L.h_feed(raw.encode(), len(raw))
+        self.f.set(host=0); self.pass_(); self.f.set(host=1)
+        raw = frame("1 HELLO") + "\n" + frame("2 CAPS") + "\n"; self.f.L.h_feed(raw.encode(), len(raw))
+        out = "".join(self.pass_() for _ in range(3))
+        self.assertIn("SESSION", out); self.assertIn("CAPS;p=1", out); self.assertNotIn("PING,", out)
+
+    def test_bind_after_apply_radio_wins(self):
+        h = self.validated(); self.c(f"APPLY {h}")
+        self.f.set(bind=1); self.f.L.h_radio_restart()
+        a = self.f.init()                                                     # the radio's bind restart
+        self.assertEqual(a, 0); out = self.pass_()
+        self.assertIn("REVOKED_BIND", out); self.assertFalse(self.f.st("armed")); self.assertFalse(self.f.L.h_flag())
+
+    def test_receiver_change_lease_stop_reconnect(self):
+        for case in ("rx", "lease", "stop", "usb"):
+            with self.subTest(case):
+                self.setUp(); h = self.validated(); self.c(f"APPLY {h}"); self.pass_(); self.assertEqual(self.f.st("active"), 4)
+                if case == "rx": self.f.set(tx=7)
+                if case == "stop": self.c("STOP")
+                if case == "usb": self.f.set(host=0)
+                t0 = self.f.t
+                for k in range(80 if case == "lease" else 3): self.pass_(t0 + 1000 * (k + 1) if case == "lease" else t0 + 10 * (k + 1))
+                if case == "usb": self.f.set(host=1); self.pass_()
+                if case == "rx": self.f.L.h_radio_restart(); self.f.init(); self.pass_()
+                self.assertFalse(self.f.st("armed")); self.assertNotEqual(self.f.st("active"), 4, case)
+
+
 class Transport(Base):
     def test_retransmission_replays_without_reexecution(self):
-        self.armed(); a = self.f.cmd(f"{self.n + 1} SET preset RX04"); b = self.f.cmd(f"{self.n + 1} SET preset RX04")
-        self.assertEqual(a, b); self.assertEqual(self.f.st("lines"), 4)
+        # Contract change c2 (IV-F003): the replay carries the original code plus ";rep=1" and CURRENT state fields.
+        # The c1 assertion a == b (byte-identical replay) was the defect itself, so it is replaced.
+        self.armed(); a = fields(self.f.cmd(f"{self.n + 1} SET preset RX04")); b = fields(self.f.cmd(f"{self.n + 1} SET preset RX04"))
+        self.assertEqual(b["code"], a["code"] + ";rep=1"); self.assertEqual(b["ok"], a["ok"]); self.assertEqual(self.f.st("lines"), 4)
+        self.assertEqual(self.f.st("requested"), 4)
 
     def test_reused_seq_different_text(self):
         self.c("PING"); a = fields(self.f.cmd(f"{self.n} CAPS")); self.assertEqual(a["code"], "SEQ_REUSED"); self.assertFalse(a["ok"])
@@ -203,7 +310,7 @@ class Transport(Base):
 
 def write_vectors(path):
     f = FW(); out = []
-    script = [(1000, "1 HELLO"), (1000, "2 CAPS"), (1000, f"3 ARM n1 60 {PRE}"), (1000, "4 SET preset RX04"), (1000, "5 VALIDATE"),
+    script = [(1000, "1 HELLO"), (1000, "2 CAPS"), (1000, f"3 ARM n1 60 {PRE}"), (1000, "4 SET preset RX04"), (1000, "4 SET preset RX04"), (1000, "5 VALIDATE"),
               (1000, f"6 APPLY {f.hash(4)}"), ("init", None), (1100, "7 STATUS"), (1100, "7 STATUS"), (1100, "7 PING"),
               (1200, "8 BIND 1"), (1200, "9 STOP"), ("init", None), (1300, "10 STATUS"), (1300, "raw:11 PING*00")]
     for t, b in script:

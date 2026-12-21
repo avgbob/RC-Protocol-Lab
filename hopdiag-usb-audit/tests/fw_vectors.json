@@ -6,42 +6,49 @@
    "t_ms": 1000,
    "in": "1 HELLO*53",
    "out": [
-    "Z,1,OK,SESSION,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*3A"
+    "Z,1,OK,SESSION,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*39"
    ]
   },
   {
    "t_ms": 1000,
    "in": "2 CAPS*13",
    "out": [
-    "Z,2,OK,CAPS;p=1;pr=0-9;lm=120;lk=2000,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*36"
+    "Z,2,OK,CAPS;p=1;pr=0-9;lm=120;lk=2000,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*35"
    ]
   },
   {
    "t_ms": 1000,
    "in": "3 ARM n1 60 PMRF*3D",
    "out": [
-    "Z,3,OK,ARMED_60,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*60"
+    "Z,3,OK,ARMED_60,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*63"
    ]
   },
   {
    "t_ms": 1000,
    "in": "4 SET preset RX04*5D",
    "out": [
-    "Z,4,OK,REQUESTED_RX04,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*60"
+    "Z,4,OK,REQUESTED_RX04,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*63"
+   ]
+  },
+  {
+   "t_ms": 1000,
+   "in": "4 SET preset RX04*5D",
+   "out": [
+    "Z,4,OK,REQUESTED_RX04;rep=1,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*33"
    ]
   },
   {
    "t_ms": 1000,
    "in": "5 VALIDATE*13",
    "out": [
-    "Z,5,OK,PENDING_RX04_8ac7be0a,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*6A"
+    "Z,5,OK,PENDING_RX04_8ac7be0a,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*69"
    ]
   },
   {
    "t_ms": 1000,
    "in": "6 APPLY 8ac7be0a*39",
    "out": [
-    "Z,6,OK,APPLIED_RX04,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=1*77"
+    "Z,6,OK,APPLIED_RX04,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=1*74"
    ]
   },
   {
@@ -51,35 +58,35 @@
    "t_ms": 1100,
    "in": "7 STATUS*03",
    "out": [
-    "Z,7,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX04;eff=RX04;arm=1;lease=60;opt=2;rst=0,fw=p51r2c1,exp=RX04,cfg=8ac7be0a,s=1,e=2*39"
+    "Z,7,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX04;eff=RX04;arm=1;lease=60;opt=2;rst=0,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*3A"
    ]
   },
   {
    "t_ms": 1100,
    "in": "7 STATUS*03",
    "out": [
-    "Z,7,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX04;eff=RX04;arm=1;lease=60;opt=2;rst=0,fw=p51r2c1,exp=RX04,cfg=8ac7be0a,s=1,e=2*39"
+    "Z,7,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX04;eff=RX04;arm=1;lease=60;opt=2;rst=0,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*3A"
    ]
   },
   {
    "t_ms": 1100,
    "in": "7 PING*07",
    "out": [
-    "Z,7,ERR,SEQ_REUSED,fw=p51r2c1,exp=RX04,cfg=8ac7be0a,s=1,e=2*25"
+    "Z,7,ERR,SEQ_REUSED,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*26"
    ]
   },
   {
    "t_ms": 1200,
    "in": "8 BIND 1*08",
    "out": [
-    "Z,8,ERR,UNSUPPORTED,fw=p51r2c1,exp=RX04,cfg=8ac7be0a,s=1,e=2*77"
+    "Z,8,ERR,UNSUPPORTED,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*74"
    ]
   },
   {
    "t_ms": 1200,
    "in": "9 STOP*01",
    "out": [
-    "Z,9,OK,STOPPED,fw=p51r2c1,exp=RX04,cfg=8ac7be0a,s=1,e=2*2B"
+    "Z,9,OK,STOPPED,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*28"
    ]
   },
   {
@@ -89,14 +96,14 @@
    "t_ms": 1300,
    "in": "10 STATUS*35",
    "out": [
-    "Z,10,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=3*34"
+    "Z,10,OK,STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=3*37"
    ]
   },
   {
    "t_ms": 1300,
    "in": "11 PING*00",
    "out": [
-    "Z,11,ERR,BAD_CHECKSUM,fw=p51r2c1,exp=RX00,cfg=fb75353a,s=1,e=3*03"
+    "Z,11,ERR,BAD_CHECKSUM,fw=p51r2c2,exp=RX00,cfg=fb75353a,s=1,e=3*00"
    ]
   }
  ]

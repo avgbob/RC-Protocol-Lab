@@ -14,8 +14,10 @@ NPRESET = 10
 NOSEL = 0xFF
 LINE_MAX = 63
 READ_MAX = 64
-FW_ID = "p51r2c1"
-WHY = ["NONE", "STOP", "DISARM", "HELLO", "LEASE", "LINK", "OPTION", "USB", "TX", "BIND"]
+FW_ID = "p51r2c2"          # c2: IV-F001/F002/F003/F012 corrected; c1 superseded
+WHY = ["NONE", "STOP", "DISARM", "HELLO", "LEASE", "LINK", "OPTION", "USB", "TX", "BIND", "SCOPE"]
+CODE_MAX = 47              # S.code / S.last_code hold 47 characters
+READONLY = ("PING", "STATUS", "CAPS", "VERBS")
 # R2 p51_configs: high, low, a1_count, listen, stock_grid, reconnect, cold_a1
 PRESETS = [(0x08, 0x14, 14, 0, 0, 0, 0), (0x09, 0x13, 14, 0, 0, 0, 0), (0x09, 0x13, 28, 0, 0, 0, 0), (0x09, 0x13, 28, 1, 0, 0, 0),
            (0x09, 0x13, 28, 1, 1, 0, 0), (0x41, 0x0F, 14, 0, 0, 0, 0), (0x41, 0x0F, 28, 1, 1, 0, 0), (0x09, 0x13, 0, 0, 0, 1, 0),
@@ -45,12 +47,14 @@ def frame(body):
 
 
 class Module:
-    """Environment inputs are attributes (option, edgetx, binding, host, epoch, now); feed() queues USB bytes;
+    """Environment inputs are attributes (option, edgetx, binding, host, in_scope, epoch, now); feed() queues USB bytes;
     service() is one glue service call and returns the reply text taken by the host; protocol_init() is the
     firmware's protocol restart."""
 
     def __init__(self):
         self.option, self.edgetx, self.binding, self.host, self.epoch, self.now = 2, 0, False, True, 1, 1000
+        self.in_scope = True       # the radio selected SGF22/F35 (c2)
+        self.withdrawn = 0
         self.inbuf = b""; self.flag = False
         self.reset()
         self.init_preset(self.edgetx, False)
@@ -58,7 +62,8 @@ class Module:
     def reset(self):
         self.armed = False; self.lease_end = self.last_rx = 0; self.nonce = ""; self.armed_tx = 0
         self.requested = self.pending = self.override = self.active = NOSEL; self.pending_hash = 0; self.restart_req = False
-        self.session = 0; self.have_last = False; self.last_seq = 0; self.last_hash = 0; self.last_ack = ""
+        self.session = 0; self.have_last = False; self.last_seq = 0; self.last_hash = 0; self.last_ok = False; self.last_code = ""
+        self.code = ""; self.code_ok = False; self.flushed = 0
         self.inl = bytearray(); self.in_over = False; self.out = ""; self.note = 0
 
     # ---- firmware entry points
@@ -78,6 +83,8 @@ class Module:
 
     def protocol_init(self):
         self.flag = False; self.epoch += 1
+        if not self.in_scope:
+            return None                # another protocol: its init never consults the presets
         return self.init_preset(self.edgetx, self.binding)
 
     def feed(self, data):
@@ -85,7 +92,12 @@ class Module:
 
     def service(self, drain=True):
         self.poll()
-        if self.restart_req and not self.flag:
+        # glue (c2): this model's flag is only ever raised here (radio requests are raised and consumed inside one
+        # Update_All, outside any service call), so a pending flag no longer needed is withdrawn (IV-F001); it is
+        # never raised out of scope (IV-F002)
+        if self.flag and not self.restart_req:
+            self.flag = False; self.withdrawn += 1
+        if self.restart_req and not self.flag and self.in_scope:
             self.flag = True
         if not self.host:
             self.out = ""; return ""
@@ -96,6 +108,7 @@ class Module:
 
     # ---- internals (mirror P51_usb_control.h)
     def ack(self, seq, ok, code):
+        self.code = code[:CODE_MAX]; self.code_ok = ok
         a = self.active if self.active != NOSEL else self.edgetx
         body = (f"Z,{seq},{'OK' if ok else 'ERR'},{code},fw={FW_ID},exp=RX{a:02d},cfg={cfg_hash(a):08x},"
                 f"s={self.session & 0xFFFF},e={self.epoch & 0xFFFF}")
@@ -138,6 +151,7 @@ class Module:
         if v == "HELLO": self.revoke(3); self.session = (self.session + 1) & 0xFFFF; return self.ack(seq, True, "SESSION")
         if v in ("BIND", "LOG", "EXP", "PARAM"): return self.ack(seq, False, "UNSUPPORTED")
         if self.option != OPTION_PERMIT: return self.ack(seq, False, "OPTION_NOT_PERMIT")
+        if not self.in_scope: return self.ack(seq, False, "NOT_P51")
         if v == "ARM":
             lease = self.num(t[2], 0, 100000) if nt == 4 else None
             if nt != 4 or not 1 <= len(t[1]) <= 8 or lease is None: return self.ack(seq, False, "SYNTAX")
@@ -187,21 +201,26 @@ class Module:
         if not seq or len(t) < 2 or len(t) > 5: return self.ack(seq, False, "SYNTAX")
         idem = t[1] in ("STOP", "HELLO")
         if not idem and self.have_last and seq == self.last_seq:
-            if h == self.last_hash: self.out = self.last_ack
-            else: self.ack(seq, False, "SEQ_REUSED")
-            return
+            if h != self.last_hash: return self.ack(seq, False, "SEQ_REUSED")
+            if t[1] not in READONLY:
+                self.ack(seq, self.last_ok, (self.last_code + ";rep=1")[:55]); self.last_rx = now; return
         self.last_rx = now
         self.execute(seq, t[1:], now)
-        self.have_last = True; self.last_seq = seq; self.last_hash = h; self.last_ack = self.out
+        self.have_last = True; self.last_seq = seq; self.last_hash = h; self.last_ok = self.code_ok; self.last_code = self.code
         if t[1] == "HELLO": self.have_last = False
 
     def tick(self, now):
         if not self.host:
             if self.armed or self.override != NOSEL: self.revoke(7)
-            self.inl = bytearray(); self.in_over = False; return
+            self.inl = bytearray(); self.in_over = False
+            k = min(READ_MAX, len(self.inbuf)); self.inbuf = self.inbuf[k:]; self.flushed += k   # c2: stale input
+            return
         if self.option != OPTION_PERMIT:
             if self.armed or self.override != NOSEL or self.requested != NOSEL: self.revoke(6)
             return
+        if not self.in_scope:
+            if self.armed or self.override != NOSEL or self.requested != NOSEL or self.pending != NOSEL: self.revoke(10)
+            self.restart_req = False; return
         if self.armed and self.edgetx != self.armed_tx: return self.revoke(8)
         if self.armed and ((now - self.lease_end) & 0xFFFFFFFF) < 0x80000000: return self.revoke(4)
         if self.armed and ((now - self.last_rx) & 0xFFFFFFFF) > LINK_MS: return self.revoke(5)
@@ -213,7 +232,7 @@ class Module:
         if self.out: return False
         if self.note:
             n, self.note = self.note, 0
-            self.ack(0, True, f"REVOKED_{WHY[n] if n < 10 else 'NONE'}"); return True
+            self.ack(0, True, f"REVOKED_{WHY[n] if n < len(WHY) else 'NONE'}"); return True
         n = 0; worked = False
         while n < READ_MAX and self.inbuf:
             c = self.inbuf[0]; self.inbuf = self.inbuf[1:]; n += 1; worked = True

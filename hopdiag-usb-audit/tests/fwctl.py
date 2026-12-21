@@ -32,8 +32,8 @@ class FW:
     def __init__(self):
         self.L = lib(); self.L.h_reset(); self.t = 1000; self.buf = ctypes.create_string_buffer(4096)
 
-    def set(self, option=2, tx=0, bind=0, host=1):
-        self.L.h_set(option, tx, bind, host)
+    def set(self, option=2, tx=0, bind=0, host=1, scope=1):
+        self.L.h_set(option, tx, bind, host); self.L.h_scope(scope)
 
     def at(self, t):
         self.t = t; self.L.h_time(t)

@@ -101,13 +101,15 @@ static uint8_t p51_a1_unobserved;
 // preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
-#define P51CTL_FW_ID "p51r2c1"
+#define P51CTL_FW_ID "p51r2c2"   // c2: IV-F001/F002/F003/F012 corrected (c1 = 510b8ec1, superseded)
 static uint32_t p51ctl_now_ms() { return millis(); }
 static uint8_t p51ctl_option() { return option; }
 static uint8_t p51ctl_edgetx_preset() { return RX_num; }
 static bool p51ctl_binding() { return IS_BIND_IN_PROGRESS; }
 static bool p51ctl_host_present() { return Serial; }
+static bool p51ctl_in_scope() { return protocol == PROTO_SGF22 && sub_protocol == SGF22_F35; }
 static int p51ctl_read_byte() { if(!Serial || !usb_cdcacm_data_available()) return -1; uint8_t c; usb_cdcacm_rx(&c, 1); return c; }
+static int p51ctl_discard_byte() { if(!usb_cdcacm_data_available()) return -1; uint8_t c; usb_cdcacm_rx(&c, 1); return c; }
 static bool p51ctl_preset_row(uint8_t i, uint8_t row[7])
 {
 	if(i >= sizeof(p51_configs) / sizeof(p51_configs[0])) return false;
@@ -118,7 +120,8 @@ static bool p51ctl_preset_row(uint8_t i, uint8_t row[7])
 static uint16_t p51ctl_epoch() { return p51_epoch; }
 #include "P51_usb_control.h"
 static bool p51ctl_ready;
-static uint32_t p51ctl_restart_count;
+static uint32_t p51ctl_restart_count, p51ctl_withdrawn_count;
+static bool p51ctl_raised;   // the pending CHANGE_PROTOCOL_FLAG was raised by this code (c2, IV-F001)
 static void p51ctl_ensure() { if(!p51ctl_ready) { p51ctl::init(); p51ctl_ready = true; } }
 #endif
 // EdgeTX SGF22 option 0 records; option 1 suppresses event recording.
@@ -199,7 +202,15 @@ static uint8_t p51_ctl_service()
 	const bool had_reply = p51ctl::S.out_len;
 	uint8_t r = p51ctl::poll() ? 1 : 0;
 	if(!had_reply && p51ctl::S.out_len) r = 2;   // a reply was formatted in this call: skip the logger too (one formatting per call)
-	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on) { CHANGE_PROTOCOL_FLAG_on; ++p51ctl_restart_count; }
+	// c2, IV-F001. Invariant (Multiprotocol.ino, serial mode): every radio-side restart request is raised AND consumed
+	// inside one Update_All() call (update_serial_data / BIND_CH, then protocol_init at its end, with no early return).
+	// So a CHANGE_PROTOCOL_FLAG still pending when this service runs was raised here. When control no longer needs
+	// it (STOP, DISARM, HELLO, a revocation before the restart ran), it is withdrawn: no restart happens.
+	// takeover/verification/test_restart_invariant.py fails if another raising site appears.
+	if(p51ctl_raised && !IS_CHANGE_PROTOCOL_FLAG_on) p51ctl_raised = false;            // protocol_init consumed it
+	if(p51ctl_raised && !p51ctl::S.restart_req) { CHANGE_PROTOCOL_FLAG_off; p51ctl_raised = false; ++p51ctl_withdrawn_count; }
+	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on && p51ctl_in_scope())   // c2, IV-F002: never out of scope
+	{ CHANGE_PROTOCOL_FLAG_on; p51ctl_raised = true; ++p51ctl_restart_count; }
 	if(!Serial) { p51ctl::out_drop(); return r == 2 ? 1 : r; }
 	const char *p;
 	const uint8_t avail = p51ctl::out_avail(p);
