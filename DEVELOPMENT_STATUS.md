@@ -15,7 +15,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
-- Add evidence-driven conditional guidance, stronger live serial tests, broader generic research views, and Windows runtime verification.
+- Priority changed to optional computer-controlled P51 diagnostic mode. `COMPUTER_CONTROL_REUSE_AUDIT.md` records recovered HOPDIAG and R2 components. Next: establish a safe state boundary and build capability, then implement the narrow control command set and simulator.
 
 ## Tests
 
@@ -32,6 +32,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Windows execution has not been tested. The ZIP requires an existing Python 3 installation but no manual pip installation.
 - The P51 workflow tracks step state but does not yet select conditional next experiments from evidence.
 - Live USB capture has no hardware validation from this workspace.
+- Computer control is research and development only at this checkpoint; no computer-control firmware or flashable artifact exists yet.
 
 ## Resume
 
