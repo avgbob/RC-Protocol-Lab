@@ -1,0 +1,26 @@
+{
+  "format": "p51-computer-control-parameter-roadmap/1",
+  "status": "design only; these 11 parameters are not accepted by the current P51_CTRL_1 firmware",
+  "source_evidence": "claude/p51-r2-a0-timer-research@4e31491162ae7a0c0d60974015f3f20cc3dedd89:p51-v13/contributor-r2-run/SGF22_INIT_EVIDENCE.md",
+  "compiled_source_reference": "p51-v13/computer-control-bench/BENCH_PROVENANCE.json; p51-v13/buildsrc/Multiprotocol/SGF22_nrf24l01.ino",
+  "hop_semantics": "op_first_hop_index is independent of op_counter_start. Compute offset=(op_first_hop_index-((op_counter_start>>1)&3))&3 and use ((packet_count>>1)+offset)&3 on every operational packet. The offset persists for the entire operation, preserving cyclic traversal. No 0x26 default is implied.",
+  "apply_semantics": "validate complete set; accept only with RF off at a new experiment boundary; apply all fields together before the existing F35_init path; ACK only after effective readback and an EXPERIMENT record with firmware id, experiment id, full config and SHA-256 config hash",
+  "parameters": {
+    "op_counter_start": {"min": 0, "max": 119, "r2_default": 0},
+    "op_first_hop_index": {"min": 0, "max": 3, "r2_default": 0},
+    "op_seq_flag_initial": {"min": 0, "max": 1, "r2_default": 1},
+    "op_start_delay_us": {"min": 0, "max": 50000, "r2_default_bind": 15910, "r2_default_reconnect": null, "reference": "last A1 TX start to first operational TX start"},
+    "op_slot_us": {"min": 3960, "max": 3990, "r2_default": 3970},
+    "a1_count": {"min": 1, "max": 40, "r2_defaults_by_rx": [14, 14, 28, 28, 28, 14, 28, 0, 0, 14]},
+    "post_ack_extra_a0": {"min": 0, "max": 4, "r2_defaults_by_rx": [0, 0, 0, 0, 2, 0, 2, 0, 0, 0]},
+    "a1_on_a0_grid": {"min": 0, "max": 1, "r2_defaults_by_rx": [0, 0, 0, 0, 1, 0, 1, 0, 0, 0]},
+    "a1_listen_window_us": {"min": 0, "max": 1500, "r2_defaults_by_rx": [0, 0, 0, 700, 700, 0, 700, 0, 0, 0]},
+    "inter_a1_power_down": {"min": 0, "max": 1, "r2_defaults_by_rx": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
+    "bind_identity": {"format": "six uppercase hex digits", "r2_defaults_by_rx": ["080014", "090013", "090013", "090013", "090013", "41000F", "41000F", "090013", "080014", "080014"]}
+  },
+  "incompatible": [
+    "RX07/RX08 reconnect presets have no A1 or post-ACK A0 phase; A1-related overrides are invalid unless the preset is changed to a bind preset",
+    "inter_a1_power_down and a1_listen_window_us > 0 are not validated together and must be rejected in the first implementation",
+    "op_start_delay_us has no last-A1 reference in reconnect presets"
+  ]
+}

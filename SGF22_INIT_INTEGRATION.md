@@ -1,0 +1,11 @@
+# SGF22 initialization evidence integration
+
+Recovered `SGF22_INIT_EVIDENCE.md` verbatim from Claude commit `4e31491162ae7a0c0d60974015f3f20cc3dedd89` (SHA-256 `e5a175b53abce76823b0bbbf87e5c52c5ad1e08e1addabf458b6188cd686b1e6`). It is source-derived family evidence, **not** a measured P51 first-hop or receiver model. The upstream SGF22 `0x26` preset is not a P51 default.
+
+`p51-v13/computer-control-bench/PARAMETER_ROADMAP.json` defines all 11 proposed fields with ranges, actual R2 defaults by RX preset, atomic boundary behavior, incompatibilities, configuration hash and experiment-record requirements. The current `P51_CTRL_1` firmware implements only the previously documented narrow RX/Option/bind control. It rejects all additional parameter commands. The GUI must not offer the roadmap fields as live controls until firmware and readback tests implement them.
+
+Actual R2 source differs from a single V13 default: `p51_configs` sets 14 or 28 A1s, 2 post-ACK A0s for RX04/06, 700 µs A1 listening for RX03/04/06, power-down for RX09, and reconnect with no A1 for RX07/08. `F35_start_flight` resets counter to 0 and first hop index 0 for all active presets; `F35_seq_high` starts true; the slot is 3,970 µs. The last-A1-to-first-operational scheduled interval is 15,910 µs for bind paths; reconnect has no last A1. These are source predictions, not measured IRX4 timing.
+
+Recovered receiver-model sources: `research/F35_V11_V13_RECOVERY_REANALYSIS_20261217/scripts/rxmodel.py` models an F35 receiver holding its prior channel until T0 and scanning the four-channel cycle with dwell D; `EVIDENCE_MATRIX.md` reports fitted T0≈41.7 ms and D≈39.7 ms, with 404/519 exact first-catch predictions in the retain-one trials. `hopdiag-ng/host/hypotheses/family_models.py` predicts identity/address and hop membership from MULTI source but does not model receiver initialization or first-hop acquisition. None is a validated P51 receiver model. They may motivate discriminating captures, never automatic P51 conclusions.
+
+Claude's independent historical USB firmware regression audit is pending. No historical USB code from that audit is incorporated here, and the 11-parameter firmware extension is deferred until its command/normal-mode findings are available.

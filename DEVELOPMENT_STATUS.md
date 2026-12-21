@@ -21,6 +21,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Preserved the 66,696-byte control image, SHA-256 `769b51ad3050e33961a95fe9152ebd61fd82e4c7d939bc17922f4018f503a4db`, with source commit `b57e3c6`, pinned build log/map/provenance and checklist. Two builds matched; disabling control reproduced the original R2 image byte-for-byte. This is bench-only and not flash-approved.
 - Recovered Claude's `2aa1463` P51 transition study verbatim and corrected its experiment definition for workload, 75% two-receiver blindness, unvalidated clock alignment, observed-vs-transmitted packets and adaptive stopping. All 11 listed concrete commands pass the unchanged receive-only allowlist.
 
+- Recovered Claude SGF22 initialization evidence at `4e31491`, preserved its verbatim note, verified R2 preset defaults against `SGF22_nrf24l01.ino`, and documented the 11-parameter atomic control roadmap. This is design only; current control firmware does not accept those fields. Recovered F35 source-derived receiver model; it is not P51 validated.
+
 ## Current work
 
 - Integrate the corrected transition-capture definition from Claude commit `2aa1463` into the generic Collections guided-capture infrastructure. The definition and verbatim historical study are recovered; next add executable adaptive planning and receive-only capture integration.
@@ -48,7 +50,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Resume
 
-1. Read `REUSE_AUDIT.md` and this file.
-2. Inspect `hopdiag-ng/app/hdng_app.py`, `hopdiag-ng/app/ui.html`, `p51-v13/consolidated-build-r2/bench_recorder.py`, and `p51-v13/contributor-r2-run/p51_decide.py`.
-3. Add explicit operator-initiated P51 recorder integration with bounded duration, status and cancellation, while preserving its read-only serial behavior.
-4. Run application and package tests. Commit and push each milestone; verify remote SHA.
+1. Read `REUSE_AUDIT.md`, `SGF22_INIT_INTEGRATION.md`, `p51-v13/computer-control-bench/PARAMETER_ROADMAP.json`, and this file.
+2. Integrate the corrected transition definition into the generic Collections guided-capture infrastructure, with executable adaptive stopping and the unchanged receive-only allowlist.
+3. Keep the 11-parameter firmware extension deferred until Claude's historical USB regression audit; do not present roadmap fields as live controls.
+4. Run targeted tests, update the Windows review package, commit and push each milestone, and verify remote SHA.
