@@ -34,6 +34,8 @@ That reduces the risk of shared blind spots but does not remove it. A re-run by 
 | IV-F011 | Compatibility | Takeover branch carries IV-F001 to IV-F003 | Confirmed (git) |
 | IV-F012 | Timing or reliability | Stale USB RX bytes across reconnect | **Confirmed** (SRC libmaple + EMU, faithful stub; DTR-only reconnects). Fixed in takeover USBCTL2 (SELF-CHECK) |
 | IV-F015 | Experimental methodology | Emulator USB stub hid stale bytes (`data_available` = 0 without host) | Confirmed (SRC); fixed in `tools/iv_ctl_emu.py` |
+| IV-F016 | Correctness (GUI experiment, fails safe) | Two-receiver pairing keys on full 32-byte raw buffers; two physical receivers never match, so step D never retunes | Confirmed (DATA A048 + EMU on real code); TWO_RECEIVER_ALIGNMENT_REVIEW.md |
+| IV-F017 | Experimental methodology | Drift slope fitted from ~143 ms cannot bound alignment over a 30 s capture (14-35 ppm at 2-5 µs jitter) | INF (quantitative); same document |
 | IV-F013 | Compatibility | IV patch vs takeover host layer and fixtures | Checked: takeover suites pass; 2 firmware tests and `fw_vectors.json` encode the old replay semantics |
 | IV-F014 | Documentation discrepancy (mine) | Earlier "GUI does not use protocol" statement | Corrected: it was based on a stale remote ref |
 

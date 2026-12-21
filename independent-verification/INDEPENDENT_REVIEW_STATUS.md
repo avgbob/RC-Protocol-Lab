@@ -16,4 +16,4 @@
 | Diagnostic export | Preserved byte-exact; E-0 done: H-T rejected; label/behaviour conflicts documented |
 | Parameters | Tiered S/X; no capability removed |
 | UPL reconciliation | IV-F014 |
-| Two-receiver alignment, F-35, SGF22 | Two-receiver alignment: started (TWO_RECEIVER_ALIGNMENT_REVIEW.md). F-35 and SGF22: not advanced this round |
+| Two-receiver alignment, F-35, SGF22 | Two-receiver alignment: **restarted and completed** (the round-2 draft was lost): IV-F016 (pairing never matches on hardware, fails safe), IV-F017 (drift unbounded). F-35 and SGF22: not yet advanced |

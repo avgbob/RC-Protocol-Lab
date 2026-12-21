@@ -2,7 +2,7 @@
 
 **Read first:** RECOVERY_CHECKPOINT_20261221.md (session recovery, 10:41; independence caveat), then INDEPENDENT_REVIEW_STATUS.md, FINDINGS_REGISTER.md, DEVELOPER_ACTIONS.md.
 
-**State:** round 2 (`7cb16db`) complete; recovery checkpoint `8eed273`; SELF-CHECK of takeover USBCTL2 `5a45c491` passes this branch's full suite (SELFCHECK_USBCTL2_20261221.md). IV-F012 confirmed; IV-F015 added (emulator stub). `TWO_RECEIVER_ALIGNMENT_REVIEW.md` was lost in the interruption. Continuation runs in the takeover session: its reviews of the takeover correction are same-author SELF-CHECKs.
+**State:** round 2 (`7cb16db`) complete; recovery checkpoint `8eed273`; SELF-CHECK of takeover USBCTL2 `5a45c491` passes this branch's full suite (SELFCHECK_USBCTL2_20261221.md). IV-F012 confirmed; IV-F015 added (emulator stub). Two-receiver alignment review restarted and done: IV-F016, IV-F017. **Next:** F-35 historical items and the SGF22 comparison (RESEARCH_PRIORITIES 5-6), then H-R/H-A offline (3). `TWO_RECEIVER_ALIGNMENT_REVIEW.md` was lost in the interruption. Continuation runs in the takeover session: its reviews of the takeover correction are same-author SELF-CHECKs.
 
 **Reproduce everything (Linux):**
 
