@@ -2,6 +2,8 @@
 
 Branch: `grok/unified-gui-hopdiag-analyze`. Do not merge it. `main` was not modified.
 
+The branch includes `claude/unified-protocol-lab-takeover` through `765e009` (USBCTL2 F012). Those firmware and verification files were merged as published and were not edited here.
+
 Please review this branch and integrate it. The unified page is still `hopdiag-ng/app/hdng_app.py` and `ui.html`. Log analysis is the **Log analysis** view. It does not open a serial port and it does not send a firmware command.
 
 This is a localhost Python integration. It is not a hosted zero-install deployment and it is not hardware-validated. `analyze.Dockerfile` runs `hopdiag_log_analyze.py` once and exits. It is not an HTTP server. No hosted HTTP image was added, because Docker is not available in the environment that produced this note and an untested service would not be evidence.
