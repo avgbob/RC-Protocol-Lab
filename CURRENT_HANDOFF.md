@@ -1,0 +1,72 @@
+# CURRENT_HANDOFF: Unified RC Protocol Lab takeover
+
+**Branch:** `claude/unified-protocol-lab-takeover` (`avgbob/RC-Protocol-Lab`). The latest verified remote commit is in the push log of the most recent commit that touched this file; check it with `git ls-remote origin refs/heads/claude/unified-protocol-lab-takeover`.
+
+**Objective:** continue Codex's full assignment (master takeover brief, 2026-12-21) offline, under the safety limits in §16. Nothing here has hardware validation.
+
+## State
+
+- **Milestone A (recovery):** done. See `takeover/TAKEOVER_AUDIT.md` (anchors, missing items, defects D1–D6, design decision §7, critical path §8) and `takeover/REQUIREMENTS_TRACEABILITY.md`.
+- **Milestone B (baseline):** done on Linux. Results are below; logs are in `takeover/baseline/`.
+- **Milestone C (host control integration):** next. Converge the GUI on protocol 1 (TAKEOVER-D5).
+
+## Reference images (full hashes in TAKEOVER_AUDIT §4)
+
+| Image | SHA-256 (start) | Bytes | Status |
+|---|---|---:|---|
+| R2 | `e41004b8` | 63,060 | rebuilt bit-exact; reference |
+| USBCTL1 | `510b8ec1` | 67,716 | bench-only; HW pending |
+| TFIX1 | `b3be0d35` | 63,076 | bench-only; HW pending |
+| Codex P51_CTRL_1 | `769b51ad` | 66,696 | **superseded** (TAKEOVER-D2); kept, not offered |
+
+## Baseline test results (Linux, 2026-12-21)
+
+| Category | Suite | Result | Establishes / does not establish |
+|---|---|---|---|
+| Firmware-core unit (source compiled for PC) | `test_p51ctl_firmware` | 33 OK | parser and state machine semantics; not MCU timing |
+| Second-implementation differential | `test_model_vs_firmware`, `test_model_fixtures` | 1 + 2 OK | model ≡ firmware core over 3,000 streams; both could share a spec error |
+| Compiled-code emulation | Phase I 9, TFIX1 9, compiled images 8, release reproduce 1 | all OK | ARM machine code behaviour in Unicorn; time is estimated |
+| Historical | HOPDIAG 3.4.1 host 11, bench logs 3 | OK | reproduces historical defects in simulation |
+| Host tool | `test_host_tool` | 3 OK | selftest path only |
+| Executed real source (host harness) | `p51-v13/host-harness` | 43 OK | register-write fidelity vs V13; timing modelled |
+| Codex GUI/host | 13 suites (experiment, workflow, recorder, simulator, runner, decide …) | all OK | simulated instruments only |
+| Browser | `test_gui_browser`, `test_extracted_gui_package` | PASS (2,202 files) | Linux Chrome; not Windows |
+| Static verifiers | `verify_stage1/2/4/6` OK; **`verify_stage3` FAIL** | | stage 3 is stale (TAKEOVER-D3), pre-existing on `3a9b200` |
+
+## Reproduce
+
+```sh
+# toolchain (hash-pinned): xpack-arm-none-eabi-gcc-8.3.1-1.4-linux-x64.tar.gz  31338c3b…46597
+#                          package_multi_4in1_stm32_board_v1.3.1.tar.gz       1b95420a…ffece3
+pip install pyelftools unicorn pyserial playwright
+GCC_BIN=<xpack>/bin BOARD=<…>/package_multi_4in1_stm32_board_v1.3.1 sh hopdiag-usb-audit/run_all.sh
+python3 hopdiag-usb-audit/fw/build_variants.py --board $BOARD --gcc $GCC_BIN --out /tmp/bv --only r2 codex-ctl
+(cd p51-v13/host-harness && python3 -m unittest test_firmware_harness test_bench_recorder)
+python3 tools/test_gui_browser.py   # HDNG_CHROMIUM=<path> to choose a browser
+```
+
+## Exact next steps
+
+1. Milestone C: write `hopdiag-ng/host/p51ctl/` (or equivalent), the single protocol-1 host layer: framing, chunk reassembly, interleaved `P,`/`Z,` lines, seq/duplicate rules, CAPS/VERBS gating, STATUS eff/act. Test it against `hopdiag-usb-audit/tests/fw_vectors.json` and `p51ctl_model.Module`.
+2. Re-target the GUI control experiment and dashboard to that layer. Remove P51_CTRL_1 from the offered actions; keep its files.
+3. Fix TAKEOVER-D3 (`verify_stage3` slice).
+4. §6 edge-case to test mapping (U2), then a timing criteria table (§17).
+
+## Status-document map (§24)
+
+| Required | Where |
+|---|---|
+| TAKEOVER_AUDIT, REQUIREMENTS_TRACEABILITY | `takeover/` |
+| DEVELOPMENT_STATUS | `/DEVELOPMENT_STATUS.md` (GUI) + `hopdiag-usb-audit/DEVELOPMENT_STATUS.md` (firmware) |
+| ARCHITECTURE | `hopdiag-ng/docs/ARCHITECTURE.md` |
+| CONTROL_PROTOCOL | `hopdiag-usb-audit/CONTROL_PROTOCOL.md` (authoritative, protocol 1) |
+| HARDWARE_VALIDATION_PLAN | `hopdiag-usb-audit/FIRST_HARDWARE_TEST.md` + `HARDWARE_VALIDATION_CHECKLIST.md` (TFIX1 procedure still to add) |
+| KNOWN_LIMITATIONS, NEXT_ACTIONS | this file + TAKEOVER_AUDIT §5, §8 |
+| OPEN_HYPOTHESES | `p51-v13/independent-review/P51_CAUSAL_HYPOTHESIS_MATRIX.md` (registry not yet built) |
+| EXPERIMENT_REGISTRY | `p51-v13/contributor-r2-run/*.experiment.json` (registry not yet built) |
+| VERIFICATION_REPORT | baseline table above; `independent-verification/` (parallel session) |
+| RECOVERY_INSTRUCTIONS | Reproduce section above |
+
+## Constraints in force
+
+No flashing, RF, binding, motors or surface movement. No changes to production F35 firmware, releases or upstream PRs. No force-push or history rewrite. `independent-verification/` belongs to the parallel verification session; the takeover does not edit it.
