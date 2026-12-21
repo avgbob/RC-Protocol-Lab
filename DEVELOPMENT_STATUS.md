@@ -15,10 +15,11 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Implemented first optional P51 USB control source slice (`P51_control.h`) with HOPDIAG framing, bounded command parsing, RF-off entry, config readback, one-run authorization, bounded bind and watchdog. Built 66,584-byte development image using pinned toolchain; it has **not** passed integration or hardware validation.
 - Built with `P51_CONTROL_USB` disabled and reproduced the preserved R2 binary SHA-256 `e41004b8…` byte-for-byte.
 - Executed the actual C++ parser with a mocked radio: sequence replay, configuration, authorization, run, watchdog, stop and release passed.
+- Added the HOPDIAG-framed host runner for the two-window aircraft-off A0 sequence. It retains exact `P` lines separately from `Z` command traffic, verifies settings by STATUS readback, sends heartbeats, and attempts STOP/RELEASE in `finally`. Three fake-serial tests pass.
 
 ## Current work
 
-- Integrate the computer-control host adapter and GUI runner. Audit RF and USB service boundaries and run more complete simulator/regression tests before preserving a flashable bench artifact.
+- Integrate the computer-control runner into the GUI with a separate, explicit authorization flow; audit firmware command service timing and RF transitions before preserving a bench image.
 
 ## Tests
 
@@ -37,6 +38,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Live USB capture has no hardware validation from this workspace.
 - Computer control remains research and development only; no flash approval or hardware validation exists.
 - The control-enabled binary exists only in `p51-control-build/` and is **not** a released or flash-approved artifact. It still needs scheduler/RF transition review and GUI integration.
+- `python3 p51-v13/tools/test_computer_control_runner.py`: 3 passed with fake serial; `g++ ... test_p51_control.cpp`: passed.
 
 ## Resume
 
