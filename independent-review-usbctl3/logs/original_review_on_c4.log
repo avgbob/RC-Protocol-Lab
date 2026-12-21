@@ -1,0 +1,61 @@
+== ELF hashes (recorded: c2 c546df2c..., c3x 416e4b97...)
+c3c9494e5b6021294c2136249f932802646aa8ba705c317b1e1411aefa331ea0  /tmp/el/c4.elf
+c3c9494e5b6021294c2136249f932802646aa8ba705c317b1e1411aefa331ea0  /tmp/el/c4.elf
+== adversarial cases
+PASS  A1_apply_stop_same_write           c2   {'session': 1, 'applied_reply_bytes': 64, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}
+PASS  A1_apply_stop_same_write           c2   {'session': 10, 'applied_reply_bytes': 66, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}
+PASS  A1_apply_stop_same_write           c3x  {'session': 1, 'applied_reply_bytes': 64, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}
+PASS  A1_apply_stop_same_write           c3x  {'session': 10, 'applied_reply_bytes': 66, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}
+FAIL  A2_bus_reset_after_latch           c3x  {'stale_bytes': 42, 'cut_minus_taken': 42, 'stale_left_after': 4294967273, 'replies': ['SESSION', 'PING']}
+PASS  A3_replug_no_dtr_edge              c2   {'gen_before': None, 'gen_after': None, 'replies': ['REVOKED_USB', 'NEED_HELLO'], 'armed_byte': 0}
+PASS  A3_replug_no_dtr_edge              c3x  {'gen_before': 1, 'gen_after': 2, 'replies': ['REVOKED_USB', 'NEED_HELLO'], 'armed_byte': 0}
+PASS  A4_double_reconnect_stale_apply    c3x  {'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION', 'STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--']}
+PASS  A5_counter_wrap                    c3x  {'taken_after': '0x23', 'replies': ['REVOKED_USB', 'SESSION', 'PING']}
+FAIL  A6a_irq_fall_in_read_loop_skip0    c3x  {'fired': 0, 'restarts': 2, 'replies': ['APPLIED_RX04', 'REVOKED_USB', 'SESSION']}
+FAIL  A6a_irq_fall_in_read_loop_skip5    c3x  {'fired': 0, 'restarts': 2, 'replies': ['APPLIED_RX04', 'SESSION']}
+FAIL  A6a_irq_fall_in_read_loop_skip15   c3x  {'fired': 0, 'restarts': 2, 'replies': ['APPLIED_RX04', 'SESSION']}
+PASS  A6b_irq_fall_in_stale_discard_skip0 c3x  {'fired': 1, 'replies': ['SESSION', 'PING'], 'stale_left': 4294967273}
+FAIL  A6b_irq_fall_in_stale_discard_skip10 c3x  {'fired': 0, 'replies': ['REVOKED_USB', 'SESSION', 'PING'], 'stale_left': 0}
+FAIL  A6b_irq_fall_in_stale_discard_skip40 c3x  {'fired': 0, 'replies': ['REVOKED_USB', 'SESSION', 'PING'], 'stale_left': 4294967273}
+PASS  A7_overlong_then_valid             c2   {'replies': ['LINE_TOO_LONG', 'PING']}
+PASS  A7_overlong_then_valid             c3x  {'replies': ['LINE_TOO_LONG', 'PING']}
+PASS  A8_duplicates                      c2   {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c4,exp=RX04,cfg=8ac7be0a,s=1,e=2*2F', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}
+PASS  A8_duplicates                      c3x  {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c4,exp=RX04,cfg=8ac7be0a,s=1,e=2*2F', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}
+13 PASS, 6 FAIL
+== per-call instruction cost
+/tmp/el/c4.elf max 10123 [('STATUS_dup', 10123), ('STATUS', 10118), ('CAPS_dup', 7646), ('CAPS', 7638), ('APPLY', 7498), ('SET', 7133)]
+/tmp/el/c4.elf max 10123 [('STATUS_dup', 10123), ('STATUS', 10118), ('CAPS_dup', 7646), ('CAPS', 7638), ('APPLY', 7498), ('SET', 7133)]
+== comparison with the recorded run (logs/)
+adversarial cases: DIFFER
+  recorded: {'case': 'A1_apply_stop_same_write', 'image': 'c2', 'result': 'FAIL', 'property': 'STOP written together with APPLY cancels it with no restart (CONTROL_PROTOCOL.md s3)', 'observed': {'session': 10, 'applied_reply_bytes': 66, 'restarts': 2, 'codes': ['APPLIED_RX04', 'STOPPED']}} 
+  new:      {'case': 'A1_apply_stop_same_write', 'image': 'c2', 'result': 'PASS', 'property': 'STOP written together with APPLY cancels it with no restart (CONTROL_PROTOCOL.md s3)', 'observed': {'session': 10, 'applied_reply_bytes': 66, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}}
+  recorded: {'case': 'A1_apply_stop_same_write', 'image': 'c3x', 'result': 'FAIL', 'property': 'STOP written together with APPLY cancels it with no restart (CONTROL_PROTOCOL.md s3)', 'observed': {'session': 1, 'applied_reply_bytes': 65, 'restarts': 2, 'codes': ['APPLIED_RX04', 'STOPPED']}} 
+  new:      {'case': 'A1_apply_stop_same_write', 'image': 'c3x', 'result': 'PASS', 'property': 'STOP written together with APPLY cancels it with no restart (CONTROL_PROTOCOL.md s3)', 'observed': {'session': 1, 'applied_reply_bytes': 64, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}}
+  recorded: {'case': 'A1_apply_stop_same_write', 'image': 'c3x', 'result': 'FAIL', 'property': 'STOP written together with APPLY cancels it with no restart (CONTROL_PROTOCOL.md s3)', 'observed': {'session': 10, 'applied_reply_bytes': 67, 'restarts': 2, 'codes': ['APPLIED_RX04', 'STOPPED']}} 
+  new:      {'case': 'A1_apply_stop_same_write', 'image': 'c3x', 'result': 'PASS', 'property': 'STOP written together with APPLY cancels it with no restart (CONTROL_PROTOCOL.md s3)', 'observed': {'session': 10, 'applied_reply_bytes': 66, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}}
+  recorded: {'case': 'A2_bus_reset_after_latch', 'image': 'c3x', 'result': 'FAIL', 'property': "the new host's first bytes after a bus reset are read, not discarded as stale", 'observed': {'stale_bytes': 42, 'cut_minus_taken': 42, 'stale_left_after': 19, 'replies': []}} 
+  new:      {'case': 'A2_bus_reset_after_latch', 'image': 'c3x', 'result': 'FAIL', 'property': "the new host's first bytes after a bus reset are read, not discarded as stale", 'observed': {'stale_bytes': 42, 'cut_minus_taken': 42, 'stale_left_after': 4294967273, 'replies': ['SESSION', 'PING']}}
+  recorded: {'case': 'A3_replug_no_dtr_edge', 'image': 'c2', 'result': 'PASS', 'property': "after a replug the new connection is recognised (c3x: NEED_HELLO) and gets no replay of the old connection's reply", 'observed': {'gen_before': None, 'gen_after': None, 'replies': ['REVOKED_USB', 'ARMED_60'], 'armed_byte': 1}} 
+  new:      {'case': 'A3_replug_no_dtr_edge', 'image': 'c2', 'result': 'PASS', 'property': "after a replug the new connection is recognised (c3x: NEED_HELLO) and gets no replay of the old connection's reply", 'observed': {'gen_before': None, 'gen_after': None, 'replies': ['REVOKED_USB', 'NEED_HELLO'], 'armed_byte': 0}}
+  recorded: {'case': 'A3_replug_no_dtr_edge', 'image': 'c3x', 'result': 'FAIL', 'property': "after a replug the new connection is recognised (c3x: NEED_HELLO) and gets no replay of the old connection's reply", 'observed': {'gen_before': 1, 'gen_after': 1, 'replies': ['REVOKED_USB', 'ARMED_60'], 'armed_byte': 1}} 
+  new:      {'case': 'A3_replug_no_dtr_edge', 'image': 'c3x', 'result': 'PASS', 'property': "after a replug the new connection is recognised (c3x: NEED_HELLO) and gets no replay of the old connection's reply", 'observed': {'gen_before': 1, 'gen_after': 2, 'replies': ['REVOKED_USB', 'NEED_HELLO'], 'armed_byte': 0}}
+  recorded: {'case': 'A4_double_reconnect_stale_apply', 'image': 'c3x', 'result': 'PASS', 'property': "stale APPLY never executes; new host's HELLO works", 'observed': {'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION', 'STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0']}} 
+  new:      {'case': 'A4_double_reconnect_stale_apply', 'image': 'c3x', 'result': 'PASS', 'property': "stale APPLY never executes; new host's HELLO works", 'observed': {'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION', 'STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--']}}
+  recorded: {'case': 'A6a_irq_fall_in_read_loop_skip0', 'image': 'c3x', 'result': 'PASS', 'property': 'a close during the read of an APPLY line never lets that APPLY restart the radio', 'observed': {'fired': 1, 'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION']}} 
+  new:      {'case': 'A6a_irq_fall_in_read_loop_skip0', 'image': 'c3x', 'result': 'FAIL', 'property': 'a close during the read of an APPLY line never lets that APPLY restart the radio', 'observed': {'fired': 0, 'restarts': 2, 'replies': ['APPLIED_RX04', 'REVOKED_USB', 'SESSION']}}
+  recorded: {'case': 'A6a_irq_fall_in_read_loop_skip5', 'image': 'c3x', 'result': 'PASS', 'property': 'a close during the read of an APPLY line never lets that APPLY restart the radio', 'observed': {'fired': 1, 'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION']}} 
+  new:      {'case': 'A6a_irq_fall_in_read_loop_skip5', 'image': 'c3x', 'result': 'FAIL', 'property': 'a close during the read of an APPLY line never lets that APPLY restart the radio', 'observed': {'fired': 0, 'restarts': 2, 'replies': ['APPLIED_RX04', 'SESSION']}}
+  recorded: {'case': 'A6a_irq_fall_in_read_loop_skip15', 'image': 'c3x', 'result': 'PASS', 'property': 'a close during the read of an APPLY line never lets that APPLY restart the radio', 'observed': {'fired': 1, 'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION']}} 
+  new:      {'case': 'A6a_irq_fall_in_read_loop_skip15', 'image': 'c3x', 'result': 'FAIL', 'property': 'a close during the read of an APPLY line never lets that APPLY restart the radio', 'observed': {'fired': 0, 'restarts': 2, 'replies': ['APPLIED_RX04', 'SESSION']}}
+  recorded: {'case': 'A6b_irq_fall_in_stale_discard_skip10', 'image': 'c3x', 'result': 'PASS', 'property': 'no stale line executes and the third connection is served exactly', 'observed': {'fired': 1, 'replies': ['SESSION', 'PING'], 'stale_left': 4294967273}} 
+  new:      {'case': 'A6b_irq_fall_in_stale_discard_skip10', 'image': 'c3x', 'result': 'FAIL', 'property': 'no stale line executes and the third connection is served exactly', 'observed': {'fired': 0, 'replies': ['REVOKED_USB', 'SESSION', 'PING'], 'stale_left': 0}}
+  recorded: {'case': 'A6b_irq_fall_in_stale_discard_skip40', 'image': 'c3x', 'result': 'PASS', 'property': 'no stale line executes and the third connection is served exactly', 'observed': {'fired': 1, 'replies': ['SESSION', 'PING'], 'stale_left': 4294967273}} 
+  new:      {'case': 'A6b_irq_fall_in_stale_discard_skip40', 'image': 'c3x', 'result': 'FAIL', 'property': 'no stale line executes and the third connection is served exactly', 'observed': {'fired': 0, 'replies': ['REVOKED_USB', 'SESSION', 'PING'], 'stale_left': 4294967273}}
+  recorded: {'case': 'A8_duplicates', 'image': 'c2', 'result': 'PASS', 'property': 'replay marked and current; seq reuse refused; STATUS re-executed; 1 restart', 'observed': {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*29', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}} 
+  new:      {'case': 'A8_duplicates', 'image': 'c2', 'result': 'PASS', 'property': 'replay marked and current; seq reuse refused; STATUS re-executed; 1 restart', 'observed': {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c4,exp=RX04,cfg=8ac7be0a,s=1,e=2*2F', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}}
+  recorded: {'case': 'A8_duplicates', 'image': 'c3x', 'result': 'PASS', 'property': 'replay marked and current; seq reuse refused; STATUS re-executed; 1 restart', 'observed': {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c3x,exp=RX04,cfg=8ac7be0a,s=1,e=2*50', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}} 
+  new:      {'case': 'A8_duplicates', 'image': 'c3x', 'result': 'PASS', 'property': 'replay marked and current; seq reuse refused; STATUS re-executed; 1 restart', 'observed': {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c4,exp=RX04,cfg=8ac7be0a,s=1,e=2*2F', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}}
+instruction costs: DIFFER
+  [" max 9315 [('STATUS_dup', 9315), ('stale_discard', 9309), ('STATUS', 9278), ('CAPS_dup', 7317), ('CAPS', 7309), ('APPLY', 6904)]", " max 9643 [('STATUS_dup', 9643), ('STATUS', 9592), ('CAPS_dup', 7599), ('CAPS', 7591), ('APPLY', 7522), ('SET', 7094)]"] 
+  [" max 10123 [('STATUS_dup', 10123), ('STATUS', 10118), ('CAPS_dup', 7646), ('CAPS', 7638), ('APPLY', 7498), ('SET', 7133)]", " max 10123 [('STATUS_dup', 10123), ('STATUS', 10118), ('CAPS_dup', 7646), ('CAPS', 7638), ('APPLY', 7498), ('SET', 7133)]"]
+NOT REPRODUCED

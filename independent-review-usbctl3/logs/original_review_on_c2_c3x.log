@@ -1,0 +1,31 @@
+== ELF hashes (recorded: c2 c546df2c..., c3x 416e4b97...)
+c546df2ccc428c62c3c8bdadcba300634eb534c7cf5f2f9ebefd570a6818f0f6  /tmp/rvh/c2.elf
+416e4b97fde4b6270d484e139f27d5250eabaf3a63d1482372d36d626c14ce4f  /tmp/rvh/c3x.elf
+== adversarial cases
+PASS  A1_apply_stop_same_write           c2   {'session': 1, 'applied_reply_bytes': 64, 'restarts': 0, 'codes': ['APPLIED_RX04', 'STOPPED']}
+FAIL  A1_apply_stop_same_write           c2   {'session': 10, 'applied_reply_bytes': 66, 'restarts': 2, 'codes': ['APPLIED_RX04', 'STOPPED']}
+FAIL  A1_apply_stop_same_write           c3x  {'session': 1, 'applied_reply_bytes': 65, 'restarts': 2, 'codes': ['APPLIED_RX04', 'STOPPED']}
+FAIL  A1_apply_stop_same_write           c3x  {'session': 10, 'applied_reply_bytes': 67, 'restarts': 2, 'codes': ['APPLIED_RX04', 'STOPPED']}
+FAIL  A2_bus_reset_after_latch           c3x  {'stale_bytes': 42, 'cut_minus_taken': 42, 'stale_left_after': 19, 'replies': []}
+PASS  A3_replug_no_dtr_edge              c2   {'gen_before': None, 'gen_after': None, 'replies': ['REVOKED_USB', 'ARMED_60'], 'armed_byte': 1}
+FAIL  A3_replug_no_dtr_edge              c3x  {'gen_before': 1, 'gen_after': 1, 'replies': ['REVOKED_USB', 'ARMED_60'], 'armed_byte': 1}
+PASS  A4_double_reconnect_stale_apply    c3x  {'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION', 'STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0']}
+PASS  A5_counter_wrap                    c3x  {'taken_after': '0x23', 'replies': ['REVOKED_USB', 'SESSION', 'PING']}
+PASS  A6a_irq_fall_in_read_loop_skip0    c3x  {'fired': 1, 'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION']}
+PASS  A6a_irq_fall_in_read_loop_skip5    c3x  {'fired': 1, 'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION']}
+PASS  A6a_irq_fall_in_read_loop_skip15   c3x  {'fired': 1, 'restarts': 0, 'replies': ['REVOKED_USB', 'SESSION']}
+PASS  A6b_irq_fall_in_stale_discard_skip0 c3x  {'fired': 1, 'replies': ['SESSION', 'PING'], 'stale_left': 4294967273}
+PASS  A6b_irq_fall_in_stale_discard_skip10 c3x  {'fired': 1, 'replies': ['SESSION', 'PING'], 'stale_left': 4294967273}
+PASS  A6b_irq_fall_in_stale_discard_skip40 c3x  {'fired': 1, 'replies': ['SESSION', 'PING'], 'stale_left': 4294967273}
+PASS  A7_overlong_then_valid             c2   {'replies': ['LINE_TOO_LONG', 'PING']}
+PASS  A7_overlong_then_valid             c3x  {'replies': ['LINE_TOO_LONG', 'PING']}
+PASS  A8_duplicates                      c2   {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c2,exp=RX04,cfg=8ac7be0a,s=1,e=2*29', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}
+PASS  A8_duplicates                      c3x  {'replay': 'Z,5,OK,APPLIED_RX04;rep=1,fw=p51r2c3x,exp=RX04,cfg=8ac7be0a,s=1,e=2*50', 'reuse': 'SEQ_REUSED', 'status_codes': ['STATUS;tx=RX00;req=R', 'STATUS;tx=RX00;req=R'], 'restarts': 1}
+14 PASS, 5 FAIL
+== per-call instruction cost
+/tmp/rvh/c2.elf max 9315 [('STATUS_dup', 9315), ('stale_discard', 9309), ('STATUS', 9278), ('CAPS_dup', 7317), ('CAPS', 7309), ('APPLY', 6904)]
+/tmp/rvh/c3x.elf max 9643 [('STATUS_dup', 9643), ('STATUS', 9592), ('CAPS_dup', 7599), ('CAPS', 7591), ('APPLY', 7522), ('SET', 7094)]
+== comparison with the recorded run (logs/)
+adversarial cases: IDENTICAL (19 results, 5 FAIL)
+instruction costs: IDENTICAL
+REPRODUCED

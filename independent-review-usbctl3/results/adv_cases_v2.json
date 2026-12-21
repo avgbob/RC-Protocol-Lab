@@ -1,0 +1,980 @@
+[
+ {
+  "case": "A2v2_bus_reset_after_latch",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "FAIL",
+  "observed": {
+   "replies": []
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035ac",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035ac",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035ac",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x800351c",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x800351c",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c3xr1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x800351c",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c3xr1",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035ac",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c3xr1",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035ac",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c3xr1",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035ac",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c3xr1",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800351c",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c3xr1",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800351c",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c3xr1",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800351c",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c3xr1",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800351c",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c3xr1",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800351c",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c3xr1",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800351c",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A2v2_bus_reset_after_latch",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "FAIL",
+  "observed": {
+   "replies": []
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035e8",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035e8",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035e8",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003542",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003542",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c3xr5",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003542",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c3xr5",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035e8",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c3xr5",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035e8",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c3xr5",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x80035e8",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c3xr5",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003542",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c3xr5",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003542",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c3xr5",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003542",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c3xr5",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003542",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c3xr5",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003542",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c3xr5",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003542",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A2v2_bus_reset_after_latch",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003780",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003780",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003780",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003698",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003698",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c4r1",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003698",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c4r1",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003780",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c4r1",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003780",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c4r1",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003780",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c4r1",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003698",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c4r1",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003698",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c4r1",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003698",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c4r1",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003698",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c4r1",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003698",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c4r1",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x8003698",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A2v2_bus_reset_after_latch",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003788",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003788",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003788",
+   "restarts": 0,
+   "replies": [
+    "REVOKED_USB",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x800369e",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x800369e",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c4",
+  "fault": null,
+  "result": "PASS",
+  "observed": {
+   "fired": 1,
+   "site": "0x800369e",
+   "replies": [
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip0",
+  "image": "c4",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003788",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip5",
+  "image": "c4",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003788",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6av2_fall_in_read_loop_skip15",
+  "image": "c4",
+  "fault": "fall_invisible",
+  "result": "FAIL",
+  "observed": {
+   "fired": 1,
+   "site": "0x8003788",
+   "restarts": 2,
+   "replies": [
+    "APPLIED_RX04",
+    "SESSION"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c4",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800369e",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c4",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800369e",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c4",
+  "fault": "no_new_latch",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800369e",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip0",
+  "image": "c4",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800369e",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip10",
+  "image": "c4",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800369e",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ },
+ {
+  "case": "A6bv2_fall_in_stale_discard_skip40",
+  "image": "c4",
+  "fault": "no_guards",
+  "result": "FAIL",
+  "observed": {
+   "fired": 0,
+   "site": "0x800369e",
+   "replies": [
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "STATUS;tx=RX00;req=RX04;pend=RX04;act=RX00;eff=RX00;arm=1;lease=60;opt=2;rst=0;stg=RX--",
+    "SESSION",
+    "PING"
+   ]
+  }
+ }
+]

@@ -1,0 +1,13 @@
+== transfer
+HELD   c4 T1_apply_stop_one_transfer {"restarts": 0, "codes": ["APPLIED_RX04", "STOPPED", "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0;stg=RX--"]}
+BROKEN c3xr5 T1_apply_stop_one_transfer {"restarts": 2, "codes": ["APPLIED_RX04", "STOPPED", "STATUS;tx=RX00;req=RX--;pend=RX--;act=RX00;eff=RX00;arm=0;lease=0;opt=2;rst=0"]}
+HELD   c4 T2_fragment_at_every_byte {"histogram": {"('apply_incomplete', 0)": 19, "('apply_only', 2)": 2, "('stop_partial', 0)": 10}, "bad": []}
+HELD   c4 T3_one_write_two_packets_0 {"restarts": 2, "released_before_second_packet": true}
+HELD   c4 T3_one_write_two_packets_1 {"restarts": 0, "released_before_second_packet": false}
+HELD   c4 T3_one_write_two_packets_2 {"restarts": 0, "released_before_second_packet": false}
+HELD   c4 T4_newer_partial_line_LF {"passes_waited": 1, "restarted": true, "last": ["APPLIED_RX04"]}
+BROKEN c4 T4_newer_partial_line_CRLF {"passes_waited": 400, "restarted": false, "last": ["APPLIED_RX04"]}
+  cost {'max_instr_per_service_call': 12817, 'max_main_stack_bytes': 912}
+== irq
+HELD   c4 I1_stop_packet_in_apply_call {"positions": 414, "restarts": {"0": 414}, "bad": []}
+HELD   c4 I1_stop_packet_in_next_call {"positions": 542, "restarts": {"0": 292, "2": 250}, "bad": []}
