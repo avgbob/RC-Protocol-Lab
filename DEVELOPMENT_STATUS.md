@@ -25,7 +25,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 ## Current work
 
-- GUI, serial lifecycle, simulated control and extracted-package milestones are implemented and preserved. `GUI_MILESTONE_VERIFICATION.md` records the scope and limits. Optional D dual-receiver capture and physical Windows/IRX4 validation remain; historical USB firmware integration awaits Claude's audit.
+- GUI, serial lifecycle, simulated control and extracted-package milestones are implemented and preserved. Optional D now has two verified receive-only ports, a matching-A0 retune gate and separate immutable captures; its clock accuracy remains hardware-unvalidated. `GUI_MILESTONE_VERIFICATION.md` records limits. Historical USB firmware integration awaits Claude's audit.
 
 - Corrected adaptive step progression: after sufficient A confirmation captures the generic executor recommends B21; after repeatable B21 evidence it offers B52 only as an explicit option. B52/B36/B68 are now marked optional in the study definition, and the GUI requires opt-in. No second receiver is silently assumed for D.
 
@@ -42,6 +42,8 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - Added the generic Collections experiment dashboard with instrument identity/capabilities, capture phase, requested channel, recording status, live reader counters, adaptive recommendation, prompt actions, pause/stop/reconnect controls and browser-refresh persistence. A simulated receive-only instrument completed the HTTP API flow and exported verified evidence. Hardware and Windows remain unvalidated. Next harden serial lifecycle and add computer-control simulator.
 
 ## Tests
+
+- `python3 hopdiag-ng/host/tests/test_experiment_dual.py`: passed using preserved stock A0 packet bytes, two simulated receive-only readers and retune after ten matching A0s. `test_experiment_live.py`: 6 passed. Chromium dashboard passed.
 
 - `test_experiment_plan.py`: 5 passed after optional-step and next-step rules. `test_experiment_live.py`: 5 passed. Chromium dashboard and API smoke tests passed.
 
@@ -73,7 +75,7 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 - The live P51 COM path is source-reviewed and has approval-gate tests; it has not been tested on hardware in this workspace.
 - The Windows review ZIP contains runtime Python modules and fixtures; its actual Windows execution remains untested.
 - Windows execution has not been tested. The ZIP requires an existing Python 3 installation but no manual pip installation.
-- The generic guided workflow now recommends B21 after sufficient A evidence and offers optional channels explicitly; optional two-receiver D remains unsupported until a synchronized dual-instrument path is implemented.
+- The generic guided workflow recommends B21 after sufficient A evidence and offers optional channels explicitly. D supports two verified receive-only receivers and an A0-based affine clock fit; physical synchronization accuracy is not validated.
 - Live USB capture has no hardware validation from this workspace.
 - Computer control remains research and development only; no flash approval or hardware validation exists.
 - The preserved `computer-control-bench` image includes the readback correction, but no control image is flash-approved; scheduler/RF transition review remains.
@@ -85,6 +87,6 @@ Branch: `codex/unified-protocol-lab-gui`. Base: `a013fff`.
 
 1. Read `GUI_MILESTONE_VERIFICATION.md`, `P51_CONTROL_HEADER_AUDIT.md`, and this file.
 2. Run `python3 tools/test_extracted_gui_package.py` and the focused test commands listed above. Do not call simulator evidence hardware evidence.
-3. Implement optional D only with two verified receive-only devices, controlled A0-phase retune and measured clock alignment; keep it unavailable otherwise.
+3. Validate optional D on actual receive-only devices only after measuring clock alignment and confirming retune timing; the simulation uses preserved stock packet bytes and does not establish physical accuracy.
 4. Await Claude's USB regression findings before adding the simulator-only atomic configuration commands to firmware. Preserve both existing binary hashes.
 5. Commit and push each further milestone, verify remote SHA; make a recovery bundle immediately if pushing fails.

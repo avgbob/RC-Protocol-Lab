@@ -147,16 +147,22 @@ def api(method, path, q, body):
             port = str(body.get("port", ""))
             if not re.fullmatch(r"(?:COM\d{1,3}|/dev/[A-Za-z0-9._/-]+)", port):
                 raise ApiError("select a named receive-only instrument port")
-            if body.get("confirm") != "I approve receive-only capture on %s" % port or not body.get("props_off"):
-                raise ApiError("confirm the named port and propellers removed or motors disconnected")
+            secondary_port = str(body.get("secondary_port") or "") or None
+            if secondary_port and (secondary_port == port or not re.fullmatch(r"(?:COM\d{1,3}|/dev/[A-Za-z0-9._/-]+)", secondary_port)):
+                raise ApiError("second instrument needs a distinct named port")
+            expected = "I approve receive-only capture on %s" % port
+            if secondary_port:
+                expected += " and %s" % secondary_port
+            if body.get("confirm") != expected or not body.get("props_off"):
+                raise ApiError("confirm every named port and propellers removed or motors disconnected")
             active = APP.get("guided")
             if (active and active.link) or running() or (P51.ACTIVE and P51.ACTIVE["process"].poll() is None) or (
                     P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None):
                 raise ApiError("another workflow owns a serial port", 409)
             coll = st.open(body.get("collection", ""))
             session = coll.new_session("guided-experiment", {"kind": "hdng-rx", "port": port},
-                                       {"experiment": definition["id"], "port": port, "props_off": True})
-            ex = LiveExperiment(session, definition, port)
+                                       {"experiment": definition["id"], "port": port, "secondary_port": secondary_port, "props_off": True})
+            ex = LiveExperiment(session, definition, port, secondary_port=secondary_port)
             APP["guided"] = ex
             try:
                 return dict(ex.connect(), collection=coll.id, session=session.id)
@@ -182,7 +188,9 @@ def api(method, path, q, body):
                 if action == "resume_connection" and not ex:
                     if running():
                         raise ApiError("another workflow owns the port", 409)
-                    ex = LiveExperiment(session, definition, session.meta()["settings"]["port"])
+                    settings = session.meta()["settings"]
+                    ex = LiveExperiment(session, definition, settings["port"],
+                                        secondary_port=settings.get("secondary_port"))
                     APP["guided"] = ex
                     return ex.connect()
                 if not ex or ex.session.dir != session.dir:

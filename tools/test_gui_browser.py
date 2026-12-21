@@ -42,6 +42,7 @@ def main():
                 page.get_by_role("link", name="P51 A1-to-control passive transition study").click()
                 page.get_by_text("Repetitions are totals across both power-on orders.").wait_for()
                 assert page.get_by_text("three of four operational channels", exact=False).count() >= 1
+                assert page.locator("#exsecondary").is_visible()
                 page.locator("#simconfirm").fill("I authorize a simulated aircraft-off A0 experiment")
                 page.get_by_role("button", name="Run simulation").click()
                 page.locator("#simstate").get_by_text("Evidence archive:").wait_for(timeout=12000)

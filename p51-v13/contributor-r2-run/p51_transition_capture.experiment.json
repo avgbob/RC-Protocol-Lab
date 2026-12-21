@@ -214,7 +214,18 @@
         "frames_on_21_before_first_observed_control"
       ],
       "blind": "three of four operational channels (75% of operational slots), every unexpected channel, and ch 28 on r2 after retune",
-      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels."
+      "interpretation": "First observed frame on a monitored channel is not necessarily the first transmitted frame; do not infer absence on unexpected channels.",
+      "capture": {
+        "start": "before first power-on",
+        "max_seconds": 90,
+        "min_seconds_after_bound": 10
+      },
+      "operator": [
+        "Transmitter OFF, aircraft OFF; both verified receive-only instruments on bind channel 28.",
+        "Press Record and NOW, then power on in the assigned order and bind as usual.",
+        "The second receiver retunes to channel 21 only after ten matching A0 receptions and before any observed ACK.",
+        "Keep sticks at rest for 10 seconds after response, then finish. Clock alignment accuracy must be reported from this run."
+      ]
     }
   ],
   "rejected_options": [

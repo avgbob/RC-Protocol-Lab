@@ -108,8 +108,9 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  <section class="card"><h3>Live guided capture</h3><p class="small">Start the receive-only instrument before powering the stock transmitter and aircraft. The aircraft must have its propeller removed or motors disconnected. Recording continues if this page is refreshed or closed.</p>
  <form id="exstart"><label for="excoll">Collection</label><select id="excoll" required>${collections.filter(c=>!c.archived).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
  <label for="export">Receive-only instrument port</label><input id="export" type="text" placeholder="COM4" required>
+ <label for="exsecondary">Second receive-only port (optional D study)</label><input id="exsecondary" type="text" placeholder="COM7">
  <label class="in"><input type="checkbox" id="exprops" required> Propeller removed or motors disconnected</label>
- <label for="exconfirm">Type: I approve receive-only capture on PORT</label><input id="exconfirm" type="text" size="55" required>
+ <label for="exconfirm">Type: I approve receive-only capture on PORT (and SECOND_PORT if used)</label><input id="exconfirm" type="text" size="65" required>
  <p><button ${collections.length?"":"disabled"}>Connect and verify</button></p></form>
  <div id="exlive" aria-live="polite"></div></section>
  <section class="card"><h3>Simulated computer-controlled A0 experiment</h3><p class="small">No COM port, firmware, radio or aircraft is used. The host A0 workflow runs against a simulated USB transport and exports verified evidence.</p>
@@ -120,11 +121,13 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
  <p><button ${collections.length?"":"disabled"}>Run simulation</button> <button type="button" class="dang" id="simstop">Emergency stop simulation</button></p></form><div id="simstate" aria-live="polite"></div></section>`;
  async function refresh(){if(!liveRef)return;const [cid,sid]=liveRef.split("/");try{const v=await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`);const inst=v.instrument||{};const decision=v.decision||{};
   $("#exstart").hidden=v.phase!=="stopped";$("#exlive").innerHTML=`<p><b>Session:</b> ${esc(sid)} · <b>Phase:</b> ${esc(v.phase)} · <b>Connected:</b> ${v.connected?"yes":"no"}</p>
-  <p><b>Firmware:</b> ${esc(inst.fw||"unavailable")} · <b>Capabilities:</b> ${esc(JSON.stringify(inst.chips||{}))}</p>
+  <p><b>Firmware:</b> ${esc(inst.fw||"unavailable")} · <b>Capabilities:</b> ${esc(JSON.stringify(inst.chips||{}))} · <b>Second instrument:</b> ${v.secondary_connected?"verified":"not connected"}</p>
   <p><b>Requested:</b> ${esc(v.assignment?`step ${v.step}, ch ${v.assignment.channel}, ${v.assignment.order}`:"none")} · <b>Effective:</b> ${esc(v.assignment&&v.connected?`verified hdng-rx on ch ${v.assignment.channel}`:"unverified")}</p>
   <p><b>Recording:</b> ${v.phase==="recording"?"active":"inactive"} · <b>Remaining:</b> ${Math.ceil(v.remaining_seconds||0)} s · <b>Raw bytes:</b> ${v.reader_stats?.bytes??"unknown"} · <b>Disconnects:</b> ${v.reader_stats?.disconnects??"unknown"}</p>
   <p><b>Integrity and evidence:</b> ${esc(v.runs.length?`${v.runs.filter(x=>x.valid).length} valid of ${v.runs.length} captured; review each immutable capture for transport integrity and sufficiency`:"no completed capture")}</p>
-  <p><b>Next:</b> ${esc(decision.state||"choose a step")} — ${esc(decision.reason||"")}</p>${v.error?`<div class="err">${esc(v.error)}</div>`:""}
+  <p><b>Next:</b> ${esc(decision.state||"choose a step")} — ${esc(decision.reason||"")}</p>
+  ${v.retune?`<p>Second receiver retune: ${esc(v.retune)}; matching A0 frames: ${esc(v.shared_a0)}; clock-fit residual: ${esc(v.alignment?.fit_residual_max_us??"unavailable")} µs. Clock alignment accuracy remains unvalidated.</p>`:""}
+  ${v.error?`<div class="err">${esc(v.error)}</div>`:""}
   <div class="row"><label for="exstep">Step</label><select id="exstep">${d.steps.map(x=>`<option value="${esc(x.id)}" ${x.id===(decision.step||v.step)?"selected":""}>${esc(x.id)}${x.optional?" (optional)":""}</option>`).join("")}</select>
   <label class="in"><input id="exopt" type="checkbox"> Opt in to an optional channel</label>
   <button class="sec" data-ex="choose" ${!v.connected||!["awaiting_setup","paused"].includes(v.phase)?"disabled":""}>Prepare selected run</button>
@@ -141,8 +144,8 @@ async function experimentView(id){const d=await api(`experiments/${encodeURIComp
    await api(`experiments/${encodeURIComponent(id)}/live/${cid}/${sid}`,"POST",body);await refresh();}));
   if(v.phase==="stopped"){localStorage.removeItem(key);liveRef=null;}
  }catch(e){$("#exlive").innerHTML=`<div class="err">${esc(e.message)}</div>`;}}
- $("#exstart").onsubmit=act(async()=>{const port=$("#export").value.trim();const cid=$("#excoll").value;
-  const v=await api(`experiments/${encodeURIComponent(id)}/live`,"POST",{collection:cid,port,props_off:$("#exprops").checked,confirm:$("#exconfirm").value});
+ $("#exstart").onsubmit=act(async()=>{const port=$("#export").value.trim(),secondary_port=$("#exsecondary").value.trim();const cid=$("#excoll").value;
+  const v=await api(`experiments/${encodeURIComponent(id)}/live`,"POST",{collection:cid,port,secondary_port,props_off:$("#exprops").checked,confirm:$("#exconfirm").value});
   liveRef=`${cid}/${v.session}`;localStorage.setItem(key,liveRef);await refresh();});
  async function simRefresh(){const v=await api("control-simulator/status");const z=v.summary||{};
  $("#simstate").innerHTML=`<p><b>SIMULATED</b> · ${esc(v.status)} · ${v.active?"running":"idle"} · ${esc(v.session||"")}</p>

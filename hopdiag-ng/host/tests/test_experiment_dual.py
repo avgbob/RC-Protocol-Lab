@@ -1,0 +1,53 @@
+import json
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+for part in ('capture_ng','irx4','hdcoll'):
+    sys.path.insert(0, str(ROOT/'hopdiag-ng/host'/part))
+from frames import decode_line
+from experiment_live import LiveExperiment
+from simmodule import SimModule, SimTransport, replay_line_source
+from store import Store
+
+
+class DualTest(unittest.TestCase):
+    def test_two_verified_receivers_retune_after_shared_a0(self):
+        fixture = ROOT/'hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/captures/A048.lines'
+        a0 = [line for line in fixture.read_text().splitlines() if line.startswith('@raw') and
+              decode_line(line)['class']=='bind_a0'][:30]
+        self.assertGreaterEqual(len(a0), 20)
+        op = (ROOT/'hopdiag-ng/tests/fixtures/c1_hw_20261219/P51-R2-20261220-105630/captures/A079.lines').read_text().splitlines()[0]
+        src1 = [(200_000+i*15_910, line) for i,line in enumerate(a0)]
+        src2 = src1 + [(800_000, op)]
+        m1 = SimModule(replay_line_source(src1), host_t0=0)
+        m2 = SimModule(replay_line_source(src2), host_t0=0)
+        t1, t2 = SimTransport(m1), SimTransport(m2)
+        with tempfile.TemporaryDirectory() as td:
+            c=Store(td).create('two receiver simulation')
+            s=c.new_session('guided-experiment', {'kind':'SIMULATED'}, {})
+            d=json.loads((ROOT/'p51-v13/contributor-r2-run/p51_transition_capture.experiment.json').read_text())
+            e=LiveExperiment(s,d,'SIM1',open_transport=t1.factory,secondary_port='SIM2',open_secondary=t2.factory,
+                             now=t1.clock,reader_clock=t1.clock,secondary_clock=t2.clock)
+            try:
+                self.assertTrue(e.connect()['secondary_connected'])
+                self.assertEqual(e.choose('D',optional=True)['phase'],'awaiting_record')
+                e.record();e.now_prompt()
+                deadline=time.monotonic()+2
+                while time.monotonic()<deadline and e.view().get('retune')!='r2_on_ch21': time.sleep(.02)
+                self.assertEqual(e.view()['retune'],'r2_on_ch21')
+                self.assertGreaterEqual(e.view()['shared_a0'],10)
+                self.assertFalse(e.view()['alignment']['accuracy_validated'])
+                time.sleep(.55)
+                state=e.finish()
+                self.assertEqual(len(s.index()),2)
+                self.assertIn('/',state['runs'][0]['capture'])
+                self.assertTrue(c.verify()['ok'])
+            finally:
+                e.close()
+
+
+if __name__=='__main__': unittest.main()

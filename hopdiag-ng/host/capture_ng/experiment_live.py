@@ -19,11 +19,15 @@ from readerlink import ReaderLink
 
 
 class LiveExperiment:
-    def __init__(self, session, definition, port, open_transport=None, *, now=time.monotonic, reader_clock=time.monotonic):
+    def __init__(self, session, definition, port, open_transport=None, *, secondary_port=None, open_secondary=None,
+                 now=time.monotonic, reader_clock=time.monotonic, secondary_clock=time.monotonic):
         self.session, self.definition, self.port = session, validate(definition, L.check_command), port
         self.open_transport = open_transport or (lambda: L.SerialTransport(port))
         self.now = now
         self.reader_clock = reader_clock
+        self.secondary_port = secondary_port
+        self.open_secondary = open_secondary or (lambda: L.SerialTransport(secondary_port))
+        self.secondary_clock = secondary_clock
         self.path = Path(session.dir) / 'experiment_state.json'
         self.lock = threading.RLock()
         previous = self._load()
@@ -35,6 +39,10 @@ class LiveExperiment:
             self.state['error'] = 'previous process ended; incomplete raw evidence retained; repeat this run'
         self.link = None
         self.step = None
+        self.step2 = None
+        self.second_link = None
+        self.monitor_stop = threading.Event()
+        self.monitor_thread = None
         self.timer = None
         self.verified_epoch = None
         self._save()
@@ -53,7 +61,9 @@ class LiveExperiment:
         with self.lock:
             out = dict(self.state)
             out['connected'] = bool(self.link and self.link.reader.connected)
+            out['secondary_connected'] = bool(self.second_link and self.second_link.reader.connected)
             out['reader_stats'] = dict(self.link.reader.core.stats) if self.link else None
+            out['secondary_reader_stats'] = dict(self.second_link.reader.core.stats) if self.second_link else None
             if out['phase'] == 'recording':
                 out['remaining_seconds'] = max(0, out['deadline'] - self.now())
             return out
@@ -71,10 +81,23 @@ class LiveExperiment:
                     if not ident.get('chips', {}).get(self.definition['receiver_config']['chip']):
                         raise ValueError('instrument lacks required receive chip')
                     self.verified_epoch = self.link.reader.epoch
+                    if self.secondary_port:
+                        self.transcript2 = open(self.session.transcript_path() + '.r2', 'a', encoding='utf-8')
+                        self.second_link = ReaderLink(self.open_secondary, transcript=self.transcript2,
+                                                      store_path=os.path.join(self.session.dir, 'raw_store_r2.jsonl'),
+                                                      clock=self.secondary_clock)
+                        ident2 = self.second_link.verify()
+                        if not ident2.get('chips', {}).get(self.definition['receiver_config']['chip']):
+                            raise ValueError('second instrument lacks required receive chip')
+                        self.state['secondary_instrument'] = ident2
                     self.state.update(phase='paused' if self.state.get('interrupted_phase') else 'awaiting_setup',
                                       instrument=ident, error=self.state.get('error'))
                     self.session.set_status('running')
                 except Exception:
+                    if self.second_link:
+                        self.second_link.close()
+                        self.second_link = None
+                    if getattr(self, 'transcript2', None): self.transcript2.close()
                     if self.link:
                         self.link.close()
                         self.link = None
@@ -111,13 +134,24 @@ class LiveExperiment:
                 self.state.update(step=sid, decision=decision)
                 self._save()
                 return self.view()
-            if len(_step(self.definition, sid)['instruments']) != 1:
-                raise ValueError('this step requires independently verified multiple instruments')
+            if len(_step(self.definition, sid)['instruments']) != 1 and not self.second_link:
+                raise ValueError('this step requires a second verified receive-only instrument')
             cfg = self.definition['receiver_config']
             self.step = GuidedStep(self.link.reader, RxConfig(decision['channel'], length=cfg['length'],
                                                              sync=cfg['sync'], chip=cfg['chip'],
                                                              preset=cfg['preset'], min_dbm=cfg['min_dbm']))
             self.step.ensure_receiving()
+            self.step2 = None
+            if len(_step(self.definition, sid)['instruments']) == 2:
+                if not self.second_link.reader.connected:
+                    raise ValueError('second instrument disconnected')
+                self.second_link.verify()
+                self.step2 = GuidedStep(self.second_link.reader, RxConfig(28, length=cfg['length'], sync=cfg['sync'],
+                                                                          chip=cfg['chip'], preset=cfg['preset'],
+                                                                          min_dbm=cfg['min_dbm']))
+                self.step2.ensure_receiving()
+                self.state['retune'] = 'waiting_for_ten_shared_a0'
+                self.state['shared_a0'] = 0
             spec = _step(self.definition, sid)
             self.step.instruction_shown(' '.join(spec.get('operator', [])), step=sid)
             self.state.update(step=sid, assignment=decision, phase='awaiting_record', decision=decision)
@@ -129,6 +163,7 @@ class LiveExperiment:
             if self.state['phase'] != 'awaiting_record':
                 raise ValueError('run is not ready to record')
             self.step.record_pressed(step=self.state['step'])
+            if self.step2: self.step2.record_pressed(step=self.state['step'])
             self.state['phase'] = 'awaiting_now'
             self._save()
             return self.view()
@@ -138,13 +173,69 @@ class LiveExperiment:
             if self.state['phase'] != 'awaiting_now':
                 raise ValueError('press Record first')
             self.step.now_shown(step=self.state['step'])
+            if self.step2: self.step2.now_shown(step=self.state['step'])
             max_s = _step(self.definition, self.state['step'])['capture']['max_seconds']
             self.state.update(phase='recording', started=self.now(), deadline=self.now() + max_s)
             self._save()
+            if self.step2:
+                self.monitor_cursor = [len(self.link.store), len(self.second_link.store)]
+                self.monitor_stop.clear()
+                self.monitor_thread = threading.Thread(target=self._monitor_d, daemon=True)
+                self.monitor_thread.start()
             self.timer = threading.Timer(max_s, self._automatic_finish)
             self.timer.daemon = True
             self.timer.start()
             return self.view()
+
+    def _monitor_d(self):
+        """Retune r2 only after 10 matching, CRC-valid A0 frames and before observed ACK.
+
+        This uses raw packet equality, not an assumed shared device clock.
+        """
+        seen = [dict(), dict()]
+        cursor = list(self.monitor_cursor)
+        ack = False
+        while not self.monitor_stop.wait(.02):
+            with self.lock:
+                if self.state['phase'] != 'recording' or not self.step2:
+                    return
+                for i, reader in enumerate((self.link.reader, self.second_link.reader)):
+                    for rec in reader.store.since(cursor[i]):
+                        cursor[i] = rec['seq'] + 1
+                        if rec['kind'] != 'line' or rec.get('lk') != 'raw': continue
+                        decoded = decode_line(rec['text'])
+                        if decoded['class'] == 'bind_ack_empty': ack = True
+                        if decoded['class'] != 'bind_a0': continue
+                        key = rec['text'].split()[3].lower()
+                        seen[i].setdefault(key, []).append(decoded['t_us'])
+                shared = [(x, y) for key in seen[0].keys() & seen[1].keys()
+                          for x, y in zip(seen[0][key], seen[1][key])]
+                self.state['shared_a0'] = len(shared)
+                if ack:
+                    self.state['retune'] = 'ack_before_shared_threshold'
+                    self._save()
+                    return
+                if len(shared) >= 10:
+                    cfg = self.definition['receiver_config']
+                    target_ch = _step(self.definition, self.state['step'])['instruments'][1]['retune_to']
+                    self.step2.cfg = RxConfig(target_ch, length=cfg['length'], sync=cfg['sync'], chip=cfg['chip'],
+                                              preset=cfg['preset'], min_dbm=cfg['min_dbm'])
+                    try:
+                        self.step2.ensure_receiving()
+                        xs = [x for x, _ in shared]
+                        ys = [y for _, y in shared]
+                        mx, my = sum(xs)/len(xs), sum(ys)/len(ys)
+                        denom = sum((x-mx)**2 for x in xs)
+                        slope = sum((x-mx)*(y-my) for x,y in shared)/denom if denom else 1.0
+                        offset = my - slope*mx
+                        residual = max(abs(y-(slope*x+offset)) for x,y in shared)
+                        self.state['alignment'] = {'pairs': len(shared), 'slope': slope, 'offset_us': offset,
+                                                   'fit_residual_max_us': residual, 'accuracy_validated': False}
+                        self.state['retune'] = 'r2_on_ch21'
+                    except Exception as exc:
+                        self.state['retune'] = f'retune_failed: {exc}'
+                    self._save()
+                    return
 
     def _automatic_finish(self):
         try:
@@ -160,6 +251,7 @@ class LiveExperiment:
                 raise ValueError('no active recording')
             if self.timer:
                 self.timer.cancel()
+            self.monitor_stop.set()
             sid = self.state['step']
             assignment = self.state['assignment']
             duration = max(0.001, min(self.now() - self.state['started'],
@@ -168,6 +260,12 @@ class LiveExperiment:
                 cap = self.step.finish(action_s=duration, pre_s=2, timeout_s=3)
             except Exception as exc:
                 cap = {'ok': False, 'why': f'capture cut failed: {exc}'}
+            cap2 = None
+            if self.step2:
+                try:
+                    cap2 = self.step2.finish(action_s=duration, pre_s=2, timeout_s=3)
+                except Exception as exc:
+                    cap2 = {'ok': False, 'why': f'second capture cut failed: {exc}'}
             frames = cap.get('segments', {}).get('action', {}).get('frames', [])
             lines = [f['text'] for f in frames]
             decoded = [decode_line(line) for line in lines]
@@ -199,7 +297,24 @@ class LiveExperiment:
                    'first_observed': first, 'observed_classes': classes, 'clock': cap.get('clock'),
                    'capture_cut': {'ok': cap.get('ok'), 'why': cap.get('why'), 'uncertainty_s': cap.get('now_uncertainty_s')}}
             entry = self.session.add_capture(rec, lines)
-            run = {'step': sid, 'order': assignment['order'], 'capture': entry['id'], 'valid': valid,
+            capture_id = entry['id']
+            if cap2 is not None:
+                seg2 = cap2.get('segments', {}).get('action', {})
+                lines2 = [f['text'] for f in seg2.get('frames', [])]
+                loss2 = seg2.get('loss', {})
+                integrity2 = bool(cap2.get('ok') and seg2.get('complete') and seg2.get('coverage', 0) >= .95 and
+                                  loss2.get('bracketed') and not loss2.get('epoch_changed') and
+                                  not any(loss2.get(k, 0) for k in ('usbdrop','drop','ovf','disconnects','partials')))
+                entry2 = self.session.add_capture({'request': {'kind': 'guided-experiment', 'experiment': self.definition['id'],
+                                            'step': sid, 'role': 'r2', 'ch': self.step2.cfg.ch, 'power_on_order': assignment['order']},
+                                            'outcome': 'completed' if integrity2 else 'incomplete_evidence',
+                                            'phase': sid, 'provenance': 'LIVE-UNVALIDATED',
+                                            'quality': {'integrity': integrity2, 'coverage': seg2.get('coverage'), 'loss': loss2},
+                                            'clock': cap2.get('clock'), 'alignment': self.state.get('alignment'),
+                                            'first_observed': decode_line(lines2[0]) if lines2 else None}, lines2)
+                capture_id += '/' + entry2['id']
+                valid = valid and integrity2 and self.state.get('retune') == 'r2_on_ch21' and bool(lines2)
+            run = {'step': sid, 'order': assignment['order'], 'capture': capture_id, 'valid': valid,
                    'signature': json.dumps(signature, sort_keys=True), 'reason': reason}
             self.state['runs'].append(run)
             self.state.update(phase='awaiting_setup', assignment=None,
@@ -227,13 +342,19 @@ class LiveExperiment:
                 self.finish(reason='session_stop')
             if self.timer:
                 self.timer.cancel()
+            self.monitor_stop.set()
             closed_store = self.link.store if self.link else None
+            second_store = self.second_link.store if self.second_link else None
             if self.link:
                 self.link.close()
                 self.link = None
+            if self.second_link:
+                self.second_link.close()
+                self.second_link = None
+            if getattr(self, 'transcript2', None): self.transcript2.close()
             if getattr(self, 'transcript', None):
                 self.transcript.close()
-            tails = [r for r in closed_store.records() if r['kind'] == 'partial'] if closed_store else []
+            tails = [r for store in (closed_store, second_store) if store for r in store.records() if r['kind'] == 'partial']
             # A partial line discovered at close is retained in raw_store.jsonl and
             # separately reported; it cannot be parsed as a valid RF frame.
             self.state['phase'] = 'stopped'
