@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/claude/wt-take/p51-v13/verify_stage3.py", line 20, in <module>
+    assert "usb_cdcacm_tx" in service
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

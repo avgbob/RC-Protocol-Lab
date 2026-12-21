@@ -2,6 +2,7 @@
 """Optional Chromium smoke test against the real local HTTP app."""
 from pathlib import Path
 import os
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -10,6 +11,23 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(os.environ.get("HDNG_TEST_ROOT", Path(__file__).resolve().parents[1])).resolve()
+
+
+def chromium_path():
+    """HDNG_CHROMIUM overrides; otherwise the first Chromium/Chrome found (Linux, macOS, Windows)."""
+    env = os.environ.get("HDNG_CHROMIUM")
+    if env:
+        return env
+    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "chrome", "msedge"):
+        found = shutil.which(name)
+        if found:
+            return found
+    for cand in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                 r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"):
+        if Path(cand).exists():
+            return cand
+    return None  # fall back to Playwright's own bundled browser
 
 
 def free_port():
@@ -27,7 +45,7 @@ def main():
                                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             with sync_playwright() as pw:
-                browser = pw.chromium.launch(executable_path="/usr/bin/chromium", headless=True,
+                browser = pw.chromium.launch(executable_path=chromium_path(), headless=True,
                                              args=["--no-sandbox"])
                 page = browser.new_page(viewport={"width": 1440, "height": 1000})
                 url = f"http://127.0.0.1:{port}/"
