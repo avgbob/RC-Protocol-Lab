@@ -20,6 +20,8 @@ This is the executable contract shared by the firmware, the GUI adapter and the 
 
 If the model and the firmware disagree, the firmware is authoritative and the model has the bug.
 
+**Revision c4 (USBCTL3, `fw=p51r2c4`, CANDIDATE, 2026-12-21).** §3.2 below is the **single authoritative rule** for c4's APPLY commit point, cancellation, output queue, connection boundaries and autobind. It answers the independent review's R-01 to R-05 and R-07 (`openhands/qwen-usbctl-review`). Where §3.2 and an earlier section differ, §3.2 governs c4 and the earlier section governs c1–c3x. c4 is **not accepted**: it goes to the independent Claude reviewer before any hardware request. Source: `fw/control4-src/`. Tests: `takeover/verification/test_usbctl3_matrix.py` (compiled image).
+
 ## 1. Transport
 
 - USB CDC, line-oriented. The host sends `\n`- or `\r\n`-terminated lines.
@@ -174,6 +176,114 @@ So the transmitter always wins.
 - Outside that scope, every state-changing verb answers NOT_P51.
 - Anything held is revoked with REVOKED_SCOPE.
 - The glue never raises a restart. c1 restarted another protocol on every idle pass while armed.
+
+
+## 3.2 Revision c4 (USBCTL3): commit point, cancellation, output queue, connection boundaries, autobind
+
+This section is the authoritative contract for `fw=p51r2c4`. Every rule has an exact-value test in `takeover/verification/test_usbctl3_matrix.py` (case ids in brackets), run on the compiled image and on every historical image.
+
+### 3.2.1 Terms
+
+- **Service call:** one `p51_service()` call. `loop()` makes an **idle pass**: `Update_All()`, then up to two service calls, each only if at least 1,500 µs remain before the RF deadline.
+- **Poll:** the control part of a service call, in this order: `tick()` (revocation reasons), the stale discard (§3.2.5), at most one reply or notice formatted, at most `READ_MAX` = 64 bytes read and at most **one** line executed, then `release()`.
+- **Receive ring:** libmaple's 256-byte CDC receive buffer. The OUT endpoint is re-enabled only while at most 192 bytes are unread, so the ring never holds more than 255.
+
+### 3.2.2 APPLY: stage, release, commit point (R-01)
+
+1. A valid APPLY (armed, pending hash matches, not binding) **stages** the pending preset and records the **input snapshot**: the stream position of the last byte that is in the receive ring at that moment. Its reply is `APPLIED_RXnn`, unchanged on the wire. STATUS shows the stage as `stg=RXnn`.
+2. The stage is **released** by the first poll that ends with:
+   - every snapshot byte consumed, **and**
+   - the line holding the last snapshot byte ended (terminated, or already rejected as overlong), **and**
+   - the connection generation unchanged and a host present.
+
+   Release sets the effective preset. If it differs from the active one, the glue raises the existing protocol restart (`CHANGE_PROTOCOL_FLAG_on`).
+3. The **commit point** is the `Update_All()` → `protocol_init()` that consumes that restart. It is the only point at which an APPLY changes RF.
+4. **Outcome of a revocation** (any reason in §3.2.3), exactly:
+
+   | When the revocation is processed | Restarts caused by control | Test |
+   |---|---|---|
+   | Before release (staged) | **0** | [B1, B2, B3_before_*, B5, B6] |
+   | After release, before the commit point (the other service call of the same idle pass) | **0**: the glue withdraws the flag it raised | [B4_between_calls_*/same_pass] |
+   | After the commit point | **2** (apply, revert to EdgeTX) | [B4_after_*, B4_between_calls_*/next_pass] |
+   | Radio-originated (scope change, bind, receiver-number change): the radio's own restart runs | **0** before the commit point, **1** after it; the radio's restart is never withdrawn | [B3_before_scope/bind/tx_change, B4_after_*, B8] |
+
+5. **Every revocation present in the snapshot is processed before release.** Reply length, the host's read rate and USB packet boundaries do not change any outcome above.
+6. **Bound.** Release happens within one poll after the snapshot's last line, and the snapshot holds at most 255 + 63 bytes. Input that arrives after APPLY executed is outside the snapshot, so continuous traffic never postpones release [B5_continuous: release in pass 2, restart in pass 3, with a new line before every service call]. While the output queue has room, at most ⌈318 / 2⌉ = 159 polls are needed: two bytes is the shortest line that gets a reply. If the output queue is full, see 3.2.4.
+7. A retransmitted APPLY (same seq and hash) is answered `APPLIED_RXnn;rep=1` with the current fields. It neither stages again nor restarts [F1_duplicate_staged].
+
+### 3.2.3 Revocation reasons and precedence
+
+`tick()` runs at the start of every poll, before any input. It checks in this order; the first that applies revokes:
+
+1. new connection generation (§3.2.5) → `USB`;
+2. no host (`!Serial`: DTR low, or not configured) → `USB`;
+3. option ≠ 2 → `OPTION`;
+4. outside SGF22/F35 → `SCOPE` (no revert restart: the radio's own restart has already changed protocol);
+5. the radio's model has autobind set → `AUTOBIND` (c4);
+6. a bind in progress → `BIND` (c4; until c3x only at the restart);
+7. EdgeTX receiver number changed since ARM → `TX`;
+8. lease expired → `LEASE`;
+9. no valid line for `LINK_MS` = 2,000 ms while armed → `LINK`.
+
+Then the line executed in this poll, if any. STOP, DISARM and HELLO revoke immediately. Then `release()`. So a revocation always precedes a release in the same poll.
+
+Revocation clears requested, pending, **staged** and effective. If a computer preset is running, it raises one restart back to EdgeTX. The glue may withdraw only a flag it raised itself (§3.2.6).
+
+### 3.2.4 Output queue, backpressure, a host that stops reading (R-01)
+
+- Replies and notices are queued **whole**, first in first out, in a 384-byte queue. The glue sends at most one 64-byte chunk per service call, between logger lines.
+- A line is read only when the queue has room for one more reply (`OUT_LINE` = 176 bytes; the longest reply is 155). Input is therefore read and executed **while earlier replies are still being sent**: cancellation does not wait for transmission [B7]. With the queue empty, at least three replies fit before reading pauses.
+- **Host reads slowly:** outcomes are unchanged at every rate from 1 to 64 bytes per call [B1, B2].
+- **Host stops reading:**
+  - When the queue cannot take another reply, further input stays in the USB ring and is not read.
+  - A stage whose snapshot is not yet consumed is therefore **never released** while the host is not reading.
+  - The link watchdog revokes after 2,000 ms without a line read (`REVOKED_LINK`): 0 restarts [B6_host_stops_link].
+  - If the host resumes, every reply is delivered once, in order [B6_host_stops_resumes].
+- **Ordering and isolation:** replies are sent in execution order. A reply carries the `s=` of the session that was current when it was formatted [F3]. At a new connection generation or with no host, the queue is dropped; a reply is never delivered to a later connection [C4].
+
+### 3.2.5 Connection boundaries (R-02, R-03)
+
+A new **connection generation** begins at:
+- every DTR rise, latched in the USB interrupt (c3x);
+- every **USB bus reset**. c4 wraps the reset's `SetDeviceAddress(0)` call (`-Wl,--wrap=SetDeviceAddress`; only `usbReset` is redirected: the `SET_ADDRESS` path in `usb_core.c` resolves inside its object and is not wrapped; this is checked in the compiled image).
+
+An **observed absence** (a poll sees `!Serial`) is also a boundary (c3x r3).
+
+At a boundary:
+- ownership is revoked (`USB`) and any stage is cancelled;
+- the partial input line, the duplicate memory and the output queue are dropped;
+- every verb except HELLO, PING, CAPS, VERBS, STATUS and STOP answers `NEED_HELLO` until HELLO.
+
+**Stale input:**
+- bytes present in the ring at a DTR rise belong to the earlier connection and are discarded exactly, before anything newer is read;
+- a bus reset empties the ring and re-bases the stale count to zero, so the next host's bytes are never discarded (R-02) [C1, C2];
+- as a second guard, if more stale bytes are owed than the ring holds, a reset happened and the count is re-based (the review's R-02 signal);
+- a replug is a bus reset, whether or not the host driver sends DTR = 0 at enumeration [C3].
+
+Bytes written while DTR is low are never executed [C6]. Maple's bootloader resets (1200 baud with DTR fall, `1EAF`) remain Maple's own code: the interface hook is chained, as in c3x.
+
+### 3.2.6 Restart-flag ownership and autobind (R-04)
+
+- **ARM** is refused with `AUTOBIND` while the radio's model has autobind set (`protocol_flags` bit 4). An armed or staged control is revoked (`AUTOBIND`) if autobind appears [D2, D5].
+  - Reason: with autobind set and the bind channel low, `protocol_init()` returns early (`WAIT_BIND_on; return;`, `Multiprotocol.ino` 1328–1334) with RF stopped, and RF resumes only through a bind.
+  - So on such a model any control restart would stop RF or force a bind. **Control never stops RF and never binds.**
+- The glue raises the restart only in scope, with autobind clear and `WAIT_BIND` clear.
+- **The glue never withdraws a flag it did not raise.** It forgets its own flag once `Update_All()` has acted on it, including when `protocol_init()` left it set in the `WAIT_BIND` path. From then on the flag belongs to the radio [D3].
+- `takeover/verification/test_restart_invariant.py` fails if:
+  - a new raising site appears;
+  - `Update_All()` gains an early return;
+  - `protocol_init()` gains an early return that leaves the flag set, other than the `WAIT_BIND` path this rule covers.
+- Autobind **off** is still a documented bench precondition for USBCTL2 (review R-04). For c4 it is enforced.
+
+### 3.2.7 Duplicates (R-07)
+
+- Unchanged from c2: only the **last** command is remembered.
+- A retransmission of an earlier command after another command is executed again. ARM then answers `ALREADY_ARMED` [F1].
+- **Host obligation:** retransmit only the latest command, with the same seq and bytes, as `p51ctl_link` does.
+
+### 3.2.8 Cost (R-05)
+
+Instruction counts are emulated maxima over every state exercised, never a single-state figure. Any time derived from them is an **estimate** (72 MHz, CPI 1–2), not a measurement. See `takeover/verification/USBCTL3_REPORT.md`. Per-call time on silicon is still to be measured (bench step T3, after review).
 
 ## 4. Configuration hash
 
