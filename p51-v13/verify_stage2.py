@@ -5,9 +5,9 @@ s = (Path(__file__).parent / "buildsrc/Multiprotocol/SGF22_nrf24l01.ino").read_t
 send = s.split("case F35_CONFIRM_A1:", 1)[1].split("case F35_FLIGHT_SEND:", 1)[0]
 assert "F35_CONFIRM_WAIT_TX" in send
 assert "XN297_IsPacketSent()" in send
-assert 'p51_log("A1_TX_DONE"' in send
-assert 'p51_log("A1_TX_TIMEOUT"' in send
-assert 'p51_log("A1_RX_TIMEOUT"' in send
+assert "p51_log(A1_TX_DONE" in send
+assert "p51_log(A1_TX_TIMEOUT" in send
+assert "p51_log(A1_RX_TIMEOUT" in send
 assert "if(p51_config.listen)" in send
 assert "XN297_SetTxRxMode(RX_EN)" in send
 assert "p51_read_confirm()" in send

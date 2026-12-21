@@ -39,31 +39,98 @@ static P51_Config p51_config;
 #endif
 #if defined(P51_DIAG_USB)
 extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
-static char p51_log_ring[2048];
-static uint16_t p51_log_head, p51_log_tail, p51_log_seq;
+enum P51_Event : uint8_t {
+	P51_IDENT, P51_A0_SEND, P51_A0_TX_DONE, P51_A0_TX_TIMEOUT,
+	P51_A0_LISTEN, P51_ACK_EMPTY, P51_A1_SEND, P51_A1_TX_DONE,
+	P51_A1_TX_TIMEOUT, P51_A1_REPLY, P51_A1_RX_TIMEOUT,
+	P51_A1_ECHO_OK, P51_A1_ECHO_BAD, P51_FLIGHT_START,
+	P51_OP_REPLY, P51_LOG_OVERFLOW, P51_LOG_METRICS
+};
+static const char *const p51_event_name[] = {
+	"IDENT", "A0_SEND", "A0_TX_DONE", "A0_TX_TIMEOUT", "A0_LISTEN",
+	"ACK_EMPTY", "A1_SEND", "A1_TX_DONE", "A1_TX_TIMEOUT", "A1_REPLY",
+	"A1_RX_TIMEOUT", "A1_ECHO_OK", "A1_ECHO_BAD", "FLIGHT_START",
+	"OP_REPLY", "LOG_OVERFLOW", "LOG_METRICS"
+};
+struct P51_Record {
+	uint32_t tick, a, b, c;
+	uint16_t seq;
+	uint8_t event, raw_len, raw[6];
+};
+static P51_Record p51_records[64];
+static uint8_t p51_head, p51_tail;
+static uint16_t p51_seq, p51_log_max_us;
 static uint32_t p51_log_dropped, p51_a0_sent;
-static void p51_log(const char *event, uint32_t a, uint32_t b, uint32_t c)
+static char p51_line[112];
+static uint8_t p51_line_len, p51_line_pos;
+// EdgeTX SGF22 option 0 records; option 1 suppresses event recording.
+static bool p51_recording() { return option != 1; }
+static void p51_record(P51_Event event, uint32_t a, uint32_t b, uint32_t c, const uint8_t *raw = 0, uint8_t raw_len = 0)
 {
-	char line[112];
-	int n = snprintf(line, sizeof line, "P,%u,%lu,%s,%lu,%lu,%lu", (unsigned)p51_log_seq++, (unsigned long)micros(), event, (unsigned long)a, (unsigned long)b, (unsigned long)c);
-	if(n < 0 || n > (int)sizeof line - 5) return;
-	uint8_t x = 0;
-	for(int i = 0; i < n; ++i) x ^= (uint8_t)line[i];
-	n += snprintf(line + n, sizeof line - n, "*%02X\n", x);
-	if(!Serial || n >= (int)((p51_log_tail - p51_log_head - 1) & 2047)) { p51_log_dropped += n; return; }
-	for(int i = 0; i < n; ++i) { p51_log_ring[p51_log_head] = line[i]; p51_log_head = (p51_log_head + 1) & 2047; }
+	if(!p51_recording()) return;
+	const uint32_t start = micros();
+	const uint16_t seq = p51_seq++;
+	const uint8_t next = (p51_head + 1) & 63;
+	if(next == p51_tail) { ++p51_log_dropped; return; }
+	P51_Record &r = p51_records[p51_head];
+	r.tick = start; r.seq = seq; r.event = event;
+	r.a = a; r.b = b; r.c = c; r.raw_len = raw_len > 6 ? 6 : raw_len;
+	for(uint8_t i = 0; i < r.raw_len; ++i) r.raw[i] = raw[i];
+	p51_head = next;
+	const uint16_t cost = (uint16_t)(micros() - start);
+	if(cost > p51_log_max_us) p51_log_max_us = cost;
 }
-static void p51_flush()
+#define p51_log(event,a,b,c) p51_record(P51_##event,a,b,c)
+// Called only from the main loop when at least 2 ms remain before the RF callback.
+// The event queue is never formatted or sent to USB inside an RF callback.
+void p51_service()
 {
-	if(!Serial || p51_log_head == p51_log_tail) return;
-	uint8_t buf[64]; uint8_t n = 0;
-	while(n < sizeof buf && p51_log_tail != p51_log_head) { buf[n++] = p51_log_ring[p51_log_tail]; p51_log_tail = (p51_log_tail + 1) & 2047; }
-	uint32_t sent = usb_cdcacm_tx(buf, n);
-	if(sent < n) { p51_log_dropped += n - sent; }
+	if(!Serial) return;
+	static uint32_t last_metrics;
+	if(!p51_line_len)
+	{
+		P51_Record r;
+		if(p51_tail != p51_head)
+		{
+			r = p51_records[p51_tail];
+			p51_tail = (p51_tail + 1) & 63;
+		}
+		else if(p51_log_dropped)
+		{
+			r.tick = micros(); r.seq = p51_seq++; r.event = P51_LOG_OVERFLOW;
+			r.a = p51_log_dropped; r.b = p51_log_max_us; r.c = 0; r.raw_len = 0;
+			p51_log_dropped = 0;
+		}
+		else if(p51_recording() && micros() - last_metrics >= 1000000)
+		{
+			last_metrics = micros(); r.tick = last_metrics; r.seq = p51_seq++;
+			r.event = P51_LOG_METRICS; r.a = p51_log_max_us;
+			r.b = (p51_head - p51_tail) & 63; r.c = option; r.raw_len = 0;
+		}
+		else return;
+		int n = snprintf(p51_line, sizeof p51_line, "P,%u,%lu,%s,%lu,%lu,%lu,",
+			(unsigned)r.seq, (unsigned long)r.tick, p51_event_name[r.event],
+			(unsigned long)r.a, (unsigned long)r.b, (unsigned long)r.c);
+		if(n < 0 || n >= (int)sizeof p51_line - 20) return;
+		static const char hex[] = "0123456789ABCDEF";
+		for(uint8_t i = 0; i < r.raw_len; ++i)
+		{
+			p51_line[n++] = hex[r.raw[i] >> 4];
+			p51_line[n++] = hex[r.raw[i] & 15];
+		}
+		uint8_t x = 0;
+		for(int i = 0; i < n; ++i) x ^= (uint8_t)p51_line[i];
+		p51_line[n++] = '*'; p51_line[n++] = hex[x >> 4]; p51_line[n++] = hex[x & 15];
+		p51_line[n++] = '\n'; p51_line_len = n; p51_line_pos = 0;
+	}
+	const uint8_t remain = p51_line_len - p51_line_pos;
+	const uint8_t chunk = remain > 64 ? 64 : remain;
+	const uint32_t sent = usb_cdcacm_tx((const uint8_t*)p51_line + p51_line_pos, chunk);
+	p51_line_pos += sent > chunk ? chunk : sent;
+	if(p51_line_pos == p51_line_len) p51_line_len = p51_line_pos = 0;
 }
 #else
 #define p51_log(event,a,b,c) ((void)0)
-#define p51_flush() ((void)0)
 #endif
 
 //#define FORCE_SGF22_ORIGINAL_ID
@@ -252,7 +319,7 @@ static void F35_telem_decode(uint8_t status)
 
 static void __attribute__((unused)) F35_start_flight()
 {
-	p51_log("FLIGHT_START", rx_tx_addr[1], rx_tx_addr[3], packet_count);
+	p51_log(FLIGHT_START, rx_tx_addr[1], rx_tx_addr[3], packet_count);
 	BIND_DONE;
 	XN297_SetTXAddr(rx_tx_addr, 5);
 	XN297_SetRXAddr(rx_tx_addr, 1);
@@ -271,7 +338,7 @@ static void __attribute__((unused)) F35_process_status()
 	if(!XN297_IsRX())
 		return;
 	uint8_t len = XN297_ReadEnhancedPayload(packet_in, 1);
-	p51_log("OP_REPLY", len, len == 1 ? packet_in[0] : 0, packet_count);
+	p51_log(OP_REPLY, len, len == 1 ? packet_in[0] : 0, packet_count);
 	if(len != 1)
 		return;
 	#ifdef SGF22_HUB_TELEMETRY
@@ -381,7 +448,7 @@ static void __attribute__((unused)) SGF22_set_hops(uint8_t high, uint8_t low)
 	hopping_frequency[2] = hopping_frequency[0] + 0x0F;
 	hopping_frequency[3] = hopping_frequency[1] + 0x0F;
 	if(val    ) hopping_frequency[3]++;*/
-	
+
 }
 
 static void __attribute__((unused)) SGF22_initialize_txid()
@@ -503,7 +570,7 @@ static void __attribute__((unused)) F35_init()
 		p51_a0_sent = 0;
 	#endif
 	SGF22_RF_init();
-	p51_log("IDENT", ((uint32_t)rx_tx_addr[1] << 16) | ((uint32_t)rx_tx_addr[2] << 8) | rx_tx_addr[3], rx_tx_addr[4], ((uint32_t)hopping_frequency[0] << 24) | ((uint32_t)hopping_frequency[1] << 16) | ((uint32_t)hopping_frequency[2] << 8) | hopping_frequency[3]);
+	p51_log(IDENT, ((uint32_t)rx_tx_addr[1] << 16) | ((uint32_t)rx_tx_addr[2] << 8) | rx_tx_addr[3], rx_tx_addr[4], ((uint32_t)hopping_frequency[0] << 24) | ((uint32_t)hopping_frequency[1] << 16) | ((uint32_t)hopping_frequency[2] << 8) | hopping_frequency[3]);
 	if(!IS_BIND_IN_PROGRESS)
 	{
 		F35_start_flight();
@@ -533,6 +600,7 @@ static uint16_t __attribute__((unused)) F35_callback()
 	switch(F35_state)
 	{
 		case F35_ACQUIRE_SEND_A0:
+			p51_log(A0_SEND, p51_a0_sent + 1, 0, 0);
 			F35_send_bind(0xA0);
 			#ifdef P51_DIAG_USB
 				++p51_a0_sent;
@@ -556,8 +624,10 @@ static uint16_t __attribute__((unused)) F35_callback()
 					return poll_us;
 				}
 				F35_state = acquiring ? F35_ACQUIRE_SEND_A0 : F35_FLIGHT_SEND;
+				if(acquiring) p51_log(A0_TX_TIMEOUT, p51_a0_sent, F35_elapsed, 0);
 				return (acquiring ? SGF22_F35_BIND_PERIOD : SGF22_F35_DATA_PERIOD) - F35_elapsed;
 			}
+			if(acquiring) p51_log(A0_TX_DONE, p51_a0_sent, F35_elapsed, 0);
 			XN297_SetTxRxMode(RX_EN);
 			F35_elapsed += F35_RX_WINDOW_US;
 			F35_state = acquiring ? F35_ACQUIRE_LISTEN : F35_FLIGHT_LISTEN;
@@ -572,12 +642,12 @@ static uint16_t __attribute__((unused)) F35_callback()
 			if(rx) { len = XN297_ReadEnhancedPayload(packet_in, 0); ack = len == 0; }
 			XN297_SetTxRxMode(TXRX_OFF);
 			#ifdef P51_DIAG_USB
-				p51_log("A0_LISTEN", p51_a0_sent, rx ? len : 255, F35_elapsed);
-				p51_flush();
+				p51_log(A0_LISTEN, p51_a0_sent, rx ? len : 255, F35_elapsed);
+
 			#endif
 			if(ack)
 			{
-				p51_log("ACK_EMPTY", p51_a0_sent, F35_elapsed, 0);
+				p51_log(ACK_EMPTY, p51_a0_sent, F35_elapsed, 0);
 				debugln("F35 bind ACK detected");
 				F35_state = F35_CONFIRM_A1;
 				#ifdef P51_DIAG_USB
@@ -598,9 +668,9 @@ static uint16_t __attribute__((unused)) F35_callback()
 		case F35_CONFIRM_A1:
 			F35_send_bind(0xA1);
 			#ifdef P51_DIAG_USB
-				p51_log("A1_SEND", p51_config.a1_count - bind_counter + 1, bind_counter, 0);
+				p51_log(A1_SEND, p51_config.a1_count - bind_counter + 1, bind_counter, 0);
 			#else
-				p51_log("A1_SEND", SGF22_F35_A1_COUNT - bind_counter + 1, bind_counter, 0);
+				p51_log(A1_SEND, SGF22_F35_A1_COUNT - bind_counter + 1, bind_counter, 0);
 			#endif
 			#ifdef P51_DIAG_USB
 				--bind_counter;
@@ -623,12 +693,12 @@ static uint16_t __attribute__((unused)) F35_callback()
 					F35_elapsed += F35_POLL_US;
 					return F35_POLL_US;
 				}
-				p51_log("A1_TX_TIMEOUT", p51_config.a1_count - bind_counter, F35_elapsed, 0);
+				p51_log(A1_TX_TIMEOUT, p51_config.a1_count - bind_counter, F35_elapsed, 0);
 				XN297_SetTxRxMode(TXRX_OFF);
 			}
 			else
 			{
-				p51_log("A1_TX_DONE", p51_config.a1_count - bind_counter, F35_elapsed, 0);
+				p51_log(A1_TX_DONE, p51_config.a1_count - bind_counter, F35_elapsed, 0);
 				if(p51_config.listen)
 				{
 					XN297_SetTxRxMode(RX_EN);
@@ -647,8 +717,15 @@ static uint16_t __attribute__((unused)) F35_callback()
 			const bool rx = XN297_IsRX();
 			const uint8_t n = rx ? p51_read_confirm() : 255;
 			XN297_SetTxRxMode(TXRX_OFF);
-			if(rx) p51_log("A1_REPLY", n, 0, 0);
-			else p51_log("A1_RX_TIMEOUT", p51_config.a1_count - bind_counter, F35_elapsed, 0);
+			if(rx)
+			{
+				p51_record(P51_A1_REPLY, n, p51_config.a1_count - bind_counter, 0,
+					n <= 6 ? packet_in : 0, n <= 6 ? n : 0);
+				if(n == 6 && (packet_in[0] == 0x50 || packet_in[0] == 0x51))
+					p51_record((packet_in[3] == rx_tx_addr[1] && packet_in[4] == rx_tx_addr[2] && packet_in[5] == rx_tx_addr[3]) ? P51_A1_ECHO_OK : P51_A1_ECHO_BAD,
+						packet_in[0], p51_config.a1_count - bind_counter, 0);
+			}
+			else p51_log(A1_RX_TIMEOUT, p51_config.a1_count - bind_counter, F35_elapsed, 0);
 			if(!bind_counter) F35_start_flight(); else F35_state = F35_CONFIRM_A1;
 			return SGF22_F35_BIND_PERIOD - F35_elapsed;
 		}
@@ -666,7 +743,7 @@ static uint16_t __attribute__((unused)) F35_callback()
 		case F35_FLIGHT_LISTEN:
 			F35_process_status();
 			XN297_SetTxRxMode(TXRX_OFF);
-			p51_flush();
+
 			F35_state = F35_FLIGHT_SEND;
 			if(F35_elapsed >= SGF22_F35_DATA_PERIOD)
 				return F35_POLL_US;

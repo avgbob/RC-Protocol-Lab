@@ -738,6 +738,9 @@ void SportQueue(const uint8_t *b)
 }
 #endif
 
+#ifdef P51_DIAG_USB
+void p51_service();
+#endif
 void loop()
 { 
 	uint16_t next_callback, diff;
@@ -796,6 +799,10 @@ void loop()
 					}
 					count=0;
 					Update_All();
+					#ifdef P51_DIAG_USB
+						// Service one USB chunk only when a long idle gap remains.
+						if(diff > 10000) p51_service();
+					#endif
 					#ifdef DEBUG_SERIAL
 						if(TIMER2_BASE->SR & TIMER_SR_CC1IF )
 							debugln("Long update");
