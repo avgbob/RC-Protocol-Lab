@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import sqlite3
 import stat
 import sys
@@ -22,6 +23,9 @@ import tempfile
 
 BLOB_NAME = re.compile(r"[0-9a-f]{64}\Z")
 REQUIRED = ("lab.sqlite", "manifest.json")
+MANIFEST_VERSION = 1
+DEFAULT_MAX_MEMBERS = 100000
+DEFAULT_MAX_BYTES = 8 << 30
 
 
 def fail(message):
@@ -37,7 +41,13 @@ def _regular_file(path):
     return stat.S_ISREG(mode)
 
 
-def _read_regular(path, label):
+def _killpoint(name):
+    """SIGKILL this process. It is a termination test, not a power-loss test."""
+    if os.environ.get("HOSTED_TEST_KILL") == name:
+        os.kill(os.getpid(), signal.SIGKILL)
+
+
+def _hash_regular(path, label):
     if os.path.islink(path) or not _regular_file(path):
         fail("%s is not a regular file. Nothing was copied." % label)
     flags = os.O_RDONLY
@@ -47,16 +57,46 @@ def _read_regular(path, label):
         fd = os.open(path, flags)
     except OSError as exc:
         fail("%s could not be read (%s). Nothing was copied." % (label, exc))
+    digest = hashlib.sha256()
+    size = 0
     try:
-        chunks = []
         while True:
             block = os.read(fd, 1024 * 1024)
             if not block:
                 break
-            chunks.append(block)
-        return b"".join(chunks)
+            digest.update(block)
+            size += len(block)
     finally:
         os.close(fd)
+    return digest.hexdigest(), size
+
+
+def _copy_regular(src, dst):
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    fd = os.open(src, flags)
+    temporary = dst + ".partial"
+    try:
+        with os.fdopen(fd, "rb") as handle:
+            fd = None
+            with open(temporary, "wb") as out:
+                while True:
+                    block = handle.read(1024 * 1024)
+                    if not block:
+                        break
+                    out.write(block)
+                out.flush()
+                os.fsync(out.fileno())
+        os.replace(temporary, dst)
+    except Exception:
+        if fd is not None:
+            os.close(fd)
+        try:
+            os.remove(temporary)
+        except OSError:
+            pass
+        raise
 
 
 def _write_bytes(path, data):
@@ -95,19 +135,34 @@ def verify(directory):
         fail("blobs is not a directory. Nothing was restored.")
     for _row_id, digest in rows:
         path = os.path.join(blob_dir, digest)
-        if not _regular_file(path):
-            fail("blob %s is missing. Nothing was restored." % digest)
-        data = _read_regular(path, "blob %s" % digest)
-        if hashlib.sha256(data).hexdigest() != digest:
+        hashed, _size = _hash_regular(path, "blob %s" % digest)
+        if hashed != digest:
             fail("blob %s does not match the recorded SHA-256. Nothing was restored." % digest)
     manifest_path = os.path.join(directory, "manifest.json")
     if os.path.islink(manifest_path):
         fail("manifest.json is a symlink. Nothing was restored.")
     if os.path.isfile(manifest_path):
-        manifest = json.loads(_read_regular(manifest_path, "manifest.json").decode("utf-8"))
+        manifest = json.loads(_read_manifest(manifest_path))
+        version = manifest.get("manifest_version", 1)
+        if version != MANIFEST_VERSION:
+            fail("manifest version %s is not supported. Nothing was restored." % version)
         if manifest.get("evidence") != len(rows):
             fail("manifest evidence count does not match the database. Nothing was restored.")
     return rows
+
+
+def _read_manifest(path):
+    hashed_unused, size = _hash_regular(path, "manifest.json")
+    if size > 1 << 20:
+        fail("manifest.json is too large. Nothing was restored.")
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    fd = os.open(path, flags)
+    try:
+        return os.read(fd, size).decode("utf-8")
+    finally:
+        os.close(fd)
 
 
 def backup(root, dest):
@@ -146,14 +201,13 @@ def backup(root, dest):
             continue
         seen.add(digest)
         src_blob = os.path.join(blob_root, digest)
-        if os.path.islink(src_blob) or not _regular_file(src_blob):
-            fail("blob %s is not a regular file. Nothing was backed up." % digest)
-        data = _read_regular(src_blob, "blob %s" % digest)
-        if hashlib.sha256(data).hexdigest() != digest:
+        hashed, _size = _hash_regular(src_blob, "blob %s" % digest)
+        if hashed != digest:
             fail("blob %s does not match the recorded SHA-256. Nothing was backed up." % digest)
-        _write_bytes(os.path.join(blob_dest, digest), data)
+        _copy_regular(src_blob, os.path.join(blob_dest, digest))
         copied.append(digest)
     manifest = {
+        "manifest_version": MANIFEST_VERSION,
         "evidence": len(evidence),
         "blobs": sorted(copied),
         "integrity": "ok",
@@ -162,7 +216,8 @@ def backup(root, dest):
             "Online SQLite backup of committed rows. Blobs are copied afterward by hash. "
             "A missing blob, a symlink, or a hash mismatch fails the backup. "
             "A commit after the snapshot is absent. In-flight *.tmp files are not included. "
-            "This is not a single filesystem freeze. PostgreSQL was not used."
+            "This is not a single filesystem freeze and it is not a power-loss proof. "
+            "PostgreSQL was not used."
         ),
     }
     _write_bytes(os.path.join(dest, "manifest.json"), (json.dumps(manifest, indent=1) + "\n").encode("utf-8"))
@@ -219,14 +274,17 @@ def _store_markers(dest):
     return found
 
 
-def _extract(archive, stage):
+def _extract(archive, stage, max_members=DEFAULT_MAX_MEMBERS, max_bytes=DEFAULT_MAX_BYTES):
     try:
         tar = tarfile.open(archive, "r:*")
     except (tarfile.TarError, OSError) as exc:
         fail("archive could not be read (%s). Nothing was restored." % exc)
     seen = set()
+    budget = {"total": 0, "max": max_bytes}
     with tar:
         for member in tar.getmembers():
+            if len(seen) >= max_members:
+                fail("archive has more than %d members. Nothing was restored." % max_members)
             rel = _normalize(member.name)
             kind = _classify(member, rel)
             if rel in seen:
@@ -235,14 +293,45 @@ def _extract(archive, stage):
             if kind == "dir":
                 os.makedirs(_safe_join(stage, rel), exist_ok=True)
                 continue
+            if member.size is not None and budget["total"] + int(member.size) > max_bytes:
+                fail("archive exceeds %d bytes. Nothing was restored." % max_bytes)
             target = _safe_join(stage, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             src = tar.extractfile(member)
             if src is None:
                 fail("archive member %s has no data. Nothing was restored." % rel)
-            _write_bytes(target, src.read())
+            _stream_member(src, target, budget)
     if "lab.sqlite" not in seen or "manifest.json" not in seen:
         fail("archive is missing lab.sqlite or manifest.json. Nothing was restored.")
+
+
+def _stream_member(src, target, budget):
+    temporary = target + ".partial"
+    try:
+        with open(temporary, "wb") as out:
+            while True:
+                block = src.read(1024 * 1024)
+                if not block:
+                    break
+                budget["total"] += len(block)
+                if budget["total"] > budget["max"]:
+                    fail("archive exceeds %d bytes. Nothing was restored." % budget["max"])
+                out.write(block)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temporary, target)
+    except SystemExit:
+        try:
+            os.remove(temporary)
+        except OSError:
+            pass
+        raise
+    except Exception:
+        try:
+            os.remove(temporary)
+        except OSError:
+            pass
+        raise
 
 
 def _publish(stage, dest, interrupt_before):
@@ -302,10 +391,64 @@ def _publish(stage, dest, interrupt_before):
 
 
 def _copy_no_follow(src, dst):
-    _write_bytes(dst, _read_regular(src, src))
+    _copy_regular(src, dst)
 
 
-def restore_archive(archive, dest, interrupt_before=None):
+def _publish_new(stage, dest):
+    """Publish a verified tree by rename. Dest must not exist yet.
+
+    A kill after the partial rename and before the final rename leaves
+    dest.partial. recover_partial promotes it if it still verifies.
+    SIGKILL is not a power cut: bytes that reached the kernel can still
+    be torn if the machine loses power.
+    """
+    partial = dest + ".partial"
+    parent = os.path.dirname(os.path.abspath(dest)) or "."
+    os.makedirs(parent, exist_ok=True)
+    if os.path.lexists(partial):
+        fail("partial restore %s already exists. Nothing was restored." % partial)
+    staging = dest + ".staging-%d" % os.getpid()
+    shutil.copytree(stage, staging)
+    os.rename(staging, partial)
+    _killpoint("restore-partial")
+    os.rename(partial, dest)
+
+
+def pack_archive(stage, dest_tar):
+    """Write the tar beside the destination, then rename it into place."""
+    parent = os.path.dirname(os.path.abspath(dest_tar)) or "."
+    os.makedirs(parent, exist_ok=True)
+    partial = dest_tar + ".partial"
+    if os.path.lexists(partial):
+        os.remove(partial)
+    with tarfile.open(partial, "w") as tar:
+        for name in REQUIRED:
+            path = os.path.join(stage, name)
+            if _regular_file(path):
+                tar.add(path, arcname=name)
+        blobs = os.path.join(stage, "blobs")
+        if os.path.isdir(blobs) and not os.path.islink(blobs):
+            tar.add(blobs, arcname="blobs")
+    _killpoint("archive-partial")
+    os.replace(partial, dest_tar)
+
+
+def recover_partial(dest):
+    """Promote a verified dest.partial, or delete one that does not verify."""
+    partial = dest + ".partial"
+    if os.path.lexists(dest):
+        fail("refusing to promote a partial over existing %s. Nothing was restored." % dest)
+    if os.path.islink(partial) or not os.path.isdir(partial):
+        fail("no partial restore at %s. Nothing was restored." % partial)
+    try:
+        verify(partial)
+    except SystemExit:
+        shutil.rmtree(partial, ignore_errors=True)
+        fail("partial restore failed verification and was removed. Nothing was restored.")
+    os.rename(partial, dest)
+
+
+def restore_archive(archive, dest, interrupt_before=None, max_members=DEFAULT_MAX_MEMBERS, max_bytes=DEFAULT_MAX_BYTES):
     """Stage a backup, verify it, then publish. Dest is unchanged until publish."""
     if os.path.islink(archive) or not os.path.isfile(archive):
         fail("unsupported: archive is missing. Nothing was restored.")
@@ -317,11 +460,14 @@ def restore_archive(archive, dest, interrupt_before=None):
             fail("refusing to overwrite %s. Nothing was restored." % ", ".join(markers))
     stage = tempfile.mkdtemp(prefix="hosted-restore-")
     try:
-        _extract(archive, stage)
+        _extract(archive, stage, max_members=max_members, max_bytes=max_bytes)
         verify(stage)
         if interrupt_before == "publish":
             raise RuntimeError("interrupted")
-        _publish(stage, dest, interrupt_before)
+        if not os.path.lexists(dest):
+            _publish_new(stage, dest)
+        else:
+            _publish(stage, dest, interrupt_before)
     except SystemExit:
         raise
     except Exception as exc:
@@ -339,11 +485,18 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "verify":
         verify(sys.argv[2])
         return
+    if len(sys.argv) == 4 and sys.argv[1] == "pack":
+        pack_archive(sys.argv[2], sys.argv[3])
+        return
+    if len(sys.argv) == 3 and sys.argv[1] == "recover":
+        recover_partial(sys.argv[2])
+        sys.stdout.write("recovered %s\n" % sys.argv[2])
+        return
     if len(sys.argv) == 4 and sys.argv[1] == "restore":
         restore_archive(sys.argv[2], sys.argv[3])
         sys.stdout.write("restored into %s\n" % sys.argv[3])
         return
-    fail("usage: snapshot.py backup ROOT DEST | snapshot.py verify DEST | snapshot.py restore ARCHIVE DEST")
+    fail("usage: snapshot.py backup ROOT DEST | snapshot.py pack STAGE TAR | snapshot.py verify DEST | snapshot.py restore ARCHIVE DEST | snapshot.py recover DEST")
 
 
 if __name__ == "__main__":

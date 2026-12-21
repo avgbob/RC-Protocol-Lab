@@ -14,5 +14,5 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 python3 "$HERE/snapshot.py" backup "$1" "$stage"
-tar -C "$stage" -cf "$2" lab.sqlite blobs manifest.json
+python3 "$HERE/snapshot.py" pack "$stage" "$2"
 echo "backed up $1 to $2"

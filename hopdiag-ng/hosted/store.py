@@ -50,6 +50,18 @@ class Store:
         self._schema()
         self.sweep_partial_blobs()
 
+    def _barrier(self, name):
+        """Test-only pause. Production leaves HOSTED_TEST_BARRIER unset."""
+        root = os.environ.get("HOSTED_TEST_BARRIER")
+        if not root:
+            return
+        os.makedirs(root, exist_ok=True)
+        with open(os.path.join(root, name + ".ready"), "a", encoding="utf-8") as handle:
+            handle.write("1\n")
+        gate = os.path.join(root, name + ".go")
+        while not os.path.exists(gate):
+            time.sleep(0.01)
+
     def ping(self):
         with self.lock:
             self.db.execute("SELECT 1")
@@ -106,6 +118,9 @@ class Store:
           target TEXT, detail TEXT, ip TEXT);
         CREATE INDEX IF NOT EXISTS evidence_sha ON evidence(sha256);
         CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status, created);
+        CREATE TABLE IF NOT EXISTS store_quota (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          used_bytes INTEGER NOT NULL);
         """)
         self.db.commit()
         self._migrate()
@@ -161,13 +176,41 @@ class Store:
         self.db.execute("CREATE INDEX IF NOT EXISTS evidence_sha ON evidence(sha256)")
 
     def sweep_partial_blobs(self):
+        """Drop interrupted temp files and blobs that never got an evidence row.
+
+        A crash after the file rename and before commit leaves a hash-named
+        file with no row. It is not evidence. The quota is rebuilt from the
+        rows that committed.
+        """
         with self.lock:
+            referenced = {row[0] for row in self.db.execute("SELECT DISTINCT sha256 FROM evidence")}
+            used = 0
             for name in os.listdir(self.blob_dir):
+                path = os.path.join(self.blob_dir, name)
+                if os.path.islink(path):
+                    continue
                 if name.endswith(".tmp"):
                     try:
-                        os.remove(os.path.join(self.blob_dir, name))
+                        os.remove(path)
                     except OSError:
                         pass
+                    continue
+                if not os.path.isfile(path):
+                    continue
+                if len(name) == 64 and all(ch in "0123456789abcdef" for ch in name) and name not in referenced:
+                    try:
+                        os.remove(path)
+                    except OSError:
+                        pass
+                    continue
+                if name in referenced:
+                    used += os.path.getsize(path)
+            self.db.execute(
+                "INSERT INTO store_quota (id, used_bytes) VALUES (1, ?) "
+                "ON CONFLICT(id) DO UPDATE SET used_bytes=excluded.used_bytes",
+                (used,),
+            )
+            self.db.commit()
 
     def _used_bytes(self):
         total = 0
@@ -179,33 +222,54 @@ class Store:
 
     def put_blob(self, digest, content):
         with self.lock:
-            path = os.path.join(self.blob_dir, digest)
-            if os.path.exists(path):
-                with open(path, "rb") as handle:
-                    existing = handle.read()
-                if existing != content:
-                    raise StoreError("SHA-256 %s is already stored with different bytes" % digest, 409)
-                if hashlib.sha256(existing).hexdigest() != digest:
-                    raise StoreError("stored bytes for %s do not match the recorded SHA-256. Nothing new was written." % digest, 409)
-                return path
-            if self._used_bytes() + len(content) > self.max_store_bytes:
-                raise StoreError("the evidence store is full. Nothing was stored.", 507)
-            temporary = path + "." + uuid.uuid4().hex + ".tmp"
+            own = not self.db.in_transaction
+            if own:
+                self.db.commit()
+                self.db.execute("BEGIN IMMEDIATE")
             try:
-                with open(temporary, "wb") as handle:
-                    handle.write(content)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                os.replace(temporary, path)
-            except OSError as exc:
-                try:
-                    os.remove(temporary)
-                except OSError:
-                    pass
-                if isinstance(exc, OSError) and getattr(exc, "errno", None) == 28:
-                    raise StoreError("the disk is full. Nothing was stored.", 507) from exc
-                raise StoreError("the evidence bytes could not be stored (%s). Nothing was stored." % exc, 507) from exc
-            return path
+                self._publish_blob_locked(digest, content)
+                if own:
+                    self.db.commit()
+            except Exception:
+                if own:
+                    self.db.rollback()
+                raise
+            return os.path.join(self.blob_dir, digest)
+
+    def _publish_blob_locked(self, digest, content):
+        """Publish one blob. Caller holds the write transaction."""
+        path = os.path.join(self.blob_dir, digest)
+        if os.path.lexists(path):
+            if os.path.islink(path) or not os.path.isfile(path):
+                raise StoreError("stored bytes for %s are not a regular file. Nothing new was written." % digest, 409)
+            with open(path, "rb") as handle:
+                existing = handle.read()
+            if existing != content:
+                raise StoreError("SHA-256 %s is already stored with different bytes" % digest, 409)
+            if hashlib.sha256(existing).hexdigest() != digest:
+                raise StoreError("stored bytes for %s do not match the recorded SHA-256. Nothing new was written." % digest, 409)
+            return False
+        self.db.execute("INSERT INTO store_quota (id, used_bytes) VALUES (1, 0) ON CONFLICT(id) DO NOTHING")
+        used = int(self.db.execute("SELECT used_bytes FROM store_quota WHERE id=1").fetchone()[0])
+        if used + len(content) > self.max_store_bytes:
+            raise StoreError("the evidence store is full. Nothing was stored.", 507)
+        temporary = path + "." + uuid.uuid4().hex + ".tmp"
+        try:
+            with open(temporary, "wb") as handle:
+                handle.write(content)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, path)
+        except OSError as exc:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
+            if getattr(exc, "errno", None) == 28:
+                raise StoreError("the disk is full. Nothing was stored.", 507) from exc
+            raise StoreError("the evidence bytes could not be stored (%s). Nothing was stored." % exc, 507) from exc
+        self.db.execute("UPDATE store_quota SET used_bytes = used_bytes + ? WHERE id=1", (len(content),))
+        return True
 
     def read_blob(self, digest):
         with self.lock:
@@ -222,34 +286,40 @@ class Store:
         with self.lock:
             if hashlib.sha256(content).hexdigest() != digest:
                 raise StoreError("the SHA-256 does not match the original bytes. Nothing was stored.")
-            self.put_blob(digest, content)
-            item = {
-                "id": uuid.uuid4().hex,
-                "sha256": digest,
-                "filename": filename,
-                "size": len(content),
-                "transport": transport,
-                "evidence_class": evidence_class,
-                "class_is_operator_label": 1,
-                "clocks_json": json.dumps(clocks),
-                "manifest_json": json.dumps(manifest),
-                "contributor": contributor,
-                "owner_id": owner_id,
-                "created": _now(),
-            }
-            self.db.execute(
-                """INSERT INTO evidence (id,sha256,filename,size,transport,evidence_class,
-                   class_is_operator_label,clocks_json,manifest_json,contributor,owner_id,created)
-                   VALUES (:id,:sha256,:filename,:size,:transport,:evidence_class,
-                   :class_is_operator_label,:clocks_json,:manifest_json,:contributor,:owner_id,:created)""",
-                item,
-            )
-            self.db.execute(
-                """INSERT INTO sessions (id,evidence_id,transport,state,clocks_json,created,closed)
-                   VALUES (?,?,?,?,?,?,?)""",
-                (uuid.uuid4().hex, item["id"], transport, "closed", item["clocks_json"], item["created"], item["created"]),
-            )
             self.db.commit()
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                self._publish_blob_locked(digest, content)
+                item = {
+                    "id": uuid.uuid4().hex,
+                    "sha256": digest,
+                    "filename": filename,
+                    "size": len(content),
+                    "transport": transport,
+                    "evidence_class": evidence_class,
+                    "class_is_operator_label": 1,
+                    "clocks_json": json.dumps(clocks),
+                    "manifest_json": json.dumps(manifest),
+                    "contributor": contributor,
+                    "owner_id": owner_id,
+                    "created": _now(),
+                }
+                self.db.execute(
+                    """INSERT INTO evidence (id,sha256,filename,size,transport,evidence_class,
+                       class_is_operator_label,clocks_json,manifest_json,contributor,owner_id,created)
+                       VALUES (:id,:sha256,:filename,:size,:transport,:evidence_class,
+                       :class_is_operator_label,:clocks_json,:manifest_json,:contributor,:owner_id,:created)""",
+                    item,
+                )
+                self.db.execute(
+                    """INSERT INTO sessions (id,evidence_id,transport,state,clocks_json,created,closed)
+                       VALUES (?,?,?,?,?,?,?)""",
+                    (uuid.uuid4().hex, item["id"], transport, "closed", item["clocks_json"], item["created"], item["created"]),
+                )
+                self.db.commit()
+            except Exception:
+                self.db.rollback()
+                raise
             return item
 
     def list_evidence(self, owner_id=None):
@@ -274,25 +344,34 @@ class Store:
 
     def enqueue(self, evidence_id):
         with self.lock:
-            self.get_evidence(evidence_id)
-            active = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status IN ('queued','running')").fetchone()["n"]
-            if active >= self.queue_limit:
-                raise StoreError("the analysis queue is full. Wait for a job to finish.", 429)
-            running = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status='running'").fetchone()["n"]
-            if running >= self.max_running and active >= self.queue_limit:
-                raise StoreError("too many analysis jobs are running", 429)
-            job = {
-                "id": uuid.uuid4().hex,
-                "evidence_id": evidence_id,
-                "status": "queued",
-                "stage": "queued",
-                "created": _now(),
-            }
-            self.db.execute(
-                "INSERT INTO jobs (id,evidence_id,status,stage,created,cancel_requested) VALUES (?,?,?,?,?,0)",
-                (job["id"], evidence_id, "queued", "queued", job["created"]),
-            )
             self.db.commit()
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+                row = self.db.execute("SELECT id FROM evidence WHERE id=?", (evidence_id,)).fetchone()
+                if row is None:
+                    self.db.rollback()
+                    raise StoreError("unknown evidence", 404)
+                active = self.db.execute("SELECT COUNT(*) AS n FROM jobs WHERE status IN ('queued','running')").fetchone()["n"]
+                if active >= self.queue_limit:
+                    self.db.rollback()
+                    raise StoreError("the analysis queue is full. Wait for a job to finish.", 429)
+                job = {
+                    "id": uuid.uuid4().hex,
+                    "evidence_id": evidence_id,
+                    "status": "queued",
+                    "stage": "queued",
+                    "created": _now(),
+                }
+                self.db.execute(
+                    "INSERT INTO jobs (id,evidence_id,status,stage,created,cancel_requested) VALUES (?,?,?,?,?,0)",
+                    (job["id"], evidence_id, "queued", "queued", job["created"]),
+                )
+                self.db.commit()
+            except StoreError:
+                raise
+            except sqlite3.OperationalError as exc:
+                self.db.rollback()
+                raise StoreError("the database was locked (%s). The job was not queued." % exc, 503) from exc
             return job
 
     def claim(self):
@@ -365,45 +444,55 @@ class Store:
         """
         with self.lock:
             now = _now()
-            changed = 0
-            stuck = self.db.execute(
-                """UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', finished=?, error=?
-                   WHERE status='queued' AND cancel_requested=1""",
-                (now, "cancelled before the analyzer started. This is not a successful analysis."),
-            )
-            if stuck.rowcount and stuck.rowcount > 0:
-                changed += stuck.rowcount
-            rows = self.db.execute(
+            self.db.commit()
+            rows = list(self.db.execute(
                 """SELECT id, recover_count, lease_until, cancel_requested, attempt_id
                    FROM jobs WHERE status='running'"""
-            ).fetchall()
-            for row in rows:
-                if row["lease_until"] and row["lease_until"] > now:
-                    continue
-                if row["cancel_requested"]:
-                    updated = self.db.execute(
-                        """UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', error=?, finished=?
-                           WHERE id=? AND status='running' AND attempt_id IS ?""",
-                        ("cancelled after the worker stopped. This is not a successful analysis.", now, row["id"], row["attempt_id"]),
-                    )
-                else:
-                    count = int(row["recover_count"] or 0)
-                    if count >= max_recover:
+            ).fetchall())
+            expired = [row for row in rows if not (row["lease_until"] and row["lease_until"] > now)]
+            if expired:
+                self._barrier("recover")
+            changed = 0
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                stuck = self.db.execute(
+                    """UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', finished=?, error=?
+                       WHERE status='queued' AND cancel_requested=1""",
+                    (now, "cancelled before the analyzer started. This is not a successful analysis."),
+                )
+                if stuck.rowcount and stuck.rowcount > 0:
+                    changed += stuck.rowcount
+                for row in expired:
+                    if row["cancel_requested"]:
                         updated = self.db.execute(
-                            """UPDATE jobs SET status='failed', ok=0, stage='abandoned', error=?, finished=?
-                               WHERE id=? AND status='running' AND attempt_id IS ?""",
-                            ("abandoned by a worker and not restarted again. This is not a successful analysis.", now, row["id"], row["attempt_id"]),
+                            """UPDATE jobs SET status='cancelled', ok=0, stage='cancelled', error=?, finished=?
+                               WHERE id=? AND status='running' AND attempt_id IS ?
+                                 AND (lease_until IS NULL OR lease_until <= ?)""",
+                            ("cancelled after the worker stopped. This is not a successful analysis.", now, row["id"], row["attempt_id"], now),
                         )
                     else:
-                        updated = self.db.execute(
-                            """UPDATE jobs SET status='queued', stage='requeued', recover_count=?,
-                               started=NULL, lease_until=NULL, attempt_id=NULL, error=?
-                               WHERE id=? AND status='running' AND attempt_id IS ?""",
-                            (count + 1, "requeued after the worker lease expired", row["id"], row["attempt_id"]),
-                        )
-                if updated.rowcount and updated.rowcount > 0:
-                    changed += updated.rowcount
-            self.db.commit()
+                        count = int(row["recover_count"] or 0)
+                        if count >= max_recover:
+                            updated = self.db.execute(
+                                """UPDATE jobs SET status='failed', ok=0, stage='abandoned', error=?, finished=?
+                                   WHERE id=? AND status='running' AND attempt_id IS ?
+                                     AND (lease_until IS NULL OR lease_until <= ?)""",
+                                ("abandoned by a worker and not restarted again. This is not a successful analysis.", now, row["id"], row["attempt_id"], now),
+                            )
+                        else:
+                            updated = self.db.execute(
+                                """UPDATE jobs SET status='queued', stage='requeued', recover_count=?,
+                                   started=NULL, lease_until=NULL, attempt_id=NULL, error=?
+                                   WHERE id=? AND status='running' AND attempt_id IS ?
+                                     AND (lease_until IS NULL OR lease_until <= ?)""",
+                                (count + 1, "requeued after the worker lease expired", row["id"], row["attempt_id"], now),
+                            )
+                    if updated.rowcount and updated.rowcount > 0:
+                        changed += updated.rowcount
+                self.db.commit()
+            except sqlite3.OperationalError as exc:
+                self.db.rollback()
+                raise StoreError("the database was locked (%s). Recovery did not change a live lease." % exc, 503) from exc
             return changed
 
     def get_job(self, job_id):
@@ -428,14 +517,19 @@ class Store:
             job = self.get_job(job_id)
             if job["status"] in ("succeeded", "failed", "cancelled"):
                 return job
-            self.db.execute(
-                "UPDATE jobs SET cancel_requested=1, stage='cancel-requested' WHERE id=?",
-                (job_id,),
-            )
+            self.db.commit()
+            self._barrier("cancel")
             if job["status"] == "queued":
                 self.db.execute(
-                    "UPDATE jobs SET status='cancelled', stage='cancelled', finished=?, error=? WHERE id=? AND status='queued'",
+                    """UPDATE jobs SET cancel_requested=1, status='cancelled', stage='cancelled', finished=?, error=?
+                       WHERE id=? AND status='queued'""",
                     (_now(), "cancelled before the analyzer started", job_id),
+                )
+            else:
+                self.db.execute(
+                    """UPDATE jobs SET cancel_requested=1, stage='cancel-requested'
+                       WHERE id=? AND status='running'""",
+                    (job_id,),
                 )
             self.db.commit()
             return self.get_job(job_id)
@@ -453,6 +547,8 @@ class Store:
             if row["cancel_requested"]:
                 self._finish_owned(job_id, attempt_id, "cancelled", "analysis cancelled. The original file was not modified.")
                 return False
+            self.db.commit()
+            self._barrier("finish")
             ok = bool(result.get("ok"))
             status = "succeeded" if ok else "failed"
             updated = self.db.execute(
