@@ -3,7 +3,8 @@
 
 Offline instrument for Phase I cases B (R2), C (control compiled in, option != 2), D (enabled, idle) and
 E (active). It executes the real machine code: logger, USB-control core, snprintf (newlib) and all inlined helpers.
-Only these are replaced, at their entry addresses: usb_cdcacm_tx/rx/data_available, USBSerial::operator bool.
+Only these are replaced, at their entry addresses: usb_cdcacm_tx/rx/data_available, USBSerial::operator bool
+(data_available models libmaple faithfully: the ring count, also while no host is attached).
 Peripheral registers (TIMER2, SysTick) are plain memory. Results are instruction counts, not cycles: the cycle and
 microsecond figures derived from them are ESTIMATES (Cortex-M3 at 72 MHz, CPI 1.0 to 2.0 for flash wait states and
 pipeline refills), not hardware timing.
@@ -58,7 +59,10 @@ class Emu:
         p, n = uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R1)
         k = min(n, len(self.rx)); uc.mem_write(p, bytes(self.rx[:k])); del self.rx[:k]; return k
 
-    def _avail(self, uc): return len(self.rx) if self.host else 0
+    # libmaple: usb_cdcacm_data_available() is the RX ring count, with no host or DTR condition (usb_cdcacm.c:447,
+    # board package 1.3.1); the ring is cleared only by a USB bus reset. Returning 0 without a host (as before
+    # 2026-12-21) hid stale bytes from any drain (IV-F012). `host` is USBSerial::operator bool (connected, configured, DTR).
+    def _avail(self, uc): return len(self.rx)
     def _bool(self, uc): return 1 if self.host else 0
 
     def w8(self, name, v): self.u.mem_write(self.sym[name], bytes([v & 0xFF]))

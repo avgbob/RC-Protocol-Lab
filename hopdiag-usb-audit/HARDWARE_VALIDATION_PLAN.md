@@ -10,7 +10,7 @@ Takeover Milestone D. This replaces the separate first-test, idle-capture and TF
 - **The P-51 unpowered, propellers removed, motors disconnected, for the whole session.**
 - The package `P51-Hardware-Validation-Package.zip` (images, tool, this file).
 - Python 3.8 or newer. pyserial is bundled; no pip install.
-- About 25 minutes including two flashes.
+- About 25 minutes including two flashes; about 35 minutes and five flashes with the instrumented timing stages (TI-*).
 
 **Radio model page, set once for the whole session:** External RF = MULTI, SGF22, subtype F35, AETR, **RX 00, Option 2**. Option 2 behaves exactly like 0 on R2-family images (R2, TFIX1), so nothing on the model page changes between the two images. The only model-page change is the deliberate veto test (U5), which the tool prompts for.
 
@@ -18,11 +18,16 @@ Takeover Milestone D. This replaces the separate first-test, idle-capture and TF
 
 | Step | Where | Time | Transmitter actions |
 |---|---|---|---|
-| 0. Rehearsal: `.\Run-Validation.cmd -SelfTest` | PC only | 1 min | none |
-| A. Flash **USBCTL2** (`images\P51_R2_USBCTL2_…`), then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` (the stage keeps its name) | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
+| 0. Rehearsal: `.\Run-Validation.cmd -SelfTest` (both packages of stages) | PC only | 2 min | none |
+| T1. Flash **R2-TI** (`images\P51_R2_TI1_…`), then `.\Run-Validation.cmd -Stage TI-R2 -Port COM4` | bench | ~2 min | RF on · Bind |
+| T2. Flash **TFIX1-TI**, then `-Stage TI-TFIX1` | bench | ~2 min | RF on · Bind |
 | B. Flash **TFIX1**, then `.\Run-Validation.cmd -Stage TFIX1 -Port COM4` | bench | ~2 min | RF on · Bind |
+| T3. Flash **USBCTL2-TI**, then `-Stage TI-USBCTL2` | bench | ~2 min | RF on · Bind |
+| A. Flash **USBCTL2** (`images\P51_R2_USBCTL2_…`), then `.\Run-Validation.cmd -Stage USBCTL1 -Port COM4` (the stage keeps its name) | bench | ~6 min | RF on · Bind · end bind · Option 2→0 · Option 0→2 · USB unplug/replug |
 | C. Flash your normal firmware back; RF off | bench | | |
 | Return `validation\P51-validation-evidence.zip` | | | |
+
+The T stages are **measurement only**: they run instrumented builds that measure service time, callback margin, interrupt share and lost compares directly (`takeover/timing/TIMING_INSTRUMENTATION.md`). They are passive: nothing is sent to the module. Steps T1, T2 and B do not depend on the separate review of USBCTL2; T3 and A carry the USBCTL2 code and wait for it. All of it waits for authorization to operate hardware. If only part is authorized, keep this order and stop where the authorization ends.
 
 Every physical action is a prompt that waits for Enter. Ctrl-C aborts; if control is armed, STOP is sent first. The launcher prints each image's SHA-256 and size and refuses a mismatch before opening the port. You confirm that exactly that file was flashed.
 
@@ -62,6 +67,22 @@ Passive: the tool sends nothing to this image.
 | T5 | Service cost and lateness unchanged | ≤ 500 µs / ≤ 65 µs |
 | T6 | A0 DONE/TIMEOUT alternation | reported only. This is a separate mechanism (radio power-down) and is not expected to change |
 | T7 | Capture integrity | 0 bad lines, 0 logger drops |
+
+### Instrumented timing stages (T1–T3): checks M1–M10
+
+| ID | Check | Criterion |
+|---|---|---|
+| M1 | TI records in every window (version 1, 72 MHz) | all windows |
+| M3 | bind load present | ≥ 1,500 A0 intervals |
+| M4 | probe overhead | ≤ 8 cycles |
+| M5 | DWT and TIMER2 agree on service max | ≤ 3 µs, every window |
+| M6 | measured service wall time | < 1,500 µs (target ≤ 500) |
+| M7 | measured callback margin at service exit | ≥ 500 µs, none negative |
+| M8 | lost compares: R2-TI and USBCTL2-TI detector ≥ A0-interval count (positive control); TFIX1-TI 0 and 0 | as stated |
+| M9 | USART2 RX interrupt share / max | reported |
+| M2, M10 | no Z lines; capture integrity | 0; 0 bad, 0 dropped |
+
+M7 replaces the assumed margin bound of U4f (1,500 − service max) with a measured value. U4f stays as the check on the uninstrumented image.
 
 ## Not repeated, and why (documented technical reasons)
 

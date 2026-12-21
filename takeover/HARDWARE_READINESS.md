@@ -4,10 +4,11 @@
 
 The offline evidence is complete. What blocks hardware is the review process, not a known defect:
 1. **Separate review not done (blocking).** The same session designed, implemented and verified USBCTL2. It also continued the interrupted independent session. The operator's rule applies: no firmware is accepted on that basis. A separate reviewer (a fresh session or a human) must review the items below.
-2. **Timing instrumentation decision (blocking for timing acceptance only).**
-   - The bench session measures service execution time and a guaranteed **lower bound** on callback margin (1,500 µs guard − service max).
-   - A direct per-call deadline margin and the interrupt share need the instrumented builds (`P51_TIMING_INSTR`, IV D-10). Those add an instrumented variant of R2, TFIX1 and USBCTL2 each.
-   - Not built yet: the operator decides whether the first bench session waits for them.
+2. **Timing instrumentation: resolved offline (2026-12-21).**
+   - The instrumented builds exist: R2-TI `20f286c9…`, TFIX1-TI `7a81a75e…`, USBCTL2-TI `3ab1641f…` (`takeover/timing/TIMING_INSTRUMENTATION.md`).
+   - They measure per-call deadline margin, service wall and exclusive time, USART2 interrupt share and lost compares directly.
+   - They are steps T1–T3 of the one bench session. They are measurement builds, not candidates, and they do not change this verdict.
+   - Like the rest of the session, they need the operator's authorization to operate hardware.
 
 ## Images
 
@@ -33,14 +34,16 @@ The offline evidence is complete. What blocks hardware is the review process, no
 | Radio ownership: RX change, Option 2 veto, bind, STOP, lease, reconnect | firmware-core tests; host-layer tests on two devices; bench checks U3, U5 and U6 prepared | offline; **hardware pending** |
 | Timing | Exact instruction counts: STATUS 8,976 (c1 8,411); about 130–600 µs estimated against the 1,500 µs guard | emulation; **hardware pending** (U4b, U4f, U4g) |
 
-**Known limitation of the reviewing tools:** both emulators in the repository (`emu_service.Emu`, IV `iv_ctl_emu`) stub `usb_cdcacm_data_available()` as 0 when no host is attached. libmaple does not, so those tools cannot exercise IV-F012. Only `repro_usbctl1.py` (`FaithfulEmu`) does.
+**Emulator USB stubs (corrected 2026-12-21):** `emu_service.Emu` and IV `iv_ctl_emu` used to stub `usb_cdcacm_data_available()` as 0 while no host was attached, which hid IV-F012. Both now return the ring count, as libmaple does. Reconnect guarantees and non-guarantees: `takeover/verification/DTR_RECONNECT_GUARANTEES.md`.
 
 ## What the separate reviewer should do
+
+The self-contained brief for a fresh reviewer is `takeover/REVIEWER_HANDOFF_USBCTL2.md` (environment, rebuild, defect reproductions, commands, mutation table, limitations, assumptions, questions). The reconnect analysis it asks about is `takeover/verification/DTR_RECONNECT_GUARANTEES.md`. The summary below is kept.
 
 1. Read the c2 diff: `git diff c849ade~1 765e009 -- hopdiag-usb-audit/fw/control-src`. Check the invariant argument in the glue comment, and judge the read-only re-execution choice (it differs from the IV patch).
 2. Run, on a clean clone:
    - `ELF=<c2 elf> sh independent-verification/run_regression.sh` (IV branch);
    - `takeover/verification/repro_usbctl1.py` on both images;
    - `hopdiag-usb-audit/run_all.sh` (122 checks).
-3. Fix the two emulators' USB stub, or explain why it does not matter for what they test.
+3. ~~Fix the two emulators' USB stub~~: done 2026-12-21. `emu_service.py` and `iv_ctl_emu.py` now return the ring count without a host, as libmaple does (DTR document §5).
 4. Approve or reject `dist/P51-Hardware-Validation-Package.zip` by hash.

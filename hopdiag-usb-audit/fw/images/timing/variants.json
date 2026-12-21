@@ -1,0 +1,47 @@
+[
+ {
+  "variant": "r2-ti",
+  "binary": "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+  "bytes": 63708,
+  "sha256": "20f286c9062d6b46bb418aa3704d5b833d6866f4074c8b5e5f1aad7a52fe80f9",
+  "headroom": 57100,
+  "define": "#define P51_TIMING_INSTR",
+  "source": "p51-v13/buildsrc/Multiprotocol",
+  "image_dir": "r2-ti",
+  "status": "MEASUREMENT ONLY: instrumented timing build, never a candidate; hardware_validation not performed",
+  "instrumented_from": {
+   "variant": "r2",
+   "sha256": "e41004b8e0a93db663ab6face0e4a4c754fa98b18d29dbd6f3e4f7fd675652e4"
+  }
+ },
+ {
+  "variant": "tfix-ti",
+  "binary": "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+  "bytes": 63708,
+  "sha256": "7a81a75e2d597a916eba26e99acbf7fb8b2278d01cf67e9c56dc03d3ff26c7d0",
+  "headroom": 57100,
+  "define": "#define P51_TIMER_FIX\n#define P51_TIMING_INSTR",
+  "source": "hopdiag-usb-audit/fw/timerfix-src/Multiprotocol",
+  "image_dir": "tfix-ti",
+  "status": "MEASUREMENT ONLY: instrumented timing build, never a candidate; hardware_validation not performed",
+  "instrumented_from": {
+   "variant": "tfix",
+   "sha256": "b3be0d3549e1cc2467e16f4c4c9e8a101b8d378d749ebb320289f8f16557f26b"
+  }
+ },
+ {
+  "variant": "ctl-ti",
+  "binary": "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
+  "bytes": 68564,
+  "sha256": "3ab1641f99bcbfee22146f7d73ec077ef14c0c9793fdbeb208f9d63a93fa0fdd",
+  "headroom": 52244,
+  "define": "#define P51_USB_CONTROL\n#define P51_TIMING_INSTR",
+  "source": "hopdiag-usb-audit/fw/control-src/Multiprotocol",
+  "image_dir": "ctl-ti",
+  "status": "MEASUREMENT ONLY: instrumented timing build, never a candidate; hardware_validation not performed",
+  "instrumented_from": {
+   "variant": "ctl-on",
+   "sha256": "5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2"
+  }
+ }
+]

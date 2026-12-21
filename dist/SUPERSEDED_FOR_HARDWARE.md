@@ -18,7 +18,13 @@ TFIX1 (`b3be0d35…`) is not affected by these findings. It is still held back w
 
 | File | SHA-256 | Bytes |
 |---|---|---:|
-| `dist/P51-Hardware-Validation-Package.zip` (USBCTL2 `5a45c491…` + TFIX1 `b3be0d35…`) | `4cd6f6afbaecadf63c281c5b56f2d9cc71682f156a63fb2a3749b579a100ff21` | 297,545 |
-| `dist/RC-Protocol-Lab-GUI-review.zip` (c1 image no longer included) | `26d3a7dfd2584fd5b36d59744fb43e1fc31067403aac7ec567b36680716c99f0` | 16,222,040 |
+| `dist/P51-Hardware-Validation-Package.zip` (USBCTL2 `5a45c491…` + TFIX1 `b3be0d35…` + instrumented R2-TI `20f286c9…`, TFIX1-TI `7a81a75e…`, USBCTL2-TI `3ab1641f…`) | `3c697dbc15b0167a900ae45150216d1854b8fedc90c51d2a38b15540573fb4ad` | 459,984 |
+| `dist/RC-Protocol-Lab-GUI-review.zip` (c1 image no longer included; issue #4 build) | `0c85c68a21fa1576c8f79e1b07df5b8c181958d8b71d59b6bcba31669296a8a7` | 16,243,520 |
+
+Earlier builds of the replacement, not superseded for any defect, only out of date:
+
+- package `4cd6f6af…` (297,545 B): same USBCTL2 and TFIX1 images, no timing stages;
+- package `9957c219…` (459,579 B): same images; host layer before the stale-reply rule (DTR document G4);
+- GUI review `26d3a7df…` (16,222,040 B): before the issue #4 checksum fix.
 
 USBCTL2 was implemented and self-checked in one session. It needs a separate reviewer before hardware: `takeover/HARDWARE_READINESS.md`.
