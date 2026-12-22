@@ -1,0 +1,5 @@
+nothing changed -> passes []
+altered file -> fails ['test_every_file_is_listed_with_its_hash', 'test_the_package_is_built_from_this_commit']
+altered file, list redone -> fails ['test_the_package_is_built_from_this_commit']
+missing pyserial file, list redone -> fails ['test_the_package_is_built_from_this_commit', 'test_tools_start_with_plain_python']
+a second image, list redone -> fails ['test_the_package_is_built_from_this_commit', 'test_the_accepted_image_is_the_only_one']

@@ -1,0 +1,7 @@
+test_the_accepted_image_is_the_only_one (__main__.Package.test_the_accepted_image_is_the_only_one) ... FAIL
+An older ZIP, or one built from uncommitted files, fails here. ... FAIL
+test_what_the_operator_needs_is_there (__main__.Package.test_what_the_operator_needs_is_there) ... FAIL
+test_workbench_without_unicorn_and_nm (__main__.Package.test_workbench_without_unicorn_and_nm) ... FAIL
+test_emulated_session_on_the_accepted_image (__main__.Package.test_emulated_session_on_the_accepted_image) ... ERROR
+Ran 5 tests in 0.997s
+FAILED (failures=4, errors=1)

@@ -1,0 +1,8 @@
+# Only for the Workbench's emulated mode and the rehearsal. The real port needs neither.
+#   py -3 -m pip install --require-hashes -r requirements-emulator.txt
+# Files: Windows 64 bit, and Linux x86-64. Another system needs its own file and hash.
+unicorn==2.1.4 \
+    --hash=sha256:d7107500c64ce5c168fbff6bef9485b5db1350050036f4cea568650cf8bdbdf5 \
+    --hash=sha256:9d6e6dea140560de4ebd8446661f7ef84a357d428c14a3ef09dacd306ec8c239
+pyelftools==0.33 \
+    --hash=sha256:f215ad5f47d3f1373a21496a6c9e0707c622840d0622f23ff7ce08678b020036
