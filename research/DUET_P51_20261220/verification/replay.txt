@@ -1,0 +1,9 @@
+integrity/inventory.json JSON equal, serialization differs
+42 byte-identical of 43 generated
+01_existing_test_c1_hw_p51.log identical
+04_pid_flight.log identical
+05_firmware_variants.log identical
+06_cadence.log identical
+07_compare.log identical
+08_verify_supplied_exports.log identical
+09_closing_checks.log identical

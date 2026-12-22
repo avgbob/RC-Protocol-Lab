@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/project-files/p51-forensics/thread-20261220/scripts/p51_bind_state.py", line 95, in <module>
+    w.writerows(rows)
+    ~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/csv.py", line 229, in writerows
+    return self.writer.writerows(map(self._dict_to_list, rowdicts))
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/csv.py", line 221, in _dict_to_list
+    raise ValueError("dict contains fields not in fieldnames: "
+                     + ", ".join([repr(x) for x in wrong_fields]))
+ValueError: dict contains fields not in fieldnames: 'after_slot_cls'

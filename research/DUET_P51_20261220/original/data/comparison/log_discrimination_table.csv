@@ -1,0 +1,8 @@
+observation in the V13 / STOCK_HANDSHAKE diagnostic log,supports,weakens
+ACK recognised count per attempt = 0,H-ACK-MISSED,"H-TRANSITION, H-CONFIRMATION (never reached)"
+"ACK recognised, then 14 A1 sent, no flight reply",H-TRANSITION or H-CONFIRMATION,H-ACK-MISSED
+"ACK recognised, 50/51 seen by an RX-enabled A1 variant (STOCK_HANDSHAKE)",aircraft accepted A1; look at operational phase,H-TRANSITION
+"STOCK_HANDSHAKE with identity 08 00 14 binds, generated identity does not",H-IDENTITY,"H-TRANSITION, H-ACK-MISSED"
+Flight status replies (1-byte d0/e0) present after bind,link established; failure is arming/operational,all bind hypotheses
+Time from ACK to first A1 ~1 ms in failing runs and ~2 slots in passing runs,H-TRANSITION,H-CONFIRMATION
+USB drop / lines_lost non-zero in the diagnostic log,treat missing events as unknown,nothing (not evidence of absence)

@@ -1,0 +1,709 @@
+{
+ "refs": [
+  {
+   "ref": "ci-f35-v11-w520-repro",
+   "commit": "112692d05ddee69552615ef4110d4c97edf263e6",
+   "date": "2026-12-14",
+   "sgf22_blob": "c342bec1cd918d00d3f236416c9717ab2b0913af"
+  },
+  {
+   "ref": "experimental/kf8xx",
+   "commit": "acdf2798bc28d9f8aaebc8224b24933e7d6a6819",
+   "date": "2026-12-18",
+   "sgf22_blob": "1097752648be844b827da285fbd0a8306ae1a49b"
+  },
+  {
+   "ref": "master",
+   "commit": "39254e54c2b1cad575ae6eb1778d526e3c36a2e9",
+   "date": "2026-12-08",
+   "sgf22_blob": "1097752648be844b827da285fbd0a8306ae1a49b"
+  },
+  {
+   "ref": "publish-sayzon-f35-v10-exp1",
+   "commit": "b05d6878be6320440b20925fcae74d482f725245",
+   "date": "2026-12-11",
+   "sgf22_blob": "2b874e879ad3d170d7cc8055760bfd8990f1b299"
+  },
+  {
+   "ref": "sayzon-f35-ack-handshake",
+   "commit": "cb17131860d7862cefaa5c897fcbac15c0a79a3d",
+   "date": "2026-10-02",
+   "sgf22_blob": "0a439c9fdda1ae782b31004a45aad8f076f4d1d2"
+  },
+  {
+   "ref": "sayzon-f35-arm-audit",
+   "commit": "1241207e8b418647954bb83d5fc93808912f1057",
+   "date": "2026-12-10",
+   "sgf22_blob": "1eae5e17fab14b790e9ebb8792d78a5048def59f"
+  },
+  {
+   "ref": "sayzon-f35-beta-candidate",
+   "commit": "b06417b90bb7e54c71a2035c267141c6f83f288f",
+   "date": "2026-12-09",
+   "sgf22_blob": "5e1abb555b7ddb5496117cb8d1acec28ea25ba76"
+  },
+  {
+   "ref": "sayzon-f35-bind-probe",
+   "commit": "0bb40df675790ef82389157748ffe74d0f715e93",
+   "date": "2026-10-02",
+   "sgf22_blob": "99f4f1e5fd8bf71ac7f7f84c89fd033fffb4b79d"
+  },
+  {
+   "ref": "sayzon-f35-candidate-build",
+   "commit": "d8525c0b9748ee66d52255f6d684a9a2f27f96af",
+   "date": "2026-12-09",
+   "sgf22_blob": "64a58799979da0dfeac5dceddc139875f64dc73e"
+  },
+  {
+   "ref": "sayzon-f35-capture-analysis",
+   "commit": "3f0f061f0cb5639c451bcd50139d3405dde2d043",
+   "date": "2026-12-13",
+   "sgf22_blob": "b447e77c2ebc65b8df5269a5f2c69252dbf86ef7"
+  },
+  {
+   "ref": "sayzon-f35-clean-submission",
+   "commit": "fc2e2c9db11d9bf6c745455d4f355633fcf9a7af",
+   "date": "2026-12-09",
+   "sgf22_blob": "359fa143020c0e62ff56b445863e74b0c72294bc"
+  },
+  {
+   "ref": "sayzon-f35-d3-battery-telem",
+   "commit": "920a281a27b43dfaf6f6ff09452893338d5e4c53",
+   "date": "2026-12-11",
+   "sgf22_blob": "2b874e879ad3d170d7cc8055760bfd8990f1b299"
+  },
+  {
+   "ref": "sayzon-f35-diagnostic-isolation",
+   "commit": "5690111f359c561838908beaf8806c373562d571",
+   "date": "2026-12-10",
+   "sgf22_blob": "1eae5e17fab14b790e9ebb8792d78a5048def59f"
+  },
+  {
+   "ref": "sayzon-f35-experiment",
+   "commit": "f9c4028bb939fe0fe7195ac80aaf515c60b3ecc6",
+   "date": "2026-10-02",
+   "sgf22_blob": "680aa0ff168d8d8845d5cb12ca6defafda1e33d7"
+  },
+  {
+   "ref": "sayzon-f35-fast-bind-test",
+   "commit": "5d8da3e36c3cc4d34d60d0dcbb00003f9d081689",
+   "date": "2026-10-02",
+   "sgf22_blob": "b0edf72e3d8cc12a7a6327d94ffb42d6671f78e9"
+  },
+  {
+   "ref": "sayzon-f35-flash-opt-ci",
+   "commit": "18754c60ec7cc3ca27027514ec94570740cd8810",
+   "date": "2026-12-09",
+   "sgf22_blob": "263d8beaffdc92b7be76b61d2795bc3cf77a7c97"
+  },
+  {
+   "ref": "sayzon-f35-identity-validation",
+   "commit": "f118766fa0a65378b1d5799b64b1d14ca4df6e23",
+   "date": "2026-12-09",
+   "sgf22_blob": "9736cf79d872cf058bfa8d086510b7f7ccd762fe"
+  },
+  {
+   "ref": "sayzon-f35-implementation-trials",
+   "commit": "18d7037014adc1fc649282e9e5193c6d84536813",
+   "date": "2026-10-15",
+   "sgf22_blob": "4a3bdafafd82fd5b1d9e59bf5222d59159aff129"
+  },
+  {
+   "ref": "sayzon-f35-minimal-sgf22",
+   "commit": "c66a5c694e84c980ab69eab6c4fcd18c58ec03c5",
+   "date": "2026-12-10",
+   "sgf22_blob": "1eae5e17fab14b790e9ebb8792d78a5048def59f"
+  },
+  {
+   "ref": "sayzon-f35-normal-bind",
+   "commit": "d5438bf17c9a2c6db92b80afdc864df8f110d62f",
+   "date": "2026-10-02",
+   "sgf22_blob": "d1753daa5d10eef5cf7bc90600525898f5e38f3f"
+  },
+  {
+   "ref": "sayzon-f35-offline-math",
+   "commit": "d43d921e57fe5c5f6d3d78d2a2185aaf276cd224",
+   "date": "2026-12-09",
+   "sgf22_blob": "9736cf79d872cf058bfa8d086510b7f7ccd762fe"
+  },
+  {
+   "ref": "sayzon-f35-optimized-aetr-build",
+   "commit": "20a834efbd32e7f5750bc3239a1c03368469131d",
+   "date": "2026-12-10",
+   "sgf22_blob": "263d8beaffdc92b7be76b61d2795bc3cf77a7c97"
+  },
+  {
+   "ref": "sayzon-f35-packed-trim-trial",
+   "commit": "a3034af2a8badce570cd18309b30eecdc7c92656",
+   "date": "2026-10-15",
+   "sgf22_blob": "9522adb2659d8f1b081aec293a3f2b52a388913d"
+  },
+  {
+   "ref": "sayzon-f35-pr1-before-v7-sync",
+   "commit": "15302c127b2e480719a97b09192efb5c8d2c4df1",
+   "date": "2026-10-14",
+   "sgf22_blob": "b6ea6913dade4e98afb980fa79292dd33c290cef"
+  },
+  {
+   "ref": "sayzon-f35-qx7-air",
+   "commit": "f1bae1ca918eab84340d008596aa34de930e91b4",
+   "date": "2026-10-02",
+   "sgf22_blob": "d1753daa5d10eef5cf7bc90600525898f5e38f3f"
+  },
+  {
+   "ref": "sayzon-f35-research-20261214",
+   "commit": "8b17f0b042d40624f08336d96d4228a4d792b570",
+   "date": "2026-12-14",
+   "sgf22_blob": "b447e77c2ebc65b8df5269a5f2c69252dbf86ef7"
+  },
+  {
+   "ref": "sayzon-f35-sgf22-integrated",
+   "commit": "1c59688eda21c0c56df1468dca15adcbbb0f3f98",
+   "date": "2026-12-11",
+   "sgf22_blob": "98c90d8230f873d3088c5e4f411312a2468ffb30"
+  },
+  {
+   "ref": "sayzon-f35-sgf22-reconstruction",
+   "commit": "f53f9ea4c5e08d23ad154d45e74a16d950a849c1",
+   "date": "2026-12-10",
+   "sgf22_blob": "64a58799979da0dfeac5dceddc139875f64dc73e"
+  },
+  {
+   "ref": "sayzon-f35-sgf22-scheduler",
+   "commit": "cea2a9f7821f93121912f96548453673fdbd7a52",
+   "date": "2026-12-10",
+   "sgf22_blob": "1eae5e17fab14b790e9ebb8792d78a5048def59f"
+  },
+  {
+   "ref": "sayzon-f35-sgf22-upstream-control",
+   "commit": "53407882d9eb7be197f42f5279668a189ab11847",
+   "date": "2026-12-10",
+   "sgf22_blob": "1097752648be844b827da285fbd0a8306ae1a49b"
+  },
+  {
+   "ref": "sayzon-f35-stock-acquire",
+   "commit": "7aa7f27e2ffd2104db1bd0fe10db0e61e699e302",
+   "date": "2026-10-02",
+   "sgf22_blob": "b6ea6913dade4e98afb980fa79292dd33c290cef"
+  },
+  {
+   "ref": "sayzon-f35-telemetry-probe",
+   "commit": "8a694502b014211a59f7e23c1c7929549ec9257f",
+   "date": "2026-10-02",
+   "sgf22_blob": "5e1abb555b7ddb5496117cb8d1acec28ea25ba76"
+  },
+  {
+   "ref": "sayzon-f35-upstream-candidate",
+   "commit": "cac628697a4935f563d587900c8ae41d4c31b6e6",
+   "date": "2026-12-09",
+   "sgf22_blob": "64a58799979da0dfeac5dceddc139875f64dc73e"
+  },
+  {
+   "ref": "sayzon-f35-v11-upstream-candidate",
+   "commit": "19d9455c026842604da8583bef4d9713f598a9bd",
+   "date": "2026-12-17",
+   "sgf22_blob": "5b1602aadd09c58b64dfbd6857e1d7ea0621603f"
+  },
+  {
+   "ref": "sayzon-f35-v12-experimental",
+   "commit": "ac534b8d3d7ef682a80de65e24e390022ef20ba6",
+   "date": "2026-12-16",
+   "sgf22_blob": "7a85cbd06ef17659fd724b3ac7bdef5c7f5a348a"
+  },
+  {
+   "ref": "sayzon-f35-v13-experimental",
+   "commit": "0030585a9302fcad39c986c70af89b88bbd3eb58",
+   "date": "2026-12-17",
+   "sgf22_blob": "5b1602aadd09c58b64dfbd6857e1d7ea0621603f"
+  },
+  {
+   "ref": "sayzon-f35-v7-clean-refactor",
+   "commit": "b26de600eeec1e4f60b7782192f30ba653c295f2",
+   "date": "2026-12-09",
+   "sgf22_blob": "b447e77c2ebc65b8df5269a5f2c69252dbf86ef7"
+  },
+  {
+   "ref": "sayzon-f35-v7-trim-probe-on-refactor",
+   "commit": "35bdb5a4dd8297e257a6d9d91be02373bb257f71",
+   "date": "2026-10-15",
+   "sgf22_blob": "a4486b51944b8c379cbbc585ce56637391c80171"
+  },
+  {
+   "ref": "sayzon-f35-v7-two-aircraft-tested",
+   "commit": "2d943a349563ab6002bde544192d911b3d58ea18",
+   "date": "2026-10-14",
+   "sgf22_blob": "5e1abb555b7ddb5496117cb8d1acec28ea25ba76"
+  },
+  {
+   "ref": "sayzon-f35-w520-candidate",
+   "commit": "266791e6fbd6d0d97c9e57ca87cd606b48ff46bc",
+   "date": "2026-12-14",
+   "sgf22_blob": "bd2e42bf4b878a53724ee4decddf8088588c0b9e"
+  },
+  {
+   "ref": "test/f35-v11-on-master-20261218",
+   "commit": "755b39a72463eb2362cd4359a1bfd004a47b0867",
+   "date": "2026-12-17",
+   "sgf22_blob": "c342bec1cd918d00d3f236416c9717ab2b0913af"
+  },
+  {
+   "ref": "test/f35-v13-integration-20261218",
+   "commit": "19d9455c026842604da8583bef4d9713f598a9bd",
+   "date": "2026-12-17",
+   "sgf22_blob": "5b1602aadd09c58b64dfbd6857e1d7ea0621603f"
+  },
+  {
+   "ref": "test/upstream-master-85810ab-20261218",
+   "commit": "85810ab2a5cf90950368b2d89505864676cbc62d",
+   "date": "2026-12-16",
+   "sgf22_blob": "1097752648be844b827da285fbd0a8306ae1a49b"
+  },
+  {
+   "ref": "xn297dump-auto-fixes",
+   "commit": "0a44b6ff98868c017fbf0b0df0f4a7a47d634e8c",
+   "date": "2026-12-18",
+   "sgf22_blob": "1097752648be844b827da285fbd0a8306ae1a49b"
+  },
+  {
+   "ref": "yuxiang-telemetry-off-build-fix",
+   "commit": "e189a0a81e9a43cfe2c773c2ce048b032b6e5c48",
+   "date": "2026-12-14",
+   "sgf22_blob": "1097752648be844b827da285fbd0a8306ae1a49b"
+  },
+  {
+   "ref": "sayzon-f35-v10-exp.1",
+   "commit": "920a281a27b43dfaf6f6ff09452893338d5e4c53",
+   "date": "2026-12-11",
+   "sgf22_blob": "2b874e879ad3d170d7cc8055760bfd8990f1b299"
+  },
+  {
+   "ref": "sayzon-f35-v11-exp.1",
+   "commit": "7c1116f9496b3a83a8c61e90e96d82eb38143a68",
+   "date": "2026-12-14",
+   "sgf22_blob": "c342bec1cd918d00d3f236416c9717ab2b0913af"
+  },
+  {
+   "ref": "sayzon-f35-v12-exp.1",
+   "commit": "a7cf84182890d2605b30caa3f509a3300739ffd2",
+   "date": "2026-12-16",
+   "sgf22_blob": "7a85cbd06ef17659fd724b3ac7bdef5c7f5a348a"
+  },
+  {
+   "ref": "sayzon-f35-v13-exp.1",
+   "commit": "a49be5fcf30322ef375db9db7283000396c45c14",
+   "date": "2026-12-17",
+   "sgf22_blob": "5b1602aadd09c58b64dfbd6857e1d7ea0621603f"
+  },
+  {
+   "ref": "sayzon-f35-v7-exp.1",
+   "commit": "2b535a1468c41f76ffd658912a3249bc1c84254a",
+   "date": "2026-10-14",
+   "sgf22_blob": "5e1abb555b7ddb5496117cb8d1acec28ea25ba76"
+  },
+  {
+   "ref": "sayzon-f35-v8-exp.1",
+   "commit": "ff5841f3520a0a9a0ea1209017db351d22a420d4",
+   "date": "2026-10-15",
+   "sgf22_blob": "b447e77c2ebc65b8df5269a5f2c69252dbf86ef7"
+  },
+  {
+   "ref": "sayzon-f35-v9-exp.1",
+   "commit": "18754c60ec7cc3ca27027514ec94570740cd8810",
+   "date": "2026-12-09",
+   "sgf22_blob": "263d8beaffdc92b7be76b61d2795bc3cf77a7c97"
+  }
+ ],
+ "variants": {
+  "c342bec1cd918d00d3f236416c9717ab2b0913af": {
+   "lines": 610,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "1097752648be844b827da285fbd0a8306ae1a49b": {
+   "lines": 313,
+   "has_f35": false,
+   "f35_bind_period": null,
+   "f35_data_period": null,
+   "f35_a1_count": null,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": null,
+   "a0_ack_listen": false,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "2b874e879ad3d170d7cc8055760bfd8990f1b299": {
+   "lines": 620,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "0a439c9fdda1ae782b31004a45aad8f076f4d1d2": {
+   "lines": 546,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "1eae5e17fab14b790e9ebb8792d78a5048def59f": {
+   "lines": 582,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "5e1abb555b7ddb5496117cb8d1acec28ea25ba76": {
+   "lines": 647,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "99f4f1e5fd8bf71ac7f7f84c89fd033fffb4b79d": {
+   "lines": 509,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": false,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "64a58799979da0dfeac5dceddc139875f64dc73e": {
+   "lines": 618,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "b447e77c2ebc65b8df5269a5f2c69252dbf86ef7": {
+   "lines": 626,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "359fa143020c0e62ff56b445863e74b0c72294bc": {
+   "lines": 617,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "680aa0ff168d8d8845d5cb12ca6defafda1e33d7": {
+   "lines": 457,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": false,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "b0edf72e3d8cc12a7a6327d94ffb42d6671f78e9": {
+   "lines": 459,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": false,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "263d8beaffdc92b7be76b61d2795bc3cf77a7c97": {
+   "lines": 596,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "9736cf79d872cf058bfa8d086510b7f7ccd762fe": {
+   "lines": 648,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "4a3bdafafd82fd5b1d9e59bf5222d59159aff129": {
+   "lines": 689,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "d1753daa5d10eef5cf7bc90600525898f5e38f3f": {
+   "lines": 459,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": false,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "9522adb2659d8f1b081aec293a3f2b52a388913d": {
+   "lines": 709,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "b6ea6913dade4e98afb980fa79292dd33c290cef": {
+   "lines": 543,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "98c90d8230f873d3088c5e4f411312a2468ffb30": {
+   "lines": 537,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "5b1602aadd09c58b64dfbd6857e1d7ea0621603f": {
+   "lines": 625,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "7a85cbd06ef17659fd724b3ac7bdef5c7f5a348a": {
+   "lines": 613,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "a4486b51944b8c379cbbc585ce56637391c80171": {
+   "lines": 659,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": null,
+   "f35_tx_timeout_us": null,
+   "f35_first_poll_us": null,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": false,
+   "a1_after_ack_return_us": null,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  },
+  "bd2e42bf4b878a53724ee4decddf8088588c0b9e": {
+   "lines": 627,
+   "has_f35": true,
+   "f35_bind_period": 15910,
+   "f35_data_period": 3970,
+   "f35_a1_count": 14,
+   "f35_rx_window_us": 700,
+   "f35_tx_timeout_us": 600,
+   "f35_first_poll_us": 125,
+   "f35_bind_channel": 28,
+   "a0_ack_listen": true,
+   "listens_during_a1": false,
+   "identity_rule_55_id_00_id_crc8": true,
+   "a1_after_ack_return_us": 100,
+   "mentions_p51": false,
+   "mentions_stock_handshake": false
+  }
+ }
+}

@@ -1,0 +1,14 @@
+== 20261220-100101-contribution-sayzon-p-51-2026-12-20-2101-export-20261220-105137.zip  sha256 d6853c2ce8de7d8169a551e946f90b2730ab3dc07770bf095ce0a9c33e44de78
+entries 305  unpacked 13170283  fixture ['P51-R1-20261220-100101']
+export verify ok=True captures=143 files=303
+identical 305  differ 0  only in export 0  only in fixture 1
+differ: []
+only in export: []
+only in fixture: ['SOURCE.md']
+== 20261220-105630-contribution-sayzon-p-51-2026-12-20-2156-export-20261220-112934.zip  sha256 09d2b51f6ef0cdf6cbaf2a176bc5d99e897e1a1fc5cf1864efc70635355ac163
+entries 247  unpacked 7251237  fixture ['P51-R2-20261220-105630']
+export verify ok=True captures=114 files=245
+identical 247  differ 0  only in export 0  only in fixture 1
+differ: []
+only in export: []
+only in fixture: ['SOURCE.md']

@@ -1,0 +1,20 @@
+PASS identity derivation (bind payload a100000000080014): [('550800148f', [21, 52, 36, 68])]
+PASS identity derivation (operational address 550800148f): [('550800148f', [21, 52, 36, 68])]
+PASS P51-R1-20261220-100101: 143 recordings intact ([])
+PASS P51-R1-20261220-100101: export manifest, 303 entries verify ([])
+PASS P51-R1-20261220-100101: measured address 550800148f, sgf22-v13-identity prediction CONFIRMED on the air: channels [21, 52, 36, 68] carry {21: 64, 52: 66, 36: 78, 6
+PASS P51-R1-20261220-100101: control frames on the predicted channels {21: 443, 36: 42130, 52: 176, 68: 195}
+PASS P51-R1-20261220-100101: four busiest channels [36, 21, 68, 52], guided steps on ch 36
+PASS P51-R2-20261220-105630: 114 recordings intact ([])
+PASS P51-R2-20261220-105630: export manifest, 245 entries verify ([])
+PASS P51-R2-20261220-105630: measured address 550800148f, sgf22-v13-identity prediction CONFIRMED on the air: channels [21, 52, 36, 68] carry {21: 70, 52: 66, 36: 73, 6
+PASS P51-R2-20261220-105630: control frames on the predicted channels {21: 22735, 36: 219, 52: 171, 68: 171}
+PASS P51-R2-20261220-105630: four busiest channels [21, 36, 52, 68], guided steps on ch 21
+PASS run 2: throttle -> byte 1 MEASURED ([(1, 'MEASURED')])
+PASS run 2: rudder -> byte 2 MEASURED ([(2, 'MEASURED')])
+PASS run 2: elevator -> byte 3 MEASURED ([(3, 'MEASURED')])
+PASS run 2: aileron -> byte 4 MEASURED ([(4, 'MEASURED')])
+PASS run 2: switch3 -> byte 5 MEASURED ([(5, 'MEASURED')])
+PASS run 1: aileron -> byte 4 MEASURED
+PASS run 1: rudder -> byte 2 MEASURED
+FAILURES: 0

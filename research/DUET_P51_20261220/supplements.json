@@ -1,0 +1,37 @@
+{
+  "P51_V13_DIAGNOSTIC_KIT_20261220.zip": {
+    "sha256": "f54ea7c756e746672a08a40c8fd2fb682d4ce18fb35ca80ca3a94541f10bb372",
+    "files": 22,
+    "size": 208311,
+    "members": {
+      "P51-V13-Diagnostic/diagnostic.py": "db4aeaee8e9ada578f3a642b44034f1249f1c957bc035ab7694409fac3064200",
+      "P51-V13-Diagnostic/firmware/confirm-listen.json": "4dcdc9e2875aa5eb4d3bc75b16524b149c04b66383088d31005a3a0bf3ec8c76",
+      "P51-V13-Diagnostic/firmware/generated.json": "f4b3d9ac5087e9ea57e08b094c86bcef9d9e331c0b13f4edcdf0772b656d4bcd",
+      "P51-V13-Diagnostic/firmware/P51_V13_CONFIRM_LISTEN_AETR.bin": "a3923151175a0ef88b49a191825baf5213284634a98d7063fe6774315afa0b04",
+      "P51-V13-Diagnostic/firmware/P51_V13_GENERATED_AETR.bin": "1b6247f33858792c5ce8dfe0d2b3aa6e3483d76671f2736548fdbf10869cf769",
+      "P51-V13-Diagnostic/firmware/P51_V13_STOCK_HANDSHAKE_AETR.bin": "ea2547ea0f10b2e1b592fc462b6cb9f80f353adb0a2e0f5ae51d98d7e915efd9",
+      "P51-V13-Diagnostic/firmware/P51_V13_STOCK_ID_AETR.bin": "5c2772aacfa46c056efb48ab847a1181cbd09258b63011028e1c60291a262547",
+      "P51-V13-Diagnostic/firmware/stock-handshake.json": "04b0535bc42f0d7a31cb7cc2a074172cc2ba0a845cf9b6ffcede575047c3549b",
+      "P51-V13-Diagnostic/firmware/stock-id.json": "ad233a28d1f63fcaf43052978bd9718619f5da29e3b989720e02a052eb162f23",
+      "P51-V13-Diagnostic/launcher.py": "be9240b7be603aa2dfd38a6a9fb3265652c5c659ede0f020f6f3b3d3139008c5",
+      "P51-V13-Diagnostic/README.txt": "a87bc2e8e6a6cf6203807d040a68da0fc274ca19aa102ba9f8dd541f4a70332b",
+      "P51-V13-Diagnostic/SHA256SUMS.txt": "a747ea9c48d0f727cc8e5aac6bcb9ffcc6dd8df31f7e3c89324990ecf1e91548",
+      "P51-V13-Diagnostic/Start-P51-Diagnostic.cmd": "d228a2c11fe7f6bdecd2101c2690c3722b06ddda8efc8a12a18ae3792e9a1d20",
+      "P51-V13-Diagnostic/vendor/PYSERIAL_LICENSE.txt": "f91cb9813de6a5b142b8f7f2dede630b5134160aedaeaf55f4d6a7e2593ca3f3",
+      "P51-V13-Diagnostic/vendor/serial/__init__.py": "5dec897fdef45a0eaf63eacda1e01d62e1e75490302584ae0238f75376592344",
+      "P51-V13-Diagnostic/vendor/serial/serialutil.py": "3c84f8c7c319f161a85d6f8db5bedc4f65255714589bdcbeee6f2daf65a17c0a",
+      "P51-V13-Diagnostic/vendor/serial/serialwin32.py": "17681ea9a650120c71db1aae9b8881301a40d38c47b34bb0da050e3f5bfbbe00",
+      "P51-V13-Diagnostic/vendor/serial/tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "P51-V13-Diagnostic/vendor/serial/tools/list_ports.py": "7830e8c888684b77fd0f7095a6d86a95052a891da5f97d154c618e063b8ce1ec",
+      "P51-V13-Diagnostic/vendor/serial/tools/list_ports_common.py": "c791c88211b8348cfe5dfe625fa1a4ef165f75e69db36b6a0ac7f226187721fb",
+      "P51-V13-Diagnostic/vendor/serial/tools/list_ports_windows.py": "53813370e02253ae8b5a83dd317236a0e3382c2779bcac0edc381e4d3e8cdea7",
+      "P51-V13-Diagnostic/vendor/serial/win32.py": "964eaba1df661e4ab381c8666aa077ca08939260164cd434d0827df39663bd32"
+    }
+  },
+  "SAYZON-Recorder-0.5.2-candidate(3).zip": {
+    "sha256": "7b8bb1d5ac1161af8f9b14c0157e43e8b86511d6860ded6de9a2a5f3485479be",
+    "files": 870,
+    "size": 2184401,
+    "fixture_lines_and_decoder_verified": 346
+  }
+}
