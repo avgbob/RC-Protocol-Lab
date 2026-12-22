@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""End-to-end Workbench tests through the real application UI (hdng_app.py), headless Chromium, offline.
+
+    python3 tools/ux/test_workbench_e2e.py [--shots DIR]
+
+1. The complete arbitrary-candidate workflow:
+   new identity → derived configuration → validate → authorize → apply (computer-initiated bind) → verified effective
+   configuration → simulated run → sealed evidence → select another candidate → apply → effective.
+2. Failure scenarios: stale response from an earlier connection; disconnect during application; delayed APPLY completion;
+   STOP CONTROL during a pending transaction; readback mismatch; firmware capability change after reconnect; radio-side
+   revocation; requested identity differing from the effective (radio-bind) identity; lease expiry; missing or incomplete
+   diagnostic evidence (preserved R2 captures).
+
+The Workbench answers in fixture mode ("Fixture data, no firmware"). These tests exercise the GUI's handling of the
+documented interface; they say nothing about any firmware image, and in particular do not imply that a rejected image
+has been corrected. No port is opened, nothing is flashed, nothing transmits."""
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+APP = ROOT / "hopdiag-ng" / "app" / "hdng_app.py"
+SHOTS = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
+RESULTS = []
+
+
+def check(ok, msg):
+    RESULTS.append((bool(ok), msg))
+    print(("ok   " if ok else "FAIL ") + msg)
+
+
+def chromium():
+    return os.environ.get("HDNG_CHROMIUM") or shutil.which("chromium") or shutil.which("google-chrome") or shutil.which("chromium-browser")
+
+
+def main():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    with tempfile.TemporaryDirectory() as d:
+        env = dict(os.environ, HDNG_WORKBENCH_FIXTURE="1")
+        proc = subprocess.Popen([sys.executable, str(APP), "--root", d, "--http-port", str(port), "--no-browser"], env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        base = f"http://127.0.0.1:{port}/"
+        try:
+            with sync_playwright() as pw:
+                br = pw.chromium.launch(executable_path=chromium(), headless=True, args=["--no-sandbox"])
+                page = br.new_context(viewport={"width": 1440, "height": 900}).new_page()
+                errors = []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                for _ in range(80):
+                    try:
+                        page.goto(base); break
+                    except Exception:
+                        time.sleep(.2)
+                page.wait_for_selector("header.appbar")
+                page.evaluate("localStorage.setItem('upl-mode', JSON.stringify('research'))"); page.reload(); page.wait_for_selector("header.appbar")
+                api = lambda path, method="GET", body=None: page.evaluate(
+                    "([p,m,b]) => fetch('/api/'+p,{method:m,headers:authHeaders(),body:b?JSON.stringify(b):undefined}).then(r=>r.json())", [path, method, body])
+
+                def shot(name):
+                    if SHOTS:
+                        SHOTS.mkdir(parents=True, exist_ok=True); page.screenshot(path=str(SHOTS / f"{name}.png"))
+
+                def wb_goto(stage=None):
+                    page.goto(base + "#/workbench"); page.wait_for_selector("[data-stage-panel]")
+                    if stage:
+                        page.locator(f"[data-stage={stage}]").click(); page.wait_for_selector(f"[data-stage-panel={stage}]")
+
+                def open_session(profile="e1", scen="normal"):
+                    wb_goto("open")
+                    page.locator("[data-stage-panel=open] details summary").click()
+                    page.select_option("#fxprof", profile); page.select_option("#fxscen", scen)
+                    page.locator("#wbopen").click(); page.wait_for_selector("[data-stage-panel=caps]")
+
+                def arm(lease="90"):
+                    page.locator("[data-stage=arm]").click(); page.wait_for_selector("#wbarm")
+                    page.locator("#wbarm").click(); page.wait_for_selector("dialog[open]")
+                    for b in page.locator("dialog [data-conf]").all():
+                        b.check()
+                    page.locator("#wblease").fill(lease); page.locator("#wbarmyes").click(); page.wait_for_selector("[data-stage-panel=apply]")
+
+                def pick(cid):
+                    page.locator(f"[data-pick='{cid}']").click(); page.wait_for_selector("[data-stage-panel=candidate]")
+
+                def apply(bind=None):
+                    page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply")
+                    if bind:
+                        page.locator("#wbbind").check(); page.locator("#wbbinds").fill(str(bind))
+                    page.locator("#wbapply").click(); page.wait_for_selector("[data-stage-panel=readback]", timeout=15000)
+
+                # ===================================================== 1. complete arbitrary-candidate workflow
+                page.goto(base + "#/candidates/new"); page.wait_for_selector("#f-identity\\.id")
+                check(page.locator("#csave").inner_text() == "Save candidate", "new arbitrary candidate: blank editor, nothing saved yet")
+                page.locator("#f-identity\\.id").fill("0A0012"); page.locator("#f-label").fill("Arbitrary 0A0012, stock grid + listen")
+                page.locator("#f-bind\\.a1_count").fill("28"); page.locator("#f-bind\\.grid").check(); page.locator("#f-bind\\.listen").check()
+                page.wait_for_timeout(700)
+                dtext = page.locator("#cderived").inner_text().replace(" ", "")
+                check("550A00124B" in dtext and "21,52,36,68" in dtext, "derived configuration from the reference rule: address 55 0A 00 12 4B, row 3 hops 21,52,36,68")
+                check(page.locator("#f-overrides\\.crc").get_attribute("placeholder") == "derived 4B", "override placeholders show the rule's derived values")
+                check("valid" in page.locator("#cerrs").inner_text(), "host validation (candidates.py) accepts it")
+                shot("e01-new-arbitrary-candidate")
+                page.locator("#csave").click(); page.locator("main", has_text="cand-0A0012").first.wait_for()
+                cid = re.search(r"cand-0A0012-\d+", page.url).group(0)
+                check(cid.startswith("cand-0A0012"), f"candidate saved as {cid}")
+                open_session("e1")
+                check(page.locator("[data-wb-mode=fixture]").first.is_visible() and page.locator("[data-wb-mode=hardware]").count() == 0,
+                      "fixture-backed state is labelled; nothing claims hardware")
+                pick(cid); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
+                arm("90")
+                apply(bind=10)
+                check(page.locator("[data-final=effective]").count() == 1, "apply with a computer-initiated bind: effective")
+                rr = page.locator("table.reqrep").first.inner_text()
+                check("✖" not in rr and "computer-initiated bind" in page.locator("main").inner_text(), "readback verified field by field, bind context bd=1 (computer-initiated)")
+                shot("e02-effective-after-computer-bind")
+                page.locator("[data-goto=run]").click(); page.wait_for_selector("#wbauth")
+                check(page.locator("[data-placeholder-auth]").is_visible(), "the fixture sentence is labelled a placeholder, not operational authorization")
+                page.locator("#wbauth").fill(page.locator("#wbsentence").inner_text()); page.locator("#wbstart").click(); page.wait_for_selector("#wbobsadd")
+                page.locator("input[name=wbobs][value=control_response]").check(); page.locator("#wbobsval").fill("elevator moved"); page.locator("#wbobsadd").click()
+                page.locator("#wbobsn", has_text="1 recorded").wait_for()
+                page.locator("#wbstop").click(); page.wait_for_selector("[data-stage-panel=record]")
+                rec = page.locator("[data-stage-panel=record]").inner_text()
+                check("sealed" in rec and "fixture placeholder, not operational" in rec, "evidence sealed; the authorization is recorded as a non-operational placeholder")
+                check(page.locator("[data-evidence-incomplete]").count() == 1 and "no diagnostic log" in rec, "missing diagnostic evidence is stated: the fixture has no firmware log")
+                shot("e03-evidence-sealed")
+                ev = api("workbench/runs")["runs"][-1]
+                check(ev["candidate_id"] == cid and ev["final"] == "effective" and ev["evidence_complete"] is False, "run record: candidate, effective readback, evidence marked incomplete")
+                page.locator("#wbnext").click(); page.wait_for_selector("[data-stage-panel=candidate]")
+                pick("ref-RX04"); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
+                apply()
+                check(page.locator("[data-final=effective]").count() == 1 and "no bind (flight start)" in page.locator("main").inner_text(),
+                      "another candidate applied in the same armed session: effective, flight start (bd=0)")
+                shot("e04-second-candidate")
+                page.locator("#dstop").click(); page.wait_for_timeout(500)
+
+                # ===================================================== 2. failure scenarios
+                # stale response from an earlier connection
+                open_session("e1", "stale"); pick(cid); arm(); apply()
+                check(page.locator("[data-banner=stale]").is_visible() and page.locator("[data-final=effective]").count() == 0,
+                      "stale response from an earlier connection is discarded, never shown as effective")
+                shot("e05-stale-discarded")
+                # disconnect during application
+                open_session("e1", "disconnect"); pick(cid); arm(); apply()
+                check(page.locator("[data-final=unknown]").count() == 1 and "CONNECTION_LOST" in page.locator("main").inner_text(), "disconnect during apply: final unknown (CONNECTION_LOST)")
+                check(page.locator("[data-banner=lost]").is_visible(), "connection-lost banner: losing USB does not mean the module stopped")
+                page.locator("[data-stage=arm]").click(); page.wait_for_selector("#wbarm")
+                check(page.locator("#wbarm").is_disabled(), "no arming on a lost connection")
+                shot("e06-disconnect")
+                # delayed APPLY completes
+                open_session("e1", "delayed"); pick(cid); arm(); apply()
+                check(page.locator("[data-final=effective]").count() == 1, "delayed APPLY completion: effective only after the late commit point")
+                # STOP CONTROL during a pending transaction
+                open_session("e1", "delayed"); pick(cid); arm()
+                page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply"); page.locator("#wbapply").click()
+                page.wait_for_selector("[data-pending]")
+                check(page.locator("#wbapply").is_disabled(), "pending: Apply cannot be pressed twice")
+                page.wait_for_timeout(300); page.locator("#dstop").click()
+                page.wait_for_selector("[data-stage-panel=readback]", timeout=15000)
+                check(page.locator("[data-final=cancelled]").count() == 1 and "REVOKED_STOP" in page.locator("main").inner_text(), "STOP CONTROL during a pending transaction: cancelled before the commit point")
+                shot("e07-stop-during-pending")
+                # readback mismatch
+                open_session("e1", "mismatch"); pick(cid); arm(); apply()
+                check(page.locator("[data-final=mismatch]").count() == 1 and page.locator("[data-goto=run]").count() == 0, "readback mismatch: shown and the run is blocked")
+                page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
+                check(page.locator("#wbauth").count() == 0, "no run can start from a mismatched readback")
+                # firmware capability change after reconnect
+                open_session("e1"); open_session("c4")
+                notice = page.locator("[data-banner=reconnect]")
+                check(notice.count() == 1 and "p51r2e1 → p51r2c4" in notice.inner_text(), "capability change after reconnect is announced (p51r2e1 → p51r2c4)")
+                pick(cid); page.locator("[data-stage=apply]").click(); page.wait_for_selector("[data-stage-panel=apply]")
+                check(page.locator("[data-pick='%s'] .st-warn" % cid).count() == 1, "the arbitrary candidate is re-evaluated: needs runtime candidates on p51r2c4")
+                check(page.locator("#wbbind").count() == 0, "no computer-initiated bind offered on firmware without it")
+                shot("e08-capability-change")
+                # radio-side revocation during a run
+                open_session("e1"); pick(cid); arm(); apply(); page.locator("[data-goto=run]").click(); page.wait_for_selector("#wbauth")
+                page.locator("#wbauth").fill(page.locator("#wbsentence").inner_text()); page.locator("#wbstart").click(); page.wait_for_selector("#wbobsadd")
+                api("workbench/fixture/inject", "POST", {"event": "radio_tx_change"})
+                page.locator("[data-banner=revoked]").wait_for(timeout=6000)
+                check("REVOKED_TX" in page.locator("[data-banner=revoked]").inner_text(), "radio-side revocation appears without a click (REVOKED_TX)")
+                page.locator("[data-stage=record]").click(); page.wait_for_selector("[data-stage-panel=record]")
+                check(page.locator("[data-run-aborted]").count() == 1, "the run was sealed as aborted by the revocation")
+                # requested identity differs from the effective binding identity (radio bind, D2)
+                open_session("e1"); pick(cid); arm(); apply()
+                api("workbench/fixture/inject", "POST", {"event": "radio_bind"})
+                page.locator("[data-banner=revoked]").wait_for(timeout=6000)
+                b = page.locator("[data-banner=revoked]").inner_text()
+                check("REVOKED_BIND" in b and "not effective" in b and "bd=2" in b, "radio bind: banner says the requested candidate is NOT effective (D2)")
+                page.locator("[data-stage=readback]").click(); page.wait_for_selector("[data-stage-panel=readback]")
+                rr = page.locator("table.reqrep").first.inner_text()
+                check(page.locator("[data-final=revoked]").count() == 1 and "RX00 ✖" in rr and "550800148F ✖" in rr and "2 ✖" in rr,
+                      "requested vs reported: the effective identity is the EdgeTX one (src RX00, 55 08 00 14, bd=2), field by field")
+                shot("e09-radio-bind-d2")
+                # lease expiry
+                open_session("e1"); pick(cid); arm("2"); page.wait_for_timeout(2600)
+                api("workbench/state"); page.locator("[data-stage=apply]").click(); page.wait_for_timeout(1800)
+                st = api("workbench/state")
+                check(st["ownership"] == "radio" and st["revoked"]["reason"] == "REVOKED_LEASE", "lease expiry revokes computer control")
+                check(page.locator("#wbapply").is_disabled(), "after the lease, Apply is unavailable until a new per-run authorization")
+                page.wait_for_timeout(3300)
+                check(page.locator("#dstop").is_disabled(), "STOP CONTROL disables itself once the radio owns the module again (nothing to stop; RF off stays in EdgeTX)")
+
+                # missing or incomplete diagnostic evidence (preserved R2 bench captures)
+                c = api("collections", "POST", {"name": "evidence gaps", "description": "e2e"})
+                none = api("p51/import", "POST", {"collection": c["id"], "fixture": "R2-opt0-20261220-230142"})
+                part = api("p51/import", "POST", {"collection": c["id"], "fixture": "R2-bind-load-rx00-20261220-231839"})
+                r1 = api(f"campaign/{c['id']}/runs", "POST", {"candidate_id": "ref-RX00", "session_id": none["session"]})["run"]
+                check(r1["identity_check"]["verdict"] == "no_ident" and r1["evidence_complete"] is False, "a recording without IDENT: identity cannot be checked, evidence incomplete")
+                r2 = api(f"campaign/{c['id']}/runs", "POST", {"candidate_id": "ref-RX00", "session_id": part["session"]})["run"]
+                check(r2["identity_check"]["verdict"] == "verified" and not r2["identity_check"]["completeness"]["complete"] and r2["evidence_complete"] is False,
+                      "a recording with an unterminated tail: identity verified, recording flagged incomplete")
+                page.goto(base + f"#/campaign/{c['id']}/{r2['run_id']}"); page.wait_for_selector("[data-completeness]")
+                check(page.locator("[data-completeness=incomplete]").count() == 1, "the run page shows the recording as incomplete")
+                shot("e10-incomplete-evidence")
+                page.goto(base + f"#/campaign/{c['id']}"); page.wait_for_selector("#cqlink")
+                check("no ident" in page.locator("main").inner_text() and "incomplete" in page.locator("main").inner_text(), "campaign list marks missing and incomplete evidence")
+
+                # serial stays refused; strip never claims hardware
+                check(api("workbench/session/open", "POST", {"mode": "serial"})["error"]["code"] == "HARDWARE_NOT_AUTHORIZED", "serial mode still refused")
+                check("HARDWARE-REPORTED" not in page.locator("body").inner_text(), "no view claims hardware-reported state")
+                check(not errors, "no JavaScript errors" + ("" if not errors else ": " + "; ".join(errors[:3])))
+                br.close()
+        finally:
+            proc.terminate(); proc.wait(10)
+    failed = [m for ok, m in RESULTS if not ok]
+    print("\n%d checks, %d failed" % (len(RESULTS), len(failed)))
+    for m in failed:
+        print("  FAILED:", m)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

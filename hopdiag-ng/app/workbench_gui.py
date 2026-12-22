@@ -1,26 +1,28 @@
-"""Experiment Workbench backend for the local application (Concept D).
+"""Experiment Workbench backend adapter for the local application (Concept D).
 
-Two parts, both loopback-only through hdng_app's existing token check:
+Two parts, both loopback-only behind hdng_app's existing token check.
 
-1. ``/api/workbench/*``: the Milestone E GUI <-> backend interface (``milestone-e/GUI_BACKEND_INTERFACE.md``).
-   - When ``milestone-e/backend/workbench_http.py`` is present, every request is delegated to it (``mode`` emulated or
-     fixture, as that backend decides). The GUI is written against the documented interface only.
-   - Until then, ``FixtureBackend`` below answers with ``mode: "fixture"`` ("Fixture data, no firmware"), the mode the
-     interface itself defines. It talks to no firmware, no model and no port. It exists so that the GUI can be built and
-     tested; it is not an experiment engine and is replaced, not extended, when the Milestone E backend lands.
-     Candidate rules, derivation and hashes follow ``CANDIDATE_SCHEMA.md`` and ``RUNTIME_CONFIGURATION_CONTRACT.md``;
-     derivation uses the primary session's independent reference ``milestone-e/reference/sgf22_f35_reference.py``.
-   - ``mode: "serial"`` is refused (403 HARDWARE_NOT_AUTHORIZED) exactly as the interface states.
+1. ``/api/workbench/*``: the Milestone E GUI <-> backend interface (``milestone-e/GUI_BACKEND_INTERFACE.md``,
+   contract ``RUNTIME_CONFIGURATION_CONTRACT.md`` draft 2).
+   - When ``milestone-e/backend/workbench_http.py`` exists, every request is delegated to it (COORDINATION.md C-1).
+   - Until then ``FixtureBackend`` answers with ``mode: "fixture"`` ("Fixture data, no firmware"). It has no transport,
+     no protocol model and no firmware: it is an interface-conformance double for building and testing the GUI. It is
+     replaced, not extended, when the Milestone E backend lands, and it says nothing about any firmware image (in
+     particular it does not imply that a rejected image has been corrected).
+   - Candidate validation, derivation, wire encoding, hashes and the expected CFG digest are the primary session's
+     ``milestone-e/backend/candidates.py`` (independent reference derivation). This module does not reimplement them.
+   - ``mode: "serial"`` is refused (403 HARDWARE_NOT_AUTHORIZED). The per-run authorization sentence of the fixture is a
+     labelled placeholder (``authorization_placeholder: true``); it is not an operational authorization.
 
-2. ``/api/campaign/<collection>/*``: radio-selected campaigns over the ten immutable reference presets. The operator
-   selects the preset at the radio (EdgeTX receiver number) and records with the existing read-only P51 recorder (or
-   imports a preserved capture). This module only *associates* a recorded session with a reference candidate,
-   verifies the firmware's IDENT/EPOCH records against the reference derivation, attaches the existing p51_decide
-   analysis, and writes an immutable run record. Operator observations are appended separately. It never opens a port.
-   This is an intermediate capability for fixed presets; Milestone E runtime candidates supersede it.
+2. ``/api/campaign/<collection>/*``: radio-selected campaigns over the ten immutable reference presets (intermediate
+   capability; Milestone E runtime candidates supersede it). The operator selects the preset at the radio and records
+   with the existing read-only recorder (or imports a preserved capture); this module associates the session with a
+   reference candidate, checks the firmware's IDENT/EPOCH records against the reference derivation, attaches the
+   existing p51_decide analysis and writes an immutable run record. It never opens a port.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib
 import json
@@ -34,10 +36,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ME = ROOT / "milestone-e"
-sys.path.insert(0, str(ME / "reference"))
-import sgf22_f35_reference as REF  # noqa: E402  (primary session's independent derivation)
+for _p in (ME / "backend", ME / "reference", ROOT / "p51-v13" / "contributor-r2-run", ROOT / "p51-v13" / "r2-research"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+import candidates as CAND  # noqa: E402  (primary session: rc-lab-candidate/1 host side)
 
 LOCK = threading.RLock()
+OBS_KINDS = ("binding_confirmed", "control_response", "no_response", "aircraft_led", "note")
+CONFIRM_KEYS = ("P", "M", "R", "F")
 
 
 def utc():
@@ -52,155 +58,57 @@ def sha256_text(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
-def fnv1a32(data):
-    h = 2166136261
-    for b in data:
-        h = ((h ^ (b & 0xFF)) * 16777619) & 0xFFFFFFFF
-    return h
+# ---------------------------------------------------------------------------- candidates (primary session's module)
+def preset_index(c):
+    o = (c or {}).get("origin") or {}
+    if c and c.get("immutable") and o.get("kind") == "reference" and isinstance(o.get("preset"), int):
+        return o["preset"]
+    return None
 
 
-# ---------------------------------------------------------------------------- reference presets
-# RUNTIME_PARAMETER_INVENTORY.md §5 (immutable reference candidates): id, a1, grid, listen, reconnect, cold.
-REF_ROWS = [
-    ("RX00", "080014", 14, 0, 0, 0, 0, "stock P-51 identity"),
-    ("RX01", "090013", 14, 0, 0, 0, 0, "novel identity, same hop row"),
-    ("RX02", "090013", 28, 0, 0, 0, 0, "duration only"),
-    ("RX03", "090013", 28, 0, 1, 0, 0, "confirmation listen"),
-    ("RX04", "090013", 28, 1, 1, 0, 0, "stock handshake bundle"),
-    ("RX05", "41000F", 14, 0, 0, 0, 0, "generated identity, row 0"),
-    ("RX06", "41000F", 28, 1, 1, 0, 0, "generated identity, stock grid"),
-    ("RX07", "090013", 0, 0, 0, 1, 0, "reconnect only"),
-    ("RX08", "080014", 0, 0, 0, 1, 0, "reconnect only, stock identity"),
-    ("RX09", "080014", 14, 0, 0, 0, 1, "cold A1 (conditional)"),
-]
-ERR_TEXT = {"INVALID_NOID": "the candidate has no identity", "PARAM_RANGE": "a value is out of range", "SYNTAX": "a value cannot be parsed",
-            "INVALID_A1": "a1_count contradicts reconnect", "INVALID_COMBO": "these flags cannot be combined",
-            "INVALID_HOPS": "hop channels must be four distinct channels 0–83"}
+def view(c, src=CAND.CUSTOM):
+    """CAND.derived plus two presentation helpers: the rule's own values (what an override replaces) and the IDENT record
+    the firmware logger must write for this configuration."""
+    d = CAND.derived(c, src)
+    plain = copy.deepcopy(c)
+    plain["overrides"] = {"crc": None, "row": None, "order": None, "hops": None}
+    rule = CAND.derived(plain, src)
+    a = bytes.fromhex(d["address"])
+    h = d["hops"]
+    d["rule_defaults"] = {"crc": rule["address"][-2:], "row": rule["row"], "order": rule["order"], "hops": rule["hops"]}
+    d["ident_record"] = {"id": (a[1] << 16) | (a[2] << 8) | a[3], "crc": a[4], "hops": (h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]}
+    d["rule"] = "milestone-e/backend/candidates.py + milestone-e/reference/sgf22_f35_reference.py"
+    return d
 
 
 def reference_candidates():
-    """The ten immutable references. Prefer the primary session's fixture file when it exists."""
     f = ME / "fixtures" / "reference_candidates.json"
-    if f.is_file():
-        data = json.loads(f.read_text(encoding="utf-8"))
-        return data.get("candidates", data) if isinstance(data, dict) else data
+    data = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
+    refs = data["candidates"] if data else [CAND.reference_candidate(n) for n in range(10)]
     out = []
-    for rx, ident, a1, grid, lis, rc, cold, label in REF_ROWS:
-        c = {"format": "rc-lab-candidate/1", "candidate_id": "ref-" + rx, "label": f"{rx} · {label}", "protocol": "sgf22-f35",
-             "aircraft_family": "P-51", "origin": {"kind": "reference", "of": rx}, "immutable": True,
-             "identity": {"id": ident, "a0": "55"}, "overrides": {"crc": None, "row": None, "order": None, "hops": None},
-             "bind": {"a1_count": a1, "grid": bool(grid), "listen": bool(lis), "cold_a1": bool(cold), "reconnect": bool(rc)},
-             "notes": "RUNTIME_PARAMETER_INVENTORY.md §5"}
-        c["derived"] = derive(c)
+    for c in refs:
+        c = {k: v for k, v in c.items() if not k.startswith("derived")}
+        c["derived"] = view(c)                                  # as a runtime candidate (src CU)
+        c["derived_as_preset"] = view(c, src=preset_index(c))   # applied as the compiled preset (src RXnn)
         out.append(c)
     return out
 
 
-def preset_index(cand):
-    o = (cand.get("origin") or {})
-    m = re.fullmatch(r"RX(\d\d)", str(o.get("of") or "")) if cand.get("immutable") else None
-    return int(m.group(1)) if m else None
-
-
-# ---------------------------------------------------------------------------- validation and derivation
-def _hex(v, n):
-    return isinstance(v, str) and re.fullmatch(r"[0-9A-Fa-f]{%d}" % n, v) is not None
-
-
 def validate(c):
-    errs = []
-
-    def e(code, field, msg=None):
-        errs.append({"code": code, "field": field, "message": msg or ERR_TEXT[code]})
-    ident = (c.get("identity") or {})
-    if not ident.get("id"):
-        e("INVALID_NOID", "identity.id")
-    elif not _hex(ident["id"], 6):
-        e("SYNTAX", "identity.id", "identity must be six hex digits")
-    if not _hex(ident.get("a0", "55"), 2):
-        e("SYNTAX", "identity.a0", "a0 must be two hex digits")
-    ov = c.get("overrides") or {}
-    if ov.get("crc") is not None and not _hex(ov["crc"], 2):
-        e("SYNTAX", "overrides.crc", "crc must be two hex digits or empty (derived)")
-    for k, hi in (("row", 4), ("order", 3)):
-        v = ov.get(k)
-        if v is not None and not (isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi):
-            e("PARAM_RANGE", "overrides." + k, f"{k} must be 0–{hi} or empty (derived)")
-    h = ov.get("hops")
-    if h is not None:
-        if not (isinstance(h, list) and len(h) == 4 and all(isinstance(x, int) and not isinstance(x, bool) for x in h)):
-            e("SYNTAX", "overrides.hops", "hops must be four channel numbers or empty (derived)")
-        elif len(set(h)) != 4 or any(x < 0 or x > 83 for x in h):
-            e("INVALID_HOPS", "overrides.hops")
-    b = c.get("bind") or {}
-    a1 = b.get("a1_count")
-    if not (isinstance(a1, int) and not isinstance(a1, bool) and 0 <= a1 <= 40):
-        e("PARAM_RANGE", "bind.a1_count", "a1_count must be 0–40")
-    else:
-        if b.get("reconnect") and a1 != 0:
-            e("INVALID_A1", "bind.a1_count", "reconnect needs a1_count = 0")
-        if not b.get("reconnect") and a1 == 0:
-            e("INVALID_A1", "bind.a1_count", "a1_count = 0 is only valid with reconnect")
-    if b.get("listen") and b.get("cold_a1"):
-        e("INVALID_COMBO", "bind.cold_a1", "listen and cold_a1 cannot be combined")
-    if b.get("reconnect") and (b.get("grid") or b.get("listen") or b.get("cold_a1")):
-        e("INVALID_COMBO", "bind.reconnect", "reconnect excludes grid, listen and cold_a1")
-    if c.get("aircraft_family") not in (None, "P-51", "F-35", "unknown"):
-        e("SYNTAX", "aircraft_family", "aircraft_family must be P-51, F-35 or unknown")
-    return errs
-
-
-def derive(c, src_index=None):
-    """Derived view (CANDIDATE_SCHEMA.md). src_index: preset number for the preset path, None for the candidate (CU) path."""
-    ident = c["identity"]
-    idb = bytes.fromhex(ident["id"])
-    a0 = int(ident.get("a0", "55"), 16)
-    d = REF.derive(idb[0], idb[1], idb[2], addr0=a0)
-    ov = c.get("overrides") or {}
-    row = ov["row"] if ov.get("row") is not None else d["row"]
-    order = ov["order"] if ov.get("order") is not None else d["order"]
-    hops = list(ov["hops"]) if ov.get("hops") is not None else [REF.HOP_TABLE[row][i] for i in REF.ORDERS[order]]
-    crc = int(ov["crc"], 16) if ov.get("crc") is not None else d["addr"][4]
-    addr = [a0, idb[0], idb[1], idb[2], crc]
-    ovmask = (1 if ov.get("crc") is not None else 0) | (2 if ov.get("row") is not None else 0) | (4 if ov.get("order") is not None else 0) | \
-             (8 if ov.get("hops") is not None else 0) | (16 if a0 != 0x55 else 0)
-    b = c["bind"]
-    fl = (1 if b.get("grid") else 0) | (2 if b.get("listen") else 0) | (4 if b.get("cold_a1") else 0) | (8 if b.get("reconnect") else 0)
-    a1 = b["a1_count"]
-    src = 0xFE if src_index is None else src_index
-    digest = fnv1a32([src, *addr, *hops, a1, fl])
-    chash = fnv1a32([1, 0xFE, *idb, a0, ovmask, crc, row, order, *hops, a1, fl])
-    wire = ["SET id " + ident["id"].upper()]
-    if a0 != 0x55:
-        wire.append("SET a0 %02X" % a0)
-    if ov.get("crc") is not None:
-        wire.append("SET crc " + ov["crc"].upper())
-    if ov.get("row") is not None:
-        wire.append("SET row %d" % row)
-    if ov.get("order") is not None:
-        wire.append("SET ord %d" % order)
-    if ov.get("hops") is not None:
-        wire.append("SET hop " + "".join("%02X" % x for x in hops))
-    wire += ["SET a1 %d" % a1, "SET grid %d" % (fl & 1), "SET lis %d" % (fl >> 1 & 1), "SET cold %d" % (fl >> 2 & 1), "SET rc %d" % (fl >> 3 & 1)]
-    over = [k for k, bit in (("crc", 1), ("row", 2), ("order", 4), ("hops", 8), ("a0", 16)) if ovmask & bit]
-    return {"selector": d["selector"], "row": row, "order": order, "order_name": REF.ORDER_NAMES[order],
-            "derived_row": d["row"], "derived_order": d["order"], "derived_crc": "%02X" % d["addr"][4],
-            "address": "".join("%02X" % x for x in addr), "hops": hops, "overrides_in_effect": over,
-            "expected_digest": "%08X" % digest, "wire": wire, "candidate_hash": "%08x" % chash,
-            "ident_record": {"id": (idb[0] << 16) | (idb[1] << 8) | idb[2], "crc": crc,
-                             "hops": (hops[0] << 24) | (hops[1] << 16) | (hops[2] << 8) | hops[3]},
-            "rule": "milestone-e/reference/sgf22_f35_reference.py"}
+    c = dict(c)
+    c.setdefault("format", CAND.FORMAT)
+    return CAND.validate(c)
 
 
 # ---------------------------------------------------------------------------- fixture backend (interface conformance only)
 FIXTURE_CAPS = {
-    "e1": {"fw": "p51r2e1", "classification": "development, hardware-unvalidated", "revision": "c4r2+e1", "supported": True,
-           "fields": ["id", "a0", "crc", "row", "ord", "hop", "a1", "grid", "lis", "cold", "rc"]},
-    "c4": {"fw": "p51r2c4", "classification": "candidate, under independent review, hardware-unvalidated", "revision": "c4r2", "supported": False,
-           "fields": []},
+    "e1": {"fw": "p51r2e1", "classification": "development, never flashed, not reviewed", "revision": "c4r2+e1", "supported": True,
+           "fields": ["id", "a0", "crc", "row", "ord", "hop", "a1", "grid", "lis", "cold", "rc"], "bind_window_max_s": 30},
+    "c4": {"fw": "p51r2c4", "classification": "candidate, not accepted (independent review)", "revision": "c4r2", "supported": False,
+           "fields": [], "bind_window_max_s": None},
 }
-OBS_KINDS = ("binding_confirmed", "control_response", "no_response", "aircraft_led", "note")
-CONFIRM_KEYS = ("P", "M", "R", "F")
+SCENARIOS = ("normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale")
+PLACEHOLDER_SENTENCE = "I authorize this aircraft-off run of {cid}"
 
 
 class Err(Exception):
@@ -216,19 +124,22 @@ class FixtureBackend:
         self.root = Path(root) / "workbench"
         (self.root / "candidates").mkdir(parents=True, exist_ok=True)
         (self.root / "runs").mkdir(parents=True, exist_ok=True)
-        self.s = None          # session
+        self.s = None
+        self.gen = 0
+        self.prev_session = None
         self.t0 = time.monotonic()
+        self.cancel = threading.Event()
 
     def ms(self):
         return int((time.monotonic() - self.t0) * 1000)
 
-    # candidates
+    # ---------------------------------------------------------------- candidates
     def all_candidates(self):
         user = []
         for f in sorted((self.root / "candidates").glob("*.json")):
             c = json.loads(f.read_text(encoding="utf-8"))
             if not validate(c):
-                c["derived"] = derive(c)
+                c["derived"] = view(c)
             user.append(c)
         return reference_candidates(), user
 
@@ -237,61 +148,67 @@ class FixtureBackend:
         for c in refs + user:
             if c["candidate_id"] == cid:
                 return c
-        raise Err(404, "UNKNOWN_CANDIDATE", "no candidate " + cid)
+        raise Err(404, "UNKNOWN_CANDIDATE", "no candidate " + str(cid))
+
+    def _new_id(self, ident):
+        n = len(list((self.root / "candidates").glob("*.json"))) + 1
+        while (self.root / "candidates" / ("cand-%s-%02d.json" % (ident, n))).exists():
+            n += 1
+        return "cand-%s-%02d" % (ident, n)
 
     def store_candidate(self, body):
         if body.get("duplicate_of"):
             src = self.find(body["duplicate_of"])
-            c = json.loads(json.dumps({k: v for k, v in src.items() if k != "derived"}))
-            c.pop("candidate_id", None)
-            c.update(immutable=False, origin={"kind": "duplicate", "of": src["candidate_id"]},
-                     label=str(body.get("label") or (src.get("label", "") + " (copy)"))[:120])
+            base = {k: v for k, v in src.items() if not k.startswith("derived")}
+            c = CAND.duplicate(base, self._new_id(src["identity"]["id"].upper()), str(body.get("label") or "")[:120] or None)
+            prev = None
         else:
-            c = dict(body.get("candidate") or {})
-            if c.get("immutable"):
-                raise Err(400, "IMMUTABLE", "reference candidates cannot be created or changed")
-        c["format"] = "rc-lab-candidate/1"
-        c.setdefault("protocol", "sgf22-f35")
-        c.setdefault("aircraft_family", "unknown")
-        c.setdefault("overrides", {"crc": None, "row": None, "order": None, "hops": None})
-        c.setdefault("identity", {"id": "", "a0": "55"})
-        c.setdefault("origin", {"kind": "new"})
-        errs = validate(c)
-        if errs:
-            raise Err(422, errs[0]["code"], errs[0]["message"], field=errs[0]["field"])
-        prev = c.get("candidate_id")
-        if prev and prev.startswith("ref-"):
-            raise Err(400, "IMMUTABLE", "reference candidates cannot be changed; duplicate one")
-        n = len(list((self.root / "candidates").glob("*.json"))) + 1
-        c["candidate_id"] = "cand-%s-%02d" % (c["identity"]["id"].upper(), n)
-        while (self.root / "candidates" / (c["candidate_id"] + ".json")).exists():
-            n += 1
-            c["candidate_id"] = "cand-%s-%02d" % (c["identity"]["id"].upper(), n)
+            c = {k: v for k, v in dict(body.get("candidate") or {}).items() if not k.startswith("derived")}
+            prev = c.get("candidate_id")
+            if c.get("immutable") or (prev or "").startswith("ref-"):
+                raise Err(400, "IMMUTABLE", "reference candidates cannot be changed; duplicate one")
+            c.setdefault("format", CAND.FORMAT)
+            c.setdefault("protocol", "sgf22-f35")
+            c.setdefault("aircraft_family", "unknown")
+            c.setdefault("origin", {"kind": "new"})
+            c["immutable"] = False
+            errs = validate(c)
+            if errs:
+                raise Err(422, errs[0]["code"], errs[0]["message"], field=errs[0]["field"])
+            c["candidate_id"] = self._new_id(c["identity"]["id"].upper())
         c["revision"] = {"created_utc": utc(), "supersedes": prev}
-        c.pop("derived", None)
         (self.root / "candidates" / (c["candidate_id"] + ".json")).write_text(json.dumps(c, indent=1, sort_keys=True), encoding="utf-8")
-        c["derived"] = derive(c)
+        c["derived"] = view(c)
         return c
 
-    # session
+    # ---------------------------------------------------------------- session, ownership, revocation
     def capabilities(self):
         if not self.s:
             return {"format": "rc-lab-capabilities/1", "source": "none", "instrument": None, "control": None, "candidates": {"supported": False},
                     "observation": {"own_tx_log": False, "independent_rx": False}, "supplementary": [],
-                    "note": "No control session is open. Open one to discover what the firmware says."}
+                    "note": "No control session is open. Open one to read what the firmware says."}
         p = FIXTURE_CAPS[self.s["profile"]]
-        return {"format": "rc-lab-capabilities/1", "source": "fixture",
-                "instrument": {"role": "primary", "port": None, "transport": "fixture", "fw": p["fw"], "firmware_sha256": None,
-                               "classification": p["classification"]},
-                "control": {"protocol": 1, "presets": "0-9", "lease_max_s": 120, "link_ms": 2000, "commit_point": "restart", "revision": p["revision"]},
+        return {"format": "rc-lab-capabilities/1", "source": "fixture", "session_id": self.s["session_id"], "generation": self.s["generation"],
+                "instrument": {"role": "primary", "port": None, "transport": "fixture", "fw": p["fw"], "firmware_sha256": None, "classification": p["classification"]},
+                "control": {"protocol": 1, "presets": "0-9", "lease_max_s": 120, "link_ms": 2000, "commit_point": "restart", "revision": p["revision"],
+                            "bind_window_max_s": p["bind_window_max_s"]},
                 "candidates": {"supported": p["supported"], "schema": 1 if p["supported"] else None, "fields": p["fields"],
                                "readback": "CFG" if p["supported"] else None, "digest": "fnv1a32-effective-v1" if p["supported"] else None},
                 "observation": {"own_tx_log": True, "independent_rx": False}, "supplementary": []}
 
+    def baseline(self, bd=0, why="CFG at open"):
+        """What CFG reports for the EdgeTX preset (RX00 in the fixture). None on firmware without CFG."""
+        if not FIXTURE_CAPS[self.s["profile"]]["supported"]:
+            return None
+        d = view(CAND.reference_candidate(0), src=0)
+        return {"src": "RX00", "address": d["address"], "row": d["row"], "order": d["order"], "hops": d["hops"], "a1_count": d["a1_count"],
+                "flags": d["flags"], "overrides": d["overrides"], "bind_context": bd, "digest": d["expected_digest"], "fw_epoch": self.ms() // 1000 + 1,
+                "basis": "fixture: " + why}
+
     def open(self, body):
         mode = body.get("mode", "fixture")
         if mode == "serial":
-            raise Err(403, "HARDWARE_NOT_AUTHORIZED", "serial mode is disabled until hardware acceptance", recoverable=False)
+            raise Err(403, "HARDWARE_NOT_AUTHORIZED", "serial mode is disabled until firmware acceptance and operator authorization", recoverable=False)
         if mode == "emulated":
             raise Err(503, "BACKEND_UNAVAILABLE", "the emulated backend (milestone-e/backend) is not present in this build", recoverable=False)
         if mode != "fixture":
@@ -300,22 +217,46 @@ class FixtureBackend:
         if profile not in FIXTURE_CAPS:
             raise Err(400, "SYNTAX", "fixture_profile must be e1 or c4")
         scen = body.get("fixture_scenario", "normal")
-        if scen not in ("normal", "mismatch", "refused", "cancelled", "unknown"):
-            raise Err(400, "SYNTAX", "unknown fixture_scenario")
-        self.n_sessions = getattr(self, "n_sessions", 0) + 1
-        self.s = {"session_id": "fx-%d-%d" % (int(time.time()) % 100000, self.n_sessions), "profile": profile, "scenario": scen, "ownership": "radio",
-                  "lease_s": None, "transaction": None, "effective": self.baseline(), "edgetx": 0, "run": None}
-        return {"session_id": self.s["session_id"], "capabilities": self.capabilities(), "ownership": "radio"}
+        if scen not in SCENARIOS:
+            raise Err(400, "SYNTAX", "fixture_scenario must be one of " + ", ".join(SCENARIOS))
+        if self.s and self.s.get("run"):
+            self._seal(self.s["run"], "connection boundary: a new session was opened")
+        self.cancel.set()                             # a staged APPLY of the previous session never commits
+        self.gen += 1
+        self.prev_session = self.s["session_id"] if self.s else None
+        self.s = {"session_id": "fx-%d-%d" % (int(time.time()) % 100000, self.gen), "generation": self.gen, "profile": profile, "scenario": scen,
+                  "ownership": "radio", "lease_until": None, "lease_s": None, "transaction": None, "run": None, "revoked": None, "connection": "open"}
+        self.s["effective"] = self.baseline()
+        return {"session_id": self.s["session_id"], "generation": self.gen, "capabilities": self.capabilities(), "ownership": "radio",
+                "note": "a new session believes no earlier configuration: CFG was read at open" if self.s["effective"] else "no CFG on this firmware: the effective configuration is unknown"}
 
-    def baseline(self):
-        c = reference_candidates()[0]
-        d = derive(c, src_index=0)
-        return {"src": "RX00", "address": d["address"], "row": d["row"], "order": d["order"], "hops": d["hops"],
-                "a1_count": c["bind"]["a1_count"], "digest": d["expected_digest"], "fw_epoch": 1, "basis": "fixture: EdgeTX preset RX00 at open"}
+    def _tick(self):
+        s = self.s
+        if s and s["ownership"] == "computer" and s["lease_until"] and time.monotonic() >= s["lease_until"]:
+            self._revoke("LEASE")
+
+    def lease_left(self):
+        s = self.s
+        return max(0, int(round(s["lease_until"] - time.monotonic()))) if s and s["lease_until"] else None
+
+    def _revoke(self, why, bd=0):
+        s = self.s
+        self.cancel.set()
+        s.update(ownership="radio", lease_until=None, lease_s=None, revoked={"reason": "REVOKED_" + why, "utc": utc()})
+        tx = s["transaction"]
+        if tx and tx.get("final") is None:
+            tx.update(final="cancelled", error={"code": "REVOKED_" + why, "message": "revoked before the commit point: 0 restarts", "recoverable": True})
+        s["effective"] = self.baseline(bd=bd, why=("radio bind: the EdgeTX preset runs, REVOKED_BIND" if bd == 2 else "revert to the EdgeTX preset after REVOKED_" + why))
+        if tx and tx.get("final") == "effective":
+            tx["revoked"] = s["revoked"]
+        if s["run"]:
+            self._seal(s["run"], "revoked: REVOKED_" + why)
 
     def need(self, armed=False):
         if not self.s:
             raise Err(409, "NO_SESSION", "open a session first")
+        if self.s["connection"] != "open":
+            raise Err(409, "CONNECTION_LOST", "the connection was lost: open a new session (HELLO) and read back")
         if armed and self.s["ownership"] != "computer":
             raise Err(409, "NOT_ARMED", "arm this run first (per-run authorization)")
 
@@ -327,111 +268,180 @@ class FixtureBackend:
         lease = body.get("lease_s")
         if not (isinstance(lease, int) and not isinstance(lease, bool) and 1 <= lease <= 120):
             raise Err(422, "LEASE_RANGE", "lease_s must be 1–120 seconds", field="lease_s")
-        self.s.update(ownership="computer", lease_s=lease)
+        self.s.update(ownership="computer", lease_s=lease, lease_until=time.monotonic() + lease, revoked=None)
         return {"ownership": "computer", "lease_s": lease}
 
+    # ---------------------------------------------------------------- apply (transaction)
     def apply(self, body):
-        self.need(armed=True)
-        c = self.find(str(body.get("candidate_id", "")))
-        caps = FIXTURE_CAPS[self.s["profile"]]
-        pre = preset_index(c)
-        scen = self.s["scenario"]
-        t = self.ms()
-        tx = {"transaction_id": "tx-%04d" % (t % 10000), "candidate_id": c["candidate_id"], "states": [], "readback": None, "mismatch": None,
-              "error": None, "basis_source": "fixture"}
+        with LOCK:
+            self._tick()
+            self.need(armed=True)
+            s = self.s
+            c = self.find(str(body.get("candidate_id", "")))
+            caps = FIXTURE_CAPS[s["profile"]]
+            pre = preset_index(c)
+            bind_s = body.get("bind_s")
+            t = self.ms()
+            tx = {"transaction_id": "tx-%05d" % (t % 100000), "candidate_id": c["candidate_id"], "session_id": s["session_id"], "generation": s["generation"],
+                  "states": [], "readback": None, "expected": None, "mismatch": None, "error": None, "final": None, "basis_source": "fixture",
+                  "bind": {"requested_s": bind_s, "context": None}}
 
-        def st(state, basis, dt=0):
-            tx["states"].append({"state": state, "basis": "fixture: " + basis, "host_ms": t + dt})
-        if not caps["supported"] and pre is None:
-            st("requested", "SET id answered ERR,SYNTAX on %s" % caps["fw"])
-            tx.update(final="refused", error={"code": "SYNTAX", "message": "%s has no runtime candidates (CAPS without cv=1); reference presets only" % caps["fw"], "recoverable": True})
-            self.s["transaction"] = tx
+            def st(state, basis, dt=0):
+                tx["states"].append({"state": state, "basis": "fixture: " + basis, "host_ms": t + dt})
+            s["transaction"] = tx
+            self.cancel.clear()
+            if bind_s is not None:
+                if not caps["bind_window_max_s"] or not caps["supported"]:
+                    tx.update(final="refused", error={"code": "SYNTAX", "message": "a computer-initiated bind needs a runtime candidate on p51r2e1", "recoverable": True})
+                    return tx
+                if not (isinstance(bind_s, int) and not isinstance(bind_s, bool) and 1 <= bind_s <= caps["bind_window_max_s"]):
+                    tx.update(final="refused", error={"code": "SYNTAX", "message": "the bind window must be 1–%d s" % caps["bind_window_max_s"], "recoverable": True, "field": "bind_s"})
+                    return tx
+                if bind_s > (self.lease_left() or 0):
+                    tx.update(final="refused", error={"code": "BIND_EXCEEDS_LEASE", "message": "the bind window is longer than the lease remaining", "recoverable": True, "field": "bind_s"})
+                    return tx
+            if not caps["supported"] and pre is None:
+                st("requested", "SET id answered ERR,SYNTAX on %s" % caps["fw"])
+                tx.update(final="refused", error={"code": "SYNTAX", "message": "%s has no runtime candidates (CAPS without cv=1): reference presets only" % caps["fw"], "recoverable": True})
+                return tx
+            via_preset = pre is not None and not caps["supported"]
+            d = view(c, src=pre if via_preset else CAND.CUSTOM)
+            tag = ("RX%02d" % pre) if via_preset else "CU"
+            tx.update(candidate_hash=d["candidate_hash"], expected={"src": tag, "digest": d["expected_digest"], "address": d["address"], "hops": d["hops"],
+                                                                     "bind_context": 1 if bind_s else 0})
+            st("requested", ("REQUESTED_%s (SET preset)" % tag) if via_preset else "REQUESTED_CU (%d SET lines)" % len(d["wire"]))
+            scen = s["scenario"]
+            if scen == "refused":
+                tx.update(final="refused", error={"code": "INVALID_COMBO", "message": "firmware VALIDATE refused the configuration", "recoverable": True})
+                return tx
+            st("validated", "PENDING_%s_%s equals host hash %s" % (tag, d["candidate_hash"], d["candidate_hash"]), 40)
+            st("pending", "firmware pending hash", 40)
+            st("staged", "APPLIED_%s%s" % (tag, (";bind=%d" % bind_s) if bind_s else ""), 61)
+            if scen == "cancelled":
+                self._revoke("TX")
+                return tx
+            if scen == "disconnect":
+                self.cancel.set()
+                s.update(connection="lost", ownership="radio", lease_until=None, lease_s=None, revoked={"reason": "REVOKED_USB", "utc": utc()}, effective=None)
+                tx.update(final="unknown", error={"code": "CONNECTION_LOST", "message": "the USB connection was lost after APPLY was staged: the firmware revokes (USB) and reverts; reconnect, HELLO and read back", "recoverable": True})
+                return tx
+            delayed = scen == "delayed"
+        if delayed:                                      # the commit point arrives late; STOP CONTROL may come first
+            for _ in range(30):
+                if self.cancel.wait(0.1):
+                    break
+        with LOCK:
+            if self.s is not s or s["generation"] != tx["generation"]:
+                if tx["final"] is None:
+                    tx.update(final="cancelled", error={"code": "REVOKED_USB", "message": "a new connection began before the commit point", "recoverable": True})
+                return tx
+            if self.cancel.is_set() or tx["final"] is not None or s["ownership"] != "computer":
+                if tx["final"] is None:
+                    tx.update(final="cancelled", error={"code": "REVOKED_STOP", "message": "STOP CONTROL before the commit point: the stage was withdrawn, 0 restarts", "recoverable": True})
+                return tx
+            st("applied", "STATUS act=%s after restart" % ("RX" + tag[2:] if via_preset else "RXCU"), 120 + (3000 if delayed else 0))
+            if via_preset or scen == "unknown":
+                tx.update(final="unknown", error={"code": "NO_READBACK", "message": ("%s has no CFG readback: STATUS confirms the preset (BR-3); identity only from the IDENT log" % caps["fw"])
+                          if via_preset else "no CFG since the last restart", "recoverable": True})
+                return tx
+            bd = 1 if bind_s else 0
+            rb = {"src": tag, "address": d["address"], "row": d["row"], "order": d["order"], "hops": list(d["hops"]), "a1_count": d["a1_count"], "flags": d["flags"],
+                  "overrides": d["overrides"], "bind_context": bd, "digest": d["expected_digest"], "fw_epoch": self.ms() // 1000 + 2}
+            tx["bind"]["context"] = bd
+            if scen == "mismatch":
+                rb["hops"] = [rb["hops"][0], rb["hops"][2], rb["hops"][1], rb["hops"][3]]
+                rb["digest"] = "%08X" % (int(rb["digest"], 16) ^ 0x5A5A)
+                tx.update(final="mismatch", mismatch=["hops", "digest"], readback=rb)
+                st("readback", "CFG dg=%s differs from host %s" % (rb["digest"], d["expected_digest"]), 141)
+                return tx
+            tx["readback"] = rb
+            st("effective", "CFG dg=%s equals independently derived %s; src=%s; bd=%d" % (rb["digest"], d["expected_digest"], tag, bd), 141)
+            tx["final"] = "effective"
+            s["effective"] = rb
+            if scen == "stale":                          # the reply arrives after a reconnect: the client must discard it
+                stale = copy.deepcopy(tx)
+                s["transaction"] = None
+                self.gen += 1
+                s.update(ownership="radio", lease_until=None, lease_s=None, generation=self.gen, effective=self.baseline(why="CFG after reconnect"),
+                         session_id="fx-%d-%d" % (int(time.time()) % 100000, self.gen), revoked={"reason": "REVOKED_USB", "utc": utc()})
+                return stale                             # carries the earlier session_id and generation
             return tx
-        via_preset = pre is not None and not caps["supported"]
-        d = derive(c, src_index=pre if via_preset else None)
-        tx["candidate_hash"] = d["candidate_hash"]
-        tx["expected"] = {"digest": d["expected_digest"], "address": d["address"], "hops": d["hops"]}
-        st("requested", ("REQUESTED_RX%02d (SET preset)" % pre) if via_preset else "REQUESTED_CU (%d SET lines)" % len(d["wire"]))
-        if scen == "refused":
-            tx.update(final="refused", error={"code": "INVALID_COMBO", "message": "firmware VALIDATE refused the configuration", "recoverable": True})
-            self.s["transaction"] = tx
-            return tx
-        tag = ("RX%02d" % pre) if via_preset else "CU"
-        st("validated", "PENDING_%s_%s equals host hash" % (tag, d["candidate_hash"]), 40)
-        st("pending", "firmware pending hash", 40)
-        st("staged", "APPLIED_" + tag, 61)
-        if scen == "cancelled":
-            tx.update(final="cancelled", error={"code": "REVOKED_TX", "message": "the radio changed its receiver number before the commit point: 0 restarts", "recoverable": True})
-            self.s.update(ownership="radio", transaction=tx)
-            return tx
-        st("applied", "STATUS act=RX%s after restart (e=7)" % tag.replace("RX", ""), 120)
-        if via_preset or scen == "unknown":
-            tx.update(final="unknown", error={"code": "NO_READBACK", "message": ("%s has no CFG readback: STATUS confirms the preset (BR-3), "
-                      "identity only from the IDENT log" % caps["fw"]) if via_preset else "no CFG since the last restart", "recoverable": True})
-            self.s["transaction"] = tx
-            return tx
-        rb = {"src": tag, "address": d["address"], "row": d["row"], "order": d["order"], "hops": list(d["hops"]), "a1_count": c["bind"]["a1_count"],
-              "flags": {k: bool(c["bind"].get(k)) for k in ("grid", "listen", "cold_a1", "reconnect")}, "overrides": d["overrides_in_effect"],
-              "digest": d["expected_digest"], "fw_epoch": 7}
-        if scen == "mismatch":
-            rb["hops"] = [rb["hops"][0], rb["hops"][2], rb["hops"][1], rb["hops"][3]]
-            rb["digest"] = "%08X" % (int(rb["digest"], 16) ^ 0x5A5A)
-            tx.update(final="mismatch", mismatch=["hops", "digest"], readback=rb)
-            st("readback", "CFG dg=%s differs from host %s" % (rb["digest"], d["expected_digest"]), 141)
-        else:
-            tx.update(final="effective", readback=rb)
-            st("effective", "CFG dg=%s equals independently derived %s" % (rb["digest"], d["expected_digest"]), 141)
-            self.s["effective"] = rb
-        self.s["transaction"] = tx
-        return tx
 
     def state(self):
         if not self.s:
-            return {"ownership": "radio", "transaction": None, "effective": None, "status": None, "session_id": None}
-        return {"ownership": self.s["ownership"], "lease_s": self.s["lease_s"], "transaction": self.s["transaction"],
-                "effective": self.s["effective"], "session_id": self.s["session_id"], "profile": self.s["profile"],
-                "status": {"tx": "RX00", "arm": 1 if self.s["ownership"] == "computer" else 0, "basis": "fixture"},
-                "run": self.s["run"]}
+            return {"ownership": "radio", "transaction": None, "effective": None, "status": None, "session_id": None, "connection": "closed"}
+        self._tick()
+        s = self.s
+        return {"ownership": s["ownership"], "lease_s": self.lease_left(), "transaction": s["transaction"], "effective": s["effective"],
+                "session_id": s["session_id"], "generation": s["generation"], "profile": s["profile"], "connection": s["connection"], "revoked": s["revoked"],
+                "status": {"tx": "RX00", "arm": 1 if s["ownership"] == "computer" else 0, "basis": "fixture"}, "run": s["run"]}
 
     def stop(self):
-        if not self.s:
-            return {"ownership": "radio", "effective": None}
-        self.s.update(ownership="radio", lease_s=None, effective=self.baseline())
-        if self.s["run"]:
-            self.experiment_stop({"run_id": self.s["run"]}, reason="STOP CONTROL")
-        return {"ownership": "radio", "effective": self.s["effective"], "basis": "fixture: STOPPED; revert to the EdgeTX preset through one restart"}
+        self.cancel.set()                                # withdraws a staged APPLY that has not reached its commit point
+        with LOCK:
+            if not self.s:
+                return {"ownership": "radio", "effective": None}
+            run = self.s["run"]
+            self.s.update(ownership="radio", lease_until=None, lease_s=None, revoked={"reason": "STOPPED", "utc": utc()})
+            if self.s["connection"] == "open":
+                self.s["effective"] = self.baseline(why="STOPPED: revert to the EdgeTX preset through one restart")
+            if run:
+                self._seal(run, "STOP CONTROL")
+            return {"ownership": "radio", "effective": self.s["effective"], "note": "STOP CONTROL ends computer control; the module keeps transmitting the EdgeTX configuration (not RF off)"}
 
     def restore(self):
         self.need()
-        self.s["effective"] = self.baseline()
-        return {"effective": self.s["effective"], "basis": "fixture: SET preset RX00 → VALIDATE → APPLY, read back"}
+        self.s["effective"] = self.baseline(why="SET preset RX00 → VALIDATE → APPLY, read back")
+        return {"effective": self.s["effective"]}
 
-    # experiment runs (per-run authorization, observations, immutable evidence)
-    def expected_sentence(self, cid):
-        return "I authorize this aircraft-off run of %s" % cid
+    def inject(self, body):
+        """Fixture-only test hook (COORDINATION.md C-12): radio-side and transport events."""
+        self.need()
+        ev = body.get("event")
+        if ev == "radio_tx_change":
+            self._revoke("TX")
+        elif ev == "radio_bind":
+            self._revoke("BIND", bd=2)                   # D2: the radio's bind runs the EdgeTX identity
+        elif ev == "usb_loss":
+            self.cancel.set()
+            if self.s["run"]:
+                self._seal(self.s["run"], "connection lost")
+            self.s.update(connection="lost", ownership="radio", lease_until=None, lease_s=None, revoked={"reason": "REVOKED_USB", "utc": utc()}, effective=None)
+        elif ev == "lease_expiry":
+            self.s["lease_until"] = time.monotonic() - 1
+            self._tick()
+        else:
+            raise Err(400, "SYNTAX", "event must be radio_tx_change, radio_bind, usb_loss or lease_expiry")
+        return self.state()
 
+    # ---------------------------------------------------------------- runs (per-run authorization, observations, sealed evidence)
     def experiment_start(self, body):
+        self._tick()
         self.need(armed=True)
         tx = self.s["transaction"] or {}
         cid = str(body.get("candidate_id", ""))
-        if tx.get("candidate_id") != cid or tx.get("final") != "effective":
-            raise Err(409, "NOT_EFFECTIVE", "the candidate is not the read-back effective configuration; apply and verify it first")
-        want = self.expected_sentence(cid)
+        if tx.get("candidate_id") != cid or tx.get("final") != "effective" or tx.get("revoked") or tx.get("session_id") != self.s["session_id"]:
+            raise Err(409, "NOT_EFFECTIVE", "the candidate is not the read-back effective configuration of this session; apply and verify it first")
+        want = PLACEHOLDER_SENTENCE.format(cid=cid)
         if body.get("authorization_text") != want:
-            raise Err(403, "AUTHORIZATION_REQUIRED", "type the authorization sentence exactly: " + want, field="authorization_text")
-        run_id = "run-%s-%d" % (cid, int(time.time()))
-        rec = {"format": "rc-lab-run/fixture", "run_id": run_id, "mode": self.MODE, "hardware": False, "candidate": self.find(cid),
-               "transaction": tx, "authorization_text": body["authorization_text"], "definition_id": body.get("definition_id", "aircraft-off-observation"),
-               "started_utc": utc(), "observations": [], "stopped_utc": None}
+            raise Err(403, "AUTHORIZATION_REQUIRED", "type the fixture placeholder sentence exactly: " + want, field="authorization_text")
+        run_id = "run-%s-%d" % (cid, int(time.time() * 1000) % 10 ** 10)
+        rec = {"format": "rc-lab-run/fixture", "run_id": run_id, "mode": self.MODE, "hardware": False, "session_id": self.s["session_id"],
+               "candidate": {k: v for k, v in self.find(cid).items() if k != "derived_as_preset"}, "transaction": tx,
+               "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
+               "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [], "stopped_utc": None,
+               "diagnostic": {"present": False, "ident_records": 0, "reason": "fixture mode: no firmware, so no diagnostic log; a real run keeps the module's P lines and the IDENT record of the restart"},
+               "evidence_complete": False}
         (self.root / "runs" / (run_id + ".open.json")).write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
         self.s["run"] = run_id
-        return {"run_id": run_id, "steps": [{"step": "observe", "text": "Watch the aircraft; record what you see. Answers are your statements."}]}
+        return {"run_id": run_id, "authorization_placeholder": True,
+                "steps": [{"step": "observe", "text": "Watch the aircraft; record what you see. Answers are your statements."}]}
 
     def experiment_observation(self, body):
         run_id = str(body.get("run_id", ""))
         f = self.root / "runs" / (run_id + ".open.json")
         if not re.fullmatch(r"run-[A-Za-z0-9-]+", run_id) or not f.is_file():
-            raise Err(409, "RUN_NOT_OPEN", "no open run " + run_id)
+            raise Err(409, "RUN_NOT_OPEN", "no open run " + run_id + " (finished, revoked or never started)")
         if body.get("kind") not in OBS_KINDS:
             raise Err(422, "SYNTAX", "kind must be one of " + ", ".join(OBS_KINDS), field="kind")
         rec = json.loads(f.read_text(encoding="utf-8"))
@@ -440,21 +450,32 @@ class FixtureBackend:
         f.write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
         return {"run_id": run_id, "observations": len(rec["observations"])}
 
-    def experiment_stop(self, body, reason="operator"):
-        run_id = str(body.get("run_id", ""))
+    def _seal(self, run_id, reason):
         f = self.root / "runs" / (run_id + ".open.json")
-        if not re.fullmatch(r"run-[A-Za-z0-9-]+", run_id) or not f.is_file():
-            raise Err(409, "RUN_NOT_OPEN", "no open run " + run_id)
+        if not f.is_file():
+            return None
         rec = json.loads(f.read_text(encoding="utf-8"))
-        rec.update(stopped_utc=utc(), stop_reason=reason)
+        rec.update(stopped_utc=utc(), stop_reason=reason, aborted=reason != "operator")
         text = json.dumps(rec, indent=1, sort_keys=True)
         final = self.root / "runs" / (run_id + ".json")
-        with open(final, "x", encoding="utf-8") as out:      # immutable: written once
+        with open(final, "x", encoding="utf-8") as out:          # immutable: written once
             out.write(text)
         (self.root / "runs" / (run_id + ".sha256")).write_text(sha256_text(text) + "  " + final.name + "\n", encoding="utf-8")
         f.unlink()
         if self.s and self.s.get("run") == run_id:
             self.s["run"] = None
+        return rec
+
+    def experiment_stop(self, body):
+        run_id = str(body.get("run_id", ""))
+        if not re.fullmatch(r"run-[A-Za-z0-9-]+", run_id):
+            raise Err(400, "SYNTAX", "bad run id")
+        rec = self._seal(run_id, "operator")
+        if rec is None:
+            f = self.root / "runs" / (run_id + ".json")
+            if f.is_file():
+                return {"run": json.loads(f.read_text(encoding="utf-8")), "already_sealed": True}
+            raise Err(409, "RUN_NOT_OPEN", "no open run " + run_id)
         return {"run": rec}
 
     def evidence(self, run_id):
@@ -464,7 +485,8 @@ class FixtureBackend:
         if not f.is_file():
             raise Err(404, "UNKNOWN_RUN", "no sealed run " + run_id)
         text = f.read_text(encoding="utf-8")
-        return {"run": json.loads(text), "sha256": sha256_text(text)}
+        seal = (self.root / "runs" / (run_id + ".sha256")).read_text(encoding="utf-8").split()[0]
+        return {"run": json.loads(text), "sha256": sha256_text(text), "sealed_sha256": seal, "intact": seal == sha256_text(text)}
 
     def runs(self):
         out = []
@@ -473,11 +495,16 @@ class FixtureBackend:
                 continue
             r = json.loads(f.read_text(encoding="utf-8"))
             out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
-                        "final": (r.get("transaction") or {}).get("final"), "observations": len(r["observations"]), "stopped_utc": r["stopped_utc"]})
+                        "final": (r.get("transaction") or {}).get("final"), "observations": len(r["observations"]), "stopped_utc": r["stopped_utc"],
+                        "stop_reason": r.get("stop_reason"), "aborted": r.get("aborted"), "evidence_complete": r.get("evidence_complete"), "mode": r.get("mode")})
         return out
 
     def handle(self, method, parts, body):
         key = (method, "/".join(parts))
+        if key == ("POST", "apply"):
+            return self.apply(body)                      # manages its own locking: a delayed commit must not block STOP
+        if key == ("POST", "stop"):
+            return self.stop()
         with LOCK:
             if key == ("GET", "capabilities"):
                 return self.capabilities()
@@ -487,21 +514,19 @@ class FixtureBackend:
             if key == ("POST", "candidates"):
                 return self.store_candidate(body)
             if key == ("POST", "validate"):
-                c = body.get("candidate") or {}
+                c = {k: v for k, v in (body.get("candidate") or {}).items() if not k.startswith("derived")}
                 errs = validate(c)
-                return {"valid": not errs, "errors": errs, "derived": None if errs else derive(c)}
+                return {"valid": not errs, "errors": errs, "derived": None if errs else view(c)}
             if key == ("POST", "session/open"):
                 return self.open(body)
             if key == ("POST", "session/arm"):
                 return self.arm(body)
-            if key == ("POST", "apply"):
-                return self.apply(body)
             if key == ("GET", "state"):
                 return self.state()
-            if key == ("POST", "stop"):
-                return self.stop()
             if key == ("POST", "restore-baseline"):
                 return self.restore()
+            if key == ("POST", "fixture/inject"):
+                return self.inject(body)
             if key == ("POST", "experiment/start"):
                 return self.experiment_start(body)
             if key == ("POST", "experiment/observation"):
@@ -521,10 +546,8 @@ _BACKEND = {"impl": None}
 def backend(root):
     if _BACKEND["impl"] is None:
         up = ME / "backend" / "workbench_http.py"
-        if up.is_file():                       # the Milestone E backend, when the primary session publishes it
-            sys.path.insert(0, str(up.parent))
-            mod = importlib.import_module("workbench_http")
-            _BACKEND["impl"] = ("upstream", mod)
+        if up.is_file() and os.environ.get("HDNG_WORKBENCH_FIXTURE") != "1":
+            _BACKEND["impl"] = ("upstream", importlib.import_module("workbench_http"))
         else:
             _BACKEND["impl"] = ("fixture", FixtureBackend(root))
     return _BACKEND["impl"]
@@ -533,11 +556,9 @@ def backend(root):
 def workbench_api(root, method, parts, body):
     kind, impl = backend(root)
     if kind == "upstream":
-        out = impl.handle(method, "/api/workbench/" + "/".join(parts), body)   # interface: COORDINATION.md C-1
-        return out
+        return impl.handle(method, "/api/workbench/" + "/".join(parts), body)       # COORDINATION.md C-1
     try:
-        out = impl.handle(method, parts, body)
-        out = dict(out)
+        out = dict(impl.handle(method, parts, body))
         out.update(ok=True, mode=impl.MODE, hardware=False)
         return out
     except Err as e:
@@ -548,9 +569,6 @@ def workbench_api(root, method, parts, body):
 
 
 # ---------------------------------------------------------------------------- radio-selected preset campaigns
-sys.path.insert(0, str(ROOT / "p51-v13" / "contributor-r2-run"))
-
-
 def _campaign_dir(coll):
     d = Path(coll.dir) / "campaign"
     (d / "runs").mkdir(parents=True, exist_ok=True)
@@ -580,12 +598,12 @@ def session_raw(session):
 
 
 def verify_identity(raw_bytes, ref):
-    """Compare every IDENT record (and the EPOCH receiver number before it) with the reference derivation of `ref`."""
+    """Every IDENT record (with the EPOCH receiver number before it) against the reference derivation of `ref` as a preset."""
     import r2_evidence
-    records, _, _ = r2_evidence.parse_raw(raw_bytes)
+    records, rejects, trailing = r2_evidence.parse_raw(raw_bytes)
     want_rx = preset_index(ref)
-    d = derive(ref, src_index=want_rx)
-    exp = d["ident_record"]
+    exp = view(ref, src=want_rx)
+    er = exp["ident_record"]
     epochs, idents, last_epoch = [], [], None
     for r in records:
         if r.get("event") == "EPOCH":
@@ -593,29 +611,34 @@ def verify_identity(raw_bytes, ref):
             epochs.append(last_epoch)
         elif r.get("event") == "IDENT":
             a, b, c = r.get("a"), r.get("b"), r.get("c")
-            got = {"id": "%06X" % a, "crc": "%02X" % b, "hops": [(c >> s) & 255 for s in (24, 16, 8, 0)]}
-            match = a == exp["id"] and b == exp["crc"] and c == exp["hops"]
-            idents.append({"seq": r.get("seq"), "epoch": last_epoch, "observed": got, "match": match})
+            idents.append({"seq": r.get("seq"), "epoch": last_epoch, "match": a == er["id"] and b == er["crc"] and c == er["hops"],
+                           "observed": {"id": "%06X" % a, "crc": "%02X" % b, "hops": [(c >> s) & 255 for s in (24, 16, 8, 0)]}})
+    overflow = sum(1 for r in records if r.get("event") == "LOG_OVERFLOW")
+    completeness = {"records": len(records), "rejected_lines": len(rejects), "trailing_bytes": len(trailing), "log_overflow_records": overflow,
+                    "complete": bool(records) and not rejects and not trailing and not overflow}
     rx_match = [i for i in idents if i["epoch"] and i["epoch"]["rx"] == want_rx]
     target = rx_match or idents
-    if not idents:
-        verdict, basis = "no_ident", "the recording has no IDENT record (logging off, or no protocol restart recorded)"
+    if not records:
+        verdict, basis = "no_log", "the session holds no diagnostic records (empty capture, or logging off with Option 1)"
+    elif not idents:
+        verdict, basis = "no_ident", "no IDENT record in this recording (no protocol restart was recorded): the identity cannot be checked"
     elif any(i["match"] for i in target):
         verdict = "verified"
         basis = "an IDENT record equals the reference derivation (id, CRC, hops)" + ("" if rx_match else "; no EPOCH names RX%02d" % want_rx)
     else:
-        verdict, basis = "mismatch", "no IDENT record equals the reference derivation"
-    return {"verdict": verdict, "basis": basis, "expected": {"id": ref["identity"]["id"].upper(), "crc": d["derived_crc"] if not d["overrides_in_effect"] else d["address"][-2:],
-            "hops": d["hops"], "rx": want_rx}, "idents": idents, "epochs": epochs[-20:],
-            "rule": "milestone-e/reference/sgf22_f35_reference.py", "source": "firmware diagnostic log (internal instrumentation, not independent RF observation)"}
+        verdict, basis = "mismatch", "no IDENT record equals the reference derivation of RX%02d" % want_rx
+    if verdict == "verified" and not completeness["complete"]:
+        basis += "; the recording is incomplete (see completeness)"
+    return {"verdict": verdict, "basis": basis, "expected": {"id": exp["address"][2:8], "crc": exp["address"][8:10], "hops": exp["hops"], "rx": want_rx},
+            "idents": idents, "epochs": epochs[-20:], "completeness": completeness,
+            "rule": exp["rule"], "source": "firmware diagnostic log (internal instrumentation, not independent RF observation)"}
 
 
 def campaign_api(store, method, cid, parts, body):
     coll = store.open(cid)
     refs = {c["candidate_id"]: c for c in reference_candidates()}
     if method == "GET" and not parts:
-        q = _queue(coll)
-        return {"queue": q, "runs": campaign_runs(coll), "references": list(refs.values()), "transmitter": (coll.meta() or {}).get("transmitter")}
+        return {"queue": _queue(coll), "runs": campaign_runs(coll), "references": list(refs.values()), "transmitter": (coll.meta() or {}).get("transmitter")}
     if method == "POST" and parts == ["queue"]:
         with LOCK:
             q = _queue(coll)
@@ -657,25 +680,24 @@ def campaign_api(store, method, cid, parts, body):
         import p51_decide
         try:
             analysis = {k: v for k, v in p51_decide.analyse(str(raw.parent)).items() if k != "_records"}
-        except Exception as exc:          # analysis is derived evidence; its failure is reported, not hidden
-            analysis = {"error": str(exc)}
-        dec = Path(p51_decide.__file__)
-        cand = {k: v for k, v in ref.items() if k != "derived"}
+        except Exception as exc:          # derived evidence: a failure is reported, never hidden
+            analysis = {"error": "%s: %s" % (type(exc).__name__, exc)}
+        cand = {k: v for k, v in ref.items() if not k.startswith("derived")}
+        smeta = sess.meta() or {}
         rec = {"format": "rc-lab-preset-run/1", "run_type": "radio-selected", "collection": coll.id, "session": sess.id,
-               "candidate": cand, "candidate_sha256": sha256_text(canon(cand)), "derived": derive(ref, src_index=preset_index(ref)),
+               "candidate": cand, "candidate_sha256": sha256_text(canon(cand)), "derived": ref["derived_as_preset"],
                "radio": {"receiver_number": preset_index(ref), "selected_by": "operator at the radio (EdgeTX)"},
                "raw": {"path": os.path.relpath(raw, coll.dir), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)},
                "identity_check": ident, "analysis": analysis,
-               "analysis_version": {"module": "p51-v13/contributor-r2-run/p51_decide.py", "sha256": hashlib.sha256(dec.read_bytes()).hexdigest()},
-               "transmitter": (sess.meta() or {}).get("transmitter"), "session_mode": (sess.meta() or {}).get("mode"),
-               "instrument": (sess.meta() or {}).get("instrument"), "single_instrument": True,
+               "evidence_complete": ident["verdict"] == "verified" and ident["completeness"]["complete"] and "error" not in analysis,
+               "analysis_version": {"module": "p51-v13/contributor-r2-run/p51_decide.py", "sha256": hashlib.sha256(Path(p51_decide.__file__).read_bytes()).hexdigest()},
+               "transmitter": smeta.get("transmitter"), "session_mode": smeta.get("mode"), "instrument": smeta.get("instrument"), "single_instrument": True,
                "limitations": ["the identity check uses the module's own diagnostic log (internal instrumentation); on-air transmission is not independently observed",
                                "the receiver number was set at the radio by the operator; the EPOCH record is the firmware's statement of which preset ran"],
                "created_utc": utc()}
         with LOCK:
             d = _campaign_dir(coll) / "runs"
-            n = len(list(d.glob("PR*.json"))) + 1
-            run_id = "PR%03d" % n
+            run_id = "PR%03d" % (len(list(d.glob("PR*.json"))) + 1)
             rec["run_id"] = run_id
             text = json.dumps(rec, indent=1, sort_keys=True)
             with open(d / (run_id + ".json"), "x", encoding="utf-8") as out:       # immutable, written once
@@ -696,8 +718,7 @@ def campaign_api(store, method, cid, parts, body):
         kind = body.get("kind")
         if kind not in OBS_KINDS:
             raise ValueError("kind must be one of " + ", ".join(OBS_KINDS))
-        obs = {"run_id": parts[1], "kind": kind, "value": str(body.get("value", ""))[:200], "note": str(body.get("note", ""))[:500],
-               "by": "operator", "utc": utc()}
+        obs = {"run_id": parts[1], "kind": kind, "value": str(body.get("value", ""))[:200], "note": str(body.get("note", ""))[:500], "by": "operator", "utc": utc()}
         with open(_campaign_dir(coll) / "observations.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(obs, sort_keys=True) + "\n")
         return {"observation": obs, "run": run["run"]["run_id"]}
@@ -708,8 +729,8 @@ def campaign_runs(coll):
     out = []
     for f in sorted((_campaign_dir(coll) / "runs").glob("PR*.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
-        out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
-                    "session": r["session"], "identity": r["identity_check"]["verdict"],
+        out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"), "session": r["session"],
+                    "identity": r["identity_check"]["verdict"], "complete": r.get("evidence_complete"),
                     "verdicts": [e.get("verdict") for e in (r["analysis"].get("experiments") or [])], "created_utc": r["created_utc"]})
     return out
 

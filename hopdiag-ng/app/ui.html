@@ -73,11 +73,12 @@ async function home(){const {collections}=await api("collections");const showArc
   <p class="mut small">${esc(c.description||"No description")}</p><p class="small">${c.sessions} session${c.sessions===1?"":"s"} · created ${esc(c.created.slice(0,10))}</p></article>`).join("")}</div>`
  :`<div class="card empty"><h3>No collections yet</h3><p>A collection holds one investigation: its setup, the guided capture sessions, the raw captures (never changed afterwards), your notes, the analyses and the exports.</p>
   <p><button id="try">Try it with a simulated transmitter</button></p><p class="small">No hardware is needed for the simulation.</p></div>`}
- <form class="card" id="newc"><h3>New collection</h3><label for="nn">Name</label><input type="text" id="nn" required maxlength="80" size="40" placeholder="for example: red toy plane transmitter">
-  <label for="nd">Description (optional)</label><input type="text" id="nd" maxlength="300" size="70">
+ <form class="card" id="newc"><h3>New collection</h3><p class="small mut">One collection holds one investigation: its setup, capture sessions, raw captures, notes and exports.</p>
+  <div class="fields"><div><label for="nn">Name</label><input type="text" id="nn" required maxlength="80" placeholder="for example: red toy plane transmitter"></div>
+  <div><label for="nd">Description (optional)</label><input type="text" id="nd" maxlength="300"></div></div>
   <p><button>Create collection</button></p><p class="mut small">Stored in <code>${esc(ST.root)}</code></p></form>
- <form class="card" id="imp"><h3>Import a collection</h3><label for="ip">Full path of an export zip on this computer</label><input type="text" id="ip" size="70" required placeholder="C:\\Users\\you\\Downloads\\collection-export.zip">
-  <p><button class="sec">Import</button></p><p class="mut small">Every file is checked against the export's checksums. An existing collection is never overwritten.</p></form>`;
+ <details class="card"><summary><h3>Import a collection</h3></summary><form id="imp"><label for="ip">Full path of an export zip on this computer</label><input type="text" id="ip" size="70" required placeholder="C:\\Users\\you\\Downloads\\collection-export.zip">
+  <p><button class="sec">Import</button></p><p class="mut small">Every file is checked against the export's checksums. An existing collection is never overwritten.</p></form></details>`;
  $("#imp").onsubmit=act(async()=>{const c=await api("import","POST",{path:$("#ip").value});go("#/c/"+c.id);});
  $("#arch").onchange=e=>{sessionStorage.setItem("arch",e.target.checked?"1":"0");route();};
  $("#newc").onsubmit=act(async()=>{const c=await api("collections","POST",{name:$("#nn").value,description:$("#nd").value});go("#/c/"+c.id);});

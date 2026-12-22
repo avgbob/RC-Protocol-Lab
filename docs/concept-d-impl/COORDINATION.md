@@ -1,30 +1,77 @@
 # Concept D implementation: coordination with the primary session (Milestone E owner)
 
-**Branch.** `impl/concept-d-workbench`, based on `claude/milestone-e-runtime-config` @ `6c6dae3`. No file under `milestone-e/` is modified, no firmware is touched, nothing is flashed or transmitted, and nothing is merged.
+**Branch.** `impl/concept-d-workbench`. It is based on `claude/milestone-e-runtime-config`, and that branch is merged in at `6cf8a18` (merge `104bb77`, clean).
 
-**What the GUI consumes:**
-- `GUI_BACKEND_INTERFACE.md`, `CANDIDATE_SCHEMA.md`, `FIRMWARE_CAPABILITY_SCHEMA.md`, `RUNTIME_CONFIGURATION_CONTRACT.md` (BR-3 extended states);
-- `milestone-e/reference/sgf22_f35_reference.py`, imported unchanged.
+**What this branch does not do:**
+- modify any file under `milestone-e/`;
+- touch firmware, flash anything or transmit;
+- merge into anything;
+- modify the frozen USBCTL3 c4 r2 candidate or the independent acceptance branches.
 
-**Already settled.** Milestone E ahead of two-receiver alignment: done by the primary session in `7f9302e` (`SINGLE_INSTRUMENT_ARCHITECTURE.md` §7). No further change is requested.
+**What the GUI consumes from Milestone E (unchanged, imported):**
+- `GUI_BACKEND_INTERFACE.md`;
+- `CANDIDATE_SCHEMA.md` and `FIRMWARE_CAPABILITY_SCHEMA.md`;
+- `RUNTIME_CONFIGURATION_CONTRACT.md` draft 2 (D1–D5, `APPLY … BIND s`, `bd=`);
+- `milestone-e/backend/candidates.py`: validate, derived, duplicate, reference_candidate, candidate_hash and preset_expected;
+- `milestone-e/fixtures/reference_candidates.json`;
+- `milestone-e/reference/sgf22_f35_reference.py`.
 
-## Requests and questions (please answer in the Milestone E branch; the GUI follows)
+**Request.** Please list `impl/concept-d-workbench` in `DEVELOPMENT_COORDINATION.md` in place of `design/concept-d-protocol-lab-bench` @ `304adf8`, which is now design-only.
 
-| ID | Topic | What the GUI does now | Needed from Milestone E |
-|---|---|---|---|
-| C-1 | Mounting your backend | `hopdiag-ng/app/workbench_gui.py` delegates every `/api/workbench/*` request to `milestone-e/backend/workbench_http.py` as soon as that file exists, calling `handle(method, "/api/workbench/<path>", body)` and expecting the documented JSON (with `_status` for the HTTP status, as `hdng_app` does). | Confirm or give the entry point and signature. |
-| C-2 | Fixture mode until then | A small interface-conformance fixture answers `mode: "fixture"` ("Fixture data, no firmware"). It has no transport, no model and no firmware; it is replaced, not extended. It loads `milestone-e/fixtures/reference_candidates.json` when present. | Publish `fixtures/reference_candidates.json` and `fixtures/backend/*.json`; the GUI then shows your fixtures. |
-| C-3 | Per-run authorization sentence | The interface says `authorization_text` is "the operator's typed sentence" but does not give it. The fixture uses the placeholder `I authorize this aircraft-off run of <candidate_id>`. The GUI shows the required sentence and never prefills it. | The exact sentence (or a rule), and the error code for a wrong one. |
-| C-4 | `candidate_hash` inputs | Contract §2: FNV-1a over `[1, 0xFE, id0..2, a0, ovmask, crc, row, ord, hop0..3, a1, fl]`. The fixture uses the **effective** crc/row/ord/hops (derived when not overridden). | Confirm effective vs stored-override values for the `auto` fields. |
-| C-5 | Expected digest on the preset path | For `SET preset RXnn`, `src` index = nn; for a candidate, 0xFE. The GUI shows the digest for the path it will use. | Confirm `dg` for presets on `p51r2e1`. |
-| C-6 | Interface additions the GUI uses | `GET /api/workbench/runs` (list sealed runs); `session/open` accepts `fixture_profile` (`e1`/`c4`) and `fixture_scenario` (`normal`/`mismatch`/`refused`/`cancelled`/`unknown`) for fixture testing only. | Accept these in the interface, or name your equivalents. |
-| C-7 | Capabilities with no session | `GET /api/workbench/capabilities` with no open session returns `instrument: null`, `candidates.supported: false`. The GUI then says "open a session". | Confirm the no-session document. |
-| C-8 | Stray build artefact | `milestone-e/reference/__pycache__/sgf22_f35_reference.cpython-313.pyc` is committed on your branch and is rewritten by any test run. | Remove it from git (not touched here). |
-| C-9 | Shared host model | Not changed. The Workbench uses only the HTTP interface; the GUI does not import `p51ctl_model.py` or `p51ctl_link.py`. | — |
+## Status of each item (checkpoint 2)
+
+Status values are Answered, Open and Noted. Where an item is still open, the GUI behaviour stays as stated until the primary session answers here or in the Milestone E branch.
+
+| ID | Topic | Status | What the GUI does now | Needed from Milestone E |
+|---|---|---|---|---|
+| C-1 | Mounting your backend | **Open** | `workbench_gui.py` delegates every `/api/workbench/*` request to `milestone-e/backend/workbench_http.py` once that file exists. It calls `handle(method, "/api/workbench/<path>", body)` and passes through the documented JSON (`_status` for HTTP status). | Publish `workbench_http.py`, or give the entry point and signature. See the transition plan below. |
+| C-2 | Fixture data | **Partly answered** (`6cf8a18`) | `reference_candidates.json` is read; reference candidates carry `origin {kind:"reference", preset:n}` and `derived_as_candidate` / `derived_as_preset`. | `fixtures/backend/*.json` response fixtures, if you intend to publish them. Until then the GUI's conformance fixture answers, labelled "Fixture data, no firmware". |
+| C-3 | Per-run authorization sentence | **Open** | Placeholder `I authorize this aircraft-off run of <candidate_id>`. Shown with a "placeholder, not operational authorization" label (`data-placeholder-auth`). Never prefilled. Run records store `authorization {placeholder: true, operational: false}`. | The exact sentence or rule, and the error code for a wrong one. |
+| C-4 | `candidate_hash` inputs | **Answered** by `candidates.candidate_hash` (canonical: auto fields hash as 0) | The GUI calls your function and computes no hash of its own. | — |
+| C-5 | Expected digest on the preset path | **Answered** by `candidates.preset_expected` (`src` = n) | The GUI shows the digest for the path it will use: candidate 0xFE or preset n. | — |
+| C-6 | Interface additions the GUI uses | **Open** | `GET /api/workbench/runs`. `session/open` accepts `fixture_profile` (`e1`/`c4`) and `fixture_scenario` (`normal`, `mismatch`, `refused`, `cancelled`, `unknown`, `delayed`, `disconnect`, `stale`); both are fixture-only. | Accept these, or name your equivalents. |
+| C-7 | Capabilities with no session | **Open** | `instrument: null`, `candidates.supported: false`; the GUI says "open a session". | Confirm the no-session document. |
+| C-8 | Committed build artefact | **Open** | `milestone-e/reference/__pycache__/sgf22_f35_reference.cpython-313.pyc` is tracked on your branch and rewritten by every test run. This branch restores it with `git checkout` after tests and never commits it. | Remove it from git and add `__pycache__/` to `.gitignore`. |
+| C-9 | Shared host model | **Noted**, nothing to answer | The Workbench uses only the HTTP interface; it does not import `p51ctl_model.py` or `p51ctl_link.py`. | — |
+| C-10 | Bind window in the interface | **Open** (new) | Apply body `{candidate_id, bind_s?}`, where `bind_s` is an integer in 1…`capabilities.candidates.bind_window_max_s` and no longer than the lease remaining. Refusals: `SYNTAX`, `BIND_EXCEEDS_LEASE`. The GUI offers a bind only when `bind_window_max_s` is present; the box starts unticked and the seconds field starts empty. The transaction carries `bind {requested_s}`; readback carries `bd`. | Confirm the field names, or give yours. This mirrors contract draft 2 `APPLY <h> BIND <s>`. |
+| C-11 | Stale-response discard | **Open** (new) | Every transaction and state response carries `session_id`. The GUI discards a transaction whose `session_id` differs from `state.session_id`, shows it as "Stale response discarded", and never shows it as effective. | Include the session (or generation) identifier on transactions, or name the equivalent. |
+| C-12 | Fixture event hook | **Open** (new); fixture only | `POST /api/workbench/fixture/inject {event}`, where event is `radio_tx_change`, `radio_bind`, `usb_loss` or `lease_expiry`. It exists only in fixture mode and is refused otherwise. It lets the GUI tests exercise revocation from the radio side. | Either name an equivalent in your simulated backend, or confirm the GUI keeps this hook to its fixture. |
+| C-13 | Revocation in `state` | **Open** (new) | `state.revoked {reason, bd?}` uses reasons `REVOKED_STOP`, `REVOKED_TX`, `REVOKED_BIND`, `REVOKED_LINK`, `REVOKED_LEASE`. `state.effective` is then the firmware's readback (for a radio bind, `src=RXnn; bd=2`). The open run is sealed `aborted` with `stop_reason`. | Confirm the reason codes and where the post-revocation readback lives. |
+
+## Transition from fixture responses to the authoritative backend (priority 4)
+
+1. **The switch is one condition.**
+   - When `milestone-e/backend/workbench_http.py` exists, `workbench_gui.workbench_api` hands every request to it and the fixture is not consulted.
+   - `HDNG_WORKBENCH_FIXTURE=1` keeps the fixture, for GUI tests only.
+   - No GUI code changes are expected if C-1, C-6, C-10, C-11 and C-13 are answered as above.
+2. **Labelling comes from your response, never from the GUI.**
+   - The mode badge and the bench panel read `mode` and `hardware` from each response.
+   - "HARDWARE-REPORTED" appears only when a response says `hardware: true`.
+   - "Simulated" appears for `mode: "simulated"`, and "Fixture data, no firmware" for `mode: "fixture"`.
+3. **Conformance check when your backend lands.**
+   - Run `tools/ux/test_workbench_e2e.py` once without `HDNG_WORKBENCH_FIXTURE`. Its steps use only documented endpoints, apart from the scenario selectors (C-6) and the inject hook (C-12).
+   - A failure there is a contract difference to reconcile in this document, not something to patch in the GUI.
+4. **Real serial control stays refused.**
+   - `session/open {mode:"serial"}` returns `403 HARDWARE_NOT_AUTHORIZED` from the GUI layer.
+   - It stays refused until firmware acceptance (USBCTL3 c4 r3 / e1 independent review) and operator authorization are recorded. The GUI will not lift it on its own.
+5. **The fixture is deleted, not extended, once your backend serves every endpoint.**
 
 ## Hardware-control semantics and authorization: unchanged
 
-- Arming requires the four `p51ctl_link.CONFIRMATIONS` (P, M, R, F) with a 1–120 s lease, all unticked, per run, verified by the backend.
+- Arming requires:
+  - the four `p51ctl_link.CONFIRMATIONS` (P, M, R, F);
+  - a 1–120 s lease;
+  - every box unticked when shown;
+  - a fresh approval per run, verified by the backend.
 - `serial` mode is refused (`403 HARDWARE_NOT_AUTHORIZED`).
-- STOP CONTROL calls `POST /api/workbench/stop` and is labelled as not being RF off.
-- The existing P51 recorder confirmation, the simulator authorization sentence, UX-23 and every server-side refusal are untouched.
+- STOP CONTROL:
+  - calls `POST /api/workbench/stop`;
+  - is labelled as not being RF off;
+  - is enabled only while the computer owns the module.
+- The strip always says "RF off: EdgeTX External RF off, or radio power off."
+- Unchanged:
+  - the existing P51 recorder confirmation;
+  - the simulator authorization sentence;
+  - UX-23;
+  - every server-side refusal.
+- The e2e tests run against the fixture. They say nothing about any firmware image, and do not imply that USBCTL3 c4 r2 (rejected: RA-01, RA-02) has been corrected.
