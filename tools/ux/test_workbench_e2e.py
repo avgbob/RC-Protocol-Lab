@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """End-to-end Workbench tests through the real application UI (hdng_app.py), headless Chromium, offline.
 
-    python3 tools/ux/test_workbench_e2e.py [--shots DIR]
+    python3 tools/ux/test_workbench_e2e.py [--shots DIR] [--backend]
+
+Without --backend the Workbench answers from the GUI's labelled conformance fixture (HDNG_WORKBENCH_FIXTURE=1).
+With --backend it runs against the mounted Milestone E backend (milestone-e/backend/workbench_http.py) in `emulated`
+mode: the complete arbitrary-candidate workflow runs; the fixture-only steps (scenario selectors, injected radio
+events, the deliberate bd2_effective contract violation) are listed as not applicable, never counted as passed.
+Differences from the documented interface are failures to report (COORDINATION.md), not to patch around.
 
 1. The complete arbitrary-candidate workflow:
    new identity → derived configuration → validate → authorize → apply (computer-initiated bind) → verified effective
@@ -28,6 +34,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "hopdiag-ng" / "app" / "hdng_app.py"
+BACKEND = "--backend" in sys.argv
+NA = []
 SHOTS = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
 RESULTS = []
 
@@ -44,7 +52,14 @@ def chromium():
 def main():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     with tempfile.TemporaryDirectory() as d:
-        env = dict(os.environ, HDNG_WORKBENCH_FIXTURE="1")
+        env = dict(os.environ)
+        if BACKEND:
+            env.pop("HDNG_WORKBENCH_FIXTURE", None)
+            if not (ROOT / "milestone-e/backend/workbench_http.py").exists():
+                print("milestone-e/backend/workbench_http.py is not published in this checkout: nothing to run against")
+                sys.exit(2)
+        else:
+            env["HDNG_WORKBENCH_FIXTURE"] = "1"
         proc = subprocess.Popen([sys.executable, str(APP), "--root", d, "--http-port", str(port), "--no-browser"], env=env,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         base = f"http://127.0.0.1:{port}/"
@@ -75,8 +90,11 @@ def main():
 
                 def open_session(profile="e1", scen="normal"):
                     wb_goto("open")
-                    page.locator("[data-stage-panel=open] details summary").click()
-                    page.select_option("#fxprof", profile); page.select_option("#fxscen", scen)
+                    if BACKEND:
+                        page.locator("input[name=wbmode][value=emulated]").check()
+                    else:
+                        page.locator("[data-stage-panel=open] details summary").click()
+                        page.select_option("#fxprof", profile); page.select_option("#fxscen", scen)
                     page.locator("#wbopen").click(); page.wait_for_selector("[data-stage-panel=caps]")
 
                 def arm(lease="90"):
@@ -110,8 +128,9 @@ def main():
                 cid = re.search(r"cand-0A0012-\d+", page.url).group(0)
                 check(cid.startswith("cand-0A0012"), f"candidate saved as {cid}")
                 open_session("e1")
-                check(page.locator("[data-wb-mode=fixture]").first.is_visible() and page.locator("[data-wb-mode=hardware]").count() == 0,
-                      "fixture-backed state is labelled; nothing claims hardware")
+                want = "emulated" if BACKEND else "fixture"
+                check(page.locator(f"[data-wb-mode={want}]").first.is_visible() and page.locator("[data-wb-mode=hardware]").count() == 0,
+                      f"{want} state is labelled as such; nothing claims hardware")
                 pick(cid); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
                 arm("90")
                 apply(bind=10)
@@ -127,10 +146,14 @@ def main():
                 page.locator("#wbstop").click(); page.wait_for_selector("[data-stage-panel=record]")
                 rec = page.locator("[data-stage-panel=record]").inner_text()
                 check("sealed" in rec and "fixture placeholder, not operational" in rec, "evidence sealed; the authorization is recorded as a non-operational placeholder")
-                check(page.locator("[data-evidence-incomplete]").count() == 1 and "no diagnostic log" in rec, "missing diagnostic evidence is stated: the fixture has no firmware log")
+                if not BACKEND:
+                    check(page.locator("[data-evidence-incomplete]").count() == 1 and "no diagnostic log" in rec, "missing diagnostic evidence is stated: the fixture has no firmware log")
+                else:
+                    NA.append("fixture has no firmware log (evidence-incomplete statement)")
                 shot("e03-evidence-sealed")
                 ev = api("workbench/runs")["runs"][-1]
-                check(ev["candidate_id"] == cid and ev["final"] == "effective" and ev["evidence_complete"] is False, "run record: candidate, effective readback, evidence marked incomplete")
+                check(ev["candidate_id"] == cid and ev["final"] == "effective" and (BACKEND or ev["evidence_complete"] is False),
+                      "run record: candidate, effective readback" + ("" if BACKEND else ", evidence marked incomplete"))
                 page.locator("#wbnext").click(); page.wait_for_selector("[data-stage-panel=candidate]")
                 pick("ref-RX04"); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
                 apply()
@@ -139,78 +162,82 @@ def main():
                 shot("e04-second-candidate")
                 page.locator("#dstop").click(); page.wait_for_timeout(500)
 
-                # ===================================================== 2. failure scenarios
-                # stale response from an earlier connection
-                open_session("e1", "stale"); pick(cid); arm(); apply()
-                check(page.locator("[data-banner=stale]").is_visible() and page.locator("[data-final=effective]").count() == 0,
-                      "stale response from an earlier connection is discarded, never shown as effective")
-                shot("e05-stale-discarded")
-                # disconnect during application
-                open_session("e1", "disconnect"); pick(cid); arm(); apply()
-                check(page.locator("[data-final=unknown]").count() == 1 and "CONNECTION_LOST" in page.locator("main").inner_text(), "disconnect during apply: final unknown (CONNECTION_LOST)")
-                check(page.locator("[data-banner=lost]").is_visible(), "connection-lost banner: losing USB does not mean the module stopped")
-                page.locator("[data-stage=arm]").click(); page.wait_for_selector("#wbarm")
-                check(page.locator("#wbarm").is_disabled(), "no arming on a lost connection")
-                shot("e06-disconnect")
-                # delayed APPLY completes
-                open_session("e1", "delayed"); pick(cid); arm(); apply()
-                check(page.locator("[data-final=effective]").count() == 1, "delayed APPLY completion: effective only after the late commit point")
-                # STOP CONTROL during a pending transaction
-                open_session("e1", "delayed"); pick(cid); arm()
-                page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply"); page.locator("#wbapply").click()
-                page.wait_for_selector("[data-pending]")
-                check(page.locator("#wbapply").is_disabled(), "pending: Apply cannot be pressed twice")
-                page.wait_for_timeout(300); page.locator("#dstop").click()
-                page.wait_for_selector("[data-stage-panel=readback]", timeout=15000)
-                check(page.locator("[data-final=cancelled]").count() == 1 and "REVOKED_STOP" in page.locator("main").inner_text(), "STOP CONTROL during a pending transaction: cancelled before the commit point")
-                shot("e07-stop-during-pending")
-                # readback mismatch
-                open_session("e1", "mismatch"); pick(cid); arm(); apply()
-                check(page.locator("[data-final=mismatch]").count() == 1 and page.locator("[data-goto=run]").count() == 0, "readback mismatch: shown and the run is blocked")
-                page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
-                check(page.locator("#wbauth").count() == 0, "no run can start from a mismatched readback")
-                # firmware capability change after reconnect
-                open_session("e1"); open_session("c4")
-                notice = page.locator("[data-banner=reconnect]")
-                check(notice.count() == 1 and "p51r2e1 → p51r2c4" in notice.inner_text(), "capability change after reconnect is announced (p51r2e1 → p51r2c4)")
-                pick(cid); page.locator("[data-stage=apply]").click(); page.wait_for_selector("[data-stage-panel=apply]")
-                check(page.locator("[data-pick='%s'] .st-warn" % cid).count() == 1, "the arbitrary candidate is re-evaluated: needs runtime candidates on p51r2c4")
-                check(page.locator("#wbbind").count() == 0, "no computer-initiated bind offered on firmware without it")
-                shot("e08-capability-change")
-                # radio-side revocation during a run
-                open_session("e1"); pick(cid); arm(); apply(); page.locator("[data-goto=run]").click(); page.wait_for_selector("#wbauth")
-                page.locator("#wbauth").fill(page.locator("#wbsentence").inner_text()); page.locator("#wbstart").click(); page.wait_for_selector("#wbobsadd")
-                api("workbench/fixture/inject", "POST", {"event": "radio_tx_change"})
-                page.locator("[data-banner=revoked]").wait_for(timeout=6000)
-                check("REVOKED_TX" in page.locator("[data-banner=revoked]").inner_text(), "radio-side revocation appears without a click (REVOKED_TX)")
-                page.locator("[data-stage=record]").click(); page.wait_for_selector("[data-stage-panel=record]")
-                check(page.locator("[data-run-aborted]").count() == 1, "the run was sealed as aborted by the revocation")
-                # requested identity differs from the effective binding identity (radio bind, D2)
-                open_session("e1"); pick(cid); arm(); apply()
-                api("workbench/fixture/inject", "POST", {"event": "radio_bind"})
-                page.locator("[data-banner=revoked]").wait_for(timeout=6000)
-                b = page.locator("[data-banner=revoked]").inner_text()
-                check("REVOKED_BIND" in b and "not effective" in b and "bd=2" in b, "radio bind: banner says the requested candidate is NOT effective (D2)")
-                page.locator("[data-stage=readback]").click(); page.wait_for_selector("[data-stage-panel=readback]")
-                rr = page.locator("table.reqrep").first.inner_text()
-                check(page.locator("[data-final=revoked]").count() == 1 and "RX00 ✖" in rr and "550800148F ✖" in rr and "2 ✖" in rr,
-                      "requested vs reported: the effective identity is the EdgeTX one (src RX00, 55 08 00 14, bd=2), field by field")
-                shot("e09-radio-bind-d2")
-                # CF-13 GUI side: a backend reply that says "effective" with bd=2 breaks the contract; it is still not shown as effective
-                open_session("e1", "bd2_effective"); pick(cid); arm(); apply()
-                check(page.locator("[data-final=effective]").count() == 0 and page.locator("[data-final=not-effective-bd2]").count() == 1,
-                      "a response claiming effective with bd=2 is shown NOT EFFECTIVE (radio bind)")
-                page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
-                check(page.locator("#wbauth").count() == 0, "no run can start from a bd=2 readback")
-                page.locator("#dstop").click(); page.wait_for_timeout(400)
-                # lease expiry
-                open_session("e1"); pick(cid); arm("2"); page.wait_for_timeout(2600)
-                api("workbench/state"); page.locator("[data-stage=apply]").click(); page.wait_for_timeout(1800)
-                st = api("workbench/state")
-                check(st["ownership"] == "radio" and st["revoked"]["reason"] == "REVOKED_LEASE", "lease expiry revokes computer control")
-                check(page.locator("#wbapply").is_disabled(), "after the lease, Apply is unavailable until a new per-run authorization")
-                page.wait_for_timeout(3300)
-                check(page.locator("#dstop").is_disabled(), "STOP CONTROL disables itself once the radio owns the module again (nothing to stop; RF off stays in EdgeTX)")
+                if BACKEND:
+                    NA.append("failure scenarios driven by fixture selectors and injected radio events (stale, disconnect, delayed, STOP during pending, mismatch, c4 reconnect, radio TX change, radio bind, bd2_effective, lease expiry)")
+                    page.locator("#dstop").click(); page.wait_for_timeout(400)
+                else:
+                    # ===================================================== 2. failure scenarios
+                    # stale response from an earlier connection
+                    open_session("e1", "stale"); pick(cid); arm(); apply()
+                    check(page.locator("[data-banner=stale]").is_visible() and page.locator("[data-final=effective]").count() == 0,
+                          "stale response from an earlier connection is discarded, never shown as effective")
+                    shot("e05-stale-discarded")
+                    # disconnect during application
+                    open_session("e1", "disconnect"); pick(cid); arm(); apply()
+                    check(page.locator("[data-final=unknown]").count() == 1 and "CONNECTION_LOST" in page.locator("main").inner_text(), "disconnect during apply: final unknown (CONNECTION_LOST)")
+                    check(page.locator("[data-banner=lost]").is_visible(), "connection-lost banner: losing USB does not mean the module stopped")
+                    page.locator("[data-stage=arm]").click(); page.wait_for_selector("#wbarm")
+                    check(page.locator("#wbarm").is_disabled(), "no arming on a lost connection")
+                    shot("e06-disconnect")
+                    # delayed APPLY completes
+                    open_session("e1", "delayed"); pick(cid); arm(); apply()
+                    check(page.locator("[data-final=effective]").count() == 1, "delayed APPLY completion: effective only after the late commit point")
+                    # STOP CONTROL during a pending transaction
+                    open_session("e1", "delayed"); pick(cid); arm()
+                    page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply"); page.locator("#wbapply").click()
+                    page.wait_for_selector("[data-pending]")
+                    check(page.locator("#wbapply").is_disabled(), "pending: Apply cannot be pressed twice")
+                    page.wait_for_timeout(300); page.locator("#dstop").click()
+                    page.wait_for_selector("[data-stage-panel=readback]", timeout=15000)
+                    check(page.locator("[data-final=cancelled]").count() == 1 and "REVOKED_STOP" in page.locator("main").inner_text(), "STOP CONTROL during a pending transaction: cancelled before the commit point")
+                    shot("e07-stop-during-pending")
+                    # readback mismatch
+                    open_session("e1", "mismatch"); pick(cid); arm(); apply()
+                    check(page.locator("[data-final=mismatch]").count() == 1 and page.locator("[data-goto=run]").count() == 0, "readback mismatch: shown and the run is blocked")
+                    page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
+                    check(page.locator("#wbauth").count() == 0, "no run can start from a mismatched readback")
+                    # firmware capability change after reconnect
+                    open_session("e1"); open_session("c4")
+                    notice = page.locator("[data-banner=reconnect]")
+                    check(notice.count() == 1 and "p51r2e1 → p51r2c4" in notice.inner_text(), "capability change after reconnect is announced (p51r2e1 → p51r2c4)")
+                    pick(cid); page.locator("[data-stage=apply]").click(); page.wait_for_selector("[data-stage-panel=apply]")
+                    check(page.locator("[data-pick='%s'] .st-warn" % cid).count() == 1, "the arbitrary candidate is re-evaluated: needs runtime candidates on p51r2c4")
+                    check(page.locator("#wbbind").count() == 0, "no computer-initiated bind offered on firmware without it")
+                    shot("e08-capability-change")
+                    # radio-side revocation during a run
+                    open_session("e1"); pick(cid); arm(); apply(); page.locator("[data-goto=run]").click(); page.wait_for_selector("#wbauth")
+                    page.locator("#wbauth").fill(page.locator("#wbsentence").inner_text()); page.locator("#wbstart").click(); page.wait_for_selector("#wbobsadd")
+                    api("workbench/fixture/inject", "POST", {"event": "radio_tx_change"})
+                    page.locator("[data-banner=revoked]").wait_for(timeout=6000)
+                    check("REVOKED_TX" in page.locator("[data-banner=revoked]").inner_text(), "radio-side revocation appears without a click (REVOKED_TX)")
+                    page.locator("[data-stage=record]").click(); page.wait_for_selector("[data-stage-panel=record]")
+                    check(page.locator("[data-run-aborted]").count() == 1, "the run was sealed as aborted by the revocation")
+                    # requested identity differs from the effective binding identity (radio bind, D2)
+                    open_session("e1"); pick(cid); arm(); apply()
+                    api("workbench/fixture/inject", "POST", {"event": "radio_bind"})
+                    page.locator("[data-banner=revoked]").wait_for(timeout=6000)
+                    b = page.locator("[data-banner=revoked]").inner_text()
+                    check("REVOKED_BIND" in b and "not effective" in b and "bd=2" in b, "radio bind: banner says the requested candidate is NOT effective (D2)")
+                    page.locator("[data-stage=readback]").click(); page.wait_for_selector("[data-stage-panel=readback]")
+                    rr = page.locator("table.reqrep").first.inner_text()
+                    check(page.locator("[data-final=revoked]").count() == 1 and "RX00 ✖" in rr and "550800148F ✖" in rr and "2 ✖" in rr,
+                          "requested vs reported: the effective identity is the EdgeTX one (src RX00, 55 08 00 14, bd=2), field by field")
+                    shot("e09-radio-bind-d2")
+                    # CF-13 GUI side: a backend reply that says "effective" with bd=2 breaks the contract; it is still not shown as effective
+                    open_session("e1", "bd2_effective"); pick(cid); arm(); apply()
+                    check(page.locator("[data-final=effective]").count() == 0 and page.locator("[data-final=not-effective-bd2]").count() == 1,
+                          "a response claiming effective with bd=2 is shown NOT EFFECTIVE (radio bind)")
+                    page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
+                    check(page.locator("#wbauth").count() == 0, "no run can start from a bd=2 readback")
+                    page.locator("#dstop").click(); page.wait_for_timeout(400)
+                    # lease expiry
+                    open_session("e1"); pick(cid); arm("2"); page.wait_for_timeout(2600)
+                    api("workbench/state"); page.locator("[data-stage=apply]").click(); page.wait_for_timeout(1800)
+                    st = api("workbench/state")
+                    check(st["ownership"] == "radio" and st["revoked"]["reason"] == "REVOKED_LEASE", "lease expiry revokes computer control")
+                    check(page.locator("#wbapply").is_disabled(), "after the lease, Apply is unavailable until a new per-run authorization")
+                    page.wait_for_timeout(3300)
+                    check(page.locator("#dstop").is_disabled(), "STOP CONTROL disables itself once the radio owns the module again (nothing to stop; RF off stays in EdgeTX)")
 
                 # missing or incomplete diagnostic evidence (preserved R2 bench captures)
                 c = api("collections", "POST", {"name": "evidence gaps", "description": "e2e"})
@@ -243,7 +270,9 @@ def main():
         finally:
             proc.terminate(); proc.wait(10)
     failed = [m for ok, m in RESULTS if not ok]
-    print("\n%d checks, %d failed" % (len(RESULTS), len(failed)))
+    for m in NA:
+        print("n/a  " + m)
+    print("\n%d checks, %d failed%s" % (len(RESULTS), len(failed), " (backend mode; %d step group(s) not applicable)" % len(NA) if BACKEND else ""))
     for m in failed:
         print("  FAILED:", m)
     sys.exit(1 if failed else 0)
