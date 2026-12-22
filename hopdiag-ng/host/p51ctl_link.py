@@ -17,12 +17,17 @@ Rules enforced here (hopdiag-usb-audit/CODEX_HANDOFF.md):
     replays its last reply). ARM, SET, VALIDATE, APPLY, DISARM, RENEW and HELLO are never retried: a missing reply
     is UNKNOWN and the caller must read STATUS.
   * Unsolicited Z,0,OK,REVOKED_<WHY> is recorded and drops the local armed state; STATUS is then authoritative.
-  * close() sends STOP while armed (or after an UNKNOWN reply), whatever happened.
+  * close() sends STOP while armed (or after an UNKNOWN reply), whatever happened, and always frees the port. It returns
+    `stop_confirmed`: True when the module answered STOPPED, False when it could not be told or did not answer, None
+    when nothing had to be stopped.
   * Effective configuration is only ever taken from STATUS (eff/act), never inferred from a sent command.
   * Every byte read is appended to the raw sink before any parsing (a decoder failure cannot lose evidence).
 """
 from __future__ import annotations
 
+import errno
+import os
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -292,6 +297,8 @@ class Link:
     _opening: bool = False
     stale_replies: int = 0           # same-seq replies of the wrong kind (stale input executed after a reconnect)
     last_tx: float = -1e9
+    stop_confirmed: bool | None = None   # outcome of the STOP that close() sent; None: none was needed
+    _closed: bool = False
 
     def __post_init__(self):
         self.asm = LineAssembler()
@@ -362,7 +369,11 @@ class Link:
         return self._await(want_seq, n0, self.timeout if timeout is None else timeout)
 
     def _send(self, raw):
-        self.transport.write(raw.encode("ascii"))
+        try:
+            self.transport.write(raw.encode("ascii"))
+        except OSError as e:
+            self._log("tx_failed", f"{raw.strip()} ({e})")   # some or all of it may have reached the module
+            raise
         self.last_tx = self.transport.now()
         self._log("tx", raw.strip())
 
@@ -412,8 +423,16 @@ class Link:
             self.session = None                  # HELLO starts a new session; its own reply sets it again
             self.nonce_verified = False
         for attempt in range(retries + 1):
-            self._send(raw)                      # identical seq+text: the firmware replays, does not re-execute
-            r = self._await(self.seq, n0, timeout, expect or EXPECT.get(verb))
+            try:
+                self._send(raw)                  # identical seq+text: the firmware replays, does not re-execute
+                r = self._await(self.seq, n0, timeout, expect or EXPECT.get(verb))
+            except OSError as e:
+                if verb not in IDEMPOTENT:
+                    self.uncertain = True        # it may have reached the module: close() must try to STOP
+                    self._log("unknown", f"{verb}: port failed; state must be read with STATUS")
+                if verb == "STOP" and attempt < retries and getattr(e, "code", None) == "PORT_TIMEOUT":
+                    continue                     # the port is still there: STOP is safe to repeat
+                raise
             if r is not None:
                 if verb == "HELLO":
                     self.fw = r.fw; self.nonce_verified = bool(args) and r.code == f"SESSION;hn={args[0]}"
@@ -580,29 +599,161 @@ class Link:
         return r
 
     def close(self):
+        """STOP while armed or uncertain, then free the port in every case. Returns stop_confirmed. A port that fails here
+        does not raise: the port is freed and False says that the module may still be under computer control until its own
+        watchdog (2 s without a valid line) or lease ends it. A second call does nothing."""
+        if self._closed:
+            return self.stop_confirmed
+        self._closed = True
         try:
             if self.armed or self.uncertain:
-                self.stop()
+                self.stop_confirmed = False
+                r = self.stop()
+                self.stop_confirmed = bool(r is not None and r.code == "STOPPED")
             self.pump(0.05)
+        except OSError as e:
+            self._log("close", f"port failed: {e}")
         finally:
+            if self.stop_confirmed is False:
+                self._log("close", "STOP_NOT_CONFIRMED")
             self.transport.close()
+        return self.stop_confirmed
 
 
 # ---------------------------------------------------------------------------------------------- transports
+class PortError(OSError):
+    """A serial port cannot be opened or has failed. `code` is one of PORT_CODES."""
+
+    def __init__(self, code, text):
+        super().__init__(f"{code}: {text}")
+        self.code = code
+
+
+PORT_CODES = {"PORT_BUSY": "another program has it, or this user may not open it",
+              "PORT_NOT_FOUND": "no such port, no name given, or it is the module's bootloader",
+              "PORT_LOST": "it went away, or a read or write failed",
+              "PORT_TIMEOUT": "a write did not finish in time"}
+
+
+def _load_ports():
+    """irx4/ports.py by its path: importing it as a package would need this folder on sys.path."""
+    import importlib.util
+    f = Path(__file__).resolve().parent / "irx4" / "ports.py"
+    spec = importlib.util.spec_from_file_location("p51ctl_ports", f)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def list_ports():
+    """The computer's serial ports with their USB identifiers (irx4/ports.py inventory()). Opens nothing."""
+    return _load_ports().inventory()
+
+
+def _serial_module():
+    """pyserial, or the copy in third_party/ when it is not installed (as irx4/ports.py does)."""
+    try:
+        import serial
+    except ImportError:
+        sys.path.append(str(Path(__file__).resolve().parent / "third_party" / "mpmv2_cb6da60" / "lib" / "pyserial"))
+        import serial
+    return serial
+
+
+def _open_code(e):
+    """PortError code for a failed open. POSIX gives errno; on Windows pyserial gives only the repr of the Windows error,
+    whose message is translated, so its exception name and number are used."""
+    n = getattr(e, "errno", None)
+    if n is None:
+        m = re.search(r"(FileNotFoundError|PermissionError)\(", str(e))
+        n = {"FileNotFoundError": errno.ENOENT, "PermissionError": errno.EACCES}.get(m.group(1)) if m else None
+    if n in (errno.ENOENT, errno.ENXIO, errno.ENODEV):
+        return "PORT_NOT_FOUND"
+    if n in (errno.EBUSY, errno.EACCES, errno.EPERM, errno.EAGAIN):
+        return "PORT_BUSY"
+    return "PORT_LOST"
+
+
 class SerialTransport:
-    """A real USB CDC port (pyserial). Opening it does not send anything."""
+    """The one real USB port for module control (pyserial, 115200, DTR on). It opens exactly the port it is given: there is
+    no default and no search. Exclusive: a second program that opens it this way gets PORT_BUSY. Opening sends nothing.
 
-    def __init__(self, name, timeout=0.02):
-        import serial  # pyserial
-        self.s = serial.Serial(name, 115200, timeout=timeout)
-        self.s.dtr = True
-        self.t0 = time.monotonic()
+    Every failure is a PortError with a code from PORT_CODES. After PORT_LOST or close() the object is dead: it never
+    reopens by itself, and a new connection needs a new object and a new Link session. After PORT_TIMEOUT it is still
+    usable, but part of the line may have gone out. `serial_factory` replaces serial.Serial in tests; it is called as
+    factory(name, 115200, timeout=..., write_timeout=..., exclusive=True)."""
 
-    def write(self, data): self.s.write(data)
-    def read(self): return self.s.read(4096)
+    def __init__(self, name, timeout=0.02, write_timeout=1.0, serial_factory=None):
+        name = name.strip() if isinstance(name, str) else name
+        if not name or not isinstance(name, str):
+            raise PortError("PORT_NOT_FOUND", "no port was named")
+        self.name = name; self.s = None; self._dead = None; self._closed = False; self.t0 = time.monotonic()
+        try:
+            known = list_ports()
+        except Exception:                        # no inventory on this system: the open itself decides
+            known = []
+        same = lambda p: p.lower() == name.lower() if os.name == "nt" else os.path.realpath(p) == os.path.realpath(name)   # noqa: E731
+        if any(e["vid_pid"].upper() == "1EAF:0003" and same(e["port"]) for e in known):
+            raise PortError("PORT_NOT_FOUND", f"{name} is the module's bootloader (1EAF:0003), not its running firmware; not opened")
+        try:
+            self.s = (serial_factory or _serial_module().Serial)(name, 115200, timeout=timeout, write_timeout=write_timeout, exclusive=True)
+        except (OSError, ValueError) as e:       # serial.SerialException is an OSError
+            code = _open_code(e)
+            raise PortError(code, f"{name}: {PORT_CODES[code]} ({e})") from e
+        try:
+            self.s.dtr = True
+        except Exception as e:
+            if getattr(e, "errno", None) not in (errno.ENOTTY, errno.EINVAL):      # a pseudo-terminal has no DTR
+                self.close()
+                raise PortError("PORT_LOST", f"{name}: DTR could not be set ({e})") from e
+
+    def _lost(self, what, e):
+        self._dead = f"{self.name}: {what} ({e})"
+        return PortError("PORT_LOST", self._dead)
+
+    def _alive(self):
+        if self._dead:
+            raise PortError("PORT_LOST", self._dead)
+
+    def write(self, data):
+        self._alive()
+        try:
+            n = self.s.write(data)
+        except Exception as e:
+            if type(e).__name__ == "SerialTimeoutException":
+                raise PortError("PORT_TIMEOUT", f"{self.name}: {PORT_CODES['PORT_TIMEOUT']}") from e
+            raise self._lost("write failed", e) from e
+        if n is not None and n < len(data):
+            raise PortError("PORT_TIMEOUT", f"{self.name}: only {n} of {len(data)} bytes were written")
+
+    def read(self):
+        """What has arrived, waiting at most `timeout` for the first byte. Bytes received before a loss are returned; the
+        next call reports the loss."""
+        self._alive()
+        got = b""
+        try:
+            n = self.s.in_waiting
+            got = self.s.read(min(n, 4096) or 1)
+            if got and not n:
+                n = self.s.in_waiting
+                if n:
+                    got += self.s.read(min(n, 4095))
+        except Exception as e:
+            err = self._lost("read failed", e)
+            if not got:
+                raise err from e
+        return got
+
     def now(self): return time.monotonic() - self.t0
     def idle(self): time.sleep(0.003)
-    def close(self): self.s.close()
+
+    def close(self):
+        self._dead = self._dead or f"{self.name}: closed"
+        if self.s is not None and not self._closed:
+            self._closed = True
+            try:
+                self.s.close()
+            except Exception:                    # the port is gone: nothing is left to free
+                pass
 
 
 class ModelTransport:

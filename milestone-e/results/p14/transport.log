@@ -1,0 +1,40 @@
+test_bytes_before_the_loss_are_kept (__main__.Failing.test_bytes_before_the_loss_are_kept)
+The port goes away in the middle of a reply: what had arrived is delivered and in the raw log; no reply is made up. ... ok
+test_close_twice_and_never_raises (__main__.Failing.test_close_twice_and_never_raises) ... ok
+test_in_waiting_error (__main__.Failing.test_in_waiting_error) ... ok
+test_loss_inside_one_read_keeps_its_first_byte (__main__.Failing.test_loss_inside_one_read_keeps_its_first_byte) ... ok
+test_read_error_kills_the_object (__main__.Failing.test_read_error_kills_the_object) ... ok
+test_short_write (__main__.Failing.test_short_write) ... ok
+test_write_error (__main__.Failing.test_write_error) ... ok
+test_write_timeout_is_not_a_loss (__main__.Failing.test_write_timeout_is_not_a_loss) ... ok
+test_bundled_pyserial (__main__.Opening.test_bundled_pyserial)
+Without an installed pyserial the copy in third_party is used. ... ok
+test_exactly_the_named_port_exclusive_and_silent (__main__.Opening.test_exactly_the_named_port_exclusive_and_silent) ... ok
+test_inventory_opens_nothing (__main__.Opening.test_inventory_opens_nothing) ... ok
+test_missing_real_port (__main__.Opening.test_missing_real_port) ... ok
+test_module_bootloader_is_refused_before_opening (__main__.Opening.test_module_bootloader_is_refused_before_opening) ... ok
+test_no_name_never_searches (__main__.Opening.test_no_name_never_searches) ... ok
+test_open_failures (__main__.Opening.test_open_failures) ... ok
+test_setup_failure_frees_the_port (__main__.Opening.test_setup_failure_frees_the_port) ... ok
+test_a_session_and_then_the_other_end_goes_away (__main__.PseudoTerminal.test_a_session_and_then_the_other_end_goes_away) ... ok
+test_opening_sends_nothing (__main__.PseudoTerminal.test_opening_sends_nothing) ... ok
+test_same_program_twice (__main__.PseudoTerminal.test_same_program_twice) ... ok
+test_two_programs (__main__.PseudoTerminal.test_two_programs) ... ok
+test_write_timeout_on_a_full_port (__main__.PseudoTerminal.test_write_timeout_on_a_full_port) ... ok
+test_byte_by_byte (__main__.Sessions.test_byte_by_byte) ... ok
+test_close_unarmed_sends_nothing (__main__.Sessions.test_close_unarmed_sends_nothing) ... ok
+test_identity (__main__.Sessions.test_identity) ... ok
+test_new_session_after_a_loss_with_old_replies_arriving (__main__.Sessions.test_new_session_after_a_loss_with_old_replies_arriving) ... ok
+test_no_nonce (__main__.Sessions.test_no_nonce) ... ok
+test_open_arm_stop_close (__main__.Sessions.test_open_arm_stop_close) ... ok
+test_close_twice (__main__.StopWhileThePortFails.test_close_twice) ... ok
+test_failed_arm_still_stops_at_close (__main__.StopWhileThePortFails.test_failed_arm_still_stops_at_close)
+ARM whose write timed out may have reached the module: close() must send STOP although no reply said ARMED. ... ok
+test_no_reply_to_stop (__main__.StopWhileThePortFails.test_no_reply_to_stop) ... ok
+test_not_confirmed_but_freed (__main__.StopWhileThePortFails.test_not_confirmed_but_freed) ... ok
+test_one_timeout_then_stop_goes_out (__main__.StopWhileThePortFails.test_one_timeout_then_stop_goes_out) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 2.853s
+
+OK
