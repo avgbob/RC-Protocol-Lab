@@ -151,7 +151,7 @@ def check_before_open(auth, image, uses_file, real_port):
     load_plan(auth["record"], auth["path"])            # the plan's hash again at every session open (0018, point 5)
     check_live(auth)
     if auth["test"] and real_port:
-        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "test-record", "a test record is only for the emulated module")
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "real-port", "a record marked test opens the virtual port only, never a real port")
     used = {}
     try:
         used = json.loads(Path(uses_file).read_text(encoding="utf-8"))
@@ -182,7 +182,7 @@ def mark_used(auth, uses_file, session_id):
     for k in _use_keys(auth):
         used[k] = entry
     Path(uses_file).parent.mkdir(parents=True, exist_ok=True)
-    tmp = Path(uses_file).with_suffix(".tmp"); tmp.write_text(json.dumps(used, indent=1)); os.replace(tmp, uses_file)
+    tmp = Path(uses_file).with_suffix(".tmp"); tmp.write_bytes(json.dumps(used, indent=1).encode("utf-8")); os.replace(tmp, uses_file)
 
 
 def check_identity(auth, image, fw):

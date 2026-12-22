@@ -2,11 +2,15 @@
 used as it is): a fresh nonce at every open, the exact fw= identity from the authorization record, stale replies from
 an earlier connection filtered, unsolicited REVOKED_* notices collected, STOP on close.
 
-Emulation only (G-5): the transport is a virtual port to the emulated compiled image. Nothing here opens a real port.
+Two transports beneath the same Link (G-10, J-40): the virtual port to the emulated compiled image (VirtualPort), and
+the module's real port through the primary session's SerialTransport, a plain adapter on pyserial. No serial code of
+our own: `Capture` only keeps a copy of the bytes, with times, as evidence. `VirtualSerial` is a stand-in for
+serial.Serial in tests, so that the real-port path runs offline over the emulated module (serial_factory).
 `LinkModule` offers the small interface the Workbench uses (cmd, passes, advance, notices, sent), so the Workbench's
 transaction, continuity and evidence code is the same for emulated and serial sessions."""
 from __future__ import annotations
 
+import json
 import sys
 import time
 from pathlib import Path
@@ -53,14 +57,121 @@ class VirtualPort:
         self.closed = True
 
 
-class LinkModule:
-    """The Workbench's module interface, with every command going through p51ctl_link.Link."""
+class Capture:
+    """Every byte to and from the module, with its time, as evidence (G-10 point 9). It wraps a transport and changes
+    nothing in what passes through; entries are appended to a file as they come."""
 
-    def __init__(self, em, expect_fw):
-        self.em, self.port = em, VirtualPort(em)
+    def __init__(self, transport, path):
+        self.t, self.path, self.t0 = transport, Path(path), time.monotonic()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.f = open(self.path, "ab")
+        self.entries = 0
+
+    def _log(self, d, data, note=None):
+        rec = {"t_ms": round((time.monotonic() - self.t0) * 1000, 1), "dir": d, "hex": bytes(data).hex(),
+               "text": bytes(data).decode("latin-1")}
+        if note:
+            rec["note"] = note
+        self.f.write((json.dumps(rec, sort_keys=True) + "\n").encode("utf-8")); self.f.flush(); self.entries += 1
+
+    def write(self, data):
+        try:
+            self.t.write(data)
+        except OSError as e:
+            self._log("tx", data, f"write failed: {e}"); raise
+        self._log("tx", data)
+
+    def read(self):
+        data = self.t.read()
+        if data:
+            self._log("rx", data)
+        return data
+
+    def now(self):
+        return self.t.now()
+
+    def idle(self):
+        self.t.idle()
+
+    @property
+    def closed(self):
+        return bool(getattr(self.t, "_closed", False) or getattr(self.t, "_dead", None) or getattr(self.t, "closed", False))
+
+    @property
+    def name(self):
+        return getattr(self.t, "name", None)
+
+    def close(self):
+        try:
+            self.t.close()
+        finally:
+            try:
+                self.f.close()
+            except Exception:
+                pass
+
+
+class VirtualSerial:
+    """A stand-in for serial.Serial over the emulated module, for offline tests of the real-port path (serial_factory).
+    The emulated firmware runs as long as the wall clock, so leases and the 2 s link watchdog act in real time."""
+
+    def __init__(self, em, name="virtual", busy=False, missing=False):
+        import errno  # noqa: PLC0415
+        if missing:
+            raise FileNotFoundError(errno.ENOENT, f"could not open port {name}: No such file or directory")
+        if busy:
+            raise PermissionError(errno.EBUSY, f"could not open port {name}: Device or resource busy")
+        self.em, self.name, self.buf, self.is_open, self.dtr, self.t = em, name, bytearray(), True, False, time.monotonic()
+        r = em.r; orig = r.collect
+
+        def collect():
+            before = bytes(em.b.host_in)
+            orig()
+            self.buf += before[:len(before) - len(em.b.host_in)]
+        r.collect = collect
+
+    def _run(self):
+        now = time.monotonic(); ms = max(1, min(1000, int((now - self.t) * 1000))); self.t = now
+        self.em.pass_(ms)
+
+    @property
+    def in_waiting(self):
+        if not self.is_open:
+            raise OSError("the port is closed")
+        self._run()
+        return len(self.buf)
+
+    def read(self, n=1):
+        if not self.is_open:
+            raise OSError("the port is closed")
+        if not self.buf:
+            self._run()
+        out = bytes(self.buf[:n]); del self.buf[:n]
+        return out
+
+    def write(self, data):
+        if not self.is_open:
+            raise OSError("the port is closed")
+        self.em.b.host_write(bytes(data))
+        return len(data)
+
+    def close(self):
+        self.is_open = False
+
+
+class LinkModule:
+    """The Workbench's module interface, with every command going through p51ctl_link.Link. `em` is the emulated module
+    behind the virtual port; with a real port (`transport` given) there is none, and time is the wall clock."""
+
+    def __init__(self, em, expect_fw, transport=None):
+        self.em = em
+        self.real = transport is not None
+        self.port = transport if self.real else VirtualPort(em)
         self.link = L.Link(self.port, expect_fw=expect_fw, timeout=1.0)
-        self.r, self.b, self.sent, self.p_lines = em.r, em.b, [], []
+        self.r, self.b = (em.r, em.b) if em is not None and not self.real else (None, None)
+        self.sent, self.p_lines = [], []
         self.t_wall = time.monotonic()
+        self.stop_confirmed = None
 
     def open(self):
         return self.link.open()                            # raises FirmwareChanged / FirmwareSuperseded / ProtocolError
@@ -83,7 +194,11 @@ class LinkModule:
         self.link.pump(n * ms / 1000.0)
 
     def advance(self, keepalive):
-        """Bring the firmware's clock up to the wall clock; PING at least every 500 ms while the computer holds control."""
+        """Virtual port: bring the firmware's clock up to the wall clock, PING at least every 500 ms while the computer
+        holds control. Real port: the module runs on its own; read what has arrived (the keep-alive is the backend's thread)."""
+        if self.real:
+            self.link.pump(0)
+            return
         now = time.monotonic(); dt = now - self.t_wall; self.t_wall = now
         while dt > 0:
             step = min(dt, 0.5); dt -= step
@@ -91,9 +206,16 @@ class LinkModule:
                 self.link.command("PING", timeout=0.4)
             self.link.pump(step)
 
+    def ping(self):
+        """Keep-alive: PING only, never RENEW (a lease ends when it ends)."""
+        self.link.command("PING", timeout=0.4)
+
     def close(self):
-        if not self.port.closed:                           # once only
-            self.link.close()                              # STOP first if the module may still be armed
+        """STOP first if the module may still be armed, then free the port; once only. Returns whether STOP was confirmed
+        (None: nothing had to be stopped)."""
+        if not self.port.closed:
+            self.stop_confirmed = self.link.close()
+        return self.stop_confirmed
 
     def link_state(self):
         lk = self.link

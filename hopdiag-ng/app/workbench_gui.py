@@ -601,6 +601,13 @@ class FixtureBackend:
 
 
 _BACKEND = {"impl": None}
+PORT_HOLDERS = []          # the app's other workflows that may hold a serial port (hdng_app registers them)
+
+
+def workbench_ports():
+    """The real ports the Workbench holds now; nothing else in the app opens them meanwhile (G-10 point 6)."""
+    w = sys.modules.get("workbench")
+    return set(getattr(w, "WORKBENCH_PORTS", ())) if w else set()
 
 
 def backend(root):
@@ -610,6 +617,8 @@ def backend(root):
             # D6: the backend keeps its candidates and runs in this app's folder, not in the user's home folder
             os.environ.setdefault("WORKBENCH_DIR", str(Path(root) / "workbench"))
             _BACKEND["impl"] = ("upstream", importlib.import_module("workbench_http"))
+            import workbench as _W                                # G-10 point 6: one owner of a port in this app
+            _W.OTHER_PORT_HOLDERS.extend(PORT_HOLDERS)
         else:
             _BACKEND["impl"] = ("fixture", FixtureBackend(root))
     return _BACKEND["impl"]

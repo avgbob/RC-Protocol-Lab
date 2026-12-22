@@ -61,7 +61,8 @@ def main():
                 st = pg.evaluate("fetch('/api/workbench/state',{headers:authHeaders()}).then(r=>r.json())")
                 check(not st.get("session_id") and "HARDWARE-REPORTED" not in pg.locator("body").inner_text(), "no record: no session is open, nothing claims hardware")
                 open_with(pg, base, "serial-real"); e = pg.locator("#wbmsg [data-refusal-kind]")
-                check(e.count() == 1 and "real-port" in e.inner_text(), "a real port is refused by the backend, with its rule")
+                # G-10: a real port is chosen by name from the list; with none chosen nothing is asked of the backend
+                check(e.count() == 1 and "choose the module's port" in e.inner_text(), "a real port without a chosen name: nothing is opened, the page says why")
             finally:
                 p.terminate(); p.wait(10)
             # 2. with a test record: the virtual link opens, labelled as no hardware, with the record and ceilings shown

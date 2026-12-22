@@ -87,7 +87,8 @@
     return { ok: false, text: `needs runtime candidates; ${caps.instrument.fw} offers reference presets only` };
   }
   async function loadBasics() {
-    const [caps, st, cands, pol] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates"), ctx.api("stage/policy").catch(() => null)]);
+    const [caps, st, cands, pol, au] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates"), ctx.api("stage/policy").catch(() => null), wb("authorization")]);
+    W.auth = au && au.ok ? au : { loaded: false, note: "this backend reports no authorization record" };
     const sha = pol && pol.loaded ? pol.sha256 : null;
     if (sha !== (W.policySha === undefined ? sha : W.policySha)) STAGE.clear();
     W.policySha = sha;
@@ -150,6 +151,8 @@
       out.push(`<div class="warn" role="alert" data-banner="revoked"><b>Computer control revoked: ${esc(st.revoked.reason)}.</b> ${d2 ? `The radio's bind runs the EdgeTX identity (CFG <code>src=${esc(st.effective ? st.effective.src : "?")};bd=2</code>). The requested candidate is <b>not effective</b> (D2: no silent identity substitution).` : "Ownership returned to the radio; the module reverts to the EdgeTX preset."}${W.run && W.run.aborted ? " The run was ended and sealed as aborted." : ""}</div>`);
     }
     if (W.notice) out.push(`<div class="note" role="status" data-banner="${esc(W.notice.kind)}">${esc(W.notice.text)}</div>`);
+    const lc = st.last_close;                          // G-10: how the last session on a real port ended
+    if (!st.session_id && lc && lc.hardware) out.push(`<div class="${lc.stop_confirmed === false ? "warn" : "note"}" role="status" data-banner="port-closed" data-stop-confirmed="${esc(String(lc.stop_confirmed))}">The session on ${esc(lc.port)} ended (${esc(lc.reason)}); the port is free.${lc.stop_confirmed === false ? " <b>STOP was not confirmed:</b> the module may stay under computer control until its own 2 s watchdog or its lease ends it." : ""}</div>`);
     return out.join("");
   }
   async function workbenchView() {
@@ -193,8 +196,12 @@
       <div class="row"><label class="in"><input type="radio" name="wbmode" value="fixture" checked> Fixture data, no firmware</label>
       <label class="in"><input type="radio" name="wbmode" value="emulated"> Simulation: emulated firmware, no hardware</label>
       <label class="in"><input type="radio" name="wbmode" value="serial-virtual"> Serial link, virtual port (emulated module)</label>
-      <label class="in"><input type="radio" name="wbmode" value="serial-real"> Serial link, real port</label></div>
-      <p class="small mut">The backend decides whether a serial link opens: it needs an authorization record for this image, this firmware identity and this session, and this build opens no real port. The page only shows the answer.</p>
+      <label class="in"><input type="radio" name="wbmode" value="serial-real"> Serial link, the module's real port</label></div>
+      <fieldset id="wbports"><legend>The module's port (G-10)</legend>
+       <p class="small">Listing opens no port. Choose the port by name; nothing is chosen for you and nothing connects by itself. <button type="button" class="sec" id="wbportlist">List the ports</button></p>
+       <div id="wbportrows" data-port-list>${portRows()}</div>
+       <p class="small" data-authorization-loaded>${authLine()}</p></fieldset>
+      <p class="small mut">The backend decides whether a serial link opens: it needs Joseph's authorization record for this image, this firmware identity and this session. A record marked test opens the virtual port only. The page only shows the answer.</p>
       <details class="m-research-only"><summary class="small">Fixture options (interface testing only; no firmware behaviour is implied)</summary><div class="row"><label>Firmware profile <select id="fxprof"><option value="e1">p51r2e1 (runtime candidates)</option><option value="c4">p51r2c4 (presets only)</option></select></label>
       <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective", "lie_no_readback", "lie_digest", "lie_src", "lie_no_bind", "label_contradictory", "label_missing"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
       <p><button type="button" id="wbopen">Open session</button></p><div id="wbmsg"></div>`);
@@ -226,6 +233,20 @@
     if (k === "record") return P("9 · Evidence", recordPanel());
     return P("10 · Compare and choose the next candidate", `<p class="row"><a class="btn" href="#/compare">Open the comparison</a><button type="button" class="sec" id="wbnext">Select another candidate</button></p>`);
   }
+  // G-10 point 1: the port list, as the backend gives it (it opens none); "do not open" entries can't be chosen
+  function portRows() {
+    if (!W.ports) return `<span class="mut">Press "List the ports".</span>`;
+    if (W.ports.error) return `<span class="err">${esc(W.ports.error)}</span>`;
+    if (!W.ports.ports.length) return `<span class="mut">No serial port on this computer.</span>`;
+    return W.ports.ports.map(p => `<label class="in" data-port="${esc(p.port)}"${p.do_not_open ? " data-do-not-open" : ""}><input type="radio" name="wbport" value="${esc(p.port)}" ${p.choosable && !p.in_use ? "" : "disabled"}>
+      <b>${esc(p.port)}</b> ${esc(p.vid_pid || "")} · ${esc(p.what)}${p.caution ? ` <span class="st st-warn">${esc(p.caution)}</span>` : ""}${p.in_use ? ` <span class="st st-warn">${esc(p.in_use)}</span>` : ""}</label>`).join("<br>");
+  }
+  function authLine() {
+    const a = W.auth;
+    if (!a) return "Authorization record: not read yet.";
+    if (!a.loaded) return `Authorization record: <b>none usable</b>${a.file ? ` (${esc(a.file)}: ${esc(a.refused ? a.refused.message : "")})` : `. ${esc(a.note || "")}`}`;
+    return `Authorization record: <b>${esc(a.file)}</b> · sha256 <code>${esc(a.sha256.slice(0, 16))}…</code> · fw ${esc(a.fw)} · session ${esc(a.session)} until ${esc(a.not_after_utc)} · configurations ${esc(a.configurations.join(", "))} · bind ${a.bind_s == null ? "none" : esc(a.bind_s) + " s"} · opens ${esc(a.opens)}`;
+  }
   function recordPanel() {
     if (!(W.run && W.run.sealed)) return "<p class='mut'>Finish a run first.</p>";
     const r = W.run.record || {}, dg = r.diagnostic || {};
@@ -235,6 +256,8 @@
       <dt>Readback</dt><dd>${r.transaction && r.transaction.readback ? `src ${esc(r.transaction.readback.src)} · dg <code>${esc(r.transaction.readback.digest)}</code> · bd ${esc(r.transaction.readback.bind_context)}` : "none"}</dd>
       <dt>Authorization</dt><dd>${r.authorization && r.authorization.placeholder ? '<span class="st st-sim">fixture placeholder, not operational</span>' : esc(r.authorization ? r.authorization.text : "")}</dd>
       <dt>Diagnostic log</dt><dd data-diagnostic>${diagText(dg)}</dd>
+      ${r.usb_capture ? `<dt>Raw USB bytes</dt><dd data-usb-capture>${esc(r.usb_capture.file || "")} · ${esc(r.usb_capture.entries)} entries · sha256 <code>${esc(r.usb_capture.sha256 || "")}</code></dd>` : ""}
+      ${r.hardware ? `<dt>Port</dt><dd>${esc(r.port)} · ${esc((r.instrument || {}).classification || "")}</dd>` : ""}
       <dt>Observations</dt><dd>${esc((r.observations || []).length)} (operator)</dd></dl>
       <p class="row"><button type="button" id="wbnext">Select another candidate</button><a class="btn sec" href="#/compare">Compare</a></p>`;
   }
@@ -344,9 +367,12 @@
       W.sel = b.dataset.pick; W.validation = null; W.stage = "candidate"; workbenchView(); });
     const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
     on("#wbopen", async () => { const pick = ($("input[name=wbmode]:checked") || {}).value || "fixture";
-      const mode = pick.startsWith("serial") ? "serial" : pick, port = pick === "serial-real" ? "real" : pick === "serial-virtual" ? "virtual" : undefined;
+      const chosen = ($("input[name=wbport]:checked") || {}).value;
+      if (pick === "serial-real" && !chosen) { $("#wbmsg").innerHTML = `<div class="err" role="alert" data-refusal-kind="syntax"><b>PORT_NOT_FOUND</b>: choose the module's port from the list first. Listing opens no port.</div>`; return; }
+      const mode = pick.startsWith("serial") ? "serial" : pick, port = pick === "serial-real" ? chosen : pick === "serial-virtual" ? "virtual" : undefined;
       const r = await wb("session/open", "POST", { mode, port, fixture_profile: $("#fxprof") ? $("#fxprof").value : "e1", fixture_scenario: $("#fxscen") ? $("#fxscen").value : "normal" });
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; W.bindEntry = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
+    on("#wbportlist", async () => { W.ports = await wb("ports"); const d = $("#wbportrows"); if (d) d.innerHTML = portRows(); });
     on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
     on("#wbarm", armDialog);
     const panelCand = () => { const b = $("#wbapply"); return b ? b.dataset.candidate : null; };

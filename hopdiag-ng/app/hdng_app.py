@@ -65,6 +65,24 @@ def running():
     return r if r is not None and r.is_alive() else None
 
 
+def _not_the_workbench_port(port):
+    """G-10 point 6: a port the Workbench holds is opened by nothing else in this app meanwhile."""
+    import workbench_gui as WB  # noqa: PLC0415
+    if port and port in WB.workbench_ports():
+        raise ApiError("the Workbench has %s open: end its session there first" % port, 409)
+
+
+def _app_ports_held():
+    """For the Workbench: the ports the app's other workflows may hold. '*' when one is running and its port isn't known."""
+    active = APP.get("guided")
+    try:
+        import p51_workflow as P51  # noqa: PLC0415
+        p51 = (P51.ACTIVE and P51.ACTIVE["process"].poll() is None) or (P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None)
+    except Exception:  # noqa: BLE001
+        p51 = False
+    return {"*"} if (running() or (active and active.link) or p51) else set()
+
+
 def session_view(s):
     m = s.meta()
     idx = s.index()
@@ -174,6 +192,7 @@ def api(method, path, q, body):
             if (active and active.link) or running() or (P51.ACTIVE and P51.ACTIVE["process"].poll() is None) or (
                     P51.CONTROL_ACTIVE and P51.CONTROL_ACTIVE["process"].poll() is None):
                 raise ApiError("another workflow owns a serial port", 409)
+            _not_the_workbench_port(port); _not_the_workbench_port(secondary_port)
             coll = st.open(body.get("collection", ""))
             session = coll.new_session("guided-experiment", {"kind": "hdng-rx", "port": port},
                                        {"experiment": definition["id"], "port": port, "secondary_port": secondary_port, "props_off": True})
@@ -204,6 +223,7 @@ def api(method, path, q, body):
                     if running():
                         raise ApiError("another workflow owns the port", 409)
                     settings = session.meta()["settings"]
+                    _not_the_workbench_port(settings.get("port")); _not_the_workbench_port(settings.get("secondary_port"))
                     ex = LiveExperiment(session, definition, settings["port"],
                                         secondary_port=settings.get("secondary_port"))
                     APP["guided"] = ex
@@ -332,6 +352,7 @@ def api(method, path, q, body):
         if running():
             raise ApiError("a session is running")
         port, step = str(body.get("port", "")), body.get("step")
+        _not_the_workbench_port(port)
         if not re.fullmatch(r"[A-Za-z0-9/._-]+", port) or step not in ("listen", "probe"):
             raise ApiError("give a port and the step (listen or probe)")
         if body.get("confirm") != "I approve opening %s" % port:
@@ -359,6 +380,7 @@ def api(method, path, q, body):
         port = str(body.get("port") or "")
         if not re.fullmatch(r"[A-Za-z0-9/._-]+", port):
             raise ApiError("choose the module's serial port")
+        _not_the_workbench_port(port)
         if body.get("confirm") != "I approve opening %s" % port:   # opening a port is an approved step, as on the hardware page
             raise ApiError("not confirmed: type the confirmation exactly as shown")
         try:
@@ -743,6 +765,7 @@ def start_session(c, body):
                 raise ApiError("confirm the bench checklist item first")
             if not body.get("port") or not re.fullmatch(r"[A-Za-z0-9/._-]+", body["port"]):
                 raise ApiError("type the bench's serial port (for example COM5)")
+            _not_the_workbench_port(body["port"])
             kw["port"] = inst["port"] = body["port"]
             d = str(body.get("mpmv2_dir") or "").strip().strip('"')
             if d and not os.path.isfile(os.path.join(d, "tools", "bench", "mpm_bench.py")):
@@ -755,6 +778,7 @@ def start_session(c, body):
                 raise ApiError("confirm every item of the receive-only checklist first (%s)" % ", ".join(missing))
             if not body.get("port") or not re.fullmatch(r"[A-Za-z0-9/._-]+", body["port"]):
                 raise ApiError("choose the module's serial port")
+            _not_the_workbench_port(body["port"])
             kw["port"] = inst["port"] = body["port"]
             kw["experimental"] = bool(body.get("experimental"))
             inst["checks_confirmed"] = CHECKS
@@ -943,6 +967,8 @@ def main():
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--stage-policy", default=os.environ.get("HDNG_STAGE_POLICY"),
                     help="stage policy file (rc-lab-stage-policy/1), or 'example'; none: stage results are not checked")
+    ap.add_argument("--authorization", default=os.environ.get("RC_LAB_AUTHORIZATION"),
+                    help="Joseph's authorization record (rc-lab-authorization/1) for serial sessions; none: serial sessions are refused")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--unit-host", default=None, help="locally built offline TX recording simulator (unit_host); optional")
     ap.add_argument("--contributor", action="store_true", help="the guided contributor recorder (built-in profile, receive-only)")
@@ -960,6 +986,10 @@ def main():
     APP["unit_host"] = os.path.abspath(a.unit_host) if a.unit_host else None
     import stage_policy                                   # the stage policy is data, given here; none means "not checked"
     stage_policy.configure(a.stage_policy)
+    if a.authorization:                                   # G-10 point 2: the record is given at start; the page shows which one
+        os.environ["RC_LAB_AUTHORIZATION"] = os.path.abspath(a.authorization)
+    import workbench_gui as _WBG  # noqa: PLC0415
+    _WBG.PORT_HOLDERS.append(_app_ports_held)
     srv = ThreadingHTTPServer(("127.0.0.1", a.http_port), Handler)
     url = "http://127.0.0.1:%d/" % a.http_port
     print("HOPDIAG-NG Collections %s  (receive-only, offline)\n  page:        %s\n  collections: %s\n  Ctrl+C stops the application." % (

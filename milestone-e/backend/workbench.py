@@ -38,38 +38,54 @@ for _p in (HERE, HERE.parent / "reference", HERE.parent / "tests", ROOT / "takeo
 import candidates as C                      # noqa: E402
 import authorization as A                   # noqa: E402  (G-5: the gate in front of the module link)
 import module_link as ML                    # noqa: E402  (G-5: the connection, through p51ctl_link.Link)
-from unicorn import UC_HOOK_CODE              # noqa: E402
-from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_PC, UC_ARM_REG_LR  # noqa: E402
-from usbctl3_emu import Board, Radio, frame  # noqa: E402
+
+# ------------------------------------------------------------------ protocol-1 reply lines (no emulator needed)
+def _code(line):
+    return line.split(",")[3] if line else None
 
 
-from rf_trace_emu import TraceBoard          # noqa: E402
+def _ok(line):
+    return bool(line) and line.split(",")[2] == "OK"
 
 
-class FastBoard(TraceBoard):
-    """The RF-trace board (USB model of usbctl3_emu.Board; radio chip, XN297 and micros/delay stubbed, so the compiled
-    SGF22 RF callback runs) without the per-instruction Python hook: instruction counts and interrupt injection are
-    test tools, not needed here. Only the stubbed functions are hooked, each at its own address, so the image runs at
-    native emulator speed. The aircraft never answers (aircraft off): a bind runs until its window or the radio ends it."""
+def _field(line, k):
+    for kv in (line or "").rpartition("*")[0].split(",")[4:]:
+        if kv.startswith(k + "="):
+            return kv.split("=", 1)[1]
+    return None
 
-    def __init__(self, elf, nm, **kw):
-        super().__init__(elf, nm, ack_after=10 ** 9, **kw)
-        self.u.hook_del(self.hook_handle)
-        for addr, (name, f) in self.stub.items():
-            self.u.hook_add(UC_HOOK_CODE, self._stub_cb, user_data=f, begin=addr, end=addr)
-        self.rf_us = 0
 
-    def rf(self, ms):
-        """Run the protocol callback for `ms` of radio time (periods as the firmware returns them)."""
-        self.rf_us += ms * 1000; n = 0
-        while self.rf_us > 0 and n < 4000:
-            self.rf_us -= max(50, self.run_callbacks(1)[0]); n += 1
-        self.trace.clear()
+EMULATOR_MISSING = ("the emulated mode needs the Python packages unicorn and pyelftools (pip install unicorn pyelftools), "
+                    "and arm-none-eabi-nm from the GNU Arm toolchain (or NM=<path>) as long as the emulator reads symbols with nm; "
+                    "a session on the module's real port needs none of them")
 
-    @staticmethod
-    def _stub_cb(uc, addr, size, f):
-        uc.reg_write(UC_ARM_REG_R0, f(uc) & 0xFFFFFFFF)
-        uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+
+def _emu():
+    """The emulated module, loaded only when an emulated or virtual-port session is opened (G-10, CF-42)."""
+    try:
+        import emulated_module                  # noqa: PLC0415
+    except ImportError as e:
+        raise Err(503, "EMULATOR_NOT_INSTALLED", f"{EMULATOR_MISSING} ({e.name or e} is missing)", recoverable=False)
+    return emulated_module
+
+
+def __getattr__(name):                          # W.EmulatedModule, W.Radio, ... for tests and tools, loaded on first use
+    if name in ("EmulatedModule", "FastBoard", "Radio", "Board", "frame", "NM", "STEP_MS"):
+        return getattr(_emu(), name)
+    raise AttributeError(name)
+
+
+# G-10: the words the page shows when a real port can't be used (the adapter's codes, p51ctl_link.PORT_CODES)
+PORT_WORDS = {"PORT_BUSY": "{port} is in use by another program (or this user may not open it). Close the other program, then open the session again.",
+              "PORT_NOT_FOUND": "There is no port {port} on this computer. Check the cable and the port list, then choose again.",
+              "PORT_LOST": "{port} went away or failed. The session has ended; plug the module back in and open a new session.",
+              "PORT_TIMEOUT": "{port} did not take what was written in time."}
+OTHER_PORT_HOLDERS = []          # callables of the embedding app: the ports its other workflows hold ("*": some port, unknown which)
+WORKBENCH_PORTS = set()          # the real ports the Workbench holds now; the app's other workflows look here first
+KEEPALIVE_S = 0.4                # PING period on a real port while the backend has control (link watchdog 2 s); never RENEW
+# which stored images are accepted, and how (shown with the image instead of its provenance file's words, 0028)
+IMAGE_STATUS = {"22e04745d1647f73c186cbda8ecd6a1efb98f66b64516ce9b9c463ad868cecd0":
+                "accepted as software, in emulation (V-12); never validated on hardware (its file names still read SUBMITTED, HW_UNVALIDATED)"}
 
 API = "workbench/1"
 MODE = "emulated"
@@ -83,8 +99,8 @@ def atomic_write(path, text, exclusive=False):
     replaced (a sealed run never changes); the link fails instead."""
     path = Path(path)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(text); f.flush(); os.fsync(f.fileno())
+    with open(tmp, "wb") as f:                  # bytes, so the file is the same on Windows and Linux (CF-44)
+        f.write(text.encode("utf-8") if isinstance(text, str) else text); f.flush(); os.fsync(f.fileno())
     try:
         if exclusive:
             os.link(tmp, path)
@@ -103,8 +119,6 @@ DEFAULT_IMAGE_NAME = "e3"
 IMAGES = {"e3": DEFAULT_IMAGE, "e1": ROOT / "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz",
           "e2": ROOT / "hopdiag-usb-audit/fw/images/development/e2/firmware.elf.xz",
           "c4": ROOT / "hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz"}
-NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
-STEP_MS = 500
 LOCK = threading.RLock()
 
 
@@ -151,62 +165,6 @@ def load_image(name=None):
 
 
 # ------------------------------------------------------------------------------------------------------- the module
-class EmulatedModule:
-    """The emulated module and a minimal protocol-1 host: sequence numbers, replies, unsolicited notices."""
-
-    def __init__(self, elf, edgetx_rx=0):
-        self.b = FastBoard(elf, NM, tx_model="cap", rate=64)
-        self.r = Radio(self.b, rx=edgetx_rx)
-        self.seq = 0; self.seen = 0; self.notices = []; self.p_lines = []
-        self.t_wall = time.monotonic()
-
-    def _collect(self):
-        new = self.r.lines[self.seen:]; self.seen = len(self.r.lines)
-        for l in new:
-            if Radio.seq(l) == 0:
-                self.notices.append((Radio.code(l), l))
-        return new
-
-    def pass_(self, ms=10):
-        self.r.pass_(ms=ms); self.b.rf(ms)
-
-    def cmd(self, body, passes=3):
-        """Send one command; return its reply line (or None)."""
-        self.seq = self.seq % 60000 + 1; s = self.seq
-        self.sent = getattr(self, "sent", []); self.sent.append(body)        # every line the host gave the module (tests)
-        self.b.host_write(frame(f"{s} {body}").encode() + b"\r\n")
-        for _ in range(passes + 6):
-            self.pass_(10)
-            for l in self._collect():
-                if Radio.seq(l) == s:
-                    return l
-        return None
-
-    def passes(self, n, ms=10):
-        for _ in range(n):
-            self.pass_(ms)
-        self._collect()
-
-    def advance(self, keepalive):
-        """Bring the firmware's clock up to the wall clock; PING at every step while the computer holds control."""
-        now = time.monotonic(); dt = int((now - self.t_wall) * 1000); self.t_wall = now
-        while dt > 0:
-            step = min(dt, STEP_MS); dt -= step
-            if keepalive():
-                self.seq = self.seq % 60000 + 1
-                self.b.host_write(frame(f"{self.seq} PING").encode() + b"\r\n")
-            self.pass_(step)
-            self._collect()
-
-    @staticmethod
-    def code(line):
-        return Radio.code(line) if line else None
-
-    @staticmethod
-    def ok(line):
-        return bool(line) and line.split(",")[2] == "OK"
-
-
 def parse_kv(code):
     return dict(p.split("=", 1) for p in code.split(";")[1:] if "=" in p)
 
@@ -218,6 +176,78 @@ class Workbench:
         (self.root / "candidates").mkdir(parents=True, exist_ok=True)
         (self.root / "runs").mkdir(parents=True, exist_ok=True)
         self.s = None; self.gen = 0; self.t0 = time.monotonic()
+        self.serial_factory = None                   # tests: a stand-in for serial.Serial (the real-port path, offline)
+        self.last_close = None                       # how the last session ended: port, STOP confirmed or not
+        self._stop_pending = 0                       # STOP goes ahead of everything waiting for the module (G-10 point 5)
+        self._ka = None
+        import atexit  # noqa: PLC0415
+        atexit.register(self.shutdown)
+
+    def shutdown(self):
+        """When the program ends: STOP first if the backend has control, then free the port (G-10 point 6)."""
+        with LOCK:
+            self._end_session("the program ended")
+
+    def ports_held_elsewhere(self):
+        held = set()
+        for f in OTHER_PORT_HOLDERS:
+            try:
+                held |= set(f() or ())
+            except Exception:
+                pass
+        return held
+
+    def port_list(self):
+        """The operating system's serial ports (irx4/ports.py), with what each could be. No port is opened while listing."""
+        sys.path.insert(0, str(ROOT / "hopdiag-ng" / "host" / "irx4"))
+        import ports as PO  # noqa: PLC0415
+        try:
+            inv = PO.inventory()
+        except Exception as e:                                 # no pyserial and no copy: say so, list nothing
+            return {"ports": [], "opened": 0, "error": f"the port list is not available: {e}"}
+        other = self.ports_held_elsewhere()
+        out = []
+        for x in inv:
+            dno = str(x.get("caution", "")).lower().startswith("do not open")
+            busy = x["port"] in WORKBENCH_PORTS and "the Workbench has it open" or (x["port"] in other or "*" in other) and "another part of this application may have it open" or None
+            out.append(dict(x, do_not_open=dno, in_use=busy, choosable=not dno))
+        return {"ports": out, "opened": 0, "note": "listed from the operating system's device list; no port was opened"}
+
+    def authorization_status(self):
+        """Which record is loaded (G-10 point 2), checked as a whole; nothing is sent."""
+        path = A.record_path()
+        if path is None:
+            return {"loaded": False, "note": "no authorization record is given (--authorization or RC_LAB_AUTHORIZATION): serial sessions are refused"}
+        try:
+            a = A.load()
+        except A.Refused as r:
+            return {"loaded": False, "file": Path(path).name, "refused": r.as_error()}
+        rec = a["record"]
+        return {"loaded": True, "file": a["file"], "sha256": a["sha256"], "test": a["test"], "fw": rec["fw"], "image_sha256": rec["image_sha256"],
+                "session": rec["session"]["id"], "not_after_utc": rec["session"]["not_after_utc"], "configurations": rec["configurations"],
+                "bind_s": rec.get("bind_s"), "opens": "the virtual port only (a test record)" if a["test"] else "a real port, once"}
+
+    # ---------------------------------------------------------------- keep-alive on a real port (G-10 point 5)
+    def _start_keepalive(self):
+        s = self.s
+        def run():
+            while True:
+                time.sleep(KEEPALIVE_S)
+                if self.s is not s or s["connection"] != "open":
+                    return                                     # that session has ended
+                if s["ownership"] != "computer" or self._stop_pending:
+                    continue
+                with LOCK:
+                    if self.s is not s or s["connection"] != "open" or s["ownership"] != "computer" or self._stop_pending:
+                        continue
+                    try:
+                        s["m"].ping(); s["m"].link.pump(0)
+                        self._sync_notices_only()              # a lease that ends, a revocation: seen without a browser
+                    except OSError as e:
+                        self._transport_lost(e)
+                        return
+        self._ka = threading.Thread(target=run, name=f"keepalive-{s['session_id']}", daemon=True)
+        self._ka.start()
 
     def ms(self):
         return int((time.monotonic() - self.t0) * 1000)
@@ -284,6 +314,40 @@ class Workbench:
         return c
 
     # ---------------------------------------------------------------- session
+    def _instrument(self):
+        """What the session talks to (G-10 point 8). A real port is labelled hardware, with its name and what the module
+        itself reported; nothing here says that anything is validated on hardware."""
+        s = self.s; img = s["image"]; status = IMAGE_STATUS.get(img.get("binary_sha256") or "", f"{img.get('name')} build; not accepted")
+        if s.get("hardware"):
+            return {"role": "primary", "port": s["port"], "transport": "usb-serial", "fw": s["fw"], "firmware_sha256": None,
+                    "image": img, "record_image_sha256": s["auth"]["record"]["image_sha256"],
+                    "classification": f"the module on {s['port']}: it reports fw={s['fw']}. The image it runs can't be read over USB; the "
+                                      f"record names {s['auth']['record']['image_sha256'][:16]}…, the image {status}. Nothing here is validated on hardware."}
+        return {"role": "primary", "port": None, "transport": "virtual-port" if s.get("auth") else "emulated", "fw": s["fw"],
+                "firmware_sha256": img["binary_sha256"], "image": img,
+                "classification": f"emulated compiled image {img.get('name')} (fw={s['fw']}), {status}; it runs in the emulator, not on a module"}
+
+    def _run_sentence(self):
+        """G-10 point 3: with a record, the sentence names the image, the configuration, the bind time and "aircraft off".
+        Without one (emulation), the placeholder of C-3."""
+        s = self.s; tx = s["transaction"] or {}
+        if not s.get("hardware"):                              # emulation and the virtual port keep the placeholder (no real run)
+            return PLACEHOLDER_SENTENCE.format(cid=tx.get("candidate_id") or "{cid}") if tx.get("candidate_id") else PLACEHOLDER_SENTENCE
+        if not tx.get("authorized") or tx.get("final") != "effective":
+            return None
+        bind = (tx.get("bind") or {}).get("requested_s")
+        return (f"I authorize this aircraft-off run of configuration {tx['authorized']['configuration']} ({tx['candidate_id']}) "
+                f"on image {s['auth']['record']['image_sha256'][:16]} (fw {s['fw']}), "
+                + (f"with a {bind} s computer bind" if bind else "without a computer bind"))
+
+    def _run_authorization(self):
+        s = self.s
+        if not s.get("hardware"):
+            return {"run_sentence": PLACEHOLDER_SENTENCE, "placeholder": True, "operational": False}
+        return {"run_sentence": self._run_sentence(), "placeholder": False, "operational": bool(s.get("hardware")),
+                "names": ["image", "configuration", "bind time", "aircraft off"],
+                "note": None if s.get("hardware") else "a test record on the virtual port: the sentence has its real form, the run is not operational"}
+
     def capabilities(self):
         if not self.s:
             return {"format": "rc-lab-capabilities/1", "source": "none", "instrument": None, "control": None,
@@ -291,17 +355,15 @@ class Workbench:
                     "supplementary": [], "note": "No control session is open. Open one to read what the firmware says."}
         s = self.s; caps = s["caps"]
         sup = caps.get("cv") == "1"
-        return {"format": "rc-lab-capabilities/1", "source": MODE, "session_id": s["session_id"], "generation": s["generation"],
-                "authorization": {"run_sentence": PLACEHOLDER_SENTENCE, "placeholder": True, "operational": False},   # C-3
+        return {"format": "rc-lab-capabilities/1", "source": self.mode_now(), "session_id": s["session_id"], "generation": s["generation"],
+                "authorization": self._run_authorization(),          # C-3; G-10 point 3 with a record
                 "ceilings": A.ceilings(s["caps"]),                # firmware ceilings, read from CAPS (J-19); never the session policy
                 "session_authorization": None if not s.get("auth") else {
                     "sha256": s["auth"]["sha256"], "file": s["auth"]["file"], "test": s["auth"]["test"], "fw": s["auth"]["record"]["fw"],
                     "session": s["auth"]["record"]["session"]["id"], "not_after_utc": s["auth"]["record"]["session"]["not_after_utc"],
                     "configurations": s["auth"]["record"]["configurations"], "presets": s["auth"]["record"].get("presets") or [],
                     "bind_s": s["auth"]["record"].get("bind_s"), "plan_sha256": s["auth"]["record"]["plan"]["sha256"]},
-                "instrument": {"role": "primary", "port": None, "transport": "emulated", "fw": s["fw"],
-                               "firmware_sha256": s["image"]["binary_sha256"], "image": s["image"],
-                               "classification": "emulated compiled image; development, never flashed, not reviewed"},
+                "instrument": self._instrument(),
                 "control": {"protocol": int(caps.get("p", 0)), "presets": caps.get("pr"), "lease_max_s": A.lease_ceiling(caps)[0],
                             "link_ms": int(caps.get("lk", 0)), "commit_point": "restart", "verbs": s["verbs"],
                             "bind_window_max_s": A.ceilings(caps)["bind_s"]["value"] if sup else None},
@@ -312,23 +374,24 @@ class Workbench:
 
     def _readback(self, why):
         line = self.s["m"].cmd("CFG")
-        if not line or not EmulatedModule.ok(line):
+        if not line or not _ok(line):
             return None
-        rb = C.parse_cfg(EmulatedModule.code(line))
+        rb = C.parse_cfg(_code(line))
         if rb is None:
             return None
-        rb["fw_epoch"] = int(Radio.field(line, "e") or 0); rb["basis"] = f"CFG ({why})"
+        rb["fw_epoch"] = int(_field(line, "e") or 0); rb["basis"] = f"CFG ({why})"
         return rb
 
     def open(self, body):
         mode = body.get("mode", MODE)
         auth = None
+        port = body.get("port", "virtual")
         if mode == "serial":
-            # G-5: refused by default. Only an authorization record from Joseph opens it; no flag and no click replaces it.
-            # This build opens no real port (emulation only): "virtual" is the emulated module behind the link.
-            if body.get("port", "virtual") != "virtual":
-                raise Err(403, "HARDWARE_NOT_AUTHORIZED", "this build opens no real port: G-5 is emulation only", recoverable=False,
-                          kind="record", rule="real-port")
+            # G-5, G-10: refused by default. Only an authorization record from Joseph opens it; no flag and no click replaces
+            # it. "virtual" is the emulated module behind the link; any other name is a real port, chosen by the operator.
+            if not isinstance(port, str) or not port.strip():
+                raise Err(400, "PORT_NOT_FOUND", "name the port to open: choose one from the list", kind="syntax", rule="port")
+            port = port.strip()
             try:
                 auth = A.load()
             except A.Refused as r:
@@ -337,18 +400,33 @@ class Workbench:
             raise Err(400, "FIXTURE_IS_GUI_SIDE", "fixture responses are the GUI's own conformance double (HDNG_WORKBENCH_FIXTURE=1)")
         elif mode != MODE:
             raise Err(400, "SYNTAX", "mode must be emulated or serial")
+        real = auth is not None and port != "virtual"
+        if real and body.get("image") not in (None, DEFAULT_IMAGE_NAME):
+            raise Err(400, "SYNTAX", "a real port is opened for the accepted image only; development builds run emulated", rule="image")
         elf, image = load_image(body.get("image") or (DEFAULT_IMAGE_NAME if auth else None))   # G-9: the link's image is the final e1
         uses = self.root / "authorization_uses.json"
+        held = self.ports_held_elsewhere() if real else set()
+        if real and (port in held or "*" in held):             # G-10 point 6: one owner of a port in this application
+            raise Err(409, "PORT_BUSY", f"{port} may be in use by another workflow of this application; stop it there first", rule="port")
         if auth is not None:                                   # LK-01: all that needs no module, before the port is touched;
             try:                                               # a refusal here changes nothing (LK-06)
-                A.check_before_open(auth, image.get("binary_sha256"), uses, real_port=False)
+                A.check_before_open(auth, image.get("binary_sha256"), uses, real_port=real)
             except A.Refused as r:
                 raise refused(r)
         # from here on the earlier session ends, whatever happens to the new one
         self._end_session("connection boundary: a new session was requested")
-        m = EmulatedModule(elf, edgetx_rx=int(body.get("edgetx_rx", 0)))
+        if real:                                               # G-10: the module's real port, through the primary's adapter
+            try:
+                t = ML.L.SerialTransport(port, serial_factory=self.serial_factory)
+            except ML.L.PortError as e:
+                raise Err(409, e.code, PORT_WORDS.get(e.code, str(e)).format(port=port), rule="port")
+            sid = f"hw-{int(time.time()) % 100000}-{self.gen + 1}"
+            m = ML.LinkModule(None, expect_fw=auth["record"]["fw"], transport=ML.Capture(t, self.root / "usb" / f"{sid}.jsonl"))
+        else:
+            m = _emu().EmulatedModule(elf, edgetx_rx=int(body.get("edgetx_rx", 0)))
         if auth is not None:                                   # the serial session talks through p51ctl_link.Link
-            m = ML.LinkModule(m, expect_fw=auth["record"]["fw"])
+            if not real:
+                m = ML.LinkModule(m, expect_fw=auth["record"]["fw"])
             try:
                 info = m.open()
                 fw_open, caps_open, verbs_open = info["fw"], parse_kv(info["caps"]["raw"]), list(info["verbs"])
@@ -363,16 +441,20 @@ class Workbench:
             h = m.cmd("HELLO"); c = m.cmd("CAPS"); v = m.cmd("VERBS")
             if not (h and c and v):
                 raise Err(502, "NO_REPLY", "the emulated module did not answer HELLO, CAPS and VERBS")
-            fw_open, caps_open = Radio.field(h, "fw"), parse_kv(EmulatedModule.code(c))
-            verbs_open = EmulatedModule.code(v).split(";", 1)[1].split(".")
+            fw_open, caps_open = _field(h, "fw"), parse_kv(_code(c))
+            verbs_open = _code(v).split(";", 1)[1].split(".")
         self.gen += 1
-        self.s = {"session_id": f"em-{int(time.time()) % 100000}-{self.gen}", "generation": self.gen, "m": m, "image": image,
+        self.s = {"session_id": sid if real else f"em-{int(time.time()) % 100000}-{self.gen}", "generation": self.gen, "m": m, "image": image,
                   "fw": fw_open, "caps": caps_open, "verbs": verbs_open, "ownership": "radio", "lease_s": None,
                   "transaction": None, "run": None, "revoked": None, "connection": "open", "n_notices": 0,
-                  "mode": "serial-virtual" if auth else MODE, "hardware": False, "auth": auth}
+                  "mode": "serial" if real else "serial-virtual" if auth else MODE, "hardware": real, "port": port if real else None,
+                  "auth": auth}
         if auth is not None:
             A.mark_used(auth, uses, self.s["session_id"])     # one record, one session
         self.s["effective"] = self._readback("at open") if "CFG" in self.s["verbs"] else None
+        if real:
+            WORKBENCH_PORTS.add(port)
+            self._start_keepalive()
         return {"session_id": self.s["session_id"], "generation": self.gen, "capabilities": self.capabilities(), "ownership": "radio",
                 "image": image, "note": "a new session believes no earlier configuration: CFG was read at open"}
 
@@ -382,19 +464,36 @@ class Workbench:
         s = self.s
         if not s:
             return
+        was_open = s["connection"] == "open"
+        confirmed = None
         try:
-            if s["connection"] == "open" and (s["ownership"] == "computer" or (s["transaction"] or {}).get("final") is None and s["transaction"]):
-                s["m"].cmd("STOP"); s["m"].passes(4)
+            if was_open and (s["ownership"] == "computer" or (s["transaction"] or {}).get("final") is None and s["transaction"]):
+                confirmed = False
+                line = s["m"].cmd("STOP"); s["m"].passes(4)
+                confirmed = _code(line) == "STOPPED"
         except Exception:
             pass                                               # a port that is already gone can't take STOP; the firmware revokes at USB loss
         if s.get("run"):
             self._seal(s["run"], reason)
         if hasattr(s["m"], "close"):
             try:
-                s["m"].close()
+                c2 = s["m"].close()                            # Link.close: STOP again if it still thinks it may be armed
+                if c2 is not None:
+                    confirmed = c2 if confirmed is None else (confirmed or c2)
             except Exception:
-                pass
+                confirmed = False if confirmed is None else confirmed
+        if was_open:                                           # a session lost earlier has its note already
+            self._closed_note(s, reason, confirmed)
         self.s = None
+
+    def _closed_note(self, s, reason, confirmed):
+        """What the page says after a session ended (G-10): the port is free; if STOP could not be confirmed, the module may
+        stay under computer control until its own 2 s watchdog or the lease ends it."""
+        WORKBENCH_PORTS.discard(s.get("port"))
+        self.last_close = {"session_id": s["session_id"], "port": s.get("port"), "hardware": bool(s.get("hardware")), "reason": reason,
+                           "stop_confirmed": confirmed, "utc": utc(), "port_freed": True,
+                           "note": ("STOP was not confirmed: the module may stay under computer control until its own 2 s link "
+                                    "watchdog or its lease ends it." if confirmed is False else None)}
 
     def _transport_lost(self, e):
         """LK-04: the port failed (read or write raised). The connection ends as documented for a lost connection."""
@@ -408,12 +507,17 @@ class Workbench:
             tx.update(final="unknown", error={"code": "CONNECTION_LOST", "message": "the port failed before the result was known", "recoverable": True})
         if tx and tx.get("final") == "effective" and not tx.get("revoked"):
             tx["revoked"] = {"reason": "REVOKED_USB", "utc": utc()}
+        had_control = s["ownership"] == "computer"
         s.update(connection="lost", ownership="radio", lease_s=None, revoked={"reason": "REVOKED_USB", "utc": utc(), "detail": f"{type(e).__name__}: {e}"},
                  effective=None)
+        confirmed = None
         try:
-            s["m"].close()
+            confirmed = s["m"].close()                         # STOP if it can still be sent; the port is freed in any case
         except Exception:
-            pass
+            confirmed = False
+        if had_control and not confirmed:
+            confirmed = False                                  # control was held and no STOPPED came back
+        self._closed_note(s, "connection lost: the port failed", confirmed)
 
     def mode_now(self):
         return (self.s or {}).get("mode") or MODE
@@ -493,8 +597,8 @@ class Workbench:
             raise Err(422, "LEASE_OVER_CEILING", f"a lease of {lease} s is over the firmware's {lmax} s ({lsrc})", field="lease_s",
                       kind="firmware_ceiling", rule="lm")
         line = self.s["m"].cmd(f"ARM wb{self.gen} {lease} PMRF")
-        code = EmulatedModule.code(line)
-        if not EmulatedModule.ok(line):
+        code = _code(line)
+        if not _ok(line):
             raise Err(409, code or "NO_REPLY", f"the firmware refused ARM: {code}")
         self.s.update(ownership="computer", lease_s=lease, revoked=None)
         self.s["n_notices"] = len(self.s["m"].notices)
@@ -509,7 +613,7 @@ class Workbench:
         t = self.ms()
         tx = {"transaction_id": f"tx-{t % 100000:05d}", "candidate_id": c["candidate_id"], "session_id": s["session_id"],
               "generation": s["generation"], "states": [], "readback": None, "expected": None, "mismatch": None, "error": None,
-              "final": None, "basis_source": MODE, "bind": {"requested_s": bind_s, "context": None}}
+              "final": None, "basis_source": self.mode_now(), "bind": {"requested_s": bind_s, "context": None}}
         s["transaction"] = tx
 
         def st(state, basis):
@@ -544,10 +648,10 @@ class Workbench:
                             "bind_context": 1 if bind_s else 0})
         for w in C.wire(c):                                   # the whole candidate, every field explicit
             line = m.cmd(w)
-            if EmulatedModule.code(line) != "REQUESTED_CU":
-                return end("refused", EmulatedModule.code(line) or "NO_REPLY", f"{w}: {EmulatedModule.code(line)}")
+            if _code(line) != "REQUESTED_CU":
+                return end("refused", _code(line) or "NO_REPLY", f"{w}: {_code(line)}")
         st("requested", f"REQUESTED_CU ({len(C.wire(c))} SET lines)")
-        line = m.cmd("VALIDATE"); code = EmulatedModule.code(line) or "NO_REPLY"
+        line = m.cmd("VALIDATE"); code = _code(line) or "NO_REPLY"
         if not code.startswith("PENDING_CU_"):
             return end("refused", code, f"VALIDATE: {code}")
         fh = code.rsplit("_", 1)[1]
@@ -562,7 +666,7 @@ class Workbench:
                 tx["error"] = r.as_error()
                 return end("refused")
         line = m.cmd(f"APPLY {fh}" + (f" BIND {bind_s}" if bind_s else ""), passes=0)
-        code = EmulatedModule.code(line) or "NO_REPLY"
+        code = _code(line) or "NO_REPLY"
         if code.startswith("APPLIED_CU") and s["run"]:        # PG-1: the firmware accepted a new configuration; a refused
             self._seal(s["run"], f"interrupted: REPLACED by {c['candidate_id']}")   # APPLY changes nothing, the run goes on
         if not code.startswith("APPLIED_CU"):
@@ -580,9 +684,9 @@ class Workbench:
                 self._sync_notices_only()
                 return end("cancelled", rev[0], f"{rev[0]} before the commit point")
             stl = m.cmd("STATUS")
-            kv = parse_kv(EmulatedModule.code(stl) or "")
+            kv = parse_kv(_code(stl) or "")
             if kv.get("act") == "RXCU" and kv.get("rst") == "0":
-                st("applied", f"STATUS act=RXCU after restart (e={Radio.field(stl, 'e')})")
+                st("applied", f"STATUS act=RXCU after restart (e={_field(stl, 'e')})")
                 break
         else:
             return end("unknown", "NO_COMMIT", "the restart was not observed")
@@ -612,19 +716,20 @@ class Workbench:
 
     def state(self):
         if not self.s:
-            return {"ownership": "radio", "transaction": None, "effective": None, "status": None, "session_id": None, "connection": "closed"}
+            return {"ownership": "radio", "transaction": None, "effective": None, "status": None, "session_id": None, "connection": "closed",
+                    "last_close": self.last_close}
         self._sync()
         s = self.s; status = None; lease = None
         if s["connection"] == "open":
             line = s["m"].cmd("STATUS")
             if line:
-                status = parse_kv(EmulatedModule.code(line)); status["basis"] = "STATUS"
+                status = parse_kv(_code(line)); status["basis"] = "STATUS"
                 lease = int(status.get("lease", 0)) if status.get("arm") == "1" else None
                 # H-9 (0026, point 1): what the firmware runs can change while the radio owns the module (receiver number,
                 # a bind started or ended at the radio). Every such change is a protocol restart, and STATUS carries the
                 # restart epoch: when it differs from the epoch of the last CFG, CFG is read again, so that "Reported
                 # (firmware readback)" is what the firmware runs now.
-                ep = Radio.field(line, "e")
+                ep = _field(line, "e")
                 eff = s["effective"]
                 if "CFG" in s["verbs"] and ep is not None and (eff is None or str(eff.get("fw_epoch")) != str(int(ep))):
                     rb = self._readback(f"the firmware restarted (epoch {int(ep)}): read again")
@@ -633,7 +738,8 @@ class Workbench:
         return {"ownership": s["ownership"], "lease_s": lease, "transaction": s["transaction"], "effective": s["effective"],
                 "session_id": s["session_id"], "generation": s["generation"], "connection": s["connection"],
                 "revoked": s["revoked"], "status": status, "run": s["run"], "image": s["image"],
-                "bind_until_host_ms": s.get("bind_until_host_ms"), "host_ms": self.ms()}
+                "bind_until_host_ms": s.get("bind_until_host_ms"), "host_ms": self.ms(), "port": s.get("port"),
+                "last_close": self.last_close}
 
     def stop(self):
         if not self.s or self.s["connection"] != "open":
@@ -650,7 +756,7 @@ class Workbench:
             s["effective"] = self._readback("after STOP: revert to the EdgeTX preset")
         if s["run"]:
             self._seal(s["run"], "STOP CONTROL")
-        return {"ownership": "radio", "effective": s["effective"], "firmware": EmulatedModule.code(line),
+        return {"ownership": "radio", "effective": s["effective"], "firmware": _code(line),
                 "note": "STOP CONTROL ends computer control; the module keeps transmitting the EdgeTX configuration (not RF off)"}
 
     def restore(self):
@@ -661,8 +767,8 @@ class Workbench:
             except A.Refused as r:
                 raise refused(r)
         self._end_config("RESTORED_BASELINE")                            # PG-1: the candidate no longer runs
-        tx = m.cmd("STATUS"); rx = parse_kv(EmulatedModule.code(tx) or "").get("tx", "RX00")[2:]
-        m.cmd(f"SET preset RX{rx}"); v = EmulatedModule.code(m.cmd("VALIDATE")) or ""
+        tx = m.cmd("STATUS"); rx = parse_kv(_code(tx) or "").get("tx", "RX00")[2:]
+        m.cmd(f"SET preset RX{rx}"); v = _code(m.cmd("VALIDATE")) or ""
         if v.startswith("PENDING_"):
             m.cmd("APPLY " + v.rsplit("_", 1)[1]); m.passes(4)
         self.s["effective"] = self._readback("SET preset → VALIDATE → APPLY, read back")
@@ -672,6 +778,9 @@ class Workbench:
         """C-12, emulated: raise a radio-side or USB event in the emulated radio and USB models. The firmware reacts."""
         self._sync(); self.need()
         ev = body.get("event"); s = self.s; m = s["m"]
+        if s.get("hardware"):                                  # G-10 point 8: there is no emulator behind a real port
+            raise Err(409, "NOT_ON_HARDWARE", f"{ev} is an event of the emulated radio and USB models; a real module is acted on at the radio",
+                      recoverable=False, rule="hardware")
         if ev == "radio_tx_change":
             rx = int(m.b.r8("RX_num")); m.r.radio("model", RX_num=(rx + 1) % 10); m.passes(4)
         elif ev == "radio_bind":
@@ -686,9 +795,9 @@ class Workbench:
             s.update(connection="lost", ownership="radio", lease_s=None, revoked={"reason": "REVOKED_USB", "utc": utc()}, effective=None)
             return self.state()
         elif ev == "lease_expiry":
-            st = parse_kv(EmulatedModule.code(m.cmd("STATUS")) or "")
+            st = parse_kv(_code(m.cmd("STATUS")) or "")
             left = int(st.get("lease", 0)) if st.get("arm") == "1" else 0
-            m.b.host_write(frame(f"{m.seq + 1} PING").encode() + b"\r\n"); m.seq += 1
+            m.b.host_write(_emu().frame(f"{m.seq + 1} PING").encode() + b"\r\n"); m.seq += 1
             m.pass_((left + 1) * 1000); m.passes(4)           # one jump past the lease (no keepalive can extend a lease)
             m.t_wall = time.monotonic()
         else:
@@ -705,9 +814,10 @@ class Workbench:
         if tx.get("candidate_id") != cid or tx.get("final") != "effective" or tx.get("revoked") or tx.get("session_id") != s["session_id"] \
                 or (tx.get("readback") or {}).get("bind_context") == 2:
             raise Err(409, "NOT_EFFECTIVE", "the candidate is not the read-back effective configuration of this session; apply and verify it first")
-        want = PLACEHOLDER_SENTENCE.format(cid=cid)
-        if body.get("authorization_text") != want:
-            raise Err(403, "AUTHORIZATION_REQUIRED", "type the placeholder sentence exactly: " + want, field="authorization_text")
+        want = self._run_sentence() if s.get("hardware") else PLACEHOLDER_SENTENCE.format(cid=cid)
+        if not want or body.get("authorization_text") != want:
+            raise Err(403, "AUTHORIZATION_REQUIRED", ("type the sentence exactly: " if s.get("hardware") else "type the placeholder sentence exactly: ")
+                      + str(want), field="authorization_text")
         authorized = None
         if s.get("auth"):                                      # G-5: and again before a run starts
             try:
@@ -725,9 +835,11 @@ class Workbench:
                       + ("no CFG readback" if now is None else "CFG differs in " + ", ".join(diff)) + "); apply and verify it again")
         run_id = f"run-{cid}-{int(time.time() * 1000) % 10 ** 10}"
         s["m"].p_lines = []
-        rec = {"format": "rc-lab-run/emulated", "run_id": run_id, "mode": MODE, "hardware": False, "session_id": s["session_id"],
+        hw = bool(s.get("hardware"))
+        rec = {"format": "rc-lab-run/hardware" if hw else "rc-lab-run/emulated", "run_id": run_id, "mode": self.mode_now(), "hardware": hw,
+               "port": s.get("port"), "session_id": s["session_id"], "instrument": self._instrument(),
                "image": s["image"], "fw": s["fw"], "candidate": self.find(cid), "transaction": copy.deepcopy(tx),
-               "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
+               "authorization": {"text": body["authorization_text"], "placeholder": not hw, "operational": hw},
                "stage": body.get("stage") if isinstance(body.get("stage"), dict) else None,   # the host's stage context, recorded only
                "authorization_record": None if not s.get("auth") else {
                    "sha256": s["auth"]["sha256"], "file": s["auth"]["file"], "test": s["auth"]["test"],
@@ -737,9 +849,11 @@ class Workbench:
                "stopped_utc": None, "evidence_complete": None,
                "continuity": {"start_cfg": now, "rule": "complete only if CFG at the end shows the same source, digest, bind context and "
                               "epoch as at the start, and computer control never ended in between"}}
+        if hw:                                                 # G-10 point 9: the raw USB bytes of the run, from here on
+            rec["usb_capture"] = {"session_file": s["m"].port.path.name, "from_entry": s["m"].port.entries}
         atomic_write((self.root / "runs" / (run_id + ".open.json")), json.dumps(rec, indent=1, sort_keys=True))
         s["run"] = run_id
-        return {"run_id": run_id, "authorization_placeholder": True,
+        return {"run_id": run_id, "authorization_placeholder": not hw,
                 "steps": [{"step": "observe", "text": "Emulated module: there is no aircraft. Record what you check; answers are your statements."}]}
 
     def experiment_observation(self, body):
@@ -760,8 +874,18 @@ class Workbench:
             return None
         rec = json.loads(f.read_text(encoding="utf-8"))
         rb = (rec.get("transaction") or {}).get("readback") or {}
+        usb = rec.get("usb_capture")
+        if usb:                                                # the run's raw bytes, both directions, with times, beside the record
+            src = self.root / "usb" / usb["session_file"]
+            lines = src.read_bytes().split(b"\n")[usb["from_entry"]:] if src.is_file() else []
+            data = b"\n".join(l for l in lines if l) + (b"\n" if any(lines) else b"")
+            name = run_id + ".usb.jsonl"
+            atomic_write(self.root / "runs" / name, data, exclusive=True)
+            usb.update(file=name, sha256=hashlib.sha256(data).hexdigest(), entries=data.count(b"\n"),
+                       format="one JSON object a line: t_ms since the session opened, dir tx|rx, the bytes as hex and as latin-1 text")
         rec.update(stopped_utc=utc(), stop_reason=reason, aborted=reason != "operator",
-                   diagnostic={"present": True, "source": "the emulated firmware's CFG readback and reply stream",
+                   diagnostic={"present": True, "source": ("the module's CFG readback and reply stream, and the raw USB bytes" if usb else
+                                                           "the emulated firmware's CFG readback and reply stream"),
                                "readback_digest": rb.get("digest"), "fw_epoch": rb.get("fw_epoch")},
                    evidence_complete=bool(rb) and reason == "operator" and (rec.get("continuity") or {}).get("unbroken") is True)
         text = json.dumps(rec, indent=1, sort_keys=True)
@@ -852,7 +976,23 @@ class Workbench:
 
     # ---------------------------------------------------------------- routing
     def handle(self, method, path, body):
+        key = (method.upper(), path)
+        if key == ("POST", "stop"):                            # G-10 point 5: STOP goes ahead of everything that is waiting
+            self._stop_pending += 1
+            try:
+                with LOCK:
+                    return self._handle_locked(method, path, body)
+            finally:
+                self._stop_pending -= 1
+        for _ in range(400):                                   # anything else waits while a STOP is waiting (at most 2 s)
+            if not self._stop_pending:
+                break
+            time.sleep(0.005)
         with LOCK:
+            return self._handle_locked(method, path, body)
+
+    def _handle_locked(self, method, path, body):
+        if True:
             try:
                 return self._route(method, path, body)
             except OSError as e:                               # LK-04: the port failed under a request
@@ -871,6 +1011,10 @@ class Workbench:
     def _route(self, method, path, body):
         key = (method.upper(), path)
         if True:
+            if key == ("GET", "ports"):                        # G-10 point 1: listing opens no port
+                return self.port_list()
+            if key == ("GET", "authorization"):                # G-10 point 2: which record is loaded
+                return self.authorization_status()
             if key == ("GET", "capabilities"):
                 if self.s:
                     self._sync()
