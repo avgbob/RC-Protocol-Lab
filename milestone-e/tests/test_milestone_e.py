@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Milestone E tests on the COMPILED development image, fw=p51r2e2 (and c4 r3 as the reference implementation of the
+"""Milestone E tests on the COMPILED final build, fw=p51r2e3 (and c4 r3 as the reference implementation of the
 presets). E1_ELF selects another image; the first one, fw=p51r2e1, is images/development/e1.
 
 Expected values come from the independent reference (milestone-e/reference) through the host candidate module, never
@@ -29,7 +29,7 @@ def _elf(env, rel):
     return str(out)
 
 
-E1 = _elf("E1_ELF", "development/e2")
+E1 = _elf("E1_ELF", "milestone-e-e3")
 C4 = _elf("C4_ELF", "ctl-on-c4r3")      # the reference implementation of the presets, and a firmware without candidates
 
 
@@ -591,20 +591,21 @@ class Identity(unittest.TestCase):
             import lzma
             ids = set(re.findall(rb",fw=(p51r2[0-9a-z]+),|\0(p51r2[0-9a-z]+)\0", lzma.decompress((d / "firmware.elf.xz").read_bytes())))
             for i in ids: fw.setdefault((i[0] or i[1]).decode(), set()).add(str(d.relative_to(IMG)))
+        self.assertEqual(fw.get("p51r2e3"), {"milestone-e-e3"}, fw)
         self.assertEqual(fw.get("p51r2e2"), {"development/e2"}, fw)
         self.assertEqual(fw.get("p51r2e1"), {"development/e1"}, fw)
 
     def test_reported(self):
         r, _ = mk(E1); line = r.send("1 HELLO abc123")[-1]
-        self.assertEqual((Radio.field(line, "fw"), Radio.code(line)), ("p51r2e2", "SESSION;hn=abc123"))
+        self.assertEqual((Radio.field(line, "fw"), Radio.code(line)), ("p51r2e3", "SESSION;hn=abc123"))
 
 
 class HostLibrary(unittest.TestCase):
     """CF-07, CF-20: hopdiag-ng/host/p51ctl_link.py against the image itself, USB transmit driver executed."""
     def test_session_capability_and_readback(self):
         import test_usbctl3_r3 as R3
-        L = R3._link_module(); R3.ELF = E1; r, b = R3.drv(); k = L.Link(R3.EmuTransport(r, b), expect_fw="p51r2e2")
-        o = k.open(); self.assertEqual((o["fw"], o["nonce_verified"], o["caps"]["cv"], o["caps"]["bw"]), ("p51r2e2", True, 1, 30))
+        L = R3._link_module(); R3.ELF = E1; r, b = R3.drv(); k = L.Link(R3.EmuTransport(r, b), expect_fw="p51r2e3")
+        o = k.open(); self.assertEqual((o["fw"], o["nonce_verified"], o["caps"]["cv"], o["caps"]["bw"]), ("p51r2e3", True, 1, 30))
         got = k.cfg(); assert_cfg(self, got, C.preset_expected(0), "RX00"); self.assertTrue(got["nonce_verified"])
         self.assertTrue(k.arm("n1", 60, {c: True for c in "PMRF"}).ok); x = cand("3A7C91", a1=20, hops=[28, 5, 77, 40])
         for l in C.wire(x): self.assertEqual(k.command(*l.split()).code, "REQUESTED_CU")

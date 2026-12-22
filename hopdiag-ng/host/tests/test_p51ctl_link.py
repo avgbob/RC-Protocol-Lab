@@ -266,7 +266,7 @@ class Lifecycle(unittest.TestCase):
 
     def test_unknown_identity_is_refused_whatever_is_expected(self):
         """CF-20: also with expect_fw=None ("any image") and when the caller names the unknown identity itself."""
-        for fw in ("p51r2e3", "p51r2e", "p51r2e22", "p51r2c4r4", "other"):
+        for fw in ("p51r2e4", "p51r2e", "p51r2e33", "p51r2c4r4", "other"):
             for kw in ({}, {"expect_fw": None}, {"expect_fw": fw}):
                 with self.subTest(fw=fw, kw=kw), self.assertRaises(L.UnknownFirmware):
                     self._answering_as(fw, **kw).open()
@@ -277,6 +277,13 @@ class Lifecycle(unittest.TestCase):
         with self.assertRaises(L.FirmwareSuperseded): self._answering_as("p51r2e1", expect_fw=None).open()
         with self.assertRaises(L.FirmwareSuperseded): self._answering_as("p51r2e1", expect_fw="p51r2e2").open()
         with self.assertRaises(L.FirmwareChanged): self._answering_as("p51r2c4r3", expect_fw="p51r2e2").open()
+
+    def test_final_image_is_told_from_both_development_images(self):
+        o = self._answering_as("p51r2e3", expect_fw="p51r2e3").open(); self.assertEqual((o["fw"], o["nonce_verified"]), ("p51r2e3", True))
+        self.assertNotIn("p51r2e3", L.NO_NONCE_FW)
+        with self.assertRaises(L.FirmwareChanged): self._answering_as("p51r2e2", expect_fw="p51r2e3").open()
+        with self.assertRaises(L.FirmwareChanged): self._answering_as("p51r2e3", expect_fw="p51r2e2").open()
+        with self.assertRaises(L.FirmwareSuperseded): self._answering_as("p51r2e1", expect_fw="p51r2e3").open()
 
     def test_cfg_and_cv_parsing(self):
         c = L.parse_cfg("CFG;src=CU;ad=55090013F1;row=3;ord=0;hop=15342444;a1=28;fl=3;ov=00;bd=0;dg=1A2B3C4D")

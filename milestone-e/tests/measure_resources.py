@@ -67,15 +67,15 @@ def sections(elf):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--json"); a = ap.parse_args()
     bins = {"c4r3": T.IMG / "ctl-on-c4r3/P51_R2_USBCTL3_C4R3_CANDIDATE_HW_UNVALIDATED_AETR.bin",
-            "e2": T.IMG / "development/e2/P51_R2_E2_DEVELOPMENT_HW_UNVALIDATED_AETR.bin"}
+            "e3": T.IMG / "milestone-e-e3/P51_R2_E3_SUBMITTED_HW_UNVALIDATED_AETR.bin"}
     res = {}
-    for name, elf, cand_path in (("c4r3", T.C4, False), ("e2", T.E1, True)):
+    for name, elf, cand_path in (("c4r3", T.C4, False), ("e3", T.E1, True)):
         w = scenario(elf, cand_path)
         res[name] = {"image_bytes": bins[name].stat().st_size, **sections(elf),
                      "max_instr_loop_call": w["loop"][0], "max_stack_loop_call": w["loop"][1],
                      "max_instr_callback": w["callback"][0], "max_stack_callback": w["callback"][1]}
-    res["delta"] = {k: res["e2"][k] - res["c4r3"][k] for k in res["e2"]}
-    res["flash_limit"] = 120808; res["e2_headroom"] = 120808 - res["e2"]["image_bytes"]
+    res["delta"] = {k: res["e3"][k] - res["c4r3"][k] for k in res["e3"]}
+    res["flash_limit"] = 120808; res["e3_headroom"] = 120808 - res["e3"]["image_bytes"]
     print(json.dumps(res, indent=1))
     if a.json: Path(a.json).write_text(json.dumps(res, indent=1) + "\n")
 

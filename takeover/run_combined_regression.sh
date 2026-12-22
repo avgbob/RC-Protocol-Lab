@@ -33,12 +33,12 @@ if [ -n "$GCC_BIN" ]; then
   xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c4r3/firmware.elf.xz > "$LOG/usbctl3r3.elf"
   run reconnect_latch_c4r3   $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/usbctl3r3.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm" --fw p51r2c4r3
   run usbctl3_r3             env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_r3.py --fw "$LOG/usbctl3r3.elf" --cases RA01a RA01d RA01e RA01f RA01h RA01i RA01j RA02
-  # Milestone E rebuild (fw=p51r2e2, development): its own suite, and every c4 r3 connection and release case on it
-  xz -dkc hopdiag-usb-audit/fw/images/development/e2/firmware.elf.xz > "$LOG/e2.elf"
+  # Milestone E rebuild (fw=p51r2e3, final build): its own suite, and every c4 r3 connection and release case on it
+  xz -dkc hopdiag-usb-audit/fw/images/milestone-e-e3/firmware.elf.xz > "$LOG/e3.elf"
   run milestone_e            env NM="$GCC_BIN/arm-none-eabi-nm" $P milestone-e/tests/test_milestone_e.py
   run workbench_backend      env NM="$GCC_BIN/arm-none-eabi-nm" $P milestone-e/tests/test_workbench_backend.py
-  run reconnect_latch_e2     $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/e2.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm" --fw p51r2e2
-  run usbctl3_r3_on_e2       env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_r3.py --image e2 --cases RA01a RA01d RA01e RA01f RA01h RA01i RA01j RA02
+  run reconnect_latch_e3     $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/e3.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm" --fw p51r2e3
+  run usbctl3_r3_on_e3       env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_r3.py --image e3 --cases RA01a RA01d RA01e RA01f RA01h RA01i RA01j RA02
   # R-01 and the USBCTL3 boundary/ownership cases re-executed on EVERY image (historical failures listed in
   # takeover/verification/usbctl3_expected_failures.json; anything else, or a candidate failure, fails this suite)
   run usbctl3_matrix_all_images env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_matrix.py --jobs 2 --cases \

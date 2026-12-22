@@ -108,7 +108,7 @@ static uint8_t p51_a1_unobserved;
 // preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
-#define P51CTL_FW_ID "p51r2e2"   // Milestone E rebuild (DEVELOPMENT, never flashed; p51r2e1 8b97eecd was the first): USBCTL3 c4 r3 + runtime
+#define P51CTL_FW_ID "p51r2e3"   // Milestone E on the accepted USBCTL3 c4 r3 (never flashed; development builds: p51r2e1, p51r2e2) + runtime
                                  // candidates, computer-initiated bind, CFG readback (milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md).
                                  // Base: USBCTL3 (c4 r3; r2 1fa0363e rejected for RA-01/RA-02; r1 23c1b078 raised a revert during a radio bind): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
                                  // bus-reset boundary (R-02/R-03), autobind refusal and radio-owned restarts (R-04).

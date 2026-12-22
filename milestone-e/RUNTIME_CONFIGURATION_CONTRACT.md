@@ -1,6 +1,6 @@
-# Runtime configuration contract (Milestone E): firmware `fw=p51r2e2`, draft 3
+# Runtime configuration contract (Milestone E): firmware `fw=p51r2e3`, draft 3
 
-**Draft 3** (firmware `p51r2e2`, rebuilt on USBCTL3 c4 r3). Commands and hashes are unchanged; the only change in a reply is the new `bw=` item in `CAPS`. New or corrected:
+**Draft 3** (firmware `p51r2e3`, on the accepted USBCTL3 c4 r3; the development build `p51r2e2` behaves the same and differs only in its name). Commands and hashes are unchanged; the only change in a reply is the new `bw=` item in `CAPS`. New or corrected:
 - the base is c4 r3, so `HELLO <nonce>` and the r3 connection and release rules hold here too;
 - `APPLY <h> BIND <s>` on a preset answers `ERR,SYNTAX`, as draft 2 already said and `p51r2e1` did not do (§2);
 - a revocation during the A1 burst ends the bind before the next A1 (§2.1 step 4);
@@ -10,7 +10,7 @@
 
 Draft 2 (E3) added: the computer-initiated bind (`APPLY <h> BIND <s>`, §2.1), the bind context in the readback (`bd=`), the ownership rules D1/D2 of `DEVELOPMENT_COORDINATION.md` (§3.1) and the exact candidate-lifetime rule (§2). Every statement here is tested on the compiled image by `milestone-e/tests/test_milestone_e.py`.
 
-**Base.** USB control protocol 1, revision c4 r3 (`hopdiag-usb-audit/CONTROL_PROTOCOL.md` §2 and §3.2), unchanged. c4 r3 is under independent review: until it is accepted, this firmware is a development build. Milestone E **adds** a runtime candidate to the same transaction:
+**Base.** USB control protocol 1, revision c4 r3 (`hopdiag-usb-audit/CONTROL_PROTOCOL.md` §2 and §3.2), unchanged. c4 r3 (`cfc1239`, `90b2833a…`) is accepted as software, in emulation. That accepts no Milestone E image. Milestone E **adds** a runtime candidate to the same transaction:
 
 ```
 SET … → VALIDATE → APPLY <hash> → stage → release → commit at a protocol restart → CFG readback
@@ -27,7 +27,7 @@ Every c4 r3 guarantee holds unchanged:
 
 **Protocol number.** Stays **1**. Milestone E only adds verbs, keys, codes and `;key=value` items, which protocol-1 hosts must ignore (§6 of the base contract). A host detects support through `CAPS` (`cv=1`) and `VERBS` (`CFG`).
 
-**Firmware.** `fw=p51r2e2`, tree `hopdiag-usb-audit/fw/control5-src`, image `fw/images/development/e2`. It is a development variant: never flashed, not reviewed. The first image, `fw=p51r2e1` (`8b97eecd…`), is on the rejected c4 r2 and is refused by `p51ctl_link.py`. The image hash cannot be read over USB, so every image has its own `fw=` identity, and the host library refuses an identity that it does not know.
+**Firmware.** `fw=p51r2e3`, tree `hopdiag-usb-audit/fw/control5-src`, image `fw/images/milestone-e-e3`. It is the final build, submitted for review: not accepted, never flashed. The development build `p51r2e2` stays in `fw/images/development/e2`. The first image, `fw=p51r2e1` (`8b97eecd…`), is on the rejected c4 r2 and is refused by `p51ctl_link.py`. The image hash cannot be read over USB, so every image has its own `fw=` identity, and the host library refuses an identity that it does not know.
 
 ## 1. Objects
 

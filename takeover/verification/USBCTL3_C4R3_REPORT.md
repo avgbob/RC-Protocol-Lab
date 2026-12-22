@@ -89,7 +89,7 @@ Logs: `takeover/verification/results/usbctl3-c4r3/`. "External" runs were done b
 
 **An earlier sweep result was wrong and is withdrawn.** Up to commit `03c8150` the DTR fall and rise shared one instruction counter, so each was taken at about half the intended position and none reached the hand-over. RA01b used the same code. 49 bus-reset positions lay beyond the end of a call. An external run found both. Since `4857268` the sweep checks where every interrupt is taken. The pass criteria did not change.
 
-**RA01b is kept as written and can fail on c4 r3.** It reads the endpoint when the interrupted call ends, not at the boundary. When a boundary comes early in the call, it takes the new connection's own first packet (`REVOKED_USB`) for an old one. RA01g judges the same sweep at the boundary, and is stricter: RA01b would excuse an old packet handed over after the boundary.
+**RA01b is superseded by RA01g** (independent review of c4 r3) and is kept only as written, with its old logs. A failure of RA01b is a known fault of that test, not of the firmware. It can fail on c4 r3. It reads the endpoint when the interrupted call ends, not at the boundary. When a boundary comes early in the call, it takes the new connection's own first packet (`REVOKED_USB`) for an old one. RA01g judges the same sweep at the boundary, and is stricter: RA01b would excuse an old packet handed over after the boundary.
 
 **RA01d cannot show a missed revocation**, because its HELLO revokes control before its STATUS. RA01h covers that.
 

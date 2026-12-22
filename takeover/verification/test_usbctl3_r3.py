@@ -8,7 +8,7 @@ Contract: hopdiag-usb-audit/CONTROL_PROTOCOL.md §3.2 (r3 amendments §3.2.2 ite
 RA-01 cases run the image's own libmaple transmit path (usbdrv_emu.DriverBoard: usb_cdcacm_tx, vcomDataTxCb, usbReset
 executed), never a model of it, and never clear the host's buffer before checking. Bus resets are injected at every
 instruction position of the sending service call.
-    python3 test_usbctl3_r3.py [--fw <elf>] [--image c4|c4r3|e2] [--cases RA01 RA02 ...] [--json out]"""
+    python3 test_usbctl3_r3.py [--fw <elf>] [--image c4|c4r3|e2|e3] [--cases RA01 RA02 ...] [--json out]"""
 import argparse, json, lzma, os, sys, tempfile, traceback
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -19,10 +19,11 @@ from usbdrv_emu import DriverBoard, snapshot, restore   # noqa: E402
 
 IMG = LAB / "hopdiag-usb-audit/fw/images"
 IMAGES = {"c4": IMG / "ctl-on-c4/firmware.elf.xz", "c4r3": IMG / "ctl-on-c4r3/firmware.elf.xz",
-          "e2": IMG / "development/e2/firmware.elf.xz"}      # Milestone E rebuild on c4 r3: the same cases, unchanged
+          "e2": IMG / "development/e2/firmware.elf.xz",      # Milestone E on c4 r3: the same cases, unchanged
+          "e3": IMG / "milestone-e-e3/firmware.elf.xz"}
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
 ELF = None
-FW = {"c4r3": "p51r2c4r3", "e2": "p51r2e2"}; FW_ID = "p51r2c4r3"      # identity the library must see from the image under test
+FW = {"c4r3": "p51r2c4r3", "e2": "p51r2e2", "e3": "p51r2e3"}; FW_ID = "p51r2c4r3"      # identity the library must see from the image under test
 FAST = True                 # no per-instruction hook once nothing is injected (usbdrv_emu.DriverBoard.fast)
 STALE_MAX = 64              # §3.2.5 r3: at most one IN packet formatted before a DTR boundary can reach the next host
 
@@ -279,7 +280,14 @@ def _driver_ranges():
     return sizes
 
 
+# Cases that stay runnable by name but are left out of a run without --cases, and are labelled in the output.
+SUPERSEDED = {"RA01b_sweep_dtr": "SUPERSEDED by RA01g (independent review of c4 r3): judges at the end of the call instead of at the "
+              "boundary, so it takes the new connection's own first packet for an old one. A FAIL here is this test's known fault, "
+              "not a firmware fault."}
+
+
 def case_RA01b_sweep_dtr():
+    """SUPERSEDED by RA01g, see SUPERSEDED above. Kept as written."""
     return _sweep("dtr")
 
 
@@ -615,10 +623,13 @@ def main():
     for name, fn in CASES.items():
         cid = name[5:]
         if a.cases and not any(cid.startswith(c) for c in a.cases): continue
+        if cid in SUPERSEDED:
+            print(f"NOTE  {cid}  {SUPERSEDED[cid]}", flush=True)
+            if not a.cases or not any(c.startswith("RA01b") for c in a.cases): continue
         try: d = fn(); v = "PASS"
         except Fail as e: d = str(e); v = "FAIL"
         except Exception: d = traceback.format_exc()[-1200:]; v = "ERROR"
-        res[cid] = {"verdict": v, "detail": d}; print(f"{v:5} {cid}  {str(d)[:300]}", flush=True)
+        res[cid] = {"verdict": v, "detail": d, **({"superseded": SUPERSEDED[cid]} if cid in SUPERSEDED else {})}; print(f"{v:5} {cid}  {str(d)[:300]}", flush=True)
         bad += v != "PASS"
     print(f"== {ELF}: {len(res) - bad}/{len(res)} PASS")
     if a.json: Path(a.json).write_text(json.dumps({"elf": ELF, "results": res}, indent=1, default=str) + "\n")
