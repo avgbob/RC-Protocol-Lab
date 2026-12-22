@@ -5,8 +5,8 @@ import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fwctl import FW, fields, frame, VARIANT  # noqa: E402
-FW_ID = {"c3x": "p51r2c3x", "c4": "p51r2c4"}.get(VARIANT, "p51r2c2")
-C4 = VARIANT == "c4"   # USBCTL3: CONTROL_PROTOCOL.md §3.2 changes four expectations below, each marked "c4"
+FW_ID = {"c3x": "p51r2c3x", "c4": "p51r2c4", "c4r3": "p51r2c4r3"}.get(VARIANT, "p51r2c2")
+C4 = VARIANT in ("c4", "c4r3")   # USBCTL3: CONTROL_PROTOCOL.md §3.2 changes four expectations below, each marked "c4"
 
 PRE = "PMRF"
 
@@ -345,7 +345,7 @@ class Vectors(unittest.TestCase):
         if VARIANT == "c3x":
             got, want = norm(got), norm(want)
         if C4:   # c4 replies differ from the c2 fixture only by identity and the STATUS stage field (§3.2.2)
-            got = norm(re.sub(r"fw=p51r2c4", "fw=p51r2c2", re.sub(r";stg=RX(--|\d\d)", "", got))); want = norm(want)
+            got = norm(re.sub(r"fw=p51r2c4(r3)?", "fw=p51r2c2", re.sub(r";stg=RX(--|\d\d)", "", got))); want = norm(want)
         self.assertEqual(json.loads(got), json.loads(want))
 
 

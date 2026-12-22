@@ -94,37 +94,152 @@ def record(b):
 
 
 # ====================================================================================================================
-# RA-01: replies of an earlier connection must not reach a later connection
+# RA-01: replies of an earlier connection (independent review U-2, reports/usbctl3-reviewer/0004-progress.md)
+#   Old commands carry seq >= 41000. Every byte the new host receives is logged and never cleared.
+#   Pass: (1) bus reset: 0 old bytes; (2) DTR only: the bytes before the new connection's first LF are none or exactly
+#   the packet loaded in the endpoint at the boundary, and the driver's ring is empty; (3) after that, no Z line with
+#   seq >= 41000 and every P line complete; (4) the new host's HELLO with a nonce is echoed within HELLO_PASSES passes
+#   and its replies arrive complete and in order; (5) 100 reopens with unread output: no stall, control revoked.
 # ====================================================================================================================
-def case_RA01a_reopen_host_not_reading():
-    """Host A: HELLO, STATUS, stops reading, closes. Host B opens: the old reply must not be accepted, and at most one
-    packet (<= 64 bytes) of output formatted before the boundary may precede B's own output, which starts with LF."""
-    r, b = drv(); r.send("1 HELLO"); r.send("2 ARM n1 60 PMRF")
-    b.rate = 0; b.host_write(frame("3 STATUS").encode() + b"\r\n"); r.run(3)
-    b.line_state(False); r.run(2)
-    stale = in_flight(b)
-    b.line_state(True); record(b)
-    s, acc, rej = new_host(r, b)
-    raw = bytes(b.raw_all)
-    check(stale <= STALE_MAX, "more than one packet of the dead connection's output still in flight at the boundary", stale=stale)
-    check(raw[stale:stale + 1] == b"\n", "the new connection's output does not start with LF right after the stale bytes", head=raw[:stale + 8])
-    check(s is not None, "no SESSION reply echoing the host nonce", raw=raw[:300])
-    check(all("arm=1" not in l and Radio.seq(l) != 3 for l in acc), "a reply of the dead connection was accepted", acc=acc)
-    return {"stale_bytes": stale, "session": s, "rejected": len(rej)}
+OLD = 41000
+HELLO_PASSES = 4
+STATES = ("ping", "status", "three", "log", "mixed")
+BOUNDARIES = ("dtr_fast", "dtr_absent", "reset")
 
 
-def case_RA01b_dead_host_after_hello():
-    """Host A sends HELLO and CAPS and dies without reading (as in the reviewer's host-library case). Host B's nonce
-    identifies its own SESSION: the accepted session is the one in force."""
-    r, b = drv(); r.send("1 HELLO")
-    b.rate = 0; b.host_write(frame("1 HELLO").encode() + b"\r\n" + frame("2 CAPS").encode() + b"\r\n"); r.run(4)
-    b.line_state(False); r.run(2); stale = in_flight(b); b.line_state(True); record(b)
-    s, acc, rej = new_host(r, b, hn="b0b0")
-    st = [l for l in r.send("2 STATUS") if Radio.code(l).startswith("STATUS")]
-    check(stale <= STALE_MAX, "stale output exceeds one packet", stale=stale)
-    check(s is not None, "no SESSION reply echoing the nonce")
-    check(st and Radio.field(st[-1], "s") == s, "the accepted session is not the session in force", s=s, status=st)
-    return {"stale_bytes": stale, "session": s, "rejected": [l[:40] for l in rej]}
+def _old_session(rate=64):
+    r, b = drv(rate); b.read_budget = None
+    r.send(f"{OLD} HELLO 01dd0001", passes=4); r.send(f"{OLD + 1} ARM n1 60 PMRF", passes=4)
+    return r, b
+
+
+def _pend(r, b, state):
+    """Produce the pending output of `state` (old session)."""
+    q = {"ping": ["PING"], "status": ["STATUS"], "three": ["PING", "CAPS", "STATUS"], "log": [], "mixed": ["STATUS", "PING"]}[state]
+    if state in ("log", "mixed"): r.radio("model", rx=0)                 # a radio restart: EPOCH/IDENT log records
+    if q: b.host_write(b"".join(frame(f"{OLD + 10 + i} {v}").encode() + b"\r\n" for i, v in enumerate(q)))
+
+
+def _boundary(r, b, kind):
+    """Apply the boundary between service calls; returns the packet loaded in the endpoint just before it."""
+    loaded = b.loaded_packet(); ring, _ = b.ring_state()
+    if kind == "dtr_fast": b.line_state(False); b.line_state(True)
+    elif kind == "dtr_absent": b.line_state(False); r.run(1); b.line_state(True)
+    else: b.bus_reset(); r.run(1); b.enumerate(); b.line_state(True)
+    return loaded, ring
+
+
+def _new_host(r, b, hn):
+    """The next host: logs every byte from now on (never cleared), HELLO with its nonce, then STATUS and PING."""
+    b.read_budget = None; b.rate = 64; b.raw_all = bytearray(); orig = DriverBoard.in_transaction
+    def it():
+        n0 = len(b.host_in); ok = orig(b); b.raw_all += b.host_in[n0:]; return ok
+    b.in_transaction = it
+    b.host_write(frame(f"1 HELLO {hn}").encode() + b"\r\n")
+    echoed = None
+    for k in range(1, HELLO_PASSES + 1):
+        r.pass_()
+        if f"SESSION;hn={hn}".encode() in bytes(b.raw_all): echoed = k; break
+    b.host_write(frame("2 STATUS").encode() + b"\r\n" + frame("3 PING").encode() + b"\r\n"); r.run(6)
+    return echoed
+
+
+def _judge(raw, loaded, ring, kind, hn, echoed):
+    """Conditions 1-4 on the bytes the new host received. Returns a list of violated conditions (empty = pass)."""
+    bad = []
+    if kind == "reset":
+        if not raw.startswith(b"\n"): bad.append(("1", raw[:40]))
+        pre = b""
+    else:
+        if ring: bad.append(("2-ring", ring))
+        pre = loaded if raw.startswith(loaded) and raw[len(loaded):len(loaded) + 1] == b"\n" else None
+        if pre is None: bad.append(("2", {"loaded": loaded, "head": raw[:len(loaded) + 8]}))
+        pre = pre or b""
+    after = raw[len(pre):]
+    lines = [l.decode("latin-1").strip("\r") for l in after.split(b"\n")]
+    for l in lines:
+        if l.startswith("Z,") and l.count(",") >= 3:
+            try:
+                if Radio.seq(l) >= OLD: bad.append(("3", l[:60]))
+            except ValueError: bad.append(("3-malformed", l[:60]))
+        if l.startswith("P,") and not cs_ok(l): bad.append(("3-P", l[:60]))
+    mine = [l for l in lines if l.startswith("Z,") and cs_ok(l) and Radio.field(l, "s") is not None]
+    s, acc, rej = host_rule(after, hn)
+    if echoed is None or s is None: bad.append(("4-echo", echoed))
+    else:
+        seqs = [Radio.seq(l) for l in acc]
+        if seqs[:3] != [1, 2, 3]: bad.append(("4-order", seqs[:6]))
+    return bad
+
+
+def _combo(state, stop_after, kind, base=None):
+    r, b = _old_session()
+    _pend(r, b, state); b.read_budget = stop_after; r.run(6)
+    loaded, ring = _boundary(r, b, kind)
+    hn = f"{abs(hash((state, stop_after, kind))) & 0xFFFFFFFF:08x}"
+    echoed = _new_host(r, b, hn)
+    return _judge(bytes(b.raw_all), loaded, ring, kind, hn, echoed), loaded
+
+
+def case_RA01a_states_and_boundaries():
+    """Every pending-output state x host stops after 0/1/2 packets x DTR fast / DTR with absence / bus reset."""
+    fails = []; n = 0; loaded_max = 0
+    for state in STATES:
+        for stop_after in (0, 1, 2):
+            for kind in BOUNDARIES:
+                bad, loaded = _combo(state, stop_after, kind); n += 1; loaded_max = max(loaded_max, len(loaded))
+                if bad: fails.append({"state": state, "stop_after": stop_after, "boundary": kind, "violated": bad[:3]})
+    check(not fails, f"{len(fails)} of {n} combinations violate U-2", first=fails[:4])
+    return {"combinations": n, "largest_loaded_packet": loaded_max}
+
+
+def _sweep(kind):
+    """Interrupt sweep inside the service calls that hand old output to the driver (state `three`, host reading):
+    every instruction from 60 before the first driver instruction to 60 after the last, every 10th elsewhere."""
+    rng = _driver_ranges()
+    r, b = _old_session(); _pend(r, b, "three"); plan = []
+    for c in range(14):
+        hits = []; idx = {"n": 0}
+        def tr(addr, hits=hits, idx=idx):
+            idx["n"] += 1
+            if any(lo <= addr < lo + n for lo, n in rng.values()): hits.append(idx["n"])
+            return False
+        b.deliver(); b.pending_irq.append((tr, lambda: None, "trace")); n = b.call("p51_service()"); b.pending_irq.clear(); r.collect()
+        if hits:
+            dense = set(range(max(1, min(hits) - 60), max(hits) + 61))
+            plan.append((c, sorted(dense | set(range(1, n + 2, 10)))))
+        if len(plan) >= 3: break
+    check(plan, "no service call handed output to the driver (set-up)")
+    r, b = _old_session(); _pend(r, b, "three"); done = 0; fails = []; fired = 0; total = 0
+    for c, positions in plan:
+        while done < c: b.deliver(); b.call("p51_service()"); r.collect(); done += 1
+        b.deliver(); snap = snapshot(r)
+        for k in positions:
+            restore(r, snap); total += 1
+            st = {"n": 0}
+            def at(j, st=st):
+                def pr(addr):
+                    st["n"] += 1; return st["n"] >= j
+                return pr
+            if kind == "reset":
+                b.inject_reset_at_instr(k, f"reset@{c}.{k}"); b.call("p51_service()")
+                ok = len(b.fired) == 1; b.pending_irq.clear()
+                loaded, ring = b"", 0
+                r.run(1); b.enumerate(); b.line_state(True)
+            else:
+                b.pending_irq.append((at(k), lambda: b._line_state_effect(False), "fall"))
+                b.pending_irq.append((at(k + 1), lambda: b._line_state_effect(True), "rise"))
+                b.call("p51_service()"); ok = len(b.fired) == 2; b.pending_irq.clear()
+                loaded, ring = b.loaded_packet(), b.ring_state()[0]     # what the endpoint holds once the call ends
+            fired += ok
+            hn = f"{(c << 20 | k) & 0xFFFFFFFF:08x}"
+            echoed = _new_host(r, b, hn)
+            bad = _judge(bytes(b.raw_all), loaded, ring, "reset" if kind == "reset" else "dtr", hn, echoed)
+            if bad: fails.append({"call": c, "k": k, "violated": bad[:2]})
+        restore(r, snap); b.call("p51_service()"); r.collect(); done += 1
+    check(fired == total, "an injected interrupt did not fire", fired=fired, total=total)
+    check(not fails, f"{len(fails)} of {total} interrupt positions violate U-2", first=fails[:3])
+    return {"positions": total, "calls": [c for c, _ in plan]}
 
 
 def _driver_ranges():
@@ -136,81 +251,29 @@ def _driver_ranges():
     return sizes
 
 
-def _verbs_setup():
-    """HELLO, ARM, then VERBS written; returns (radio, board, index of the service call that hands VERBS' reply to
-    the driver, counted from the first call after the write). The host reads between calls, as deliver() does."""
-    r, b = drv(); r.send("1 HELLO"); r.send("2 ARM n1 60 PMRF"); r.run(2)
-    b.host_write(frame("3 VERBS").encode() + b"\r\n")
-    return r, b
+def case_RA01b_sweep_dtr():
+    return _sweep("dtr")
 
 
-def case_RA01c_reset_inside_send():
-    """A bus reset taken at every instruction position inside the driver's copy (usb_cdcacm_tx, vcomDataTxCb) of each
-    service call that hands VERBS' reply to libmaple, and at a stride of 8 elsewhere in those calls. Afterwards no
-    byte formatted before the reset may reach the next host (usbReset empties the driver; the image must not refill
-    it), and the next host's own output starts with LF."""
-    rng = _driver_ranges()
-    # probe: which calls reach the driver's copy, and where inside them
-    r, b = _verbs_setup(); plan = []
-    for c in range(12):
-        hits = []; idx = {"n": 0}
-        def tr(addr, hits=hits, idx=idx):
-            idx["n"] += 1
-            if any(lo <= addr < lo + n for lo, n in rng.values()): hits.append(idx["n"])
-            return False
-        b.deliver(); b.pending_irq.append((tr, lambda: None, "trace")); n = b.call("p51_service()"); b.pending_irq.clear(); r.collect()
-        if hits: plan.append((c, sorted(set(hits) | set(range(1, n + 2, 8)))))
-        if any("VERBS;" in l for l in r.lines): break
-    check(plan, "no service call handed the reply to the driver (test set-up)")
-    leaks = []; nonce = []; fired = 0; total = 0
-    r, b = _verbs_setup(); done = 0
-    for c, positions in plan:
-        while done < c: b.deliver(); b.call("p51_service()"); r.collect(); done += 1
-        b.deliver(); snap = snapshot(r)                       # the state right before call c
-        for k in positions:
-            total += 1
-            restore(r, snap)
-            b.inject_reset_at_instr(k, f"reset@{c}.{k}"); b.call("p51_service()")
-            fired += bool(b.fired); b.pending_irq.clear(); b.host_in.clear()     # what the OLD host held is not the new host's
-            b.enumerate(); b.line_state(True); record(b)
-            s, acc, rej = new_host(r, b, hn="c0de")
-            raw = bytes(b.raw_all)
-            old = [l for l in raw.split(b"\n") if b"VERBS;" in l or b"ARMED" in l or b",s=1," in l]
-            if old or not raw.startswith(b"\n"): leaks.append({"call": c, "k": k, "old": [o[:60] for o in old], "head": raw[:20]})
-            if s is None: nonce.append(k)
-        restore(r, snap); b.call("p51_service()"); r.collect(); done += 1    # continue the unperturbed run
-    check(fired == total, "an injected reset did not fire", fired=fired, total=total)
-    check(not leaks, f"output formatted before a bus reset reached the next host at {len(leaks)} of {total} positions", example=leaks[:2])
-    check(not nonce, f"no SESSION reply echoing the nonce at {len(nonce)} positions")
-    return {"positions": total, "calls_reaching_driver": [c for c, _ in plan], "inside_copy": sum(len(p) for _, p in plan)}
+def case_RA01c_sweep_reset():
+    return _sweep("reset")
 
 
-def case_RA01d_boundary_between_format_and_send():
-    """DTR fall and rise as interrupts at every position of the call that hands the reply over: a reply formatted for
-    the earlier generation is never handed over afterwards beyond the one-packet bound, and is never accepted."""
-    probe_r, probe_b = drv(); probe_r.send("1 HELLO")
-    probe_b.host_write(frame("2 STATUS").encode() + b"\r\n"); probe_b.deliver(); probe_b.call("p51_service()")
-    n = probe_b.call("p51_service()")
-    bad = []
-    for k in range(1, n + 2, max(1, n // 60)):
-        r, b = drv(); r.send("1 HELLO")
-        b.host_write(frame("2 STATUS").encode() + b"\r\n"); b.deliver(); b.call("p51_service()")
-        st = {"n": 0}
-        def at(j):
-            def p(addr):
-                st["n"] += 1; return st["n"] >= j
-            return p
-        b.rate = 0
-        b.pending_irq.append((at(k), lambda: b._line_state_effect(False), "fall"))
-        b.pending_irq.append((at(k + 1), lambda: b._line_state_effect(True), "rise"))
-        b.call("p51_service()"); b.pending_irq.clear()
-        stale = in_flight(b)
-        r.run(2); stale = max(stale, in_flight(b) if b.stat_tx() == 3 and stale else stale)
-        record(b); s, acc, rej = new_host(r, b, hn="d00d")
-        if stale > STALE_MAX or s is None or any(Radio.seq(l) == 2 for l in acc):
-            bad.append({"k": k, "stale": stale, "session": s})
-    check(not bad, "a reply formatted before the boundary crossed it beyond the bound or was accepted", bad=bad[:3])
-    return {"positions": len(range(1, n + 2, max(1, n // 60)))}
+def case_RA01d_reopen_100():
+    """Condition 5: 100 reopens in a row, each with unread output: no stall, control revoked each time."""
+    r, b = drv(); stalls = []; armed_after = []
+    for i in range(100):
+        hn = f"{0xA0000000 + i:08x}"
+        echoed = _new_host(r, b, hn)
+        out = [l for l in r.lines if Radio.code(l).startswith("STATUS")]
+        if echoed is None: stalls.append(i)
+        if out and Radio.field(out[-1], "s") and "arm=1" in Radio.code(out[-1]): armed_after.append(i)
+        r.send(f"{OLD + 2 * i} ARM n1 60 PMRF", passes=3)
+        b.read_budget = 0; b.host_write(b"".join(frame(f"{OLD + 2 * i + 1} STATUS").encode() + b"\r\n" for _ in range(1))); r.run(3)
+        b.line_state(False); b.line_state(True)
+    check(not stalls, "a new connection's HELLO went unanswered", reopens=stalls[:5])
+    check(not armed_after, "control survived a reopen", reopens=armed_after[:5])
+    return {"reopens": 100}
 
 
 def case_RA01e_hello_nonce():
@@ -225,19 +288,69 @@ def case_RA01e_hello_nonce():
     return out
 
 
-def case_RA01f_reading_host_toggles():
-    """A host that reads normally while STATUS traffic runs closes and reopens five times: every connection accepts
-    only its own replies and the stale bound holds at each boundary."""
-    r, b = drv(); worst = 0
-    for i in range(5):
-        hn = f"a{i}"; record(b)
-        r.send(f"{10 * i + 1} HELLO {hn}", passes=6)
-        b.host_write(b"".join(frame(f"{10 * i + j} STATUS").encode() + b"\r\n" for j in range(2, 6))); r.run(1)
-        s, acc, rej = host_rule(b.raw_all, hn)
-        check(s is not None and all(Radio.field(l, "s") == s for l in acc), "a connection accepted another session's reply", i=i)
-        b.line_state(False); r.run(1); worst = max(worst, in_flight(b)); b.line_state(True)
-    check(worst <= STALE_MAX, "stale bound exceeded", worst=worst)
-    return {"worst_stale": worst}
+class EmuTransport:
+    """p51ctl_link transport over the emulated module: each read() is one idle pass."""
+    def __init__(self, r, b, edit=None):
+        self.r, self.b, self.edit = r, b, edit; b.read_budget = None; b.rate = 64
+    def now(self): return self.r.t / 1000
+    def idle(self): pass
+    def write(self, data): self.b.host_write(bytes(data))
+    def read(self):
+        n0 = len(self.b.host_in); self.r.pass_()
+        out = bytes(self.b.host_in[n0:]); del self.b.host_in[n0:]
+        return self.edit(out) if self.edit else out
+
+
+def _link_module(path=None):
+    import importlib.util
+    path = path or str(LAB / "hopdiag-ng/host/p51ctl_link.py")
+    spec = importlib.util.spec_from_file_location(f"p51ctl_link_{abs(hash(path))}", path); m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = m; spec.loader.exec_module(m); return m
+
+
+def case_RA01f_host_library():
+    """Host part of U-2 with hopdiag-ng/host/p51ctl_link.py (or P51CTL_LINK=<file>): in every state and boundary the
+    accepted session is the one in force and no old reply or REVOKED notice reaches the caller; an injected old
+    SESSION (valid checksum, same seq, other nonce) is rejected; with no nonce echoed, open() fails."""
+    L = _link_module(os.environ.get("P51CTL_LINK")); fails = []; n = 0
+    fw = "p51r2c4r3"
+    for state in STATES:
+        for kind in BOUNDARIES:
+            r, b = _old_session(); _pend(r, b, state); b.read_budget = 1; r.run(6); _boundary(r, b, kind)
+            k = L.Link(EmuTransport(r, b), expect_fw=fw); n += 1
+            try:
+                o = k.open(); st = k.status()
+                old = [x for x in k.replies + k.revocations if x.seq >= OLD or x.session != o["session"]]
+                if st is None or st.get("session") != o["session"] or old or st.get("arm"):
+                    fails.append({"state": state, "boundary": kind, "session": o["session"], "status": st and st.get("session"),
+                                  "old": [x.code for x in old][:3]})
+            except Exception as e:
+                fails.append({"state": state, "boundary": kind, "error": repr(e)[:120]})
+    # an injected old SESSION, valid checksum, same seq as the new host's HELLO, another nonce, arriving first
+    r, b = drv()
+    t = EmuTransport(r, b); real = t.write; done = {"x": False}
+    def write(data):
+        if b"HELLO" in data and not done["x"]:
+            done["x"] = True
+            seq = int(bytes(data).split(b"HELLO")[0].split()[-1])
+            body = f"Z,{seq},OK,SESSION;hn=0badc0de,fw={fw},exp=RX00,cfg=fb75353a,s=9,e=1"
+            x = 0
+            for c in body.encode(): x ^= c
+            b.host_in += f"{body}*{x:02X}\n".encode()
+        real(data)
+    t.write = write
+    k = L.Link(t, expect_fw=fw)
+    try:
+        o = k.open()
+        if o["session"] == 9: fails.append({"injected_old_session": "accepted"})
+    except Exception as e: fails.append({"injected_old_session": repr(e)[:120]})
+    # no nonce echoed: the transport strips ';hn=...' from SESSION replies
+    import re
+    r, b = drv(); k = L.Link(EmuTransport(r, b, edit=lambda d: re.sub(rb";hn=[0-9A-Fa-f]+", b"", d)), expect_fw=fw); k.timeout = 0.3
+    try: k.open(); fails.append({"no_echo": "open() succeeded"})
+    except Exception: pass
+    check(not fails, f"host library: {len(fails)} failure(s)", first=fails[:4])
+    return {"combinations": n}
 
 
 # ====================================================================================================================
@@ -291,18 +404,23 @@ def case_RA02d_reviewer_repro():
     return out
 
 
-def case_RA02e_continuous_crlf():
-    """A new CRLF line before every service call after APPLY (B5_continuous with CRLF)."""
-    r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
-    b.host_write(frame(f"9 APPLY {h}").encode() + b"\r\n"); seq = [100]
-    def between(i):
-        seq[0] += 1; b.host_write(frame(f"{seq[0]} STATUS").encode() + b"\r\n")
-    first = None
-    for p in range(1, 9):
-        r.pass_(between=between)
-        if r.restarts > r0 and first is None: first = p
-    check(first == 2, "continuous CRLF input postponed release", restart_pass=first)
-    return {"restart_pass": first}
+def case_RA02e_continuous():
+    """A new line before EVERY service call, the first one already in the ring when APPLY executes (so it is part of
+    the snapshot). LF: that line is read in the next call, release, restart at pass 2. CRLF: its final LF is the
+    snapshot's last byte and is read one poll later, restart at pass 3. Neither depends on the input after it."""
+    got = {}
+    for name, end in (("LF", b"\n"), ("CRLF", b"\r\n")):
+        r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
+        b.host_write(frame(f"9 APPLY {h}").encode() + end); seq = [100]
+        def between(i, b=b, end=end):
+            seq[0] += 1; b.host_write(frame(f"{seq[0]} STATUS").encode() + end)
+        first = None
+        for p_ in range(1, 9):
+            r.pass_(between=between)
+            if r.restarts > r0 and first is None: first = p_
+        got[name] = first
+    check(got == {"LF": 2, "CRLF": 3}, "continuous input: restart pass", got=got)
+    return got
 
 
 def case_RA02f_partial_line_inside_snapshot():
@@ -315,34 +433,38 @@ def case_RA02f_partial_line_inside_snapshot():
     return {"restarts_after_line_end": r.restarts - r0}
 
 
-def case_RA02g_stop_outcomes_preserved():
-    """STOP outcomes must not weaken: STOP in the snapshot (whole or split) cancels with 0 restarts, with every line
-    end; a STOP already present after the snapshot when its last byte is read is still processed first (CRLF: 0);
-    a STOP that arrives after release gives apply + revert (2)."""
-    out = {}
-    for name, end in (("LF", b"\n"), ("CRLF", b"\r\n")):
-        r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
-        b.host_write(frame(f"9 APPLY {h}").encode() + end + frame("10 STOP").encode() + end); r.run(6)
-        out[f"in_snapshot_{name}"] = r.restarts - r0
-        r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
-        s = frame("10 STOP").encode() + end
-        b.host_write(frame(f"9 APPLY {h}").encode() + end + s[:4]); r.run(2); b.host_write(s[4:]); r.run(6)
-        out[f"split_in_snapshot_{name}"] = r.restarts - r0
+def _outcome(verb, where, end):
+    """Control restarts caused by APPLY (preset RX04 over EdgeTX RX00) followed by `verb`:
+    in_snapshot: same write as APPLY; split: same write, the verb's line completed in a later write;
+    next_call: arrives after the service call that executed APPLY, before the next one of the same idle pass, i.e.
+               before the commit point (with CRLF it is read in the same poll as the snapshot's final LF);
+    later_poll: arrives after the restart was committed."""
     r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
-    b.host_write(frame(f"9 APPLY {h}").encode() + b"\r\n")
-    r.pass_(between=lambda i: b.host_write(frame("10 STOP").encode() + b"\r\n") if i == 1 else None); r.run(6)
-    out["later_packet_CRLF"] = r.restarts - r0
-    r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
-    b.host_write(frame(f"9 APPLY {h}").encode() + b"\n")
-    r.pass_(between=lambda i: b.host_write(frame("10 STOP").encode() + b"\n") if i == 1 else None); r.run(6)
-    out["later_packet_LF"] = r.restarts - r0
-    r, b = stub(); h = r.handshake(preset="RX04"); r0 = r.restarts
-    b.host_write(frame(f"9 APPLY {h}").encode() + b"\r\n"); r.run(3); b.host_write(frame("10 STOP").encode() + b"\r\n"); r.run(4)
-    out["after_commit"] = r.restarts - r0
-    exp = {"in_snapshot_LF": 0, "split_in_snapshot_LF": 0, "in_snapshot_CRLF": 0, "split_in_snapshot_CRLF": 0,
-           "later_packet_CRLF": 0, "later_packet_LF": 2, "after_commit": 2}
-    check(out == exp, "STOP outcome changed", got=out)
-    return out
+    ap = frame(f"9 APPLY {h}").encode() + end; vl = frame(f"10 {verb}").encode() + end
+    if where == "in_snapshot": b.host_write(ap + vl); r.run(6)
+    elif where == "split": b.host_write(ap + vl[:4]); r.run(2); b.host_write(vl[4:]); r.run(6)
+    elif where == "next_call": b.host_write(ap); r.pass_(between=lambda i: b.host_write(vl) if i == 1 else None); r.run(6)
+    else: b.host_write(ap); r.run(3); b.host_write(vl); r.run(4)
+    return r.restarts - r0
+
+
+def case_RA02g_line_after_snapshot_outcomes():
+    """P-2 (V-02): exact restarts for STOP, DISARM, HELLO and an ordinary line (STATUS) in each position, LF and CRLF.
+    A revocation read before the commit point cancels with 0 restarts, whatever the line end: in the snapshot, split
+    across writes, or in the next service call. With CRLF that call reads it in the same poll as the snapshot's final
+    LF, before release (as c4 r2 did); with LF release already happened in APPLY's own call, and the glue withdraws the
+    flag it raised (§3.2.2 table). After the commit point: apply + revert, 2. An ordinary line never changes the
+    outcome: 1."""
+    exp = {}
+    for v in ("STOP", "DISARM", "HELLO"):
+        for e in ("LF", "CRLF"):
+            exp[(v, "in_snapshot", e)] = 0; exp[(v, "split", e)] = 0; exp[(v, "next_call", e)] = 0; exp[(v, "later_poll", e)] = 2
+    for w in ("in_snapshot", "split", "next_call", "later_poll"):
+        for e in ("LF", "CRLF"): exp[("STATUS", w, e)] = 1
+    got = {k: _outcome(k[0], k[1], b"\n" if k[2] == "LF" else b"\r\n") for k in exp}
+    diff = {"/".join(k): (got[k], exp[k]) for k in exp if got[k] != exp[k]}
+    check(not diff, "restart count differs (got, expected)", diff=diff)
+    return {"cases": len(exp)}
 
 
 CASES = {k: v for k, v in globals().items() if k.startswith("case_")}

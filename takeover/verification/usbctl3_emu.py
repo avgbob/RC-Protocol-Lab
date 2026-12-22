@@ -87,6 +87,9 @@ class Board:
         self.rx_calls = 0
         self.u.hook_add(UC_HOOK_CODE, self._code)
         self.ms = 1000; self.set_ms(1000)
+        # USB EP1R reads as an idle IN endpoint (STAT_TX = NAK, no CTR_TX): usb_cdcacm_tx is stubbed in this model,
+        # so the driver is always idle; c4 r3 checks the register before every hand-over (DriverBoard runs the real one)
+        self.u.mem_write(0x40005C04, struct.pack("<I", 0x0021))
         self.req_addr = 0x2000FF00                               # scratch byte for the hook's `req` argument
         self.hook_iface = self.sym.get("p51ctl_iface_hook(unsigned int, void*)")
         self.hook_reset = self.sym.get("__wrap_SetDeviceAddress")
@@ -97,13 +100,30 @@ class Board:
             for r, v in zip(SAVE, self.irq_ctx): uc.reg_write(r, v)
             self.irq_ctx = None
             if getattr(self, "_post_reset", False):      # usbReset empties the rings after SetDeviceAddress(0) returns
-                self._post_reset = False; self.ring.clear(); self.txring.clear(); self.configured = False
+                self._post_reset = False; self.ring.clear(); self.txring.clear(); self.configured = False; self.rx_nak = False
             return
         self.count += 1
+        it_now = getattr(self, "it_left", 0)                     # instructions of an IT block still to run, this one included
+        if it_now: self.it_left = it_now - 1
         if size == 2:
             hw = struct.unpack("<H", uc.mem_read(addr, 2))[0]
             if hw == 0xB672: self.primask = 1
             elif hw == 0xB662: self.primask = 0
+            elif hw & 0xFF00 == 0xBF00 and hw & 0x000F:      # IT: 4 - (trailing zeros of the mask) conditional instructions
+                m = hw & 0xF; self.it_left = 4 - ((m & -m).bit_length() - 1)
+        # An interrupt is not injected at an instruction inside an IT block: unicorn keeps the IT state outside CPSR,
+        # so a handler entered there would run conditionally. It is taken at the first instruction after the block
+        # (at most 4 instructions later); the hardware would take it inside and restore the IT state on return.
+        if self.pending_irq and self.irq_ctx is None and it_now:     # this instruction is inside the block
+            for item in self.pending_irq:
+                pred = item[0]
+                if not getattr(pred, "ready", False) and pred(addr): pred.ready = True
+            hit = self.stub.get(addr)
+            if hit:
+                name, f = hit
+                uc.reg_write(UC_ARM_REG_R0, f(uc) & 0xFFFFFFFF)
+                uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+            return
         if self.pending_irq and self.irq_ctx is None:
             # predicates see every instruction (masked or not); a ready interrupt is taken at the first unmasked one,
             # as the NVIC holds a pending interrupt until PRIMASK clears
@@ -137,7 +157,9 @@ class Board:
     def _rx(self, uc):
         self.rx_calls += 1
         p, n = uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R1)
-        k = min(n, len(self.ring)); uc.mem_write(p, bytes(self.ring[:k])); del self.ring[:k]; return k
+        k = min(n, len(self.ring)); uc.mem_write(p, bytes(self.ring[:k])); del self.ring[:k]
+        if len(self.ring) <= 64: self.rx_nak = False      # usb_cdcacm_rx (cdc:474-477): re-enabled at <= 64 unread
+        return k
 
     def _avail(self, uc): return len(self.ring)
     def _bool(self, uc): return 1 if (self.connected and self.configured and self.dtr) else 0
@@ -178,8 +200,9 @@ class Board:
     def deliver(self, max_packets=8):
         """USB frames between two loop calls: OUT packets enter the ring while the endpoint is VALID."""
         k = 0
-        while self.host_q and k < max_packets and self.connected and self.configured and len(self.ring) <= NAK_AT:
+        while self.host_q and k < max_packets and self.connected and self.configured and not getattr(self, "rx_nak", False):
             self.ring += self.host_q.pop(0); k += 1
+            if len(self.ring) >= RX_RING - PKT: self.rx_nak = True   # vcomDataRxCb (cdc:626-630): VALID only while < 192
         if self.tx_model == "ring" and self.connected and self.configured:
             take = min(self.rate, len(self.txring)); self.host_in += self.txring[:take]; del self.txring[:take]
 
@@ -196,7 +219,7 @@ class Board:
     def _bus_reset_effect(self):
         fn = (self.hook_reset, 0, 0) if self.hook_reset else None
         if fn: self.run_isr(*fn)                    # SetDeviceAddress(0) runs before the ring is emptied (cdc:705-710)
-        self.ring.clear(); self.txring.clear(); self.configured = False
+        self.ring.clear(); self.txring.clear(); self.configured = False; self.rx_nak = False
         return None
 
     def bus_reset(self):

@@ -107,7 +107,7 @@ static uint8_t p51_a1_unobserved;
 // preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
-#define P51CTL_FW_ID "p51r2c4"   // USBCTL3 (c4 r3; r2 1fa0363e rejected for RA-01/RA-02; r1 23c1b078 raised a revert during a radio bind): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
+#define P51CTL_FW_ID "p51r2c4r3"   // USBCTL3 (c4 r3; r2 1fa0363e rejected for RA-01/RA-02; r1 23c1b078 raised a revert during a radio bind): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
                                  // bus-reset boundary (R-02/R-03), autobind refusal and radio-owned restarts (R-04).
                                  // CANDIDATE, HARDWARE-UNVALIDATED: hopdiag-usb-audit/CONTROL_PROTOCOL.md §3.2
 // ---- c3x: USB connection latch (takeover/verification/RECONNECT_LATCH_C3X.md) --------------------------------------
@@ -157,17 +157,23 @@ static uint32_t p51ctl_usb_generation() { return p51ctl_gen; }
 // c4 r3 (RA-01): the only way bytes reach libmaple's transmit path. libmaple keeps a 256-byte static ring plus the IN
 // endpoint packet and clears both only in usbReset(); nothing reachable from the sketch can recall them at a DTR
 // boundary. So bytes are handed over only (a) for the connection generation they were formatted for, (b) when the ring
-// is empty and no data packet is in flight: at most one packet (<= 64 bytes) of output can ever be outstanding, which
+// is empty and the IN endpoint is idle: at most one packet (<= 64 bytes) of output can ever be outstanding, which
 // bounds what an earlier connection can leave behind (CONTROL_PROTOCOL.md §3.2.5). Interrupts are masked across the
 // check and usb_cdcacm_tx(): a bus reset or DTR change can no longer interleave with the copy, whose saved head index
 // would otherwise be written back over usbReset()'s zeroed indices (reviewer case RA-01c, upstream race).
 static uint32_t p51_log_gen;    // c4 r3: the connection generation the logger's current line belongs to (c3x r5 check)
 extern "C" uint16 usb_cdcacm_get_pending(void);
 extern "C" uint8 usb_cdcacm_is_transmitting(void);
+// The driver is idle (its `transmitting` = -1, which libmaple does not expose) exactly when the IN endpoint is NAK with
+// no completion pending: a data packet or the zero-length packet after it is VALID until sent, and CTR_TX stays set
+// until the completion callback has run. Only then does usb_cdcacm_tx() move the bytes straight into the endpoint
+// (vcomDataTxCb), so the ring never holds them: the one packet loaded in the endpoint is all that can be outstanding.
+#define P51_EP1R (*(volatile uint32_t *)0x40005C04u)      // USB EP1R (RM0008 23.5.2): CTR_TX bit 7, STAT_TX bits 5:4
+static bool p51_usb_idle() { const uint32_t r = P51_EP1R; return !(r & 0x80u) && ((r >> 4) & 3u) == 2u; }
 static uint32_t p51_usb_send(uint32_t gen, const uint8_t *p, uint32_t n)
 {	uint32_t sent = 0;
 	noInterrupts();
-	if(gen == p51ctl_gen && usb_cdcacm_get_pending() == 0 && !usb_cdcacm_is_transmitting()) sent = usb_cdcacm_tx(p, n);
+	if(gen == p51ctl_gen && usb_cdcacm_get_pending() == 0 && !usb_cdcacm_is_transmitting() && p51_usb_idle()) sent = usb_cdcacm_tx(p, n);
 	interrupts();
 	return sent; }
 // r3: the loop saw no host (DTR low, or not configured: a USB bus reset, which clears the ring but not the stored DTR

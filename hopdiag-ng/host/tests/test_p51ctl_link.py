@@ -281,7 +281,24 @@ class C2Host(unittest.TestCase):
             real(data)
         t.write = lossy
         self.assertEqual(k.open()["fw"], L.ACCEPTED_FW)
-        self.assertEqual(k.journal.getvalue().count(" HELLO*"), 2)
+        import re
+        self.assertEqual(len(re.findall(r" HELLO [0-9a-f]{8}\*", k.journal.getvalue())), 2)   # c4 r3: HELLO carries a nonce
+
+    def test_open_refuses_a_stale_session_reply(self):
+        """RA-01 (c4 r3): a SESSION reply formatted for a dead connection arrives first, with the same seq. open()
+        takes only the SESSION that echoes its own nonce, and then accepts no reply of another session."""
+        k, t = self.link(); k.timeout = 0.5
+        real = t.write
+        def with_leftover(data):
+            if b"HELLO" in data and not getattr(t, "_leftover", False):
+                t._leftover = True
+                stale = L.frame("Z,1,OK,SESSION,fw=p51r2c4r3,exp=RX00,cfg=fb75353a,s=7,e=1")
+                t.pending += (stale + "\n").encode()               # already in flight before this host's reply
+            real(data)
+        t.write = with_leftover
+        o = k.open()
+        self.assertNotEqual(o["session"], 7)
+        self.assertGreaterEqual(k.stale_replies, 1)
 
     def test_replay_is_marked_and_state_fields_current(self):
         for name, make in devices():

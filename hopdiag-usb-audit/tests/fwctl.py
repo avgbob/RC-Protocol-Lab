@@ -10,6 +10,7 @@ ST = dict(armed=0, requested=1, pending=2, override=3, active=4, restart_req=5, 
 
 
 # FWCTL_VARIANT=c3x runs the same tests against the experimental c3x control core (fw/control3x-src);
+# FWCTL_VARIANT=c4r3: the c4 r3 corrective core (fw/control4r3-src) with the c4 harness glue.
 # FWCTL_VARIANT=c4 against the USBCTL3 candidate core (fw/control4-src), whose harness glue sends one chunk of at most
 # min(64, rate) bytes per service call like the firmware (G3: the host read rate is settable with FW.rate()).
 VARIANT = os.environ.get("FWCTL_VARIANT", "c2")
@@ -18,10 +19,11 @@ VARIANT = os.environ.get("FWCTL_VARIANT", "c2")
 def lib():
     global _lib
     if _lib is None:
-        c3x = VARIANT in ("c3x", "c4")
+        c3x = VARIANT in ("c3x", "c4", "c4r3")
         out = Path(tempfile.gettempdir()) / f"libp51ctl_{VARIANT}_{os.getpid()}.so"
-        src = {"c3x": "fw/control3x-src/Multiprotocol", "c4": "fw/control4-src/Multiprotocol"}.get(VARIANT, "fw/control-src/Multiprotocol")
-        flag = {"c3x": ["-DP51CTL_C3X"], "c4": ["-DP51CTL_C4"]}.get(VARIANT, [])
+        src = {"c3x": "fw/control3x-src/Multiprotocol", "c4": "fw/control4-src/Multiprotocol",
+               "c4r3": "fw/control4r3-src/Multiprotocol"}.get(VARIANT, "fw/control-src/Multiprotocol")
+        flag = {"c3x": ["-DP51CTL_C3X"], "c4": ["-DP51CTL_C4"], "c4r3": ["-DP51CTL_C4", "-DP51CTL_C4R3"]}.get(VARIANT, [])
         subprocess.run(["g++", "-O1", "-shared", "-fPIC", "-o", str(out), str(ROOT / "harness/p51ctl_harness.cpp"),
                         "-I", str(ROOT / src)] + flag, check=True)
         L = ctypes.CDLL(str(out))

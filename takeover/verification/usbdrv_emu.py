@@ -93,17 +93,29 @@ class DriverBoard(Board):
 
     def deliver(self, max_packets=8):
         k = 0
-        while self.host_q and k < max_packets and self.connected and self.configured and len(self.ring) <= 192:
+        while self.host_q and k < max_packets and self.connected and self.configured and not getattr(self, "rx_nak", False):
             self.ring += self.host_q.pop(0); k += 1
+            if len(self.ring) >= 192: self.rx_nak = True       # as Board.deliver (cdc:626-630, 474-477)
         # the host reads `rate` bytes' worth of IN transactions (rate 0: the host is not reading)
         if self.connected and self.configured and self.rate:
             for _ in range(max(1, self.rate // 64) * 2):        # a data packet and the ZLP that may follow it
+                bud = getattr(self, "read_budget", None)        # the host stops reading after this many more packets
+                if bud is not None and bud <= 0: break
                 if not self.in_transaction(): break
+                if bud is not None: self.read_budget = bud - 1
+
+    def loaded_packet(self):
+        """The packet loaded in the IN endpoint now (what the next IN token would take), or b''."""
+        if self.stat_tx() != STAT_VALID: return b""
+        bt = self._btable() + 8 * TX_EP
+        addr, cnt = self._pma16(bt), self._pma16(bt + 2) & 0x3FF
+        raw = self.u.mem_read(PMA + 2 * addr, 4 * ((cnt + 1) // 2))
+        return b"".join(bytes(raw[i:i + 2]) for i in range(0, len(raw), 4))[:cnt]
 
     # ---- bus reset: the compiled usbReset (which calls the image's SetDeviceAddress wrap) --------------------------
     def bus_reset(self):
         self.run_isr(self.isr_reset); self.reset_isrs += 1
-        self.ring.clear(); self.configured = False
+        self.ring.clear(); self.configured = False; self.rx_nak = False
 
     def inject_reset_at_instr(self, k, label="reset"):
         """A bus reset taken as an interrupt inside the current call after k instructions (PRIMASK honoured)."""

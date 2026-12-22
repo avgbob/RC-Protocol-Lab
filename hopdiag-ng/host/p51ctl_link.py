@@ -31,6 +31,9 @@ from pathlib import Path
 PROTO = 1
 ACCEPTED_FW = "p51r2c2"          # USBCTL2: IV-F001/F002/F003/F012 corrected
 SUPERSEDED_FW = {"p51r2c1": "USBCTL1 510b8ec1 is SUPERSEDED FOR HARDWARE (IV-F001..F003, IV-F012); flash USBCTL2"}
+# Images that cannot echo a HELLO nonce (CONTROL_PROTOCOL.md §3.2.4, c4 r3). With these a SESSION reply left by a dead
+# connection cannot be told from this host's own (finding RA-01); with every later image open() requires the echo.
+NO_NONCE_FW = frozenset({"p51r2c1", "p51r2c2", "p51r2c3x", "p51r2c4"})
 LINE_LIMIT = 512                  # module lines are short (< 160 B); longer means framing loss, counted as malformed
 IDEMPOTENT = frozenset({"PING", "STATUS", "CAPS", "VERBS"})
 CONFIRMATIONS = {"P": "propellers removed", "M": "motors disconnected", "R": "aircraft restrained or unpowered",
@@ -244,6 +247,10 @@ class Link:
     revocations: list = field(default_factory=list)
     bad_lines: int = 0
     other_lines: int = 0
+    session: int | None = None       # s= of the SESSION reply that echoed this host's nonce (c4 r3); None before open()
+    hello_nonce: str | None = None
+    unattributed: list = field(default_factory=list)   # Z lines not attributed to this connection (before the echo, other s=)
+    _opening: bool = False
     stale_replies: int = 0           # same-seq replies of the wrong kind (stale input executed after a reconnect)
     last_tx: float = -1e9
 
@@ -274,6 +281,13 @@ class Link:
             r = parse_reply(line)
             if r is None:
                 self.bad_lines += 1; self._log("bad", line); return
+            # c4 r3 (RA-01): while open() waits for the SESSION that echoes its nonce, only SESSION replies are kept
+            # (for open() to judge); nothing else is attributed to this connection. Afterwards a line of any other
+            # session is not attributed either: no reply, no revocation.
+            if self._opening and self.session is None and not r.code.startswith("SESSION"):
+                self.unattributed.append(r); self._log("unattributed", line); return
+            if self.session is not None and r.session != self.session:
+                self.unattributed.append(r); self.stale_replies += 1; self._log("stale", line); return
             if self.fw is not None and r.fw != self.fw:
                 self._log("bad", f"FW_CHANGED {self.fw}->{r.fw}")
                 raise FirmwareChanged(f"firmware identity changed from {self.fw} to {r.fw}")
@@ -281,6 +295,8 @@ class Link:
             if r.unsolicited:
                 self.revocations.append(r); self.armed = False; self._log("revoked", r.code)
         elif line.startswith("P,"):
+            if self._opening and self.session is None:
+                self._log("unattributed", line); return   # a log line before the echo may belong to a dead connection
             if checksum_ok(line):
                 self.p_lines.append(line)
                 if self.journal_log_lines:
@@ -319,6 +335,10 @@ class Link:
             self.pump(0)
             for i, r in enumerate(self.replies[n0:], n0):
                 if r.seq == seq:
+                    if self.session is not None and r.session != self.session:   # another connection's session
+                        if i not in seen:
+                            seen.add(i); self.stale_replies += 1; self._log("stale", f"seq {seq} s={r.session}: {r.code}")
+                        continue
                     if expect is None or expect(r):
                         return r
                     if i not in seen:
@@ -344,12 +364,14 @@ class Link:
         if len(body) > 63:
             raise ValueError("command line exceeds 63 characters")
         n0 = len(self.replies)
+        if verb == "HELLO":
+            self.session = None                  # HELLO starts a new session; its own reply sets it again
         for attempt in range(retries + 1):
             self._send(raw)                      # identical seq+text: the firmware replays, does not re-execute
             r = self._await(self.seq, n0, timeout, expect or EXPECT.get(verb))
             if r is not None:
                 if verb == "HELLO":
-                    self.fw = r.fw
+                    self.fw = r.fw; self.session = r.session
                 return r
         if verb not in IDEMPOTENT:
             self.uncertain = True
@@ -360,19 +382,36 @@ class Link:
     def open(self, hello_attempts=3):
         """Blank line, then HELLO (retried: HELLO is never blocked by duplicate memory and is safe to repeat), CAPS,
         VERBS. Required after every (re)connect before any other command (CONTROL_PROTOCOL.md §1). Never arms."""
-        self.verbs = frozenset()
+        self.verbs = frozenset(); self.session = None; self._opening = True
+        try:
+            return self._open(hello_attempts)
+        finally:
+            self._opening = False
+
+    def _open(self, hello_attempts):
         self.transport.write(b"\r\n"); self._log("tx", "<blank line: resynchronise framing>")
         h = None
+        import secrets
         for _ in range(hello_attempts):
-            h = self.command("HELLO", retries=0)
+            # c4 r3 (RA-01): a fresh nonce per attempt. Only the SESSION reply that echoes it is this host's own; a
+            # SESSION formatted for a dead connection (at most one USB packet can survive a DTR boundary) is stale.
+            # Images in NO_NONCE_FW answer plain SESSION and cannot give this guarantee.
+            hn = secrets.token_hex(4); self.hello_nonce = hn
+            legacy = self.expect_fw in NO_NONCE_FW     # the caller chose an image that cannot echo (RA-01 exposure)
+            h = self.command("HELLO", hn, retries=0,
+                             expect=lambda r, hn=hn, legacy=legacy: r.code == f"SESSION;hn={hn}" or (legacy and r.code == "SESSION" and r.fw in NO_NONCE_FW))
             if h is not None:
                 break
         if h is None:
-            raise ProtocolError("no reply to HELLO: not a protocol-1 module, or not connected")
+            raise ProtocolError("no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, "
+                                "or an image that cannot echo (pass expect_fw for it explicitly)")
+        k = self.replies.index(h)                # SESSION replies before ours were never this connection's
+        self.unattributed.extend(self.replies[:k]); del self.replies[:k]
         if h.fw in SUPERSEDED_FW:
             raise FirmwareSuperseded(f"{h.fw}: {SUPERSEDED_FW[h.fw]}")
         if self.expect_fw and h.fw != self.expect_fw:
             raise FirmwareChanged(f"expected firmware {self.expect_fw}, module reports {h.fw}")
+        self.session = h.session                 # from here on, a reply of any other session is stale
         c = self.command("CAPS")
         v = self.command("VERBS")
         last = v or c or h
