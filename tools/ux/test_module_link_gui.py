@@ -26,12 +26,12 @@ def app(d, env_extra):
 
 def main():
     import workbench as W
-    _, img = W.load_image("e2")
+    _, img = W.load_image("e3")
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         ex = json.loads((ROOT / "hopdiag-ng/app/stage_policy.example.json").read_text())
         plan = (ROOT / "hopdiag-ng/app" / ex["plan"]["path"]).read_bytes(); (d / "plan.json").write_bytes(plan)
-        rec = {"format": "rc-lab-authorization/1", "test": True, "issued_by": "test", "image_sha256": img["binary_sha256"], "fw": "p51r2e2",
+        rec = {"format": "rc-lab-authorization/1", "test": True, "issued_by": "test", "image_sha256": img["binary_sha256"], "fw": "p51r2e3",
                "session": {"id": "gui-test", "not_after_utc": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")},
                "plan": {"path": "plan.json", "sha256": hashlib.sha256(plan).hexdigest()}, "configurations": ["X1", "X2"], "bind_s": 7}
         (d / "record.json").write_text(json.dumps(rec))

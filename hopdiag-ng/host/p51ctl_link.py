@@ -37,7 +37,8 @@ SUPERSEDED_FW = {"p51r2c1": "USBCTL1 510b8ec1 is SUPERSEDED FOR HARDWARE (IV-F00
 # is not an acceptance: what may be flashed or used is decided elsewhere.
 KNOWN_FW = {"p51r2c1": "USBCTL1", "p51r2c2": "USBCTL2", "p51r2c3x": "USBCTL2 + connection latch (experimental)",
             "p51r2c4": "USBCTL3 c4 r2 (rejected: RA-01, RA-02)", "p51r2c4r3": "USBCTL3 c4 r3",
-            "p51r2e1": "Milestone E, first development image", "p51r2e2": "Milestone E rebuilt on c4 r3 (development)"}
+            "p51r2e1": "Milestone E, first development image", "p51r2e2": "Milestone E rebuilt on c4 r3 (development)",
+            "p51r2e3": "Milestone E on the accepted c4 r3, final build"}
 # Images that cannot echo a HELLO nonce (CONTROL_PROTOCOL.md §3.2.4, c4 r3). With these a SESSION reply left by a dead
 # connection cannot be told from this host's own (RA-01). open() accepts a plain SESSION only from the one image the
 # caller names in Link(legacy_fw=...), compared as a whole string ("p51r2c4" is a prefix of "p51r2c4r3"), and only if

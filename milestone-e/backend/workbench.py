@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Experiment Workbench backend, `emulated` mode (milestone-e/GUI_BACKEND_INTERFACE.md).
 
-The firmware is the COMPILED Milestone E image (default: the stored e1 development image,
-hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz; override with WORKBENCH_FIRMWARE_ELF=<elf or elf.xz>)
+The firmware is the COMPILED Milestone E image (default: the final e1, fw=p51r2e3,
+hopdiag-usb-audit/fw/images/milestone-e-e3/firmware.elf.xz; override with WORKBENCH_FIRMWARE_ELF=<elf or elf.xz>)
 executed in Unicorn by takeover/verification/usbctl3_emu.py, with the radio (Update_All/protocol_init) and the USB CDC
 boundary modelled. Nothing here is hardware: every response says `mode: "emulated"`, `hardware: false`, and names the
 image actually loaded (its SHA-256 is computed at load, never written into this code). `serial` is refused.
@@ -94,10 +94,14 @@ def atomic_write(path, text, exclusive=False):
         if tmp.exists():
             tmp.unlink()
 EVENTS = ("radio_tx_change", "radio_bind", "usb_loss", "lease_expiry")
-DEFAULT_IMAGE = ROOT / "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz"
+# G-9: the final e1 (fw=p51r2e3, accepted V-12) is the default image and the link's image. The development builds
+# stay selectable by name.
+DEFAULT_IMAGE = ROOT / "hopdiag-usb-audit/fw/images/milestone-e-e3/firmware.elf.xz"
+DEFAULT_IMAGE_NAME = "e3"
 # session/open {image}: the stored images a session may emulate, by name (no free paths). WORKBENCH_FIRMWARE_ELF
-# replaces the default; it is how a rebuilt e1 is loaded without a code change.
-IMAGES = {"e1": DEFAULT_IMAGE, "e2": ROOT / "hopdiag-usb-audit/fw/images/development/e2/firmware.elf.xz",
+# replaces the default; it is how a rebuilt image is loaded without a code change.
+IMAGES = {"e3": DEFAULT_IMAGE, "e1": ROOT / "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz",
+          "e2": ROOT / "hopdiag-usb-audit/fw/images/development/e2/firmware.elf.xz",
           "c4": ROOT / "hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz"}
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
 STEP_MS = 500
@@ -139,7 +143,7 @@ def load_image(name=None):
         out.write_bytes(elf_bytes)
     bins = sorted(src.parent.glob("*.bin"))
     prov = src.parent / "BENCH_PROVENANCE.json"
-    desc = {"name": name or ("env" if os.environ.get("WORKBENCH_FIRMWARE_ELF") else "e1"), "elf": str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else str(src),
+    desc = {"name": name or ("env" if os.environ.get("WORKBENCH_FIRMWARE_ELF") else DEFAULT_IMAGE_NAME), "elf": str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else str(src),
             "elf_sha256": sha256_bytes(elf_bytes),
             "binary": bins[0].name if bins else None, "binary_sha256": sha256_bytes(bins[0].read_bytes()) if bins else None,
             "provenance": json.loads(prov.read_text()) .get("label") if prov.is_file() else None}
@@ -333,7 +337,7 @@ class Workbench:
             raise Err(400, "FIXTURE_IS_GUI_SIDE", "fixture responses are the GUI's own conformance double (HDNG_WORKBENCH_FIXTURE=1)")
         elif mode != MODE:
             raise Err(400, "SYNTAX", "mode must be emulated or serial")
-        elf, image = load_image(body.get("image") or ("e2" if auth else None))   # the link uses the image that echoes the nonce
+        elf, image = load_image(body.get("image") or (DEFAULT_IMAGE_NAME if auth else None))   # G-9: the link's image is the final e1
         uses = self.root / "authorization_uses.json"
         if auth is not None:                                   # LK-01: all that needs no module, before the port is touched;
             try:                                               # a refusal here changes nothing (LK-06)
