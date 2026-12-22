@@ -1,0 +1,12 @@
+{
+ "_status": 403,
+ "api": "workbench/1",
+ "error": {
+  "code": "HARDWARE_NOT_AUTHORIZED",
+  "message": "serial mode is disabled until firmware acceptance and operator authorization",
+  "recoverable": false
+ },
+ "hardware": false,
+ "mode": "emulated",
+ "ok": false
+}

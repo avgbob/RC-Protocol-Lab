@@ -1,0 +1,88 @@
+{
+ "api": "workbench/1",
+ "capabilities": {
+  "candidates": {
+   "bind_window_max_s": 30,
+   "digest": "fnv1a32-effective-v1",
+   "fields": [
+    "id",
+    "a0",
+    "crc",
+    "row",
+    "ord",
+    "hop",
+    "a1",
+    "grid",
+    "lis",
+    "cold",
+    "rc"
+   ],
+   "readback": "CFG",
+   "schema": 1,
+   "supported": true
+  },
+  "control": {
+   "bind_window_max_s": 30,
+   "commit_point": "restart",
+   "lease_max_s": 120,
+   "link_ms": 2000,
+   "presets": "0-9",
+   "protocol": 1,
+   "verbs": [
+    "HELLO",
+    "PING",
+    "CAPS",
+    "VERBS",
+    "STATUS",
+    "CFG",
+    "STOP",
+    "ARM",
+    "RENEW",
+    "DISARM",
+    "SET",
+    "VALIDATE",
+    "APPLY"
+   ]
+  },
+  "format": "rc-lab-capabilities/1",
+  "generation": 1,
+  "instrument": {
+   "classification": "emulated compiled image; development, never flashed, not reviewed",
+   "firmware_sha256": "8b97eecd46dabc73df4370502408abcad891c3ef7a1a5c02e0705fcb30efdebe",
+   "fw": "p51r2e1",
+   "image": {
+    "binary": "P51_R2_E1_DEVELOPMENT_HW_UNVALIDATED_AETR.bin",
+    "binary_sha256": "8b97eecd46dabc73df4370502408abcad891c3ef7a1a5c02e0705fcb30efdebe",
+    "elf": "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz",
+    "elf_sha256": "cfef1505152f38b0e84d672e53b19af86a7215eb61f186183eca455d6e7ba3f0",
+    "name": "e1",
+    "provenance": "BENCH-ONLY, HARDWARE-UNVALIDATED"
+   },
+   "port": null,
+   "role": "primary",
+   "transport": "emulated"
+  },
+  "observation": {
+   "independent_rx": false,
+   "own_tx_log": true
+  },
+  "session_id": "em-3820-1",
+  "source": "emulated",
+  "supplementary": []
+ },
+ "generation": 1,
+ "hardware": false,
+ "image": {
+  "binary": "P51_R2_E1_DEVELOPMENT_HW_UNVALIDATED_AETR.bin",
+  "binary_sha256": "8b97eecd46dabc73df4370502408abcad891c3ef7a1a5c02e0705fcb30efdebe",
+  "elf": "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz",
+  "elf_sha256": "cfef1505152f38b0e84d672e53b19af86a7215eb61f186183eca455d6e7ba3f0",
+  "name": "e1",
+  "provenance": "BENCH-ONLY, HARDWARE-UNVALIDATED"
+ },
+ "mode": "emulated",
+ "note": "a new session believes no earlier configuration: CFG was read at open",
+ "ok": true,
+ "ownership": "radio",
+ "session_id": "em-3820-1"
+}

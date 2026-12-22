@@ -1,0 +1,53 @@
+{
+ "api": "workbench/1",
+ "basis_source": "emulated",
+ "bind": {
+  "context": null,
+  "requested_s": null
+ },
+ "candidate_hash": "65487b12",
+ "candidate_id": "ref-RX04",
+ "error": {
+  "code": "BIND_ACTIVE",
+  "message": "a bind is in progress (a computer-initiated bind lasts its window while the aircraft does not answer); retry after state.bind_until_host_ms",
+  "recoverable": true
+ },
+ "expected": {
+  "address": "55090013F1",
+  "bind_context": 0,
+  "digest": "7BC10945",
+  "hops": [
+   21,
+   52,
+   36,
+   68
+  ],
+  "src": "CU"
+ },
+ "final": "refused",
+ "generation": 1,
+ "hardware": false,
+ "mismatch": null,
+ "mode": "emulated",
+ "ok": true,
+ "readback": null,
+ "session_id": "em-3820-1",
+ "states": [
+  {
+   "basis": "REQUESTED_CU (11 SET lines)",
+   "host_ms": 173,
+   "state": "requested"
+  },
+  {
+   "basis": "PENDING_CU_65487b12 equals host hash 65487b12",
+   "host_ms": 175,
+   "state": "validated"
+  },
+  {
+   "basis": "firmware pending hash",
+   "host_ms": 175,
+   "state": "pending"
+  }
+ ],
+ "transaction_id": "tx-00147"
+}

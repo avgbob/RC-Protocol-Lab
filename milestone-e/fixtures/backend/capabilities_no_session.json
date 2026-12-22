@@ -1,0 +1,19 @@
+{
+ "api": "workbench/1",
+ "candidates": {
+  "supported": false
+ },
+ "control": null,
+ "format": "rc-lab-capabilities/1",
+ "hardware": false,
+ "instrument": null,
+ "mode": "emulated",
+ "note": "No control session is open. Open one to read what the firmware says.",
+ "observation": {
+  "independent_rx": false,
+  "own_tx_log": false
+ },
+ "ok": true,
+ "source": "none",
+ "supplementary": []
+}

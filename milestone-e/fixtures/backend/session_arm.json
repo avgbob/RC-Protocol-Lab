@@ -1,0 +1,9 @@
+{
+ "api": "workbench/1",
+ "firmware": "ARMED_90",
+ "hardware": false,
+ "lease_s": 90,
+ "mode": "emulated",
+ "ok": true,
+ "ownership": "computer"
+}

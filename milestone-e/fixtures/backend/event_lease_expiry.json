@@ -1,0 +1,140 @@
+{
+ "api": "workbench/1",
+ "bind_until_host_ms": null,
+ "connection": "open",
+ "effective": {
+  "a1_count": 14,
+  "address": "55090013F1",
+  "basis": "CFG (after REVOKED_LEASE)",
+  "bind_context": 0,
+  "digest": "D21BE901",
+  "flags": 0,
+  "fw_epoch": 3,
+  "hops": [
+   21,
+   52,
+   36,
+   68
+  ],
+  "order": 0,
+  "overrides": 0,
+  "row": 3,
+  "src": "RX01"
+ },
+ "generation": 2,
+ "hardware": false,
+ "host_ms": 7452,
+ "image": {
+  "binary": "P51_R2_E1_DEVELOPMENT_HW_UNVALIDATED_AETR.bin",
+  "binary_sha256": "8b97eecd46dabc73df4370502408abcad891c3ef7a1a5c02e0705fcb30efdebe",
+  "elf": "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz",
+  "elf_sha256": "cfef1505152f38b0e84d672e53b19af86a7215eb61f186183eca455d6e7ba3f0",
+  "name": "e1",
+  "provenance": "BENCH-ONLY, HARDWARE-UNVALIDATED"
+ },
+ "lease_s": null,
+ "mode": "emulated",
+ "ok": true,
+ "ownership": "radio",
+ "revoked": {
+  "reason": "REVOKED_LEASE",
+  "utc": "2026-12-22T01:43:47Z"
+ },
+ "run": null,
+ "session_id": "em-3824-2",
+ "status": {
+  "act": "RX01",
+  "arm": "0",
+  "basis": "STATUS",
+  "eff": "RX01",
+  "lease": "0",
+  "opt": "2",
+  "pend": "RX--",
+  "req": "RX--",
+  "rst": "0",
+  "stg": "RX--",
+  "tx": "RX01"
+ },
+ "transaction": {
+  "basis_source": "emulated",
+  "bind": {
+   "context": 0,
+   "requested_s": null
+  },
+  "candidate_hash": "65487b12",
+  "candidate_id": "ref-RX04",
+  "error": null,
+  "expected": {
+   "address": "55090013F1",
+   "bind_context": 0,
+   "digest": "7BC10945",
+   "hops": [
+    21,
+    52,
+    36,
+    68
+   ],
+   "src": "CU"
+  },
+  "final": "effective",
+  "generation": 2,
+  "mismatch": null,
+  "readback": {
+   "a1_count": 28,
+   "address": "55090013F1",
+   "basis": "CFG (after the restart)",
+   "bind_context": 0,
+   "digest": "7BC10945",
+   "flags": 3,
+   "fw_epoch": 2,
+   "hops": [
+    21,
+    52,
+    36,
+    68
+   ],
+   "order": 0,
+   "overrides": 0,
+   "row": 3,
+   "src": "CU"
+  },
+  "revoked": {
+   "reason": "REVOKED_LEASE",
+   "utc": "2026-12-22T01:43:47Z"
+  },
+  "session_id": "em-3824-2",
+  "states": [
+   {
+    "basis": "REQUESTED_CU (11 SET lines)",
+    "host_ms": 4240,
+    "state": "requested"
+   },
+   {
+    "basis": "PENDING_CU_65487b12 equals host hash 65487b12",
+    "host_ms": 4243,
+    "state": "validated"
+   },
+   {
+    "basis": "firmware pending hash",
+    "host_ms": 4243,
+    "state": "pending"
+   },
+   {
+    "basis": "APPLIED_CU",
+    "host_ms": 4248,
+    "state": "staged"
+   },
+   {
+    "basis": "STATUS act=RXCU after restart (e=2)",
+    "host_ms": 4258,
+    "state": "applied"
+   },
+   {
+    "basis": "CFG dg=7BC10945 equals independently derived 7BC10945; src=CU; bd=0",
+    "host_ms": 4264,
+    "state": "effective"
+   }
+  ],
+  "transaction_id": "tx-04202"
+ }
+}
