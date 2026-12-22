@@ -65,7 +65,7 @@ Every c4 r3 guarantee holds unchanged:
 | `SET preset RXnn` | requested = preset nn (unchanged from c2) | `REQUESTED_RXnn` |
 | `SET from RXnn` | requested = a **new** candidate copied from preset nn (id = high,00,low; behaviour fields of the preset; no overrides). The preset is not changed | `REQUESTED_CU` |
 | `SET id HHHHHH` | sets the candidate identity; starts a new default candidate if the requested configuration is a preset or nothing (see *lifetime* below) | `REQUESTED_CU` |
-| `SET <key> <value>` for `a0`, `crc`, `row`, `ord`, `hop`, `a1`, `grid`, `lis`, `cold`, `rc` | sets one field; starts a new default candidate (with no identity) if needed. Value `auto` clears an override | `REQUESTED_CU`; `ERR,PARAM_RANGE` / `SYNTAX` / `UNKNOWN_PARAM` |
+| `SET <key> <value>` for `a0`, `crc`, `row`, `ord`, `hop`, `a1`, `grid`, `lis`, `cold`, `rc` | sets one field; starts a new default candidate (with no identity) if needed. Value `auto` clears an override of `crc`, `row`, `ord` or `hop`. `a0` has no `auto` (`ERR,SYNTAX`): its default is set with `SET a0 55` | `REQUESTED_CU`; `ERR,PARAM_RANGE` / `SYNTAX` / `UNKNOWN_PARAM` |
 
 Value formats:
 - `id`: 6 hex digits;
@@ -95,13 +95,13 @@ CFG;src=CU;ad=55090013F1;row=3;ord=0;hop=15342444;a1=28;fl=3;ov=00;bd=0;dg=1A2B3
 
 - `src`: the configuration the restart used (`RXnn`, `CU`, or `--` when no F35 restart has run in scope).
 - `ad`: the 5-byte flight address.
-- `row`, `ord`: the row and order in effect, derived or overridden.
+- `row`, `ord`: the row and order, derived or overridden. **With a hop override they don't describe `hop`:** they are then what would have applied without it.
 - `hop`: the 4 channels in traversal order, as transmitted.
 - `a1`: the A1 count in effect.
 - `fl`: the behaviour flags, a bit field: grid 1, lis 2, cold 4, rc 8.
-- `ov`: the overrides in effect, a bit field: crc 1, row 2, ord 4, hop 8, a0 16.
+- `ov`: the overrides in effect, a bit field: crc 1, row 2, ord 4, hop 8, a0 16. The a0 bit means that address byte 0 is not `55`.
 - `bd`: the bind context of that restart. `0`: no bind (flight start). `1`: a computer-initiated bind of this candidate (§2.1). `2`: a **radio** bind (EdgeTX); `src` is then always the EdgeTX preset. Not part of the digest.
-- `dg`: the **effective-configuration digest**, FNV-1a-32 over these 12 bytes: `[src index (0xFE for CU), ad0..ad4, hop0..hop3, a1, fl]`.
+- `dg`: the **effective-configuration digest**, FNV-1a-32 over these 12 bytes: `[src index (0xFE for CU), ad0..ad4, hop0..hop3, a1, fl]`. It covers what is in effect, not how it was set: a derived value and an override of the same value give the same `dg`. `ov` and the candidate hash tell them apart.
 - The reply's own `e=` field is the logger epoch of that restart. The logger's `IDENT` record for that epoch carries the same address and hops, which ties diagnostic evidence to the exact configuration.
 
 **Hashes:**
