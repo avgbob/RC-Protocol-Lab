@@ -1,0 +1,8 @@
+test_every_damaged_bit_is_refused (__main__.DamagedReply.test_every_damaged_bit_is_refused) ... ok
+test_intact_reply_is_read (__main__.DamagedReply.test_intact_reply_is_read) ... ok
+test_model_sets_the_firmware_defaults (__main__.DamagedReply.test_model_sets_the_firmware_defaults) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 43.224s
+
+OK

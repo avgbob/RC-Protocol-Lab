@@ -282,6 +282,9 @@ class Radio:
 
     def init_protocol(self, radio=False):
         """protocol_init() as compiled (Multiprotocol.ino:1250-1340)."""
+        # its CRC defaults (CF-40): without them every XN297 CRC is computed with polynomial 0 and accepts damaged replies
+        if "crc16_polynomial" in self.b.sym: self.b.w16("crc16_polynomial", 0x1021)
+        if "crc8_polynomial" in self.b.sym: self.b.w8("crc8_polynomial", 0x31)
         f, f2 = self.flags(), self.flags2()
         if (f & F_AUTOBIND) and not (f2 & F2_BIND_CH_PREV) and not self.radio_bind:
             # :1329 autobind active, bind channel low, no bind requested by the radio: WAIT_BIND_on; return (flag stays set)
