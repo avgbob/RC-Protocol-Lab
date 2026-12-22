@@ -207,6 +207,88 @@ class PB01PortFreedAfterAFailure(unittest.TestCase):
         W.WORKBENCH_PORTS.discard(PORT)
 
 
+class Flaky(ML.VirtualSerial):
+    """A stand-in port whose module may lose STOP on its way (drop_stop) or whose answers may be lost (mute)."""
+    drop_stop = False; mute = False
+
+    def write(self, data):
+        if self.drop_stop and b" STOP" in bytes(data):
+            return len(data)
+        return super().write(data)
+
+    def _run(self):
+        super()._run()
+        if self.mute:
+            self.buf.clear()
+
+
+def stop_bench():
+    b, f = hw_bench(); dev = {}
+    def fac(name, *a, **k):
+        d = Flaky(W.EmulatedModule(W.load_image("e3")[0]), name); dev["d"] = d; return d
+    H._WB["impl"].serial_factory = fac
+    cid = b.save("T1", cand("0C0010")); open_hw(b); b.call("POST", "session/arm", {"confirmations": ALL, "lease_s": 60})
+    assert b.call("POST", "apply", {"candidate_id": cid})["final"] == "effective"
+    rid = b.call("POST", "experiment/start", {"candidate_id": cid, "authorization_text": b.call("GET", "capabilities")["authorization"]["run_sentence"]})["run_id"]
+    return b, dev["d"], rid
+
+
+def module_status(d):
+    em = d.em; em.seq = 60000; em.seen = len(em.r.lines); line = em.cmd("STATUS")
+    return dict(x.split("=", 1) for x in W._code(line).split(";") if "=" in x)
+
+
+class StopConfirmation(unittest.TestCase):
+    """0030 point 2: the radio is said to own the module only after the module confirmed STOP."""
+    def test_confirmed_stop_works_as_before(self):
+        b, d, rid = stop_bench()
+        r = b.call("POST", "stop")
+        self.assertEqual((r["ownership"], r["stop_confirmed"], r["firmware"]), ("radio", True, "STOPPED"))
+        st = b.call("GET", "state")
+        self.assertEqual((st["ownership"], st["revoked"]["reason"], st["stop_unconfirmed"]), ("radio", "STOPPED", None))
+        self.assertEqual(st["effective"]["src"], "RX00")                       # the EdgeTX preset, read back
+        ev = b.call("GET", "evidence/" + rid)["run"]; self.assertEqual(ev["stop_reason"], "STOP CONTROL")
+        self.assertEqual(module_status(d)["arm"], "0")
+
+    def test_unconfirmed_stop_is_said_and_nothing_keeps_the_module_armed(self):
+        b, d, rid = stop_bench(); wb = H._WB["impl"]
+        d.drop_stop = True                                                     # only STOP is lost on its way
+        n = Path(wb.s["m"].port.path).read_text().count("\n")
+        r = b.call("POST", "stop")
+        self.assertEqual((r["ownership"], r["stop_confirmed"], r["effective"]), ("unconfirmed", False, None)); self.assertIn("not confirmed", r["note"])
+        st = b.call("GET", "state")
+        self.assertEqual(st["ownership"], "unconfirmed"); self.assertIsNone(st["effective"]); self.assertIn("press STOP CONTROL again", st["stop_unconfirmed"]["note"])
+        self.assertEqual(st["transaction"]["revoked"]["reason"], "STOP_NOT_CONFIRMED")
+        ev = b.call("GET", "evidence/" + rid)["run"]
+        self.assertEqual(ev["stop_reason"], "STOP CONTROL: STOP not confirmed by the module"); self.assertFalse(ev["evidence_complete"])
+        self.assertEqual(b.call("POST", "apply", {"candidate_id": "ref-RX01"})["error"]["code"], "NOT_ARMED")
+        t = time.monotonic(); ended = None
+        while time.monotonic() - t < 6:                                       # the page keeps polling; nothing keeps the watchdog alive
+            st = b.call("GET", "state"); time.sleep(0.5)
+            if st["ownership"] == "radio":
+                ended = st; break
+        tx = []
+        for l in Path(wb.s["m"].port.path).read_text().splitlines()[n:]:     # what went out until the module ended control itself
+            e = json.loads(l)
+            if e["dir"] == "rx" and "REVOKED_" in e["text"]:
+                break
+            if e["dir"] == "tx":
+                tx.append(e["text"])
+        self.assertFalse(any(" PING*" in x or " STATUS*" in x or " RENEW*" in x for x in tx), tx)
+        self.assertTrue(ended, "the module's own watchdog did not end control"); self.assertEqual(ended["revoked"]["reason"], "REVOKED_LINK")
+        self.assertEqual(ended["stop_unconfirmed_ended"]["ended_by"], "REVOKED_LINK")      # both stay said: STOP unconfirmed, then ended
+        d.drop_stop = False; self.assertEqual(module_status(d)["arm"], "0")
+
+    def test_stop_control_can_be_pressed_again(self):
+        b, d, rid = stop_bench()
+        d.mute = True                                                          # STOP arrives, its answer doesn't
+        self.assertEqual(b.call("POST", "stop")["ownership"], "unconfirmed")
+        self.assertEqual(b.call("POST", "stop")["ownership"], "unconfirmed")   # again: still not confirmed, and said so
+        d.mute = False
+        r = b.call("POST", "stop"); self.assertEqual((r["ownership"], r["stop_confirmed"]), ("radio", True))
+        self.assertIsNone(b.call("GET", "state")["stop_unconfirmed"])
+
+
 class TrueLabels(unittest.TestCase):
     def test_hardware_mark_and_refused_emulator_events(self):
         b, f = hw_bench(); r = open_hw(b)

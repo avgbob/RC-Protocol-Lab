@@ -1012,6 +1012,9 @@ def main():
             P51.stop_control()
         if APP.get("sim_job") and APP["sim_job"].is_alive():
             APP["sim_job"].cancelled.set()
+        wbh = sys.modules.get("workbench_http")            # G-10: STOP first if the Workbench has control, then free its port,
+        if wbh and wbh._WB.get("impl"):                     # here and not only at exit (an emulated stand-in may be gone by then)
+            wbh._WB["impl"].shutdown()
         print("stopped")
 
 

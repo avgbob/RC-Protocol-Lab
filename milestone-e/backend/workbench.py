@@ -475,7 +475,7 @@ class Workbench:
         was_open = s["connection"] == "open"
         confirmed = None
         try:
-            if was_open and (s["ownership"] == "computer" or (s["transaction"] or {}).get("final") is None and s["transaction"]):
+            if was_open and (s["ownership"] in ("computer", "unconfirmed") or (s["transaction"] or {}).get("final") is None and s["transaction"]):
                 confirmed = False
                 line = s["m"].cmd("STOP"); s["m"].passes(4)
                 confirmed = _code(line) == "STOPPED"
@@ -524,7 +524,7 @@ class Workbench:
             tx.update(final="unknown", error={"code": "CONNECTION_LOST", "message": "the port failed before the result was known", "recoverable": True})
         if tx and tx.get("final") == "effective" and not tx.get("revoked"):
             tx["revoked"] = {"reason": "REVOKED_USB", "utc": utc()}
-        had_control = s["ownership"] == "computer"
+        had_control = s["ownership"] in ("computer", "unconfirmed")
         s.update(connection="lost", ownership="radio", lease_s=None, revoked={"reason": "REVOKED_USB", "utc": utc(), "detail": f"{type(e).__name__}: {e}"},
                  effective=None)
         confirmed = None
@@ -585,6 +585,11 @@ class Workbench:
 
     def _revoked(self, reason):
         s = self.s
+        was = s.pop("stop_unconfirmed", None)                  # the module itself says control has ended
+        if was:                                                # ... after a STOP it never confirmed: both stay said
+            s["stop_unconfirmed_ended"] = {"since_utc": was["since_utc"], "ended_by": reason, "utc": utc(),
+                                           "note": f"STOP CONTROL was not confirmed by the module; computer control ended afterwards "
+                                                   f"by the module's own {reason}."}
         s.update(ownership="radio", lease_s=None, revoked={"reason": reason, "utc": utc()})
         tx = s["transaction"]
         if tx and tx.get("final") == "effective":
@@ -618,6 +623,7 @@ class Workbench:
         if not _ok(line):
             raise Err(409, code or "NO_REPLY", f"the firmware refused ARM: {code}")
         self.s.update(ownership="computer", lease_s=lease, revoked=None)
+        self.s.pop("stop_unconfirmed_ended", None)
         self.s["n_notices"] = len(self.s["m"].notices)
         return {"ownership": "computer", "lease_s": lease, "firmware": code}
 
@@ -737,7 +743,10 @@ class Workbench:
                     "last_close": self.last_close}
         self._sync()
         s = self.s; status = None; lease = None
-        if s["connection"] == "open":
+        if s["connection"] == "open" and s["ownership"] == "unconfirmed":
+            line = s["m"].cmd("STOP"); s["m"].passes(2)        # never a line that would only keep the watchdog alive
+            (self._stopped if _code(line) == "STOPPED" else self._stop_unconfirmed)(line)
+        if s["connection"] == "open" and s["ownership"] != "unconfirmed":
             line = s["m"].cmd("STATUS")
             if line:
                 status = parse_kv(_code(line)); status["basis"] = "STATUS"
@@ -756,14 +765,46 @@ class Workbench:
                 "session_id": s["session_id"], "generation": s["generation"], "connection": s["connection"],
                 "revoked": s["revoked"], "status": status, "run": s["run"], "image": s["image"],
                 "bind_until_host_ms": s.get("bind_until_host_ms"), "host_ms": self.ms(), "port": s.get("port"),
+                "stop_unconfirmed": s.get("stop_unconfirmed"), "stop_unconfirmed_ended": s.get("stop_unconfirmed_ended"),
                 "last_close": self.last_close}
 
     def stop(self):
         if not self.s or self.s["connection"] != "open":
             return {"ownership": "radio", "effective": None}
         self._sync(); s = self.s
+        if s["connection"] != "open":                          # a revocation or loss found by the sync already ended it
+            return {"ownership": s["ownership"], "effective": s["effective"]}
         tx = s["transaction"]; line = s["m"].cmd("STOP"); s["m"].passes(4)
         s["n_notices"] = len(s["m"].notices)
+        if _code(line) != "STOPPED":                           # 0030 point 2: no STOPPED, no "the radio owns the module"
+            return self._stop_unconfirmed(line)
+        return self._stopped(line)
+
+    def _stop_unconfirmed(self, line):
+        """STOP went out and the module did not confirm it. Nothing is called effective, the radio is not said to own the
+        module, nothing keeps its 2 s link watchdog alive (no keep-alive, no STATUS: each poll sends STOP again instead),
+        an open run is sealed as such, and the operator may press STOP CONTROL again."""
+        s = self.s; tx = s["transaction"]; now = utc()
+        first = s["ownership"] != "unconfirmed"
+        s.update(ownership="unconfirmed", lease_s=None,
+                 stop_unconfirmed={"since_utc": (s.get("stop_unconfirmed") or {}).get("since_utc") or now, "last_try_utc": now,
+                                   "reply": _code(line) or "NO_REPLY",
+                                   "note": "STOP was not confirmed: the module may still be under computer control until its own 2 s "
+                                           "link watchdog or its lease ends it. Turn External RF off at the radio, and press STOP CONTROL again."})
+        if tx and tx.get("final") is None:
+            tx.update(final="unknown", error={"code": "STOP_NOT_CONFIRMED", "message": "STOP CONTROL before the commit point, not confirmed", "recoverable": True})
+        if tx and tx.get("final") == "effective" and not tx.get("revoked"):
+            tx["revoked"] = {"reason": "STOP_NOT_CONFIRMED", "utc": now}   # not believed any more; not said to be reverted either
+        if first:
+            s["effective"] = None                              # what the module runs now is not known
+        if s["run"]:
+            self._seal(s["run"], "STOP CONTROL: STOP not confirmed by the module")
+        return {"ownership": "unconfirmed", "effective": None, "firmware": _code(line), "stop_confirmed": False,
+                "note": s["stop_unconfirmed"]["note"]}
+
+    def _stopped(self, line):
+        s = self.s; tx = s["transaction"]
+        s.pop("stop_unconfirmed", None)
         if tx and tx.get("final") is None:
             tx.update(final="cancelled", error={"code": "REVOKED_STOP", "message": "STOP CONTROL before the commit point", "recoverable": True})
         s.update(ownership="radio", lease_s=None, revoked={"reason": "STOPPED", "utc": utc()})
@@ -773,7 +814,7 @@ class Workbench:
             s["effective"] = self._readback("after STOP: revert to the EdgeTX preset")
         if s["run"]:
             self._seal(s["run"], "STOP CONTROL")
-        return {"ownership": "radio", "effective": s["effective"], "firmware": _code(line),
+        return {"ownership": "radio", "effective": s["effective"], "firmware": _code(line), "stop_confirmed": True,
                 "note": "STOP CONTROL ends computer control; the module keeps transmitting the EdgeTX configuration (not RF off)"}
 
     def restore(self):

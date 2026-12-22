@@ -125,11 +125,13 @@
     try { if (!S.caps || S.wb && S.wb.session_id !== S.capsSession) { S.caps = await S.api("workbench/capabilities"); S.capsSession = S.wb && S.wb.session_id; } } catch (e) { S.caps = null; }
     render();
   }
-  const computerOwns = () => !!(S.wb && S.wb.ownership === "computer");
+  // STOP CONTROL stays available while STOP is not confirmed (0030 point 2): the operator may press it again
+  const computerOwns = () => !!(S.wb && (S.wb.ownership === "computer" || S.wb.ownership === "unconfirmed"));
   function boundary() {
     if (S.offline) return { cls: "b-sim", k: "PRACTICE", t: "Offline. This page sends nothing and is not connected to the transmitter you hold." };
     const wb = S.wb || {}, modeLbl = { emulated: "Simulation: emulated firmware, no hardware", fixture: "Fixture data, no firmware" }[wb.mode];
     if (wb.ownership === "computer") return { cls: "b-armed", k: "COMPUTER CONTROL ARMED", t: `${modeLbl ? modeLbl + " · " : ""}a computer configuration may run at the next restart. Lease ${esc(wb.lease_s ?? "?")} s; link watchdog 2 s.` };
+    if (wb.ownership === "unconfirmed") return { cls: "b-bad", k: "STOP NOT CONFIRMED", t: "The module did not confirm STOP: it may still be under computer control until its own 2 s watchdog or its lease ends it. Turn External RF off at the radio, and press STOP CONTROL again." };
     if (wb.connection === "lost") return { cls: "b-bad", k: "CONNECTION LOST", t: "Losing USB does not mean the module stopped. The firmware revokes computer control; reconnect, HELLO and read back before believing any configuration." };
     if (S.state && S.state.running) return { cls: "", k: "RECEIVE-ONLY SESSION RUNNING", t: "A capture session is listening. It sends no transmit, bind or model command." };
     if (wb.session_id) return { cls: modeLbl ? "b-sim" : "", k: modeLbl ? modeLbl.toUpperCase() : "CONNECTED · COMPUTER CONTROL DISARMED", t: "The radio owns the module. The computer changes nothing until you arm a run." };
@@ -153,7 +155,7 @@
     const eff = wb.effective || (wb.transaction && wb.transaction.readback) || null;
     const unavailable = wb.unavailable || (wb.error && wb.error.code === "BACKEND_UNAVAILABLE");
     return `<section><h2>Safety <button type="button" class="hide" title="Hide the bench panel (]). STOP CONTROL stays in the header.">⇥</button></h2><dl>
-      <dt>Computer control</dt><dd>${wb.ownership === "computer" ? '<span class="st st-rf">ARMED</span>' : '<span class="st st-idle">radio owns the module</span>'}${wb.mode ? tag(fwSrc) : ""}</dd>
+      <dt>Computer control</dt><dd>${wb.ownership === "computer" ? '<span class="st st-rf">ARMED</span>' : wb.ownership === "unconfirmed" ? '<span class="st st-bad" data-stop-unconfirmed>STOP not confirmed: may still be armed</span>' : '<span class="st st-idle">radio owns the module</span>'}${wb.mode ? tag(fwSrc) : ""}</dd>
       <dt>STOP CONTROL</dt><dd>ends computer control; not RF off</dd><dt>RF off</dt><dd>EdgeTX External RF off, or radio power</dd>
       <dt>Recovery</dt><dd>${wb.transaction && wb.transaction.final === "unknown" ? '<span class="st st-warn">reconnect, HELLO, read back</span>' : "none needed"}</dd></dl></section>
     <section><h2>Primary instrument</h2><dl>
