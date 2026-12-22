@@ -1,0 +1,67 @@
+{
+ "aircraft_family": "unknown",
+ "api": "workbench/1",
+ "bind": {
+  "a1_count": 28,
+  "cold_a1": false,
+  "grid": true,
+  "listen": true,
+  "reconnect": false
+ },
+ "candidate_id": "cand-0A0012-01",
+ "derived_as_candidate": {
+  "a1_count": 28,
+  "address": "550A00124B",
+  "candidate_hash": "bf6f92a0",
+  "expected_digest": "7F7BEE91",
+  "flags": 3,
+  "hops": [
+   21,
+   52,
+   36,
+   68
+  ],
+  "order": 0,
+  "order_name": "table",
+  "overrides": 0,
+  "overrides_in_effect": [],
+  "row": 3,
+  "selector": 28,
+  "wire": [
+   "SET id 0A0012",
+   "SET a0 55",
+   "SET crc auto",
+   "SET row auto",
+   "SET ord auto",
+   "SET hop auto",
+   "SET a1 28",
+   "SET grid 1",
+   "SET lis 1",
+   "SET cold 0",
+   "SET rc 0"
+  ]
+ },
+ "format": "rc-lab-candidate/1",
+ "hardware": false,
+ "identity": {
+  "a0": "55",
+  "id": "0A0012"
+ },
+ "immutable": false,
+ "label": "Arbitrary 0A0012, stock grid + listen",
+ "mode": "emulated",
+ "ok": true,
+ "origin": {
+  "kind": "new"
+ },
+ "overrides": {
+  "crc": null,
+  "hops": null,
+  "order": null,
+  "row": null
+ },
+ "protocol": "sgf22-f35",
+ "revision": {
+  "created_utc": "2026-12-22T01:43:40Z"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "api": "workbench/1",
+ "capabilities": {
+  "candidates": {
+   "bind_window_max_s": null,
+   "digest": null,
+   "fields": [],
+   "readback": null,
+   "schema": null,
+   "supported": false
+  },
+  "control": {
+   "bind_window_max_s": null,
+   "commit_point": "restart",
+   "lease_max_s": 120,
+   "link_ms": 2000,
+   "presets": "0-9",
+   "protocol": 1,
+   "verbs": [
+    "HELLO",
+    "PING",
+    "CAPS",
+    "VERBS",
+    "STATUS",
+    "STOP",
+    "ARM",
+    "RENEW",
+    "DISARM",
+    "SET",
+    "VALIDATE",
+    "APPLY"
+   ]
+  },
+  "format": "rc-lab-capabilities/1",
+  "generation": 3,
+  "instrument": {
+   "classification": "emulated compiled image; development, never flashed, not reviewed",
+   "firmware_sha256": "1fa0363e06946a96c6a09a2798ee4c207bab3c8e5eb6c93fee81717f3007af8a",
+   "fw": "p51r2c4",
+   "image": {
+    "binary": "P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin",
+    "binary_sha256": "1fa0363e06946a96c6a09a2798ee4c207bab3c8e5eb6c93fee81717f3007af8a",
+    "elf": "hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz",
+    "elf_sha256": "c3c9494e5b6021294c2136249f932802646aa8ba705c317b1e1411aefa331ea0",
+    "name": "c4",
+    "provenance": "BENCH-ONLY, HARDWARE-UNVALIDATED"
+   },
+   "port": null,
+   "role": "primary",
+   "transport": "emulated"
+  },
+  "observation": {
+   "independent_rx": false,
+   "own_tx_log": true
+  },
+  "session_id": "em-3827-3",
+  "source": "emulated",
+  "supplementary": []
+ },
+ "generation": 3,
+ "hardware": false,
+ "image": {
+  "binary": "P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin",
+  "binary_sha256": "1fa0363e06946a96c6a09a2798ee4c207bab3c8e5eb6c93fee81717f3007af8a",
+  "elf": "hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz",
+  "elf_sha256": "c3c9494e5b6021294c2136249f932802646aa8ba705c317b1e1411aefa331ea0",
+  "name": "c4",
+  "provenance": "BENCH-ONLY, HARDWARE-UNVALIDATED"
+ },
+ "mode": "emulated",
+ "note": "a new session believes no earlier configuration: CFG was read at open",
+ "ok": true,
+ "ownership": "radio",
+ "session_id": "em-3827-3"
+}

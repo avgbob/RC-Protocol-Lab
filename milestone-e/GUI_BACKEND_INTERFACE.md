@@ -1,20 +1,21 @@
 # GUI ↔ backend interface for the Experiment Workbench (Milestone E)
 
-**For the Concept D session.** This is the functional interface; it implies no visual design. The backend is implemented in `milestone-e/backend/workbench.py`, with an HTTP adapter in `milestone-e/backend/workbench_http.py`.
+**For the Concept D session.** This is the functional interface; it implies no visual design. Interface version `workbench/1` (every response carries `api`). Implemented in `milestone-e/backend/workbench.py`, HTTP adapter `milestone-e/backend/workbench_http.py`, tests `milestone-e/tests/test_workbench_backend.py`.
 
-**Two backends are available today, and neither is hardware:**
+**What answers, and how it is labelled:**
 
 | `mode` | What answers | Label the GUI must show |
 |---|---|---|
-| `emulated` | the **compiled** Milestone E firmware (`p51r2e1` ELF) executed in Unicorn, with the radio and USB modelled (`takeover/verification/usbctl3_emu.py`) | "Simulation: emulated firmware, no hardware" |
-| `fixture` | canned responses from `milestone-e/fixtures/backend/*.json` | "Fixture data, no firmware" |
+| `emulated` (this backend) | the **compiled** firmware image executed in Unicorn: by default the stored e1 development image `hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz`; `WORKBENCH_FIRMWARE_ELF=<elf or elf.xz>` replaces it (that is how the rebuilt e1 is loaded, with no code change). The USB CDC boundary and the radio's `Update_All`/`protocol_init` are modelled (`takeover/verification/usbctl3_emu.py`); the radio chip is stubbed so the compiled SGF22 RF callback runs (`milestone-e/tests/rf_trace_emu.py`); **the aircraft never answers** (aircraft off) | "Simulation: emulated firmware, no hardware" |
+| `fixture` | the GUI's own conformance double (`HDNG_WORKBENCH_FIXTURE=1`); this backend does not serve it | "Fixture data, no firmware" |
 
-A `serial` mode exists in code (`p51ctl_link.SerialTransport`) and is **disabled** until hardware acceptance. Requesting it returns `403 HARDWARE_NOT_AUTHORIZED`. The GUI never presents simulated results as connected hardware: every response carries `"mode"` and `"hardware": false`.
+`serial` is **refused** here: `403 HARDWARE_NOT_AUTHORIZED`. Who builds it is open (CF-19). Every response carries `"mode"` and `"hardware": false`; `session/open`, `capabilities` and `state` name the image actually loaded (`image {name, elf, elf_sha256, binary, binary_sha256}`), hashed at load, never written into the code. Recorded example responses: `milestone-e/fixtures/backend/*.json` (written by `backend/make_backend_fixtures.py` from one emulated session; ids and times vary).
 
 **Conventions.**
 - JSON over HTTP on loopback.
 - Every response has `ok`, `mode`, `hardware`, and on failure an `error` object: `{code, message, recoverable, field?}`.
 - **Time:** `host_ms` (monotonic) and `wall_utc`. The firmware epoch is `fw_epoch`.
+- **Embedding (C-1):** `workbench_http.handle(method, "/api/workbench/<path>", body) -> dict`, the JSON below plus `ok`, `mode`, `hardware`, `api`, and on failure `error` and `_status` (the HTTP status). Standalone, loopback only: `python3 milestone-e/backend/workbench_http.py --port 8765`. Storage: `WORKBENCH_DIR` (default `~/.rc-protocol-lab/workbench`).
 
 ## Endpoints
 
@@ -24,10 +25,12 @@ A `serial` mode exists in code (`p51ctl_link.SerialTransport`) and is **disabled
 | `GET /api/workbench/candidates` | — | `{references: [candidate…], candidates: [candidate…]}`. References are immutable |
 | `POST /api/workbench/candidates` | `{candidate}` or `{duplicate_of: "ref-RX04", label}` | the stored candidate (new `candidate_id`) |
 | `POST /api/workbench/validate` | `{candidate}` | `{valid, errors: [{code, field, message}], derived}` (`CANDIDATE_SCHEMA.md`). Host-side only: nothing is sent to firmware |
-| `POST /api/workbench/session/open` | `{mode, port?}` | `{session_id, capabilities, ownership: "radio"}`: opens, HELLO, CAPS, VERBS, CFG |
+| `POST /api/workbench/session/open` | `{mode, image?}` | `{session_id, generation, capabilities, ownership: "radio", image}`: opens, HELLO, CAPS, VERBS, CFG. `image` (emulated only): `e1` (default) or `c4` (the c4 r2 image, no runtime candidates); no free paths |
 | `POST /api/workbench/session/arm` | `{confirmations: {P, M, R, F}, lease_s}` | `{ownership: "computer", lease_s}`, or `error.code` among `PREREQ_MISSING`, `AUTOBIND`, `BIND_ACTIVE`, `OPTION_NOT_PERMIT`, `NOT_P51` |
-| `POST /api/workbench/apply` | `{candidate_id}` | the **transaction** (below); returns when it reaches `effective`, `mismatch`, `refused`, `cancelled` or `unknown` |
-| `GET /api/workbench/state` | — | `{ownership, transaction, effective, status}` |
+| `POST /api/workbench/apply` | `{candidate_id, bind_s?}` | the **transaction** (below); returns when it reaches `effective`, `mismatch`, `refused`, `cancelled` or `unknown`. `bind_s` 1–30 asks for `APPLY <h> BIND <s>` (C-10) |
+| `GET /api/workbench/state` | — | `{ownership, lease_s, transaction, effective, status, session_id, generation, connection, revoked, run, image, bind_until_host_ms, host_ms}`; `status` is the firmware's STATUS line, parsed |
+| `POST /api/workbench/emulator/event` | `{event}` | emulated only (C-12): `radio_tx_change`, `radio_bind`, `usb_loss`, `lease_expiry`; returns `state`. The path `fixture/inject` is accepted as an alias |
+| `GET /api/workbench/runs` | — | `{runs: [{run_id, candidate_id, label, final, observations, stopped_utc, stop_reason, aborted, evidence_complete, mode}]}` (C-6) |
 | `POST /api/workbench/stop` | — | STOP: ownership returns to the radio; revert as the contract says |
 | `POST /api/workbench/restore-baseline` | — | applies the EdgeTX preset explicitly and reads it back |
 | `POST /api/workbench/experiment/start` | `{candidate_id, definition_id, authorization_text}` | `{run_id, steps}`. Per-run authorization is the operator's typed sentence; it is **never** reused |
@@ -73,3 +76,23 @@ A `serial` mode exists in code (`p51ctl_link.SerialTransport`) and is **disabled
 - `note`.
 
 Observations are the **operator's** statements. They are stored apart from firmware evidence, and are never inferred from RF replies.
+
+## Answers to the GUI's open items (COORDINATION.md at 68c65c5)
+
+| ID | Answer |
+|---|---|
+| C-1 | Confirmed: `handle(method, "/api/workbench/<path>", body)`, `_status` for the HTTP status (see Conventions). |
+| C-3 | In emulated mode the per-run sentence stays a **placeholder**: `I authorize this aircraft-off run of <candidate_id>`, exact match, wrong text → `403 AUTHORIZATION_REQUIRED` (`field: authorization_text`). Run records store `authorization {placeholder: true, operational: false}`. The operational wording is decided with the hardware gate, not here. |
+| C-6 | `GET runs` is served. `fixture_profile` and `fixture_scenario` are not: they are the GUI fixture's. The emulated equivalent of the profile is `session/open {image: "e1" | "c4"}`. |
+| C-7 | Confirmed: with no session, `capabilities` is `{source: "none", instrument: null, control: null, candidates: {supported: false}, note}`. |
+| C-10 | Confirmed: `{candidate_id, bind_s?}`, integer 1 … `capabilities.candidates.bind_window_max_s` (also under `control`), within the lease remaining. Refusals: `SYNTAX` (out of range), `BIND_EXCEEDS_LEASE` (the firmware's), and **`BIND_ACTIVE`**: the firmware refuses APPLY while a bind runs. With the aircraft off, a computer-initiated bind lasts its whole window, so a second APPLY within it is refused; `state.bind_until_host_ms` says when it ends. The transaction carries `bind {requested_s, context}`; the readback carries `bind_context`. |
+| C-11 | Every transaction carries `session_id` and `generation`; `state` carries the current ones. |
+| C-12 | Emulated mode raises the four events in the **models**, and the firmware reacts as on hardware: `radio_tx_change` (the radio's receiver number changes → `REVOKED_TX`), `radio_bind` (a radio bind → `REVOKED_BIND`, readback `src=RXnn; bind_context=2`), `usb_loss` (DTR falls → the firmware revokes, `connection: "lost"`; open a new session), `lease_expiry` (module time jumps past the lease → `REVOKED_LEASE`). Of the four additional fixture cases: **changed capabilities after a reconnect** can be raised (`session/open {image: "c4"}` after an e1 session). **Stale reply, readback mismatch and delayed APPLY cannot**: they need a firmware or transport fault the emulated image does not have, and inventing one would be a fixture, not emulation. They stay fixture-only. |
+| C-13 | `state.revoked {reason, utc}`. `reason` is the firmware's own notice text: `REVOKED_TX`, `REVOKED_BIND`, `REVOKED_USB`, `REVOKED_LEASE`, and also `REVOKED_LINK`, `REVOKED_OPTION`, `REVOKED_SCOPE`, `REVOKED_AUTOBIND`, `REVOKED_DISARM`, `REVOKED_HELLO`; the GUI should show any `REVOKED_*` it does not know generically. After STOP CONTROL: `STOPPED`. A transaction cancelled by STOP before its commit point ends with error `REVOKED_STOP`; in emulated mode `apply` returns only after its readback, so STOP cannot fall inside one. The post-revocation readback is `state.effective` (for a radio bind `src: "RX00", bind_context: 2`); a transaction that was effective gets `transaction.revoked`. An open run is sealed `aborted` with `stop_reason: "revoked: <reason>"`. The backend never returns `final: "effective"` with `bind_context: 2` (that is a mismatch). |
+
+## What keeps computer control alive, and what ends it (CF-22)
+
+- **The firmware revokes after 2,000 ms without a valid line** while armed (`REVOKED_LINK`), and at the lease end (`REVOKED_LEASE`); either reverts to the EdgeTX preset through one restart.
+- **The backend, not the browser, keeps the link alive**: while the computer holds control it sends `PING` every 500 ms of module time. In emulated mode module time advances with the wall clock at each request, in steps of at most 500 ms with a PING at every step; there is no background thread, so between requests the emulated module simply has not run yet. A hardware backend needs a real keepalive thread.
+- **The browser closes:** nothing changes on the module. Control continues until the lease ends, STOP, or another revocation; an open run stays open until then and is sealed by that event (or by the next `session/open`). The GUI should send STOP CONTROL when the page is closed deliberately.
+- **The backend stops:** no more PING, so the firmware revokes within 2,000 ms (`REVOKED_LINK`) and reverts; the module keeps transmitting the EdgeTX configuration (STOP CONTROL is not RF OFF). An open run is not sealed (its `.open.json` remains, never shown as sealed evidence).

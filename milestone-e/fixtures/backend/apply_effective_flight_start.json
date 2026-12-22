@@ -1,0 +1,82 @@
+{
+ "api": "workbench/1",
+ "basis_source": "emulated",
+ "bind": {
+  "context": 0,
+  "requested_s": null
+ },
+ "candidate_hash": "65487b12",
+ "candidate_id": "ref-RX04",
+ "error": null,
+ "expected": {
+  "address": "55090013F1",
+  "bind_context": 0,
+  "digest": "7BC10945",
+  "hops": [
+   21,
+   52,
+   36,
+   68
+  ],
+  "src": "CU"
+ },
+ "final": "effective",
+ "generation": 1,
+ "hardware": false,
+ "mismatch": null,
+ "mode": "emulated",
+ "ok": true,
+ "readback": {
+  "a1_count": 28,
+  "address": "55090013F1",
+  "basis": "CFG (after the restart)",
+  "bind_context": 0,
+  "digest": "7BC10945",
+  "flags": 3,
+  "fw_epoch": 3,
+  "hops": [
+   21,
+   52,
+   36,
+   68
+  ],
+  "order": 0,
+  "overrides": 0,
+  "row": 3,
+  "src": "CU"
+ },
+ "session_id": "em-3820-1",
+ "states": [
+  {
+   "basis": "REQUESTED_CU (11 SET lines)",
+   "host_ms": 4017,
+   "state": "requested"
+  },
+  {
+   "basis": "PENDING_CU_65487b12 equals host hash 65487b12",
+   "host_ms": 4020,
+   "state": "validated"
+  },
+  {
+   "basis": "firmware pending hash",
+   "host_ms": 4020,
+   "state": "pending"
+  },
+  {
+   "basis": "APPLIED_CU",
+   "host_ms": 4025,
+   "state": "staged"
+  },
+  {
+   "basis": "STATUS act=RXCU after restart (e=3)",
+   "host_ms": 4034,
+   "state": "applied"
+  },
+  {
+   "basis": "CFG dg=7BC10945 equals independently derived 7BC10945; src=CU; bd=0",
+   "host_ms": 4039,
+   "state": "effective"
+  }
+ ],
+ "transaction_id": "tx-03970"
+}

@@ -1,0 +1,28 @@
+{
+ "api": "workbench/1",
+ "effective": {
+  "a1_count": 14,
+  "address": "55090013F1",
+  "basis": "CFG (after STOP: revert to the EdgeTX preset)",
+  "bind_context": 0,
+  "digest": "D21BE901",
+  "flags": 0,
+  "fw_epoch": 5,
+  "hops": [
+   21,
+   52,
+   36,
+   68
+  ],
+  "order": 0,
+  "overrides": 0,
+  "row": 3,
+  "src": "RX01"
+ },
+ "firmware": "STOPPED",
+ "hardware": false,
+ "mode": "emulated",
+ "note": "STOP CONTROL ends computer control; the module keeps transmitting the EdgeTX configuration (not RF off)",
+ "ok": true,
+ "ownership": "radio"
+}

@@ -85,7 +85,7 @@ class Board:
                  "SetDeviceAddress": self._setaddr}
         self.stub = {self.sym[k]: (k, f) for k, f in stubs.items() if k in self.sym}
         self.rx_calls = 0
-        self.u.hook_add(UC_HOOK_CODE, self._code)
+        self.hook_handle = self.u.hook_add(UC_HOOK_CODE, self._code)   # kept so a subclass can replace it
         self.ms = 1000; self.set_ms(1000)
         self.req_addr = 0x2000FF00                               # scratch byte for the hook's `req` argument
         self.hook_iface = self.sym.get("p51ctl_iface_hook(unsigned int, void*)")
