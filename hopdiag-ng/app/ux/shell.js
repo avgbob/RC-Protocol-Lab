@@ -118,7 +118,24 @@
   }
 
   /* ---------------------------------------------------------------- state: strip, STOP CONTROL, bench panel */
-  async function refresh() {
+  // 0032: one header refresh at a time. While one is on its way the next waits (a silent module makes each answer slow,
+  // and requests that pile up would keep an old view standing). One that never comes back is given up after LOST_MS.
+  const LOST_MS = 10000;
+  let inflight = null, inflightSince = 0;
+  function refresh() {
+    if (inflight && Date.now() - inflightSince < LOST_MS) return inflight;
+    const mine = inflight = doRefresh(); inflightSince = Date.now();
+    mine.finally(() => { if (inflight === mine) inflight = null; });
+    return mine;
+  }
+  // a refresh that starts now, after whatever is already on its way (used after STOP CONTROL: the view must come from an
+  // answer given after the STOP, never from one asked before it); it waits at most LOST_MS for the earlier one
+  function refreshAfter() {
+    const earlier = inflight && Date.now() - inflightSince < LOST_MS ? inflight : null;
+    const wait = earlier ? Promise.race([earlier.catch(() => null), new Promise(r => setTimeout(r, LOST_MS - (Date.now() - inflightSince)))]) : Promise.resolve();
+    return wait.then(() => { if (inflight === earlier) inflight = null; return refresh(); });
+  }
+  async function doRefresh() {
     if (S.offline || !S.api || !S.ready()) return render();
     try { S.state = await S.api("state"); } catch (e) { S.state = null; }
     try { S.wb = await S.api("workbench/state"); } catch (e) { S.wb = { unavailable: String(e.message || e) }; }
@@ -178,7 +195,8 @@
     const b = doc.getElementById("dstop"); if (!S.api || !b || b.disabled) return;
     b.disabled = true;
     try { await S.api("workbench/stop", "POST", {}); } catch (e) { /* the page shows errors where it acts */ }
-    await refresh(); root.dispatchEvent(new root.CustomEvent("upl-stop"));
+    root.dispatchEvent(new root.CustomEvent("upl-stop"));      // the Workbench page redraws from its next answer
+    await refreshAfter();
   }
 
   // D7 / CF-22: closing or leaving the page while the computer owns the module hands control back. A reload does the
@@ -195,7 +213,7 @@
   function init(opts = {}) {
     S.api = opts.api || null; if (opts.ready) S.ready = opts.ready; S.offline = !!opts.offline; S.page = opts.page || "app";
     build(opts); render();
-    if (!S.offline && S.api) { refresh(); setInterval(() => { if (!doc.hidden) refresh(); }, 3000); }
+    if (!S.offline && S.api) { refresh(); setInterval(() => { if (!doc.hidden) refresh(); }, 3000); }   // refresh() sends nothing while one is on its way
   }
   root.UPL = root.UPL || {};
   root.UPL.shell = { init, refresh, render, store, theme, state: S };

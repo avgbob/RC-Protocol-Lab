@@ -432,13 +432,35 @@
     const g = $("#wbguide"); if (g && root.UPL.guide) root.UPL.guide.card(g, observeInstr(), root.UPL.guide.txConfig("workbench"), {});
   }
   /* watch the backend while on the Workbench: revocations, lease expiry and connection loss appear without a click */
-  setInterval(async () => {
+  // 0032: one watch at a time. A poll waits for the previous one (state, and the redraw it started) before it asks again;
+  // one that never comes back is given up after POLL_LOST_MS. After STOP CONTROL the page redraws from the next answer
+  // asked after the STOP, whatever its signature, so an older view (a green EFFECTIVE) can't stay standing.
+  const POLL_LOST_MS = 10000;
+  let polling = null, pollingSince = 0, redrawNext = false;
+  async function watchOnce(force) {
     if (!ctx || !/^#\/workbench/.test(location.hash) || doc.hidden || doc.querySelector("dialog[open]")) return;
-    const a = doc.activeElement; if (a && a.matches && a.matches("input,textarea,select")) return;
-    if (doc.querySelector("[data-pending]")) return;
+    if (!force) {
+      const a = doc.activeElement; if (a && a.matches && a.matches("input,textarea,select")) return;
+      if (doc.querySelector("[data-pending]")) return;
+    }
+    const must = redrawNext;                                   // only a poll asked after STOP CONTROL answers for it
     const st = await wb("state"); if (!st.ok) return;
-    const before = W.sig; W.state = st; if (sig() !== before) await workbenchView();
-  }, 1500);
+    const before = W.sig; W.state = st;
+    if (must || sig() !== before) { redrawNext = false; await workbenchView(); }
+  }
+  function watch(force) {
+    if (polling && Date.now() - pollingSince < POLL_LOST_MS) return polling;
+    const mine = polling = watchOnce(force).catch(() => null); pollingSince = Date.now();
+    mine.finally(() => { if (polling === mine) polling = null; });
+    return mine;
+  }
+  setInterval(() => { watch(false); }, 1500);
+  root.addEventListener("upl-stop", () => {                    // STOP CONTROL was pressed in the header
+    redrawNext = true;
+    const earlier = polling && Date.now() - pollingSince < POLL_LOST_MS ? polling : null;
+    (earlier ? Promise.race([earlier, new Promise(r => setTimeout(r, POLL_LOST_MS))]) : Promise.resolve())
+      .then(() => { if (polling === earlier) polling = null; return watch(true); });
+  });
   function alertBox(e) { const d = doc.createElement("div"); d.innerHTML = errBox(e); ctx.main.prepend(d.firstChild); }
   function observeInstr() {
     return { schema: root.UPL.instr.SCHEMA, source: { kind: "candidate-run", candidate: W.sel, run: W.run && W.run.run_id }, text: "Watch the aircraft. Record what you see.", kind: "sequence", stage: "act",
