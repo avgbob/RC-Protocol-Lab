@@ -96,7 +96,8 @@ EVENTS = ("radio_tx_change", "radio_bind", "usb_loss", "lease_expiry")
 DEFAULT_IMAGE = ROOT / "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz"
 # session/open {image}: the stored images a session may emulate, by name (no free paths). WORKBENCH_FIRMWARE_ELF
 # replaces the default; it is how a rebuilt e1 is loaded without a code change.
-IMAGES = {"e1": DEFAULT_IMAGE, "c4": ROOT / "hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz"}
+IMAGES = {"e1": DEFAULT_IMAGE, "e2": ROOT / "hopdiag-usb-audit/fw/images/development/e2/firmware.elf.xz",
+          "c4": ROOT / "hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz"}
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
 STEP_MS = 500
 LOCK = threading.RLock()
