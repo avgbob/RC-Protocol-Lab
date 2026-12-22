@@ -109,6 +109,30 @@ class CompleteOnlyIfUnbroken(unittest.TestCase):
         self.assertFalse(ev["evidence_complete"]); self.assertNotEqual(ev["stop_reason"], "operator")
 
 
+class CoordinatorCases(unittest.TestCase):
+    def test_lease_runs_out_without_any_poll_before_the_stop(self):
+        H._WB["impl"] = None
+        assert call("POST", "session/open", {"mode": "emulated"})["ok"]
+        assert call("POST", "session/arm", {"confirmations": ALL, "lease_s": 2})["ok"]
+        assert call("POST", "apply", {"candidate_id": A})["final"] == "effective"
+        rid = start()["run_id"]
+        import time; time.sleep(3.2)                                     # no request at all until the stop
+        ev = finish(rid)["run"]
+        self.assertFalse(ev["evidence_complete"]); self.assertTrue(ev["aborted"]); self.assertIn("LEASE", ev["stop_reason"])
+
+    def test_restarted_backend_asked_to_finish_an_old_open_run(self):
+        fresh(); rid = start()["run_id"]
+        H._WB["impl"] = W.Workbench(os.environ["WORKBENCH_DIR"])         # the backend process restarts, no session
+        ev = finish(rid)
+        self.assertTrue(ev["intact"]); self.assertFalse(ev["run"]["evidence_complete"]); self.assertTrue(ev["run"]["aborted"])
+
+    def test_second_run_while_one_is_open_is_refused(self):
+        fresh(); rid = start()["run_id"]
+        r = start()
+        self.assertFalse(r["ok"]); self.assertEqual(r["error"]["code"], "RUN_OPEN")
+        self.assertTrue(finish(rid)["run"]["evidence_complete"])
+
+
 class OpenRunsAreKept(unittest.TestCase):
     def test_backend_restart_lists_the_open_run_as_incomplete(self):
         fresh(); rid = start()["run_id"]

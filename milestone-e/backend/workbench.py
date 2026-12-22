@@ -529,6 +529,8 @@ class Workbench:
     def experiment_start(self, body):
         self._sync(); self.need(armed=True)
         s = self.s; tx = s["transaction"] or {}; cid = str(body.get("candidate_id", ""))
+        if s["run"]:                                             # one open run at a time: its record must stay attributable
+            raise Err(409, "RUN_OPEN", f"run {s['run']} is still open; stop it first")
         if tx.get("candidate_id") != cid or tx.get("final") != "effective" or tx.get("revoked") or tx.get("session_id") != s["session_id"] \
                 or (tx.get("readback") or {}).get("bind_context") == 2:
             raise Err(409, "NOT_EFFECTIVE", "the candidate is not the read-back effective configuration of this session; apply and verify it first")

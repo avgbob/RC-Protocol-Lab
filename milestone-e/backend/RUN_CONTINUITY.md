@@ -16,6 +16,6 @@ All changes are additive; no existing field or code changes meaning.
 | `transaction.revoked.reason` | also `STOPPED` and `RESTORED_BASELINE`; a transaction marked `revoked` is never effective again (the GUI already treats it so) |
 | run record | `continuity {start_cfg, end_cfg, unbroken, why, rule}`; `stop_reason` may be `interrupted: …` or `incomplete: …` |
 | `GET runs` items | `open`, `sealed`; open (unsealed) runs are listed |
-| `experiment/start` | `409 NOT_EFFECTIVE` also when `CFG` now differs from the verified readback |
+| `experiment/start` | `409 NOT_EFFECTIVE` also when `CFG` now differs from the verified readback; `409 RUN_OPEN` while another run is open |
 
-Tests: `milestone-e/tests/test_run_continuity.py` (10). The independent reviewer's transition checks pass 37 of 37 at this commit. Their logs are in the coordination repository.
+Tests: `milestone-e/tests/test_run_continuity.py` (13). The independent reviewer's transition checks pass 37 of 37 at this commit. Their logs are in the coordination repository.
