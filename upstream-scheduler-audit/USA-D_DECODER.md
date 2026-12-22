@@ -103,6 +103,8 @@ That fully closes the HOPDIAG flight-status path, whose pipe really is one byte 
 
 ## Candidate (not applied)
 
+> **Superseded fix (2026-12-21):** the candidate described here, which rejects `pcf_size > len` before the payload loop, is replaced by `repro/usa_d_patch/xn297-enhanced-rx-length.patch`. The old one left the previous packet's bytes in `packet_in`, so OMP's voltage salvage could read a stale value when only the length field was corrupted. The new patch stores the first `len` bytes, then returns 255. See `USA-D_UPSTREAM_REPORT.md`.
+
 In the repro as `XN297_ReadEnhancedPayload_cand`. Two guards, then the existing body:
 
 1. If CRC is on and `len > 28`, or CRC is off and `len > 30`, read at most 32 bytes and return 255. No current caller hits this. The stock path is a stack write. Returning 255 is defined. The FIFO is still popped, because the read happens before the return.

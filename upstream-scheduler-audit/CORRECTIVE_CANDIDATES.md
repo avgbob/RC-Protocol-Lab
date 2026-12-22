@@ -52,6 +52,8 @@ The opt-in wait is not a drop-in of the 2016 chunk loop. That loop called `Updat
 
 ## D — enhanced payload longer than requested
 
+> **Superseded fix (2026-12-21):** the candidate described here, which rejects `pcf_size > len` before the payload loop, is replaced by `repro/usa_d_patch/xn297-enhanced-rx-length.patch`. The old one left the previous packet's bytes in `packet_in`, so OMP's voltage salvage could read a stale value when only the length field was corrupted. The new patch stores the first `len` bytes, then returns 255. See `USA-D_UPSTREAM_REPORT.md`.
+
 Not applied. Tested in `repro/usa_d_xn297.c` as `XN297_ReadEnhancedPayload_cand`.
 
 Do not hardcode `pcf_size > 1`. That is HOPDIAG `F35_hd_read`, and it rejects SGF22's 3-byte telemetry. Do not require `pcf_size == len`. REALACC and XERALL depend on a shorter success, including XERALL's empty payload.

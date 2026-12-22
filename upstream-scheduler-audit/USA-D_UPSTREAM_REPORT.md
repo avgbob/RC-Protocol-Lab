@@ -1,50 +1,57 @@
-# Draft note: XN297_ReadEnhancedPayload when the PCF is longer than requested
+# XN297_ReadEnhancedPayload: received length is not checked against the requested length
 
-Status: draft for a possible note to Pascal. Not sent. No issue and no pull request.
+**File:** `Multiprotocol/XN297_EMU.ino`, `XN297_ReadEnhancedPayload()`
+**Checked at:** `bcf063c` (master, 2026-12-21)
+**Present since:** `9356e765` (2021-08-25)
+**Severity:** low. Found by code review and host tests. I have no capture of a protocol failing because of it.
 
-Upstream `bcf063c`, `Multiprotocol/XN297_EMU.ino`, `XN297_ReadEnhancedPayload`.
+## Problem
 
-## What it does
-
-The function reads `len + 4` bytes when CRC is on (`len + 2` from the caller, plus 2 inside `XN297_ReceivePayload`) into `uint8_t buffer[32]`. It then takes the length from the PCF (`buffer[0]`, unscrambled, `>> 1`) and, unless that length is greater than 32, stores `pcf_size` bytes into `msg` and assembles the CRC from `buffer[pcf_size + 1]`, `[pcf_size + 2]` and `[pcf_size + 3]`.
-
-Those indexes are inside the copied bytes only when `pcf_size <= len`. `pcf_size > 32` is rejected. `pcf_size > len` is not. For `pcf_size` 29..32 the CRC index is past the end of `buffer[32]`, which AddressSanitizer aborts on the otherwise unchanged function. For `pcf_size == len + 1` the index is still inside the array but it was not written by the radio read, and the accept/reject result follows that byte. A valid 9-byte frame read back with `len == 8` and the two missing CRC bits swept accepted once and rejected three times.
-
-The payload is stored before the CRC is tested. `msg[len]` is written whenever `pcf_size > len`.
-
-## Where `len` comes from
-
-`len` is the width passed to `XN297_SetRXAddr`, which programs the pipe to `len + 4` with CRC on. It is a maximum. Three callers rely on a shorter success, and they should keep doing so:
-
-- SGF22 requests 12 and accepts 3
-- REALACC WLV8TX requests 6 and accepts 3
-- XERALL requests 10 and accepts 10 or 0
-
-The other callers (OMP, Kamtom, UDIRC, GW008, SHENQI2, XN297Dump) are listed in `USA-D_CALLERS.md`. UDIRC treats every return other than 255 as a hit. Dump does the same after `res++`, which is why a failure has to stay 255 and a real empty payload has to stay 0.
-
-## When it started
-
-`9356e765` (2021-08-25, "XN297EMU: allows to send and receive 0 payload length in enhanced mode") switched the loop and the CRC indexes from `len` to `pcf_size`. Before that, including the GW008 reader from `548390b` (2017), the loop was bounded by `len` and did not read past the copy. The switch is what made a shorter packet checkable. The bound against `len` was not kept.
-
-## What I would not change
-
-I would not clamp every caller to 1 byte. That is a local diagnostic reader in another tree (`F35_hd_read`) for a pipe that was opened at 1 byte. It rejects a 3-byte SGF22 frame, which the shared function must still return.
-
-I would not require `pcf_size == len`.
-
-I would not change `XN297_WriteEnhancedPayload` in the same patch. With CRC disabled it passes the last index rather than the count to `XN297_SendPayload` and drops one byte. Nothing calls `XN297_ReadEnhancedPayload` with CRC off (`XN297_CRCDIS` has no use). Mixing that in would make the review about a path that is not on the air.
-
-## Smallest change that keeps current packets
-
-After the PCF length is decoded and before the payload loop:
+The function reads `len + 4` bytes (CRC on) into `buffer[32]`, then uses the length field of the received frame, `pcf_size`, to decode the payload and locate the CRC. That field is only checked against 32, never against `len`:
 
 ```c
-if (pcf_size > 32 || pcf_size > len)
-    return 255;
+pcf_size = XN297_unscramble_crc(buffer[0]) >> 1;
+if(pcf_size>32)
+	return 255;
 ```
 
-And, before the read, do not ask `XN297_ReceivePayload` for more than 32 bytes. No caller requests that today (`len` tops out at 26 in the dump and 16 in a protocol). The stock function writes off `buffer[32]` if one ever does.
+The CRC uses `buffer[pcf_size+3]`, which was received only if `pcf_size <= len`. When a frame's length field is larger than `len`, for example because of noise:
 
-A frame with `pcf_size <= len` runs the existing loop, including a CRC failure, which still fills `msg[]` and returns 255. OMP reads those bytes on failure when the prefix looks like telemetry. That stays.
+- **The CRC check uses uninitialized stack bytes**, so the result can depend on what was on the stack.
+- **`msg[]` is written past `len`**, before the CRC is checked. Current callers use buffers of at least 32 bytes, so this does not overflow them.
+- **With `pcf_size` 29 to 32, the read goes past the end of `buffer[32]`.** No current caller requests more than 26 bytes, so all of them are exposed to this.
 
-I have not seen a stock capture where a receiver sends a longer PCF than the module asked for. This is a bounds bug in the decoder, not a report that a protocol link is down. Happy to leave the patch until you want it, or to keep it local.
+`9356e765` changed the loop and CRC indexes from `len` to `pcf_size`. That is needed for frames shorter than `len`; only the upper bound is missing.
+
+## Proposed fix
+
+```diff
+-	for(uint8_t i=0; i< pcf_size; i++)
++	for(uint8_t i=0; i< pcf_size && i<len; i++)
+ 	{	// payload is shifted by 2 bits: unscramble with bits 29..22 of the next scramble bits
+ 		msg[i] = bit_reverse(((buffer[i+1] << 2) | (buffer[i+2] >> 6)) ^ (xn297_lfsr >> 22));
+ 		XN297_unscramble_crc(buffer[i+1]);
+ 	}
++	if(pcf_size>len)
++		return 255;								// Longer than requested: rest of payload and CRC not received
+ 	crc16_update( (buffer[pcf_size+1] ^ (xn297_lfsr >> 24)) & 0xc0, 2);
+```
+
+Two simpler checks would change existing protocols:
+
+- **Requiring `pcf_size == len`** rejects valid short frames: SGF22 (3 bytes, `len` 12), REALACC WLV8TX (3, `len` 6) and XERALL (0, `len` 10).
+- **Returning 255 before the loop** affects OMP, which still reads the voltage from `packet_in` when the CRC fails. If only the length field is corrupted, it would find the previous packet's voltage there. The fix above still decodes the first `len` bytes.
+
+## Tests
+
+Run on a PC, using the functions extracted unmodified from `bcf063c`, with the NRF24L01 read replaced by a stub, CRC and scrambling on, and a 5-byte address.
+
+| Test | Current | With fix |
+|---|---|---|
+| Length field 29, 31, 32 with `len` 16 (AddressSanitizer) | stack-buffer-overflow read | returns 255 |
+| Valid 9-byte frame read with `len` 8 (Valgrind) | return value depends on uninitialized memory | returns 255, no errors |
+| OMP frame with length field changed from 16 to 17 | returns 255, voltage bytes decoded | same |
+| 75,600 frames with length <= `len`, half with one bit flipped | reference | identical returns and `msg[]` |
+| Every length field above `len`, for `len` 0 to 26 | writes past `len` in 513 of 3,078 cases | none, all return 255 |
+
+Not tested: a build for the module, real hardware, and the CC2500 read path, which requests the same number of bytes.

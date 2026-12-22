@@ -1,5 +1,7 @@
 # USA-D: XN297_ReadEnhancedPayload reads past the copied prefix
 
+> **Superseded fix (2026-12-21):** the candidate described here, which rejects `pcf_size > len` before the payload loop, is replaced by `repro/usa_d_patch/xn297-enhanced-rx-length.patch`. The old one left the previous packet's bytes in `packet_in`, so OMP's voltage salvage could read a stale value when only the length field was corrupted. The new patch stores the first `len` bytes, then returns 255. See `USA-D_UPSTREAM_REPORT.md`.
+
 **Verdict: CONFIRMED UPSTREAM DEFECT**, conditional on the decoded PCF payload length exceeding the length the caller requested. Not a demonstrated stock-protocol failure. Not sent upstream.
 
 The HOPDIAG `F35_hd_read` bound is the same defect, closed only on that call. It is not a fix of the shared function. No identifier "D5" exists in this repository; the bounded reader recovered below is the only one.
