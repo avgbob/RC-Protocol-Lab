@@ -107,7 +107,7 @@ FIXTURE_CAPS = {
     "c4": {"fw": "p51r2c4", "classification": "candidate, not accepted (independent review)", "revision": "c4r2", "supported": False,
            "fields": [], "bind_window_max_s": None},
 }
-SCENARIOS = ("normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale")
+SCENARIOS = ("normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective")
 PLACEHOLDER_SENTENCE = "I authorize this aircraft-off run of {cid}"
 
 
@@ -345,6 +345,8 @@ class FixtureBackend:
                           if via_preset else "no CFG since the last restart", "recoverable": True})
                 return tx
             bd = 1 if bind_s else 0
+            if scen == "bd2_effective":                  # contract violation on purpose (CF-13 test): the GUI must not show it as effective
+                bd = 2
             rb = {"src": tag, "address": d["address"], "row": d["row"], "order": d["order"], "hops": list(d["hops"]), "a1_count": d["a1_count"], "flags": d["flags"],
                   "overrides": d["overrides"], "bind_context": bd, "digest": d["expected_digest"], "fw_epoch": self.ms() // 1000 + 2}
             tx["bind"]["context"] = bd
@@ -622,12 +624,18 @@ def verify_identity(raw_bytes, ref):
         verdict, basis = "no_log", "the session holds no diagnostic records (empty capture, or logging off with Option 1)"
     elif not idents:
         verdict, basis = "no_ident", "no IDENT record in this recording (no protocol restart was recorded): the identity cannot be checked"
-    elif any(i["match"] for i in target):
+    elif rx_match and any(i["match"] for i in rx_match):
         verdict = "verified"
-        basis = "an IDENT record equals the reference derivation (id, CRC, hops)" + ("" if rx_match else "; no EPOCH names RX%02d" % want_rx)
+        basis = "an IDENT record after an EPOCH naming RX%02d equals the reference derivation (id, CRC, hops)" % want_rx
+    elif any(i["match"] for i in target):
+        # CF-12: several presets share one identity (RX00, RX08, RX09). A matching IDENT proves the identity, not which
+        # receiver number ran; only an EPOCH naming the receiver number does. Not counted as done in a campaign.
+        verdict = "identity_only"
+        basis = ("an IDENT record equals the reference derivation (id, CRC, hops), but no EPOCH in this recording names RX%02d: "
+                 "the identity is confirmed, the receiver number is not" % want_rx)
     else:
         verdict, basis = "mismatch", "no IDENT record equals the reference derivation of RX%02d" % want_rx
-    if verdict == "verified" and not completeness["complete"]:
+    if verdict in ("verified", "identity_only") and not completeness["complete"]:
         basis += "; the recording is incomplete (see completeness)"
     return {"verdict": verdict, "basis": basis, "expected": {"id": exp["address"][2:8], "crc": exp["address"][8:10], "hops": exp["hops"], "rx": want_rx},
             "idents": idents, "epochs": epochs[-20:], "completeness": completeness,
@@ -706,7 +714,8 @@ def campaign_api(store, method, cid, parts, body):
             q = _queue(coll)
             for it in q["items"]:
                 if it["candidate_id"] == ref["candidate_id"] and it["status"] in ("queued", "active"):
-                    it["status"] = "recorded"
+                    if ident["verdict"] == "verified":       # CF-12: identity_only, mismatch, no_ident, no_log leave it to do
+                        it["status"] = "recorded"
                     it.setdefault("runs", []).append(run_id)
                     break
             _save_queue(coll, q)

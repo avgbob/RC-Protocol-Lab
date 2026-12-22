@@ -72,7 +72,10 @@
   const STAGES = [["open", "Open session"], ["caps", "Capabilities"], ["candidate", "Candidate"], ["validate", "Validate"], ["arm", "Authorize"],
     ["apply", "Apply"], ["readback", "Readback"], ["run", "Run"], ["record", "Evidence"], ["compare", "Compare"]];
   const sameSession = tx => !!tx && (!tx.session_id || !W.state || tx.session_id === W.state.session_id);
-  const isEffective = tx => !!tx && tx.final === "effective" && !tx.revoked && sameSession(tx) && W.state && W.state.connection !== "lost";
+  // Contract draft 2 / CF-13: "effective" needs a readback with bind context 0 or 1. bd=2 (radio bind) is never effective,
+  // whatever the transaction's final says.
+  const radioBound = tx => !!tx && !!tx.readback && tx.readback.bind_context === 2;
+  const isEffective = tx => !!tx && tx.final === "effective" && !tx.revoked && !radioBound(tx) && sameSession(tx) && W.state && W.state.connection !== "lost";
   function stageDone() {
     const st = W.state || {}, tx = W.tx;
     return { open: !!st.session_id && st.connection !== "lost", caps: !!(W.caps && W.caps.instrument), candidate: !!W.sel, validate: !!(W.validation && W.validation.valid),
@@ -123,7 +126,7 @@
       <label class="in"><input type="radio" name="wbmode" value="emulated"> Simulation: emulated firmware, no hardware</label>
       <label class="in" title="Disabled until firmware acceptance and operator authorization (403 HARDWARE_NOT_AUTHORIZED)"><input type="radio" name="wbmode" value="serial" disabled> Serial (hardware): not authorized</label></div>
       <details class="m-research-only"><summary class="small">Fixture options (interface testing only; no firmware behaviour is implied)</summary><div class="row"><label>Firmware profile <select id="fxprof"><option value="e1">p51r2e1 (runtime candidates)</option><option value="c4">p51r2c4 (presets only)</option></select></label>
-      <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
+      <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
       <p><button type="button" id="wbopen">Open session</button></p><div id="wbmsg"></div>`);
     if (k === "caps") return P("2 · What the firmware says it can do", caps && caps.instrument ? `<dl class="kv"><dt>Firmware</dt><dd>${esc(caps.instrument.fw)} · ${esc(caps.instrument.classification)}</dd>
       <dt>Image hash</dt><dd>${caps.instrument.firmware_sha256 ? esc(caps.instrument.firmware_sha256) : "not known: the host cannot read it over USB; recorded only when you confirm which image was flashed"}</dd>
@@ -172,6 +175,7 @@
     cancelled: ["st-warn", "CANCELLED before the commit point"], unknown: ["st-warn", "UNKNOWN: no readback proves the configuration"] };
   function finalBox(tx) {
     if (tx.revoked) return `<p data-final="revoked"><span class="st st-bad">NOT EFFECTIVE: revoked (${esc(tx.revoked.reason)})</span></p><p class="small">It was effective until the revocation; the readback no longer applies.</p>`;
+    if (radioBound(tx)) return `<p data-final="not-effective-bd2"><span class="st st-bad">NOT EFFECTIVE: radio bind (bd=2)</span></p><p class="small">The readback reports the radio's bind, which runs the EdgeTX identity (D2). A response that calls this effective contradicts the contract; it is not shown as effective.</p>`;
     const f = FINAL[tx.final] || ["st-idle", tx.final || "in progress"];
     return `<p data-final="${esc(tx.final || "")}"><span class="st ${f[0]}">${esc(f[1])}</span>${tx.bind && tx.bind.requested_s ? ` <span class="st st-info">bind window ${esc(tx.bind.requested_s)} s</span>` : ""}</p>${tx.error ? errBox(tx.error) : ""}${tx.mismatch ? `<p>Fields that differ: <b>${esc(tx.mismatch.join(", "))}</b>. The run is blocked.</p>` : ""}`;
   }
@@ -430,7 +434,7 @@
     const exps = run.analysis.experiments || [];
     ctx.main.innerHTML = `<p class="small"><a href="#/campaign">Preset campaigns</a> / <a href="#/campaign/${esc(cid)}">${esc(cid)}</a> / ${esc(runId)}</p>
       <div class="row"><h2 style="margin:0">Run ${esc(runId)} · ${esc(run.candidate.candidate_id)}</h2><span class="st ${r.intact ? "st-ok" : "st-bad"}">${r.intact ? "record intact" : "RECORD ALTERED"}</span><span class="st st-ok">radio-selected · one module</span></div>
-      <div class="wbgrid2"><div class="card"><h3>Identity check (firmware diagnostic log)</h3><p><span class="st ${ic.verdict === "verified" ? "st-ok" : ic.verdict === "mismatch" ? "st-bad" : "st-warn"}" data-identity="${esc(ic.verdict)}">${esc(ic.verdict)}</span> ${esc(ic.basis)}</p>
+      <div class="wbgrid2"><div class="card"><h3>Identity check (firmware diagnostic log)</h3><p><span class="st ${ic.verdict === "verified" ? "st-ok" : ic.verdict === "mismatch" ? "st-bad" : "st-warn"}" data-identity="${esc(ic.verdict)}">${esc(ic.verdict.replace("_", " "))}</span> ${esc(ic.basis)}</p>
         <table class="reqrep"><thead><tr><th scope="col">IDENT record</th><th scope="col">EPOCH (receiver number)</th><th scope="col">Identity</th><th scope="col">CRC</th><th scope="col">Hops</th></tr></thead><tbody>
         <tr><th scope="row">expected</th><td>RX${esc(String(ic.expected.rx).padStart(2, "0"))}</td><td><code>${esc(ic.expected.id)}</code></td><td><code>${esc(ic.expected.crc)}</code></td><td><code>${esc(ic.expected.hops.join(","))}</code></td></tr>
         ${ic.idents.map(i => `<tr><th scope="row">seq ${esc(i.seq)}</th><td>${i.epoch ? "RX" + String(i.epoch.rx).padStart(2, "0") + " (e " + esc(i.epoch.epoch) + ")" : "—"}</td><td class="${i.match ? "eq" : "ne"}"><code>${esc(i.observed.id)}</code></td><td class="${i.match ? "eq" : "ne"}"><code>${esc(i.observed.crc)}</code></td><td class="${i.match ? "eq" : "ne"}"><code>${esc(i.observed.hops.join(","))}</code></td></tr>`).join("")}</tbody></table>

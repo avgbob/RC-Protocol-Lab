@@ -196,6 +196,13 @@ def main():
                 check(page.locator("[data-final=revoked]").count() == 1 and "RX00 ✖" in rr and "550800148F ✖" in rr and "2 ✖" in rr,
                       "requested vs reported: the effective identity is the EdgeTX one (src RX00, 55 08 00 14, bd=2), field by field")
                 shot("e09-radio-bind-d2")
+                # CF-13 GUI side: a backend reply that says "effective" with bd=2 breaks the contract; it is still not shown as effective
+                open_session("e1", "bd2_effective"); pick(cid); arm(); apply()
+                check(page.locator("[data-final=effective]").count() == 0 and page.locator("[data-final=not-effective-bd2]").count() == 1,
+                      "a response claiming effective with bd=2 is shown NOT EFFECTIVE (radio bind)")
+                page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
+                check(page.locator("#wbauth").count() == 0, "no run can start from a bd=2 readback")
+                page.locator("#dstop").click(); page.wait_for_timeout(400)
                 # lease expiry
                 open_session("e1"); pick(cid); arm("2"); page.wait_for_timeout(2600)
                 api("workbench/state"); page.locator("[data-stage=apply]").click(); page.wait_for_timeout(1800)
@@ -214,7 +221,15 @@ def main():
                 r2 = api(f"campaign/{c['id']}/runs", "POST", {"candidate_id": "ref-RX00", "session_id": part["session"]})["run"]
                 check(r2["identity_check"]["verdict"] == "verified" and not r2["identity_check"]["completeness"]["complete"] and r2["evidence_complete"] is False,
                       "a recording with an unterminated tail: identity verified, recording flagged incomplete")
-                page.goto(base + f"#/campaign/{c['id']}/{r2['run_id']}"); page.wait_for_selector("[data-completeness]")
+                ld = api("p51/import", "POST", {"collection": c["id"], "fixture": "R2-load-rx00-20261220-231240"})
+                r3 = api(f"campaign/{c['id']}/runs", "POST", {"candidate_id": "ref-RX08", "session_id": ld["session"]})["run"]
+                check(r3["identity_check"]["verdict"] == "identity_only" and r3["evidence_complete"] is False,
+                      "CF-12: RX08 shares RX00's identity; with no EPOCH naming RX08 the run is identity_only, not verified")
+                page.goto(base + f"#/campaign/{c['id']}/{r3['run_id']}"); page.wait_for_selector("[data-identity]")
+                check(page.locator("[data-identity=identity_only]").count() == 1 and "receiver number is not" in page.locator("main").inner_text(),
+                      "the run page says the identity is confirmed and the receiver number is not")
+                shot("e11-identity-only")
+                page.goto(base + f"#/campaign/{c['id']}/{r2['run_id']}"); page.locator("h2", has_text="Run " + r2["run_id"]).wait_for(); page.wait_for_selector("[data-completeness]")
                 check(page.locator("[data-completeness=incomplete]").count() == 1, "the run page shows the recording as incomplete")
                 shot("e10-incomplete-evidence")
                 page.goto(base + f"#/campaign/{c['id']}"); page.wait_for_selector("#cqlink")
