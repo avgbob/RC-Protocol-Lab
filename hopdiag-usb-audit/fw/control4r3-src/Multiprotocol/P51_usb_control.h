@@ -173,12 +173,13 @@ static void execute(uint16_t seq, char **t, uint8_t nt, uint32_t now)
 	if(V("STATUS")) { status(seq); return; }
 	if(V("STOP")) { revoke(W_STOP); ack(seq, true, "STOPPED"); return; }
 	if(V("HELLO"))
-	{	// c4 r3 (RA-01): optional host nonce, 1-8 hex digits, echoed so a host can tell its own SESSION reply from a
-		// reply formatted for an earlier connection (§3.2.4). A malformed nonce is SYNTAX and HELLO is not executed.
+	{	// c4 r3 (RA-01): optional host nonce, 1-8 characters 0-9 A-Z a-z (ARM's length; letters and digits only because
+		// it is echoed inside the reply), so a host can tell its own SESSION reply from a reply formatted for an earlier
+		// connection (§3.2.4). A malformed nonce is SYNTAX and HELLO is not executed.
 		if(nt > 2) { ack(seq, false, "SYNTAX"); return; }
 		if(nt == 2)
 		{	const size_t k = strlen(t[1]); bool hex = k >= 1 && k <= 8;
-			for(size_t i = 0; hex && i < k; i++) { const char h = t[1][i]; hex = (h >= '0' && h <= '9') || (h >= 'a' && h <= 'f') || (h >= 'A' && h <= 'F'); }
+			for(size_t i = 0; hex && i < k; i++) { const char h = t[1][i]; hex = (h >= '0' && h <= '9') || (h >= 'a' && h <= 'z') || (h >= 'A' && h <= 'Z'); }
 			if(!hex) { ack(seq, false, "SYNTAX"); return; } }
 		revoke(W_HELLO); S.session++; S.need_hello = false;
 		if(nt == 2) { snprintf(d, sizeof d, "SESSION;hn=%s", t[1]); ack(seq, true, d); } else ack(seq, true, "SESSION");

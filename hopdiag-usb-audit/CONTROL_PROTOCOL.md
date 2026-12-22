@@ -122,7 +122,7 @@ Evidence:
 | CAPS | – | – | `CAPS;p=1;pr=0-9;lm=120;lk=2000` | – |
 | VERBS | – | – | `VERBS;HELLO.PING.CAPS.VERBS.STATUS.STOP.ARM.RENEW.DISARM.SET.VALIDATE.APPLY` | – |
 | STATUS | – | – | `STATUS;tx=RXnn;req=RXnn;pend=RXnn;act=RXnn;eff=RXnn;arm=0/1;lease=<s>;opt=<n>;rst=0/1` (`--` = none) | – |
-| HELLO | optional host nonce `hn`, 1–8 hex digits (c4 r3) | – | `SESSION` (revokes; new session); with a nonce `SESSION;hn=<hn>` (c4 r3, §3.2.4) | SYNTAX (c4 r3: a malformed nonce or a third token; HELLO is then not executed) |
+| HELLO | optional host nonce `hn`, 1–8 characters `0-9 A-Z a-z` (c4 r3; ARM's nonce length, letters and digits only because it is echoed) | – | `SESSION` (revokes; new session); with a nonce `SESSION;hn=<hn>` (c4 r3, §3.2.4) | SYNTAX (c4 r3: a malformed nonce or a third token; HELLO is then not executed) |
 | STOP | – | – | `STOPPED` (revokes; reverts) | – |
 | ARM | nonce(1–8 chars) lease_s(1–120) letters ⊇ PMRF | option 2, SGF22/F35 | `ARMED_<s>` | OPTION_NOT_PERMIT, **NOT_P51** (c2), SYNTAX, LEASE_RANGE, PREREQ_MISSING, ALREADY_ARMED, BIND_ACTIVE |
 | RENEW | nonce lease_s(1–120) | armed | `RENEWED` | RENEW_REFUSED |
@@ -255,7 +255,9 @@ Revocation clears requested, pending, **staged** and effective. If a computer pr
   2. a **bus reset** leaves nothing: `usbReset()` empties ring and endpoint, and the masked hand-over can no longer interleave with the copy inside `usb_cdcacm_tx()` (whose saved head index was otherwise written back over the reset's zeroed indices) [RA01c: reset at every instruction of the hand-over];
   3. at a **DTR-only boundary** the one outstanding packet cannot be recalled: it is delivered to the next host **before** any byte formatted for it, and it is at most 64 bytes. A complete short reply (PING) fits, so a checksum cannot reject it;
   4. the first byte of every new connection's control output is LF, so such a packet can never join the new host's first line;
-  5. **host obligation:** after every open, send `HELLO <hn>` with a fresh random nonce; accept nothing until `SESSION;hn=<hn>`; afterwards accept only replies whose `s=` equals that reply's. `hopdiag-ng/host/p51ctl_link.py` does this; images before r3 cannot echo the nonce and keep the RA-01 exposure [RA01a, RA01b, RA01d, RA01f].
+  5. **host obligation:** after every open, send `HELLO <hn>` with a fresh, unpredictable nonce; attribute nothing to the connection (no reply, no `REVOKED_*` notice, no `P,` line) until `SESSION;hn=<hn>`; afterwards accept only replies whose `s=` equals that reply's. A HELLO **without** a nonce is executed as before and answered plain `SESSION`, which a host cannot tell from an old one; `hopdiag-ng/host/p51ctl_link.py` therefore always sends a nonce and its `open()` **fails** when no echo comes, except for a caller that explicitly expects an image older than r3 (`NO_NONCE_FW`), which keeps the RA-01 exposure;
+  6. **timing:** with the host reading, the echoed `SESSION` arrives within **4 idle passes** after the HELLO line is written, at any of these boundaries (tests use 4; the reviewer's test uses 20);
+  7. **unconfigure without a bus reset** (SET_CONFIGURATION 0, then 1) is invisible to the firmware: libmaple's `usbSetConfiguration()` changes nothing for configuration 0, so `Serial` stays true and no hook runs. It is not a connection boundary for the image; the bound is the same as for a DTR reopen (the one loaded packet), and the host rule in 5 covers it. After a bus reset: 0 bytes [test_usbctl3_r3 RA01a–f; reviewer `c4_test.py`, `c4_host_test.py`].
   This replaces the c4 r2 sentence "a reply is never delivered to a later connection [C4]", which the image did not meet.
 
 ### 3.2.5 Connection boundaries (R-02, R-03)

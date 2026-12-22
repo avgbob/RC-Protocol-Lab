@@ -277,13 +277,16 @@ def case_RA01d_reopen_100():
 
 
 def case_RA01e_hello_nonce():
-    """§2 r3: HELLO <hn> (1-8 hex digits) is answered SESSION;hn=<hn>; plain HELLO is unchanged; a malformed nonce is
-    SYNTAX and HELLO is not executed."""
+    """§2 r3: HELLO <hn> (1-8 characters 0-9 A-Z a-z) is answered SESSION;hn=<hn>; plain HELLO is unchanged; a malformed
+    nonce is SYNTAX and HELLO is not executed."""
     r, b = stub(); out = {}
-    for body in ("1 HELLO", "2 HELLO 1a2B", "3 HELLO 0", "4 HELLO 12345678", "5 HELLO 123456789", "6 HELLO xyz", "7 HELLO 12 34"):
+    for body in ("1 HELLO", "2 HELLO 1a2B", "3 HELLO 0", "4 HELLO 12345678", "5 HELLO 123456789", "6 HELLO xyz", "7 HELLO 12 34",
+                 "8 HELLO n3wc0nn2", "9 HELLO ab;c", "10 HELLO a=b", "11 HELLO a-b"):
         c = [Radio.code(l) for l in r.send(body)]; out[body] = c[-1] if c else None
     exp = {"1 HELLO": "SESSION", "2 HELLO 1a2B": "SESSION;hn=1a2B", "3 HELLO 0": "SESSION;hn=0",
-           "4 HELLO 12345678": "SESSION;hn=12345678", "5 HELLO 123456789": "SYNTAX", "6 HELLO xyz": "SYNTAX", "7 HELLO 12 34": "SYNTAX"}
+           "4 HELLO 12345678": "SESSION;hn=12345678", "5 HELLO 123456789": "SYNTAX", "6 HELLO xyz": "SESSION;hn=xyz",
+           "7 HELLO 12 34": "SYNTAX", "8 HELLO n3wc0nn2": "SESSION;hn=n3wc0nn2", "9 HELLO ab;c": "SYNTAX", "10 HELLO a=b": "SYNTAX",
+           "11 HELLO a-b": "SYNTAX"}
     check(out == exp, "HELLO nonce handling", got=out)
     return out
 
