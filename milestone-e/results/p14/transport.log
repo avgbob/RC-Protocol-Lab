@@ -10,9 +10,7 @@ test_write_timeout_is_not_a_loss (__main__.Failing.test_write_timeout_is_not_a_l
 test_bundled_pyserial (__main__.Opening.test_bundled_pyserial)
 Without an installed pyserial the copy in third_party is used. ... ok
 test_exactly_the_named_port_exclusive_and_silent (__main__.Opening.test_exactly_the_named_port_exclusive_and_silent) ... ok
-test_inventory_opens_nothing (__main__.Opening.test_inventory_opens_nothing) ... ok
 test_missing_real_port (__main__.Opening.test_missing_real_port) ... ok
-test_module_bootloader_is_refused_before_opening (__main__.Opening.test_module_bootloader_is_refused_before_opening) ... ok
 test_no_name_never_searches (__main__.Opening.test_no_name_never_searches) ... ok
 test_open_failures (__main__.Opening.test_open_failures) ... ok
 test_setup_failure_frees_the_port (__main__.Opening.test_setup_failure_frees_the_port) ... ok
@@ -35,6 +33,45 @@ test_not_confirmed_but_freed (__main__.StopWhileThePortFails.test_not_confirmed_
 test_one_timeout_then_stop_goes_out (__main__.StopWhileThePortFails.test_one_timeout_then_stop_goes_out) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 2.853s
+Ran 30 tests in 2.908s
 
 OK
+
+==== the link's existing cases over the adapter
+test_apply_and_stop_in_one_write_causes_no_restart (test_p51ctl_link.C2Host.test_apply_and_stop_in_one_write_causes_no_restart) ... ok
+test_open_refuses_a_stale_session_reply (test_p51ctl_link.C2Host.test_open_refuses_a_stale_session_reply)
+RA-01 (c4 r3): a SESSION reply formatted for a dead connection arrives first, with the same seq. open() ... ok
+test_open_survives_a_lost_first_hello (test_p51ctl_link.C2Host.test_open_survives_a_lost_first_hello) ... ok
+test_out_of_scope_not_p51_and_revocation (test_p51ctl_link.C2Host.test_out_of_scope_not_p51_and_revocation) ... ok
+test_replay_is_marked_and_state_fields_current (test_p51ctl_link.C2Host.test_replay_is_marked_and_state_fields_current) ... ok
+test_superseded_c1_refused_by_name (test_p51ctl_link.C2Host.test_superseded_c1_refused_by_name) ... ok
+test_corruption_rejected (test_p51ctl_link.Framing.test_corruption_rejected) ... ok
+test_every_firmware_reply_parses (test_p51ctl_link.Framing.test_every_firmware_reply_parses) ... ok
+test_host_frames_equal_firmware_vectors (test_p51ctl_link.Framing.test_host_frames_equal_firmware_vectors) ... ok
+test_partial_and_overlong_lines (test_p51ctl_link.Framing.test_partial_and_overlong_lines) ... ok
+test_reassembly_at_every_chunk_size (test_p51ctl_link.Framing.test_reassembly_at_every_chunk_size) ... ok
+test_apply_confirms_effective_from_status_and_stop_reverts (test_p51ctl_link.Lifecycle.test_apply_confirms_effective_from_status_and_stop_reverts) ... ok
+test_apply_never_retried_and_unknown_forces_stop_on_close (test_p51ctl_link.Lifecycle.test_apply_never_retried_and_unknown_forces_stop_on_close) ... ok
+test_arm_requires_all_four_confirmations (test_p51ctl_link.Lifecycle.test_arm_requires_all_four_confirmations) ... ok
+test_cfg_and_cv_parsing (test_p51ctl_link.Lifecycle.test_cfg_and_cv_parsing) ... ok
+test_cfg_is_refused_locally_on_an_image_without_it (test_p51ctl_link.Lifecycle.test_cfg_is_refused_locally_on_an_image_without_it) ... ok
+test_chunked_device_output (test_p51ctl_link.Lifecycle.test_chunked_device_output) ... ok
+test_final_image_is_told_from_both_development_images (test_p51ctl_link.Lifecycle.test_final_image_is_told_from_both_development_images) ... ok
+test_firmware_identity_change_is_fatal (test_p51ctl_link.Lifecycle.test_firmware_identity_change_is_fatal) ... ok
+test_idempotent_retransmission_is_replayed_not_reexecuted (test_p51ctl_link.Lifecycle.test_idempotent_retransmission_is_replayed_not_reexecuted) ... ok
+test_lease_expiry (test_p51ctl_link.Lifecycle.test_lease_expiry) ... ok
+test_link_watchdog_without_keepalive (test_p51ctl_link.Lifecycle.test_link_watchdog_without_keepalive) ... ok
+test_open_identity_caps_verbs (test_p51ctl_link.Lifecycle.test_open_identity_caps_verbs) ... ok
+test_radio_veto_option_and_rx_change (test_p51ctl_link.Lifecycle.test_radio_veto_option_and_rx_change) ... ok
+test_raw_bytes_preserved_before_parsing (test_p51ctl_link.Lifecycle.test_raw_bytes_preserved_before_parsing) ... ok
+test_rebuilt_image_is_told_from_the_first_one (test_p51ctl_link.Lifecycle.test_rebuilt_image_is_told_from_the_first_one) ... ok
+test_reserved_verbs_refused_locally (test_p51ctl_link.Lifecycle.test_reserved_verbs_refused_locally) ... ok
+test_seq_wraps_within_1_65535 (test_p51ctl_link.Lifecycle.test_seq_wraps_within_1_65535) ... ok
+test_unknown_identity_is_refused_whatever_is_expected (test_p51ctl_link.Lifecycle.test_unknown_identity_is_refused_whatever_is_expected)
+CF-20: also with expect_fw=None ("any image") and when the caller names the unknown identity itself. ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 32.156s
+
+OK
+62 connections went through SerialTransport

@@ -630,23 +630,9 @@ class PortError(OSError):
 
 
 PORT_CODES = {"PORT_BUSY": "another program has it, or this user may not open it",
-              "PORT_NOT_FOUND": "no such port, no name given, or it is the module's bootloader",
+              "PORT_NOT_FOUND": "no such port, or no name given",
               "PORT_LOST": "it went away, or a read or write failed",
               "PORT_TIMEOUT": "a write did not finish in time"}
-
-
-def _load_ports():
-    """irx4/ports.py by its path: importing it as a package would need this folder on sys.path."""
-    import importlib.util
-    f = Path(__file__).resolve().parent / "irx4" / "ports.py"
-    spec = importlib.util.spec_from_file_location("p51ctl_ports", f)
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return m
-
-
-def list_ports():
-    """The computer's serial ports with their USB identifiers (irx4/ports.py inventory()). Opens nothing."""
-    return _load_ports().inventory()
 
 
 def _serial_module():
@@ -674,8 +660,9 @@ def _open_code(e):
 
 
 class SerialTransport:
-    """The one real USB port for module control (pyserial, 115200, DTR on). It opens exactly the port it is given: there is
-    no default and no search. Exclusive: a second program that opens it this way gets PORT_BUSY. Opening sends nothing.
+    """A serial port, as a plain adapter on pyserial (115200, DTR on) beneath `Link`. It knows nothing about what is connected:
+    identity, nonces, STOP, leases and authorization belong to the layers above. It opens exactly the port it is given,
+    exclusively (a second program that opens it this way gets PORT_BUSY), and opening sends nothing.
 
     Every failure is a PortError with a code from PORT_CODES. After PORT_LOST or close() the object is dead: it never
     reopens by itself, and a new connection needs a new object and a new Link session. After PORT_TIMEOUT it is still
@@ -687,13 +674,6 @@ class SerialTransport:
         if not name or not isinstance(name, str):
             raise PortError("PORT_NOT_FOUND", "no port was named")
         self.name = name; self.s = None; self._dead = None; self._closed = False; self.t0 = time.monotonic()
-        try:
-            known = list_ports()
-        except Exception:                        # no inventory on this system: the open itself decides
-            known = []
-        same = lambda p: p.lower() == name.lower() if os.name == "nt" else os.path.realpath(p) == os.path.realpath(name)   # noqa: E731
-        if any(e["vid_pid"].upper() == "1EAF:0003" and same(e["port"]) for e in known):
-            raise PortError("PORT_NOT_FOUND", f"{name} is the module's bootloader (1EAF:0003), not its running firmware; not opened")
         try:
             self.s = (serial_factory or _serial_module().Serial)(name, 115200, timeout=timeout, write_timeout=write_timeout, exclusive=True)
         except (OSError, ValueError) as e:       # serial.SerialException is an OSError

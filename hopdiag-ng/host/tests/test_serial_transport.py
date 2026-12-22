@@ -108,16 +108,6 @@ class Opening(unittest.TestCase):
 
     def test_missing_real_port(self): port_error(self, "PORT_NOT_FOUND", L.SerialTransport, "/dev/does-not-exist-p51" if os.name == "posix" else "COM250")
 
-    def test_module_bootloader_is_refused_before_opening(self):
-        old = L.list_ports; n = len(Port.made)
-        L.list_ports = lambda: [{"port": "COM7", "vid_pid": "1EAF:0003"}, {"port": "COM8", "vid_pid": "1EAF:0004"}]
-        try:
-            for name in ("COM7", "com7") if os.name == "nt" else ("COM7",):
-                e = port_error(self, "PORT_NOT_FOUND", L.SerialTransport, name, serial_factory=Port(Module()).factory); self.assertIn("bootloader", str(e))
-            self.assertEqual(len(Port.made), n, "the bootloader port was opened")
-            L.SerialTransport("COM8", serial_factory=Port(Module()).factory).close()
-        finally: L.list_ports = old
-
     def test_setup_failure_frees_the_port(self):
         class P(Port):
             def __setattr__(self, k, v):
@@ -125,16 +115,13 @@ class Opening(unittest.TestCase):
                 super().__setattr__(k, v)
         p = P(Module()); port_error(self, "PORT_LOST", L.SerialTransport, "COM7", serial_factory=p.factory); self.assertTrue(p.closed)
 
-    def test_inventory_opens_nothing(self):
-        n = len(Port.made); self.assertTrue(all(e["opened"] is False for e in L.list_ports())); self.assertEqual(len(Port.made), n)
-
     def test_bundled_pyserial(self):
         """Without an installed pyserial the copy in third_party is used."""
         code = ("import sys\nclass B:\n def find_spec(s, n, p=None, t=None):\n"
                 "  if n == 'serial' and not any('third_party' in x for x in sys.path): raise ImportError(n)\n"
                 "sys.meta_path.insert(0, B()); sys.path = [x for x in sys.path if 'site-packages' not in x and 'dist-packages' not in x]\n"
-                f"sys.path.insert(0, {str(HOST)!r}); import p51ctl_link as L; print(L._serial_module().__file__); print(len(L.list_ports()) >= 0)")
-        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True); self.assertIn("third_party", r.stdout, r.stderr); self.assertIn("True", r.stdout)
+                f"sys.path.insert(0, {str(HOST)!r}); import p51ctl_link as L; print(L._serial_module().__file__)")
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True); self.assertIn("third_party", r.stdout, r.stderr)
 
 
 class Failing(unittest.TestCase):
