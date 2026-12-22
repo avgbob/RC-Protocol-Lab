@@ -15,7 +15,8 @@
   const doc = root.document;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = s => doc.querySelector(s), $$ = s => [...doc.querySelectorAll(s)];
-  const MODE_LABEL = { emulated: "Simulation: emulated firmware, no hardware", fixture: "Fixture data, no firmware" };
+  const MODE_LABEL = { emulated: "Simulation: emulated firmware, no hardware", fixture: "Fixture data, no firmware",
+    "serial-virtual": "Serial link to the emulated module (virtual port), no hardware" };
   const CONFIRM = { P: "propellers removed", M: "motors disconnected", R: "aircraft restrained or unpowered", F: "transmitter failsafe checked" };   // p51ctl_link.CONFIRMATIONS
   const OBS = { binding_confirmed: "Binding confirmed (aircraft indicates bound)", control_response: "Control response (name the surface or motor)",
     no_response: "No response", aircraft_led: "Aircraft LED (describe)", note: "Note" };
@@ -39,7 +40,8 @@
     if (l === "contradictory") return `<span class="st st-bad" data-wb-mode="contradictory">CONTRADICTORY LABELS: mode ${esc(j.mode)}, hardware ${esc(String(j.hardware))}; nothing in it is trusted</span>`;
     return l === "hardware" ? `<span class="st st-ok" data-wb-mode="hardware">HARDWARE-REPORTED</span>`
       : `<span class="st st-sim" data-wb-mode="${esc(j.mode)}">${esc(MODE_LABEL[j.mode] || j.mode)}</span>`; };
-  const errBox = e => e ? `<div class="err" role="alert"><b>${esc(e.code)}</b>: ${esc(e.message)}${e.field ? ` (field <code>${esc(e.field)}</code>)` : ""}${e.code === "BIND_ACTIVE" ? bindWait() : ""}</div>` : "";
+  const KIND = { firmware_ceiling: "firmware ceiling", stage_policy: "stage policy", session_authorization: "session authorization", record: "authorization record", syntax: "request" };
+  const errBox = e => e ? `<div class="err" role="alert" data-refusal-kind="${esc(e.kind || "")}"><b>${esc(e.code)}</b>: ${esc(e.message)}${e.field ? ` (field <code>${esc(e.field)}</code>)` : ""}${e.kind ? ` <span class="small">[${esc(KIND[e.kind] || e.kind)}${e.rule ? ", rule " + esc(e.rule) : ""}]</span>` : ""}${e.code === "BIND_ACTIVE" ? bindWait() : ""}</div>` : "";
   // D5: a computer bind lasts its window while no aircraft answers; the backend refuses a new APPLY until it ends
   const bindWait = () => { const s = W.state || {}; if (s.bind_until_host_ms == null || s.host_ms == null) return "";
     const left = Math.max(0, Math.ceil((s.bind_until_host_ms - s.host_ms) / 1000));
@@ -178,7 +180,9 @@
     if (k === "open") return P("1 · Open a control session", `<p>Opening reads HELLO, CAPS, VERBS and CFG. It changes nothing on the module: the radio keeps ownership until you authorize a run. A new session believes nothing from an earlier one.</p>
       <div class="row"><label class="in"><input type="radio" name="wbmode" value="fixture" checked> Fixture data, no firmware</label>
       <label class="in"><input type="radio" name="wbmode" value="emulated"> Simulation: emulated firmware, no hardware</label>
-      <label class="in" title="Disabled until firmware acceptance and operator authorization (403 HARDWARE_NOT_AUTHORIZED)"><input type="radio" name="wbmode" value="serial" disabled> Serial (hardware): not authorized</label></div>
+      <label class="in"><input type="radio" name="wbmode" value="serial-virtual"> Serial link, virtual port (emulated module)</label>
+      <label class="in"><input type="radio" name="wbmode" value="serial-real"> Serial link, real port</label></div>
+      <p class="small mut">The backend decides whether a serial link opens: it needs an authorization record for this image, this firmware identity and this session, and this build opens no real port. The page only shows the answer.</p>
       <details class="m-research-only"><summary class="small">Fixture options (interface testing only; no firmware behaviour is implied)</summary><div class="row"><label>Firmware profile <select id="fxprof"><option value="e1">p51r2e1 (runtime candidates)</option><option value="c4">p51r2c4 (presets only)</option></select></label>
       <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective", "lie_no_readback", "lie_digest", "lie_src", "lie_no_bind", "label_contradictory", "label_missing"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
       <p><button type="button" id="wbopen">Open session</button></p><div id="wbmsg"></div>`);
@@ -187,6 +191,8 @@
       <dt>Control</dt><dd>protocol ${esc(caps.control.protocol)} · presets ${esc(caps.control.presets)} · lease ≤ ${esc(caps.control.lease_max_s)} s · commit at ${esc(caps.control.commit_point)}${caps.control.bind_window_max_s ? ` · computer-initiated bind ≤ ${esc(caps.control.bind_window_max_s)} s` : " · no computer-initiated bind"}</dd>
       <dt>Runtime candidates</dt><dd>${caps.candidates.supported ? `yes · fields ${esc(caps.candidates.fields.join(", "))} · readback ${esc(caps.candidates.readback)}` : "no: reference presets only"}</dd>
       <dt>Observation</dt><dd>own TX log ${caps.observation.own_tx_log ? "yes (internal instrumentation)" : "no"} · independent receiver ${caps.observation.independent_rx ? "yes" : "no (none is required)"}</dd>
+      ${caps.ceilings ? `<dt>Firmware ceilings</dt><dd data-ceilings>${["bind_s", "lease_s", "watchdog_ms"].map(k => `${esc(k)} ${esc(caps.ceilings[k].value)} (${esc(caps.ceilings[k].source)})`).join(" · ")}</dd>` : ""}
+      ${caps.session_authorization ? `<dt>Session authorization</dt><dd data-session-authorization>record ${esc(caps.session_authorization.file)}${caps.session_authorization.test ? " (test record)" : ""} · fw ${esc(caps.session_authorization.fw)} · session ${esc(caps.session_authorization.session)} until ${esc(caps.session_authorization.not_after_utc)} · configurations ${esc(caps.session_authorization.configurations.join(", "))} · bind ${caps.session_authorization.bind_s == null ? "none" : esc(caps.session_authorization.bind_s) + " s"}</dd>` : ""}
       <dt>Supplementary</dt><dd>${caps.supplementary && caps.supplementary.length ? esc(caps.supplementary.map(x => x.fw || x.role).join(", ")) : "none connected (normal, complete)"}</dd>
       <dt>Effective at open</dt><dd>${st.effective ? `${esc(st.effective.src)} · <code>${esc(st.effective.address)}</code> · bd=${esc(st.effective.bind_context)} (${esc(st.effective.basis || "")})` : "unknown: no CFG readback on this firmware"}</dd></dl>
       <p><button type="button" data-goto="candidate">Continue</button></p>` : `<p class="mut">Open a session first.</p>`);
@@ -309,8 +315,9 @@
     $$("[data-goto]").forEach(b => b.onclick = () => { W.stage = b.dataset.goto; workbenchView(); });
     $$("[data-pick]").forEach(b => b.onclick = () => { W.sel = b.dataset.pick; W.validation = null; W.stage = "candidate"; workbenchView(); });
     const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
-    on("#wbopen", async () => { const mode = ($("input[name=wbmode]:checked") || {}).value || "fixture";
-      const r = await wb("session/open", "POST", { mode, fixture_profile: $("#fxprof") ? $("#fxprof").value : "e1", fixture_scenario: $("#fxscen") ? $("#fxscen").value : "normal" });
+    on("#wbopen", async () => { const pick = ($("input[name=wbmode]:checked") || {}).value || "fixture";
+      const mode = pick.startsWith("serial") ? "serial" : pick, port = pick === "serial-real" ? "real" : pick === "serial-virtual" ? "virtual" : undefined;
+      const r = await wb("session/open", "POST", { mode, port, fixture_profile: $("#fxprof") ? $("#fxprof").value : "e1", fixture_scenario: $("#fxscen") ? $("#fxscen").value : "normal" });
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
     on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
     on("#wbarm", armDialog);

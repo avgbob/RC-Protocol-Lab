@@ -39,14 +39,18 @@ def handle(method, path, body=None):
         return {"ok": False, "mode": W.MODE, "hardware": False, "_status": 404,
                 "error": {"code": "UNKNOWN_ROUTE", "message": f"not a workbench path: {path}", "recoverable": False}}
     try:
-        out = dict(backend().handle(method, path[len(PREFIX):].strip("/"), body or {}))
-        out.update(ok=True, mode=W.MODE, hardware=False, api=W.API)
+        b = backend()
+        out = dict(b.handle(method, path[len(PREFIX):].strip("/"), body or {}))
+        out.update(ok=True, mode=b.mode_now(), hardware=b.hardware_now(), api=W.API)   # labels from the session itself
         return out
     except W.Err as e:
         err = {"code": e.code, "message": e.message, "recoverable": e.recoverable}
         if e.field:
             err["field"] = e.field
-        return {"ok": False, "mode": W.MODE, "hardware": False, "api": W.API, "error": err, "_status": e.status}
+        if e.kind:
+            err["kind"], err["rule"] = e.kind, e.rule
+        b = backend()
+        return {"ok": False, "mode": b.mode_now(), "hardware": b.hardware_now(), "api": W.API, "error": err, "_status": e.status}
 
 
 class _H(BaseHTTPRequestHandler):

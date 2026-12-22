@@ -113,3 +113,46 @@ All of these are additions; no field or code changed meaning.
 | `apply` refused with `BIND_ACTIVE` | the open run is not sealed: the firmware changed nothing. `state.bind_until_host_ms` and `state.host_ms` say when to retry |
 | storage | every record is written whole (temporary file, then rename; a sealed record is linked in and never replaced). The GUI sets `WORKBENCH_DIR` to `<app folder>/workbench` unless it is set already |
 | closing the page | the GUI sends `POST stop` when the page is closed or reloaded while the computer owns the module (CF-22) |
+
+## The module link (G-5): serial mode, the authorization record and the gate
+
+A real send needs three separate results, each refused on its own and named in the error's `kind` and `rule`:
+
+| Result | Comes from | Refused as `kind` |
+|---|---|---|
+| capability | `candidates.py`, and the firmware's ceilings read from CAPS (`lm`, `lk`, `bw`) | `syntax` (for example a `bind_s` that is not a whole number) or `firmware_ceiling` |
+| stage | the stage policy loaded at start (`hopdiag-ng/app/STAGE_POLICY_FORMAT.md`): it must say `inside` | `stage_policy`. `not_checked` (no policy) is refused too, as `STAGE_NOT_CHECKED` |
+| authorization | the record (below) names the configuration, by its name in the plan, and allows the bind time | `session_authorization` |
+
+**Opening.** `session/open {mode: "serial", port: "virtual"}` opens the link to the emulated module behind a virtual port. It answers `mode: "serial-virtual"` and `hardware: false`. Any other `port` is refused (`rule: real-port`), because this build opens no real port. `hardware` is `true` only with a real port open. Without a record, `serial` answers `403 HARDWARE_NOT_AUTHORIZED` (`kind: record`). No flag and no click replaces the record. `mode: "emulated"` needs no record and accepts every valid candidate and every bind from 1 to 30 s, as before.
+
+**The record** (`rc-lab-authorization/1`, path given at start as `RC_LAB_AUTHORIZATION`):
+
+```json
+{"format": "rc-lab-authorization/1", "test": false, "issued_by": "...",
+ "image_sha256": "<the image>", "fw": "<the fw= identity>",
+ "session": {"id": "...", "not_after_utc": "2026-12-22T18:00:00Z"},
+ "plan": {"path": "<relative to the record>", "sha256": "<of the plan file>"},
+ "configurations": ["<names in the plan>"], "presets": ["<names in the plan>"], "bind_s": 5}
+```
+
+The whole record is refused (`kind: record`) when any of these holds:
+- it can't be read;
+- it names something the plan doesn't have;
+- the plan's SHA-256 differs from the record's (checked when the record is loaded and again at every session open);
+- it carries a value (address, hops, digest, identity, CRC, row, order, A1, flags, bind context, source, expected results), because values come only from the plan;
+- it has expired;
+- it is used a second time;
+- it is a test record and a real port was asked for.
+
+**Identity.** The module's `fw=` identity, and the image's SHA-256 where it is known, must equal the record's. This is checked at open and again before arming (`FW_MISMATCH`).
+
+**The gate.** It runs before the first line of an apply goes to the module, again before APPLY, and again before a run starts. It compares the address, hops and digest of what would be sent with the named configurations' values in the plan. How the candidate was entered doesn't matter: a row override that gives a named configuration's values is that configuration. The transaction answers `authorized {configuration, stage}`. A refused request sends nothing.
+
+**Limits, two kinds (J-19).**
+- *Firmware ceilings:* in `capabilities.ceilings`, each with its source: `CAPS bw`, `CAPS lm`, `CAPS lk`. An image without `bw` reports "known from the contract, not read".
+- *Session policy:* only from the record (`bind_s`) and the stage policy. A wider record or policy allows more, with no code change.
+
+**Shown and recorded.**
+- `capabilities.session_authorization` names the record's file, test flag, fw, session, end, configurations, bind time and the plan's SHA-256.
+- A run record's `authorization_record` holds the record's SHA-256, file, test flag, session, the plan's SHA-256, the configuration's name and the stage result. Its `stage` holds the loaded stage policy's identity and SHA-256.

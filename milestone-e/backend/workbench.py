@@ -36,6 +36,7 @@ for _p in (HERE, HERE.parent / "reference", HERE.parent / "tests", ROOT / "takeo
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import candidates as C                      # noqa: E402
+import authorization as A                   # noqa: E402  (G-5: the gate in front of the module link)
 from unicorn import UC_HOOK_CODE              # noqa: E402
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_PC, UC_ARM_REG_LR  # noqa: E402
 from usbctl3_emu import Board, Radio, frame  # noqa: E402
@@ -110,9 +111,15 @@ def sha256_bytes(b):
 
 
 class Err(Exception):
-    def __init__(self, status, code, message, recoverable=True, field=None):
+    def __init__(self, status, code, message, recoverable=True, field=None, kind=None, rule=None):
         super().__init__(message)
         self.status, self.code, self.message, self.recoverable, self.field = status, code, message, recoverable, field
+        self.kind, self.rule = kind, rule                      # G-5: firmware_ceiling | stage_policy | session_authorization | record
+
+
+def refused(r):
+    """authorization.Refused -> Err, keeping its kind and rule."""
+    return Err(r.status, r.code, r.message, kind=r.kind, rule=r.rule)
 
 
 # ------------------------------------------------------------------------------------------------------- the image
@@ -160,6 +167,7 @@ class EmulatedModule:
     def cmd(self, body, passes=3):
         """Send one command; return its reply line (or None)."""
         self.seq = self.seq % 60000 + 1; s = self.seq
+        self.sent = getattr(self, "sent", []); self.sent.append(body)        # every line the host gave the module (tests)
         self.b.host_write(frame(f"{s} {body}").encode() + b"\r\n")
         for _ in range(passes + 6):
             self.pass_(10)
@@ -279,6 +287,12 @@ class Workbench:
         sup = caps.get("cv") == "1"
         return {"format": "rc-lab-capabilities/1", "source": MODE, "session_id": s["session_id"], "generation": s["generation"],
                 "authorization": {"run_sentence": PLACEHOLDER_SENTENCE, "placeholder": True, "operational": False},   # C-3
+                "ceilings": A.ceilings(s["caps"]),                # firmware ceilings, read from CAPS (J-19); never the session policy
+                "session_authorization": None if not s.get("auth") else {
+                    "sha256": s["auth"]["sha256"], "file": s["auth"]["file"], "test": s["auth"]["test"], "fw": s["auth"]["record"]["fw"],
+                    "session": s["auth"]["record"]["session"]["id"], "not_after_utc": s["auth"]["record"]["session"]["not_after_utc"],
+                    "configurations": s["auth"]["record"]["configurations"], "presets": s["auth"]["record"].get("presets") or [],
+                    "bind_s": s["auth"]["record"].get("bind_s"), "plan_sha256": s["auth"]["record"]["plan"]["sha256"]},
                 "instrument": {"role": "primary", "port": None, "transport": "emulated", "fw": s["fw"],
                                "firmware_sha256": s["image"]["binary_sha256"], "image": s["image"],
                                "classification": "emulated compiled image; development, never flashed, not reviewed"},
@@ -302,13 +316,21 @@ class Workbench:
 
     def open(self, body):
         mode = body.get("mode", MODE)
+        auth = None
         if mode == "serial":
-            raise Err(403, "HARDWARE_NOT_AUTHORIZED", "serial mode is disabled until firmware acceptance and operator authorization",
-                      recoverable=False)
-        if mode == "fixture":
+            # G-5: refused by default. Only an authorization record from Joseph opens it; no flag and no click replaces it.
+            # This build opens no real port (emulation only): "virtual" is the emulated module behind the link.
+            if body.get("port", "virtual") != "virtual":
+                raise Err(403, "HARDWARE_NOT_AUTHORIZED", "this build opens no real port: G-5 is emulation only", recoverable=False,
+                          kind="record", rule="real-port")
+            try:
+                auth = A.load()
+            except A.Refused as r:
+                raise refused(r)
+        elif mode == "fixture":
             raise Err(400, "FIXTURE_IS_GUI_SIDE", "fixture responses are the GUI's own conformance double (HDNG_WORKBENCH_FIXTURE=1)")
-        if mode != MODE:
-            raise Err(400, "SYNTAX", "mode must be emulated (or serial, which is refused)")
+        elif mode != MODE:
+            raise Err(400, "SYNTAX", "mode must be emulated or serial")
         if self.s and self.s.get("run"):
             self._seal(self.s["run"], "connection boundary: a new session was opened")
         elf, image = load_image(body.get("image"))
@@ -316,14 +338,30 @@ class Workbench:
         h = m.cmd("HELLO"); c = m.cmd("CAPS"); v = m.cmd("VERBS")
         if not (h and c and v):
             raise Err(502, "NO_REPLY", "the emulated module did not answer HELLO, CAPS and VERBS")
+        uses = self.root / "authorization_uses.json"
+        if auth is not None:
+            try:
+                A.check_open(auth, image.get("binary_sha256"), Radio.field(h, "fw"), uses, real_port=False)
+            except A.Refused as r:
+                raise refused(r)
         self.gen += 1
         self.s = {"session_id": f"em-{int(time.time()) % 100000}-{self.gen}", "generation": self.gen, "m": m, "image": image,
                   "fw": Radio.field(h, "fw"), "caps": parse_kv(EmulatedModule.code(c)),
                   "verbs": EmulatedModule.code(v).split(";", 1)[1].split("."), "ownership": "radio", "lease_s": None,
-                  "transaction": None, "run": None, "revoked": None, "connection": "open", "n_notices": 0}
+                  "transaction": None, "run": None, "revoked": None, "connection": "open", "n_notices": 0,
+                  "mode": "serial-virtual" if auth else MODE, "hardware": False, "auth": auth}
+        if auth is not None:
+            A.mark_used(auth, uses, self.s["session_id"])     # one record, one session
         self.s["effective"] = self._readback("at open") if "CFG" in self.s["verbs"] else None
         return {"session_id": self.s["session_id"], "generation": self.gen, "capabilities": self.capabilities(), "ownership": "radio",
                 "image": image, "note": "a new session believes no earlier configuration: CFG was read at open"}
+
+    def mode_now(self):
+        return (self.s or {}).get("mode") or MODE
+
+    def hardware_now(self):
+        """True only with a real port open. This build opens none."""
+        return bool((self.s or {}).get("hardware"))
 
     def need(self, armed=False):
         if not self.s:
@@ -379,6 +417,13 @@ class Workbench:
 
     def arm(self, body):
         self._sync(); self.need()
+        if self.s.get("auth"):                                 # before arming: the module's fw= identity and the record's end
+            try:
+                A.check_identity(self.s["auth"], self.s["image"].get("binary_sha256"), self.s["fw"])
+                if A._dt.datetime.now(A._dt.timezone.utc) > self.s["auth"]["not_after"]:
+                    raise A.Refused("HARDWARE_NOT_AUTHORIZED", "record", "expired", "the record's session has ended")
+            except A.Refused as r:
+                raise refused(r)
         conf = body.get("confirmations") or {}
         if set(conf) != set(CONFIRM) or not all(conf[k] is True for k in CONFIRM):
             raise Err(422, "PREREQ_MISSING", "all four physical confirmations P, M, R and F are required for this run")
@@ -419,6 +464,12 @@ class Workbench:
             tx["error"] = {"code": "SYNTAX", "message": "the bind window must be 1–30 s", "recoverable": True, "field": "bind_s"}
             return end("refused")
         d = C.derived(c)
+        if s.get("auth"):                                      # G-5: the whole gate, before the first line goes to the module
+            try:
+                tx["authorized"] = A.check_request(s["auth"], s["caps"], c, d, bind_s)
+            except A.Refused as r:
+                tx["error"] = r.as_error()
+                return end("refused")
         tx.update(candidate_hash=d["candidate_hash"],
                   expected={"src": "CU", "digest": d["expected_digest"], "address": d["address"], "hops": d["hops"],
                             "row": d["row"], "order": d["order"], "a1_count": d["a1_count"], "flags": d["flags"],
@@ -436,6 +487,12 @@ class Workbench:
             return end("refused", "HASH_MISMATCH", f"firmware pending hash {fh} differs from host hash {d['candidate_hash']}")
         st("validated", f"PENDING_CU_{fh} equals host hash {d['candidate_hash']}"); st("pending", "firmware pending hash")
         n0 = len(m.notices)
+        if s.get("auth"):                                      # and again before APPLY
+            try:
+                A.check_request(s["auth"], s["caps"], c, d, bind_s)
+            except A.Refused as r:
+                tx["error"] = r.as_error()
+                return end("refused")
         line = m.cmd(f"APPLY {fh}" + (f" BIND {bind_s}" if bind_s else ""), passes=0)
         code = EmulatedModule.code(line) or "NO_REPLY"
         if code.startswith("APPLIED_CU") and s["run"]:        # PG-1: the firmware accepted a new configuration; a refused
@@ -568,6 +625,13 @@ class Workbench:
         want = PLACEHOLDER_SENTENCE.format(cid=cid)
         if body.get("authorization_text") != want:
             raise Err(403, "AUTHORIZATION_REQUIRED", "type the placeholder sentence exactly: " + want, field="authorization_text")
+        authorized = None
+        if s.get("auth"):                                      # G-5: and again before a run starts
+            try:
+                c = self.find(cid)
+                authorized = A.check_request(s["auth"], s["caps"], c, C.derived(c), (tx.get("bind") or {}).get("requested_s"))
+            except A.Refused as r:
+                raise refused(r)
         # PG-1: the firmware must run the candidate at this moment, at the epoch of the verified readback (no restart since)
         now, ex, rb = self._cfg_now(), tx.get("expected") or {}, tx.get("readback") or {}
         diff = [] if now is None else [k for k in ("src", "digest", "bind_context") if now[k] != ex.get(k)]
@@ -582,6 +646,10 @@ class Workbench:
                "image": s["image"], "fw": s["fw"], "candidate": self.find(cid), "transaction": copy.deepcopy(tx),
                "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
                "stage": body.get("stage") if isinstance(body.get("stage"), dict) else None,   # the host's stage context, recorded only
+               "authorization_record": None if not s.get("auth") else {
+                   "sha256": s["auth"]["sha256"], "file": s["auth"]["file"], "test": s["auth"]["test"],
+                   "session": s["auth"]["record"]["session"]["id"], "plan_sha256": s["auth"]["record"]["plan"]["sha256"],
+                   "configuration": authorized["configuration"], "stage": authorized["stage"]},
                "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [],
                "stopped_utc": None, "evidence_complete": None,
                "continuity": {"start_cfg": now, "rule": "complete only if CFG at the end shows the same source, digest, bind context and "
