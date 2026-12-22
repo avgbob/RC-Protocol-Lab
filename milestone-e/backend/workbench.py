@@ -298,10 +298,10 @@ class Workbench:
                 "instrument": {"role": "primary", "port": None, "transport": "emulated", "fw": s["fw"],
                                "firmware_sha256": s["image"]["binary_sha256"], "image": s["image"],
                                "classification": "emulated compiled image; development, never flashed, not reviewed"},
-                "control": {"protocol": int(caps.get("p", 0)), "presets": caps.get("pr"), "lease_max_s": int(caps.get("lm", 0)),
+                "control": {"protocol": int(caps.get("p", 0)), "presets": caps.get("pr"), "lease_max_s": A.lease_ceiling(caps)[0],
                             "link_ms": int(caps.get("lk", 0)), "commit_point": "restart", "verbs": s["verbs"],
-                            "bind_window_max_s": 30 if sup else None},
-                "candidates": {"supported": sup, "schema": 1 if sup else None, "bind_window_max_s": 30 if sup else None,
+                            "bind_window_max_s": A.ceilings(caps)["bind_s"]["value"] if sup else None},
+                "candidates": {"supported": sup, "schema": 1 if sup else None, "bind_window_max_s": A.ceilings(caps)["bind_s"]["value"] if sup else None,
                                "fields": ["id", "a0", "crc", "row", "ord", "hop", "a1", "grid", "lis", "cold", "rc"] if sup else [],
                                "readback": "CFG" if "CFG" in s["verbs"] else None, "digest": "fnv1a32-effective-v1" if sup else None},
                 "observation": {"own_tx_log": True, "independent_rx": False}, "supplementary": []}
@@ -333,36 +333,34 @@ class Workbench:
             raise Err(400, "FIXTURE_IS_GUI_SIDE", "fixture responses are the GUI's own conformance double (HDNG_WORKBENCH_FIXTURE=1)")
         elif mode != MODE:
             raise Err(400, "SYNTAX", "mode must be emulated or serial")
-        if self.s and self.s.get("run"):
-            self._seal(self.s["run"], "connection boundary: a new session was opened")
-        if self.s and hasattr(self.s.get("m"), "close"):       # an earlier serial link ends with STOP if it may be armed
-            try:
-                self.s["m"].close()
-            except Exception:
-                pass
         elf, image = load_image(body.get("image") or ("e2" if auth else None))   # the link uses the image that echoes the nonce
+        uses = self.root / "authorization_uses.json"
+        if auth is not None:                                   # LK-01: all that needs no module, before the port is touched;
+            try:                                               # a refusal here changes nothing (LK-06)
+                A.check_before_open(auth, image.get("binary_sha256"), uses, real_port=False)
+            except A.Refused as r:
+                raise refused(r)
+        # from here on the earlier session ends, whatever happens to the new one
+        self._end_session("connection boundary: a new session was requested")
         m = EmulatedModule(elf, edgetx_rx=int(body.get("edgetx_rx", 0)))
         if auth is not None:                                   # the serial session talks through p51ctl_link.Link
             m = ML.LinkModule(m, expect_fw=auth["record"]["fw"])
             try:
                 info = m.open()
+                fw_open, caps_open, verbs_open = info["fw"], parse_kv(info["caps"]["raw"]), list(info["verbs"])
+                A.check_identity(auth, image.get("binary_sha256"), fw_open)   # the only check that needs the HELLO
+            except A.Refused as r:
+                m.close(); raise refused(r)
             except ML.L.FirmwareChanged as e:
-                raise Err(403, "FW_MISMATCH", str(e), kind="session_authorization", rule="fw")
-            except (ML.L.FirmwareSuperseded, ML.L.ProtocolError) as e:
-                raise Err(502, "LINK_OPEN_FAILED", str(e), kind="session_authorization", rule="link")
-            fw_open, caps_open, verbs_open = info["fw"], parse_kv(info["caps"]["raw"]), list(info["verbs"])
+                m.close(); raise Err(403, "FW_MISMATCH", str(e), kind="session_authorization", rule="fw")
+            except (ML.L.FirmwareSuperseded, ML.L.ProtocolError, OSError) as e:
+                m.close(); raise Err(502, "LINK_OPEN_FAILED", str(e), kind="session_authorization", rule="link")
         else:
             h = m.cmd("HELLO"); c = m.cmd("CAPS"); v = m.cmd("VERBS")
             if not (h and c and v):
                 raise Err(502, "NO_REPLY", "the emulated module did not answer HELLO, CAPS and VERBS")
             fw_open, caps_open = Radio.field(h, "fw"), parse_kv(EmulatedModule.code(c))
             verbs_open = EmulatedModule.code(v).split(";", 1)[1].split(".")
-        uses = self.root / "authorization_uses.json"
-        if auth is not None:
-            try:
-                A.check_open(auth, image.get("binary_sha256"), fw_open, uses, real_port=False)
-            except A.Refused as r:
-                raise refused(r)
         self.gen += 1
         self.s = {"session_id": f"em-{int(time.time()) % 100000}-{self.gen}", "generation": self.gen, "m": m, "image": image,
                   "fw": fw_open, "caps": caps_open, "verbs": verbs_open, "ownership": "radio", "lease_s": None,
@@ -373,6 +371,45 @@ class Workbench:
         self.s["effective"] = self._readback("at open") if "CFG" in self.s["verbs"] else None
         return {"session_id": self.s["session_id"], "generation": self.gen, "capabilities": self.capabilities(), "ownership": "radio",
                 "image": image, "note": "a new session believes no earlier configuration: CFG was read at open"}
+
+    def _end_session(self, reason):
+        """End the current session completely (LK-05, LK-06): STOP first while the backend holds control, the open run
+        sealed, the link closed. Afterwards there is no session, and the state says so ("closed")."""
+        s = self.s
+        if not s:
+            return
+        try:
+            if s["connection"] == "open" and (s["ownership"] == "computer" or (s["transaction"] or {}).get("final") is None and s["transaction"]):
+                s["m"].cmd("STOP"); s["m"].passes(4)
+        except Exception:
+            pass                                               # a port that is already gone can't take STOP; the firmware revokes at USB loss
+        if s.get("run"):
+            self._seal(s["run"], reason)
+        if hasattr(s["m"], "close"):
+            try:
+                s["m"].close()
+            except Exception:
+                pass
+        self.s = None
+
+    def _transport_lost(self, e):
+        """LK-04: the port failed (read or write raised). The connection ends as documented for a lost connection."""
+        s = self.s
+        if not s or s["connection"] != "open":
+            return
+        if s["run"]:
+            self._seal(s["run"], "connection lost: the port failed")
+        tx = s["transaction"]
+        if tx and tx.get("final") is None:
+            tx.update(final="unknown", error={"code": "CONNECTION_LOST", "message": "the port failed before the result was known", "recoverable": True})
+        if tx and tx.get("final") == "effective" and not tx.get("revoked"):
+            tx["revoked"] = {"reason": "REVOKED_USB", "utc": utc()}
+        s.update(connection="lost", ownership="radio", lease_s=None, revoked={"reason": "REVOKED_USB", "utc": utc(), "detail": f"{type(e).__name__}: {e}"},
+                 effective=None)
+        try:
+            s["m"].close()
+        except Exception:
+            pass
 
     def mode_now(self):
         return (self.s or {}).get("mode") or MODE
@@ -438,16 +475,19 @@ class Workbench:
         if self.s.get("auth"):                                 # before arming: the module's fw= identity and the record's end
             try:
                 A.check_identity(self.s["auth"], self.s["image"].get("binary_sha256"), self.s["fw"])
-                if A._dt.datetime.now(A._dt.timezone.utc) > self.s["auth"]["not_after"]:
-                    raise A.Refused("HARDWARE_NOT_AUTHORIZED", "record", "expired", "the record's session has ended")
+                A.check_live(self.s["auth"])
             except A.Refused as r:
                 raise refused(r)
         conf = body.get("confirmations") or {}
         if set(conf) != set(CONFIRM) or not all(conf[k] is True for k in CONFIRM):
             raise Err(422, "PREREQ_MISSING", "all four physical confirmations P, M, R and F are required for this run")
         lease = body.get("lease_s")
-        if not (isinstance(lease, int) and not isinstance(lease, bool) and 1 <= lease <= 120):
-            raise Err(422, "LEASE_RANGE", "lease_s must be 1–120 seconds", field="lease_s")
+        lmax, lsrc = A.lease_ceiling(self.s["caps"])          # LK-07: the firmware's ceiling, read from the module
+        if not (isinstance(lease, int) and not isinstance(lease, bool) and lease >= 1):
+            raise Err(422, "LEASE_RANGE", "lease_s must be a whole number of seconds, at least 1", field="lease_s", kind="syntax", rule="lease_s")
+        if lease > lmax:
+            raise Err(422, "LEASE_OVER_CEILING", f"a lease of {lease} s is over the firmware's {lmax} s ({lsrc})", field="lease_s",
+                      kind="firmware_ceiling", rule="lm")
         line = self.s["m"].cmd(f"ARM wb{self.gen} {lease} PMRF")
         code = EmulatedModule.code(line)
         if not EmulatedModule.ok(line):
@@ -478,8 +518,14 @@ class Workbench:
             return tx
         if not caps["candidates"]["supported"]:
             return end("refused", "SYNTAX", f"{s['fw']} has no runtime candidates (CAPS without cv=1)")
-        if bind_s is not None and not (isinstance(bind_s, int) and not isinstance(bind_s, bool) and 1 <= bind_s <= 30):
-            tx["error"] = {"code": "SYNTAX", "message": "the bind window must be 1–30 s", "recoverable": True, "field": "bind_s"}
+        bmax = A.ceilings(s["caps"])["bind_s"]                 # LK-07: the firmware's ceiling, read from the module (CAPS bw)
+        if bind_s is not None and not (isinstance(bind_s, int) and not isinstance(bind_s, bool) and bind_s >= 1):
+            tx["error"] = {"code": "SYNTAX", "message": "the bind window must be a whole number of seconds, at least 1", "recoverable": True,
+                           "field": "bind_s", "kind": "syntax", "rule": "bind_s"}
+            return end("refused")
+        if bind_s is not None and bind_s > bmax["value"]:
+            tx["error"] = {"code": "BIND_OVER_CEILING", "message": f"a computer bind of {bind_s} s is over the firmware's {bmax['value']} s ({bmax['source']})",
+                           "recoverable": True, "field": "bind_s", "kind": "firmware_ceiling", "rule": "bw"}
             return end("refused")
         d = C.derived(c)
         if s.get("auth"):                                      # G-5: the whole gate, before the first line goes to the module
@@ -595,6 +641,11 @@ class Workbench:
 
     def restore(self):
         self._sync(); self.need(armed=True); m = self.s["m"]
+        if self.s.get("auth"):                                 # LK-02: a send like any other; STOP is never held back
+            try:
+                A.check_live(self.s["auth"])
+            except A.Refused as r:
+                raise refused(r)
         self._end_config("RESTORED_BASELINE")                            # PG-1: the candidate no longer runs
         tx = m.cmd("STATUS"); rx = parse_kv(EmulatedModule.code(tx) or "").get("tx", "RX00")[2:]
         m.cmd(f"SET preset RX{rx}"); v = EmulatedModule.code(m.cmd("VALIDATE")) or ""
@@ -787,8 +838,25 @@ class Workbench:
 
     # ---------------------------------------------------------------- routing
     def handle(self, method, path, body):
-        key = (method.upper(), path)
         with LOCK:
+            try:
+                return self._route(method, path, body)
+            except OSError as e:                               # LK-04: the port failed under a request
+                if not (self.s and self.s["connection"] == "open"):
+                    raise
+                self._transport_lost(e)
+                key = (method.upper(), path)
+                if key == ("GET", "state"):
+                    return self.state()
+                if key == ("POST", "stop"):
+                    return self.stop()
+                if key == ("GET", "capabilities"):
+                    return self.capabilities()
+                raise Err(409, "CONNECTION_LOST", "the connection was lost (the port failed): the run was sealed as incomplete; open a new session (HELLO) and read back")
+
+    def _route(self, method, path, body):
+        key = (method.upper(), path)
+        if True:
             if key == ("GET", "capabilities"):
                 if self.s:
                     self._sync()

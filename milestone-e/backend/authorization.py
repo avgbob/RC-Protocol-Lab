@@ -80,6 +80,12 @@ def load(path=None):
     for k in ("image_sha256", "fw", "session", "plan", "configurations"):
         if k not in rec:
             raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "missing", f"the record has no '{k}'")
+    for k in ("configurations", "presets"):                 # LK-08: names only, as a list of strings
+        v = rec.get(k, [])
+        if not isinstance(v, list) or not all(isinstance(x, str) and x for x in v):
+            raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "unreadable", f"the record's '{k}' must be a list of names from the plan")
+    if not isinstance(rec["session"], dict) or not isinstance(rec["plan"], dict) or not isinstance(rec["fw"], str) or not isinstance(rec["image_sha256"], str):
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "unreadable", "the record's session, plan, fw or image_sha256 has the wrong shape")
     bad = sorted(set(_value_keys(rec)))
     if bad:
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "defines-values",
@@ -103,25 +109,47 @@ def load(path=None):
 
 
 def load_plan(rec, path):
-    f = (Path(path).parent / rec["plan"]["path"]).resolve()
+    rel = rec["plan"].get("path")
+    folder = Path(path).resolve().parent
+    if not isinstance(rel, str) or not rel or Path(rel).is_absolute():
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "plan", "the record's plan path must be relative to the record's folder")
+    f = (folder / rel).resolve()
+    if folder not in f.parents:
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "plan", "the record's plan must be inside the record's folder")
     try:
         data = f.read_bytes()
     except OSError:
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "plan", f"the record's plan {rec['plan']['path']} cannot be read")
     if hashlib.sha256(data).hexdigest() != str(rec["plan"].get("sha256", "")).lower():
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "plan-hash", f"the plan {rec['plan']['path']} has another SHA-256 than the record names")
-    plan = json.loads(data)
-    if plan.get("format") not in PLAN_FORMATS:
+    try:
+        plan = json.loads(data.decode("utf-8"))
+    except ValueError:
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "plan", "the record's plan is not JSON")
+    if not isinstance(plan, dict) or plan.get("format") not in PLAN_FORMATS \
+            or not all(isinstance(plan.get(k) or {}, dict) for k in ("configurations", "baselines")):
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "plan", "the record's plan is not a known plan format")
     return plan, f
 
 
-def check_open(auth, image, fw, uses_file, real_port):
-    """At session open: the plan again, the end time, a second use, and a test record only with the emulated module."""
-    load_plan(auth["record"], auth["path"])            # the plan's hash again at every session open (0018, point 5)
-    now = _dt.datetime.now(_dt.timezone.utc)
-    if now > auth["not_after"]:
+def _use_keys(auth):
+    """One record, one session (LK-03): the file's hash, and the record's own session id with its image, so that the same
+    record saved again in another layout is still the same record."""
+    rec = auth["record"]
+    return [auth["sha256"], f"session:{rec['session']['id']}|image:{str(rec['image_sha256']).lower()}"]
+
+
+def check_live(auth):
+    """The record's end time, before every send and before a run starts (LK-02). STOP is never held back by it."""
+    if _dt.datetime.now(_dt.timezone.utc) > auth["not_after"]:
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "expired", f"the record's session ended at {auth['record']['session']['not_after_utc']}")
+
+
+def check_before_open(auth, image, uses_file, real_port):
+    """Everything that needs no module, before the port is opened (LK-01): the plan's hash again, the end time, a test
+    record only with the emulated module, a second use, and the image's SHA-256. Only the fw= identity needs the HELLO."""
+    load_plan(auth["record"], auth["path"])            # the plan's hash again at every session open (0018, point 5)
+    check_live(auth)
     if auth["test"] and real_port:
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "test-record", "a test record is only for the emulated module")
     used = {}
@@ -129,8 +157,17 @@ def check_open(auth, image, fw, uses_file, real_port):
         used = json.loads(Path(uses_file).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pass
-    if auth["sha256"] in used:
-        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "second-use", f"this record was already used for session {used[auth['sha256']]['session']}")
+    for k in _use_keys(auth):
+        if k in used:
+            raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "second-use", f"this record was already used for session {used[k]['session']}")
+    rec = auth["record"]
+    if image is None or str(image).lower() != str(rec["image_sha256"]).lower():
+        raise Refused("FW_MISMATCH", "session_authorization", "image", "the image's SHA-256 differs from the record's")
+
+
+def check_open(auth, image, fw, uses_file, real_port):
+    """All of it: before the open, then the fw= identity the module reported."""
+    check_before_open(auth, image, uses_file, real_port)
     check_identity(auth, image, fw)
 
 
@@ -140,8 +177,10 @@ def mark_used(auth, uses_file, session_id):
         used = json.loads(Path(uses_file).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pass
-    used[auth["sha256"]] = {"session": session_id, "record_session": auth["record"]["session"]["id"],
-                            "utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    entry = {"session": session_id, "record_session": auth["record"]["session"]["id"],
+             "utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    for k in _use_keys(auth):
+        used[k] = entry
     Path(uses_file).parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(uses_file).with_suffix(".tmp"); tmp.write_text(json.dumps(used, indent=1)); os.replace(tmp, uses_file)
 
@@ -163,11 +202,17 @@ def ceilings(caps):
     return out
 
 
+def lease_ceiling(caps):
+    """The longest lease the firmware takes, from CAPS lm; 120 s from the contract when the image reports none."""
+    c = ceilings(caps)["lease_s"]
+    return (c["value"], c["source"]) if c["value"] else (120, "known from the contract, not read: this image reports no lm")
+
+
 def configuration_name(plan, names, derived):
     """The name of the plan configuration (among `names`) whose address, hops and digest equal what would be sent."""
     for n in names:
         v = (plan.get("configurations") or {}).get(n) or (plan.get("baselines") or {}).get(n)
-        if v and str(v.get("address", "")).upper() == derived["address"].upper() and list(v.get("hops") or []) == list(derived["hops"]) \
+        if isinstance(v, dict) and str(v.get("address", "")).upper() == derived["address"].upper() and list(v.get("hops") or []) == list(derived["hops"]) \
                 and str(v.get("digest", "")).upper() == derived["expected_digest"].upper():
             return n
     return None
@@ -176,6 +221,7 @@ def configuration_name(plan, names, derived):
 def check_request(auth, caps, candidate, derived, bind_s):
     """Before the first line of a request goes to the module (and again before APPLY and before a run). Returns the
     configuration's name and the stage result; raises Refused with its kind and rule."""
+    check_live(auth)
     if bind_s is not None and (isinstance(bind_s, bool) or not isinstance(bind_s, int)):
         raise Refused("SYNTAX", "syntax", "bind_s", "bind_s must be a whole number of seconds", status=400)
     ceil = ceilings(caps)
