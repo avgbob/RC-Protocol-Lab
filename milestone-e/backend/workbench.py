@@ -616,6 +616,16 @@ class Workbench:
             if line:
                 status = parse_kv(EmulatedModule.code(line)); status["basis"] = "STATUS"
                 lease = int(status.get("lease", 0)) if status.get("arm") == "1" else None
+                # H-9 (0026, point 1): what the firmware runs can change while the radio owns the module (receiver number,
+                # a bind started or ended at the radio). Every such change is a protocol restart, and STATUS carries the
+                # restart epoch: when it differs from the epoch of the last CFG, CFG is read again, so that "Reported
+                # (firmware readback)" is what the firmware runs now.
+                ep = Radio.field(line, "e")
+                eff = s["effective"]
+                if "CFG" in s["verbs"] and ep is not None and (eff is None or str(eff.get("fw_epoch")) != str(int(ep))):
+                    rb = self._readback(f"the firmware restarted (epoch {int(ep)}): read again")
+                    if rb is not None:
+                        s["effective"] = rb
         return {"ownership": s["ownership"], "lease_s": lease, "transaction": s["transaction"], "effective": s["effective"],
                 "session_id": s["session_id"], "generation": s["generation"], "connection": s["connection"],
                 "revoked": s["revoked"], "status": status, "run": s["run"], "image": s["image"],

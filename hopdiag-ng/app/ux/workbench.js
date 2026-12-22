@@ -176,7 +176,10 @@
       <div class="card m-research-only"><h3>Transaction</h3>${txTimeline()}</div></div></div>`;
     bindWorkbench();
   }
-  const sig = () => { const s = W.state || {}; return [s.session_id, s.ownership, s.connection, s.revoked && s.revoked.reason, s.run, s.transaction && s.transaction.transaction_id, s.transaction && s.transaction.final, s.transaction && !!s.transaction.revoked].join("|"); };
+  // the page draws again when any of these changes; `effective` is what the firmware runs now (H-9, 0026 point 1), so a
+  // change made at the radio (receiver number, a bind started or ended) is shown without a click
+  const sig = () => { const s = W.state || {}, e = s.effective || {}; return [s.session_id, s.ownership, s.connection, s.revoked && s.revoked.reason, s.run, s.transaction && s.transaction.transaction_id, s.transaction && s.transaction.final, s.transaction && !!s.transaction.revoked,
+    e.src, e.address, e.digest, e.bind_context, e.fw_epoch].join("|"); };
   function candList() {
     return `<div role="listbox" aria-label="Candidates">${allCands().map(x => { const a = applicability(x);
       return `<button type="button" role="option" class="wbc ${x.candidate_id === W.sel ? "sel" : ""}" aria-selected="${x.candidate_id === W.sel}" data-pick="${esc(x.candidate_id)}">
@@ -203,7 +206,7 @@
       ${caps.ceilings ? `<dt>Firmware ceilings</dt><dd data-ceilings>${["bind_s", "lease_s", "watchdog_ms"].map(k => `${esc(k)} ${esc(caps.ceilings[k].value)} (${esc(caps.ceilings[k].source)})`).join(" · ")}</dd>` : ""}
       ${caps.session_authorization ? `<dt>Session authorization</dt><dd data-session-authorization>record ${esc(caps.session_authorization.file)}${caps.session_authorization.test ? " (test record)" : ""} · fw ${esc(caps.session_authorization.fw)} · session ${esc(caps.session_authorization.session)} until ${esc(caps.session_authorization.not_after_utc)} · configurations ${esc(caps.session_authorization.configurations.join(", "))} · bind ${caps.session_authorization.bind_s == null ? "none" : esc(caps.session_authorization.bind_s) + " s"}</dd>` : ""}
       <dt>Supplementary</dt><dd>${caps.supplementary && caps.supplementary.length ? esc(caps.supplementary.map(x => x.fw || x.role).join(", ")) : "none connected (normal, complete)"}</dd>
-      <dt>Effective at open</dt><dd>${st.effective ? `${esc(st.effective.src)} · <code>${esc(st.effective.address)}</code> · bd=${esc(st.effective.bind_context)} (${esc(st.effective.basis || "")})` : "unknown: no CFG readback on this firmware"}</dd></dl>
+      <dt>Firmware runs now (CFG)</dt><dd data-effective-now>${st.effective ? `${esc(st.effective.src)} · <code>${esc(st.effective.address)}</code> · dg <code>${esc(st.effective.digest)}</code> · bd=${esc(st.effective.bind_context)} · epoch ${esc(st.effective.fw_epoch)} (${esc(st.effective.basis || "")})` : "unknown: no CFG readback on this firmware"}</dd></dl>
       <p><button type="button" data-goto="candidate">Continue</button></p>` : `<p class="mut">Open a session first.</p>`);
     if (k === "candidate") return P("3 · Candidate", c ? `<p><b>${esc(c.candidate_id)}</b> ${esc(c.label || "")} <a href="#/candidates/${esc(c.candidate_id)}">open in editor</a></p>${derivedKv(c.derived)}
       <p class="small">${esc(applicability(c).text)}</p><p><button type="button" data-goto="validate">Use this candidate</button></p>` : "<p>Pick a candidate.</p>");
@@ -231,9 +234,19 @@
       <dt>Candidate</dt><dd>${esc(r.candidate ? r.candidate.candidate_id : "")} · hash <code>${esc(r.transaction ? r.transaction.candidate_hash : "")}</code></dd>
       <dt>Readback</dt><dd>${r.transaction && r.transaction.readback ? `src ${esc(r.transaction.readback.src)} · dg <code>${esc(r.transaction.readback.digest)}</code> · bd ${esc(r.transaction.readback.bind_context)}` : "none"}</dd>
       <dt>Authorization</dt><dd>${r.authorization && r.authorization.placeholder ? '<span class="st st-sim">fixture placeholder, not operational</span>' : esc(r.authorization ? r.authorization.text : "")}</dd>
-      <dt>Diagnostic log</dt><dd>${dg.present ? esc(dg.ident_records + " IDENT record(s)") : esc(dg.reason || "not recorded")}</dd>
+      <dt>Diagnostic log</dt><dd data-diagnostic>${diagText(dg)}</dd>
       <dt>Observations</dt><dd>${esc((r.observations || []).length)} (operator)</dd></dl>
       <p class="row"><button type="button" id="wbnext">Select another candidate</button><a class="btn sec" href="#/compare">Compare</a></p>`;
+  }
+  // 0026 point 2: say what the run record's diagnostic holds, never a field it doesn't have
+  function diagText(dg) {
+    if (!dg || !dg.present) return esc((dg && dg.reason) || "no diagnostic log was recorded");
+    const parts = [];
+    if (dg.ident_records != null) parts.push(`${esc(dg.ident_records)} IDENT record(s)`);
+    if (dg.source) parts.push(esc(dg.source));
+    if (dg.readback_digest) parts.push(`readback dg <code>${esc(dg.readback_digest)}</code>`);
+    if (dg.fw_epoch != null) parts.push(`epoch ${esc(dg.fw_epoch)}`);
+    return parts.length ? parts.join(" · ") : "recorded, with no details in the run record";
   }
   function derivedKv(d) {
     if (!d) return "";
