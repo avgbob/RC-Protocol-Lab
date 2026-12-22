@@ -184,9 +184,11 @@ class Workbench:
         atexit.register(self.shutdown)
 
     def shutdown(self):
-        """When the program ends: STOP first if the backend has control, then free the port (G-10 point 6)."""
+        """When the program ends: STOP first if the backend has control, then free the port (G-10 point 6). Only a real port
+        needs it; an emulated module ends with the process (and its emulator may already be torn down at exit)."""
         with LOCK:
-            self._end_session("the program ended")
+            if self.s and self.s.get("hardware"):
+                self._end_session("the program ended")
 
     def ports_held_elsewhere(self):
         held = set()
@@ -391,7 +393,7 @@ class Workbench:
             # it. "virtual" is the emulated module behind the link; any other name is a real port, chosen by the operator.
             if not isinstance(port, str) or not port.strip():
                 raise Err(400, "PORT_NOT_FOUND", "name the port to open: choose one from the list", kind="syntax", rule="port")
-            port = port.strip()
+            # only the exact word "virtual" is the emulated module; any other name is a real port, as the operator chose it
             try:
                 auth = A.load()
             except A.Refused as r:
