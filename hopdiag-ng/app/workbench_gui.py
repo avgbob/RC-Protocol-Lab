@@ -570,6 +570,62 @@ def workbench_api(root, method, parts, body):
         return {"ok": False, "mode": impl.MODE, "hardware": False, "error": err, "_status": e.status}
 
 
+# ---------------------------------------------------------------------------- on-air limits (CF-24)
+ONAIR_FILE = Path(__file__).resolve().parent / "onair_limits.json"
+
+
+def onair_limits():
+    return json.loads(ONAIR_FILE.read_text(encoding="utf-8"))
+
+
+def onair_check(c, bind_s=None):
+    """Is this candidate inside the identity safety limits for the real module? Host-side, independent of the backend.
+    Returns violations (not allowed on the real module) and notes (allowed only with Joseph's go-ahead). It never blocks
+    emulated or fixture use and never enables serial."""
+    L = onair_limits()
+    v, notes = [], []
+    ident = c.get("identity") or {}
+    ov = c.get("overrides") or {}
+    cid = str(ident.get("id") or "").upper()
+    if cid in L["identity"]["blocked"]:
+        v.append({"limit": "identity", "text": "identity %s: %s" % (cid, L["identity"]["blocked"][cid])})
+    elif cid not in L["identity"]["allowed_first_pass"]:
+        v.append({"limit": "identity", "text": "identity %s is not one of the allowed preset identities (%s)" % (cid or "?", ", ".join(L["identity"]["allowed_first_pass"]))})
+    if len(cid) == 6 and cid[2:4] != L["identity"]["middle_byte"]:
+        v.append({"limit": "middle_byte", "text": "middle identity byte %s: only %s is allowed" % (cid[2:4], L["identity"]["middle_byte"])})
+    a0 = str(ident.get("a0") or "55").upper()
+    if a0 != L["a0"]:
+        v.append({"limit": "a0", "text": "address byte 0 is %s: only %s is allowed" % (a0, L["a0"])})
+    if ov.get("crc") is not None:
+        v.append({"limit": "crc", "text": "CRC override %s: the CRC must stay automatic" % ov["crc"]})
+    hops = ov.get("hops")
+    if hops is not None:
+        rows = {tuple(CAND.HOP_TABLE[r][i] for i in CAND.ORDERS[o]) for r in range(len(CAND.HOP_TABLE)) for o in range(len(CAND.ORDERS))}
+        if tuple(hops) not in rows:
+            v.append({"limit": "hops", "text": "hop override %s is not one whole SGF22 table row in one of the four orders%s"
+                      % (",".join(str(h) for h in hops), " (channel 28 is the bind channel)" if 28 in hops else "")})
+        else:
+            notes.append({"limit": "hops", "text": L["hops"]["override_needs_go_ahead"]})
+    if bind_s is not None:
+        if bind_s > L["bind"]["max_s"]:
+            v.append({"limit": "bind", "text": "computer bind of %s s: at most %s s is allowed" % (bind_s, L["bind"]["max_s"])})
+        else:
+            notes.append({"limit": "bind", "text": L["bind"]["needs_go_ahead"]})
+    return {"allowed_on_real_module": not v, "violations": v, "notes": notes, "source": L["source"], "applies_to": "the real module only; emulated and fixture modes accept every valid candidate"}
+
+
+def onair_api(root, method, parts, body):
+    if method == "GET" and parts == ["limits"]:
+        return onair_limits()
+    if method == "POST" and parts == ["check"]:
+        c = body.get("candidate")                         # the full candidate object: candidates live in whichever backend answers /workbench
+        if not isinstance(c, dict):
+            return {"ok": False, "error": {"code": "SYNTAX", "message": "candidate object required"}, "_status": 400}
+        b = body.get("bind_s")
+        return onair_check(c, b if isinstance(b, int) else None)
+    return {"ok": False, "error": {"code": "NOT_FOUND", "message": "unknown on-air route"}, "_status": 404}
+
+
 # ---------------------------------------------------------------------------- radio-selected preset campaigns
 def _campaign_dir(coll):
     d = Path(coll.dir) / "campaign"

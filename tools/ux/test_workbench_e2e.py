@@ -127,12 +127,32 @@ def main():
                 page.locator("#csave").click(); page.locator("main", has_text="cand-0A0012").first.wait_for()
                 cid = re.search(r"cand-0A0012-\d+", page.url).group(0)
                 check(cid.startswith("cand-0A0012"), f"candidate saved as {cid}")
+                # CF-24 on-air limits (host side; never blocks emulated or fixture use)
+                page.locator("#conair [data-onair=blocked]").wait_for()
+                check(page.locator("#conair [data-onair-limit=identity]").count() == 1, "editor: the arbitrary identity is marked not allowed on the real module (identity limit)")
+                shot("e13-onair-editor-blocked")
+                for ref in ("ref-RX04", "ref-RX00"):
+                    page.goto(base + "#/candidates/" + ref); page.locator("h2", has_text=ref[4:]).first.wait_for(); page.locator("#conair [data-onair]").wait_for()
+                    check(page.locator("#conair [data-onair=ok]").count() == 1, f"editor: {ref} ({'K1 090013' if ref == 'ref-RX04' else 'K4 080014'}) shows no on-air message")
                 open_session("e1")
                 want = "emulated" if BACKEND else "fixture"
                 check(page.locator(f"[data-wb-mode={want}]").first.is_visible() and page.locator("[data-wb-mode=hardware]").count() == 0,
                       f"{want} state is labelled as such; nothing claims hardware")
                 pick(cid); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
                 arm("90")
+                page.locator(f"[data-onair-badge='{cid}']").wait_for()
+                check(page.locator("[data-onair-badge='ref-RX05']").count() == 1 and page.locator("[data-onair-badge='ref-RX00']").count() == 0 and page.locator("[data-onair-badge='ref-RX04']").count() == 0,
+                      "candidate list: 'not for the real module' on the arbitrary identity and 41000F (K2), none on K4 080014 and K1 090013")
+                page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply")
+                check(page.locator("#wbonair [data-onair-limit=identity]").count() == 1 and not page.locator("#wbapply").is_disabled(),
+                      "apply panel marks the candidate not allowed on the real module, and fixture mode still lets it apply")
+                if page.locator("#wbbind").count():
+                    page.locator("#wbbind").check(); page.locator("#wbbinds").fill("10"); page.locator("#wbbindonair [data-onair-limit=bind]").wait_for()
+                    check(True, "bind window 10 s: marked not allowed on the real module (at most 5 s)")
+                    page.locator("#wbbinds").fill("5"); page.locator("#wbbindonair [data-onair-note=bind]").wait_for()
+                    check(page.locator("#wbbindonair [data-onair=blocked]").count() == 0, "bind window 5 s: inside the limit, with the go-ahead note")
+                    shot("e14-onair-bind")
+                    page.locator("#wbbind").uncheck()
                 apply(bind=10)
                 check(page.locator("[data-final=effective]").count() == 1, "apply with a computer-initiated bind: effective")
                 rr = page.locator("table.reqrep").first.inner_text()

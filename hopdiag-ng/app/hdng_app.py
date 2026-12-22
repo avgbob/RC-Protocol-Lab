@@ -112,8 +112,10 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
-    if p and p[0] in ("workbench", "campaign") and not APP.get("contributor"):
+    if p and p[0] in ("workbench", "campaign", "onair") and not APP.get("contributor"):
         import workbench_gui as WB                        # Concept D Experiment Workbench (Milestone E interface; preset campaigns)
+        if p[0] == "onair":                               # CF-24 on-air limits: host side, unaffected by which backend answers /workbench
+            return WB.onair_api(st.root, method, p[1:], body)
         if p[0] == "workbench":
             return WB.workbench_api(st.root, method, p[1:], body)
         if len(p) < 2:

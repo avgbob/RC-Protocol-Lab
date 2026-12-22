@@ -1,0 +1,15 @@
+{
+ "format": "rc-lab-onair-limits/1",
+ "what": "Limits for transmitting a candidate on the real module. The GUI shows a candidate outside them as not allowed on the real module. Emulated and fixture modes still accept every valid candidate. This file authorizes nothing: serial stays refused, and any transmission still needs Joseph's own go-ahead.",
+ "source": "identity safety review I-2, reports/identity-safety-reviewer/0007-i2-limits.md at 3312eda (coordination finding CF-24)",
+ "changes_only_by": "Joseph's decision; edit this file and nothing else",
+ "identity": {
+  "allowed_first_pass": {"080014": "K4, stock P-51", "090013": "K1"},
+  "blocked": {"41000F": "preset, but failed on hardware (RX05/RX06); K2 stays blocked"},
+  "middle_byte": "00"
+ },
+ "a0": "55",
+ "crc": "auto",
+ "hops": {"rule": "auto, or an override that is one whole SGF22 table row in one of the four orders", "override_needs_go_ahead": "K3: the hop override waits for Joseph"},
+ "bind": {"max_s": 5, "needs_go_ahead": "a computer bind needs Joseph's go-ahead: aircraft unpowered, no other SGF22 aircraft present; 30 s needs a separate one"}
+}

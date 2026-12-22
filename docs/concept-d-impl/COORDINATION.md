@@ -44,6 +44,8 @@ Also changed since checkpoint 2:
 
 - CF-18: once STOP CONTROL, lease expiry, a radio-side revocation or a lost connection has ended computer control, an effective readback is shown as "NOT EFFECTIVE NOW", and no run is offered from it. The reported column then shows the firmware's current configuration. `--backend` runs these cases with no fixture selector.
 
+- CF-24: the GUI marks candidates outside the identity safety limits as "not allowed on the real module", with the reason for each limit broken. The limits are read from `hopdiag-ng/app/onair_limits.json`. They are checked by the GUI's own `/api/onair/check` route, which is deliberately outside `/api/workbench/`, so the check survives the switch to your backend. The allowed hop sets come from `candidates.HOP_TABLE` and `ORDERS`. Emulated and fixture modes still accept every valid candidate. The serial path must enforce the same limits on its own side (CF-19).
+
 ## Transition from fixture responses to the authoritative backend (priority 4)
 
 1. **The switch is one condition.**
