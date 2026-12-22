@@ -497,11 +497,20 @@ class Workbench:
     def _closed_note(self, s, reason, confirmed):
         """What the page says after a session ended (G-10): the port is free; if STOP could not be confirmed, the module may
         stay under computer control until its own 2 s watchdog or the lease ends it."""
-        WORKBENCH_PORTS.discard(s.get("port"))
+        m = s.get("m")
+        try:
+            freed = bool(m.port_freed()) if hasattr(m, "port_freed") else True
+        except Exception:
+            freed = False
+        if freed:                                              # PB-01: a port that could not be closed stays listed as held
+            WORKBENCH_PORTS.discard(s.get("port"))
+        notes = []
+        if confirmed is False:
+            notes.append("STOP was not confirmed: the module may stay under computer control until its own 2 s link watchdog or its lease ends it.")
+        if not freed:
+            notes.append(f"The port {s.get('port')} could not be closed: another program may get PORT_BUSY until this application ends.")
         self.last_close = {"session_id": s["session_id"], "port": s.get("port"), "hardware": bool(s.get("hardware")), "reason": reason,
-                           "stop_confirmed": confirmed, "utc": utc(), "port_freed": True,
-                           "note": ("STOP was not confirmed: the module may stay under computer control until its own 2 s link "
-                                    "watchdog or its lease ends it." if confirmed is False else None)}
+                           "stop_confirmed": confirmed, "utc": utc(), "port_freed": freed, "note": " ".join(notes) or None}
 
     def _transport_lost(self, e):
         """LK-04: the port failed (read or write raised). The connection ends as documented for a lost connection."""

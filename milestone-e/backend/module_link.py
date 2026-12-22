@@ -98,6 +98,12 @@ class Capture:
         return bool(getattr(self.t, "_closed", False) or getattr(self.t, "_dead", None) or getattr(self.t, "closed", False))
 
     @property
+    def freed(self):
+        """True only when the serial object itself is closed (PB-01): pyserial's is_open is false, or it never opened."""
+        s = getattr(self.t, "s", None)
+        return s is None or not getattr(s, "is_open", False)
+
+    @property
     def name(self):
         return getattr(self.t, "name", None)
 
@@ -172,6 +178,7 @@ class LinkModule:
         self.sent, self.p_lines = [], []
         self.t_wall = time.monotonic()
         self.stop_confirmed = None
+        self._closed = False
 
     def open(self):
         return self.link.open()                            # raises FirmwareChanged / FirmwareSuperseded / ProtocolError
@@ -211,11 +218,17 @@ class LinkModule:
         self.link.command("PING", timeout=0.4)
 
     def close(self):
-        """STOP first if the module may still be armed, then free the port; once only. Returns whether STOP was confirmed
+        """STOP first if the module may still be armed, then free the port; once only, also after the port failed (PB-01:
+        a dead adapter still holds its serial object until Link.close() closes it). Returns whether STOP was confirmed
         (None: nothing had to be stopped)."""
-        if not self.port.closed:
-            self.stop_confirmed = self.link.close()
+        if not self._closed:
+            self._closed = True
+            self.stop_confirmed = self.link.close()        # never raises; frees the port in every case
         return self.stop_confirmed
+
+    def port_freed(self):
+        """Whether the port is really free now: the serial object closed (real port), the virtual port closed."""
+        return self.port.freed if self.real else bool(self.port.closed)
 
     def link_state(self):
         lk = self.link

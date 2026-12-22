@@ -152,7 +152,7 @@
     }
     if (W.notice) out.push(`<div class="note" role="status" data-banner="${esc(W.notice.kind)}">${esc(W.notice.text)}</div>`);
     const lc = st.last_close;                          // G-10: how the last session on a real port ended
-    if (!st.session_id && lc && lc.hardware) out.push(`<div class="${lc.stop_confirmed === false ? "warn" : "note"}" role="status" data-banner="port-closed" data-stop-confirmed="${esc(String(lc.stop_confirmed))}">The session on ${esc(lc.port)} ended (${esc(lc.reason)}); the port is free.${lc.stop_confirmed === false ? " <b>STOP was not confirmed:</b> the module may stay under computer control until its own 2 s watchdog or its lease ends it." : ""}</div>`);
+    if (!st.session_id && lc && lc.hardware) out.push(`<div class="${lc.stop_confirmed === false || lc.port_freed !== true ? "warn" : "note"}" role="status" data-banner="port-closed" data-stop-confirmed="${esc(String(lc.stop_confirmed))}" data-port-freed="${esc(String(lc.port_freed))}">The session on ${esc(lc.port)} ended (${esc(lc.reason)}); ${lc.port_freed === true ? "the port is free." : "<b>the port could not be closed:</b> another program may get PORT_BUSY until this application ends."}${lc.stop_confirmed === false ? " <b>STOP was not confirmed:</b> the module may stay under computer control until its own 2 s watchdog or its lease ends it." : ""}</div>`);
     return out.join("");
   }
   async function workbenchView() {

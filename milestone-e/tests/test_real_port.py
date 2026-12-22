@@ -128,7 +128,7 @@ class OneOwner(unittest.TestCase):
 
     def test_free_after_a_loss_and_nothing_resumed(self):
         b, f = hw_bench(); cid = b.save("T1", cand("0C0010")); open_hw(b); b.call("POST", "session/arm", {"confirmations": ALL, "lease_s": 30})
-        b.call("POST", "apply", {"candidate_id": cid}); dev = f.devices[0]; dev.is_open = False   # the cable is pulled
+        b.call("POST", "apply", {"candidate_id": cid}); dev = f.devices[0]; fail(dev, "read")   # the cable is pulled
         st = b.call("GET", "state")
         self.assertEqual((st["connection"], st["ownership"], st["effective"]), ("lost", "radio", None)); self.assertFree(dev)
         self.assertIs(st["last_close"]["stop_confirmed"], False); self.assertIn("watchdog", st["last_close"]["note"])
@@ -154,6 +154,57 @@ class OneOwner(unittest.TestCase):
             self.assertEqual((r["ok"], r["error"]["code"]), (False, "PORT_BUSY"))
         finally:
             W.OTHER_PORT_HOLDERS.pop()
+
+
+def fail(dev, what):
+    """Plant a port failure that leaves the serial object open, as a pulled cable does: reads, or writes, raise."""
+    def boom(*a, **k):
+        raise OSError(5, f"planted: {what} failed, the device went away")
+    if what == "read":
+        dev.__class__ = type("FailingRead", (type(dev),), {"in_waiting": property(lambda self: boom()), "read": boom})
+    else:
+        dev.write = boom
+    n = {"close": 0}; orig = dev.close
+    def close():
+        n["close"] += 1; orig()
+    dev.close = close
+    return n
+
+
+class PB01PortFreedAfterAFailure(unittest.TestCase):
+    """PB-01 (usbctl3-reviewer 0026/0027): after a failed read or write the serial object itself is closed, once, and
+    port_freed says what really happened."""
+    def run_case(self, what):
+        b, f = hw_bench(); cid = b.save("T1", cand("0C0010")); open_hw(b); b.call("POST", "session/arm", {"confirmations": ALL, "lease_s": 30})
+        self.assertEqual(b.call("POST", "apply", {"candidate_id": cid})["final"], "effective")
+        rid = b.call("POST", "experiment/start", {"candidate_id": cid, "authorization_text": b.call("GET", "capabilities")["authorization"]["run_sentence"]})["run_id"]
+        dev = f.devices[0]; n = fail(dev, what)
+        r = b.call("POST", "apply", {"candidate_id": cid}) if what == "write" else b.call("GET", "state")
+        st = b.call("GET", "state")
+        self.assertEqual((st["connection"], st["ownership"], st["effective"]), ("lost", "radio", None))
+        self.assertFalse(dev.is_open); self.assertEqual(n["close"], 1)
+        self.assertIs(st["last_close"]["port_freed"], True); self.assertNotIn(PORT, W.WORKBENCH_PORTS)
+        self.assertIs(st["last_close"]["stop_confirmed"], False); self.assertIn("watchdog", st["last_close"]["note"])
+        b.call("POST", "session/open", {"mode": "emulated"})                 # ending the session again closes nothing twice
+        self.assertEqual(n["close"], 1)
+        ev = b.call("GET", "evidence/" + rid)["run"]; self.assertFalse(ev["evidence_complete"])    # sealed, not resumed
+        # whether a second program then gets the port is the reviewer's u10b_pty.py (pyserial on a pseudo-terminal)
+
+    def test_failed_read_frees_the_port(self):
+        self.run_case("read")
+
+    def test_failed_write_frees_the_port(self):
+        self.run_case("write")
+
+    def test_a_close_that_fails_is_reported(self):
+        b, f = hw_bench(); open_hw(b); dev = f.devices[0]; fail(dev, "read")
+        def stuck():
+            raise OSError(16, "planted: close failed")
+        dev.close = stuck
+        st = b.call("GET", "state")
+        self.assertEqual(st["connection"], "lost"); self.assertIs(st["last_close"]["port_freed"], False)
+        self.assertIn("could not be closed", st["last_close"]["note"]); self.assertIn(PORT, W.WORKBENCH_PORTS)
+        W.WORKBENCH_PORTS.discard(PORT)
 
 
 class TrueLabels(unittest.TestCase):
