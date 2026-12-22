@@ -96,3 +96,20 @@ Observations are the **operator's** statements. They are stored apart from firmw
 - **The backend, not the browser, keeps the link alive**: while the computer holds control it sends `PING` every 500 ms of module time. In emulated mode module time advances with the wall clock at each request, in steps of at most 500 ms with a PING at every step; there is no background thread, so between requests the emulated module simply has not run yet. A hardware backend needs a real keepalive thread.
 - **The browser closes:** nothing changes on the module. Control continues until the lease ends, STOP, or another revocation; an open run stays open until then and is sealed by that event (or by the next `session/open`). The GUI should send STOP CONTROL when the page is closed deliberately.
 - **The backend stops:** no more PING, so the firmware revokes within 2,000 ms (`REVOKED_LINK`) and reverts; the module keeps transmitting the EdgeTX configuration (STOP CONTROL is not RF OFF). An open run is not sealed (its `.open.json` remains, never shown as sealed evidence).
+
+## Changes after 75c3a4c (G-3)
+
+All of these are additions; no field or code changed meaning.
+
+| Where | Addition |
+|---|---|
+| `transaction.expected` | `row`, `order`, `a1_count`, `flags`, next to `src`, `digest`, `address`, `hops` and `bind_context` |
+| `GET candidates`, each reference and user candidate | `derived`: `candidates.derived()` plus `rule_defaults` (the rule's own CRC, row, order and hops that an override replaces) and `ident_record` (the IDENT record the firmware logger writes) |
+| `POST validate` | `derived` has the same two helpers |
+| `GET capabilities` (with a session) | `authorization {run_sentence, placeholder: true, operational: false}`. The GUI labels the sentence a placeholder unless `operational` is `true` (C-3) |
+| `transaction.revoked.reason` | also `STOPPED` and `RESTORED_BASELINE` (`backend/RUN_CONTINUITY.md`) |
+| run records | `continuity {start_cfg, end_cfg, unbroken, why}`; `GET runs` lists unsealed runs (`sealed: false`) and unreadable records (`unreadable: true`, never complete) |
+| `experiment/start` | `409 NOT_EFFECTIVE` when `CFG` now differs from the verified readback; `409 RUN_OPEN` while a run is open |
+| `apply` refused with `BIND_ACTIVE` | the open run is not sealed: the firmware changed nothing. `state.bind_until_host_ms` and `state.host_ms` say when to retry |
+| storage | every record is written whole (temporary file, then rename; a sealed record is linked in and never replaced). The GUI sets `WORKBENCH_DIR` to `<app folder>/workbench` unless it is set already |
+| closing the page | the GUI sends `POST stop` when the page is closed or reloaded while the computer owns the module (CF-22) |

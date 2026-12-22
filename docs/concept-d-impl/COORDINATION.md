@@ -46,6 +46,25 @@ Also changed since checkpoint 2:
 
 - CF-24: the GUI marks candidates outside the identity safety limits as "not allowed on the real module", with the reason for each limit broken. The limits are read from `hopdiag-ng/app/onair_limits.json`. They are checked by the GUI's own `/api/onair/check` route, which is deliberately outside `/api/workbench/`, so the check survives the switch to your backend. The allowed hop sets come from `candidates.HOP_TABLE` and `ORDERS`. Emulated and fixture modes still accept every valid candidate. The serial path must enforce the same limits on its own side (CF-19).
 
+## Status after the backend moved to this branch (G-3)
+
+The workbench backend is now in this branch, and the GUI mounts it whenever the fixture is not forced. `milestone-e/GUI_BACKEND_INTERFACE.md` describes it, including what changed after `75c3a4c`.
+
+| ID | Settled by |
+|---|---|
+| C-1 | `workbench_http.handle(method, "/api/workbench/<path>", body)`. The GUI mounts it, with `WORKBENCH_DIR` set to the app folder |
+| C-2 | `milestone-e/fixtures/backend/` and `reference_candidates.json` |
+| C-3 | `capabilities.authorization`: the emulated and fixture sentences are placeholders; the page labels them from the backend's answer, not from the mode |
+| C-4, C-5 | `candidates.py` |
+| C-6 | `session/open {image}` for a capability change; the fixture's scenario selectors stay fixture-only |
+| C-7 | the no-session capabilities document (`instrument: null`, `control: null`) |
+| C-8 | still a tracked `.pyc` under `milestone-e/reference/` (not this branch's file); tests restore it |
+| C-9 | the Workbench uses the HTTP interface only |
+| C-10 | `apply {bind_s}`, 1 to 30 s, `bd` in readback, `BIND_ACTIVE` with `bind_until_host_ms` |
+| C-11 | `session_id` and `generation` on transactions |
+| C-12 | `emulator/event` (and `fixture/inject` in the fixture); stale reply, mismatch and delayed APPLY cannot happen in emulation |
+| C-13 | revocation reasons in `transaction.revoked` and `state.revoked`, including `STOPPED` and `RESTORED_BASELINE`; the GUI shows any `REVOKED_*` it does not know with its code |
+
 ## Transition from fixture responses to the authoritative backend (priority 4)
 
 1. **The switch is one condition.**

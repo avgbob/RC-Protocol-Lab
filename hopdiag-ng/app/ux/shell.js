@@ -179,6 +179,17 @@
     await refresh(); root.dispatchEvent(new root.CustomEvent("upl-stop"));
   }
 
+  // D7 / CF-22: closing or leaving the page while the computer owns the module hands control back. A reload does the
+  // same; that is the safe side. keepalive lets the request outlive the page. A page kept in the back/forward cache
+  // (persisted) is not closed, so nothing is sent then.
+  function stopOnClose(e) {
+    if (e && e.persisted) return;
+    if (!computerOwns() || typeof root.fetch !== "function") return;
+    const h = typeof root.authHeaders === "function" ? root.authHeaders() : { "Content-Type": "application/json" };
+    try { root.fetch("/api/workbench/stop", { method: "POST", headers: h, body: "{}", keepalive: true }); } catch (err) { /* nothing more can be done */ }
+  }
+  root.addEventListener("pagehide", stopOnClose);
+
   function init(opts = {}) {
     S.api = opts.api || null; if (opts.ready) S.ready = opts.ready; S.offline = !!opts.offline; S.page = opts.page || "app";
     build(opts); render();

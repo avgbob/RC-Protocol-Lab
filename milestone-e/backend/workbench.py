@@ -74,6 +74,23 @@ MODE = "emulated"
 OBS_KINDS = ("binding_confirmed", "control_response", "no_response", "aircraft_led", "note")
 CONFIRM = ("P", "M", "R", "F")
 PLACEHOLDER_SENTENCE = "I authorize this aircraft-off run of {cid}"     # C-3: placeholder; operational wording is a hardware-gate decision
+
+
+def atomic_write(path, text, exclusive=False):
+    """Write a whole file or nothing: a reader never sees half a record. With exclusive=True an existing file is never
+    replaced (a sealed run never changes); the link fails instead."""
+    path = Path(path)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text); f.flush(); os.fsync(f.fileno())
+    try:
+        if exclusive:
+            os.link(tmp, path)
+        else:
+            os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 EVENTS = ("radio_tx_change", "radio_bind", "usb_loss", "lease_expiry")
 DEFAULT_IMAGE = ROOT / "hopdiag-usb-audit/fw/images/development/e1/firmware.elf.xz"
 # session/open {image}: the stored images a session may emulate, by name (no free paths). WORKBENCH_FIRMWARE_ELF
@@ -192,11 +209,23 @@ class Workbench:
         return int((time.monotonic() - self.t0) * 1000)
 
     # ---------------------------------------------------------------- candidates (host side, as the fixture)
+    @staticmethod
+    def view(c):
+        """C.derived plus two presentation helpers for the GUI: the rule's own values (what an override replaces) and the
+        IDENT record the firmware logger writes for this configuration."""
+        d = C.derived(c)
+        plain = copy.deepcopy(c); plain["overrides"] = {"crc": None, "row": None, "order": None, "hops": None}
+        rule = C.derived(plain)
+        a, h = bytes.fromhex(d["address"]), d["hops"]
+        d["rule_defaults"] = {"crc": rule["address"][-2:], "row": rule["row"], "order": rule["order"], "hops": rule["hops"]}
+        d["ident_record"] = {"id": (a[1] << 16) | (a[2] << 8) | a[3], "crc": a[4], "hops": (h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]}
+        return d
+
     def references(self):
         out = []
         for n in range(10):
             c = C.reference_candidate(n)
-            c["derived_as_candidate"] = C.derived(c); c["derived_as_preset"] = C.preset_expected(n)
+            c["derived_as_candidate"] = C.derived(c); c["derived_as_preset"] = C.preset_expected(n); c["derived"] = self.view(c)
             out.append(c)
         return out
 
@@ -205,7 +234,7 @@ class Workbench:
         for f in sorted((self.root / "candidates").glob("*.json")):
             c = json.loads(f.read_text(encoding="utf-8"))
             if not C.validate(c):
-                c["derived_as_candidate"] = C.derived(c)
+                c["derived_as_candidate"] = C.derived(c); c["derived"] = self.view(c)
             out.append(c)
         return out
 
@@ -236,7 +265,7 @@ class Workbench:
                 raise Err(422, errs[0]["code"], errs[0]["message"], field=errs[0]["field"])
             c["candidate_id"] = self._new_id(c["identity"]["id"].upper())
         c["revision"] = {"created_utc": utc()}
-        (self.root / "candidates" / (c["candidate_id"] + ".json")).write_text(json.dumps(c, indent=1, sort_keys=True), encoding="utf-8")
+        atomic_write(self.root / "candidates" / (c["candidate_id"] + ".json"), json.dumps(c, indent=1, sort_keys=True))
         c["derived_as_candidate"] = C.derived(c)
         return c
 
@@ -249,6 +278,7 @@ class Workbench:
         s = self.s; caps = s["caps"]
         sup = caps.get("cv") == "1"
         return {"format": "rc-lab-capabilities/1", "source": MODE, "session_id": s["session_id"], "generation": s["generation"],
+                "authorization": {"run_sentence": PLACEHOLDER_SENTENCE, "placeholder": True, "operational": False},   # C-3
                 "instrument": {"role": "primary", "port": None, "transport": "emulated", "fw": s["fw"],
                                "firmware_sha256": s["image"]["binary_sha256"], "image": s["image"],
                                "classification": "emulated compiled image; development, never flashed, not reviewed"},
@@ -391,6 +421,7 @@ class Workbench:
         d = C.derived(c)
         tx.update(candidate_hash=d["candidate_hash"],
                   expected={"src": "CU", "digest": d["expected_digest"], "address": d["address"], "hops": d["hops"],
+                            "row": d["row"], "order": d["order"], "a1_count": d["a1_count"], "flags": d["flags"],
                             "bind_context": 1 if bind_s else 0})
         for w in C.wire(c):                                   # the whole candidate, every field explicit
             line = m.cmd(w)
@@ -405,10 +436,10 @@ class Workbench:
             return end("refused", "HASH_MISMATCH", f"firmware pending hash {fh} differs from host hash {d['candidate_hash']}")
         st("validated", f"PENDING_CU_{fh} equals host hash {d['candidate_hash']}"); st("pending", "firmware pending hash")
         n0 = len(m.notices)
-        if s["run"]:                                           # PG-1: a new configuration replaces the one an open run is about
-            self._seal(s["run"], f"interrupted: REPLACED by {c['candidate_id']}")
         line = m.cmd(f"APPLY {fh}" + (f" BIND {bind_s}" if bind_s else ""), passes=0)
         code = EmulatedModule.code(line) or "NO_REPLY"
+        if code.startswith("APPLIED_CU") and s["run"]:        # PG-1: the firmware accepted a new configuration; a refused
+            self._seal(s["run"], f"interrupted: REPLACED by {c['candidate_id']}")   # APPLY changes nothing, the run goes on
         if not code.startswith("APPLIED_CU"):
             if code == "BIND_ACTIVE":
                 return end("refused", code, "a bind is in progress (a computer-initiated bind lasts its window while the aircraft "
@@ -554,7 +585,7 @@ class Workbench:
                "stopped_utc": None, "evidence_complete": None,
                "continuity": {"start_cfg": now, "rule": "complete only if CFG at the end shows the same source, digest, bind context and "
                               "epoch as at the start, and computer control never ended in between"}}
-        (self.root / "runs" / (run_id + ".open.json")).write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
+        atomic_write((self.root / "runs" / (run_id + ".open.json")), json.dumps(rec, indent=1, sort_keys=True))
         s["run"] = run_id
         return {"run_id": run_id, "authorization_placeholder": True,
                 "steps": [{"step": "observe", "text": "Emulated module: there is no aircraft. Record what you check; answers are your statements."}]}
@@ -568,7 +599,7 @@ class Workbench:
         rec = json.loads(f.read_text(encoding="utf-8"))
         rec["observations"].append({"step": body.get("step", "observe"), "kind": body["kind"], "value": str(body.get("value", ""))[:200],
                                     "note": str(body.get("note", ""))[:500], "by": "operator", "utc": utc()})
-        f.write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
+        atomic_write(f, json.dumps(rec, indent=1, sort_keys=True))
         return {"run_id": run_id, "observations": len(rec["observations"])}
 
     def _seal(self, run_id, reason):
@@ -583,9 +614,8 @@ class Workbench:
                    evidence_complete=bool(rb) and reason == "operator" and (rec.get("continuity") or {}).get("unbroken") is True)
         text = json.dumps(rec, indent=1, sort_keys=True)
         final = self.root / "runs" / (run_id + ".json")
-        with open(final, "x", encoding="utf-8") as out:
-            out.write(text)
-        (self.root / "runs" / (run_id + ".sha256")).write_text(hashlib.sha256(text.encode()).hexdigest() + "  " + final.name + "\n")
+        atomic_write(final, text, exclusive=True)
+        atomic_write(self.root / "runs" / (run_id + ".sha256"), hashlib.sha256(text.encode()).hexdigest() + "  " + final.name + "\n")
         f.unlink()
         if self.s and self.s.get("run") == run_id:
             self.s["run"] = None
@@ -632,7 +662,7 @@ class Workbench:
             res["end_cfg"] = end
         rec = json.loads(f.read_text(encoding="utf-8"))
         rec.setdefault("continuity", {}).update(res)
-        f.write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
+        atomic_write(f, json.dumps(rec, indent=1, sort_keys=True))
         return "operator" if res["unbroken"] else "incomplete: " + res["why"]
 
     def evidence(self, run_id):
@@ -649,7 +679,12 @@ class Workbench:
     def runs(self):
         out = []
         for f in sorted((self.root / "runs").glob("run-*.json")):
-            r = json.loads(f.read_text(encoding="utf-8"))
+            try:
+                r = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as e:                 # listed, never hidden, never allowed to break the list
+                out.append({"run_id": f.name.split(".")[0], "unreadable": True, "error": f"{type(e).__name__}: {e}",
+                            "evidence_complete": False, "sealed": not f.name.endswith(".open.json"), "open": False})
+                continue
             if f.name.endswith(".open.json"):                  # PG-1: never sealed; kept and listed as incomplete
                 mine = bool(self.s and self.s.get("run") == r["run_id"])
                 out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
@@ -679,7 +714,7 @@ class Workbench:
                 c = {k: v for k, v in (body.get("candidate") or {}).items() if not k.startswith("derived")}
                 c.setdefault("format", C.FORMAT)
                 errs = C.validate(c)
-                return {"valid": not errs, "errors": errs, "derived": None if errs else C.derived(c)}
+                return {"valid": not errs, "errors": errs, "derived": None if errs else self.view(c)}
             if key == ("POST", "session/open"):
                 return self.open(body)
             if key == ("POST", "session/arm"):

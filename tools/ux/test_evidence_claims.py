@@ -77,9 +77,12 @@ def main():
                 r = api("experiment/start", "POST", {"candidate_id": "ref-RX01", "authorization_text": "I authorize this aircraft-off run of ref-RX01"})
                 check(r.get("error", {}).get("code") == "NOT_EFFECTIVE", "PG-1: the fixture backend also refuses that run (NOT_EFFECTIVE)")
                 page.locator("#dstop").click(); page.wait_for_timeout(500)
-                ready(); apply(); api("restore-baseline", "POST", {}); page.reload(); page.wait_for_selector("[data-stage-panel]")
+                ready(); apply(); api("restore-baseline", "POST", {}); page.goto(base + "#/candidates"); page.goto(base + "#/workbench"); page.wait_for_selector("[data-stage-panel]")
                 check(not claims(), "PG-1: baseline restored under computer control: not effective, no run"); shot("pg1-restore")
                 page.locator("#dstop").click(); page.wait_for_timeout(500)
+                # D7: leaving the page while the computer owns the module hands control back
+                ready(); apply(); page.reload(); page.wait_for_selector("[data-stage-panel]"); page.wait_for_timeout(800)
+                check(api("state").get("ownership") == "radio", "D7: reloading or closing the page while armed sends STOP CONTROL")
 
                 # PG-2
                 for scen, bind, what, marker in (("lie_no_readback", None, "no readback", "no-readback"), ("lie_digest", None, "digest differs", "contradicted"),

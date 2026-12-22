@@ -49,6 +49,7 @@ def main():
     port = free_port()
     with tempfile.TemporaryDirectory() as d:
         proc = subprocess.Popen([sys.executable, str(APP), "--root", d, "--http-port", str(port), "--no-browser"],
+                                env=dict(os.environ, HDNG_WORKBENCH_FIXTURE="1"),   # fixture profiles; the real backend: test_workbench_e2e.py --backend
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         base = f"http://127.0.0.1:{port}/"
         try:

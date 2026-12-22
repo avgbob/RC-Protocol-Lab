@@ -177,6 +177,11 @@ def main():
                 page.locator("#wbnext").click(); page.wait_for_selector("[data-stage-panel=candidate]")
                 pick("ref-RX04"); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
                 apply()
+                if page.locator("[data-final=refused]").count() and "BIND_ACTIVE" in page.locator("main").inner_text():
+                    # D5: the real firmware keeps a computer bind open for its window while no aircraft answers
+                    check(page.locator("[data-bind-wait]").count() == 1, "BIND_ACTIVE: the page says when the bind window ends and that nothing changed")
+                    st = api("workbench/state"); left = max(0, (st.get("bind_until_host_ms") or 0) - (st.get("host_ms") or 0))
+                    page.wait_for_timeout(left + 1500); apply()
                 check(page.locator("[data-final=effective]").count() == 1 and "no bind (flight start)" in page.locator("main").inner_text(),
                       "another candidate applied in the same armed session: effective, flight start (bd=0)")
                 shot("e04-second-candidate")
@@ -237,7 +242,18 @@ def main():
                         check((st.get("effective") or {}).get("bind_context") == 2, "radio bind: the reported configuration has bind context 2 (D2)")
 
                 if BACKEND:
-                    NA.append("fixture-selector cases with no emulated-mode equivalent yet (C-12): stale reply, readback mismatch, delayed APPLY with STOP before the commit point, capability change on reconnect (c4 image)")
+                    # D8: capability change on reconnect, raised by opening the other compiled image
+                    open_session("e1"); fw1 = (api("workbench/capabilities").get("instrument") or {}).get("fw")
+                    r = api("workbench/session/open", "POST", {"mode": "emulated", "image": "c4"})
+                    fw2 = (r.get("capabilities") or {}).get("instrument", {}).get("fw") if r.get("ok") else None
+                    page.locator("[data-banner=reconnect]", has_text=f"{fw1} → {fw2}").wait_for(timeout=8000)
+                    check(r.get("ok") and fw1 != fw2 and f"{fw1} → {fw2}" in page.locator("[data-banner=reconnect]").inner_text(),
+                          f"capability change after reconnect is announced ({fw1} → {fw2})")
+                    pick(cid); page.locator("[data-stage=apply]").click(); page.wait_for_selector("[data-stage-panel=apply]")
+                    check(page.locator("[data-pick='%s'] .st-warn" % cid).count() == 1 and page.locator("#wbbind").count() == 0,
+                          "on the image without runtime candidates the arbitrary candidate needs firmware, and no bind is offered")
+                    shot("e15-backend-capability-change")
+                    NA.append("fixture-selector cases that cannot happen in emulation (primary session, C-12): stale reply, readback mismatch, delayed APPLY with STOP before the commit point")
                     NA.append("deliberate contract violation, fixture-only by design: bd2_effective")
                 else:
                     # ===================================================== 2. failure scenarios

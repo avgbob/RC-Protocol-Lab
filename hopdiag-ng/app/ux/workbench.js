@@ -39,7 +39,11 @@
     if (l === "contradictory") return `<span class="st st-bad" data-wb-mode="contradictory">CONTRADICTORY LABELS: mode ${esc(j.mode)}, hardware ${esc(String(j.hardware))}; nothing in it is trusted</span>`;
     return l === "hardware" ? `<span class="st st-ok" data-wb-mode="hardware">HARDWARE-REPORTED</span>`
       : `<span class="st st-sim" data-wb-mode="${esc(j.mode)}">${esc(MODE_LABEL[j.mode] || j.mode)}</span>`; };
-  const errBox = e => e ? `<div class="err" role="alert"><b>${esc(e.code)}</b>: ${esc(e.message)}${e.field ? ` (field <code>${esc(e.field)}</code>)` : ""}</div>` : "";
+  const errBox = e => e ? `<div class="err" role="alert"><b>${esc(e.code)}</b>: ${esc(e.message)}${e.field ? ` (field <code>${esc(e.field)}</code>)` : ""}${e.code === "BIND_ACTIVE" ? bindWait() : ""}</div>` : "";
+  // D5: a computer bind lasts its window while no aircraft answers; the backend refuses a new APPLY until it ends
+  const bindWait = () => { const s = W.state || {}; if (s.bind_until_host_ms == null || s.host_ms == null) return "";
+    const left = Math.max(0, Math.ceil((s.bind_until_host_ms - s.host_ms) / 1000));
+    return `<p class="small" data-bind-wait>${left ? `The bind window ends in about ${left} s; apply again after that.` : "The bind window has ended; apply again."} Nothing was changed by this refusal.</p>`; };
   const learn = t => `<p class="note m-learn-only"><b>Learn:</b> ${t}</p>`;
   // CF-24 on-air limits: evaluated by the host (/api/onair/check, limits in onair_limits.json), never by the backend that
   // answers /workbench, so they survive the switch to Milestone E. They mark; they never block emulated or fixture use.
@@ -255,10 +259,12 @@
   function runPanel(c) {
     if (!isEffective(W.tx)) return `<p class="mut">A run starts only from a read-back effective configuration of this session.</p>`;
     if (!W.run || W.run.stopped) {
-      const fixture = W.state && W.state.mode === "fixture";
+      // D4/C-3: the backend says whether its run sentence is a placeholder; without an explicit "operational" it is one
+      const au = (W.caps && W.caps.authorization) || {}, placeholder = au.operational !== true;
+      const sentence = (au.run_sentence || "I authorize this aircraft-off run of {cid}").replace("{cid}", c.candidate_id);
       return `<p>Type the authorization for <b>this run</b>. It is never filled in for you and never reused.</p>
-       ${fixture ? `<p class="note" data-placeholder-auth><span class="st st-sim">fixture placeholder</span> This sentence is a placeholder of the fixture backend. It is <b>not</b> an operational authorization; the Milestone E backend defines the real one (COORDINATION.md C-3).</p>` : ""}
-       <p class="small">Required sentence: <q id="wbsentence">${esc("I authorize this aircraft-off run of " + c.candidate_id)}</q></p>
+       ${placeholder ? `<p class="note" data-placeholder-auth><span class="st st-sim">placeholder sentence</span> The ${esc(W.state && W.state.mode || "")} backend says this sentence is a placeholder. It is <b>not</b> an operational authorization; the real wording belongs to the hardware gate (COORDINATION.md C-3).</p>` : ""}
+       <p class="small">Required sentence: <q id="wbsentence">${esc(sentence)}</q></p>
        <label for="wbauth">Authorization</label><input type="text" id="wbauth" autocomplete="off" spellcheck="false" style="width:100%">
        <p><button type="button" id="wbstart">Start the run</button></p><div id="wbmsg"></div>`;
     }

@@ -192,6 +192,7 @@ class FixtureBackend:
                     "note": "No control session is open. Open one to read what the firmware says."}
         p = FIXTURE_CAPS[self.s["profile"]]
         return {"format": "rc-lab-capabilities/1", "source": "fixture", "session_id": self.s["session_id"], "generation": self.s["generation"],
+                "authorization": {"run_sentence": PLACEHOLDER_SENTENCE, "placeholder": True, "operational": False},
                 "instrument": {"role": "primary", "port": None, "transport": "fixture", "fw": p["fw"], "firmware_sha256": None, "classification": p["classification"]},
                 "control": {"protocol": 1, "presets": "0-9", "lease_max_s": 120, "link_ms": 2000, "commit_point": "restart", "revision": p["revision"],
                             "bind_window_max_s": p["bind_window_max_s"]},
@@ -605,6 +606,8 @@ def backend(root):
     if _BACKEND["impl"] is None:
         up = ME / "backend" / "workbench_http.py"
         if up.is_file() and os.environ.get("HDNG_WORKBENCH_FIXTURE") != "1":
+            # D6: the backend keeps its candidates and runs in this app's folder, not in the user's home folder
+            os.environ.setdefault("WORKBENCH_DIR", str(Path(root) / "workbench"))
             _BACKEND["impl"] = ("upstream", importlib.import_module("workbench_http"))
         else:
             _BACKEND["impl"] = ("fixture", FixtureBackend(root))
