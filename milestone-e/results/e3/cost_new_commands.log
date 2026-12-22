@@ -1,0 +1,51 @@
+directed 13558
+mix 0 13694
+mix 1 13694
+mix 2 13694
+mix 3 13694
+mix 4 13694
+mix 5 13694
+mix 6 13694
+mix 7 13848
+mix 8 13848
+mix 9 13848
+mix 10 13848
+mix 11 13848
+mix 12 13848
+mix 13 13848
+mix 14 13848
+mix 15 13848
+mix 16 13848
+mix 17 13848
+mix 18 13848
+mix 19 13848
+mix 20 13849
+mix 21 13849
+mix 22 13849
+mix 23 13849
+ 13849    192- 385 us  random mix
+ 13558    188- 377 us  CFG xxxxxxxxxxxxxxxxxx
+ 13338    185- 370 us  CFG xxxxxxxxxxxxxxxxxx (repeat)
+ 11541    160- 321 us  STATUS
+ 11199    156- 311 us  STATUS (repeat)
+ 11194    155- 311 us  busy
+ 10888    151- 302 us  SET hop 55555555555555
+ 10601    147- 294 us  SET id FFFFFFFFFFFFFFF
+ 10523    146- 292 us  APPLY 00000000 BIND 99
+ 10125    141- 281 us  SET id FFFFFFFFFFFFFFF (repeat)
+ 10125    141- 281 us  SET hop 55555555555555 (repeat)
+ 10096    140- 280 us  APPLY 00000000 BIND 99 (repeat)
+  9677    134- 269 us  APPLY d6a7ba5f BIND 30
+  9388    130- 261 us  CAPS
+  9053    126- 251 us  CAPS (repeat)
+  8932    124- 248 us  CFG
+  8714    121- 242 us  CFG (repeat)
+  8706    121- 242 us  1 2 3 4 5 6 7 8 1 2 3 
+  8442    117- 234 us  APPLY 00000000 BIND 30
+  8344    116- 232 us  1 2 3 4 5 6 7 8 1 2 3  (repeat)
+  8192    114- 228 us  xxxxxxxxxxxxxxxxxxxxxx
+  8192    114- 228 us  A B C D EEEEEEEEEEEEEE
+  8190    114- 228 us  xxxxxxxxxxxxxxxxxxxxxx (repeat)
+  8190    114- 228 us  A B C D EEEEEEEEEEEEEE (repeat)
+  7881    109- 219 us  SET preset RX09
+MAX 13849 of 18000: within the limit

@@ -1,0 +1,15 @@
+PASS  RA01a_states_and_boundaries  {'combinations': 45, 'largest_loaded_packet': 64}
+PASS  RA01d_reopen_100  {'reopens': 100}
+PASS  RA01e_hello_nonce  {'1 HELLO': 'SESSION', '2 HELLO 1a2B': 'SESSION;hn=1a2B', '3 HELLO 0': 'SESSION;hn=0', '4 HELLO 12345678': 'SESSION;hn=12345678', '5 HELLO 123456789': 'SYNTAX', '6 HELLO xyz': 'SESSION;hn=xyz', '7 HELLO 12 34': 'SYNTAX', '8 HELLO n3wc0nn2': 'SESSION;hn=n3wc0nn2', '9 HELLO ab;c': 'SYNTAX', '10 HELLO 
+PASS  RA01h_revoked_before_hello  {'reopens': 100, 'last_session': 200}
+PASS  RA01i_host_legacy_conditions  {'refused': ['any_old', 'default_old', 'other_old', 'prefix', 'r3_no_echo_named'], 'flag_and_arm': 'ok'}
+PASS  RA01j_nonce_contract_agreement  {'firmware_cases': 147, 'host_opens': 20}
+PASS  RA01f_host_library  {'combinations': 15}
+PASS  RA02a_line_ends_partial_after  {'LF': 2, 'CRLF': 2, 'CR': 2}
+PASS  RA02b_fragmented_crlf  {'restart_pass': 2}
+PASS  RA02c_trailing_delimiters  {'restart_pass': 2}
+PASS  RA02d_reviewer_repro  {'LF': 1, 'CRLF': 2}
+PASS  RA02e_continuous  {'LF': 2, 'CRLF': 3}
+PASS  RA02f_partial_line_inside_snapshot  {'restarts_after_line_end': 1}
+PASS  RA02g_line_after_snapshot_outcomes  {'cases': 32}
+== /tmp/usbctl3r3_e3.elf: 14/14 PASS

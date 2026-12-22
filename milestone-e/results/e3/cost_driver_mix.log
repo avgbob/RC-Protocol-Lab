@@ -1,0 +1,5 @@
+{"seed": 1, "max_instr_per_service_call": 11701, "at": "pass 759", "max_masked_run_instr": 1411, "in_packets": 1600, "lines": 539}
+{"seed": 2, "max_instr_per_service_call": 11683, "at": "pass 731", "max_masked_run_instr": 1411, "in_packets": 1742, "lines": 531}
+{"seed": 3, "max_instr_per_service_call": 11705, "at": "pass 571", "max_masked_run_instr": 1411, "in_packets": 1692, "lines": 554}
+{"seed": 4, "max_instr_per_service_call": 11712, "at": "pass 815", "max_masked_run_instr": 1411, "in_packets": 1644, "lines": 502}
+MAX {"fw": "/tmp/e3w/c4.elf", "max_instr_per_service_call": 11712, "max_masked_run_instr": 1411, "estimate_us_at_72MHz_cpi1_2": [162.7, 325.3], "masked_estimate_us": [19.6, 39.2]}

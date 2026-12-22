@@ -1,0 +1,366 @@
+{
+ "max": 13849,
+ "limit": 18000,
+ "rows": [
+  [
+   13849,
+   "random mix"
+  ],
+  [
+   13558,
+   "CFG xxxxxxxxxxxxxxxxxx"
+  ],
+  [
+   13338,
+   "CFG xxxxxxxxxxxxxxxxxx (repeat)"
+  ],
+  [
+   11541,
+   "STATUS"
+  ],
+  [
+   11199,
+   "STATUS (repeat)"
+  ],
+  [
+   11194,
+   "busy"
+  ],
+  [
+   10888,
+   "SET hop 55555555555555"
+  ],
+  [
+   10601,
+   "SET id FFFFFFFFFFFFFFF"
+  ],
+  [
+   10523,
+   "APPLY 00000000 BIND 99"
+  ],
+  [
+   10125,
+   "SET id FFFFFFFFFFFFFFF (repeat)"
+  ],
+  [
+   10125,
+   "SET hop 55555555555555 (repeat)"
+  ],
+  [
+   10096,
+   "APPLY 00000000 BIND 99 (repeat)"
+  ],
+  [
+   9677,
+   "APPLY d6a7ba5f BIND 30"
+  ],
+  [
+   9388,
+   "CAPS"
+  ],
+  [
+   9053,
+   "CAPS (repeat)"
+  ],
+  [
+   8932,
+   "CFG"
+  ],
+  [
+   8714,
+   "CFG (repeat)"
+  ],
+  [
+   8706,
+   "1 2 3 4 5 6 7 8 1 2 3 "
+  ],
+  [
+   8442,
+   "APPLY 00000000 BIND 30"
+  ],
+  [
+   8344,
+   "1 2 3 4 5 6 7 8 1 2 3  (repeat)"
+  ],
+  [
+   8192,
+   "xxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  [
+   8192,
+   "A B C D EEEEEEEEEEEEEE"
+  ],
+  [
+   8190,
+   "xxxxxxxxxxxxxxxxxxxxxx (repeat)"
+  ],
+  [
+   8190,
+   "A B C D EEEEEEEEEEEEEE (repeat)"
+  ],
+  [
+   7881,
+   "SET preset RX09"
+  ],
+  [
+   7808,
+   "SET hop 53525152"
+  ],
+  [
+   7808,
+   "SET hop 53525150"
+  ],
+  [
+   7790,
+   "SET hop 0A141E54"
+  ],
+  [
+   7739,
+   "APPLY d6a7ba5f"
+  ],
+  [
+   7620,
+   "APPLY 00000000 BOND 30"
+  ],
+  [
+   7577,
+   "SET unknown 1"
+  ],
+  [
+   7572,
+   "HELLO abcd1234"
+  ],
+  [
+   7567,
+   "APPLY d6a7ba5f BIND 30 (repeat)"
+  ],
+  [
+   7560,
+   "VALIDATE"
+  ],
+  [
+   7559,
+   "APPLY 00000000"
+  ],
+  [
+   7472,
+   "SET cold 1"
+  ],
+  [
+   7410,
+   "APPLY 00000000 BIND 30 (repeat)"
+  ],
+  [
+   7379,
+   "VERBS"
+  ],
+  [
+   7339,
+   "SET rc 1"
+  ],
+  [
+   7328,
+   "SET grid 1"
+  ],
+  [
+   7322,
+   "APPLY 00000000 BOND 30 (repeat)"
+  ],
+  [
+   7305,
+   "SET hop auto"
+  ],
+  [
+   7221,
+   "ARM n1 120 PMRF"
+  ],
+  [
+   7215,
+   "SET lis 1"
+  ],
+  [
+   7211,
+   "SET id FFFFFF"
+  ],
+  [
+   7184,
+   "HELLO abcd1234 (repeat)"
+  ],
+  [
+   7176,
+   "SET from RX09"
+  ],
+  [
+   7150,
+   "VERBS (repeat)"
+  ],
+  [
+   7120,
+   "SET crc auto"
+  ],
+  [
+   7081,
+   "SET a1 40"
+  ],
+  [
+   7001,
+   "SET id 12345G"
+  ],
+  [
+   6985,
+   "SET crc FF"
+  ],
+  [
+   6942,
+   "SET ord 3"
+  ],
+  [
+   6879,
+   "SET row 4"
+  ],
+  [
+   6845,
+   "SET hop 53525152 (repeat)"
+  ],
+  [
+   6845,
+   "SET hop 53525150 (repeat)"
+  ],
+  [
+   6839,
+   "SET hop 0A141E54 (repeat)"
+  ],
+  [
+   6813,
+   "SET preset RX09 (repeat)"
+  ],
+  [
+   6786,
+   "SET a0 AA"
+  ],
+  [
+   6778,
+   "ARM n1 120 PMRF (repeat)"
+  ],
+  [
+   6646,
+   "APPLY 00000000 (repeat)"
+  ],
+  [
+   6603,
+   "SET unknown 1 (repeat)"
+  ],
+  [
+   6589,
+   "RENEW n1 120"
+  ],
+  [
+   6558,
+   "APPLY d6a7ba5f (repeat)"
+  ],
+  [
+   6553,
+   "SET id FFFFFF (repeat)"
+  ],
+  [
+   6553,
+   "SET from RX09 (repeat)"
+  ],
+  [
+   6515,
+   "SET id 12345G (repeat)"
+  ],
+  [
+   6484,
+   "SET hop auto (repeat)"
+  ],
+  [
+   6484,
+   "SET crc auto (repeat)"
+  ],
+  [
+   6396,
+   "RENEW n1 120 (repeat)"
+  ],
+  [
+   6306,
+   "SET grid 1 (repeat)"
+  ],
+  [
+   6306,
+   "SET crc FF (repeat)"
+  ],
+  [
+   6306,
+   "SET cold 1 (repeat)"
+  ],
+  [
+   6260,
+   "VALIDATE (repeat)"
+  ],
+  [
+   6192,
+   "SET row 4 (repeat)"
+  ],
+  [
+   6192,
+   "SET ord 3 (repeat)"
+  ],
+  [
+   6192,
+   "SET lis 1 (repeat)"
+  ],
+  [
+   6192,
+   "SET a1 40 (repeat)"
+  ],
+  [
+   6192,
+   "SET a0 AA (repeat)"
+  ],
+  [
+   6123,
+   "SET rc 1 (repeat)"
+  ],
+  [
+   6084,
+   "DISARM"
+  ],
+  [
+   6055,
+   "FROB"
+  ],
+  [
+   5890,
+   "STOP"
+  ],
+  [
+   5890,
+   "PING"
+  ],
+  [
+   5890,
+   "BIND"
+  ],
+  [
+   5815,
+   "DISARM (repeat)"
+  ],
+  [
+   5691,
+   "FROB (repeat)"
+  ],
+  [
+   5664,
+   "BIND (repeat)"
+  ],
+  [
+   5234,
+   "STOP (repeat)"
+  ],
+  [
+   4913,
+   "PING (repeat)"
+  ]
+ ]
+}

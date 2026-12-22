@@ -1,0 +1,19 @@
+{
+ "elf": "/tmp/usbctl3r3_e3.elf",
+ "results": {
+  "RA01c_sweep_reset": {
+   "verdict": "PASS",
+   "detail": {
+    "positions": 6429,
+    "calls": [
+     0,
+     1,
+     2
+    ],
+    "in_driver_range": 2272,
+    "taken_on_a_driver_instruction": 0,
+    "held_back_by_masking": 4199
+   }
+  }
+ }
+}

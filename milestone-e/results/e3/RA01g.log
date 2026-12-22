@@ -1,0 +1,2 @@
+PASS  RA01g_sweep_dtr_at_boundary  {'positions': 6426, 'calls': [0, 1, 2], 'in_driver_range': 2272, 'taken_on_a_driver_instruction': 0, 'held_back_by_masking': 4199}
+== /tmp/usbctl3r3_e3.elf: 1/1 PASS

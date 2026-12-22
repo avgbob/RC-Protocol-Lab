@@ -1,0 +1,21 @@
+RX00 flight identical=True frames=20 kinds={'FL': 20} readback=OK 1F11A192
+RX00 bind   identical=True frames=56 kinds={'A0': 3, 'A1': 14, 'FL': 39} readback=OK 1F11A192
+RX01 flight identical=True frames=20 kinds={'FL': 20} readback=OK 24ED9FEE
+RX01 bind   identical=True frames=56 kinds={'A0': 3, 'A1': 14, 'FL': 39} readback=OK 24ED9FEE
+RX02 flight identical=True frames=20 kinds={'FL': 20} readback=OK 78C1048C
+RX02 bind   identical=True frames=66 kinds={'A0': 3, 'A1': 28, 'FL': 35} readback=OK 78C1048C
+RX03 flight identical=True frames=20 kinds={'FL': 20} readback=OK 7AC107B2
+RX03 bind   identical=True frames=47 kinds={'A0': 3, 'A1': 28, 'FL': 16} readback=OK 7AC107B2
+RX04 flight identical=True frames=20 kinds={'FL': 20} readback=OK 7BC10945
+RX04 bind   identical=True frames=47 kinds={'A0': 5, 'A1': 28, 'FL': 14} readback=OK 7BC10945
+RX05 flight identical=True frames=20 kinds={'FL': 20} readback=OK 2BB26B84
+RX05 bind   identical=True frames=56 kinds={'A0': 3, 'A1': 14, 'FL': 39} readback=OK 2BB26B84
+RX06 flight identical=True frames=20 kinds={'FL': 20} readback=OK D6DF0553
+RX06 bind   identical=True frames=47 kinds={'A0': 5, 'A1': 28, 'FL': 14} readback=OK D6DF0553
+RX07 flight identical=True frames=20 kinds={'FL': 20} readback=OK 18CAFAC8
+RX07 bind   identical=True frames=47 kinds={'FL': 47} readback=OK 18CAFAC8
+RX08 flight identical=True frames=20 kinds={'FL': 20} readback=OK A32A7644
+RX08 bind   identical=True frames=47 kinds={'FL': 47} readback=OK A32A7644
+RX09 flight identical=True frames=20 kinds={'FL': 20} readback=OK 1B119B46
+RX09 bind   identical=True frames=52 kinds={'A0': 3, 'A1': 14, 'FL': 35} readback=OK 1B119B46
+RESULT: EQUIVALENT -> /home/claude/wt-e3/milestone-e/results/reference_equivalence_e3.json

@@ -1,0 +1,22 @@
+test_capabilities_change_after_reconnect (__main__.Events.test_capabilities_change_after_reconnect) ... ok
+test_lease_expiry (__main__.Events.test_lease_expiry) ... ok
+test_radio_bind_never_reports_the_candidate (__main__.Events.test_radio_bind_never_reports_the_candidate) ... ok
+test_radio_tx_change (__main__.Events.test_radio_tx_change) ... ok
+test_usb_loss (__main__.Events.test_usb_loss) ... ok
+test_every_response_is_labelled_emulated (__main__.Labels.test_every_response_is_labelled_emulated) ... ok
+test_image_reported_and_hashed_at_load (__main__.Labels.test_image_reported_and_hashed_at_load) ... ok
+test_no_session_capabilities (__main__.Labels.test_no_session_capabilities) ... ok
+test_serial_refused (__main__.Labels.test_serial_refused) ... ok
+test_revocation_seals_the_run_aborted (__main__.Runs.test_revocation_seals_the_run_aborted) ... ok
+test_run_sealed_with_evidence (__main__.Runs.test_run_sealed_with_evidence) ... ok
+test_bind_window_bounds (__main__.Transaction.test_bind_window_bounds) ... ok
+test_full_transaction_with_computer_bind (__main__.Transaction.test_full_transaction_with_computer_bind) ... ok
+test_keepalive_across_idle (__main__.Transaction.test_keepalive_across_idle) ... ok
+test_not_armed_and_prereq (__main__.Transaction.test_not_armed_and_prereq) ... ok
+test_second_candidate_after_bind_window (__main__.Transaction.test_second_candidate_after_bind_window) ... ok
+test_stop_is_not_rf_off (__main__.Transaction.test_stop_is_not_rf_off) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 7.971s
+
+OK

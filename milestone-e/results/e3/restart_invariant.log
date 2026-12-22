@@ -1,0 +1,10 @@
+test_protocol_init_early_returns (__main__.RestartInvariant.test_protocol_init_early_returns)
+R-04 (independent review): protocol_init() can return with CHANGE_PROTOCOL_FLAG still set. Every such return ... ok
+test_radio_bind_request_is_visible_at_the_restart (__main__.RestartInvariant.test_radio_bind_request_is_visible_at_the_restart)
+Milestone E (e2) tells the radio's bind from its own by cur_protocol[1] bit 7. update_serial_data() must copy ... ok
+test_tree (__main__.RestartInvariant.test_tree) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.165s
+
+OK

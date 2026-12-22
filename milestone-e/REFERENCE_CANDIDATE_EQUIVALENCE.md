@@ -28,6 +28,7 @@
 
 **Repeated on the rebuilt development image** `p51r2e2` (`206e1528…`) against c4 r3 (`90b2833a…`): **EQUIVALENT**, all 20 runs, with the same frame counts and digests as in the table. Evidence: `milestone-e/results/reference_equivalence_e2.json`.
 
+**Final build** `p51r2e3` (`22e04745…`, submitted for review) against the accepted c4 r3 (`90b2833a…`): **EQUIVALENT**, all 20 runs, identical to the run on `p51r2e2`. Evidence: `milestone-e/results/reference_equivalence_e3.json`.
+
 **Limits.**
 - This is emulation: the radio chip, its timing and the aircraft are modelled. It shows the firmware hands the radio identical bytes in identical order. It does not show what the RF looks like.
-- Both images are development builds. The run must be repeated on the final image, built from the accepted USBCTL3 revision, and this document then names that hash.

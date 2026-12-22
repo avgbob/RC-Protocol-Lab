@@ -1,0 +1,113 @@
+{
+ "elf": "/tmp/usbctl3r3_e3.elf",
+ "results": {
+  "RA01a_states_and_boundaries": {
+   "verdict": "PASS",
+   "detail": {
+    "combinations": 45,
+    "largest_loaded_packet": 64
+   }
+  },
+  "RA01d_reopen_100": {
+   "verdict": "PASS",
+   "detail": {
+    "reopens": 100
+   }
+  },
+  "RA01e_hello_nonce": {
+   "verdict": "PASS",
+   "detail": {
+    "1 HELLO": "SESSION",
+    "2 HELLO 1a2B": "SESSION;hn=1a2B",
+    "3 HELLO 0": "SESSION;hn=0",
+    "4 HELLO 12345678": "SESSION;hn=12345678",
+    "5 HELLO 123456789": "SYNTAX",
+    "6 HELLO xyz": "SESSION;hn=xyz",
+    "7 HELLO 12 34": "SYNTAX",
+    "8 HELLO n3wc0nn2": "SESSION;hn=n3wc0nn2",
+    "9 HELLO ab;c": "SYNTAX",
+    "10 HELLO a=b": "SYNTAX",
+    "11 HELLO a-b": "SYNTAX"
+   }
+  },
+  "RA01h_revoked_before_hello": {
+   "verdict": "PASS",
+   "detail": {
+    "reopens": 100,
+    "last_session": 200
+   }
+  },
+  "RA01i_host_legacy_conditions": {
+   "verdict": "PASS",
+   "detail": {
+    "refused": [
+     "any_old",
+     "default_old",
+     "other_old",
+     "prefix",
+     "r3_no_echo_named"
+    ],
+    "flag_and_arm": "ok"
+   }
+  },
+  "RA01j_nonce_contract_agreement": {
+   "verdict": "PASS",
+   "detail": {
+    "firmware_cases": 147,
+    "host_opens": 20
+   }
+  },
+  "RA01f_host_library": {
+   "verdict": "PASS",
+   "detail": {
+    "combinations": 15
+   }
+  },
+  "RA02a_line_ends_partial_after": {
+   "verdict": "PASS",
+   "detail": {
+    "LF": 2,
+    "CRLF": 2,
+    "CR": 2
+   }
+  },
+  "RA02b_fragmented_crlf": {
+   "verdict": "PASS",
+   "detail": {
+    "restart_pass": 2
+   }
+  },
+  "RA02c_trailing_delimiters": {
+   "verdict": "PASS",
+   "detail": {
+    "restart_pass": 2
+   }
+  },
+  "RA02d_reviewer_repro": {
+   "verdict": "PASS",
+   "detail": {
+    "LF": 1,
+    "CRLF": 2
+   }
+  },
+  "RA02e_continuous": {
+   "verdict": "PASS",
+   "detail": {
+    "LF": 2,
+    "CRLF": 3
+   }
+  },
+  "RA02f_partial_line_inside_snapshot": {
+   "verdict": "PASS",
+   "detail": {
+    "restarts_after_line_end": 1
+   }
+  },
+  "RA02g_line_after_snapshot_outcomes": {
+   "verdict": "PASS",
+   "detail": {
+    "cases": 32
+   }
+  }
+ }
+}
