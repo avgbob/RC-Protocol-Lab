@@ -1,0 +1,2 @@
+usbctl3_r3                         NOT AVAILABLE  missing /tmp/guico/takeover/verification/test_usbctl3_r3.py
+stage_policy                       PASS  image=checkout-not-supplied-image log=stage_policy.log
