@@ -134,6 +134,14 @@ def check(path, whole):
     return len(listed)
 
 
+def rehearsals(names): return sorted({n.rsplit("/", 1)[0] for n in names if n.endswith("/REHEARSAL-NOT-HARDWARE.txt")})
+
+
+def say_rehearsals(path):
+    with zipfile.ZipFile(path) as z: found = rehearsals(z.namelist())
+    for n in found: print(f"NOTE: {n} is an EMULATED REHEARSAL, not a hardware result")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="do", required=True)
@@ -143,13 +151,13 @@ def main(argv=None):
     try:
         if a.do == "build":
             whole, n = build(a.folder, a.out, a.checklist)
-            print(f"{n} files packed and verified\n{whole}  {Path(a.out).name}")
+            print(f"{n} files packed and verified\n{whole}  {Path(a.out).name}"); say_rehearsals(a.out)
             if a.checklist:
                 still = [line.strip() for line in Path(a.checklist).read_text(encoding="utf-8", errors="replace").splitlines() if re.match(r"\s*[-*] \[ \]", line)]
                 print(f"open entries in the checklist: {len(still)}"); [print("  " + s) for s in still]
             else: print("no checklist given")
         else:
-            n = check(a.zip, expected_hash(a.zip, a.sha256)); print(f"VERIFIED: {n} files and the ZIP's own hash")
+            n = check(a.zip, expected_hash(a.zip, a.sha256)); print(f"VERIFIED: {n} files and the ZIP's own hash"); say_rehearsals(a.zip)
     except (Bad, OSError) as e:
         print("FAILED\n" + "\n".join("  " + s for s in str(e).split("\n"))); return 1
     return 0

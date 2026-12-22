@@ -36,7 +36,7 @@ COPY = [
     "milestone-e/CANDIDATE_SCHEMA.md", "milestone-e/FIRMWARE_CAPABILITY_SCHEMA.md", "milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md",
     "milestone-e/RUNTIME_PARAMETER_INVENTORY.md", "milestone-e/BUILD_AND_VERSIONS.md",
     # the emulator, for the emulated mode and the rehearsal only
-    "milestone-e/tests/rf_trace_emu.py", "takeover/verification/usbctl3_emu.py", "milestone-e/requirements-emulator.txt",
+    "milestone-e/tests/rf_trace_emu.py", "milestone-e/tests/test_milestone_e.py", "takeover/verification/usbctl3_emu.py", "milestone-e/requirements-emulator.txt",
 ]
 # Other module images and archives that hold one. They stay in the repository.
 LEAVE_OUT = [
@@ -44,6 +44,7 @@ LEAVE_OUT = [
     "p51-v13/computer-control-bench/P51_COMPUTER_CONTROL_BENCH_UNVALIDATED_AETR.bin",
     "p51-v13/contributor-r2-run/P51_R2_CONTRIBUTOR_REVIEW.zip", "hopdiag-ng/firmware/irx4_rx/bin",
 ]
+TOOLS = ["evidence_package.py", "run_rehearsal.py"]
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache")
 LAUNCH = """@echo off
 cd /d "%~dp0"
@@ -100,6 +101,12 @@ KIT = """
 THE BENCH KIT
   The folder bench-kit holds the bench script, the plan file, the session files and the operator's steps. It is private:
   don't publish this package or any part of that folder. Its files are listed with their hashes in SHA256SUMS.txt.
+
+REHEARSAL (emulated, no module; needs step 4 of INSTALL)
+  py -3 tools\\run_rehearsal.py --out C:\\rehearsal\\script
+  It checks the package, runs the bench script on the emulated image and says whether the result is the expected one. The
+  script's own summary reads FAIL there, because an emulator can't judge every step; the command explains which ones.
+  A rehearsal is never a hardware result. Its files say so in their names.
 """
 README_VARIANT = {False: ("", ""), True: (" of its own outside bench-kit", KIT)}
 
@@ -148,7 +155,7 @@ def build(out=OUT, kit=None):
             p = stage / rel
             shutil.rmtree(p) if p.is_dir() else p.unlink()
         (stage / "tools").mkdir(exist_ok=True)
-        shutil.copy2(ROOT / "tools/evidence_package.py", stage / "tools/evidence_package.py")
+        for name in TOOLS: shutil.copy2(ROOT / "tools" / name, stage / "tools" / name)
         shutil.copy2(ROOT / "milestone-e/requirements-emulator.txt", stage / "requirements-emulator.txt")
         if kit is not None: shutil.copytree(kit, stage / "bench-kit", ignore=IGNORE)
         none, text = README_VARIANT[kit is not None]

@@ -84,7 +84,7 @@ class Package(unittest.TestCase):
         for line in subprocess.run(["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"], capture_output=True, text=True, check=True).stdout.split("\0"):
             if line: meta, name = line.split("\t", 1); tree[name] = meta.split()[2]
         def under(name, places): return any(name == p or name.startswith(p + "/") for p in places)
-        want = {n: h for n, h in tree.items() if (under(n, B.COPY) and not under(n, B.LEAVE_OUT)) or n == "tools/evidence_package.py"}
+        want = {n: h for n, h in tree.items() if (under(n, B.COPY) and not under(n, B.LEAVE_OUT)) or n in {"tools/" + t for t in B.TOOLS}}
         have = {}
         for n in self.sums:
             if n in WRITTEN or n.startswith("bench-kit/"): continue
@@ -100,7 +100,7 @@ class Package(unittest.TestCase):
         self.assertEqual(self.sums[B.IMAGE], "22e04745d1647f73c186cbda8ecd6a1efb98f66b64516ce9b9c463ad868cecd0")
 
     def test_what_the_operator_needs_is_there(self):
-        for n in ("hopdiag-ng/Check-Hardware.cmd", "hopdiag-ng/host/irx4/hwdiag.py", "hopdiag-ng/tools/edgetx_multi_check.py", "tools/evidence_package.py", "hopdiag-ng/host/p51ctl_link.py",
+        for n in ("hopdiag-ng/Check-Hardware.cmd", "hopdiag-ng/host/irx4/hwdiag.py", "hopdiag-ng/tools/edgetx_multi_check.py", "tools/evidence_package.py", "tools/run_rehearsal.py", "hopdiag-ng/host/p51ctl_link.py",
                   "hopdiag-ng/app/stage_policy.example.json", "hopdiag-ng/app/ui.html", "hopdiag-ng/app/p51.html", "milestone-e/GUI_BACKEND_INTERFACE.md", "hopdiag-ng/host/third_party/mpmv2_cb6da60/lib/pyserial/serial/serialwin32.py"):
             self.assertIn(n, self.sums)
         self.assertTrue([n for n in self.sums if "/pyserial" in n and "LICENSE" in n.upper()], "pyserial's licence")
@@ -180,6 +180,76 @@ class BenchKit(unittest.TestCase):
 
     def test_the_public_package_names_no_kit_file(self):
         with zipfile.ZipFile(ARCHIVE) as z: self.assertEqual([n for n in z.namelist() if "bench-kit/" in n], [])
+
+
+MADE_UP_SCRIPT = """import argparse, hashlib, json, os, sys
+from pathlib import Path
+p = argparse.ArgumentParser()
+for n in ("image", "elf", "source", "data", "logdir"): p.add_argument("--" + n, type=Path, required=True)
+a = p.parse_args()                      # --port isn't known here: a rehearsal that names one fails
+os.environ["E1_ELF"] = str(a.elf); sys.path.insert(0, str(a.source / "milestone-e/tests"))
+import test_milestone_e as T            # what the real script loads
+r, b = T.mk(T.E1); fw = r.send("1 HELLO", passes=3)[-1]
+steps = dict(S1="PASS", S2="NOT_ASSESSED", S3="PASS")
+#CHANGE
+left = sorted(k for k in os.environ if k.startswith(("BENCH_", "NM", "RC_LAB_")))
+out = dict(overall="FAIL", image_sha256=hashlib.sha256(a.image.read_bytes()).hexdigest(), results=[dict(step=k, status=v) for k, v in steps.items()],
+           fw=fw, elf=hashlib.sha256(a.elf.read_bytes()).hexdigest(), elf_path=str(a.elf), left=left)
+(a.logdir / "sub").mkdir(); (a.logdir / "sub/raw.bin").write_bytes(b"Z,1,OK"); (a.logdir / "results.json").write_text(json.dumps(out))
+sys.exit(2)
+"""
+
+
+class Rehearsal(unittest.TestCase):
+    """tools/run_rehearsal.py from the unpacked package alone, with a made-up bench script. The real script is private."""
+    @classmethod
+    def setUpClass(cls):
+        t = tempfile.TemporaryDirectory(prefix="rc rehearsal "); cls.addClassCleanup(t.cleanup); cls.d = Path(t.name); kit = cls.d / "kit"; kit.mkdir()
+        (kit / "script.py").write_text(MADE_UP_SCRIPT); (kit / "plan.json").write_text('{"mandatory_steps": ["S1", "S2", "S3"]}'); (kit / "data.json").write_text("{}")
+        (kit / "rehearsal.json").write_text(json.dumps({"format": "rc-lab-rehearsal/1", "script": "script.py", "data": "data.json", "plan": "plan.json", "results": "results.json",
+                                                        "exit_code": 2, "not_assessed": ["S2"], "not_assessed_without_pseudo_terminal": ["S3"]}))
+        cls.pkg = unpack(B.build(cls.d / "bench.zip", kit), cls.d / "clean folder")
+        venv.create(cls.d / "plain", with_pip=False, symlinks=True)
+
+    def setUp(self): self.out = Path(tempfile.mkdtemp(dir=self.d)) / "script out"; self.script(MADE_UP_SCRIPT)
+
+    def script(self, text):
+        """Changes the made-up script and the hash list with it."""
+        f = self.pkg / "bench-kit/script.py"; f.write_text(text); s = self.pkg / "SHA256SUMS.txt"
+        s.write_text(re.sub(r"(?m)^[0-9a-f]{64}(  bench-kit/script\.py)$", hashlib.sha256(f.read_bytes()).hexdigest() + r"\1", s.read_text()))
+
+    def go(self, python=sys.executable, **env):
+        e = {"PATH": str(self.d / "nothing"), "HOME": str(self.d), "PYTHONDONTWRITEBYTECODE": "1", **env}
+        r = subprocess.run([str(python), str(self.pkg / "tools/run_rehearsal.py"), "--out", str(self.out)], env=e, cwd=self.d, capture_output=True, text=True); return r.returncode, r.stdout + r.stderr
+
+    def test_expected_result(self):
+        rc, text = self.go(LC_ALL="C", BENCH_SERIAL_FACTORY="x:y", NM="/x", RC_LAB_AUTHORIZATION="/x"); self.assertEqual(rc, 0, text)
+        for words in ("NOT A HARDWARE RESULT", "REHEARSAL AS EXPECTED (emulated)", "NOT_ASSESSED: S2.", "nothing about the module"): self.assertIn(words, text)
+        r = json.loads((self.out / "EMULATED-results.json").read_text()); self.assertEqual((r["elf"], r["left"], "fw=p51r2e3" in r["fw"]), (B.ELF_SHA256, [], True), r)
+        self.assertFalse(Path(r["elf_path"]).exists(), "the unpacked ELF stays behind")
+
+    def test_every_file_is_marked(self):
+        self.go(); names = {p.relative_to(self.out).as_posix() for p in self.out.rglob("*") if p.is_file()}
+        self.assertEqual(names, {"REHEARSAL-NOT-HARDWARE.txt", "EMULATED-REHEARSAL-RESULT.json", "EMULATED-console.txt", "EMULATED-results.json", "sub/EMULATED-raw.bin"})
+        self.assertIs(json.loads((self.out / "EMULATED-REHEARSAL-RESULT.json").read_text())["hardware"], False)
+        t = [sys.executable, str(self.pkg / "tools/evidence_package.py")]; z = self.out.parent / "e.zip"
+        for a in (["build", self.out, "--out", z], ["verify", z]): self.assertIn("EMULATED REHEARSAL, not a hardware result", subprocess.run([*t, *map(str, a)], capture_output=True, text=True).stdout)
+
+    def test_other_results_are_not_as_expected(self):
+        for change, words in (('steps["S1"] = "FAIL"', "S1: FAIL, expected PASS"), ('steps["S2"] = "PASS"', "S2: PASS, expected NOT_ASSESSED"), ('steps["S3"] = "NOT_ASSESSED"', "S3: NOT_ASSESSED, expected PASS"),
+                              ('del steps["S3"]', "S3: no result"), ("sys.exit(0)", "exit code 0, expected 2"), ('sys.exit("crash")', "no result file")):
+            self.script(MADE_UP_SCRIPT.replace("#CHANGE", change)); rc, text = self.go(); self.assertEqual((rc, "REHEARSAL NOT AS EXPECTED" in text, words in text), (1, True, True), (change, text)); shutil.rmtree(self.out)
+
+    def test_it_does_not_start(self):
+        rc, text = self.go(self.d / "plain/bin/python3"); self.assertEqual((rc, "unicorn 2.1.4 is needed" in text, "requirements-emulator.txt" in text), (2, True, True), text)
+        extra = self.pkg / "firmware.elf"; extra.write_bytes(b"x"); rc, text = self.go(); extra.unlink(); self.assertEqual((rc, "not part of the package: firmware.elf" in text), (2, True), text)
+        f = self.pkg / "milestone-e/tests/test_milestone_e.py"; good = f.read_bytes(); f.write_bytes(good + b"#"); rc, text = self.go(); f.write_bytes(good); self.assertEqual((rc, "altered: milestone-e" in text), (2, True), text)
+        self.assertFalse(self.out.exists()); self.out.mkdir(); (self.out / "old").write_text("x"); rc, text = self.go(); self.assertEqual((rc, "exists already" in text), (2, True), text)
+        self.out = self.pkg / "here"; rc, text = self.go(); self.assertEqual((rc, "outside the package" in text), (2, True), text)
+
+    def test_public_package_has_no_rehearsal(self):
+        p = unpack(ARCHIVE, self.d / "public"); r = subprocess.run([sys.executable, str(p / "tools/run_rehearsal.py"), "--out", str(self.out)], capture_output=True, text=True)
+        self.assertEqual((r.returncode, "built without the bench kit" in r.stdout), (2, True), r.stdout + r.stderr)
 
 
 if __name__ == "__main__":
