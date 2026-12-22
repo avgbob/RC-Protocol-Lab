@@ -206,14 +206,14 @@ The rest of this section applied to `fw=p51r2c4` as well. Every rule has an exac
    | When the revocation is processed | Restarts caused by control | Test |
    |---|---|---|
    | Before release (staged), no computer preset running | **0** | [B1, B2, B3_before_*, B5, B6] |
-   | Before release (staged), a computer preset already running (a second APPLY) | **1**: the revert to EdgeTX (RA-05 correction of the row above) | reviewer case B4, matrix B4 |
+   | Before release (staged), a computer preset already running (a second APPLY) | **1**: the revert to EdgeTX (RA-05 correction of the row above) | matrix B4 |
    | After release, before the commit point (the other service call of the same idle pass) | **0**: the glue withdraws the flag it raised | [B4_between_calls_*/same_pass] |
    | After the commit point | **2** (apply, revert to EdgeTX) | [B4_after_*, B4_between_calls_*/next_pass] |
    | Radio-originated (scope change, bind, receiver-number change): the radio's own restart runs | **0** before the commit point, **1** after it; the radio's restart is never withdrawn | [B3_before_scope/bind/tx_change, B4_after_*, B8] |
 
 5. **Every revocation present in the snapshot is processed before release.** Reply length, the host's read rate and USB packet boundaries do not change any outcome above.
 6. **Bound.** Release happens within one poll after the snapshot's last line, and the snapshot holds at most 255 + 63 bytes. Input that arrives after APPLY executed is outside the snapshot, so continuous traffic never postpones release [B5_continuous: release in pass 2, restart in pass 3, with a new line before every service call]. While the output queue has room, at most ⌈318 / 2⌉ = 159 polls are needed: two bytes is the shortest line that gets a reply. If the output queue is full, see 3.2.4.
-   **Input after the snapshot (r3, stated explicitly; RA-05, V-02).** Reading is not stopped at the snapshot's end: a **complete** line already in the ring when the snapshot's last line ends is executed in that same poll, before `release()`, as in c4 r2. The outcome of a revocation (STOP, DISARM, HELLO) depends only on whether it is **read before the commit point**, not on the line end:
+   **Input after the snapshot (r3, stated explicitly; RA-05).** Reading is not stopped at the snapshot's end: a **complete** line already in the ring when the snapshot's last line ends is executed in that same poll, before `release()`, as in c4 r2. The outcome of a revocation (STOP, DISARM, HELLO) depends only on whether it is **read before the commit point**, not on the line end:
    - in the snapshot, whole or split across writes: 0 restarts;
    - in a later write, read by the next service call of the same idle pass: 0. With `\r\n` it is read in the same poll as the snapshot's final `\n`, before release; with `\n` release already happened in APPLY's own call and the glue withdraws the flag it raised (table above);
    - read after the commit point: 2 (apply, then revert).
@@ -255,9 +255,9 @@ Revocation clears requested, pending, **staged** and effective. If a computer pr
   2. a **bus reset** leaves nothing: `usbReset()` empties ring and endpoint, and the masked hand-over can no longer interleave with the copy inside `usb_cdcacm_tx()` (whose saved head index was otherwise written back over the reset's zeroed indices) [RA01c: reset at every instruction of the hand-over];
   3. at a **DTR-only boundary** the one outstanding packet cannot be recalled: it is delivered to the next host **before** any byte formatted for it, and it is at most 64 bytes. A complete short reply (PING) fits, so a checksum cannot reject it;
   4. the first byte of every new connection's control output is LF, so such a packet can never join the new host's first line;
-  5. **host obligation:** after every open, send `HELLO <hn>` with a fresh, unpredictable nonce; attribute nothing to the connection (no reply, no `REVOKED_*` notice, no `P,` line) until `SESSION;hn=<hn>`; afterwards accept only replies whose `s=` equals that reply's. A HELLO **without** a nonce is executed as before and answered plain `SESSION`, which a host cannot tell from an old one; `hopdiag-ng/host/p51ctl_link.py` therefore always sends a nonce and its `open()` **fails** when no echo comes, except for a caller that explicitly expects an image older than r3 (`NO_NONCE_FW`), which keeps the RA-01 exposure;
-  6. **timing:** with the host reading, the echoed `SESSION` arrives within **4 idle passes** after the HELLO line is written, at any of these boundaries (tests use 4; the reviewer's test uses 20);
-  7. **unconfigure without a bus reset** (SET_CONFIGURATION 0, then 1) is invisible to the firmware: libmaple's `usbSetConfiguration()` changes nothing for configuration 0, so `Serial` stays true and no hook runs. It is not a connection boundary for the image; the bound is the same as for a DTR reopen (the one loaded packet), and the host rule in 5 covers it. After a bus reset: 0 bytes [test_usbctl3_r3 RA01a–f; reviewer `c4_test.py`, `c4_host_test.py`].
+  5. **host obligation:** after every open, send `HELLO <hn>` with a fresh, unpredictable nonce; attribute nothing to the connection (no reply, no `REVOKED_*` notice, no `P,` line) until `SESSION;hn=<hn>`; afterwards accept only replies whose `s=` equals that reply's. A HELLO **without** a nonce is executed as before and answered plain `SESSION`, which a host cannot tell from an old one; `hopdiag-ng/host/p51ctl_link.py` therefore always sends a nonce and its `open()` **fails** when no echo comes. The one exception is a caller that names an image older than r3 exactly (`Link(legacy_fw=...)`, whole identity compared; never the default or "any image"). Such a session keeps the RA-01 exposure: its result and every STATUS carry `nonce_verified: false`, and ARM is refused unless the caller also sets `arm_without_nonce` [RA01i];
+  6. **timing:** with the host reading, the echoed `SESSION` arrives within **4 idle passes** after the HELLO line is written, at any of these boundaries (tested with 4);
+  7. **unconfigure without a bus reset** (SET_CONFIGURATION 0, then 1) is invisible to the firmware: libmaple's `usbSetConfiguration()` changes nothing for configuration 0, so `Serial` stays true and no hook runs. It is not a connection boundary for the image; the bound is the same as for a DTR reopen (the one loaded packet), and the host rule in 5 covers it. After a bus reset: 0 bytes [test_usbctl3_r3 RA01a–j].
   This replaces the c4 r2 sentence "a reply is never delivered to a later connection [C4]", which the image did not meet.
 
 ### 3.2.5 Connection boundaries (R-02, R-03)
@@ -280,6 +280,10 @@ At a boundary:
 - a replug is a bus reset, whether or not the host driver sends DTR = 0 at enumeration [C3].
 
 Bytes written while DTR is low are never executed [C6].
+
+**STATUS (r3, RA-05; two readings that need care):**
+- `act=` is the preset of the last F35 start. After the radio selects another protocol it keeps that value (for example `act=RX04`) although F35 no longer runs. Read `act` only while the module answers in scope: a gated verb then gives `NOT_P51`.
+- `lease=` shows 0 for a live lease while the lease end lies beyond the wrap of the 32-bit millisecond clock (once in 49.7 days). The lease itself is compared modulo 2³² and ends on time; `arm=` is authoritative.
 
 **Operator preconditions (r3, RA-05; stated, not enforced):**
 - While the radio's input signal is lost, `loop()` does not call `p51_service()`: STOP is not answered until the signal returns. RF is off meanwhile, and control is revoked when it returns.
@@ -305,9 +309,18 @@ Bytes written while DTR is low are never executed [C6].
 - A retransmission of an earlier command after another command is executed again. ARM then answers `ALREADY_ARMED` [F1].
 - **Host obligation:** retransmit only the latest command, with the same seq and bytes, as `p51ctl_link` does.
 
-### 3.2.8 Cost (R-05)
+### 3.2.8 Cost (R-05, RA-04)
 
-Instruction counts are emulated maxima over every state exercised, never a single-state figure. Any time derived from them is an **estimate** (72 MHz, CPI 1–2), not a measurement. See `takeover/verification/USBCTL3_REPORT.md`. Per-call time on silicon is still to be measured (bench step T3, after review).
+Limit: one `p51_service()` call stays below **500 µs** (18,000 instructions at 72 MHz and 2 cycles per instruction). `loop()` starts a call only with at least 1,500 µs left before the RF deadline. Counts are emulated; any time derived from them is an **estimate**, not a measurement. Per-call time on silicon is still to be measured.
+
+| Figure, c4 r3 image `90b2833a…` | Instructions | Estimate, CPI 1–2 |
+|---|---:|---|
+| Largest `p51_service()` call found | @@MAX@@ | @@MAXUS@@ µs |
+| Longest run with interrupts masked, inside that call | 1,411 | 20–39 µs |
+
+- **Included:** the whole call with the compiled USB driver executed (`usb_cdcacm_rx`, `usb_cdcacm_tx`, `vcomDataTxCb`), the logger, stale input, long, unknown and malformed lines, retransmissions and revocations. **Not included:** interrupts taken during the call, and flash wait states beyond CPI 2.
+- The maximum is the largest found by the searches, not a proven bound. Earlier published figures (10,556 for c4 r2) were measured with the USB driver replaced by stubs, and are too low.
+- The masked run is the hand-over to libmaple (§3.2.4). It lies inside the service call, so the 1,500 µs guard covers the RF callback. A radio serial byte at 100,000 baud lasts about 120 µs.
 
 ## 4. Configuration hash
 

@@ -16,6 +16,7 @@ run c3x_core_corpus         env FWCTL_VARIANT=c3x $P hopdiag-usb-audit/tests/tes
 run c3x_differential        env FWCTL_VARIANT=c3x $P hopdiag-usb-audit/tests/test_model_vs_firmware.py
 run restart_invariant        $P takeover/verification/test_restart_invariant.py
 run c4_core_corpus           env FWCTL_VARIANT=c4 $P hopdiag-usb-audit/tests/test_p51ctl_firmware.py
+run c4r3_core_corpus         env FWCTL_VARIANT=c4r3 $P hopdiag-usb-audit/tests/test_p51ctl_firmware.py
 run usbctl3_matrix_stored    $P takeover/verification/test_usbctl3_matrix.py --from-json takeover/verification/results/usbctl3/matrix_final.json
 if [ -n "$GCC_BIN" ]; then
   xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c2/firmware.elf.xz > "$LOG/usbctl2.elf"
@@ -27,6 +28,11 @@ if [ -n "$GCC_BIN" ]; then
   run c3x_adversarial        $P takeover/verification/test_c3x_adversarial.py --elf "$LOG/ctl3x.elf" --r1 "$LOG/ctl3x_r1.elf" --r4 "$LOG/ctl3x_r4.elf" --nm "$GCC_BIN/arm-none-eabi-nm"
   xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c4/firmware.elf.xz > "$LOG/usbctl3.elf"
   run reconnect_latch_c4     $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/usbctl3.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm" --fw p51r2c4
+  # c4 r3: RA-01/RA-02 on the compiled USB transmit driver. The interrupt sweeps (RA01b, RA01c, RA01g) take over an hour
+  # and are run per image, not here: takeover/verification/results/usbctl3-c4r3/.
+  xz -dkc hopdiag-usb-audit/fw/images/ctl-on-c4r3/firmware.elf.xz > "$LOG/usbctl3r3.elf"
+  run reconnect_latch_c4r3   $P takeover/verification/test_reconnect_latch_c3x.py --elf "$LOG/usbctl3r3.elf" --c2 "$LOG/usbctl2.elf" --nm "$GCC_BIN/arm-none-eabi-nm" --fw p51r2c4r3
+  run usbctl3_r3             env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_r3.py --fw "$LOG/usbctl3r3.elf" --cases RA01a RA01d RA01e RA01f RA01h RA01i RA01j RA02
   # R-01 and the USBCTL3 boundary/ownership cases re-executed on EVERY image (historical failures listed in
   # takeover/verification/usbctl3_expected_failures.json; anything else, or a candidate failure, fails this suite)
   run usbctl3_matrix_all_images env NM="$GCC_BIN/arm-none-eabi-nm" $P takeover/verification/test_usbctl3_matrix.py --jobs 2 --cases \

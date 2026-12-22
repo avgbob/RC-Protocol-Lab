@@ -331,7 +331,7 @@ def case_RA01h_revoked_before_hello():
 
 
 def case_RA01i_host_legacy_conditions():
-    """open() without an echo, the reviewer's four conditions: (1) the caller names the old image exactly, the default
+    """open() without an echo, four conditions: (1) the caller names the old image exactly, the default
     and "any image" fail; (2) whole-identity comparison, and an image that can echo and does not is always refused;
     (3) nonce_verified is in the result and in STATUS; (4) no ARM without a verified nonce unless asked separately."""
     import re
@@ -352,8 +352,10 @@ def case_RA01i_host_legacy_conditions():
     def link(name, **kw):
         r, b = drv(); k = L.Link(EmuTransport(r, b, edit=fake(name) if name else None), **kw); k.timeout = 0.3; return k
     def opens(name, **kw):
-        try: return link(name, **kw).open()
-        except L.ProtocolError: return "refused"
+        k = link(name, **kw)
+        try: return k.open()
+        except L.ProtocolError:             # refused although the module did answer: a silent module proves nothing
+            return "refused" if any(x.code == "SESSION" for x in k.replies) else "no answer reached the library"
         except Exception as e: return type(e).__name__
     got = {"default_old": opens("p51r2c2"), "any_old": opens("p51r2c4", expect_fw=None),
            "prefix": opens(fw3, expect_fw=None, legacy_fw="p51r2c4"), "r3_no_echo_named": opens(fw3, expect_fw=None, legacy_fw=fw3),
@@ -395,15 +397,19 @@ def case_RA01j_nonce_contract_agreement():
 
 
 class EmuTransport:
-    """p51ctl_link transport over the emulated module: each read() is one idle pass."""
+    """p51ctl_link transport over the emulated module: each read() is one idle pass and returns every byte the host
+    received since the previous read. Radio.collect() is switched off here: it takes complete lines out of host_in
+    inside pass_(), so the library under test received no reply at all, on any image. `received` counts what it got."""
     def __init__(self, r, b, edit=None):
         self.r, self.b, self.edit = r, b, edit; b.read_budget = None; b.rate = 64
+        r.collect = lambda: None; b.host_in.clear(); self.received = 0      # what the previous host had read is not ours
+        b.fast(FAST)
     def now(self): return self.r.t / 1000
     def idle(self): pass
     def write(self, data): self.b.host_write(bytes(data))
     def read(self):
-        n0 = len(self.b.host_in); self.r.pass_()
-        out = bytes(self.b.host_in[n0:]); del self.b.host_in[n0:]
+        self.r.pass_()
+        out = bytes(self.b.host_in); self.b.host_in.clear(); self.received += len(out)
         return self.edit(out) if self.edit else out
 
 
@@ -450,6 +456,7 @@ def case_RA01f_host_library():
         o = k.open()
         if o["session"] == 9: fails.append({"injected_old_session": "accepted"})
     except Exception as e: fails.append({"injected_old_session": repr(e)[:120]})
+    check(t.received > 0, "the transport delivered nothing to the library (harness)")
     # no nonce echoed: the transport strips ';hn=...' from SESSION replies
     import re
     r, b = drv(); k = L.Link(EmuTransport(r, b, edit=lambda d: re.sub(rb";hn=[0-9A-Fa-f]+", b"", d)), expect_fw=fw); k.timeout = 0.3
@@ -555,7 +562,7 @@ def _outcome(verb, where, end):
 
 
 def case_RA02g_line_after_snapshot_outcomes():
-    """P-2 (V-02): exact restarts for STOP, DISARM, HELLO and an ordinary line (STATUS) in each position, LF and CRLF.
+    """RA-02: exact restarts for STOP, DISARM, HELLO and an ordinary line (STATUS) in each position, LF and CRLF.
     A revocation read before the commit point cancels with 0 restarts, whatever the line end: in the snapshot, split
     across writes, or in the next service call. With CRLF that call reads it in the same poll as the snapshot's final
     LF, before release (as c4 r2 did); with LF release already happened in APPLY's own call, and the glue withdraws the

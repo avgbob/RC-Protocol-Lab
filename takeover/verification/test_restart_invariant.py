@@ -18,8 +18,9 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[2]
 TREES = [LAB / "hopdiag-usb-audit/fw/control-src/Multiprotocol",        # c2
          LAB / "hopdiag-usb-audit/fw/control3x-src/Multiprotocol",      # c3x r5
-         LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol"]       # c4 (USBCTL3)
-C4 = LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol"
+         LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol",       # c4 r2 (USBCTL3)
+         LAB / "hopdiag-usb-audit/fw/control4r3-src/Multiprotocol"]     # c4 r3
+C4 = TREES[2:]
 
 
 def functions(src):
@@ -115,7 +116,7 @@ class RestartInvariant(unittest.TestCase):
                 withdraw_guard = re.search(r"if\(p51ctl_raised && \(!IS_CHANGE_PROTOCOL_FLAG_on \|\| IS_WAIT_BIND_on\)\)\s*p51ctl_raised = false", gbody)
                 raise_guard = re.search(r"!IS_WAIT_BIND_on && !IS_AUTOBIND_FLAG_on", gbody)
                 has_rule = bool(withdraw_guard and raise_guard)
-                if tree == C4:
+                if tree in C4:
                     self.assertTrue(has_rule, "c4 glue lacks the WAIT_BIND/autobind ownership rule (CONTROL_PROTOCOL §3.2.6)")
                 else:
                     self.assertFalse(has_rule, "historical tree unexpectedly changed")

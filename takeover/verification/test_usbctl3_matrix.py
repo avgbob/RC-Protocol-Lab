@@ -35,6 +35,7 @@ IMAGES = {   # name: (ELF archive, image SHA-256 prefix, role)
     "c3x-r5": (IMG / "experimental/ctl3x-r5/firmware.elf.xz", "84c3d567", "historical"),
     "c4-r1": (IMG / "experimental/ctl4-r1/firmware.elf.xz", "23c1b078", "historical"),   # superseded by r2 (bind)
     "c4": (IMG / "ctl-on-c4/firmware.elf.xz", None, "candidate"),
+    "c4r3": (IMG / "ctl-on-c4r3/firmware.elf.xz", "90b2833a", "candidate"),   # corrective revision for RA-01, RA-02
 }
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
 RATES = (0, 1, 8, 16, 32, 48, 64)
