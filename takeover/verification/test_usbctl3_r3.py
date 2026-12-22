@@ -21,6 +21,7 @@ IMG = LAB / "hopdiag-usb-audit/fw/images"
 IMAGES = {"c4": IMG / "ctl-on-c4/firmware.elf.xz", "c4r3": IMG / "ctl-on-c4r3/firmware.elf.xz"}
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
 ELF = None
+FAST = True                 # no per-instruction hook once nothing is injected (usbdrv_emu.DriverBoard.fast)
 STALE_MAX = 64              # §3.2.5 r3: at most one IN packet formatted before a DTR boundary can reach the next host
 
 
@@ -94,7 +95,7 @@ def record(b):
 
 
 # ====================================================================================================================
-# RA-01: replies of an earlier connection (independent review U-2, reports/usbctl3-reviewer/0004-progress.md)
+# RA-01: replies of an earlier connection (independent review U-2)
 #   Old commands carry seq >= 41000. Every byte the new host receives is logged and never cleared.
 #   Pass: (1) bus reset: 0 old bytes; (2) DTR only: the bytes before the new connection's first LF are none or exactly
 #   the packet loaded in the endpoint at the boundary, and the driver's ring is empty; (3) after that, no Z line with
@@ -132,6 +133,7 @@ def _boundary(r, b, kind):
 def _new_host(r, b, hn):
     """The next host: logs every byte from now on (never cleared), HELLO with its nonce, then STATUS and PING."""
     b.read_budget = None; b.rate = 64; b.raw_all = bytearray(); orig = DriverBoard.in_transaction
+    b.fast(FAST)
     def it():
         n0 = len(b.host_in); ok = orig(b); b.raw_all += b.host_in[n0:]; return ok
     b.in_transaction = it
@@ -193,7 +195,7 @@ def case_RA01a_states_and_boundaries():
     return {"combinations": n, "largest_loaded_packet": loaded_max}
 
 
-def _sweep(kind):
+def _sweep(kind, at_boundary=False):
     """Interrupt sweep inside the service calls that hand old output to the driver (state `three`, host reading):
     every instruction from 60 before the first driver instruction to 60 after the last, every 10th elsewhere."""
     rng = _driver_ranges()
@@ -228,9 +230,13 @@ def _sweep(kind):
                 r.run(1); b.enumerate(); b.line_state(True)
             else:
                 b.pending_irq.append((at(k), lambda: b._line_state_effect(False), "fall"))
-                b.pending_irq.append((at(k + 1), lambda: b._line_state_effect(True), "rise"))
+                seen = {}
+                def rise(seen=seen):
+                    seen["at"] = (b.loaded_packet(), b.ring_state()[0]); return b._line_state_effect(True)
+                b.pending_irq.append((at(k + 1), rise, "rise"))
                 b.call("p51_service()"); ok = len(b.fired) == 2; b.pending_irq.clear()
                 loaded, ring = b.loaded_packet(), b.ring_state()[0]     # what the endpoint holds once the call ends
+                if at_boundary and ok: loaded, ring = seen["at"]        # RA01g: what it held when the boundary happened
             fired += ok
             hn = f"{(c << 20 | k) & 0xFFFFFFFF:08x}"
             echoed = _new_host(r, b, hn)
@@ -289,6 +295,103 @@ def case_RA01e_hello_nonce():
            "11 HELLO a-b": "SYNTAX"}
     check(out == exp, "HELLO nonce handling", got=out)
     return out
+
+
+def case_RA01g_sweep_dtr_at_boundary():
+    """RA01b's sweep with condition 2 taken literally: "exactly the packet loaded AT the boundary". RA01b samples when
+    the interrupted call ends, so it mistakes the new connection's own first packet (LF, REVOKED_USB) for an old one, and
+    would excuse an old packet handed over after the boundary. RA01b is kept as written."""
+    return _sweep("dtr", at_boundary=True)
+
+
+def case_RA01h_revoked_before_hello():
+    """HELLO itself revokes, so STATUS after HELLO (RA01d) cannot show a missed boundary. 100 fast reopens with a
+    computer preset RUNNING and unread output; STATUS, with a sequence number never used before, is sent BEFORE HELLO:
+    arm=0 and eff back to RX00. Then HELLO with a new nonce is echoed in a new session."""
+    import re
+    r, b = drv(); q = OLD; bad = []; last = 0
+    for i in range(100):
+        r.send(f"{q} HELLO o{i:06d}", passes=4); r.send(f"{q + 1} ARM n1 60 PMRF", passes=4)
+        r.send(f"{q + 2} SET preset RX04", passes=4); v = r.send(f"{q + 3} VALIDATE", passes=4)
+        h = Radio.code(v[-1]).rsplit("_", 1)[1]; r.send(f"{q + 4} APPLY {h}", passes=5)
+        st = [Radio.code(l) for l in r.send(f"{q + 5} STATUS", passes=4) if Radio.seq(l) == q + 5]
+        check(st and "arm=1" in st[-1] and "eff=RX04" in st[-1], "set-up: no computer preset running", i=i, status=st)
+        b.read_budget = 0; b.host_write(frame(f"{q + 6} STATUS").encode() + b"\r\n"); r.run(3)
+        b.host_in.clear(); b.line_state(False); b.line_state(True); b.read_budget = None; n = len(r.lines)
+        # LF first ends whatever text precedes it; r.lines only gets complete lines
+        b.host_write(b"\r\n" + frame(f"{q + 7} STATUS").encode() + b"\r\n"); r.run(5)
+        st = [Radio.code(l) for l in r.lines[n:] if l.startswith("Z,") and cs_ok(l) and Radio.seq(l) == q + 7]
+        if not st or "arm=0" not in st[-1] or "eff=RX00" not in st[-1]: bad.append({"i": i, "status": st[-1:]})
+        s = [l for l in r.send(f"{q + 8} HELLO n{i:06d}", passes=5) if Radio.seq(l) == q + 8 and cs_ok(l)]
+        if not s or Radio.code(s[-1]) != f"SESSION;hn=n{i:06d}" or int(Radio.field(s[-1], "s")) <= last: bad.append({"i": i, "hello": s[-1:]})
+        if s: last = int(Radio.field(s[-1], "s"))
+        q += 10
+    check(not bad, f"{len(bad)} violations in 100 reopens", first=bad[:3])
+    return {"reopens": 100, "last_session": last}
+
+
+def case_RA01i_host_legacy_conditions():
+    """open() without an echo, the reviewer's four conditions: (1) the caller names the old image exactly, the default
+    and "any image" fail; (2) whole-identity comparison, and an image that can echo and does not is always refused;
+    (3) nonce_verified is in the result and in STATUS; (4) no ARM without a verified nonce unless asked separately."""
+    import re
+    L = _link_module(os.environ.get("P51CTL_LINK")); strip = lambda d: re.sub(rb";hn=[0-9A-Za-z]+", b"", d); fw3 = "p51r2c4r3"
+    def fake(name):                       # the same module, not echoing and reporting `name`, with valid checksums
+        buf = bytearray()
+        def ed(d):
+            buf.extend(d); out = b""
+            while b"\n" in buf:
+                l, _, rest = bytes(buf).partition(b"\n"); buf[:] = rest
+                if l.startswith(b"Z,") and b"*" in l:
+                    t = strip(l.rpartition(b"*")[0]).replace(b"fw=" + fw3.encode(), b"fw=" + name.encode()); x = 0
+                    for c in t: x ^= c
+                    l = t + b"*%02X" % x
+                out += l + b"\n"
+            return out
+        return ed
+    def link(name, **kw):
+        r, b = drv(); k = L.Link(EmuTransport(r, b, edit=fake(name) if name else None), **kw); k.timeout = 0.3; return k
+    def opens(name, **kw):
+        try: return link(name, **kw).open()
+        except L.ProtocolError: return "refused"
+        except Exception as e: return type(e).__name__
+    got = {"default_old": opens("p51r2c2"), "any_old": opens("p51r2c4", expect_fw=None),
+           "prefix": opens(fw3, expect_fw=None, legacy_fw="p51r2c4"), "r3_no_echo_named": opens(fw3, expect_fw=None, legacy_fw=fw3),
+           "other_old": opens("p51r2c3x", expect_fw=None, legacy_fw="p51r2c4")}
+    check(all(v == "refused" for v in got.values()), "open() accepted a session without an echo", got=got)
+    k = link("p51r2c4", expect_fw="p51r2c4", legacy_fw="p51r2c4"); o = k.open()
+    check(o["nonce_verified"] is False and k.status()["nonce_verified"] is False, "unverified session not flagged", o=o)
+    conf = {c: True for c in "PMRF"}
+    try: k.arm("n1", 30, conf); check(False, "ARM allowed in an unverified session")
+    except L.Unsupported: pass
+    k = link("p51r2c4", expect_fw="p51r2c4", legacy_fw="p51r2c4", arm_without_nonce=True); k.open()
+    check(k.arm("n1", 30, conf).ok, "ARM refused although allowed separately")
+    k = link(None, expect_fw=fw3); o = k.open()
+    check(o["nonce_verified"] is True and k.arm("n1", 30, conf).ok, "verified session cannot arm", o=o)
+    return {"refused": sorted(got), "flag_and_arm": "ok"}
+
+
+def case_RA01j_nonce_contract_agreement():
+    """One contract (§2: 1-8 characters 0-9 A-Z a-z, echoed unchanged) for firmware and host library, on both emulators
+    (USB stub, and the compiled driver): every single character, every length, and what open() really sends."""
+    import re, string
+    L = _link_module(os.environ.get("P51CTL_LINK")); legal = string.digits + string.ascii_letters; bad = []; n = 0
+    cases = [c for c in map(chr, range(0x21, 0x7F)) if c != "*"] + ["Z" * k for k in range(1, 12)] + [legal[i:i + 8] for i in range(0, len(legal), 8)]
+    for make in (stub, drv):
+        r, b = make(); q = 0
+        for h in cases if make is stub else cases[::7] + cases[-19:]:
+            q += 1; n += 1
+            got = [Radio.code(l) for l in r.send(f"{q} HELLO {h}") if Radio.seq(l) == q]
+            want = f"SESSION;hn={h}" if re.fullmatch(r"[0-9A-Za-z]{1,8}", h) else "SYNTAX"
+            if got != [want]: bad.append((make.__name__, h, got[:2], want))
+    sent = set()
+    for _ in range(20):
+        r, b = drv(); t = EmuTransport(r, b); w = t.write
+        t.write = lambda d, w=w: (sent.update(re.findall(rb" HELLO (\S+)\*", bytes(d))), w(d))[1]
+        k = L.Link(t, expect_fw="p51r2c4r3"); k.open()
+        if k.hello_nonce.encode() not in sent or not re.fullmatch(r"[0-9A-Za-z]{1,8}", k.hello_nonce): bad.append(("host", k.hello_nonce))
+    check(not bad and len(sent) == 20, "nonce contract disagreement", bad=bad[:5], distinct=len(sent))
+    return {"firmware_cases": n, "host_opens": 20}
 
 
 class EmuTransport:

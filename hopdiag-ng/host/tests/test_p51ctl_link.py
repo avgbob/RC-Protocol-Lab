@@ -124,7 +124,7 @@ class Framing(unittest.TestCase):
 class Lifecycle(unittest.TestCase):
     def link(self, make, **kw):
         t = make(**kw)
-        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO()), t
+        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True), t
 
     def test_open_identity_caps_verbs(self):
         for name, make in devices():
@@ -259,7 +259,7 @@ class C2Host(unittest.TestCase):
 
     def link(self, make=None, **kw):
         t = (make or L.ModelTransport)(**kw)
-        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO()), t
+        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True), t
 
     def test_superseded_c1_refused_by_name(self):
         k, t = self.link()

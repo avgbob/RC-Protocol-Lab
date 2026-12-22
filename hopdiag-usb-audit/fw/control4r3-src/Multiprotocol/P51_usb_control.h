@@ -103,6 +103,22 @@ static void init()
 {	memset(&S, 0, sizeof S);
 	S.requested = S.pending = S.override_ = S.staged = NOSEL; S.active = NOSEL; }
 
+// c4 r3 (RA-04, cost). Formatting the reply frame with newlib's snprintf() took about 6,500 instructions per reply, and
+// strncpy() pads to the full size. These write the same characters directly. Out appends up to cap characters.
+static void copy_str(char *d, const char *s, uint8_t cap)
+{	while(--cap && *s) *d++ = *s++;
+	*d = 0; }
+struct Out { char *o; int n, cap; };
+static void put(Out &w, const char *s) { while(*s && w.n < w.cap) w.o[w.n++] = *s++; }
+static void put_dec(Out &w, uint32_t v)
+{	char b[11]; uint8_t i = 10; b[10] = 0;
+	do { const uint32_t q = v / 10; b[--i] = (char)('0' + (v - q * 10)); v = q; } while(v);
+	put(w, b + i); }
+static void put_hex8(Out &w, uint32_t v)
+{	char b[9]; b[8] = 0;
+	for(uint8_t i = 8; i--; v >>= 4) b[i] = "0123456789abcdef"[v & 15];
+	put(w, b); }
+
 static uint16_t out_free() { return OUTQ - (S.out_len - S.out_pos); }
 
 static uint8_t effective() { return S.override_ != NOSEL ? S.override_ : p51ctl_edgetx_preset(); }
@@ -122,14 +138,15 @@ static void put_preset(char *d, uint8_t p) { if(p == NOSEL) { d[0] = d[1] = '-';
 
 // One output line: "Z,<seq>,OK|ERR,<code>,fw=..,exp=RXnn,cfg=xxxxxxxx,s=..,e=..*XX\n"
 static void ack(uint16_t seq, bool ok, const char *code)
-{	if(code != S.code) { strncpy(S.code, code, sizeof S.code - 1); S.code[sizeof S.code - 1] = 0; }
+{	if(code != S.code) { copy_str(S.code, code, sizeof S.code); }
 	S.code_ok = ok;
 	const uint8_t a = S.active != NOSEL ? S.active : p51ctl_edgetx_preset();
 	char rx[3]; put_preset(rx, a);
 	char *const o = S.fmt;
-	int n = snprintf(o, sizeof S.fmt - 5, "Z,%u,%s,%s,fw=%s,exp=RX%s,cfg=%08lx,s=%u,e=%u", (unsigned)seq, ok ? "OK" : "ERR", code,
-		P51CTL_FW_ID, rx, (unsigned long)cfg_hash(a), (unsigned)S.session, (unsigned)p51ctl_epoch());
-	if(n < 0 || n > (int)sizeof S.fmt - 6) n = sizeof S.fmt - 6;
+	Out w = { o, 0, (int)sizeof S.fmt - 6 };              // room for "*XX\n"; longer text is cut, as before
+	put(w, "Z,"); put_dec(w, seq); put(w, ok ? ",OK," : ",ERR,"); put(w, code); put(w, ",fw=" P51CTL_FW_ID ",exp=RX"); put(w, rx);
+	put(w, ",cfg="); put_hex8(w, cfg_hash(a)); put(w, ",s="); put_dec(w, S.session); put(w, ",e="); put_dec(w, p51ctl_epoch());
+	int n = w.n;
 	uint8_t x = 0; for(int i = 0; i < n; i++) x ^= (uint8_t)o[i];
 	static const char hx[] = "0123456789ABCDEF";
 	o[n++] = '*'; o[n++] = hx[x >> 4]; o[n++] = hx[x & 15]; o[n++] = '\n';
@@ -257,7 +274,7 @@ static void line(uint32_t now)
 	S.last_rx = now;
 	execute(seq, t + 1, nt - 1, now);
 	S.have_last = true; S.last_seq = seq; S.last_hash = h; S.last_ok = S.code_ok;
-	strncpy(S.last_code, S.code, sizeof S.last_code - 1); S.last_code[sizeof S.last_code - 1] = 0;
+	copy_str(S.last_code, S.code, sizeof S.last_code);
 	if(!strcmp(t[1], "HELLO")) S.have_last = false;     // new session: the host may restart its sequence numbers
 }
 
@@ -318,8 +335,12 @@ static bool poll_io(uint32_t now)
 	if(!p51ctl_host_present()) return false;                 // nothing is formatted for an absent host
 	// c3x: input that was in the ring when this connection's DTR rose belongs to an earlier connection: discard it
 	// (at most READ_MAX per call) and read nothing newer until it is gone, so it can never execute
-	{	uint8_t k = 0; while(k < READ_MAX && p51ctl_stale_left() && p51ctl_discard_byte() >= 0) { k++; S.flushed++; }
-		if(p51ctl_stale_left()) return k > 0; }
+	// c4 r3 (RA-04, cost): the count is taken once; it can only change with a new connection generation, which is
+	// checked before every byte, so a byte of a newer connection is never discarded
+	{	uint8_t k = 0; const uint32_t g = p51ctl_usb_generation(), owed = p51ctl_stale_left();
+		if(owed)
+		{	while(k < READ_MAX && k < owed && p51ctl_usb_generation() == g && p51ctl_discard_byte() >= 0) { k++; S.flushed++; }
+			if(p51ctl_stale_left()) return k > 0; } }
 	if(out_free() < OUT_LINE) return false;              // c4: queue full: leave input in the USB buffer
 	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < W_NWHY ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
 	uint8_t n = 0; bool worked = false;

@@ -85,7 +85,7 @@ class Board:
                  "SetDeviceAddress": self._setaddr}
         self.stub = {self.sym[k]: (k, f) for k, f in stubs.items() if k in self.sym}
         self.rx_calls = 0
-        self.u.hook_add(UC_HOOK_CODE, self._code)
+        self.hook_handle = self.u.hook_add(UC_HOOK_CODE, self._code)   # kept so a subclass can replace it
         self.ms = 1000; self.set_ms(1000)
         # USB EP1R reads as an idle IN endpoint (STAT_TX = NAK, no CTR_TX): usb_cdcacm_tx is stubbed in this model,
         # so the driver is always idle; c4 r3 checks the register before every hand-over (DriverBoard runs the real one)

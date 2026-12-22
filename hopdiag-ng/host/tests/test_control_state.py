@@ -9,7 +9,7 @@ CONF = {k: True for k in "PMRF"}
 
 
 def armed_link(**kw):
-    link = L.Link(L.ModelTransport(**kw)); link.open(); link.arm("n1", 60, CONF)
+    link = L.Link(L.ModelTransport(**kw), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); link.open(); link.arm("n1", 60, CONF)
     return link
 
 
@@ -26,7 +26,7 @@ class States(unittest.TestCase):
             self.assertEqual(rec["state"]["state"], "acknowledged")
 
     def test_refused_when_not_armed(self):
-        link = L.Link(L.ModelTransport()); link.open()
+        link = L.Link(L.ModelTransport(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); link.open()
         rec = link.apply_preset(4)
         self.assertEqual(rec["state"]["state"], "refused"); self.assertIn("SET answered", rec["state"]["basis"])
 

@@ -18,7 +18,8 @@ Interrupts are taken at instruction granularity: inject_at_instr(k, ...) fires a
 clear after k instructions of the current call (the NVIC holds a pending interrupt while PRIMASK is set).
 Written from the driver source and RM0008 for the c4 r3 corrective work; independent of the reviewer's rv_emu.py."""
 import struct
-from unicorn import UC_HOOK_CODE   # noqa: F401  (Board installs the hook)
+from unicorn import UC_HOOK_CODE
+from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0
 from usbctl3_emu import Board
 
 USB, PMA = 0x40005C00, 0x40006000
@@ -51,6 +52,21 @@ class DriverBoard(Board):
         self.in_packets = 0; self.reset_isrs = 0
         self.isr_reset = self.sym["usbReset"]; self.isr_txcb = self.sym["vcomDataTxCb"]
         self.run_isr(self.isr_reset); self.reset_isrs += 1        # enumeration reset at power-up: transmitting = -1
+
+    # ---- speed: phases without injection or counting need only the stubbed addresses hooked ---------------------------
+    def fast(self, on):
+        """on: hook only the stubbed functions (same stubs, no per-instruction Python); off: Board's full hook, needed
+        for interrupt injection, PRIMASK tracking and instruction counts. Same guest execution either way."""
+        if on == bool(getattr(self, "_fast", None)): return
+        if on:
+            self.u.hook_del(self.hook_handle)
+            def cb(uc, addr, size, f):
+                uc.reg_write(UC_ARM_REG_R0, f(uc) & 0xFFFFFFFF); uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
+            self._fast = [self.u.hook_add(UC_HOOK_CODE, cb, f, a, a) for a, (_, f) in self.stub.items()]
+        else:
+            for h in self._fast: self.u.hook_del(h)
+            self._fast = None; self.hook_handle = self.u.hook_add(UC_HOOK_CODE, self._code)
+        self.u.ctl_flush_tb()
 
     # ---- peripheral ----------------------------------------------------------------------------------------------
     def _rd(self, uc, off, size, ud): return self.reg.get(off, 0)
@@ -130,7 +146,7 @@ class DriverBoard(Board):
 
 
 # ---- snapshots: replay one prepared state many times (interrupt-position sweeps) -------------------------------------
-_SKIP = {"u", "sym", "stub", "drv"}
+_SKIP = {"u", "sym", "stub", "drv", "hook_handle", "_fast"}
 
 
 def snapshot(radio):
@@ -144,7 +160,7 @@ def snapshot(radio):
 
 def restore(radio, snap):
     import copy
-    ctx, ram, pma, bs, rs = snap; b = radio.b
+    ctx, ram, pma, bs, rs = snap; b = radio.b; b.fast(False)
     b.u.context_restore(ctx); b.u.mem_write(0x20000000, ram); b.u.mem_write(PMA, pma)
     for k in [k for k in vars(b) if k not in _SKIP and k not in bs]: delattr(b, k)
     for k, v in bs.items(): setattr(b, k, copy.deepcopy(v))

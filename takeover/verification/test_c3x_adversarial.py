@@ -93,7 +93,7 @@ def stale_lines(n0, n):
 
 
 def link(m):
-    return L.Link(RingTransport(m), expect_fw=FW)
+    return L.Link(RingTransport(m), expect_fw=FW, legacy_fw=FW, arm_without_nonce=True)
 
 
 def stale_seen(lk, lo=100):

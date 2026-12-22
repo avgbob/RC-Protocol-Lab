@@ -78,7 +78,7 @@ class Races(unittest.TestCase):
         self.assertGreater(len(m.e.rx), 0, "one call short of ceil(U/64) leaves bytes")
         m.poll(False); self.assertEqual(len(m.e.rx), 0)
         m.e.host = True
-        link = L.Link(EmuTransport(m)); info = link.open()
+        link = L.Link(EmuTransport(m), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); info = link.open()
         self.assertEqual(link.stale_replies, 0)
         self.assertFalse(any(r.seq >= 10 for r in link.replies), "no stale line executed")
         self.assertEqual(info["fw"], "p51r2c2")
@@ -87,7 +87,7 @@ class Races(unittest.TestCase):
         """G2: a single observed absent call revokes control (W_USB) and clears the partial line."""
         m = self.mod(); arm_validate(m)                 # HELLO, ARM, SET, VALIDATE: armed with a pending preset
         m.raw = True; m.poll(False); m.e.host = True
-        link = L.Link(EmuTransport(m)); link.open()
+        link = L.Link(EmuTransport(m), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); link.open()
         st = link.status(); self.assertFalse(st.get("arm"))
         self.assertTrue(any(r.code == "REVOKED_USB" for r in link.revocations), [r.code for r in link.replies])
 
@@ -100,7 +100,7 @@ class Races(unittest.TestCase):
         # the old host wrote its opening lines again (a retry) and a STATUS, then closed; a new host opened at once
         m.e.rx += lines_of(["1 HELLO", "2 CAPS", "7 STATUS"])
         m.e.host = False; m.e.host = True              # both edges between two p51_service() calls: no call sees False
-        link = L.Link(EmuTransport(m)); info = link.open()
+        link = L.Link(EmuTransport(m), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); info = link.open()
         seq1 = [r for r in link.replies if r.seq == 1]
         self.assertGreaterEqual(len(seq1), 2, "the stale HELLO executed and replied before the new one")
         self.assertTrue(any(r.seq == 7 for r in link.replies), "stale STATUS executed after the reconnect")
@@ -117,12 +117,12 @@ class Races(unittest.TestCase):
         saved = dict(L.EXPECT)
         try:
             L.EXPECT.clear()
-            bad = L.Link(EmuTransport(m)); h = bad.command("HELLO", retries=0)
+            bad = L.Link(EmuTransport(m), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); h = bad.command("HELLO", retries=0)
             self.assertNotEqual(h.code, "SESSION", "without the rule the stale STATUS reply is taken as HELLO's")
         finally:
             L.EXPECT.update(saved)
         m2 = self.mod(); m2.raw = True; m2.e.rx += lines_of(["1 STATUS"])
-        good = L.Link(EmuTransport(m2)); h2 = good.command("HELLO", retries=0)
+        good = L.Link(EmuTransport(m2), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); h2 = good.command("HELLO", retries=0)
         self.assertEqual(h2.code, "SESSION"); self.assertEqual(good.stale_replies, 1)
 
     def test_N2_absence_seen_for_too_few_calls_leaves_a_residual(self):
@@ -135,7 +135,7 @@ class Races(unittest.TestCase):
         m.poll(False)
         self.assertEqual(len(m.e.rx), 200 - READ_MAX)
         m.e.host = True
-        link = L.Link(EmuTransport(m)); link.open()
+        link = L.Link(EmuTransport(m), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); link.open()
         parts = stale[READ_MAX:].split(b"\r\n")
         complete = [int(l.split()[0]) for l in parts[1:-1] if l]        # parts[0]: tail of the cut line
         partial = int(parts[-1].split()[0])
@@ -151,7 +151,7 @@ class Races(unittest.TestCase):
         m.e.rx += lines_of([f"5 APPLY {h}"])
         m.e.host = False; m.e.host = True              # invisible reconnect
         for _ in range(hello_delay_passes): m.service_pass(ms=5)
-        link = L.Link(EmuTransport(m)); link.open()
+        link = L.Link(EmuTransport(m), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True); link.open()
         for _ in range(5): link.transport.read()
         st = link.status()
         return m.restarts - r0, link, st

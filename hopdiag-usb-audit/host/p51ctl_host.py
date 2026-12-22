@@ -161,7 +161,7 @@ def main():
     transport = SelftestTransport() if a.selftest else L.SerialTransport(a.port)
     raw = open(out / f"p51ctl_capture_{stamp}.raw", "wb")
     log = open(out / f"p51ctl_capture_{stamp}.log", "w", encoding="latin-1", newline="")
-    link = L.Link(transport, raw_sink=raw, journal=log, journal_log_lines=True)
+    link = L.Link(transport, raw_sink=raw, journal=log, journal_log_lines=True, legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True)
     try:
         res = probe(link) if a.action == "probe" else capture(link, a.seconds) if a.action == "capture" else first_test(link, auto=a.selftest)
     except KeyboardInterrupt:

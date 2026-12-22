@@ -47,7 +47,7 @@ class Experiment(unittest.TestCase):
         d = Path(tempfile.mkdtemp()) / "run"
         if transport is None:
             return E.simulate(d, **kw), d
-        return E.execute(d, transport, **kw), d
+        return E.execute(d, transport, legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True, **kw), d
 
     def test_completed_with_status_and_log_evidence(self):
         s, d = self.run_(confirmations=ALL, preset=1, baseline_s=1, capture_s=3)
