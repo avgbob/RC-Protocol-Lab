@@ -107,7 +107,10 @@ FIXTURE_CAPS = {
     "c4": {"fw": "p51r2c4", "classification": "candidate, not accepted (independent review)", "revision": "c4r2", "supported": False,
            "fields": [], "bind_window_max_s": None},
 }
-SCENARIOS = ("normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective")
+SCENARIOS = ("normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective",
+             # deliberate contract violations for the GUI's PG-2/PG-3 acceptance tests: the answer says "effective" (or is
+             # mislabelled) although its own data contradicts it. The GUI must never believe them.
+             "lie_no_readback", "lie_digest", "lie_src", "lie_no_bind", "label_contradictory", "label_missing")
 PLACEHOLDER_SENTENCE = "I authorize this aircraft-off run of {cid}"
 
 
@@ -316,6 +319,8 @@ class FixtureBackend:
                 return tx
             st("validated", "PENDING_%s_%s equals host hash %s" % (tag, d["candidate_hash"], d["candidate_hash"]), 40)
             st("pending", "firmware pending hash", 40)
+            if s["run"]:                                 # PG-1: a new configuration replaces the one an open run is about
+                self._seal(s["run"], "interrupted: REPLACED by " + c["candidate_id"])
             st("staged", "APPLIED_%s%s" % (tag, (";bind=%d" % bind_s) if bind_s else ""), 61)
             if scen == "cancelled":
                 self._revoke("TX")
@@ -356,7 +361,13 @@ class FixtureBackend:
                 tx.update(final="mismatch", mismatch=["hops", "digest"], readback=rb)
                 st("readback", "CFG dg=%s differs from host %s" % (rb["digest"], d["expected_digest"]), 141)
                 return tx
-            tx["readback"] = rb
+            if scen == "lie_digest":
+                rb["digest"] = "DEADBEEF"
+            elif scen == "lie_src":
+                rb.update({k: v for k, v in self.baseline().items() if k in ("src", "address", "digest", "hops")})
+            elif scen == "lie_no_bind":
+                rb["bind_context"] = 0
+            tx["readback"] = None if scen == "lie_no_readback" else rb
             st("effective", "CFG dg=%s equals independently derived %s; src=%s; bd=%d" % (rb["digest"], d["expected_digest"], tag, bd), 141)
             tx["final"] = "effective"
             s["effective"] = rb
@@ -384,6 +395,9 @@ class FixtureBackend:
             if not self.s:
                 return {"ownership": "radio", "effective": None}
             run = self.s["run"]
+            tx = self.s["transaction"]
+            if tx and tx.get("final") == "effective" and not tx.get("revoked"):
+                tx["revoked"] = {"reason": "STOPPED", "utc": utc()}    # PG-1: STOP reverts to the EdgeTX preset
             self.s.update(ownership="radio", lease_until=None, lease_s=None, revoked={"reason": "STOPPED", "utc": utc()})
             if self.s["connection"] == "open":
                 self.s["effective"] = self.baseline(why="STOPPED: revert to the EdgeTX preset through one restart")
@@ -393,6 +407,11 @@ class FixtureBackend:
 
     def restore(self):
         self.need()
+        tx = self.s["transaction"]
+        if tx and tx.get("final") == "effective" and not tx.get("revoked"):
+            tx["revoked"] = {"reason": "RESTORED_BASELINE", "utc": utc()}   # PG-1: the candidate no longer runs
+        if self.s["run"]:
+            self._seal(self.s["run"], "interrupted: RESTORED_BASELINE")
         self.s["effective"] = self.baseline(why="SET preset RX00 → VALIDATE → APPLY, read back")
         return {"effective": self.s["effective"]}
 
@@ -424,6 +443,12 @@ class FixtureBackend:
         cid = str(body.get("candidate_id", ""))
         if tx.get("candidate_id") != cid or tx.get("final") != "effective" or tx.get("revoked") or tx.get("session_id") != self.s["session_id"]:
             raise Err(409, "NOT_EFFECTIVE", "the candidate is not the read-back effective configuration of this session; apply and verify it first")
+        if self.s["run"]:
+            raise Err(409, "RUN_OPEN", "run %s is still open; stop it first" % self.s["run"])
+        now = self._cfg_now()                            # PG-1: what the (fixture) module reports at this moment
+        rb = tx.get("readback") or {}
+        if now is None or now != {k: rb.get(k) for k in ("src", "digest", "bind_context", "fw_epoch")}:
+            raise Err(409, "NOT_EFFECTIVE", "the module does not report the verified configuration now; apply and verify it again")
         want = PLACEHOLDER_SENTENCE.format(cid=cid)
         if body.get("authorization_text") != want:
             raise Err(403, "AUTHORIZATION_REQUIRED", "type the fixture placeholder sentence exactly: " + want, field="authorization_text")
@@ -433,7 +458,7 @@ class FixtureBackend:
                "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
                "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [], "stopped_utc": None,
                "diagnostic": {"present": False, "ident_records": 0, "reason": "fixture mode: no firmware, so no diagnostic log; a real run keeps the module's P lines and the IDENT record of the restart"},
-               "evidence_complete": False}
+               "evidence_complete": False, "continuity": {"start_cfg": now}}
         (self.root / "runs" / (run_id + ".open.json")).write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
         self.s["run"] = run_id
         return {"run_id": run_id, "authorization_placeholder": True,
@@ -451,6 +476,30 @@ class FixtureBackend:
                                     "note": str(body.get("note", ""))[:500], "by": "operator", "utc": utc()})
         f.write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
         return {"run_id": run_id, "observations": len(rec["observations"])}
+
+    def _cfg_now(self):
+        e = self.s and self.s["connection"] == "open" and self.s.get("effective")
+        return {k: e.get(k) for k in ("src", "digest", "bind_context", "fw_epoch")} if e else None
+
+    def _continuity(self, run_id):
+        """PG-1, as the Milestone E backend: the operator's stop is complete only if the configuration never changed."""
+        f = self.root / "runs" / (run_id + ".open.json")
+        if not f.is_file():
+            return "operator"
+        if not self.s or self.s.get("run") != run_id:
+            why = "the run does not belong to this backend's open session"
+        else:
+            self._tick()
+            if not f.is_file():
+                return "operator"                        # a revocation found by the tick sealed it with its own reason
+            start = json.loads(f.read_text(encoding="utf-8")).get("continuity", {}).get("start_cfg")
+            if self.s["connection"] != "open" or self.s["ownership"] != "computer":
+                why = "computer control ended before the stop"
+            elif start is None or self._cfg_now() != start:
+                why = "the configuration at the end differs from the start"
+            else:
+                return "operator"
+        return "incomplete: " + why
 
     def _seal(self, run_id, reason):
         f = self.root / "runs" / (run_id + ".open.json")
@@ -472,7 +521,8 @@ class FixtureBackend:
         run_id = str(body.get("run_id", ""))
         if not re.fullmatch(r"run-[A-Za-z0-9-]+", run_id):
             raise Err(400, "SYNTAX", "bad run id")
-        rec = self._seal(run_id, "operator")
+        with LOCK:
+            rec = self._seal(run_id, self._continuity(run_id))
         if rec is None:
             f = self.root / "runs" / (run_id + ".json")
             if f.is_file():
@@ -493,12 +543,18 @@ class FixtureBackend:
     def runs(self):
         out = []
         for f in sorted((self.root / "runs").glob("run-*.json")):
-            if f.name.endswith(".open.json"):
-                continue
             r = json.loads(f.read_text(encoding="utf-8"))
+            if f.name.endswith(".open.json"):            # PG-1: never sealed; kept and listed as incomplete
+                mine = bool(self.s and self.s.get("run") == r["run_id"])
+                out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
+                            "final": (r.get("transaction") or {}).get("final"), "observations": len(r["observations"]), "stopped_utc": None,
+                            "stop_reason": None if mine else "not sealed: the backend stopped while the run was open", "aborted": None if mine else True,
+                            "evidence_complete": False, "open": mine, "sealed": False, "mode": r.get("mode")})
+                continue
             out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
                         "final": (r.get("transaction") or {}).get("final"), "observations": len(r["observations"]), "stopped_utc": r["stopped_utc"],
-                        "stop_reason": r.get("stop_reason"), "aborted": r.get("aborted"), "evidence_complete": r.get("evidence_complete"), "mode": r.get("mode")})
+                        "stop_reason": r.get("stop_reason"), "aborted": r.get("aborted"), "evidence_complete": r.get("evidence_complete"),
+                        "open": False, "sealed": True, "mode": r.get("mode")})
         return out
 
     def handle(self, method, parts, body):
@@ -562,6 +618,11 @@ def workbench_api(root, method, parts, body):
     try:
         out = dict(impl.handle(method, parts, body))
         out.update(ok=True, mode=impl.MODE, hardware=False)
+        scen = (getattr(impl, "s", None) or {}).get("scenario")
+        if scen == "label_contradictory" and parts != ["session", "open"]:
+            out["hardware"] = True                       # deliberate contract violation (PG-3 test): fixture data claiming hardware
+        elif scen == "label_missing" and parts != ["session", "open"]:
+            out.pop("mode")                              # deliberate contract violation (PG-3 test): an answer without a mode
         return out
     except Err as e:
         err = {"code": e.code, "message": e.message, "recoverable": e.recoverable}

@@ -30,8 +30,15 @@
     if (r.status === 404 && !j.mode) j = { ok: false, error: { code: "BACKEND_UNAVAILABLE", message: "the Workbench backend is not available in this build" } };
     return j;
   }
-  const modeBadge = j => !j || !j.mode ? "" : j.hardware === true ? `<span class="st st-ok" data-wb-mode="hardware">HARDWARE-REPORTED</span>`
-    : `<span class="st st-sim" data-wb-mode="${esc(j.mode)}">${esc(MODE_LABEL[j.mode] || j.mode)}</span>`;
+  // PG-3: an answer is labelled hardware only when it says hardware: true AND names a hardware mode. Any other combination
+  // is contradictory; an answer without a mode is unlabelled. Neither is ever shown as hardware or as verified.
+  const HW_MODES = ["serial"];
+  const labelOf = j => !j ? null : !j.mode ? "unlabelled" : (j.hardware === true) !== HW_MODES.includes(j.mode) ? "contradictory" : j.hardware === true ? "hardware" : "simulation";
+  const modeBadge = j => { const l = labelOf(j); if (!l) return "";
+    if (l === "unlabelled") return `<span class="st st-bad" data-wb-mode="unlabelled">UNLABELLED ANSWER: no mode, so nothing in it is trusted</span>`;
+    if (l === "contradictory") return `<span class="st st-bad" data-wb-mode="contradictory">CONTRADICTORY LABELS: mode ${esc(j.mode)}, hardware ${esc(String(j.hardware))}; nothing in it is trusted</span>`;
+    return l === "hardware" ? `<span class="st st-ok" data-wb-mode="hardware">HARDWARE-REPORTED</span>`
+      : `<span class="st st-sim" data-wb-mode="${esc(j.mode)}">${esc(MODE_LABEL[j.mode] || j.mode)}</span>`; };
   const errBox = e => e ? `<div class="err" role="alert"><b>${esc(e.code)}</b>: ${esc(e.message)}${e.field ? ` (field <code>${esc(e.field)}</code>)` : ""}</div>` : "";
   const learn = t => `<p class="note m-learn-only"><b>Learn:</b> ${t}</p>`;
   // CF-24 on-air limits: evaluated by the host (/api/onair/check, limits in onair_limits.json), never by the backend that
@@ -94,7 +101,18 @@
   // CF-18: a readback is effective only while the computer control that produced it is still in force. STOP CONTROL,
   // lease expiry, a radio-side revocation or a lost connection ends it, even when the transaction itself was effective.
   const controlEnded = tx => !!tx && sameSession(tx) && !!W.state && (W.state.connection === "lost" || W.state.ownership !== "computer" || !!W.state.revoked);
-  const isEffective = tx => !!tx && tx.final === "effective" && !tx.revoked && !radioBound(tx) && sameSession(tx) && !controlEnded(tx);
+  // PG-2: "effective" is believed only when the answer's own readback equals its expected values (source, digest, bind
+  // context; address and hops when given). PG-1: and the module still reports that configuration now (state.effective,
+  // same epoch). PG-3: and every answer it rests on is labelled consistently.
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const readbackDiff = tx => { const rb = tx && tx.readback, ex = tx && tx.expected; if (!rb || !ex) return null;
+    return ["src", "digest", "bind_context", "address", "hops"].filter(k => (k in ex || ["src", "digest", "bind_context"].includes(k)) && !same(rb[k], ex[k])); };
+  const nowDiff = tx => { const e = W.state && W.state.effective, ex = tx && tx.expected, rb = tx && tx.readback; if (!e || !ex) return ["no current CFG readback"];
+    const d = ["src", "digest", "bind_context"].filter(k => !same(e[k], ex[k]));
+    if (rb && e.fw_epoch != null && rb.fw_epoch != null && e.fw_epoch !== rb.fw_epoch) d.push("fw_epoch"); return d; };
+  const labelsOk = tx => [W.state, tx && "ok" in tx ? tx : null].filter(Boolean).every(j => ["simulation", "hardware"].includes(labelOf(j)));
+  const isEffective = tx => !!tx && tx.final === "effective" && !tx.revoked && !radioBound(tx) && sameSession(tx) && !controlEnded(tx)
+    && labelsOk(tx) && same(readbackDiff(tx), []) && nowDiff(tx).length === 0;
   function stageDone() {
     const st = W.state || {}, tx = W.tx;
     return { open: !!st.session_id && st.connection !== "lost", caps: !!(W.caps && W.caps.instrument), candidate: !!W.sel, validate: !!(W.validation && W.validation.valid),
@@ -145,7 +163,7 @@
       <label class="in"><input type="radio" name="wbmode" value="emulated"> Simulation: emulated firmware, no hardware</label>
       <label class="in" title="Disabled until firmware acceptance and operator authorization (403 HARDWARE_NOT_AUTHORIZED)"><input type="radio" name="wbmode" value="serial" disabled> Serial (hardware): not authorized</label></div>
       <details class="m-research-only"><summary class="small">Fixture options (interface testing only; no firmware behaviour is implied)</summary><div class="row"><label>Firmware profile <select id="fxprof"><option value="e1">p51r2e1 (runtime candidates)</option><option value="c4">p51r2c4 (presets only)</option></select></label>
-      <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
+      <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective", "lie_no_readback", "lie_digest", "lie_src", "lie_no_bind", "label_contradictory", "label_missing"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
       <p><button type="button" id="wbopen">Open session</button></p><div id="wbmsg"></div>`);
     if (k === "caps") return P("2 · What the firmware says it can do", caps && caps.instrument ? `<dl class="kv"><dt>Firmware</dt><dd>${esc(caps.instrument.fw)} · ${esc(caps.instrument.classification)}</dd>
       <dt>Image hash</dt><dd>${caps.instrument.firmware_sha256 ? esc(caps.instrument.firmware_sha256) : "not known: the host cannot read it over USB; recorded only when you confirm which image was flashed"}</dd>
@@ -198,6 +216,14 @@
       const why = W.state.connection === "lost" ? "connection lost" : W.state.revoked ? W.state.revoked.reason : "computer control ended";
       return `<p data-final="ended"><span class="st st-bad">NOT EFFECTIVE NOW: ${esc(why)}</span></p><p class="small">This readback was effective while the computer held control. ${W.state.connection === "lost" ? "Without a connection nothing proves what the module runs now." : "Control has returned to the radio; the module runs the EdgeTX configuration."} Arm a new run and apply again to use this candidate.</p>`;
     }
+    if (tx.final === "effective" && !radioBound(tx) && !controlEnded(tx)) {
+      if (!labelsOk(tx)) return `<p data-final="unlabelled"><span class="st st-bad">NOT VERIFIED: the answers are unlabelled or their labels contradict each other</span></p><p class="small">Without a consistent mode and hardware label nothing in the answer is trusted, so no run is offered.</p>`;
+      const rd = readbackDiff(tx);
+      if (rd === null) return `<p data-final="no-readback"><span class="st st-warn">UNKNOWN: the answer says effective, but carries no CFG readback</span></p><p class="small">Only a readback proves what runs; no run is offered.</p>`;
+      if (rd.length) return `<p data-final="contradicted"><span class="st st-bad">NOT VERIFIED: the answer says effective, but its own readback differs in ${esc(rd.join(", "))}</span></p><p class="small">The table below shows each field. No run is offered.</p>`;
+      const nd = nowDiff(tx);
+      if (nd.length) return `<p data-final="ended"><span class="st st-bad">NOT EFFECTIVE NOW: the module no longer reports this configuration (${esc(nd.join(", "))})</span></p><p class="small">The configuration in force is in the bench panel. Apply and verify again before a run.</p>`;
+    }
     if (radioBound(tx)) return `<p data-final="not-effective-bd2"><span class="st st-bad">NOT EFFECTIVE: radio bind (bd=2)</span></p><p class="small">The readback reports the radio's bind, which runs the EdgeTX identity (D2). A response that calls this effective contradicts the contract; it is not shown as effective.</p>`;
     const f = FINAL[tx.final] || ["st-idle", tx.final || "in progress"];
     return `<p data-final="${esc(tx.final || "")}"><span class="st ${f[0]}">${esc(f[1])}</span>${tx.bind && tx.bind.requested_s ? ` <span class="st st-info">bind window ${esc(tx.bind.requested_s)} s</span>` : ""}</p>${tx.error ? errBox(tx.error) : ""}${tx.mismatch ? `<p>Fields that differ: <b>${esc(tx.mismatch.join(", "))}</b>. The run is blocked.</p>` : ""}`;
@@ -209,7 +235,7 @@
   function reqRep(c) {
     const d = c && c.derived, tx = W.tx && sameSession(W.tx) ? W.tx : null, ex = tx && tx.expected;
     const eff = W.state && W.state.effective;
-    const rb = tx && (tx.revoked || (tx.final === "effective" && controlEnded(tx))) ? eff : (tx && tx.readback);   // once control has ended, the firmware's current readback is what counts
+    const rb = tx && (tx.revoked || (tx.final === "effective" && (controlEnded(tx) || (same(readbackDiff(tx), []) && nowDiff(tx).length)))) ? eff : (tx && tx.readback);   // once control has ended, the firmware's current readback is what counts
     const reqSrc = c ? (presetOf(c) && !(W.caps && W.caps.candidates && W.caps.candidates.supported) ? presetOf(c) : "CU") : "—";
     const rows = [["Configuration (RXnn preset, CU runtime candidate)", ex ? ex.src : reqSrc, rb ? rb.src : null],
       ["Flight address", ex ? ex.address : d && d.address, rb && rb.address], ["Hops (traversal order)", (ex ? ex.hops : d && d.hops || []).join(","), rb && rb.hops && rb.hops.join(",")],
