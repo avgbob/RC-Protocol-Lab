@@ -48,16 +48,28 @@ if (schedule_us_override) {
 
 Opting FrSky V, Ansluta or NanoRF in is a protocol change with its own compatibility note. The scheduler patch alone must leave them wrapped.
 
+The opt-in wait is not a drop-in of the 2016 chunk loop. That loop called `Update_All` every 0.5 ms and aborted the gap on a protocol change. HEAD polls `Update_All` while more than ~900 µs remain and lets the armed compare finish. A restored loop would also reopen USA-A once per chunk. Whichever wait the opt-in uses has to keep a service call, and the patch has to say whether a protocol change aborts the remainder. `USA-C_CHUNKED_INTERACTION.md`.
+
 ## D — enhanced payload longer than requested
 
-Not applied. In `XN297_ReadEnhancedPayload`, after the PCF length is decoded and before the payload loop:
+Not applied. Tested in `repro/usa_d_xn297.c` as `XN297_ReadEnhancedPayload_cand`.
+
+Do not hardcode `pcf_size > 1`. That is HOPDIAG `F35_hd_read`, and it rejects SGF22's 3-byte telemetry. Do not require `pcf_size == len`. REALACC and XERALL depend on a shorter success, including XERALL's empty payload.
 
 ```c
-if (pcf_size > 32 || pcf_size > len)
+uint8_t cap = len;
+if (xn297_crc && cap > 28)
+    cap = 28;                 /* len+4 must fit in buffer[32]; no caller is this large */
+else if (!xn297_crc && cap > 30)
+    cap = 30;
+XN297_ReceivePayload(buffer, cap + 2);
+/* ... decode pcf_size from buffer[0] ... */
+if (cap != len || pcf_size > 32 || pcf_size > len)
     return 255;
+/* existing loop and CRC, unchanged. A fitting CRC failure still stores msg[] then returns 255. */
 ```
 
-This is what HOPDIAG `F35_hd_read` already does for a hardcoded length of 1. It makes the harness's 2-byte reply to a 1-byte request return 255 at every optimisation level, and it does not change a call whose PCF length equals `len`. Index check: `repro/usa_d_bound.c`.
+A fitting packet, including PCF 0 and PCF < `len`, runs the current body. Suite: `logs/usa_d_xn297.txt`, `failures 0`. Compatibility: `USA-D_COMPATIBILITY.md`.
 
 ## B — long-period overrun (not the same patch)
 
@@ -88,4 +100,4 @@ This candidate was not compiled with an arm toolchain and was not linked into Mu
 
 ## USA-C
 
-Not patched in firmware. Section C above is the compatible shape: keep the truncating default, add an opt-in. Restoring the pre-2019 500 µs loop as the only scheduler would change FrSky V bind, Ansluta and NanoRF. FrSky V's literal was on the air before 1.3.0.43 and is still what Deviation sends. Ansluta's 65 ms and NanoRF's 40 ms were never scheduled by a MULTI release. Those are protocol decisions, not a scheduler cleanup.
+Not patched in firmware. Section C above is the compatible shape: keep the truncating default, add an opt-in. Restoring the pre-2019 500 µs loop as the only scheduler would change FrSky V bind, Ansluta and NanoRF, and it would also change input servicing and protocol-switch latency (`USA-C_CHUNKED_INTERACTION.md`). FrSky V's literal was on the air before 1.3.0.43 and is still what Deviation sends. Ansluta's 65 ms and NanoRF's 40 ms were never scheduled by a MULTI release. Those are protocol decisions, not a scheduler cleanup.

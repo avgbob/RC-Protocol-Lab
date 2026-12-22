@@ -8,11 +8,14 @@ python3 -m pip install -r requirements.txt   # pyelftools==0.32 capstone==5.0.6
 sh run_all.sh
 ```
 
-`run_all.sh` compiles `scheduler_host.c` with the host gcc and expects `failures 0`. It then rewrites:
+`run_all.sh` compiles `scheduler_host.c` and `usa_d_xn297.c` (with `-fsanitize=address,undefined`) and expects `failures 0` from both. It then rewrites:
 
 | Output | What it is |
 |---|---|
 | `logs/scheduler_host.txt` | Host-model transcript |
+| `logs/usa_d_bound.txt` | Index-only model of the enhanced reader |
+| `logs/usa_d_xn297.txt` | Pristine reader under ASan: round trip, short packets, oversize, matrix, HOPDIAG |
+| `logs/usa_d_xn297_asan_raw.txt` | First-run child transcripts, including the stack-buffer-overflow abort |
 | `logs/image_sequences.json` | Capstone scan of the 14 ELFs plus the lab TFIX1 ELF |
 | `logs/hopdiag33_reanalysis.json` | The 3.3 log, sha256 and the four events |
 | `logs/long_returns.json` | Upstream returns ≥ 15000 µs |

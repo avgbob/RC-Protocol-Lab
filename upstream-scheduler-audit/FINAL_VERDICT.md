@@ -16,7 +16,13 @@ A return of 32768 µs or more does not survive `uint16_t next = remote_callback(
 
 **USA-D, enhanced-payload read. CONFIRMED UPSTREAM DEFECT.**
 
-`XN297_ReadEnhancedPayload` assembles its CRC from `buffer[pcf_size+3]` of an uninitialised 32-byte stack buffer. With CRC on, only `len+4` bytes were copied, so `pcf_size > len` reads a byte the radio copy never wrote. That is the harness split in `HARNESS_UB_FINDING.md` (length 2 at `-O0`/`-O1`, 255 at `-O2`) for a 1-byte request and a 2-byte reply. HOPDIAG `F35_hd_read` returns 255 when `pcf_size > 1` before that index and fully closes this path only. It does not modify the upstream function. A matching PCF length does not take the bad index. No stock protocol was shown receiving a longer PCF than it requested. Detail: `USA-D_XN297_BOUNDED_RX.md`.
+`XN297_ReadEnhancedPayload` decodes the PCF length and then uses it as a bound, including for the CRC bytes at `buffer[pcf_size+3]` and for stores into `msg[]`, which happen before the CRC result. The radio copy is only `len+4` bytes (CRC on). `pcf_size > len` therefore reads a byte the copy did not write, and `pcf_size` 29..32 reads off the end of `uint8_t buffer[32]`. AddressSanitizer aborts those sizes on the upstream body. A valid 9-byte frame read with a request of 8 accepts for one value of the missing CRC bits and rejects for the other three.
+
+`len` is a maximum, not an exact size. SGF22 (3 of 12), REALACC (3 of 6) and XERALL (0 of 10) require a shorter success. That behavior was added by `9356e765` (2021-08-25), which is also the commit that stopped bounding the loop by `len`. The 2017 GW008 reader (`548390b`) was bounded by `len`. HOPDIAG `F35_hd_read` rejects `pcf_size > 1` and fully protects that one call. It is not the shared-function fix: the same 3-byte frame must still return 3 when the request is 12.
+
+The candidate (`pcf_size > len` before any store, and never read more than 32 bytes into `buffer`) keeps every fitting packet, including empty and the three short ones, and keeps the write-before-CRC behavior OMP uses on a full-size CRC failure. It is not applied. No stock capture shows a longer PCF than the module requested. Caller table: `USA-D_CALLERS.md`. Draft note, not sent: `USA-D_UPSTREAM_REPORT.md`.
+
+USA-C's provenance is unchanged. The pre-2019 chunked wait also called `Update_All` every 0.5 ms and aborted the gap on a protocol change. HEAD polls `Update_All` during the wait but does not abort. Restoring the chunk loop is not recommended: it moves the three air intervals, multiplies the USA-A window, and changes protocol-switch latency for every long callback. `USA-C_CHUNKED_INTERACTION.md`.
 
 Our protocol modifications exposed USA-A more often when they made a callback end on its own deadline. They did not put the sequence in the tree. Pascal's source has it at HEAD.
 

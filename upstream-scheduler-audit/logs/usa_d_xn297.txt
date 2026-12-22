@@ -1,0 +1,31 @@
+USA-D XN297_ReadEnhancedPayload reproduction (upstream bcf063c)
+roundtrip combinations checked (failures so far 0)
+crc-off writer: upstream length loses payload bits (ret 4); with the dropped byte restored ret 4 match 1
+shorter SGF22 pkt=3 req=12 -> 3 (both)
+shorter REALACC pkt=3 req=6 -> 3 (both)
+shorter XERALL pkt=0 req=10 -> 0 (both)
+shorter shorter-1-in-15 pkt=1 req=15 -> 1 (both)
+bad-crc equal length: both return 255 and wrote 16 payload bytes
+oversize valid pcf=9 copy=12 (full air 13): stock accept 1 reject 3
+same 9-byte packet at its own length: both return 9
+shadow stock bad_read=1 max_index=12; candidate clean
+crc-off pcf=5 req=2 stock 5/5 msg[2] 40/80 cand 255
+crc-off shadow stock bad_read=6 candidate bad_read=0
+matrix candidate cases=1536 violations=0
+matrix stock in-bounds cases=609 misclassified=0
+matrix note: receive asks for >32 bytes in 192 cells (stock stack write); not executed here
+hopdiag pkt=0 -> 0/0 poison-stable=1 shadow_bad=0
+hopdiag pkt=1 -> 1/1 poison-stable=1 shadow_bad=0
+hopdiag pkt=2 -> 255/255 poison-stable=1 shadow_bad=0
+hopdiag pkt=3 -> 255/255 poison-stable=1 shadow_bad=0
+hopdiag rejects a 3-byte payload; that limit is not the general fix
+asan stock pcf 29                 DIED (status -1)
+asan stock pcf 31                 DIED (status -1)
+asan stock pcf 32                 DIED (status -1)
+asan stock pcf 40 early return    lived (status 255)
+asan cand pcf 29                  lived (status 255)
+asan cand pcf 32                  lived (status 255)
+asan stock len 29 receive overrun DIED (status -1)
+asan cand len 29 capped           lived (status 255)
+asan hopdiag pcf 32               lived (status 255)
+failures 0
