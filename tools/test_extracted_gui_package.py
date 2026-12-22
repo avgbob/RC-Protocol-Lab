@@ -134,7 +134,7 @@ class Package(unittest.TestCase):
             a = s.call("POST", "session/open", {"mode": "serial", "port": port})
             self.assertEqual((a["ok"], a["hardware"], a["error"]["code"]), (False, False, "HARDWARE_NOT_AUTHORIZED"), a)
         a = s.call("POST", "session/open", {"mode": "emulated"}); self.assertFalse(a["ok"], a)
-        for words in ("unicorn", "requirements-emulator.txt"): self.assertIn(words, a["error"]["message"])
+        for words in ("install", "unicorn", "pyelftools"): self.assertIn(words, a["error"]["message"])
         self.assertNotIn("Traceback", s.output())
 
     def test_emulated_session_on_the_accepted_image(self):
