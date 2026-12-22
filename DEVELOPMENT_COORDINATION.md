@@ -45,11 +45,11 @@ No image is accepted for hardware. Nothing is flashed, and nothing transmits, wi
 
 | Interface | Version | Authoritative file | Consumers |
 |---|---|---|---|
-| USB control | protocol 1, **revision c4 r2** | `hopdiag-usb-audit/CONTROL_PROTOCOL.md` §3.2 | firmware, `p51ctl_link`, bench tools |
-| Runtime configuration (Milestone E additions to protocol 1) | **e1 draft 1** | `milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md` (Milestone E branch) | firmware e1, backend, Concept D |
+| USB control | protocol 1, **revision c4 r3** (`fw=p51r2c4r3`, corrective, under independent review; c4 r2 rejected) | `hopdiag-usb-audit/CONTROL_PROTOCOL.md` §3.2 (branch `claude/usbctl3-c4r3-corrective`) | firmware, `p51ctl_link`, bench tools |
+| Runtime configuration (Milestone E additions to protocol 1) | **draft 2**: `APPLY <h> BIND <s>` (computer-initiated bind, 1–30 s, within the lease), `CFG` with bind context `bd=` (0 none, 1 computer bind, 2 radio bind), the candidate-lifetime rule (send all 11 SET lines), the hash over stored values (`auto` = 0) | `milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md` (Milestone E branch) | firmware e1, backend, Concept D |
 | Candidate | `rc-lab-candidate/1` | `milestone-e/CANDIDATE_SCHEMA.md` | backend, Concept D editor |
 | Capabilities | `rc-lab-capabilities/1` | `milestone-e/FIRMWARE_CAPABILITY_SCHEMA.md` | backend, Concept D |
-| Workbench backend (HTTP, simulation first) | `workbench/1` | `milestone-e/GUI_BACKEND_INTERFACE.md` | Concept D |
+| Workbench backend (HTTP; `emulated` mode runs the compiled image; `serial` refused) | `workbench/1` | `milestone-e/GUI_BACKEND_INTERFACE.md`, code `milestone-e/backend/` | Concept D |
 | Capture manifest, registry records | `rc-lab-capture-manifest/1`, `rc-lab-registry-record/1` | `contracts/SHARED_INTERFACE_CONTRACTS.md` | hosted, local app |
 | Operator guidance | `upl-instr/1` | `OPERATOR_GUIDANCE_SPEC.md` (UX) | Concept D, experiment engine |
 | Instrument capabilities (receive-only) | `hdng-instrument-caps/3` | `hopdiag-ng/host/instruments/caps3.py` | HOPDIAG-NG engine |
@@ -81,6 +81,8 @@ No image is accepted for hardware. Nothing is flashed, and nothing transmits, wi
   - It goes through the same commit point, with ownership and revocation rules (contract e1 draft 2).
 - **D4. Single instrument.** No workflow, readiness check or acceptance gate may require a second instrument (`SINGLE_INSTRUMENT_ARCHITECTURE.md`).
 - **D5. Simulation is labelled.** Backend responses carry `mode` and `hardware: false` until hardware acceptance.
+
+> **Sections 4 to 8 are no longer maintained here.** Assignments, order of work, gates and next actions are kept by the project coordinator outside this repository. Sections 1 to 3 (branches, images, interfaces, decisions D1–D5) remain the developers' technical reference; the text below is kept as history.
 
 ## 4. Dependency graph and critical path
 
