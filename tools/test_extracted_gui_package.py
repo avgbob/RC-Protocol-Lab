@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as td:
     names = {name for _, name in entries}
     for needed in ['hopdiag-ng/app/ux/' + f for f in ('tokens.css', 'app.css', 'shell.css', 'transmitter.js', 'instructions.js',
                                                        'guidance.js', 'shell.js', 'workbench.js', 'guide.html')] + \
-                  ['hopdiag-ng/app/ui.html', 'hopdiag-ng/app/p51.html', 'hopdiag-ng/app/workbench_gui.py', 'hopdiag-ng/app/onair_limits.json',
+                  ['hopdiag-ng/app/ui.html', 'hopdiag-ng/app/p51.html', 'hopdiag-ng/app/workbench_gui.py', 'hopdiag-ng/app/stage_policy.py', 'hopdiag-ng/app/stage_policy.example.json', 'hopdiag-ng/app/stage_plan.example.json',
                    'milestone-e/reference/sgf22_f35_reference.py', 'milestone-e/GUI_BACKEND_INTERFACE.md']:
         assert needed in names and (package/needed).is_file(), 'review package lacks ' + needed
     for page in ('hopdiag-ng/app/ui.html', 'hopdiag-ng/app/p51.html', 'hopdiag-ng/app/ux/guide.html'):

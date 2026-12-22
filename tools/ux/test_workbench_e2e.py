@@ -60,7 +60,7 @@ def main():
                 sys.exit(2)
         else:
             env["HDNG_WORKBENCH_FIXTURE"] = "1"
-        proc = subprocess.Popen([sys.executable, str(APP), "--root", d, "--http-port", str(port), "--no-browser"], env=env,
+        proc = subprocess.Popen([sys.executable, str(APP), "--root", d, "--http-port", str(port), "--no-browser", "--stage-policy", "example"], env=env,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         base = f"http://127.0.0.1:{port}/"
         try:
@@ -127,31 +127,29 @@ def main():
                 page.locator("#csave").click(); page.locator("main", has_text="cand-0A0012").first.wait_for()
                 cid = re.search(r"cand-0A0012-\d+", page.url).group(0)
                 check(cid.startswith("cand-0A0012"), f"candidate saved as {cid}")
-                # CF-24 on-air limits (host side; never blocks emulated or fixture use)
-                page.locator("#conair [data-onair=blocked]").wait_for()
-                check(page.locator("#conair [data-onair-limit=identity]").count() == 1, "editor: the arbitrary identity is marked not allowed on the real module (identity limit)")
-                shot("e13-onair-editor-blocked")
-                for ref in ("ref-RX04", "ref-RX00"):
-                    page.goto(base + "#/candidates/" + ref); page.locator("h2", has_text=ref[4:]).first.wait_for(); page.locator("#conair [data-onair]").wait_for()
-                    check(page.locator("#conair [data-onair=ok]").count() == 1, f"editor: {ref} ({'K1 090013' if ref == 'ref-RX04' else 'K4 080014'}) shows no on-air message")
+                # capability and stage: two results; the app was started with the example policy named explicitly
+                page.locator("#cstage [data-stage-check]").wait_for()
+                check(page.locator("#cstage [data-capability=valid]").count() == 1 and page.locator("#cstage [data-stage-result=outside]").count() == 1
+                      and page.locator("#cstage [data-stage-rule=E-1]").count() == 1 and "Outside Example stage" in page.locator("#cstage").inner_text(),
+                      "editor: capability valid, and outside the example stage by rule E-1, as two separate results")
+                shot("e13-stage-editor")
                 open_session("e1")
                 want = "emulated" if BACKEND else "fixture"
                 check(page.locator(f"[data-wb-mode={want}]").first.is_visible() and page.locator("[data-wb-mode=hardware]").count() == 0,
                       f"{want} state is labelled as such; nothing claims hardware")
                 pick(cid); page.locator("[data-goto=validate]").click(); page.locator("#wbval").click(); page.wait_for_selector("[data-stage-panel=arm]")
                 arm("90")
-                page.locator(f"[data-onair-badge='{cid}']").wait_for()
-                check(page.locator("[data-onair-badge='ref-RX05']").count() == 1 and page.locator("[data-onair-badge='ref-RX00']").count() == 0 and page.locator("[data-onair-badge='ref-RX04']").count() == 0,
-                      "candidate list: 'not for the real module' on the arbitrary identity and 41000F (K2), none on K4 080014 and K1 090013")
+                page.locator(f"[data-stage-badge='{cid}']").wait_for()
+                check(page.locator("[data-stage-badge]").count() >= 1, "candidate list: 'outside Example stage' marks candidates outside the loaded policy")
                 page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply")
-                check(page.locator("#wbonair [data-onair-limit=identity]").count() == 1 and not page.locator("#wbapply").is_disabled(),
-                      "apply panel marks the candidate not allowed on the real module, and fixture mode still lets it apply")
+                check(page.locator("#wbstage [data-stage-result=outside]").count() == 1 and not page.locator("#wbapply").is_disabled(),
+                      "apply panel shows the stage result, and emulation still lets the candidate apply")
                 if page.locator("#wbbind").count():
-                    page.locator("#wbbind").check(); page.locator("#wbbinds").fill("10"); page.locator("#wbbindonair [data-onair-limit=bind]").wait_for()
-                    check(True, "bind window 10 s: marked not allowed on the real module (at most 5 s)")
-                    page.locator("#wbbinds").fill("5"); page.locator("#wbbindonair [data-onair-note=bind]").wait_for()
-                    check(page.locator("#wbbindonair [data-onair=blocked]").count() == 0, "bind window 5 s: inside the limit, with the go-ahead note")
-                    shot("e14-onair-bind")
+                    page.locator("#wbbind").check(); page.locator("#wbbinds").fill("10"); page.locator("#wbbindstage [data-stage-rule=E-5]").wait_for()
+                    check(page.locator("#wbbindstage [data-stage-rule=E-4]").count() == 1, "bind window 10 s: both example notes (go-ahead, longer than 8 s)")
+                    page.locator("#wbbinds").fill("6"); page.locator("#wbbindstage [data-stage-rule=E-4]").wait_for()
+                    check(page.locator("#wbbindstage [data-stage-rule=E-5]").count() == 0, "bind window 6 s: only the go-ahead note")
+                    shot("e14-stage-bind")
                     page.locator("#wbbind").uncheck()
                 apply(bind=10)
                 check(page.locator("[data-final=effective]").count() == 1, "apply with a computer-initiated bind: effective")
@@ -250,7 +248,7 @@ def main():
                     check(r.get("ok") and fw1 != fw2 and f"{fw1} → {fw2}" in page.locator("[data-banner=reconnect]").inner_text(),
                           f"capability change after reconnect is announced ({fw1} → {fw2})")
                     pick(cid); page.locator("[data-stage=apply]").click(); page.wait_for_selector("[data-stage-panel=apply]")
-                    check(page.locator("[data-pick='%s'] .st-warn" % cid).count() == 1 and page.locator("#wbbind").count() == 0,
+                    check(page.locator("[data-pick='%s'] .st-warn" % cid, has_text="needs firmware").count() == 1 and page.locator("#wbbind").count() == 0,
                           "on the image without runtime candidates the arbitrary candidate needs firmware, and no bind is offered")
                     shot("e15-backend-capability-change")
                     NA.append("fixture-selector cases that cannot happen in emulation (primary session, C-12): stale reply, readback mismatch, delayed APPLY with STOP before the commit point")
@@ -291,7 +289,7 @@ def main():
                     notice = page.locator("[data-banner=reconnect]")
                     check(notice.count() == 1 and "p51r2e1 → p51r2c4" in notice.inner_text(), "capability change after reconnect is announced (p51r2e1 → p51r2c4)")
                     pick(cid); page.locator("[data-stage=apply]").click(); page.wait_for_selector("[data-stage-panel=apply]")
-                    check(page.locator("[data-pick='%s'] .st-warn" % cid).count() == 1, "the arbitrary candidate is re-evaluated: needs runtime candidates on p51r2c4")
+                    check(page.locator("[data-pick='%s'] .st-warn" % cid, has_text="needs firmware").count() == 1, "the arbitrary candidate is re-evaluated: needs runtime candidates on p51r2c4")
                     check(page.locator("#wbbind").count() == 0, "no computer-initiated bind offered on firmware without it")
                     shot("e08-capability-change")
                     # radio-side revocation during a run

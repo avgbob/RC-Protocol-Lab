@@ -24,7 +24,7 @@ A stage result never refuses, hides or changes a candidate in the editor, in sav
   "version": "1",
   "example": true,
   "description": "free text, shown with every result",
-  "plan": {"path": "example_plan.json", "sha256": "<hex of that file>"},
+  "plan": {"path": "stage_plan.example.json", "sha256": "<hex of that file>"},
   "configurations": ["X1", "X2"],
   "rules": [ ... ]
 }

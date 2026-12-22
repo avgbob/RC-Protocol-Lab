@@ -45,21 +45,30 @@
     const left = Math.max(0, Math.ceil((s.bind_until_host_ms - s.host_ms) / 1000));
     return `<p class="small" data-bind-wait>${left ? `The bind window ends in about ${left} s; apply again after that.` : "The bind window has ended; apply again."} Nothing was changed by this refusal.</p>`; };
   const learn = t => `<p class="note m-learn-only"><b>Learn:</b> ${t}</p>`;
-  // CF-24 on-air limits: evaluated by the host (/api/onair/check, limits in onair_limits.json), never by the backend that
-  // answers /workbench, so they survive the switch to Milestone E. They mark; they never block emulated or fixture use.
-  const ONAIR = new Map();
-  async function onair(c, bind_s) {
+  // Capability and stage are two separate results (STAGE_POLICY_FORMAT.md). Both come from the host (/api/stage/check):
+  // capability from candidates.py, the stage result from the policy file loaded at start. They inform; they never
+  // block emulation, hide a candidate or authorize anything.
+  const STAGE = new Map();
+  const stageKey = (c, bind_s) => JSON.stringify([c.identity, c.overrides, c.bind, bind_s == null ? null : bind_s]);
+  async function stageCheck(c, bind_s) {
     if (!c) return null;
-    const key = JSON.stringify([c.identity, c.overrides, bind_s == null ? null : bind_s]);
-    if (!ONAIR.has(key)) { let r = null; try { r = await ctx.api("onair/check", "POST", { candidate: c, bind_s: bind_s == null ? undefined : bind_s }); } catch (e) { r = null; } ONAIR.set(key, r); }
-    return ONAIR.get(key);
+    const key = stageKey(c, bind_s);
+    if (!STAGE.has(key)) { let r = null; try { r = await ctx.api("stage/check", "POST", { candidate: c, bind_s: bind_s == null ? undefined : bind_s }); } catch (e) { r = null; } STAGE.set(key, r); }
+    return STAGE.get(key);
   }
-  const onairCached = (c, bind_s) => c ? ONAIR.get(JSON.stringify([c.identity, c.overrides, bind_s == null ? null : bind_s])) : null;
-  function onairHtml(o) {
+  const stageCached = (c, bind_s) => c ? STAGE.get(stageKey(c, bind_s)) : null;
+  const ruleLi = r => `<li data-stage-rule="${esc(r.rule)}"><b>${esc(r.rule)}</b> ${esc(r.text)}${r.lifted_by ? ` <span class="small mut">(lifted by: ${esc(r.lifted_by)})</span>` : ""}</li>`;
+  function stageHtml(o) {
     if (!o) return "";
-    if (!o.allowed_on_real_module) return `<div class="warn" data-onair="blocked"><b>Not allowed on the real module.</b><ul>${o.violations.map(v => `<li data-onair-limit="${esc(v.limit)}">${esc(v.text)}</li>`).join("")}</ul>
-      <p class="small">Emulated and fixture modes still run it. Source: ${esc(o.source)}. Only Joseph's decision changes these limits.</p></div>`;
-    return `<p class="small" data-onair="ok"><span class="st st-ok">inside the on-air limits</span>${o.notes.length ? " " + o.notes.map(n => `<span class="small mut" data-onair-note="${esc(n.limit)}">${esc(n.text)}.</span>`).join(" ") : ""} <span class="small mut">This marks the limits; it authorizes nothing.</span></p>`;
+    const cap = o.capability || {}, st = o.stage || {};
+    const capH = cap.valid ? `<span class="st st-ok" data-capability="valid">capability: valid</span>` : `<span class="st st-bad" data-capability="invalid">capability: not valid</span>`;
+    const name = st.stage ? `${esc(st.stage)} v${esc(st.version)}${st.example ? " (example policy)" : ""}` : "";
+    let stH;
+    if (!st.checked) stH = `<span class="st st-idle" data-stage-result="not_checked">stage: not checked</span> <span class="small mut">${esc(st.status || "")}</span>`;
+    else if (st.result === "outside") stH = `<span class="st st-warn" data-stage-result="outside">Outside ${name}</span><ul>${st.outside.map(ruleLi).join("")}</ul>`;
+    else stH = `<span class="st st-ok" data-stage-result="inside">Inside ${name}</span>`;
+    const notes = st.notes && st.notes.length ? `<ul class="small">${st.notes.map(n => ruleLi(n).replace("<li ", "<li data-stage-note ")).join("")}</ul>` : "";
+    return `<div class="note" data-stage-check><p>${capH} ${stH}</p>${notes}<p class="small mut">Emulation accepts every valid candidate. A stage result authorizes nothing.</p></div>`;
   }
   const allCands = () => W.cands ? [...W.cands.references, ...W.cands.candidates] : [];
   const cand = id => allCands().find(c => c.candidate_id === id);
@@ -157,7 +166,7 @@
     return `<div role="listbox" aria-label="Candidates">${allCands().map(x => { const a = applicability(x);
       return `<button type="button" role="option" class="wbc ${x.candidate_id === W.sel ? "sel" : ""}" aria-selected="${x.candidate_id === W.sel}" data-pick="${esc(x.candidate_id)}">
        <b>${esc(x.candidate_id)}</b><span class="small">${esc(x.label || "")}</span><span class="small mut">${esc(x.identity.id)} · ${esc(x.derived ? x.derived.hops.join(",") : "")}</span>
-       <span class="st ${a.ok === true ? "st-ok" : a.ok === false ? "st-warn" : "st-idle"}">${a.ok === true ? "applicable" : a.ok === false ? "needs firmware" : "unknown"}</span>${(() => { const o = onairCached(x); return o && !o.allowed_on_real_module ? ` <span class="st st-bad" data-onair-badge="${esc(x.candidate_id)}" title="${esc(o.violations.map(v => v.text).join("; "))}">not for the real module</span>` : ""; })()}</button>`; }).join("")}</div>`;
+       <span class="st ${a.ok === true ? "st-ok" : a.ok === false ? "st-warn" : "st-idle"}">${a.ok === true ? "applicable" : a.ok === false ? "needs firmware" : "unknown"}</span>${(() => { const o = stageCached(x); return o && o.stage && o.stage.result === "outside" ? ` <span class="st st-warn" data-stage-badge="${esc(x.candidate_id)}" title="${esc(o.stage.outside.map(v => v.rule + " " + v.text).join("; "))}">outside ${esc(o.stage.stage)}</span>` : ""; })()}</button>`; }).join("")}</div>`;
   }
   function stagePanel(k, c) {
     const st = W.state || {}, caps = W.caps;
@@ -187,8 +196,8 @@
       return P("6 · Apply", `<p>Apply stages the configuration. It takes effect only at the next protocol restart (the commit point). STOP CONTROL before that point withdraws it (0 restarts). The answer below is what the backend proved, not what was asked for.</p>
       ${bmax && cand_ok ? `<fieldset><legend>Bind (D3)</legend><label class="in"><input type="checkbox" id="wbbind"> Computer-initiated bind of this candidate</label>
        <label for="wbbinds">Bind window, seconds (1–${esc(bmax)}, no longer than the lease remaining)</label><input type="number" id="wbbinds" min="1" max="${esc(bmax)}" value="" disabled>
-       <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p><div id="wbbindonair" aria-live="polite"></div></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
-      <p><button type="button" id="wbapply" ${st.ownership === "computer" && a.ok && st.connection !== "lost" ? "" : "disabled"}>Apply ${esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbonair">${onairHtml(onairCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
+       <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p><div id="wbbindstage" aria-live="polite"></div></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
+      <p><button type="button" id="wbapply" ${st.ownership === "computer" && a.ok && st.connection !== "lost" ? "" : "disabled"}>Apply ${esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
     if (k === "readback") return P("7 · Readback", W.tx ? finalBox(W.tx) + recoveryButtons(W.tx) : "<p class='mut'>Nothing applied yet.</p>");
     if (k === "run") return P("8 · Run (aircraft off)", runPanel(c));
     if (k === "record") return P("9 · Evidence", recordPanel());
@@ -301,13 +310,18 @@
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
     on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
     on("#wbarm", armDialog);
-    const bc = $("#wbbind"); if (bc) bc.onchange = () => { $("#wbbinds").disabled = !bc.checked; if (!bc.checked) { $("#wbbinds").value = ""; $("#wbbindonair").innerHTML = ""; } };
-    const bs = $("#wbbinds"); if (bs) bs.oninput = async () => { const v = bs.value.trim(); if (!/^\d+$/.test(v)) { $("#wbbindonair").innerHTML = ""; return; }
-      const o = await onair(cand(W.sel), +v); const bv = o ? o.violations.filter(x => x.limit === "bind") : [], bn = o ? o.notes.filter(x => x.limit === "bind") : [];
-      $("#wbbindonair").innerHTML = bv.length ? `<div class="warn" data-onair="blocked"><b>Not allowed on the real module:</b> <span data-onair-limit="bind">${esc(bv[0].text)}</span>. Emulated mode still runs it.</div>`
-        : bn.length ? `<p class="small mut" data-onair-note="bind">${esc(bn[0].text)}.</p>` : ""; };
-    // fill the on-air marks for every listed candidate (cached; re-rendered once when new answers arrive)
-    { const miss = allCands().filter(x => onairCached(x) === undefined); if (miss.length) Promise.all(miss.map(x => onair(x))).then(() => { if ((location.hash || "").startsWith("#/workbench")) workbenchView(); }); }
+    const bc = $("#wbbind"); if (bc) bc.onchange = () => { $("#wbbinds").disabled = !bc.checked; if (!bc.checked) { $("#wbbinds").value = ""; $("#wbbindstage").innerHTML = ""; } };
+    const bs = $("#wbbinds"); if (bs) bs.oninput = async () => { const v = bs.value.trim(); if (!/^\d+$/.test(v)) { $("#wbbindstage").innerHTML = ""; return; }
+      const o = await stageCheck(cand(W.sel), +v); const st = o && o.stage || {};
+      $("#wbbindstage").innerHTML = !st.checked ? `<p class="small mut" data-stage-result="not_checked">Stage: not checked for this bind.</p>`
+        : (st.outside.length || st.notes.length) ? `<div class="note" data-stage-bind><ul class="small">${st.outside.map(ruleLi).join("")}${st.notes.map(n => ruleLi(n).replace("<li ", "<li data-stage-note ")).join("")}</ul><p class="small mut">The field keeps the firmware's range; emulation runs it.</p></div>` : ""; };
+    // fill the stage marks for every listed candidate as the answers arrive, in place: a re-render here would reset what
+    // the operator is entering (the bind window, for one)
+    { const miss = allCands().filter(x => stageCached(x) === undefined);
+      for (const x of miss) stageCheck(x).then(o => { const b = doc.querySelector(`[data-pick="${CSS.escape(x.candidate_id)}"]`);
+        if (!b || b.querySelector("[data-stage-badge]") || !o || !o.stage || o.stage.result !== "outside") return;
+        b.insertAdjacentHTML("beforeend", ` <span class="st st-warn" data-stage-badge="${esc(x.candidate_id)}" title="${esc(o.stage.outside.map(v => v.rule + " " + v.text).join("; "))}">outside ${esc(o.stage.stage)}</span>`);
+        if (x.candidate_id === W.sel) { const w = $("#wbstage"); if (w) w.innerHTML = stageHtml(o); } }); }
     on("#wbapply", async () => { const b = $("#wbapply"), sid = W.state && W.state.session_id; b.disabled = true; b.textContent = "Applying… waiting for the commit point";
       $("#wbmsg").innerHTML = `<p class="small" data-pending>Pending: staged configurations take effect only at the next protocol restart. STOP CONTROL withdraws it.</p>`;
       const body = { candidate_id: W.sel }; if ($("#wbbind") && $("#wbbind").checked) body.bind_s = /^\d+$/.test($("#wbbinds").value) ? +$("#wbbinds").value : $("#wbbinds").value;
@@ -390,7 +404,7 @@
        <h3>Record</h3><label for="f-label">Label</label><input type="text" id="f-label" value="${esc(c.label || "")}" ${ro ? "readonly" : ""} style="width:100%">
        <label for="f-family">Aircraft family (recorded, never changes a rule)</label><select id="f-family" ${ro ? "disabled" : ""}>${["P-51", "F-35", "unknown"].map(x => `<option ${c.aircraft_family === x ? "selected" : ""}>${x}</option>`).join("")}</select>
        <label for="f-notes">Notes (never sent to firmware)</label><textarea id="f-notes" rows="2" style="width:100%" ${ro ? "readonly" : ""}>${esc(c.notes || "")}</textarea></div>
-      <div><div class="card"><h3>Derived view</h3><div id="cderived">${derivedKv(c.derived)}</div><div id="cerrs"></div><div id="conair" aria-live="polite"></div>
+      <div><div class="card"><h3>Derived view</h3><div id="cderived">${derivedKv(c.derived)}</div><div id="cerrs"></div><div id="cstage" aria-live="polite"></div>
        <p class="small mut">Derivation: ${esc(dv.rule || "milestone-e/reference")} (independent of the firmware code). The firmware's CFG readback is the authority on what actually ran.</p></div>
        <div class="card"><h3>Expected IDENT log record</h3><p class="small"><code id="cident">${dv.ident_record ? `${dv.ident_record.id},${dv.ident_record.crc},${dv.ident_record.hops}` : "—"}</code></p><p class="small mut">What the firmware's diagnostic logger must write at the restart that uses this candidate.</p></div>
        <div class="card"><h3>Revision</h3><p class="small">${!c.candidate_id ? "not saved yet" : c.revision ? `created ${esc(c.revision.created_utc)}${c.revision.supersedes ? ` · supersedes ${esc(c.revision.supersedes)}` : ""}` : "reference: RUNTIME_PARAMETER_INVENTORY.md §5"}</p></div></div></div><div id="cmsg"></div>`;
@@ -409,9 +423,9 @@
       if (r.derived) { const dd = r.derived; $("#cderived").innerHTML = derivedKv(dd); const ir = dd.ident_record; if (ir) $("#cident").textContent = `${ir.id},${ir.crc},${ir.hops}`;
         const rd = dd.rule_defaults || {}; const ph = { "overrides.crc": rd.crc, "overrides.row": rd.row, "overrides.order": rd.order, "overrides.hops": (rd.hops || []).join(",") };
         for (const [k, v] of Object.entries(ph)) { const el = doc.getElementById("f-" + k); if (el) el.placeholder = "derived " + v; } }
-      $("#conair").innerHTML = r.valid ? onairHtml(await onair(read())) : "";
+      $("#cstage").innerHTML = r.valid ? stageHtml(await stageCheck(read())) : "";
       return r; };
-    if (c.identity && c.identity.id) onair(c).then(o => { const el = $("#conair"); if (el && !el.innerHTML) el.innerHTML = onairHtml(o); });
+    if (c.identity && c.identity.id) stageCheck(c).then(o => { const el = $("#cstage"); if (el && !el.innerHTML) el.innerHTML = stageHtml(o); });
     if (!ro) $$("[data-path], #f-label, #f-family, #f-notes").forEach(x => x.addEventListener("input", () => { clearTimeout(t); t = setTimeout(check, 250); }));
     if (!ro) $$("input[type=checkbox][data-path]").forEach(x => x.addEventListener("change", check));
     if ($("#cdup")) $("#cdup").onclick = async () => { const r = await wb("candidates", "POST", { duplicate_of: c.candidate_id, label: (c.label || c.candidate_id) + " (copy)" });

@@ -112,10 +112,10 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
-    if p and p[0] in ("workbench", "campaign", "onair") and not APP.get("contributor"):
+    if p and p[0] in ("workbench", "campaign", "stage") and not APP.get("contributor"):
         import workbench_gui as WB                        # Concept D Experiment Workbench (Milestone E interface; preset campaigns)
-        if p[0] == "onair":                               # CF-24 on-air limits: host side, unaffected by which backend answers /workbench
-            return WB.onair_api(st.root, method, p[1:], body)
+        if p[0] == "stage":                               # capability and stage results: host side, whichever backend answers /workbench
+            return WB.stage_api(st.root, method, p[1:], body)
         if p[0] == "workbench":
             return WB.workbench_api(st.root, method, p[1:], body)
         if len(p) < 2:
@@ -941,6 +941,8 @@ def main():
     ap.add_argument("--root", default=os.environ.get("HDNG_COLLECTIONS") or default_root())
     ap.add_argument("--http-port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--stage-policy", default=os.environ.get("HDNG_STAGE_POLICY"),
+                    help="stage policy file (rc-lab-stage-policy/1), or 'example'; none: stage results are not checked")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--unit-host", default=None, help="locally built offline TX recording simulator (unit_host); optional")
     ap.add_argument("--contributor", action="store_true", help="the guided contributor recorder (built-in profile, receive-only)")
@@ -956,6 +958,8 @@ def main():
     APP["store"] = ST.Store(a.root)
     recover_interrupted_sessions(APP["store"])
     APP["unit_host"] = os.path.abspath(a.unit_host) if a.unit_host else None
+    import stage_policy                                   # the stage policy is data, given here; none means "not checked"
+    stage_policy.configure(a.stage_policy)
     srv = ThreadingHTTPServer(("127.0.0.1", a.http_port), Handler)
     url = "http://127.0.0.1:%d/" % a.http_port
     print("HOPDIAG-NG Collections %s  (receive-only, offline)\n  page:        %s\n  collections: %s\n  Ctrl+C stops the application." % (
