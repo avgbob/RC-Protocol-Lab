@@ -197,7 +197,11 @@ def case_RA01a_states_and_boundaries():
 
 def _sweep(kind, at_boundary=False):
     """Interrupt sweep inside the service calls that hand old output to the driver (state `three`, host reading):
-    every instruction from 60 before the first driver instruction to 60 after the last, every 10th elsewhere."""
+    every instruction from 60 before the first driver instruction to 60 after the last, every 10th elsewhere, up to the
+    end of the call.
+    The sweep checks its own aim: an interrupt asked for at instruction k is taken at k, or later only because k is
+    masked or inside an IT block. Until 03c8150 the DTR fall and rise shared one counter, so position k was taken near
+    k/2 and no DTR interrupt ever reached the driver; and up to 17 positions per call lay beyond its end."""
     rng = _driver_ranges()
     r, b = _old_session(); _pend(r, b, "three"); plan = []
     for c in range(14):
@@ -208,28 +212,38 @@ def _sweep(kind, at_boundary=False):
             return False
         b.deliver(); b.pending_irq.append((tr, lambda: None, "trace")); n = b.call("p51_service()"); b.pending_irq.clear(); r.collect()
         if hits:
+            last = n if kind == "reset" else n - 1               # DTR needs one more instruction for the rise
             dense = set(range(max(1, min(hits) - 60), max(hits) + 61))
-            plan.append((c, sorted(dense | set(range(1, n + 2, 10)))))
+            plan.append((c, sorted(k for k in dense | set(range(1, n + 2, 10)) if k <= last), set(hits)))
         if len(plan) >= 3: break
     check(plan, "no service call handed output to the driver (set-up)")
     r, b = _old_session(); _pend(r, b, "three"); done = 0; fails = []; fired = 0; total = 0
-    for c, positions in plan:
+    aim = {"in_driver_range": 0, "taken_on_a_driver_instruction": 0, "held_back_by_masking": 0}; missed = []
+    for c, positions, driver in plan:
         while done < c: b.deliver(); b.call("p51_service()"); r.collect(); done += 1
         b.deliver(); snap = snapshot(r)
         for k in positions:
             restore(r, snap); total += 1
-            st = {"n": 0}
-            def at(j, st=st):
+            got = {}
+            def at(j, got=got, k=k):                             # each predicate has its own counter
+                st = {"n": 0}
                 def pr(addr):
-                    st["n"] += 1; return st["n"] >= j
+                    st["n"] += 1
+                    if st["n"] == k and "held" not in got: got["held"] = bool(b.primask); got["it"] = bool(getattr(b, "it_left", 0))
+                    return st["n"] >= j
                 return pr
+            def taken(fn, got=got):
+                def act():
+                    got["at"] = b.count; return fn()              # instructions of this call executed when it is taken
+                return act
             if kind == "reset":
-                b.inject_reset_at_instr(k, f"reset@{c}.{k}"); b.call("p51_service()")
+                b.inject_reset_at_instr(k, f"reset@{c}.{k}")
+                _, act, label = b.pending_irq.pop(); b.pending_irq.append((at(k), taken(act), label)); b.call("p51_service()")
                 ok = len(b.fired) == 1; b.pending_irq.clear()
                 loaded, ring = b"", 0
                 r.run(1); b.enumerate(); b.line_state(True)
             else:
-                b.pending_irq.append((at(k), lambda: b._line_state_effect(False), "fall"))
+                b.pending_irq.append((at(k), taken(lambda: b._line_state_effect(False)), "fall"))
                 seen = {}
                 def rise(seen=seen):
                     seen["at"] = (b.loaded_packet(), b.ring_state()[0]); return b._line_state_effect(True)
@@ -238,14 +252,20 @@ def _sweep(kind, at_boundary=False):
                 loaded, ring = b.loaded_packet(), b.ring_state()[0]     # what the endpoint holds once the call ends
                 if at_boundary and ok: loaded, ring = seen["at"]        # RA01g: what it held when the boundary happened
             fired += ok
+            t = got.get("at", 0); aim["in_driver_range"] += k in driver; aim["taken_on_a_driver_instruction"] += t in driver
+            aim["held_back_by_masking"] += bool(t > k and got.get("held"))
+            if ok and not (t == k or (t > k and (got["held"] or t - k <= 4))): missed.append((c, k, t))
             hn = f"{(c << 20 | k) & 0xFFFFFFFF:08x}"
             echoed = _new_host(r, b, hn)
             bad = _judge(bytes(b.raw_all), loaded, ring, "reset" if kind == "reset" else "dtr", hn, echoed)
             if bad: fails.append({"call": c, "k": k, "violated": bad[:2]})
         restore(r, snap); b.call("p51_service()"); r.collect(); done += 1
     check(fired == total, "an injected interrupt did not fire", fired=fired, total=total)
-    check(not fails, f"{len(fails)} of {total} interrupt positions violate U-2", first=fails[:3])
-    return {"positions": total, "calls": [c for c, _ in plan]}
+    check(not missed, "an interrupt was not taken where the sweep asked for it", missed=len(missed), first=missed[:3])
+    check(aim["in_driver_range"] and (aim["taken_on_a_driver_instruction"] or aim["held_back_by_masking"]),
+          "the sweep never reached the driver hand-over", aim=aim)
+    check(not fails, f"{len(fails)} of {total} interrupt positions violate U-2", aim=aim, first=fails[:3])
+    return {"positions": total, "calls": [p[0] for p in plan], **aim}
 
 
 def _driver_ranges():
