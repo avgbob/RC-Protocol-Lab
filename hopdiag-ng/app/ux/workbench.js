@@ -1,0 +1,388 @@
+/* Concept D Experiment Workbench views for ui.html: #/workbench, #/candidates[/<id>], #/compare, #/campaign[/<collection>[/<run>]].
+ *
+ * Talks only to the documented interfaces:
+ *   /api/workbench/*  milestone-e/GUI_BACKEND_INTERFACE.md (rc-lab-candidate/1, rc-lab-capabilities/1, transaction object)
+ *   /api/campaign/*   radio-selected preset campaigns (hopdiag-ng/app/workbench_gui.py)
+ * Rules kept here:
+ *   - every response's `mode` is shown; nothing simulated is presented as hardware;
+ *   - "effective" only when the backend's transaction says so (CFG digest equals the independent derivation);
+ *     APPLIED alone is never shown as effective; refused / cancelled / unknown / mismatch are shown as such;
+ *   - authorizations are per run: confirmations unticked, lease empty, sentence typed, nothing remembered or prefilled;
+ *   - operator observations are the operator's statements, stored apart from firmware evidence;
+ *   - STOP CONTROL (header) is not RF off. */
+"use strict";
+(function (root) {
+  const doc = root.document;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = s => doc.querySelector(s), $$ = s => [...doc.querySelectorAll(s)];
+  const MODE_LABEL = { emulated: "Simulation: emulated firmware, no hardware", fixture: "Fixture data, no firmware" };
+  const CONFIRM = { P: "propellers removed", M: "motors disconnected", R: "aircraft restrained or unpowered", F: "transmitter failsafe checked" };   // p51ctl_link.CONFIRMATIONS
+  const OBS = { binding_confirmed: "Binding confirmed (aircraft indicates bound)", control_response: "Control response (name the surface or motor)",
+    no_response: "No response", aircraft_led: "Aircraft LED (describe)", note: "Note" };
+  const FIELD_KEY = { "identity.id": "id", "identity.a0": "a0", "overrides.crc": "crc", "overrides.row": "row", "overrides.order": "ord", "overrides.hops": "hop",
+    "bind.a1_count": "a1", "bind.grid": "grid", "bind.listen": "lis", "bind.cold_a1": "cold", "bind.reconnect": "rc" };
+  const REF_HOPS = d => d.overrides_in_effect.includes("hops") ? "(overridden)" : d.hops.join(",");
+  let ctx = null, W = { caps: null, state: null, cands: null, sel: null, stage: null, tx: null, validation: null, run: null, campaign: null };
+
+  async function wb(path, method = "GET", body) {
+    const r = await fetch("/api/workbench/" + path, { method, credentials: "same-origin", headers: ctx.authHeaders(), body: body ? JSON.stringify(body) : undefined });
+    let j; try { j = await r.json(); } catch (e) { j = { ok: false, error: { code: "BAD_ANSWER", message: "the backend did not answer with JSON" } }; }
+    if (j.error && typeof j.error === "string") j.error = { code: "ERROR", message: j.error };
+    if (r.status === 404 && !j.mode) j = { ok: false, error: { code: "BACKEND_UNAVAILABLE", message: "the Workbench backend is not available in this build" } };
+    return j;
+  }
+  const modeBadge = j => j && j.mode ? `<span class="st st-sim" data-wb-mode="${esc(j.mode)}">${esc(MODE_LABEL[j.mode] || j.mode)}</span>` : "";
+  const errBox = e => e ? `<div class="err" role="alert"><b>${esc(e.code)}</b>: ${esc(e.message)}${e.field ? ` (field <code>${esc(e.field)}</code>)` : ""}</div>` : "";
+  const learn = t => `<p class="note m-learn-only"><b>Learn:</b> ${t}</p>`;
+  const allCands = () => W.cands ? [...W.cands.references, ...W.cands.candidates] : [];
+  const cand = id => allCands().find(c => c.candidate_id === id);
+  const presetOf = c => c && c.immutable && c.origin && /^RX\d\d$/.test(c.origin.of || "") ? c.origin.of : null;
+  function applicability(c) {
+    const caps = W.caps;
+    if (!caps || !caps.instrument) return { ok: null, text: "open a control session to see what the firmware supports" };
+    if (caps.candidates && caps.candidates.supported) return { ok: true, text: "runtime candidate (firmware reports cv=1 and CFG)" };
+    if (presetOf(c)) return { ok: true, text: `reference preset ${presetOf(c)} only (no runtime candidates on ${caps.instrument.fw})` };
+    return { ok: false, text: `needs runtime candidates; ${caps.instrument.fw} offers reference presets only` };
+  }
+  async function loadBasics() {
+    const [caps, st, cands] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates")]);
+    W.caps = caps.ok ? caps : null; W.state = st.ok ? st : null; W.cands = cands.ok ? cands : { references: [], candidates: [] };
+    W.capsResp = caps; W.unavailable = !caps.ok && caps.error && caps.error.code === "BACKEND_UNAVAILABLE";
+    const btx = W.state && W.state.transaction;                    // the backend's transaction is the truth; the page never keeps an older one
+    if (btx && (!W.tx || W.tx.transaction_id !== btx.transaction_id || W.tx.final !== btx.final)) W.tx = btx;
+    if (W.state && !W.state.session_id) { W.tx = null; }
+    if (!W.sel) W.sel = (W.state && W.state.transaction && W.state.transaction.candidate_id) || "ref-RX00";
+    return caps;
+  }
+
+  /* ---------------------------------------------------------------- Workbench */
+  const STAGES = [["open", "Open session"], ["caps", "Capabilities"], ["candidate", "Candidate"], ["validate", "Validate"], ["arm", "Authorize"],
+    ["apply", "Apply"], ["readback", "Readback"], ["run", "Run"], ["record", "Evidence"], ["compare", "Compare"]];
+  function stageDone() {
+    const st = W.state || {}, tx = W.tx;
+    return { open: !!st.session_id, caps: !!(W.caps && W.caps.instrument), candidate: !!W.sel, validate: !!(W.validation && W.validation.valid),
+      arm: st.ownership === "computer" || !!(tx && tx.final), apply: !!(tx && tx.states && tx.states.some(s => s.state === "staged")),
+      readback: !!(tx && tx.final === "effective"), run: !!W.run && !!W.run.stopped, record: !!W.run && !!W.run.sealed, compare: false };
+  }
+  async function workbenchView() {
+    const caps = await loadBasics();
+    const done = stageDone(), blocked = { readback: W.tx && ["mismatch", "refused", "cancelled", "unknown"].includes(W.tx.final), apply: W.tx && W.tx.final === "refused" };
+    const cur = W.stage || (STAGES.find(([k]) => !done[k]) || ["compare"])[0];
+    const c = cand(W.sel);
+    ctx.main.innerHTML = `<div class="row"><h2 style="margin:0">Experiment Workbench</h2>${modeBadge(caps)}<span class="sp"></span>
+      <a class="btn sec" href="#/candidates">Candidates</a><a class="btn sec" href="#/compare">Compare</a><a class="btn sec" href="#/campaign">Preset campaigns</a></div>
+      ${W.unavailable ? `<div class="warn" role="note">The Milestone E Workbench backend is not available in this build. Radio-selected <a href="#/campaign">preset campaigns</a> work without it.</div>` : ""}
+      ${learn("Work left to right. A stage turns green only when the backend's answer proves it. The firmware's own readback decides whether a configuration is effective, never the request.")}
+      <ol class="wbpipe" aria-label="Experiment stages">${STAGES.map(([k, l], i) => `<li class="${done[k] ? "done" : ""} ${cur === k ? "cur" : ""} ${blocked[k] ? "blocked" : ""}"><button type="button" data-stage="${k}" aria-current="${cur === k ? "step" : "false"}"><span>${i + 1}</span>${l}<small>${done[k] ? "done" : blocked[k] ? "blocked" : ""}</small></button></li>`).join("")}</ol>
+      <div class="wbgrid"><div class="card wbq"><h3>Candidates</h3>${candList()}<p class="small mut">References RX00–RX09 are immutable; duplicate one to change it.</p></div>
+      <div>${stagePanel(cur, c)}<div class="card"><h3>Requested (host) vs reported (firmware)</h3>${reqRep(c)}</div>
+      <div class="card m-research-only"><h3>Transaction</h3>${txTimeline()}</div></div></div>`;
+    bindWorkbench();
+  }
+  function candList() {
+    return `<div role="listbox" aria-label="Candidates">${allCands().map(x => { const a = applicability(x);
+      return `<button type="button" role="option" class="wbc ${x.candidate_id === W.sel ? "sel" : ""}" aria-selected="${x.candidate_id === W.sel}" data-pick="${esc(x.candidate_id)}">
+       <b>${esc(x.candidate_id)}</b><span class="small">${esc(x.label || "")}</span><span class="small mut">${esc(x.identity.id)} · ${esc(x.derived ? x.derived.hops.join(",") : "")}</span>
+       <span class="st ${a.ok === true ? "st-ok" : a.ok === false ? "st-warn" : "st-idle"}">${a.ok === true ? "applicable" : a.ok === false ? "needs firmware" : "unknown"}</span></button>`; }).join("")}</div>`;
+  }
+  function stagePanel(k, c) {
+    const st = W.state || {}, caps = W.caps;
+    const P = (h, body) => `<div class="card" data-stage-panel="${k}"><h3>${h}</h3>${body}</div>`;
+    if (k === "open") return P("1 · Open a control session", `<p>Opening reads HELLO, CAPS, VERBS and CFG. It changes nothing on the module: the radio keeps ownership until you authorize a run.</p>
+      <div class="row"><label class="in"><input type="radio" name="wbmode" value="fixture" checked> Fixture data, no firmware</label>
+      <label class="in"><input type="radio" name="wbmode" value="emulated"> Simulation: emulated firmware, no hardware</label>
+      <label class="in" title="Disabled until hardware acceptance (403 HARDWARE_NOT_AUTHORIZED)"><input type="radio" name="wbmode" value="serial" disabled> Serial (hardware): not authorized</label></div>
+      <details class="m-research-only"><summary class="small">Fixture options (testing the interface)</summary><div class="row"><label>Firmware profile <select id="fxprof"><option value="e1">p51r2e1 (runtime candidates)</option><option value="c4">p51r2c4 (presets only)</option></select></label>
+      <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
+      <p><button type="button" id="wbopen">Open session</button></p><div id="wbmsg"></div>`);
+    if (k === "caps") return P("2 · What the firmware says it can do", caps && caps.instrument ? `<dl class="kv"><dt>Firmware</dt><dd>${esc(caps.instrument.fw)} · ${esc(caps.instrument.classification)}</dd>
+      <dt>Image hash</dt><dd>${caps.instrument.firmware_sha256 ? esc(caps.instrument.firmware_sha256) : "not known: the host cannot read it over USB; recorded only when you confirm which image was flashed"}</dd>
+      <dt>Control</dt><dd>protocol ${esc(caps.control.protocol)} · presets ${esc(caps.control.presets)} · lease ≤ ${esc(caps.control.lease_max_s)} s · commit at ${esc(caps.control.commit_point)}</dd>
+      <dt>Runtime candidates</dt><dd>${caps.candidates.supported ? `yes · fields ${esc(caps.candidates.fields.join(", "))} · readback ${esc(caps.candidates.readback)}` : "no: reference presets only"}</dd>
+      <dt>Observation</dt><dd>own TX log ${caps.observation.own_tx_log ? "yes (internal instrumentation)" : "no"} · independent receiver ${caps.observation.independent_rx ? "yes" : "no (none is required)"}</dd>
+      <dt>Supplementary</dt><dd>${caps.supplementary && caps.supplementary.length ? esc(caps.supplementary.map(x => x.fw || x.role).join(", ")) : "none connected (normal, complete)"}</dd></dl>
+      <p><button type="button" data-goto="candidate">Continue</button></p>` : `<p class="mut">Open a session first.</p>`);
+    if (k === "candidate") return P("3 · Candidate", c ? `<p><b>${esc(c.candidate_id)}</b> ${esc(c.label || "")} <a href="#/candidates/${esc(c.candidate_id)}">open in editor</a></p>${derivedKv(c.derived)}
+      <p class="small">${esc(applicability(c).text)}</p><p><button type="button" data-goto="validate">Use this candidate</button></p>` : "<p>Pick a candidate.</p>");
+    if (k === "validate") return P("4 · Validate (host side; nothing is sent)", `${W.validation ? (W.validation.valid ? `<p class="st st-ok">valid</p>${derivedKv(W.validation.derived)}` : W.validation.errors.map(e => errBox(e)).join("")) : ""}
+      <p class="small">${esc(applicability(c).text)}</p><p><button type="button" id="wbval">Validate</button></p>`);
+    if (k === "arm") return P("5 · Authorize computer control for this run", `<p>The radio owns the module until you arm. Arming needs Option 2 and autobind off at the radio, and the four physical confirmations below. They are verified by the backend and are not remembered.</p>
+      <p><button type="button" id="wbarm" ${st.session_id ? "" : "disabled"}>Review and authorize…</button> ${st.ownership === "computer" ? '<span class="st st-rf">armed for this run</span>' : ""}</p><div id="wbmsg"></div>`);
+    if (k === "apply") { const a = applicability(c); return P("6 · Apply", `<p>Apply stages the configuration. It takes effect only at the next protocol restart (the commit point). The answer below is what the backend proved, not what was asked for.</p>
+      <p><button type="button" id="wbapply" ${st.ownership === "computer" && a.ok ? "" : "disabled"}>Apply ${esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbmsg"></div>${W.tx ? finalBox(W.tx) : ""}`); }
+    if (k === "readback") return P("7 · Readback", W.tx ? finalBox(W.tx) + recoveryButtons(W.tx) : "<p class='mut'>Nothing applied yet.</p>");
+    if (k === "run") return P("8 · Run (aircraft off)", runPanel(c));
+    if (k === "record") return P("9 · Evidence", W.run && W.run.sealed ? `<p class="st st-ok">sealed</p><p>Run <code>${esc(W.run.run_id)}</code> · sha256 <code>${esc(W.run.sha256)}</code></p><p class="small">The run record holds the candidate, the transaction with its readback, the authorization sentence and your observations. It is written once.</p><p><a href="#/compare">Compare candidates</a></p>` : "<p class='mut'>Finish a run first.</p>");
+    return P("10 · Compare and choose the next candidate", `<p><a class="btn" href="#/compare">Open the comparison</a></p>`);
+  }
+  function derivedKv(d) {
+    if (!d) return "";
+    return `<dl class="kv"><dt>Flight address</dt><dd><code>${esc(d.address)}</code></dd><dt>Hop row · order</dt><dd>${esc(d.row)} · ${esc(d.order_name)}${d.overrides_in_effect.length ? ` <span class="st st-warn">override: ${esc(d.overrides_in_effect.join(", "))}</span>` : ""}</dd>
+      <dt>Channels</dt><dd><code>${esc(d.hops.join(", "))}</code></dd><dt>Expected digest</dt><dd><code>${esc(d.expected_digest)}</code></dd>
+      <dt class="m-research-only">Wire</dt><dd class="m-research-only"><code>${esc(d.wire.join(" · "))}</code></dd></dl>`;
+  }
+  const FINAL = { effective: ["st-ok", "EFFECTIVE: readback equals the independent derivation"], mismatch: ["st-bad", "READBACK MISMATCH"], refused: ["st-bad", "REFUSED by the firmware"],
+    cancelled: ["st-warn", "CANCELLED before the commit point"], unknown: ["st-warn", "UNKNOWN: no readback proves the configuration"] };
+  function finalBox(tx) {
+    const f = FINAL[tx.final] || ["st-idle", tx.final || "in progress"];
+    return `<p data-final="${esc(tx.final || "")}"><span class="st ${f[0]}">${esc(f[1])}</span></p>${tx.error ? errBox(tx.error) : ""}${tx.mismatch ? `<p>Fields that differ: <b>${esc(tx.mismatch.join(", "))}</b>. The run is blocked.</p>` : ""}`;
+  }
+  function recoveryButtons(tx) {
+    if (tx.final === "effective") return `<p><button type="button" data-goto="run">Continue to the run</button></p>`;
+    return `<p class="row"><button type="button" class="sec" id="wbrestore">Restore baseline (EdgeTX preset)</button><span class="small mut">or STOP CONTROL in the header. Read back again before believing any configuration.</span></p>`;
+  }
+  function reqRep(c) {
+    const d = c && c.derived, tx = W.tx, rb = tx && tx.readback, ex = tx && tx.expected;
+    const rows = [["Configuration (RXnn preset, CU runtime candidate)", c ? (presetOf(c) && !(W.caps && W.caps.candidates && W.caps.candidates.supported) ? presetOf(c) : "CU") : "—", rb ? rb.src : null],
+      ["Flight address", ex ? ex.address : d && d.address, rb && rb.address], ["Hops (traversal order)", (ex ? ex.hops : d && d.hops || []).join(","), rb && rb.hops && rb.hops.join(",")],
+      ["Row · order", d ? `${d.row} · ${d.order}` : "", rb ? `${rb.row} · ${rb.order}` : null], ["A1 count", c ? c.bind.a1_count : "", rb && rb.a1_count],
+      ["Effective digest", ex ? ex.digest : d && d.expected_digest, rb && rb.digest]];
+    const cell = (a, b) => b === null || b === undefined ? `<td class="un">not reported</td>` : `<td class="${String(a) === String(b) ? "eq" : "ne"}">${esc(b)} ${String(a) === String(b) ? "✔" : "✖ differs"}</td>`;
+    return `<table class="reqrep"><thead><tr><th scope="col">Field</th><th scope="col">Requested (host derivation)</th><th scope="col">Reported (firmware readback)</th></tr></thead><tbody>
+      ${rows.map(([k, a, b]) => `<tr><th scope="row">${k}</th><td><code>${esc(a)}</code></td>${cell(a, b)}</tr>`).join("")}</tbody></table>
+      <p class="small mut">Source of the reported column: ${rb ? `CFG readback, epoch ${esc(rb.fw_epoch)} ${modeBadge(W.state)}` : "nothing read back yet"}. An APPLIED reply alone is never shown as effective.</p>`;
+  }
+  function txTimeline() {
+    if (!W.tx) return "<p class='mut'>No transaction yet.</p>";
+    return `<ol class="small">${W.tx.states.map(s => `<li><b>${esc(s.state)}</b> · ${esc(s.basis)} <span class="mut">(${esc(s.host_ms)} ms)</span></li>`).join("")}</ol><p class="small">Final: <b>${esc(W.tx.final)}</b></p>`;
+  }
+  function runPanel(c) {
+    if (!(W.tx && W.tx.final === "effective")) return `<p class="mut">A run starts only from a read-back effective configuration.</p>`;
+    if (!W.run || W.run.stopped) {
+      return `<p>Type the authorization for <b>this run</b>. It is never filled in for you and never reused.</p>
+       <p class="small">Required sentence: <q id="wbsentence">${esc("I authorize this aircraft-off run of " + c.candidate_id)}</q></p>
+       <label for="wbauth">Authorization</label><input type="text" id="wbauth" autocomplete="off" spellcheck="false" style="width:100%">
+       <p><button type="button" id="wbstart">Start the run</button></p><div id="wbmsg"></div>`;
+    }
+    return `<p><span class="st st-rec">run ${esc(W.run.run_id)} active</span></p><div id="wbguide"></div>
+      <fieldset><legend>Your observations (your statements, stored apart from firmware evidence)</legend>
+      ${Object.entries(OBS).map(([k, l]) => `<label class="in"><input type="radio" name="wbobs" value="${k}"> ${esc(l)}</label>`).join("")}
+      <label for="wbobsval">Value or note</label><input type="text" id="wbobsval" style="width:100%"><p><button type="button" class="sec" id="wbobsadd">Record observation</button> <span id="wbobsn" class="small mut">${W.run.n || 0} recorded</span></p></fieldset>
+      <p><button type="button" id="wbstop">Finish run and seal evidence</button></p><div id="wbmsg"></div>`;
+  }
+  function armDialog() {
+    const d = ctx.dlg || $("#dlg");
+    d.innerHTML = `<h2 id="dlgt">Authorize computer control for this run</h2><p class="small">Nothing is ticked for you, the lease is not filled in, and nothing is remembered for the next run. Closing this dialog authorizes nothing.</p>
+      ${Object.entries(CONFIRM).map(([k, t]) => `<label class="in"><input type="checkbox" data-conf="${k}"> <b>${k}</b> ${esc(t)}</label>`).join("")}
+      <label for="wblease">Lease, seconds (1–120)</label><input type="number" id="wblease" min="1" max="120" value="">
+      <p class="small mut">STOP CONTROL in the header ends computer control at any time. It does not switch RF off: EdgeTX External RF off or radio power does.</p>
+      <p class="row"><button type="button" class="sec" id="wbarmno">Cancel</button><span class="sp"></span><button type="button" id="wbarmyes" disabled>Arm for this run</button></p><div id="wbarmmsg"></div>`;
+    const upd = () => { const ok = $$("[data-conf]").every(x => x.checked) && /^\d+$/.test($("#wblease").value) && +$("#wblease").value >= 1 && +$("#wblease").value <= 120; $("#wbarmyes").disabled = !ok; };
+    $$("[data-conf]").forEach(x => x.onchange = upd); $("#wblease").oninput = upd;
+    $("#wbarmno").onclick = () => d.close();
+    $("#wbarmyes").onclick = async () => { const conf = {}; $$("[data-conf]").forEach(x => conf[x.dataset.conf] = x.checked);
+      const r = await wb("session/arm", "POST", { confirmations: conf, lease_s: +$("#wblease").value });
+      if (!r.ok) { $("#wbarmmsg").innerHTML = errBox(r.error); return; }
+      d.close(); W.stage = "apply"; await refreshAll(); };
+    d.showModal();
+  }
+  async function refreshAll() { if (root.UPL.shell) root.UPL.shell.refresh(); await workbenchView(); }
+  function bindWorkbench() {
+    $$("[data-stage]").forEach(b => b.onclick = () => { W.stage = b.dataset.stage; workbenchView(); });
+    $$("[data-goto]").forEach(b => b.onclick = () => { W.stage = b.dataset.goto; workbenchView(); });
+    $$("[data-pick]").forEach(b => b.onclick = () => { W.sel = b.dataset.pick; W.validation = null; W.stage = "candidate"; workbenchView(); });
+    const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
+    on("#wbopen", async () => { const mode = ($("input[name=wbmode]:checked") || {}).value || "fixture";
+      const r = await wb("session/open", "POST", { mode, fixture_profile: $("#fxprof") ? $("#fxprof").value : "e1", fixture_scenario: $("#fxscen") ? $("#fxscen").value : "normal" });
+      if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.run = null; W.validation = null; W.stage = "caps"; await refreshAll(); });
+    on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
+    on("#wbarm", armDialog);
+    on("#wbapply", async () => { const b = $("#wbapply"); b.disabled = true; b.textContent = "Applying…";
+      const r = await wb("apply", "POST", { candidate_id: W.sel });
+      if (!r.ok && !r.final) { $("#wbmsg").innerHTML = errBox(r.error); b.disabled = false; return; }
+      W.tx = r; W.stage = "readback"; await refreshAll(); });
+    on("#wbrestore", async () => { const r = await wb("restore-baseline", "POST", {}); if (!r.ok) alertBox(r.error); W.tx = null; W.stage = "apply"; await refreshAll(); });
+    on("#wbstart", async () => { const r = await wb("experiment/start", "POST", { candidate_id: W.sel, definition_id: "aircraft-off-observation", authorization_text: $("#wbauth").value });
+      if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.run = { run_id: r.run_id, steps: r.steps, n: 0 }; await workbenchView(); });
+    on("#wbobsadd", async () => { const k = ($("input[name=wbobs]:checked") || {}).value; if (!k) { $("#wbobsn").textContent = "choose what you observed"; return; }
+      const r = await wb("experiment/observation", "POST", { run_id: W.run.run_id, step: "observe", kind: k, value: $("#wbobsval").value, note: $("#wbobsval").value });
+      if (!r.ok) { $("#wbobsn").textContent = r.error.message; return; } W.run.n = r.observations; $("#wbobsn").textContent = r.observations + " recorded"; $("#wbobsval").value = ""; });
+    on("#wbstop", async () => { const r = await wb("experiment/stop", "POST", { run_id: W.run.run_id }); if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; }
+      const ev = await wb("evidence/" + W.run.run_id); W.run.stopped = true; W.run.sealed = ev.ok; W.run.sha256 = ev.sha256; W.stage = "record"; await refreshAll(); });
+    const g = $("#wbguide"); if (g && root.UPL.guide) root.UPL.guide.card(g, observeInstr(), root.UPL.guide.txConfig("workbench"), {});
+  }
+  function alertBox(e) { const d = doc.createElement("div"); d.innerHTML = errBox(e); ctx.main.prepend(d.firstChild); }
+  function observeInstr() {
+    return { schema: root.UPL.instr.SCHEMA, source: { kind: "candidate-run", candidate: W.sel, run: W.run && W.run.run_id }, text: "Watch the aircraft. Record what you see.", kind: "sequence", stage: "act",
+      timing: { type: "none" }, headline: "Observe and record", settings: null, power: null, optional: false,
+      steps: ["Keep propellers off and the aircraft restrained.", "Watch the control surfaces and the motor indicator.", "Record each observation below; RF replies are never counted as binding."].map((t, i) => ({ n: i + 1, text: t, timing: { type: "none" }, safety: i === 0 })) };
+  }
+
+  /* ---------------------------------------------------------------- Candidates and editor */
+  async function candidatesView(id) {
+    const caps = await loadBasics();
+    if (id) return editorView(id);
+    ctx.main.innerHTML = `<div class="row"><h2 style="margin:0">Identity candidates</h2>${modeBadge(caps)}<span class="sp"></span><a class="btn sec" href="#/compare">Compare</a></div>
+      ${learn("A candidate is a complete configuration: an identity and the bind behaviour. Derived values (address CRC, hop row, order, channels) follow the published rule unless you override them explicitly.")}
+      <div class="card"><table><thead><tr><th scope="col">Candidate</th><th scope="col">Label</th><th scope="col">Identity</th><th scope="col">Address</th><th scope="col">Hops</th><th scope="col">Overrides</th><th scope="col">On this firmware</th></tr></thead><tbody>
+      ${allCands().map(c => { const a = applicability(c); return `<tr><td><a href="#/candidates/${esc(c.candidate_id)}">${esc(c.candidate_id)}</a>${c.immutable ? ' <span class="st st-idle">reference</span>' : ""}</td><td>${esc(c.label || "")}</td>
+       <td><code>${esc(c.identity.id)}</code></td><td><code>${esc(c.derived ? c.derived.address : "")}</code></td><td><code>${esc(c.derived ? c.derived.hops.join(",") : "")}</code></td>
+       <td>${c.derived && c.derived.overrides_in_effect.length ? esc(c.derived.overrides_in_effect.join(", ")) : "—"}</td><td><span class="st ${a.ok === true ? "st-ok" : a.ok === false ? "st-warn" : "st-idle"}">${esc(a.ok === true ? "applicable" : a.ok === false ? "needs firmware" : "open a session")}</span></td></tr>`; }).join("")}
+      </tbody></table></div>`;
+  }
+  function fieldSupport(path, c) {
+    const caps = W.caps;
+    if (!caps || !caps.instrument) return ["st-idle", "capability unknown (no session)"];
+    if (caps.candidates && caps.candidates.supported) return (caps.candidates.fields || []).includes(FIELD_KEY[path]) ? ["st-ok", "runtime"] : ["st-warn", "not in CAPS"];
+    return ["st-warn", presetOf(c) ? "preset only" : "needs cv=1"];
+  }
+  async function editorView(id) {
+    const c = cand(id); if (!c) { ctx.main.innerHTML = `<div class="err">No candidate ${esc(id)}.</div>`; return; }
+    const ro = !!c.immutable, ov = c.overrides || {}, b = c.bind, dv = c.derived || {};
+    const F = (path, label, input, help) => { const [cls, t] = fieldSupport(path, c); return `<div class="wbf" data-field="${path}"><label for="f-${path}">${label}<br><code class="small mut">${path} → SET ${FIELD_KEY[path] || ""}</code></label>
+      <div>${input}</div><div class="small"><span class="st ${cls}">${esc(t)}</span> ${help || ""}<div class="ferr" id="e-${path}"></div></div></div>`; };
+    const txt = (path, v, ph, w = 9) => `<input type="text" id="f-${path}" data-path="${path}" value="${esc(v ?? "")}" placeholder="${esc(ph || "")}" size="${w}" ${ro ? "readonly" : ""} autocomplete="off" spellcheck="false">`;
+    const chk = (path, v) => `<input type="checkbox" id="f-${path}" data-path="${path}" ${v ? "checked" : ""} ${ro ? "disabled" : ""}>`;
+    ctx.main.innerHTML = `<p class="small"><a href="#/candidates">Candidates</a> / ${esc(c.candidate_id)}</p>
+      <div class="row"><h2 style="margin:0">${esc(c.label || c.candidate_id)}</h2>${ro ? '<span class="st st-idle">reference · immutable</span>' : `<span class="st st-info">origin: ${esc((c.origin || {}).kind || "")} ${esc((c.origin || {}).of || "")}</span>`}${modeBadge(W.capsResp)}
+      <span class="sp"></span><button type="button" class="sec" id="cdup">Duplicate</button>${ro ? "" : '<button type="button" id="csave">Save as new revision</button>'}<a class="btn sec" href="#/workbench" id="cuse">Use in Workbench</a></div>
+      <div class="wbedit"><div class="card"><h3>Identity</h3>
+       ${F("identity.id", "Identity (3 bytes)", txt("identity.id", c.identity.id, "e.g. 090013", 8), "six hex digits")}
+       ${F("identity.a0", "Address byte 0", txt("identity.a0", c.identity.a0 || "55", "55", 4), "default 55")}
+       <h3>Derived values and explicit overrides</h3><p class="small mut">Leave an override empty to use the derived value. An override is reported as an override everywhere.</p>
+       ${F("overrides.crc", "Address CRC", txt("overrides.crc", ov.crc, "derived " + (dv.derived_crc || ""), 4), "CRC-8/0x07 over a0 + id")}
+       ${F("overrides.row", "Hop row", txt("overrides.row", ov.row, "derived " + (dv.derived_row ?? ""), 4), "0–4; derived = selector mod 5")}
+       ${F("overrides.order", "Traversal order", txt("overrides.order", ov.order, "derived " + (dv.derived_order ?? ""), 4), "0–3; derived = selector & 3")}
+       ${F("overrides.hops", "Explicit hop channels", txt("overrides.hops", ov.hops ? ov.hops.join(",") : "", "derived " + (dv.hops ? dv.hops.join(",") : ""), 16), "four distinct channels 0–83, in traversal order; replaces row and order")}
+       <h3>Bind behaviour</h3>
+       ${F("bind.a1_count", "A1 count", txt("bind.a1_count", b.a1_count, "", 4), "0–40; 0 only with reconnect")}
+       ${F("bind.grid", "Stock grid", chk("bind.grid", b.grid), "2 extra A0 after the ACK and A1 on the A0 grid")}
+       ${F("bind.listen", "Confirmation listen", chk("bind.listen", b.listen), "700 µs; not with cold A1")}
+       ${F("bind.cold_a1", "Cold A1", chk("bind.cold_a1", b.cold_a1), "power-down after each A1")}
+       ${F("bind.reconnect", "Reconnect only", chk("bind.reconnect", b.reconnect), "flight without bind; excludes grid, listen, cold")}
+       <h3>Record</h3><label for="f-label">Label</label><input type="text" id="f-label" value="${esc(c.label || "")}" ${ro ? "readonly" : ""} style="width:100%">
+       <label for="f-family">Aircraft family (recorded, never changes a rule)</label><select id="f-family" ${ro ? "disabled" : ""}>${["P-51", "F-35", "unknown"].map(x => `<option ${c.aircraft_family === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+       <label for="f-notes">Notes (never sent to firmware)</label><textarea id="f-notes" rows="2" style="width:100%" ${ro ? "readonly" : ""}>${esc(c.notes || "")}</textarea></div>
+      <div><div class="card"><h3>Derived view</h3><div id="cderived">${derivedKv(c.derived)}</div><div id="cerrs"></div>
+       <p class="small mut">Derivation: ${esc(dv.rule || "milestone-e/reference")} (independent of the firmware code). The firmware's CFG readback is the authority on what actually ran.</p></div>
+       <div class="card"><h3>Expected IDENT log record</h3><p class="small"><code id="cident">${dv.ident_record ? `${dv.ident_record.id},${dv.ident_record.crc},${dv.ident_record.hops}` : "—"}</code></p><p class="small mut">What the firmware's diagnostic logger must write at the restart that uses this candidate.</p></div>
+       <div class="card"><h3>Revision</h3><p class="small">${c.revision ? `created ${esc(c.revision.created_utc)}${c.revision.supersedes ? ` · supersedes ${esc(c.revision.supersedes)}` : ""}` : "reference: RUNTIME_PARAMETER_INVENTORY.md §5"}</p></div></div></div><div id="cmsg"></div>`;
+    const read = () => { const g = p => doc.getElementById("f-" + p); const num = v => v.trim() === "" ? null : (/^\d+$/.test(v.trim()) ? +v.trim() : v.trim());
+      return { format: "rc-lab-candidate/1", candidate_id: ro ? c.candidate_id : c.candidate_id, label: g("label").value, protocol: c.protocol || "sgf22-f35", aircraft_family: g("family").value,
+        origin: c.origin, immutable: false, identity: { id: g("identity.id").value.trim().toUpperCase(), a0: (g("identity.a0").value.trim() || "55").toUpperCase() },
+        overrides: { crc: g("overrides.crc").value.trim() ? g("overrides.crc").value.trim().toUpperCase() : null, row: num(g("overrides.row").value), order: num(g("overrides.order").value),
+          hops: g("overrides.hops").value.trim() ? g("overrides.hops").value.split(/[,\s]+/).filter(Boolean).map(x => /^\d+$/.test(x) ? +x : x) : null },
+        bind: { a1_count: num(g("bind.a1_count").value), grid: g("bind.grid").checked, listen: g("bind.listen").checked, cold_a1: g("bind.cold_a1").checked, reconnect: g("bind.reconnect").checked },
+        notes: g("notes").value }; };
+    let t = null;
+    const check = async () => { const r = await wb("validate", "POST", { candidate: read() }); $$(".ferr").forEach(x => x.textContent = ""); $$(".wbf").forEach(x => x.classList.remove("bad"));
+      if (!r.ok && r.error) { $("#cerrs").innerHTML = errBox(r.error); return r; }
+      $("#cerrs").innerHTML = r.valid ? '<p class="st st-ok">valid</p>' : r.errors.map(e => errBox(e)).join("");
+      for (const e of r.errors || []) { const el = doc.getElementById("e-" + e.field); if (el) { el.textContent = e.code + ": " + e.message; el.closest(".wbf").classList.add("bad"); } }
+      if (r.derived) { const dd = r.derived; $("#cderived").innerHTML = derivedKv(dd); const ir = dd.ident_record; if (ir) $("#cident").textContent = `${ir.id},${ir.crc},${ir.hops}`;
+        const ph = { "overrides.crc": dd.derived_crc, "overrides.row": dd.derived_row, "overrides.order": dd.derived_order, "overrides.hops": REF_HOPS(dd) };
+        for (const [k, v] of Object.entries(ph)) { const el = doc.getElementById("f-" + k); if (el) el.placeholder = "derived " + v; } }
+      return r; };
+    if (!ro) $$("[data-path], #f-label, #f-family, #f-notes").forEach(x => x.addEventListener("input", () => { clearTimeout(t); t = setTimeout(check, 250); }));
+    if (!ro) $$("input[type=checkbox][data-path]").forEach(x => x.addEventListener("change", check));
+    $("#cdup").onclick = async () => { const r = await wb("candidates", "POST", { duplicate_of: c.candidate_id, label: (c.label || c.candidate_id) + " (copy)" });
+      if (!r.ok) { $("#cmsg").innerHTML = errBox(r.error); return; } W.cands = null; ctx.go("#/candidates/" + r.candidate_id); };
+    const sv = $("#csave"); if (sv) sv.onclick = async () => { const v = await check(); if (!v.valid) return;
+      const r = await wb("candidates", "POST", { candidate: read() }); if (!r.ok) { $("#cmsg").innerHTML = errBox(r.error); return; } ctx.go("#/candidates/" + r.candidate_id); };
+    $("#cuse").onclick = () => { W.sel = c.candidate_id; W.validation = null; W.stage = "candidate"; };
+  }
+
+  /* ---------------------------------------------------------------- Compare */
+  async function compareView() {
+    await loadBasics();
+    const q = new URLSearchParams((location.hash.split("?")[1]) || "");
+    let ids = (q.get("ids") || "").split(",").filter(cand);
+    if (!ids.length) ids = ["ref-RX00", "ref-RX01", "ref-RX04", ...W.cands.candidates.slice(-1).map(c => c.candidate_id)].filter(cand).slice(0, 4);
+    const cs = ids.map(cand), runs = await wb("runs");
+    const rows = [["Identity", c => c.identity.id], ["a0", c => c.identity.a0 || "55"], ["Address", c => c.derived && c.derived.address], ["Hop row · order", c => c.derived && `${c.derived.row} · ${c.derived.order_name}`],
+      ["Channels", c => c.derived && c.derived.hops.join(",")], ["Overrides", c => c.derived && (c.derived.overrides_in_effect.join(", ") || "none")], ["A1 count", c => c.bind.a1_count],
+      ["Grid", c => c.bind.grid ? "yes" : "no"], ["Listen", c => c.bind.listen ? "yes" : "no"], ["Cold A1", c => c.bind.cold_a1 ? "yes" : "no"], ["Reconnect only", c => c.bind.reconnect ? "yes" : "no"],
+      ["Expected digest", c => c.derived && c.derived.expected_digest], ["On this firmware", c => applicability(c).ok === true ? "applicable" : applicability(c).ok === false ? "needs firmware" : "unknown"]];
+    const rr = (runs.runs || []);
+    ctx.main.innerHTML = `<div class="row"><h2 style="margin:0">Compare candidates</h2>${modeBadge(runs)}</div>
+      <p class="small">Differences are highlighted. Outcomes keep every observation; there is no pass/fail column.</p>
+      <div class="card"><label for="cmpadd">Add a candidate</label><div class="row"><select id="cmpadd">${allCands().map(c => `<option value="${esc(c.candidate_id)}">${esc(c.candidate_id)} · ${esc(c.label || "")}</option>`).join("")}</select>
+      <button type="button" class="sec" id="cmpgo">Add</button><button type="button" class="sec" id="cmpclr">Clear</button></div></div>
+      <div class="card" style="overflow-x:auto"><table class="cmp"><thead><tr><th scope="col">Field</th>${cs.map(c => `<th scope="col"><a href="#/candidates/${esc(c.candidate_id)}">${esc(c.candidate_id)}</a><br><span class="small mut">${esc(c.label || "")}</span></th>`).join("")}</tr></thead><tbody>
+      ${rows.map(([k, f]) => { const v = cs.map(c => String(f(c) ?? "")); const diff = new Set(v).size > 1; return `<tr><th scope="row">${k}</th>${v.map(x => `<td class="${diff ? "diff" : ""}"><code>${esc(x)}</code></td>`).join("")}</tr>`; }).join("")}
+      <tr><th scope="row">Runs (Workbench)</th>${cs.map(c => `<td>${rr.filter(r => r.candidate_id === c.candidate_id).map(r => `<span class="st ${r.final === "effective" ? "st-ok" : "st-warn"}">${esc(r.run_id.slice(-10))}: ${esc(r.final)} · ${r.observations} obs</span>`).join(" ") || '<span class="small mut">not run</span>'}</td>`).join("")}</tr>
+      </tbody></table></div><p class="small mut">Radio-selected preset runs are compared on the <a href="#/campaign">Preset campaigns</a> page of each collection.</p>`;
+    $("#cmpgo").onclick = () => { const n = [...new Set([...ids, $("#cmpadd").value])].slice(-6); ctx.go("#/compare?ids=" + n.join(",")); };
+    $("#cmpclr").onclick = () => ctx.go("#/compare?ids=" + ($("#cmpadd").value));
+  }
+
+  /* ---------------------------------------------------------------- Radio-selected preset campaigns */
+  async function campaignView(cid, runId) {
+    if (!cid) {
+      const { collections } = await ctx.api("collections");
+      ctx.main.innerHTML = `<h2>Preset campaigns</h2><p>A radio-selected campaign tests the ten reference presets with <b>one module</b> and the R2 diagnostic image: you select each preset at the radio (EdgeTX receiver number), record read-only, and the application checks the firmware's IDENT record against the reference derivation.</p>
+        <p class="note">An intermediate capability. Runtime identity candidates (Milestone E) replace it: they need no receiver-number changes and allow any identity.</p>
+        <div class="card"><h3>Choose the collection</h3>${collections.length ? `<ul>${collections.map(c => `<li><a href="#/campaign/${esc(c.id)}">${esc(c.name)}</a> <span class="small mut">${c.sessions} session(s)</span></li>`).join("")}</ul>` : '<p>No collection yet. <a href="#/">Create one</a> first.</p>'}</div>`;
+      return;
+    }
+    if (runId) return campaignRunView(cid, runId);
+    const [cp, col] = await Promise.all([ctx.api(`campaign/${encodeURIComponent(cid)}`), ctx.api("collections/" + encodeURIComponent(cid))]);
+    W.campaign = cp;
+    const refs = cp.references, items = cp.queue.items, active = items.findIndex(x => x.status === "active") >= 0 ? items.findIndex(x => x.status === "active") : items.findIndex(x => x.status === "queued");
+    const act = active >= 0 ? refs.find(r => r.candidate_id === items[active].candidate_id) : null;
+    const withRaw = (col.sessions || []).filter(s => /replay|p51|record/i.test(String(s.mode)) || true);
+    ctx.main.innerHTML = `<p class="small"><a href="#/campaign">Preset campaigns</a> / ${esc(col.name)}</p>
+      <div class="row"><h2 style="margin:0">${esc(col.name)}: preset campaign</h2><span class="st st-ok">read-only recording · one module</span></div>
+      <div class="wbgrid"><div class="card wbq"><h3>Queue</h3>${items.length ? `<ol class="cq">${items.map((it, i) => { const r = refs.find(x => x.candidate_id === it.candidate_id);
+        return `<li class="${i === active ? "sel" : ""}"><b>${esc(it.candidate_id)}</b> <span class="small">${esc(r ? r.label : "")}</span><br><span class="st ${({ recorded: "st-ok", active: "st-info", queued: "st-idle", paused: "st-warn", skipped: "st-idle" })[it.status] || "st-idle"}">${esc(it.status)}</span>
+        ${(it.runs || []).map(x => `<a class="small" href="#/campaign/${esc(cid)}/${esc(x)}">${esc(x)}</a>`).join(" ")}
+        <span class="row small"><button type="button" class="sec" data-q="status" data-i="${i}" data-s="${it.status === "paused" ? "queued" : "paused"}">${it.status === "paused" ? "Resume" : "Pause"}</button><button type="button" class="sec" data-q="status" data-i="${i}" data-s="skipped">Skip</button><button type="button" class="sec" data-q="status" data-i="${i}" data-s="queued">Retry</button><button type="button" class="sec" data-q="move" data-i="${i}" data-to="${i - 1}" aria-label="Move up">↑</button><button type="button" class="sec" data-q="remove" data-i="${i}">Remove</button></span></li>`; }).join("")}</ol>` : "<p class='mut'>Empty. Add presets below.</p>"}
+        <label for="cqadd">Add a reference preset</label><div class="row"><select id="cqadd">${refs.map(r => `<option value="${esc(r.candidate_id)}">${esc(r.label)}</option>`).join("")}</select><button type="button" id="cqaddb">Add</button></div>
+        <p class="small mut">History is kept; nothing is deleted from recorded runs.</p></div>
+      <div>${act ? `<div class="card"><h3>Next: ${esc(act.candidate_id)}</h3><div id="cqguide"></div>
+        <p class="small">Record with the <a href="/p51">P51 R2 workflow</a> read-only recorder (receiver number ${esc(act.origin.of.slice(2))}, the exact confirmation is asked there), or import a preserved capture there for an offline check.</p></div>` : ""}
+       <div class="card"><h3>Associate a recorded session</h3><p class="small">The application reads the session's diagnostic log, compares every IDENT record with the reference derivation, and seals a run record. It opens no port.</p>
+        <div class="row"><label>Preset <select id="cqref">${refs.map(r => `<option value="${esc(r.candidate_id)}" ${act && r.candidate_id === act.candidate_id ? "selected" : ""}>${esc(r.candidate_id)}</option>`).join("")}</select></label>
+        <label>Session <select id="cqsess">${withRaw.map(s => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.mode)}</option>`).join("")}</select></label><button type="button" id="cqlink" ${withRaw.length ? "" : "disabled"}>Verify and record</button></div><div id="cqmsg"></div></div>
+       <div class="card"><h3>Runs</h3>${cp.runs.length ? `<table><thead><tr><th scope="col">Run</th><th scope="col">Preset</th><th scope="col">Identity check</th><th scope="col">p51_decide verdicts</th><th scope="col">Session</th></tr></thead><tbody>
+        ${cp.runs.map(r => `<tr><td><a href="#/campaign/${esc(cid)}/${esc(r.run_id)}">${esc(r.run_id)}</a></td><td>${esc(r.candidate_id)}</td><td><span class="st ${r.identity === "verified" ? "st-ok" : r.identity === "mismatch" ? "st-bad" : "st-warn"}">${esc(r.identity)}</span></td>
+        <td class="small">${esc(r.verdicts.join(", ") || "—")}</td><td class="small">${esc(r.session)}</td></tr>`).join("")}</tbody></table>` : "<p class='mut'>No runs yet.</p>"}</div></div></div>`;
+    $$("[data-q]").forEach(b => b.onclick = async () => { const body = { action: b.dataset.q, index: +b.dataset.i }; if (b.dataset.s) body.status = b.dataset.s; if (b.dataset.to) body.to = +b.dataset.to;
+      await ctx.api(`campaign/${encodeURIComponent(cid)}/queue`, "POST", body); campaignView(cid); });
+    $("#cqaddb").onclick = async () => { await ctx.api(`campaign/${encodeURIComponent(cid)}/queue`, "POST", { action: "add", candidate_id: $("#cqadd").value }); campaignView(cid); };
+    const lk = $("#cqlink"); if (lk) lk.onclick = async () => { try { const r = await ctx.api(`campaign/${encodeURIComponent(cid)}/runs`, "POST", { candidate_id: $("#cqref").value, session_id: $("#cqsess").value }); ctx.go(`#/campaign/${cid}/${r.run.run_id}`); }
+      catch (e) { $("#cqmsg").innerHTML = `<div class="err" role="alert">${esc(e.message)}</div>`; } };
+    const g = $("#cqguide"); if (g && act && root.UPL.guide) root.UPL.guide.card(g, radioInstr(act), root.UPL.guide.txConfig(cid), {});
+  }
+  function radioInstr(ref) {
+    const n = ref.origin.of.slice(2), where = "EdgeTX · Model setup · External RF (MULTI)";
+    return { schema: root.UPL.instr.SCHEMA, source: { kind: "candidate-run", candidate: ref.candidate_id, stage: "radio-select" }, text: `Select receiver number ${n} at the radio, record read-only, bind if this is a bind test.`,
+      kind: "sequence", stage: "plan", timing: { type: "none" }, headline: `${ref.origin.of} · select at the radio`, power: null, optional: false,
+      settings: [{ label: "Receiver number (RX)", value: n, where }, { label: "Option", value: "0 (logging on)", where }, { label: "Autobind", value: "off", where }],
+      steps: ["Remove the propellers and disconnect the motors.", `Set the receiver number to ${n}.`, "Start the read-only recording on the P51 page.", ref.bind.reconnect ? "Do not press Bind: this preset tests flight without a bind." : "Press Bind on the radio, then power the aircraft.", "Stop the recording, then associate the session here."]
+        .map((t, i) => ({ n: i + 1, text: t, timing: { type: "none" }, safety: i === 0 })) };
+  }
+  async function campaignRunView(cid, runId) {
+    const r = await ctx.api(`campaign/${encodeURIComponent(cid)}/runs/${encodeURIComponent(runId)}`), run = r.run, ic = run.identity_check;
+    const exps = run.analysis.experiments || [];
+    ctx.main.innerHTML = `<p class="small"><a href="#/campaign">Preset campaigns</a> / <a href="#/campaign/${esc(cid)}">${esc(cid)}</a> / ${esc(runId)}</p>
+      <div class="row"><h2 style="margin:0">Run ${esc(runId)} · ${esc(run.candidate.candidate_id)}</h2><span class="st ${r.intact ? "st-ok" : "st-bad"}">${r.intact ? "record intact" : "RECORD ALTERED"}</span><span class="st st-ok">radio-selected · one module</span></div>
+      <div class="wbgrid2"><div class="card"><h3>Identity check (firmware diagnostic log)</h3><p><span class="st ${ic.verdict === "verified" ? "st-ok" : ic.verdict === "mismatch" ? "st-bad" : "st-warn"}" data-identity="${esc(ic.verdict)}">${esc(ic.verdict)}</span> ${esc(ic.basis)}</p>
+        <table class="reqrep"><thead><tr><th scope="col">IDENT record</th><th scope="col">EPOCH (receiver number)</th><th scope="col">Identity</th><th scope="col">CRC</th><th scope="col">Hops</th></tr></thead><tbody>
+        <tr><th scope="row">expected</th><td>RX${esc(String(ic.expected.rx).padStart(2, "0"))}</td><td><code>${esc(ic.expected.id)}</code></td><td><code>${esc(ic.expected.crc)}</code></td><td><code>${esc(ic.expected.hops.join(","))}</code></td></tr>
+        ${ic.idents.map(i => `<tr><th scope="row">seq ${esc(i.seq)}</th><td>${i.epoch ? "RX" + String(i.epoch.rx).padStart(2, "0") + " (e " + esc(i.epoch.epoch) + ")" : "—"}</td><td class="${i.match ? "eq" : "ne"}"><code>${esc(i.observed.id)}</code></td><td class="${i.match ? "eq" : "ne"}"><code>${esc(i.observed.crc)}</code></td><td class="${i.match ? "eq" : "ne"}"><code>${esc(i.observed.hops.join(","))}</code></td></tr>`).join("")}</tbody></table>
+        <p class="small mut">${esc(ic.source)}. Rule: ${esc(ic.rule)}.</p></div>
+      <div class="card"><h3>Analysis (p51_decide)</h3>${exps.length ? exps.map(e => `<p><b>RX${esc(String(e.rx).padStart(2, "0"))}</b> <code>${esc(e.verdict)}</code></p>${(e.cannot_conclude || []).length ? `<p class="small"><b>Does not establish:</b></p><ul class="small">${e.cannot_conclude.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`).join("") : `<p class="mut">${esc(run.analysis.error || "no experiment epochs in this recording")}</p>`}
+        <p class="small">RF activity, TX_DS, an ACK or a receiver reply alone never count as binding.</p></div></div>
+      <div class="wbgrid2"><div class="card"><h3>Your observations</h3>${r.observations.length ? `<ul>${r.observations.map(o => `<li><b>${esc(OBS[o.kind] || o.kind)}</b> ${esc(o.value)} <span class="small mut">${esc(o.utc)}</span></li>`).join("")}</ul>` : "<p class='mut'>None recorded.</p>"}
+        <fieldset><legend>Add an observation (your statement)</legend>${Object.entries(OBS).map(([k, l]) => `<label class="in"><input type="radio" name="cobs" value="${k}"> ${esc(l)}</label>`).join("")}
+        <input type="text" id="cobsv" style="width:100%" aria-label="Value or note"><p><button type="button" class="sec" id="cobsb">Record observation</button></p></fieldset></div>
+      <div class="card"><h3>Evidence</h3><dl class="kv"><dt>Run record</dt><dd><code>${esc(r.sha256.slice(0, 16))}…</code> (sealed ${esc(r.sealed_sha256.slice(0, 16))}…)</dd><dt>Raw capture</dt><dd>${esc(run.raw.path)} · <code>${esc(run.raw.sha256.slice(0, 16))}…</code> · ${esc(run.raw.bytes)} B</dd>
+        <dt>Candidate</dt><dd>${esc(run.candidate.candidate_id)} · <code>${esc(run.candidate_sha256.slice(0, 16))}…</code></dd><dt>Analysis version</dt><dd>${esc(run.analysis_version.module)} · <code>${esc(run.analysis_version.sha256.slice(0, 12))}…</code></dd>
+        <dt>Transmitter (BR-1)</dt><dd>${run.transmitter && run.transmitter.config ? esc(Object.entries(run.transmitter.config).filter(([, v]) => v && typeof v !== "object").map(([k, v]) => k + " " + v).join(" · ")) : "not recorded for this collection"}</dd>
+        <dt>Session</dt><dd><a href="#/c/${esc(cid)}/s/${esc(run.session)}">${esc(run.session)}</a> (${esc(run.session_mode)})</dd></dl>
+        <p class="small"><b>Limitations:</b></p><ul class="small">${run.limitations.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+    $("#cobsb").onclick = async () => { const k = ($("input[name=cobs]:checked") || {}).value; if (!k) return;
+      await ctx.api(`campaign/${encodeURIComponent(cid)}/runs/${encodeURIComponent(runId)}/observation`, "POST", { kind: k, value: $("#cobsv").value }); campaignRunView(cid, runId); };
+  }
+
+  async function view(h, c) {
+    ctx = c;
+    if (h[0] === "workbench") return workbenchView();
+    if (h[0] === "candidates") return candidatesView(h[1]);
+    if (h[0] === "compare") return compareView();
+    if (h[0] === "campaign") return campaignView(h[1], h[2]);
+  }
+  root.UPL = root.UPL || {};
+  root.UPL.wb = { view, ROUTES: ["workbench", "candidates", "compare", "campaign"], _state: W };
+})(window);

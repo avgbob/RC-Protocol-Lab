@@ -112,6 +112,13 @@ def _slim(h):
 def api(method, path, q, body):
     st = APP["store"]
     p = [x for x in path.split("/") if x][1:]            # after /api
+    if p and p[0] in ("workbench", "campaign") and not APP.get("contributor"):
+        import workbench_gui as WB                        # Concept D Experiment Workbench (Milestone E interface; preset campaigns)
+        if p[0] == "workbench":
+            return WB.workbench_api(st.root, method, p[1:], body)
+        if len(p) < 2:
+            raise ApiError("collection required")
+        return WB.campaign_api(st, method, p[1], p[2:], body)
     if p and p[0] == "control-simulator" and not APP.get("contributor"):
         import control_sim_job as CS
         if p == ["control-simulator", "start"] and method == "POST":

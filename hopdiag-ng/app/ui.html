@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HOPDIAG-NG Collections</title>
-<link rel="stylesheet" href="/ux/tokens.css"><link rel="stylesheet" href="/ux/app.css"></head><body>
+<link rel="stylesheet" href="/ux/tokens.css"><link rel="stylesheet" href="/ux/app.css"><link rel="stylesheet" href="/ux/shell.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="appbar">
  <b class="brand">HOPDIAG-NG Collections</b>
@@ -13,7 +13,7 @@
 </header>
 <main id="main" tabindex="-1"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
-<script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script>
+<script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script><script src="/ux/shell.js"></script><script src="/ux/workbench.js"></script>
 <script>
 "use strict";
 const TOKEN="__TOKEN__";const AUTH="__AUTH__";const HOSTED=("__HOSTED__"==="1");const $=s=>document.querySelector(s);const main=$("#main");let ST=null,timer=null,CSRF="";
@@ -41,9 +41,10 @@ window.addEventListener("hashchange",route);
 async function route(){clearInterval(timer);timer=null;try{ST=await api("state");}catch(e){main.innerHTML=`<div class="err" role="alert">The application is not answering. Start it again (see the user guide), then reload this page.</div>`;return;}
  $("#runlink").hidden=!ST.running;const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
  if(HOSTED && !h.length){go("#/acquire");return;}
- const navKey=["caps","hw","acquire","analyze"].includes(h[0])?h[0]:"";document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ if(h[0])h[0]=h[0].split("?")[0];
+ const navKey=["caps","hw","acquire","analyze","workbench","candidates","compare","campaign"].includes(h[0])?h[0]:"";document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  if(h[0]!=="run"&&FOCUS&&FOCUS.open)FOCUS.hide();
- try{if(!h.length)await home();else if(h[0]==="acquire")await acquireView();else if(h[0]==="analyze")await hopdiagAnalyze();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);
+ try{if(!h.length)await home();else if(h[0]==="acquire")await acquireView();else if(h[0]==="analyze")await hopdiagAnalyze();else if(h[0]==="caps")caps();else if(h[0]==="hw")hwView();else if(h[0]==="run")await runView();else if(h[0]==="experiment")await experimentView(h[1]);else if(UPL.wb&&UPL.wb.ROUTES.includes(h[0]))await UPL.wb.view(h,{main,api,authHeaders,go,fail,dlg:$("#dlg")});
   else if(h[0]==="c"&&h[2]==="s"){await sessionView(h[1],h[3]);sectIndex();}else if(h[0]==="c")await collView(h[1]);else await home();}catch(e){main.innerHTML="";fail(e);}
  main.focus({preventScroll:true});}
 /* ---------------------------------------------------------------- hardware check */
@@ -620,5 +621,6 @@ async function capDialog(cid,sid,aid){const c=await api(`collections/${cid}/sess
   <table><thead><tr><th scope="col">Byte</th><th scope="col">${esc(r.a)}</th><th scope="col">${esc(r.b)}</th><th scope="col">Difference</th></tr></thead><tbody>${r.bytes.map(x=>`<tr><td>${x.byte}</td><td><code>${x.a.join(" ")}</code>${x.a_values>4?" …":""} <span class="mut small">(${x.a_values})</span></td><td><code>${x.b.join(" ")}</code>${x.b_values>4?" …":""} <span class="mut small">(${x.b_values})</span></td><td>${x.kind==="same constant"?'<span class="mut">same constant</span>':"<b>"+esc(x.kind)+"</b>"}</td></tr>`).join("")||'<tr><td colspan="4" class="mut">No frames to compare.</td></tr>'}</tbody></table>`;}catch(e){$("#cmpo").innerHTML=`<div class="err" role="alert">${esc(e.message)}</div>`;}};
  d.showModal();$("#dc").onclick=()=>d.close();$("#dc").focus();}
 setInterval(async()=>{if(timer||(HOSTED&&AUTH==="local"&&!CSRF))return;try{const s=await api("state");$("#runlink").hidden=!s.running;}catch(e){}},4000);
+UPL.shell.init({api, page: "app", ready: () => !(HOSTED && AUTH === "local" && !CSRF)});
 boot();
 </script></body></html>

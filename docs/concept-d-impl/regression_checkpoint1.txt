@@ -1,0 +1,13 @@
+0 0s :: node --test hopdiag-ng/app/ux/tests/test_guidance_units.js :: # pass 18 
+0 37s :: python3 tools/ux/test_ux_workflows.py :: PASS 1280x720 guide: no horizontal overflow 53 checks, 0 failed 
+0 53s :: python3 hopdiag-ng/host/tests/test_app_gui.py :: ok   no script errors in the browser ([]) FAILURES: 0 
+0 1s :: python3 hopdiag-ng/host/tests/test_p51ctl_link.py :: OK 
+0 0s :: python3 hopdiag-ng/host/tests/test_p51ctl_experiment.py :: OK 
+0 0s :: python3 hopdiag-ng/host/tests/test_control_state.py :: OK 
+0 0s :: python3 hopdiag-ng/host/tests/test_p51_workflow.py :: OK 
+0 0s :: python3 hopdiag-ng/host/tests/test_single_instrument.py :: OK 
+0 3s :: python3 tools/test_gui_browser.py :: browser replay PASSED /home/claude/src/impl/docs/screenshots/p51-replay.png 
+0 2s :: python3 hopdiag-ng/host/tests/test_hopdiag_log_browser.py :: HOPDIAG BROWSER PASSED 
+0 4s :: python3 hopdiag-ng/hosted/tests/test_hosted_browser.py :: HOSTED BROWSER PASSED 
+0 1s :: python3 tools/build_gui_review.py :: 
+0 15s :: python3 tools/test_extracted_gui_package.py :: browser replay PASSED /tmp/tmplczoe7bq/RC-Protocol-Lab-GUI-review/docs/screenshots/p51-replay.png extracted package passed: 2329 authenticated files 

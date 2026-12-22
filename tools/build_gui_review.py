@@ -19,6 +19,10 @@ COPY = [
     "hopdiag-usb-audit/host", "hopdiag-usb-audit/HARDWARE_VALIDATION_PLAN.md",
     # current bench images only: c1 (fw/images/ctl-on, 510b8ec1) is SUPERSEDED FOR HARDWARE and stays in the repository
     "hopdiag-usb-audit/fw/images/ctl-on-c2", "hopdiag-usb-audit/fw/images/tfix", "hopdiag-usb-audit/fw/images/variants.json",
+    # Concept D Experiment Workbench: the Milestone E interface documents and the independent reference derivation
+    # (hopdiag-ng/app/workbench_gui.py imports milestone-e/reference). No Milestone E firmware is packaged.
+    "milestone-e/reference", "milestone-e/GUI_BACKEND_INTERFACE.md", "milestone-e/CANDIDATE_SCHEMA.md",
+    "milestone-e/FIRMWARE_CAPABILITY_SCHEMA.md", "milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md", "milestone-e/RUNTIME_PARAMETER_INVENTORY.md",
 ]
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache")
 LAUNCH = """@echo off
