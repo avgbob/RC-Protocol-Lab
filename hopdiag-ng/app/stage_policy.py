@@ -44,6 +44,7 @@ def _validate(p, base):
     plan = None
     if p.get("plan"):
         f = (base / p["plan"]["path"]).resolve()
+        p["_plan_file"] = str(f)
         data = f.read_bytes()
         if hashlib.sha256(data).hexdigest() != str(p["plan"].get("sha256", "")).lower():
             raise PolicyError(f"plan {p['plan']['path']}: SHA-256 differs from the policy's")
@@ -81,7 +82,14 @@ def policy():
     try:
         m = path.stat().st_mtime
         if _STATE["mtime"] != m:
-            _STATE.update(policy=_validate(json.loads(path.read_text(encoding="utf-8")), path.parent), mtime=m, error=None)
+            raw = path.read_bytes()
+            pol = _validate(json.loads(raw.decode("utf-8")), path.parent)
+            pol["_sha256"] = hashlib.sha256(raw).hexdigest(); pol["_file"] = path.name
+            _STATE.update(policy=pol, mtime=m, error=None)
+        pol = _STATE["policy"]
+        if pol.get("_plan_file"):                        # the plan is checked on every use, not only when the policy changes
+            if hashlib.sha256(Path(pol["_plan_file"]).read_bytes()).hexdigest() != str(pol["plan"]["sha256"]).lower():
+                raise PolicyError(f"plan {pol['plan']['path']}: changed since the policy was loaded (SHA-256 differs)")
     except (OSError, ValueError, KeyError, PolicyError) as e:
         _STATE.update(policy=None, mtime=None, error=f"{path.name}: {e}")
     return _STATE["policy"]
@@ -94,6 +102,7 @@ def status():
                 "text": "No stage policy loaded: stage results are not checked." if not _STATE["error"] else
                         "The stage policy could not be loaded (" + _STATE["error"] + "): stage results are not checked."}
     return {"loaded": True, "stage": p["stage"], "version": p["version"], "example": bool(p.get("example")),
+            "file": p["_file"], "sha256": p["_sha256"], "plan_sha256": (p.get("plan") or {}).get("sha256"),
             "description": p.get("description", ""), "configurations": list(p["_selected"]),
             "rules": [{k: r.get(k) for k in ("id", "kind", "effect", "text", "basis", "lifted_by")} for r in p["rules"]]}
 
@@ -134,8 +143,8 @@ def stage_result(candidate, derived, bind_s=None):
         if hit:
             (outside if r["effect"] == "outside" else notes).append(
                 {"rule": r["id"], "text": r.get("text", ""), "basis": r.get("basis", ""), "lifted_by": r.get("lifted_by", "")})
-    return {"checked": True, "stage": p["stage"], "version": p["version"], "example": bool(p.get("example")),
-            "result": "outside" if outside else "inside", "outside": outside, "notes": notes}
+    return {"checked": True, "stage": p["stage"], "version": p["version"], "example": bool(p.get("example")), "policy_sha256": p["_sha256"],
+            "bind_s": bind_s, "result": "outside" if outside else "inside", "outside": outside, "notes": notes}
 
 
 def check(candidate, cand_module, bind_s=None):

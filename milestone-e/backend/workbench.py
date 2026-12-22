@@ -581,6 +581,7 @@ class Workbench:
         rec = {"format": "rc-lab-run/emulated", "run_id": run_id, "mode": MODE, "hardware": False, "session_id": s["session_id"],
                "image": s["image"], "fw": s["fw"], "candidate": self.find(cid), "transaction": copy.deepcopy(tx),
                "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
+               "stage": body.get("stage") if isinstance(body.get("stage"), dict) else None,   # the host's stage context, recorded only
                "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [],
                "stopped_utc": None, "evidence_complete": None,
                "continuity": {"start_cfg": now, "rule": "complete only if CFG at the end shows the same source, digest, bind context and "

@@ -65,8 +65,8 @@
    "kind": "at_most",
    "field": "bind_s",
    "value": 8,
-   "effect": "note",
-   "text": "Example: binds longer than 8 s get a note",
+   "effect": "outside",
+   "text": "Example: binds longer than 8 s are outside the example stage",
    "basis": "example",
    "lifted_by": "a later example stage"
   }

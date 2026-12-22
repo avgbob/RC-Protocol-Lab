@@ -49,7 +49,8 @@
   // capability from candidates.py, the stage result from the policy file loaded at start. They inform; they never
   // block emulation, hide a candidate or authorize anything.
   const STAGE = new Map();
-  const stageKey = (c, bind_s) => JSON.stringify([c.identity, c.overrides, c.bind, bind_s == null ? null : bind_s]);
+  // the key includes the loaded policy's SHA-256: a replaced policy file never answers from the old one
+  const stageKey = (c, bind_s) => JSON.stringify([W.policySha || null, c.identity, c.overrides, c.bind, bind_s == null ? null : bind_s]);
   async function stageCheck(c, bind_s) {
     if (!c) return null;
     const key = stageKey(c, bind_s);
@@ -81,7 +82,10 @@
     return { ok: false, text: `needs runtime candidates; ${caps.instrument.fw} offers reference presets only` };
   }
   async function loadBasics() {
-    const [caps, st, cands] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates")]);
+    const [caps, st, cands, pol] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates"), ctx.api("stage/policy").catch(() => null)]);
+    const sha = pol && pol.loaded ? pol.sha256 : null;
+    if (sha !== (W.policySha === undefined ? sha : W.policySha)) STAGE.clear();
+    W.policySha = sha;
     W.caps = caps.ok ? caps : null; W.state = st.ok ? st : null; W.cands = cands.ok ? cands : { references: [], candidates: [] };
     W.capsResp = caps; W.unavailable = !caps.ok && caps.error && caps.error.code === "BACKEND_UNAVAILABLE";
     const sid = W.state && W.state.session_id;
@@ -196,8 +200,8 @@
       return P("6 · Apply", `<p>Apply stages the configuration. It takes effect only at the next protocol restart (the commit point). STOP CONTROL before that point withdraws it (0 restarts). The answer below is what the backend proved, not what was asked for.</p>
       ${bmax && cand_ok ? `<fieldset><legend>Bind (D3)</legend><label class="in"><input type="checkbox" id="wbbind"> Computer-initiated bind of this candidate</label>
        <label for="wbbinds">Bind window, seconds (1–${esc(bmax)}, no longer than the lease remaining)</label><input type="number" id="wbbinds" min="1" max="${esc(bmax)}" value="" disabled>
-       <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p><div id="wbbindstage" aria-live="polite"></div></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
-      <p><button type="button" id="wbapply" ${st.ownership === "computer" && a.ok && st.connection !== "lost" ? "" : "disabled"}>Apply ${esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
+       <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
+      <p><button type="button" id="wbapply" ${st.ownership === "computer" && a.ok && st.connection !== "lost" ? "" : "disabled"}>Apply ${esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage" aria-live="polite">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
     if (k === "readback") return P("7 · Readback", W.tx ? finalBox(W.tx) + recoveryButtons(W.tx) : "<p class='mut'>Nothing applied yet.</p>");
     if (k === "run") return P("8 · Run (aircraft off)", runPanel(c));
     if (k === "record") return P("9 · Evidence", recordPanel());
@@ -310,11 +314,14 @@
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
     on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
     on("#wbarm", armDialog);
-    const bc = $("#wbbind"); if (bc) bc.onchange = () => { $("#wbbinds").disabled = !bc.checked; if (!bc.checked) { $("#wbbinds").value = ""; $("#wbbindstage").innerHTML = ""; } };
-    const bs = $("#wbbinds"); if (bs) bs.oninput = async () => { const v = bs.value.trim(); if (!/^\d+$/.test(v)) { $("#wbbindstage").innerHTML = ""; return; }
-      const o = await stageCheck(cand(W.sel), +v); const st = o && o.stage || {};
-      $("#wbbindstage").innerHTML = !st.checked ? `<p class="small mut" data-stage-result="not_checked">Stage: not checked for this bind.</p>`
-        : (st.outside.length || st.notes.length) ? `<div class="note" data-stage-bind><ul class="small">${st.outside.map(ruleLi).join("")}${st.notes.map(n => ruleLi(n).replace("<li ", "<li data-stage-note ")).join("")}</ul><p class="small mut">The field keeps the firmware's range; emulation runs it.</p></div>` : ""; };
+    const bc = $("#wbbind"); if (bc) bc.onchange = () => { $("#wbbinds").disabled = !bc.checked; if (!bc.checked) { $("#wbbinds").value = ""; } };
+    // ONE stage result beside Apply: the candidate together with the bind window that Apply would send
+    const bindNow = () => { const b = $("#wbbind"), v = $("#wbbinds"); return b && b.checked && v && /^\d+$/.test(v.value.trim()) ? +v.value.trim() : null; };
+    const showStage = async () => { const c = cand(W.sel); if (!c) return; const b = bindNow(), o = await stageCheck(c, b);
+      if (b !== bindNow()) return;                                              // a newer entry is on its way
+      const w = $("#wbstage"); if (w) w.innerHTML = stageHtml(o) + (b != null ? `<p class="small mut" data-stage-bind="${b}">For ${esc(c.candidate_id)} with a ${b} s computer bind. The field keeps the firmware's range; emulation runs it.</p>` : ""); };
+    const bs = $("#wbbinds"); if (bs) bs.oninput = showStage;
+    if (bc) bc.addEventListener("change", showStage);
     // fill the stage marks for every listed candidate as the answers arrive, in place: a re-render here would reset what
     // the operator is entering (the bind window, for one)
     { const miss = allCands().filter(x => stageCached(x) === undefined);

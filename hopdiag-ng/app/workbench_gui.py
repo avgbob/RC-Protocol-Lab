@@ -457,6 +457,7 @@ class FixtureBackend:
         rec = {"format": "rc-lab-run/fixture", "run_id": run_id, "mode": self.MODE, "hardware": False, "session_id": self.s["session_id"],
                "candidate": {k: v for k, v in self.find(cid).items() if k != "derived_as_preset"}, "transaction": tx,
                "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
+               "stage": body.get("stage") if isinstance(body.get("stage"), dict) else None,
                "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [], "stopped_utc": None,
                "diagnostic": {"present": False, "ident_records": 0, "reason": "fixture mode: no firmware, so no diagnostic log; a real run keeps the module's P lines and the IDENT record of the restart"},
                "evidence_complete": False, "continuity": {"start_cfg": now}}
@@ -614,7 +615,27 @@ def backend(root):
     return _BACKEND["impl"]
 
 
+def _stage_context(root, body):
+    """What the stage policy loaded at start said about this run's candidate (and its bind window), so that the run
+    record names the stage. Computed here on the host, never taken from the page; it changes no decision."""
+    import stage_policy as SP
+    st = SP.status()
+    ctx = {"policy": {k: st.get(k) for k in ("loaded", "stage", "version", "example", "file", "sha256", "plan_sha256", "error")},
+           "rules": [r["id"] for r in st.get("rules") or []]}
+    try:
+        cands = workbench_api(root, "GET", ["candidates"], {})
+        c = next((x for x in (cands.get("references") or []) + (cands.get("candidates") or []) if x.get("candidate_id") == body.get("candidate_id")), None)
+        tx = (workbench_api(root, "GET", ["state"], {}) or {}).get("transaction") or {}
+        b = (tx.get("bind") or {}).get("requested_s")
+        ctx["result"] = SP.check(c, CAND, b if isinstance(b, int) else None)["stage"] if c else None
+    except Exception as e:                               # the record still names the policy
+        ctx["result"] = {"checked": False, "result": "not_checked", "status": f"{type(e).__name__}: {e}"}
+    return ctx
+
+
 def workbench_api(root, method, parts, body):
+    if method == "POST" and parts == ["experiment", "start"] and isinstance(body, dict):
+        body = dict(body, stage=_stage_context(root, body))
     kind, impl = backend(root)
     if kind == "upstream":
         return impl.handle(method, "/api/workbench/" + "/".join(parts), body)       # COORDINATION.md C-1
@@ -646,7 +667,12 @@ def stage_api(root, method, parts, body):
         if not isinstance(c, dict):
             return {"ok": False, "error": {"code": "SYNTAX", "message": "candidate object required"}, "_status": 400}
         b = body.get("bind_s")
-        return SP.check(c, CAND, b if isinstance(b, int) and not isinstance(b, bool) else None)
+        if b is not None and (isinstance(b, bool) or not isinstance(b, int)):     # never silently dropped: "30", 30.0, true
+            out = SP.check(c, CAND, None)
+            out["stage"] = {"checked": False, "result": "not_checked", "outside": [], "notes": [],
+                            "status": "bind_s must be a whole number of seconds; the stage result is not checked"}
+            return out
+        return SP.check(c, CAND, b)
     return {"ok": False, "error": {"code": "NOT_FOUND", "message": "unknown stage route"}, "_status": 404}
 
 

@@ -145,10 +145,12 @@ def main():
                 check(page.locator("#wbstage [data-stage-result=outside]").count() == 1 and not page.locator("#wbapply").is_disabled(),
                       "apply panel shows the stage result, and emulation still lets the candidate apply")
                 if page.locator("#wbbind").count():
-                    page.locator("#wbbind").check(); page.locator("#wbbinds").fill("10"); page.locator("#wbbindstage [data-stage-rule=E-5]").wait_for()
-                    check(page.locator("#wbbindstage [data-stage-rule=E-4]").count() == 1, "bind window 10 s: both example notes (go-ahead, longer than 8 s)")
-                    page.locator("#wbbinds").fill("6"); page.locator("#wbbindstage [data-stage-rule=E-4]").wait_for()
-                    check(page.locator("#wbbindstage [data-stage-rule=E-5]").count() == 0, "bind window 6 s: only the go-ahead note")
+                    page.locator("#wbbind").check(); page.locator("#wbbinds").fill("10"); page.locator("#wbstage [data-stage-bind='10']").wait_for()
+                    check(page.locator("#wbstage [data-stage-rule=E-5]").count() == 1 and page.locator("#wbstage [data-stage-note][data-stage-rule=E-4]").count() == 1
+                          and page.locator("#wbstage [data-stage-result=outside]").count() == 1,
+                          "bind window 10 s: one result beside Apply, for the candidate with the bind: outside by E-5, with the E-4 note")
+                    page.locator("#wbbinds").fill("6"); page.locator("#wbstage [data-stage-bind='6']").wait_for()
+                    check(page.locator("#wbstage [data-stage-rule=E-5]").count() == 0, "bind window 6 s: E-5 no longer applies")
                     shot("e14-stage-bind")
                     page.locator("#wbbind").uncheck()
                 apply(bind=10)

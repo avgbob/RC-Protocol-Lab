@@ -44,11 +44,30 @@ class ExamplePolicy(unittest.TestCase):
                 self.assertEqual(r["stage"]["result"], "outside"); self.assertEqual(rules_hit(r), {rule})
                 self.assertTrue(r["stage"]["outside"][0]["lifted_by"])
 
-    def test_notes_change_nothing(self):
-        r = SP.check(cand(), C, bind_s=12)
-        self.assertEqual(r["stage"]["result"], "inside")
-        self.assertEqual({n["rule"] for n in r["stage"]["notes"]}, {"E-4", "E-5"})
-        self.assertEqual({n["rule"] for n in SP.check(cand(), C, bind_s=5)["stage"]["notes"]}, {"E-4"})
+    def test_notes_change_nothing_and_the_bind_is_part_of_the_result(self):
+        r = SP.check(cand(), C, bind_s=5)
+        self.assertEqual(r["stage"]["result"], "inside"); self.assertEqual({n["rule"] for n in r["stage"]["notes"]}, {"E-4"})
+        r = SP.check(cand(), C, bind_s=12)                                  # the same candidate with a longer bind
+        self.assertEqual((r["stage"]["result"], rules_hit(r)), ("outside", {"E-5"})); self.assertEqual(r["stage"]["bind_s"], 12)
+
+    def test_a_bind_that_is_not_a_whole_number_is_never_inside(self):
+        with tempfile.TemporaryDirectory() as d:
+            for b in ("30", 30.0, True):
+                r = WB.stage_api(Path(d), "POST", ["check"], {"candidate": cand(), "bind_s": b})
+                self.assertEqual(r["stage"]["result"], "not_checked", b)
+
+    def test_a_changed_plan_unloads_the_policy(self):
+        with tempfile.TemporaryDirectory() as d:
+            ex = json.loads(SP.EXAMPLE.read_text()); plan = (SP.EXAMPLE.parent / ex["plan"]["path"]).read_bytes()
+            (Path(d) / ex["plan"]["path"]).write_bytes(plan); (Path(d) / "p.json").write_text(json.dumps(ex))
+            SP.configure(str(Path(d) / "p.json")); self.assertTrue(SP.status()["loaded"])
+            (Path(d) / ex["plan"]["path"]).write_bytes(plan + b" ")             # the plan changes, the policy does not
+            self.assertEqual(SP.check(cand(), C)["stage"]["result"], "not_checked"); self.assertIn("SHA-256", SP.status()["error"]); self.assertIn("plan", SP.status()["error"])
+
+    def test_status_names_the_policy_and_its_hash(self):
+        st = SP.status()
+        self.assertEqual(st["sha256"], hashlib.sha256(SP.EXAMPLE.read_bytes()).hexdigest())
+        self.assertEqual(st["file"], SP.EXAMPLE.name); self.assertTrue(st["plan_sha256"])
 
     def test_capability_alone_decides_validity(self):
         r = SP.check(cand("0C001"), C)                                     # five hex digits: not valid
@@ -95,6 +114,7 @@ class EmulationAcceptsEveryValidCandidate(unittest.TestCase):
     def test_outside_still_applies_in_the_fixture_and_serial_stays_refused(self):
         SP.configure("example")
         with tempfile.TemporaryDirectory() as d:
+            WB._BACKEND["impl"] = None                     # a fresh fixture backend in this test's folder
             api = lambda m, p, b=None: WB.workbench_api(Path(d), m, p.split("/"), b or {})
             c = cand("0E0030", hops=[21, 52, 36, 12], a1=30)
             self.assertEqual(SP.check(c, C)["stage"]["result"], "outside")
@@ -104,6 +124,25 @@ class EmulationAcceptsEveryValidCandidate(unittest.TestCase):
             self.assertEqual(api("POST", "apply", {"candidate_id": saved["candidate_id"]})["final"], "effective")
             api("POST", "stop")
             self.assertEqual(api("POST", "session/open", {"mode": "serial"})["error"]["code"], "HARDWARE_NOT_AUTHORIZED")
+
+
+class RunRecordNamesTheStage(unittest.TestCase):
+    def test_the_sealed_record_names_policy_rules_and_result(self):
+        SP.configure("example")
+        with tempfile.TemporaryDirectory() as d:
+            WB._BACKEND["impl"] = None                     # a fresh fixture backend in this test's folder
+            api = lambda m, p, b=None: WB.workbench_api(Path(d), m, p.split("/"), b or {})
+            c = cand("0E0030"); cid = api("POST", "candidates", {"candidate": c})["candidate_id"]
+            api("POST", "session/open", {"mode": "fixture", "fixture_profile": "e1"})
+            api("POST", "session/arm", {"confirmations": {k: True for k in WB.CONFIRM_KEYS}, "lease_s": 30})
+            api("POST", "apply", {"candidate_id": cid})
+            rid = api("POST", "experiment/start", {"candidate_id": cid, "authorization_text": WB.PLACEHOLDER_SENTENCE.format(cid=cid)})["run_id"]
+            api("POST", "experiment/stop", {"run_id": rid})
+            st = api("GET", "evidence/" + rid)["run"]["stage"]
+            self.assertEqual((st["policy"]["stage"], st["policy"]["example"]), ("Example stage", True))
+            self.assertEqual(st["policy"]["sha256"], hashlib.sha256(SP.EXAMPLE.read_bytes()).hexdigest())
+            self.assertIn("E-1", st["rules"]); self.assertEqual(st["result"]["result"], "outside")
+            api("POST", "stop")
 
 
 def main():
