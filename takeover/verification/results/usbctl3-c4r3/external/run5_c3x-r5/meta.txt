@@ -1,0 +1,8 @@
+run: 5
+command: NM=arm-none-eabi-nm python3 -u -W ignore test_usbctl3_r3.py --fw c3x-r5.elf --cases RA01a RA01h
+cwd: /home/claude/usbctl3/repo/takeover/verification
+commit: 0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9
+start: 2026-12-22T04:51:35Z
+end: 2026-12-22T05:44:49Z
+runtime_s: 3194.068675753
+exit_code: 1

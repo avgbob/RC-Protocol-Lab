@@ -1,0 +1,2 @@
+PASS  RA01g_sweep_dtr_at_boundary  {'positions': 6411, 'calls': [0, 1, 2]}
+== /tmp/r3img/final.elf: 1/1 PASS

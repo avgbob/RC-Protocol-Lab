@@ -1,0 +1,8 @@
+run: 6
+command: NM=arm-none-eabi-nm python3 -u -W ignore test_usbctl3_r3.py --fw c4r2.elf --cases RA01h RA01i RA01j --json /home/claude/usbctl3/evidence/run6/run6.json
+cwd: /home/claude/usbctl3/repo/takeover/verification
+commit: 0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9
+start: 2026-12-22T04:53:26Z
+end: 2026-12-22T05:39:04Z
+runtime_s: 2738.074301649
+exit_code: 1

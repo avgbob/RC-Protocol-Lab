@@ -1,0 +1,16 @@
+{
+ "elf": "/tmp/r3img/final.elf",
+ "results": {
+  "RA01g_sweep_dtr_at_boundary": {
+   "verdict": "PASS",
+   "detail": {
+    "positions": 6411,
+    "calls": [
+     0,
+     1,
+     2
+    ]
+   }
+  }
+ }
+}

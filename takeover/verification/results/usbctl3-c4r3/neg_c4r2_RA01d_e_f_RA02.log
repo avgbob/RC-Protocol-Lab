@@ -1,0 +1,11 @@
+FAIL  RA01d_reopen_100  a new connection's HELLO went unanswered {"reopens": [0, 1, 2, 3, 4]}
+FAIL  RA01e_hello_nonce  HELLO nonce handling {"got": {"1 HELLO": "SESSION", "2 HELLO 1a2B": "SESSION", "3 HELLO 0": "SESSION", "4 HELLO 12345678": "SESSION", "5 HELLO 123456789": "SESSION", "6 HELLO xyz": "SESSION", "7 HELLO 12 34": "SESSION", "8 HELLO n3wc0nn2": "SESSION", "9 HELLO ab;c": "SESSION", "10 HELLO a=b": "SESSI
+FAIL  RA01f_host_library  host library: 16 failure(s) {"first": [{"state": "ping", "boundary": "dtr_fast", "error": "ProtocolError(\"no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, or an image that ca"}, {"state": "ping", "boundary": "dtr_absent", "error": "ProtocolError(\"no SESSION rep
+FAIL  RA02a_line_ends_partial_after  restart pass after APPLY differs by line end (partial line after APPLY) {"got": {"LF": 2, "CRLF": null, "CR": 2}}
+PASS  RA02b_fragmented_crlf  {'restart_pass': 2}
+FAIL  RA02c_trailing_delimiters  trailing delimiters in the snapshot {"restart_pass": null}
+FAIL  RA02d_reviewer_repro  release postponed by a later partial line {"got": {"LF": 1, "CRLF": null}}
+PASS  RA02e_continuous  {'LF': 2, 'CRLF': 3}
+PASS  RA02f_partial_line_inside_snapshot  {'restarts_after_line_end': 1}
+PASS  RA02g_line_after_snapshot_outcomes  {'cases': 32}
+== /tmp/c4r2.elf: 4/10 PASS

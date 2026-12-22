@@ -39,9 +39,13 @@ VARIANTS = {
     # USBCTL3 (c4) CANDIDATE: commit point, output queue, bus-reset boundary, autobind (CONTROL_PROTOCOL.md §3.2)
     "ctl4": (HERE / "control4-src/Multiprotocol", "#define P51_USB_CONTROL"),
     "ctl4-off": (HERE / "control4-src/Multiprotocol", None),
-    # Milestone E e1 DEVELOPMENT (runtime candidates, CFG readback, computer-initiated bind): never flashed, not reviewed
-    "e1": (HERE / "control5-src/Multiprotocol", "#define P51_USB_CONTROL"),
-    "e1-off": (HERE / "control5-src/Multiprotocol", None),
+    # Milestone E rebuild DEVELOPMENT, fw=p51r2e2 (runtime candidates, CFG readback, computer-initiated bind) on USBCTL3
+    # c4 r3: never flashed, not reviewed. The first image, fw=p51r2e1 (8b97eecd), was built from this tree at 5fdfedc.
+    "e2": (HERE / "control5-src/Multiprotocol", "#define P51_USB_CONTROL"),
+    "e2-off": (HERE / "control5-src/Multiprotocol", None),
+    # USBCTL3 c4 r3 CORRECTIVE candidate (RA-01, RA-02 of the c4 r2 independent acceptance); c4 r2 tree unchanged
+    "ctl4r3": (HERE / "control4r3-src/Multiprotocol", "#define P51_USB_CONTROL"),
+    "ctl4r3-off": (HERE / "control4r3-src/Multiprotocol", None),
     "codex-ctl": (LAB / "p51-v13/buildsrc/Multiprotocol",
                   "#define P51_CONTROL_USB  // bench-only optional USB ownership; ENTER required"),
 }
@@ -52,7 +56,8 @@ NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
          "ctl3x": "P51_R2_USBCTL3X_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
          "ctl3x-ti": "P51_R2_USBCTL3X_TI1_EXPERIMENTAL_HW_UNVALIDATED_AETR.bin",
          "ctl4": "P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin", "ctl4-off": "P51_R2_CTL4_COMPILED_OUT.bin",
-         "e1": "P51_R2_E1_DEVELOPMENT_HW_UNVALIDATED_AETR.bin", "e1-off": "P51_R2_E1_COMPILED_OUT.bin",
+         "e2": "P51_R2_E2_DEVELOPMENT_HW_UNVALIDATED_AETR.bin", "e2-off": "P51_R2_E2_COMPILED_OUT.bin",
+         "ctl4r3": "P51_R2_USBCTL3_C4R3_CANDIDATE_HW_UNVALIDATED_AETR.bin", "ctl4r3-off": "P51_R2_CTL4R3_COMPILED_OUT.bin",
          "r2-ti": "P51_R2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "tfix-ti": "P51_R2_TFIX1_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin",
          "ctl-ti": "P51_R2_USBCTL2_TI1_BENCH_ONLY_HW_UNVALIDATED_AETR.bin"}
@@ -60,7 +65,14 @@ NAMES = {"r2": "P51_R2_REBUILD.bin", "ctl-off": "P51_R2_CTL_COMPILED_OUT.bin",
 
 LDFLAGS = {"ctl3x": ["-Wl,--wrap=usb_cdcacm_set_hooks"], "ctl3x-ti": ["-Wl,--wrap=usb_cdcacm_set_hooks"],
            "ctl4": ["-Wl,--wrap=usb_cdcacm_set_hooks", "-Wl,--wrap=SetDeviceAddress"],
-           "e1": ["-Wl,--wrap=usb_cdcacm_set_hooks", "-Wl,--wrap=SetDeviceAddress"]}   # chains Maple's CDC hook (see control3x-src glue)
+           "e2": ["-Wl,--wrap=usb_cdcacm_set_hooks", "-Wl,--wrap=SetDeviceAddress"],
+           "ctl4r3": ["-Wl,--wrap=usb_cdcacm_set_hooks", "-Wl,--wrap=SetDeviceAddress"]}   # chains Maple's CDC hook (see control3x-src glue)
+
+
+LABELS = {"e2": "DEVELOPMENT BUILD, NOT ACCEPTED, NEVER FLASHED: base c4 r3 is under independent review"}
+# control5-src carries the received-length fix (CF-17) in XN297_EMU.ino, so its control-disabled build differs from R2 by
+# exactly that file. e2-off puts R2's file back: the comparison then still proves that the control code adds nothing.
+SWAP = {"e2-off": {"XN297_EMU.ino": HERE / "control4r3-src/Multiprotocol/XN297_EMU.ino"}}
 
 
 def build(name, board, gcc, out):
@@ -69,12 +81,13 @@ def build(name, board, gcc, out):
         return {"variant": name, "skipped": "source missing"}
     with tempfile.TemporaryDirectory() as td:
         s = src
-        if define:
+        if define or name in SWAP:
             s = Path(td) / "Multiprotocol"; shutil.copytree(src, s)
-            cfg = s / "_MyConfig.h"; cfg.write_text(cfg.read_text() + define + "\n")
+            if define: cfg = s / "_MyConfig.h"; cfg.write_text(cfg.read_text() + define + "\n")
+            for f, other in SWAP.get(name, {}).items(): shutil.copyfile(other, s / f)
         o = out / name
         r = subprocess.run([sys.executable, str(RECIPE), "--board", board, "--gcc", gcc, "--out", str(o), "--name", NAMES[name],
-                            "--label", "BENCH-ONLY, HARDWARE-UNVALIDATED"] + ([] if name == "r2" else ["--src", str(s)])
+                            "--label", LABELS.get(name, "BENCH-ONLY, HARDWARE-UNVALIDATED")] + ([] if name == "r2" else ["--src", str(s)])
                            + [f"--ldflag={f}" for f in LDFLAGS.get(name, [])] + ["--src-tree", str(src)],
                            capture_output=True, text=True)
         if r.returncode:
@@ -90,7 +103,7 @@ def main():
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
-    default = [n for n in VARIANTS if n not in ("codex-ctl", "ctl3x", "ctl3x-ti", "ctl4", "ctl4-off", "e1", "e1-off") and not n.endswith("-ti")]  # opt-in: --only codex-ctl / *-ti
+    default = [n for n in VARIANTS if n not in ("codex-ctl", "ctl3x", "ctl3x-ti", "ctl4", "ctl4-off", "ctl4r3", "ctl4r3-off", "e2", "e2-off") and not n.endswith("-ti")]  # opt-in: --only codex-ctl / *-ti
     res = [build(n, a.board, a.gcc, out) for n in (a.only or default)]
     by = {r["variant"]: r for r in res}
     if "r2" in by: assert by["r2"]["sha256"] == R2_SHA, "R2 rebuild differs from the published image"
@@ -98,7 +111,8 @@ def main():
     if "tfix" in by: assert by["tfix"]["sha256"] == TFIX1_SHA, "TFIX1 changed: instrumentation hooks must be inert when off"
     if "ctl-on" in by: assert by["ctl-on"]["sha256"] == USBCTL2_SHA, "USBCTL2 changed: instrumentation hooks must be inert when off"
     if "codex-ctl" in by: assert by["codex-ctl"]["sha256"] == CODEX_CTL_SHA, "Codex control image does not reproduce"
-    if "e1-off" in by: assert by["e1-off"]["sha256"] == R2_SHA, "compiled-out e1 control build is not byte-identical to R2"
+    if "e2-off" in by: assert by["e2-off"]["sha256"] == R2_SHA, "compiled-out e2 control build is not byte-identical to R2"
+    if "ctl4r3-off" in by: assert by["ctl4r3-off"]["sha256"] == R2_SHA, "compiled-out c4 r3 control build is not byte-identical to R2"
     if "ctl4-off" in by: assert by["ctl4-off"]["sha256"] == R2_SHA, "compiled-out c4 control build is not byte-identical to R2"
     if "ctl-off" in by: assert by["ctl-off"]["sha256"] == R2_SHA, "compiled-out control build is not byte-identical to R2"
     (out / "variants.json").write_text(json.dumps(res, indent=1) + "\n")

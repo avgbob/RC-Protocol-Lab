@@ -188,7 +188,7 @@ class SupersededImage(unittest.TestCase):
         t = V.SelftestTransport(); M = t.M; old = M.FW_ID; M.FW_ID = "p51r2c1"          # a module still running c1
         try:
             st = V.Stage("usbctl1", Path(tempfile.mkdtemp()))
-            link = L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO())
+            link = L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True)
             with self.assertRaisesRegex(L.FirmwareSuperseded, "SUPERSEDED FOR HARDWARE"):
                 V.stage_usbctl1(link, V.SimOperator(None, t), st)
             self.assertNotIn(" ARM ", link.journal.getvalue())
@@ -202,7 +202,7 @@ class Confirmations(unittest.TestCase):
         op.yes = lambda q: not q.startswith("Motors")
         st = V.Stage("usbctl1", Path(tempfile.mkdtemp()))
         import io
-        link = L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO())
+        link = L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True)
         V.stage_usbctl1(link, op, st)
         ids = {c["id"]: c["verdict"] for c in st.checks}
         self.assertEqual(ids["U3a"], "FAIL"); self.assertNotIn("U3", ids)

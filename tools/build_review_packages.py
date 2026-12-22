@@ -23,6 +23,20 @@ PACKAGES = {
         "documents": [A + "CONTROL_PROTOCOL.md", "takeover/verification/DTR_RECONNECT_GUARANTEES.md",
                       "takeover/verification/RECONNECT_LATCH_C3X.md", "takeover/REVIEWER_HANDOFF_USBCTL2.md"],
     },
+    "usbctl3-c4r3": {   # corrective revision for RA-01 and RA-02; takeover/verification/USBCTL3_C4R3_REPORT.md
+        "binaries": [A + "fw/images/ctl-on-c4r3/P51_R2_USBCTL3_C4R3_CANDIDATE_HW_UNVALIDATED_AETR.bin",
+                     A + "fw/images/ctl-on-c4/P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin"],
+        "elfs": [A + "fw/images/ctl-on-c4r3/firmware.elf.xz", A + "fw/images/ctl-on-c4/firmware.elf.xz"],
+        "source_trees": [A + "fw/control4r3-src/Multiprotocol", A + "fw/control4-src/Multiprotocol",
+                         "takeover/verification/results/usbctl3-c4r3"],
+        "fixtures": [A + "fw/build_variants.py", A + "harness/p51ctl_harness.cpp", A + "tests/fwctl.py",
+                     A + "tests/test_p51ctl_firmware.py", "takeover/verification/usbctl3_emu.py", "takeover/verification/usbdrv_emu.py",
+                     "takeover/verification/test_usbctl3_r3.py", "takeover/verification/test_usbctl3_matrix.py",
+                     "takeover/verification/usbctl3_expected_failures.json", "takeover/verification/test_restart_invariant.py",
+                     "takeover/verification/test_reconnect_latch_c3x.py", "hopdiag-ng/host/p51ctl_link.py",
+                     "hopdiag-ng/host/tests/test_p51ctl_link.py"],
+        "documents": [A + "CONTROL_PROTOCOL.md", "takeover/verification/USBCTL3_C4R3_REPORT.md"],
+    },
     "usbctl3": {   # USBCTL3 (c4 r2) for the independent Claude reviewer; takeover/REVIEWER_HANDOFF_USBCTL3.md
         "binaries": [A + "fw/images/ctl-on-c4/P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin",
                      A + "fw/images/experimental/ctl4-r1/P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin",
@@ -65,6 +79,12 @@ PACKAGES = {
 }
 
 
+# Packages of a finished review: their manifest stays as reviewed. Shared files (contract, emulator, tests) moved on
+# afterwards, so --check compares the manifest with the named commit, and its images, ELFs and firmware source with the tree.
+FROZEN = {"usbctl3": "9d9b248",         # c4 r2, reviewed and rejected
+          "usbctl3-c4r3": "e27ba21"}     # as submitted for review; shared tests and host files move on in this branch
+
+
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
@@ -91,8 +111,19 @@ def main():
     check = "--check" in sys.argv
     for name in PACKAGES:
         d = ROOT / "review-packages" / name; d.mkdir(parents=True, exist_ok=True)
-        m = manifest(name)
         f = d / "MANIFEST.json"
+        if name in FROZEN:
+            old = json.loads(f.read_text())
+            if (ROOT / ".git").exists():
+                ref = subprocess.run(["git", "show", f"{FROZEN[name]}:{f.relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+                if ref.returncode == 0 and ref.stdout != f.read_bytes(): sys.exit(f"{name}: frozen manifest was edited")
+            for k in ("binaries", "elfs"):
+                for r, v in old[k].items():
+                    if sha(ROOT / r) != v["sha256"]: sys.exit(f"{name}: {r} differs from the reviewed file")
+            for r, v in old["source_trees"].items():
+                if "/fw/" in r and tree(r) != v: sys.exit(f"{name}: {r} differs from the reviewed source")
+            print(f"{name}: frozen at {FROZEN[name]}; images, ELFs and firmware source unchanged"); continue
+        m = manifest(name)
         if check:
             old = json.loads(f.read_text())
             for k in ("binaries", "elfs", "fixtures", "documents", "source_trees"):

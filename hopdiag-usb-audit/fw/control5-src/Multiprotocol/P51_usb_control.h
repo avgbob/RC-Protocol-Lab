@@ -11,6 +11,7 @@
    uint8_t  p51ctl_option();                  EdgeTX option value
    uint8_t  p51ctl_edgetx_preset();           RX_num
    bool     p51ctl_binding();                 a bind is in progress
+   bool     p51ctl_bind_requested();          e2: ... only because control raised the flag; no restart has acted on it yet
    bool     p51ctl_host_present();            USB host attached
    int      p51ctl_discard_byte();            next USB byte even with no host attached, or -1 (stale input, c2)
    bool     p51ctl_in_scope();                the radio selected SGF22 subtype F35, the only protocol whose restart
@@ -87,6 +88,7 @@ struct State {
 	// e1: computer-initiated bind: requested with APPLY, carried to the override, consumed by the bind restart
 	bool stg_bind, ovr_bind, ctl_binding, end_bind_req; uint8_t stg_bind_s, ovr_bind_s; uint32_t bind_until;
 	Eff eff;
+	bool snap_ended;   // c4 r3 (RA-02): the line holding the snapshot's last byte has ended (or was rejected as overlong)
 	// identity
 	uint16_t session;
 	// duplicate memory (c2, IV-F003): the code and verdict of the last state-changing command; a retransmission is
@@ -130,6 +132,24 @@ static void init()
 
 static const Cand &active_cand() { return S.act_c; }
 
+// c4 r3 (RA-04, cost). Formatting the reply frame with newlib's snprintf() took about 6,500 instructions per reply, and
+// strncpy() pads to the full size. These write the same characters directly. Out appends up to cap characters.
+static void copy_str(char *d, const char *s, uint8_t cap)
+{	while(--cap && *s) *d++ = *s++;
+	*d = 0; }
+struct Out { char *o; int n, cap; };
+static void put(Out &w, const char *s) { while(*s && w.n < w.cap) w.o[w.n++] = *s++; }
+static void put_dec(Out &w, uint32_t v)
+{	char b[11]; uint8_t i = 10; b[10] = 0;
+	do { const uint32_t q = v / 10; b[--i] = (char)('0' + (v - q * 10)); v = q; } while(v);
+	put(w, b + i); }
+static void put_hex8(Out &w, uint32_t v)
+{	char b[9]; b[8] = 0;
+	for(uint8_t i = 8; i--; v >>= 4) b[i] = "0123456789abcdef"[v & 15];
+	put(w, b); }
+static const char UHEX[] = "0123456789ABCDEF";
+static void put_hex2(Out &w, uint8_t v) { const char b[3] = { UHEX[v >> 4], UHEX[v & 15], 0 }; put(w, b); }   // e2: CFG
+
 static uint16_t out_free() { return OUTQ - (S.out_len - S.out_pos); }
 
 static uint8_t effective() { return S.override_ != NOSEL ? S.override_ : p51ctl_edgetx_preset(); }
@@ -155,14 +175,15 @@ static void put_preset(char *d, uint8_t p) { if(p == NOSEL) { d[0] = d[1] = '-';
 
 // One output line: "Z,<seq>,OK|ERR,<code>,fw=..,exp=RXnn,cfg=xxxxxxxx,s=..,e=..*XX\n"
 static void ack(uint16_t seq, bool ok, const char *code)
-{	if(code != S.code) { strncpy(S.code, code, sizeof S.code - 1); S.code[sizeof S.code - 1] = 0; }
+{	if(code != S.code) { copy_str(S.code, code, sizeof S.code); }
 	S.code_ok = ok;
 	const uint8_t a = S.active != NOSEL ? S.active : p51ctl_edgetx_preset();
 	char rx[3]; put_preset(rx, a);
 	char *const o = S.fmt;
-	int n = snprintf(o, sizeof S.fmt - 5, "Z,%u,%s,%s,fw=%s,exp=RX%s,cfg=%08lx,s=%u,e=%u", (unsigned)seq, ok ? "OK" : "ERR", code,
-		P51CTL_FW_ID, rx, (unsigned long)any_hash(a), (unsigned)S.session, (unsigned)p51ctl_epoch());
-	if(n < 0 || n > (int)sizeof S.fmt - 6) n = sizeof S.fmt - 6;
+	Out w = { o, 0, (int)sizeof S.fmt - 6 };              // room for "*XX\n"; longer text is cut, as before
+	put(w, "Z,"); put_dec(w, seq); put(w, ok ? ",OK," : ",ERR,"); put(w, code); put(w, ",fw=" P51CTL_FW_ID ",exp=RX"); put(w, rx);
+	put(w, ",cfg="); put_hex8(w, any_hash(a)); put(w, ",s="); put_dec(w, S.session); put(w, ",e="); put_dec(w, p51ctl_epoch());
+	int n = w.n;
 	uint8_t x = 0; for(int i = 0; i < n; i++) x ^= (uint8_t)o[i];
 	static const char hx[] = "0123456789ABCDEF";
 	o[n++] = '*'; o[n++] = hx[x >> 4]; o[n++] = hx[x & 15]; o[n++] = '\n';
@@ -256,22 +277,40 @@ static void cfg(uint16_t seq)
 {	const Eff &e = S.eff; char d[112];
 	if(!e.valid) { ack(seq, true, "CFG;src=--"); return; }
 	char sp[3]; put_preset(sp, e.src);
-	snprintf(d, sizeof d, "CFG;src=%s%s;ad=%02X%02X%02X%02X%02X;row=%u;ord=%u;hop=%02X%02X%02X%02X;a1=%u;fl=%X;ov=%02X;bd=%u;dg=%08lX",
-		e.src == CUSTOM ? "" : "RX", sp, e.ad[0], e.ad[1], e.ad[2], e.ad[3], e.ad[4], (unsigned)e.row, (unsigned)e.ord,
-		e.hop[0], e.hop[1], e.hop[2], e.hop[3], (unsigned)e.a1, (unsigned)e.fl, (unsigned)e.ov, (unsigned)e.bd, (unsigned long)e.dg);
+	// e2 (RA-04, cost): written directly like the reply frame; snprintf() with 17 conversions is several times slower
+	Out w = { d, 0, (int)sizeof d - 1 };
+	put(w, e.src == CUSTOM ? "CFG;src=" : "CFG;src=RX"); put(w, sp);
+	put(w, ";ad="); for(uint8_t i = 0; i < 5; i++) put_hex2(w, e.ad[i]);
+	put(w, ";row="); put_dec(w, e.row); put(w, ";ord="); put_dec(w, e.ord);
+	put(w, ";hop="); for(uint8_t i = 0; i < 4; i++) put_hex2(w, e.hop[i]);
+	put(w, ";a1="); put_dec(w, e.a1); put(w, ";fl="); { const char x[2] = { UHEX[e.fl & 15], 0 }; put(w, x); }
+	put(w, ";ov="); put_hex2(w, e.ov); put(w, ";bd="); put_dec(w, e.bd);
+	put(w, ";dg="); for(uint8_t i = 4; i--; ) put_hex2(w, (uint8_t)(e.dg >> (8 * i)));
+	d[w.n] = 0;
 	ack(seq, true, d); }
 
 static void execute(uint16_t seq, char **t, uint8_t nt, uint32_t now)
 {	const char *v = t[0];
 	#define V(s) (strcmp(v, s) == 0)
-	char d[40];
+	char d[56];                                          // e2: CAPS with bw= has 41 characters
 	if(V("PING")) { ack(seq, true, "PING"); return; }
-	if(V("CAPS")) { snprintf(d, sizeof d, "CAPS;p=%u;pr=0-%u;lm=%u;lk=%u;cv=1", PROTO, NPRESET - 1, LEASE_MAX_S, LINK_MS); ack(seq, true, d); return; }
+	if(V("CAPS")) { snprintf(d, sizeof d, "CAPS;p=%u;pr=0-%u;lm=%u;lk=%u;cv=1;bw=%u", PROTO, NPRESET - 1, LEASE_MAX_S, LINK_MS, BIND_S_MAX); ack(seq, true, d); return; }
 	if(V("VERBS")) { ack(seq, true, "VERBS;HELLO.PING.CAPS.VERBS.STATUS.CFG.STOP.ARM.RENEW.DISARM.SET.VALIDATE.APPLY"); return; }
 	if(V("CFG")) { cfg(seq); return; }
 	if(V("STATUS")) { status(seq); return; }
 	if(V("STOP")) { revoke(W_STOP); ack(seq, true, "STOPPED"); return; }
-	if(V("HELLO")) { revoke(W_HELLO); S.session++; S.need_hello = false; ack(seq, true, "SESSION"); return; }
+	if(V("HELLO"))
+	{	// c4 r3 (RA-01): optional host nonce, 1-8 characters 0-9 A-Z a-z (ARM's length; letters and digits only because
+		// it is echoed inside the reply), so a host can tell its own SESSION reply from a reply formatted for an earlier
+		// connection (§3.2.4). A malformed nonce is SYNTAX and HELLO is not executed.
+		if(nt > 2) { ack(seq, false, "SYNTAX"); return; }
+		if(nt == 2)
+		{	const size_t k = strlen(t[1]); bool hex = k >= 1 && k <= 8;
+			for(size_t i = 0; hex && i < k; i++) { const char h = t[1][i]; hex = (h >= '0' && h <= '9') || (h >= 'a' && h <= 'z') || (h >= 'A' && h <= 'Z'); }
+			if(!hex) { ack(seq, false, "SYNTAX"); return; } }
+		revoke(W_HELLO); S.session++; S.need_hello = false;
+		if(nt == 2) { snprintf(d, sizeof d, "SESSION;hn=%s", t[1]); ack(seq, true, d); } else ack(seq, true, "SESSION");
+		return; }
 	if(S.need_hello) { ack(seq, false, "NEED_HELLO"); return; }                          // c3x: new USB connection
 	if(V("BIND") || V("LOG") || V("EXP") || V("PARAM")) { ack(seq, false, "UNSUPPORTED"); return; }   // reserved for later protocol versions
 	if(p51ctl_option() != OPTION_PERMIT) { ack(seq, false, "OPTION_NOT_PERMIT"); return; }
@@ -317,10 +356,13 @@ static void execute(uint16_t seq, char **t, uint8_t nt, uint32_t now)
 		char h[9]; snprintf(h, sizeof h, "%08lx", (unsigned long)S.pending_hash);
 		if(strcmp(h, t[1])) { ack(seq, false, "APPLY_REFUSED"); return; }
 		if(p51ctl_binding()) { ack(seq, false, "BIND_ACTIVE"); return; }
-		const uint8_t p = S.pending; S.pending = NOSEL; S.requested = NOSEL;
+		const uint8_t p = S.pending;
+		if(nt == 4 && p != CUSTOM) { ack(seq, false, "SYNTAX"); return; }           // e2 (CF-02): only a candidate can be bound by the computer
+		S.pending = NOSEL; S.requested = NOSEL;
 		// c4 (R-01): stage only. Released by release() once every byte present in the receive ring now has been read
 		// and its line has ended; any revocation processed before then cancels it with no restart.
 		S.staged = p; S.snap_end = S.bytes_in + p51ctl_rx_pending();
+		S.snap_ended = S.snap_end == S.bytes_in;          // c4 r3: an empty snapshot ends with APPLY's own line
 		if(p == CUSTOM) S.stg_c = S.pend_c;
 		S.stg_bind = bs > 0; S.stg_bind_s = (uint8_t)bs;
 		if(p == CUSTOM) { if(bs) snprintf(d, sizeof d, "APPLIED_CU;bind=%lu", (unsigned long)bs); else strcpy(d, "APPLIED_CU"); }
@@ -359,7 +401,7 @@ static void line(uint32_t now)
 	S.last_rx = now;
 	execute(seq, t + 1, nt - 1, now);
 	S.have_last = true; S.last_seq = seq; S.last_hash = h; S.last_ok = S.code_ok;
-	strncpy(S.last_code, S.code, sizeof S.last_code - 1); S.last_code[sizeof S.last_code - 1] = 0;
+	copy_str(S.last_code, S.code, sizeof S.last_code);
 	if(!strcmp(t[1], "HELLO")) S.have_last = false;     // new session: the host may restart its sequence numbers
 }
 
@@ -370,7 +412,9 @@ static void tick(uint32_t now)
 	{	S.usb_gen = g; S.reconnects++;
 		if(S.armed || S.override_ != NOSEL) revoke(W_USB);
 		S.in_len = 0; S.in_over = false; S.have_last = false; S.need_hello = true;
-		S.out_len = S.out_pos = 0; }    // c3x r2: a reply formatted for the earlier connection is never sent to this one
+		S.out_len = S.out_pos = 0;      // c3x r2: a reply formatted for the earlier connection is never sent to this one
+		S.out[S.out_len++] = '\n'; }    // c4 r3 (RA-01): this connection's output starts with LF, so a packet of an
+		                                // earlier connection still in the endpoint can never join this one's first line
 	if(!p51ctl_host_present())
 	{	if(S.armed || S.override_ != NOSEL) revoke(W_USB);
 		p51ctl_note_absent(); S.need_hello = true; S.have_last = false;    // c3x r3: an observed absence is a boundary too
@@ -389,7 +433,9 @@ static void tick(uint32_t now)
 	if(held && p51ctl_autobind()) { revoke(W_AUTOBIND); return; }                // c4, R-04: the radio owns autobind models
 	if(S.ctl_binding && !p51ctl_binding()) S.ctl_binding = false;              // e1: our bind has ended (flight started)
 	if(S.ctl_binding && (int32_t)(now - S.bind_until) >= 0) S.end_bind_req = true;   // e1: bounded window
-	if(held && p51ctl_binding() && !S.ctl_binding) { revoke(W_BIND); return; }  // c4: a bind at the radio always wins
+	// c4: a bind at the radio always wins. e2: the bind flag that control itself has raised for the coming restart is not
+	// one (a second service call can run before Update_All acts on it: the bind then revoked itself)
+	if(held && p51ctl_binding() && !S.ctl_binding && !p51ctl_bind_requested()) { revoke(W_BIND); return; }
 	if(S.armed && p51ctl_edgetx_preset() != S.armed_tx) { revoke(W_TX); return; }
 	if(S.armed && (int32_t)(now - S.lease_end) >= 0) { revoke(W_LEASE); return; }
 	if(S.armed && now - S.last_rx > LINK_MS) { revoke(W_LINK); return; } }
@@ -398,7 +444,9 @@ static void tick(uint32_t now)
 // (an overlong line is already rejected, so it counts as ended). Runs at the end of every poll, after tick() and the
 // line step, so a revocation processed in the same poll always comes first.
 static void release()
-{	if(S.staged == NOSEL || (int32_t)(S.bytes_in - S.snap_end) < 0 || (S.in_len && !S.in_over)) return;
+{	// c4 r3 (RA-02): only the snapshot's own last line counts. A partial line that arrived after APPLY never holds
+	// release back (c4 r2 tested the current line, so with CRLF a later partial line postponed release).
+	if(S.staged == NOSEL || (int32_t)(S.bytes_in - S.snap_end) < 0 || !S.snap_ended) return;
 	if(p51ctl_usb_generation() != S.usb_gen || !p51ctl_host_present()) return;   // a boundary is revoked by the next tick()
 	const uint8_t p = S.staged; S.staged = NOSEL; S.override_ = p;
 	if(p == CUSTOM) S.ovr_c = S.stg_c;
@@ -424,8 +472,12 @@ static bool poll_io(uint32_t now)
 	if(!p51ctl_host_present()) return false;                 // nothing is formatted for an absent host
 	// c3x: input that was in the ring when this connection's DTR rose belongs to an earlier connection: discard it
 	// (at most READ_MAX per call) and read nothing newer until it is gone, so it can never execute
-	{	uint8_t k = 0; while(k < READ_MAX && p51ctl_stale_left() && p51ctl_discard_byte() >= 0) { k++; S.flushed++; }
-		if(p51ctl_stale_left()) return k > 0; }
+	// c4 r3 (RA-04, cost): the count is taken once; it can only change with a new connection generation, which is
+	// checked before every byte, so a byte of a newer connection is never discarded
+	{	uint8_t k = 0; const uint32_t g = p51ctl_usb_generation(), owed = p51ctl_stale_left();
+		if(owed)
+		{	while(k < READ_MAX && k < owed && p51ctl_usb_generation() == g && p51ctl_discard_byte() >= 0) { k++; S.flushed++; }
+			if(p51ctl_stale_left()) return k > 0; } }
 	if(out_free() < OUT_LINE) return false;              // c4: queue full: leave input in the USB buffer
 	if(S.note) { char d[24]; snprintf(d, sizeof d, "REVOKED_%s", WHY[S.note < W_NWHY ? S.note : 0]); S.note = 0; ack(0, true, d); return true; }
 	uint8_t n = 0; bool worked = false;
@@ -434,13 +486,20 @@ static bool poll_io(uint32_t now)
 		const int c = p51ctl_read_byte();
 		if(c < 0) break;
 		n++; S.bytes_in++; worked = true;
-		if(c == '\r' || c == '\n')
+		const bool delim = c == '\r' || c == '\n';
+		// c4 r3 (RA-02): the snapshot's last line ends at the first delimiter at or after its last byte, or when that
+		// line is rejected as overlong. Bytes after that line are newer input and cannot change it.
+		if(S.staged != NOSEL && !S.snap_ended && (int32_t)(S.bytes_in - S.snap_end) >= 0 && (delim || S.in_over)) S.snap_ended = true;
+		if(delim)
 		{	if(!S.in_len) continue;
 			if(S.in_over) { S.in[0] = 0; ack(0, false, "LINE_TOO_LONG"); }
 			else { S.in[S.in_len] = 0; line(now); }
 			S.in_len = 0; S.in_over = false;
 			break; }
-		if(S.in_len < LINE_MAX) S.in[S.in_len++] = (char)c; else S.in_over = true; }
+		if(S.in_len < LINE_MAX) S.in[S.in_len++] = (char)c;
+		else
+		{	S.in_over = true;
+			if(S.staged != NOSEL && !S.snap_ended && (int32_t)(S.bytes_in - S.snap_end) >= 0) S.snap_ended = true; } }
 	if(n > S.max_bytes_poll) S.max_bytes_poll = n;
 	return worked; }
 

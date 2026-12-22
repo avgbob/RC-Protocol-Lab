@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """E4 evidence: for every compiled preset, the RF frame sequence (kind, channel, encoded frame) and callback periods of
-  (a) the reference firmware c4 r2 running the preset (flight start: APPLY RXnn; bind: radio bind with receiver n)
-  (b) e1 running the immutable reference candidate through the runtime path (flight: APPLY of the candidate;
+  (a) the reference firmware c4 r3 running the preset (flight start: APPLY RXnn; bind: radio bind with receiver n)
+  (b) the Milestone E development image running the immutable reference candidate through the runtime path (flight: APPLY of the candidate;
       bind: computer-initiated bind of the candidate)
-are recorded and compared. Writes milestone-e/results/reference_equivalence.json.
+are recorded and compared. Writes milestone-e/results/reference_equivalence_e2.json (the run on e1 stays in reference_equivalence.json).
     python3 equivalence_evidence.py"""
 import hashlib, json, sys
 from collections import Counter
@@ -12,6 +12,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / "backend"))
 import candidates as C          # noqa: E402
 import test_milestone_e as T    # noqa: E402
+
+
+def sha(rel): return hashlib.sha256(next((T.IMG / rel).glob('*.bin')).read_bytes()).hexdigest()[:8]
 
 
 def summary(tr):
@@ -39,8 +42,8 @@ def bind(n):
 
 
 def main():
-    out = {"format": "rc-lab-equivalence/1", "reference_image": "c4 r2 1fa0363e (ctl-on-c4)",
-           "candidate_image": "e1 8b97eecd (development/e1)", "callbacks": {"flight": 60, "bind": 140}, "presets": []}
+    out = {"format": "rc-lab-equivalence/1", "reference_image": "c4 r3 90b2833a (ctl-on-c4r3)",
+           "candidate_image": "e2 " + sha("development/e2") + " (development/e2)", "callbacks": {"flight": 60, "bind": 140}, "presets": []}
     ok = True
     for n in range(10):
         row = {"preset": f"RX{n:02d}", "candidate": C.reference_candidate(n)["candidate_id"]}
@@ -56,7 +59,7 @@ def main():
             print(f"RX{n:02d} {path:6} identical={same} frames={sa['frames']} kinds={sa['kinds']} readback={'OK' if rb else 'MISMATCH'} {cfg['digest']}")
         out["presets"].append(row)
     out["result"] = "EQUIVALENT" if ok else "DIFFERENCES"
-    p = HERE.parent / "results" / "reference_equivalence.json"; p.parent.mkdir(exist_ok=True)
+    p = HERE.parent / "results" / "reference_equivalence_e2.json"; p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(out, indent=1) + "\n"); print("RESULT:", out["result"], "->", p)
     return 0 if ok else 1
 

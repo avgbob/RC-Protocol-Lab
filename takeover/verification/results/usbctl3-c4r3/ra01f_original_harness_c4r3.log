@@ -1,0 +1,4 @@
+PASS  RA01d_reopen_100  {'reopens': 100}
+PASS  RA01e_hello_nonce  {'1 HELLO': 'SESSION', '2 HELLO 1a2B': 'SESSION;hn=1a2B', '3 HELLO 0': 'SESSION;hn=0', '4 HELLO 12345678': 'SESSION;hn=12345678', '5 HELLO 123456789': 'SYNTAX', '6 HELLO xyz': 'SESSION;hn=xyz', '7 HELLO 12 34': 'SYNTAX', '8 HELLO n3wc0nn2': 'SESSION;hn=n3wc0nn2', '9 HELLO ab;c': 'SYNTAX', '10 HELLO 
+FAIL  RA01f_host_library  host library: 16 failure(s) {"first": [{"state": "ping", "boundary": "dtr_fast", "error": "ProtocolError(\"no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, or an image that ca"}, {"state": "ping", "boundary": "dtr_absent", "error": "ProtocolError(\"no SESSION rep
+== /tmp/r3img/c4r3d.elf: 2/3 PASS

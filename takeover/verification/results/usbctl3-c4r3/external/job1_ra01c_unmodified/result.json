@@ -1,0 +1,9 @@
+{
+ "elf": "/tmp/usbctl3r3_c4r3.elf",
+ "results": {
+  "RA01c_sweep_reset": {
+   "verdict": "FAIL",
+   "detail": "an injected interrupt did not fire {\"fired\": 6362, \"total\": 6411}"
+  }
+ }
+}

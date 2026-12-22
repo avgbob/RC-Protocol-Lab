@@ -26,6 +26,8 @@
 | RX08 | 20 | 0 / 0 / 47 (reconnect) | A32A7644 |
 | RX09 | 20 | 3 / 14 / 35 | 1B119B46 |
 
+**Repeated on the rebuilt development image** `p51r2e2` (`206e1528…`) against c4 r3 (`90b2833a…`): **EQUIVALENT**, all 20 runs, with the same frame counts and digests as in the table. Evidence: `milestone-e/results/reference_equivalence_e2.json`.
+
 **Limits.**
 - This is emulation: the radio chip, its timing and the aircraft are modelled. It shows the firmware hands the radio identical bytes in identical order. It does not show what the RF looks like.
-- It was run on the **current e1 development image**, which is built on the rejected c4 r2. It must be repeated on the e1 rebuilt from the accepted USBCTL3 revision (P-5), and this document then names that hash.
+- Both images are development builds. The run must be repeated on the final image, built from the accepted USBCTL3 revision, and this document then names that hash.

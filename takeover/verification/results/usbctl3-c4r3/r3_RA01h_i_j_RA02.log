@@ -1,0 +1,11 @@
+PASS  RA01h_revoked_before_hello  {'reopens': 100, 'last_session': 200}
+PASS  RA01i_host_legacy_conditions  {'refused': ['any_old', 'default_old', 'other_old', 'prefix', 'r3_no_echo_named'], 'flag_and_arm': 'ok'}
+PASS  RA01j_nonce_contract_agreement  {'firmware_cases': 147, 'host_opens': 20}
+PASS  RA02a_line_ends_partial_after  {'LF': 2, 'CRLF': 2, 'CR': 2}
+PASS  RA02b_fragmented_crlf  {'restart_pass': 2}
+PASS  RA02c_trailing_delimiters  {'restart_pass': 2}
+PASS  RA02d_reviewer_repro  {'LF': 1, 'CRLF': 2}
+PASS  RA02e_continuous  {'LF': 2, 'CRLF': 3}
+PASS  RA02f_partial_line_inside_snapshot  {'restarts_after_line_end': 1}
+PASS  RA02g_line_after_snapshot_outcomes  {'cases': 32}
+== /tmp/r3img/final.elf: 10/10 PASS

@@ -1,0 +1,11 @@
+command: NM=arm-none-eabi-nm python3 -W ignore takeover/verification/test_usbctl3_r3.py --image c4r3 --cases RA01c --json result.json
+cwd: /home/claude/work/repo
+commit: 0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9
+tree_dirty_entries: 0
+start_utc: 2026-12-22T04:40:33Z
+end_utc: 2026-12-22T04:43:24Z
+exit_code: 1
+runtime_s: 171.577329759
+sha256_image: 90b2833a66e8a3131566245d5226a10b68e9063f051e7e2e5fb2d3bebe1b5273
+sha256_elf: dedb509856eb15837f42c37c0247c66840ff1dc4439ed1763ba7347fcaa81438
+sha256_log: a8055a379d63eab66e601ba346f0b4be1e3378e53bc6b03cc640c9e4e1095e97

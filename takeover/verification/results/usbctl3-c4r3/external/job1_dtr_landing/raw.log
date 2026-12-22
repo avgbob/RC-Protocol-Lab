@@ -1,0 +1,44 @@
+{
+ "0": {
+  "call_len": 4864,
+  "driver_first": 3489,
+  "driver_last": 4819,
+  "positions": 1794,
+  "fall_fired": 1794,
+  "latest_instruction_reached": 2440,
+  "falls_on_a_driver_instruction": 0,
+  "example_k_to_instruction": {
+   "3983": 1992,
+   "4819": 2410,
+   "4879": 2440
+  }
+ },
+ "1": {
+  "call_len": 8108,
+  "driver_first": 6693,
+  "driver_last": 8065,
+  "positions": 2157,
+  "fall_fired": 2157,
+  "latest_instruction_reached": 4063,
+  "falls_on_a_driver_instruction": 0,
+  "example_k_to_instruction": {
+   "7047": 3524,
+   "8065": 4033,
+   "8125": 4063
+  }
+ },
+ "2": {
+  "call_len": 11137,
+  "driver_first": 9722,
+  "driver_last": 11094,
+  "positions": 2460,
+  "fall_fired": 2460,
+  "latest_instruction_reached": 5578,
+  "falls_on_a_driver_instruction": 0,
+  "example_k_to_instruction": {
+   "9925": 4963,
+   "11094": 5548,
+   "11154": 5578
+  }
+ }
+}

@@ -43,6 +43,7 @@ static uint8_t p51_post_ack_a0;
 extern "C" uint32 usb_cdcacm_tx(const uint8* buf, uint32 len);
 enum P51_Event : uint8_t {
 	P51_IDENT, P51_A0_SEND, P51_A0_TX_DONE, P51_A0_TX_TIMEOUT,
+	// A0_LISTEN and A0_POST_ACK: length 255 = nothing received, OR a frame that was too long or failed its CRC
 	P51_A0_LISTEN, P51_ACK_EMPTY, P51_A1_SEND, P51_A1_TX_DONE,
 	P51_A1_TX_TIMEOUT, P51_A1_REPLY, P51_A1_RX_TIMEOUT,
 	P51_A1_ECHO_OK, P51_A1_ECHO_BAD, P51_FLIGHT_START,
@@ -107,8 +108,9 @@ static uint8_t p51_a1_unobserved;
 // preset from the R2 table, which F35_initialize_identity takes through p51ctl::init_preset().
 extern "C" uint32 usb_cdcacm_rx(uint8* buf, uint32 len);
 extern "C" uint32 usb_cdcacm_data_available(void);
-#define P51CTL_FW_ID "p51r2e1"   // Milestone E e1 (DEVELOPMENT, never flashed): c4 r2 + runtime candidates, computer-initiated
-                                 // bind, CFG readback (milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md). Base: USBCTL3 (c4 r2; r1 23c1b078 raised a revert during a radio bind): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
+#define P51CTL_FW_ID "p51r2e2"   // Milestone E rebuild (DEVELOPMENT, never flashed; p51r2e1 8b97eecd was the first): USBCTL3 c4 r3 + runtime
+                                 // candidates, computer-initiated bind, CFG readback (milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md).
+                                 // Base: USBCTL3 (c4 r3; r2 1fa0363e rejected for RA-01/RA-02; r1 23c1b078 raised a revert during a radio bind): c3x r5 connection semantics + APPLY commit point and output queue (R-01),
                                  // bus-reset boundary (R-02/R-03), autobind refusal and radio-owned restarts (R-04).
                                  // CANDIDATE, HARDWARE-UNVALIDATED: hopdiag-usb-audit/CONTROL_PROTOCOL.md §3.2
 // ---- c3x: USB connection latch (takeover/verification/RECONNECT_LATCH_C3X.md) --------------------------------------
@@ -155,6 +157,28 @@ extern "C" void __wrap_SetDeviceAddress(uint8_t val)
 }
 static int p51ctl_take() { uint8_t c; noInterrupts(); const uint32_t n = usb_cdcacm_rx(&c, 1); p51ctl_taken += n; interrupts(); return n ? c : -1; }
 static uint32_t p51ctl_usb_generation() { return p51ctl_gen; }
+// c4 r3 (RA-01): the only way bytes reach libmaple's transmit path. libmaple keeps a 256-byte static ring plus the IN
+// endpoint packet and clears both only in usbReset(); nothing reachable from the sketch can recall them at a DTR
+// boundary. So bytes are handed over only (a) for the connection generation they were formatted for, (b) when the ring
+// is empty and the IN endpoint is idle: at most one packet (<= 64 bytes) of output can ever be outstanding, which
+// bounds what an earlier connection can leave behind (CONTROL_PROTOCOL.md §3.2.5). Interrupts are masked across the
+// check and usb_cdcacm_tx(): a bus reset or DTR change can no longer interleave with the copy, whose saved head index
+// would otherwise be written back over usbReset()'s zeroed indices (reviewer case RA-01c, upstream race).
+static uint32_t p51_log_gen;    // c4 r3: the connection generation the logger's current line belongs to (c3x r5 check)
+extern "C" uint16 usb_cdcacm_get_pending(void);
+extern "C" uint8 usb_cdcacm_is_transmitting(void);
+// The driver is idle (its `transmitting` = -1, which libmaple does not expose) exactly when the IN endpoint is NAK with
+// no completion pending: a data packet or the zero-length packet after it is VALID until sent, and CTR_TX stays set
+// until the completion callback has run. Only then does usb_cdcacm_tx() move the bytes straight into the endpoint
+// (vcomDataTxCb), so the ring never holds them: the one packet loaded in the endpoint is all that can be outstanding.
+#define P51_EP1R (*(volatile uint32_t *)0x40005C04u)      // USB EP1R (RM0008 23.5.2): CTR_TX bit 7, STAT_TX bits 5:4
+static bool p51_usb_idle() { const uint32_t r = P51_EP1R; return !(r & 0x80u) && ((r >> 4) & 3u) == 2u; }
+static uint32_t p51_usb_send(uint32_t gen, const uint8_t *p, uint32_t n)
+{	uint32_t sent = 0;
+	noInterrupts();
+	if(gen == p51ctl_gen && usb_cdcacm_get_pending() == 0 && !usb_cdcacm_is_transmitting() && p51_usb_idle()) sent = usb_cdcacm_tx(p, n);
+	interrupts();
+	return sent; }
 // r3: the loop saw no host (DTR low, or not configured: a USB bus reset, which clears the ring but not the stored DTR
 // level). Any pending stale claim is void (the absent-host drain owns the ring now), and the next DTR=1 must count
 // as a rise even though libmaple still holds DTR=1 from before the reset.
@@ -172,6 +196,11 @@ static uint32_t p51ctl_now_ms() { return millis(); }
 static uint8_t p51ctl_option() { return option; }
 static uint8_t p51ctl_edgetx_preset() { return RX_num; }
 static bool p51ctl_binding() { return IS_BIND_IN_PROGRESS; }
+static bool p51ctl_bind_raised;   // e1: control raised the restart flag and also BIND_IN_PROGRESS (computer-initiated bind)
+static bool p51ctl_bind_requested() { return p51ctl_bind_raised; }
+// e2 (D2): the radio's own bind request, bit 7 of byte 1 of its last serial frame, which update_serial_data() copies to
+// cur_protocol before the restart runs. While it is set a bind is the radio's, whatever control has asked for.
+static bool p51ctl_radio_asks_bind() { return cur_protocol[1] & 0x80; }
 static bool p51ctl_host_present() { return Serial; }
 static bool p51ctl_in_scope() { return protocol == PROTO_SGF22 && sub_protocol == SGF22_F35; }
 static int p51ctl_read_byte() { if(!Serial || !usb_cdcacm_data_available()) return -1; return p51ctl_take(); }
@@ -188,9 +217,9 @@ static uint16_t p51ctl_epoch() { return p51_epoch; }
 static bool p51ctl_ready;
 static uint32_t p51ctl_restart_count, p51ctl_withdrawn_count;
 static bool p51ctl_raised;   // the pending CHANGE_PROTOCOL_FLAG was raised by this code (c2, IV-F001)
-static bool p51ctl_bind_raised;   // e1: ... and this code also set BIND_IN_PROGRESS for a computer-initiated bind
 void End_Bind();
 static bool p51_f35_acquiring();   // e1: the F35 bind is still acquiring (End_Bind ends it cleanly only then)
+static bool p51_a1_cancel;         // e2 (CF-27): our bind was revoked in the A1 burst: no further A1, go to flight
 static void p51ctl_ensure() { if(!p51ctl_ready) { p51ctl::init(); p51ctl_ready = true; } }
 #endif
 // EdgeTX SGF22 option 0 records; option 1 suppresses event recording.
@@ -296,8 +325,14 @@ static uint8_t p51_ctl_service()
 	{	CHANGE_PROTOCOL_FLAG_off; p51ctl_raised = false; ++p51ctl_withdrawn_count;
 		if(p51ctl_bind_raised) { BIND_DONE; p51ctl_bind_raised = false; } }   // e1: withdraw our bind request with the flag
 	// e1: end our own bind when it is revoked or its window ends. While acquiring, End_Bind (the radio's own way of ending
-	// a bind) goes to flight; during the A1 burst the burst ends by itself (at most 40 x 15.9 ms).
-	if(p51ctl::S.end_bind_req) { p51ctl::S.end_bind_req = false; if(p51ctl::S.ctl_binding && IS_BIND_IN_PROGRESS && p51_f35_acquiring()) End_Bind(); }
+	// a bind) goes to flight. e2 (CF-27): in the A1 burst a revocation (nothing is overridden any more) stops the burst
+	// before its next A1; the end of the window alone lets a started burst finish (at most 40 x 15.9 ms, contract 2.1).
+	if(p51ctl::S.end_bind_req)
+	{	p51ctl::S.end_bind_req = false;
+		if(p51ctl::S.ctl_binding && IS_BIND_IN_PROGRESS)
+		{	if(p51_f35_acquiring()) End_Bind();
+			else if(p51ctl::S.override_ == p51ctl::NOSEL) p51_a1_cancel = true; } }
+	if(p51ctl::S.restart_req && p51ctl::S.ovr_bind && p51ctl_radio_asks_bind()) p51ctl::revoke(p51ctl::W_BIND);   // e2 (D2)
 	// c4 r2: never while the radio binds either. A revert owed at that moment waits for the end of the bind (the radio's
 	// own bind restart normally settles it first, through init_preset), so control can never re-initialise a bind.
 	if(p51ctl::S.restart_req && !IS_CHANGE_PROTOCOL_FLAG_on && !IS_WAIT_BIND_on && !IS_AUTOBIND_FLAG_on && !IS_BIND_IN_PROGRESS && p51ctl_in_scope())
@@ -309,7 +344,7 @@ static uint8_t p51_ctl_service()
 	if(avail && !p51_line_len && (p51_connected || !p51_recording()))
 	{   // replies go between log lines, never inside one; at most one 64-byte chunk per call
 		const uint8_t chunk = avail > 64 ? 64 : (uint8_t)avail;
-		const uint32_t sent = usb_cdcacm_tx((const uint8_t*)p, chunk);
+		const uint32_t sent = p51_usb_send(p51ctl::S.usb_gen, (const uint8_t*)p, chunk);   // c4 r3: generation the queue belongs to
 		const uint8_t accepted = sent > chunk ? chunk : sent;
 		p51ctl::out_consume(accepted);
 		p51_w.usb_bytes += accepted;
@@ -377,10 +412,9 @@ static bool p51_service_body()
 	{	// c3x r5: a new USB connection (DTR rise, latched in the USB interrupt) ends the logger session exactly like an
 		// observed disconnect, even when no service call saw Serial false: the partial line is not continued to the new
 		// host (counted as partial loss) and output resumes with a SESSION marker whose leading '\n' ends any fragment.
-		static uint32_t log_gen;
 		const uint32_t g = p51ctl_usb_generation();
-		if(g != log_gen)
-		{	log_gen = g;
+		if(g != p51_log_gen)
+		{	p51_log_gen = g;
 			if(p51_connected)
 			{	if(p51_line_len && p51_line_kind == 0) { ++p51_partial_lost; ++p51_w.partial; }
 				if(p51_line_len && p51_line_kind == 1) p51_log_dropped += p51_line_count;
@@ -513,7 +547,11 @@ static bool p51_service_body()
 	}
 	const uint8_t remain = p51_line_len - p51_line_pos;
 	const uint8_t chunk = remain > 64 ? 64 : remain;
+	#ifdef P51_USB_CONTROL
+	const uint32_t sent = p51_usb_send(p51_log_gen, (const uint8_t*)p51_line + p51_line_pos, chunk);   // c4 r3: the line's own generation
+	#else
 	const uint32_t sent = usb_cdcacm_tx((const uint8_t*)p51_line + p51_line_pos, chunk);
+	#endif
 	const uint8_t accepted = sent > chunk ? chunk : sent;
 	p51_line_pos += accepted;
 	p51_w.usb_bytes += accepted;
@@ -943,8 +981,9 @@ static void __attribute__((unused)) F35_initialize_identity()
 		// selects the complete identity before CRC and hop derivation.
 		#ifdef P51_USB_CONTROL
 			p51ctl_ensure();
-			// e1: a bind is ours only if this restart was raised by control with a bind request
-			const uint8_t p51_preset = p51ctl::init_preset(RX_num, IS_BIND_IN_PROGRESS, p51ctl_raised && p51ctl_bind_raised, millis());
+			// e1: a bind is ours only if this restart was raised by control with a bind request, and (e2) the radio does
+			// not ask for one itself: its request can arrive in the very Update_All that acts on ours
+			const uint8_t p51_preset = p51ctl::init_preset(RX_num, IS_BIND_IN_PROGRESS, p51ctl_raised && p51ctl_bind_raised && !p51ctl_radio_asks_bind(), millis());
 			p51ctl_bind_raised = false;
 			if(p51_preset == p51ctl::CUSTOM)
 			{	const p51ctl::Cand &c = p51ctl::active_cand();
@@ -1015,6 +1054,9 @@ static void __attribute__((unused)) F35_init()
 	#ifdef P51_DIAG_USB
 		p51_a0_sent = 0;
 		p51_post_ack_a0 = 0;
+		#ifdef P51_USB_CONTROL
+			p51_a1_cancel = false;
+		#endif
 	#endif
 	SGF22_RF_init();
 	p51_log(IDENT, ((uint32_t)rx_tx_addr[1] << 16) | ((uint32_t)rx_tx_addr[2] << 8) | rx_tx_addr[3], rx_tx_addr[4], ((uint32_t)hopping_frequency[0] << 24) | ((uint32_t)hopping_frequency[1] << 16) | ((uint32_t)hopping_frequency[2] << 8) | hopping_frequency[3]);
@@ -1141,6 +1183,15 @@ static uint16_t __attribute__((unused)) F35_callback()
 		}
 
 		case F35_CONFIRM_A1:
+			#ifdef P51_USB_CONTROL
+				if(p51_a1_cancel)
+				{	// e2 (CF-27): the computer's bind was revoked: same exit as a finished burst, without another A1
+					p51_a1_cancel = false; p51_a1_unobserved = 0;
+					XN297_SetTxRxMode(TXRX_OFF);
+					F35_start_flight();
+					return SGF22_F35_BIND_PERIOD;
+				}
+			#endif
 			#ifdef P51_DIAG_USB
 				// Passive completion check of the previous A1: one STATUS read, no register write.
 				// TX_DS stays latched until F35_send_bind -> XN297_SetTxRxMode(TX_EN) clears it below.

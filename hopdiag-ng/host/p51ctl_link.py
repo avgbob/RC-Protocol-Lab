@@ -13,7 +13,7 @@ Layers:
 Rules enforced here (hopdiag-usb-audit/CODEX_HANDOFF.md):
   * open(): HELLO, CAPS, VERBS. ARM is refused locally when p != 1, or when a verb is absent from VERBS.
   * fw= must stay the same on every reply; a change raises FirmwareChanged.
-  * Only PING/STATUS/CAPS/VERBS are retransmitted on a missing reply, with the same seq and text (the firmware
+  * Only PING/STATUS/CAPS/VERBS/CFG are retransmitted on a missing reply, with the same seq and text (the firmware
     replays its last reply). ARM, SET, VALIDATE, APPLY, DISARM, RENEW and HELLO are never retried: a missing reply
     is UNKNOWN and the caller must read STATUS.
   * Unsolicited Z,0,OK,REVOKED_<WHY> is recorded and drops the local armed state; STATUS is then authoritative.
@@ -30,9 +30,21 @@ from pathlib import Path
 
 PROTO = 1
 ACCEPTED_FW = "p51r2c2"          # USBCTL2: IV-F001/F002/F003/F012 corrected
-SUPERSEDED_FW = {"p51r2c1": "USBCTL1 510b8ec1 is SUPERSEDED FOR HARDWARE (IV-F001..F003, IV-F012); flash USBCTL2"}
+SUPERSEDED_FW = {"p51r2c1": "USBCTL1 510b8ec1 is SUPERSEDED FOR HARDWARE (IV-F001..F003, IV-F012); flash USBCTL2",
+                 "p51r2e1": "the first Milestone E development image 8b97eecd is built on the rejected c4 r2 (RA-01, RA-02)"}
+# Every control image this host knows, by its exact fw= identity (CF-20). The image hash cannot be read over USB, so the
+# identity is all a module can say about itself; open() refuses any other one, whatever the caller expects. Being listed
+# is not an acceptance: what may be flashed or used is decided elsewhere.
+KNOWN_FW = {"p51r2c1": "USBCTL1", "p51r2c2": "USBCTL2", "p51r2c3x": "USBCTL2 + connection latch (experimental)",
+            "p51r2c4": "USBCTL3 c4 r2 (rejected: RA-01, RA-02)", "p51r2c4r3": "USBCTL3 c4 r3",
+            "p51r2e1": "Milestone E, first development image", "p51r2e2": "Milestone E rebuilt on c4 r3 (development)"}
+# Images that cannot echo a HELLO nonce (CONTROL_PROTOCOL.md §3.2.4, c4 r3). With these a SESSION reply left by a dead
+# connection cannot be told from this host's own (RA-01). open() accepts a plain SESSION only from the one image the
+# caller names in Link(legacy_fw=...), compared as a whole string ("p51r2c4" is a prefix of "p51r2c4r3"), and only if
+# it is listed here. The default, and expect_fw=None ("any image"), always require the echo.
+NO_NONCE_FW = frozenset({"p51r2c1", "p51r2c2", "p51r2c3x", "p51r2c4"})
 LINE_LIMIT = 512                  # module lines are short (< 160 B); longer means framing loss, counted as malformed
-IDEMPOTENT = frozenset({"PING", "STATUS", "CAPS", "VERBS"})
+IDEMPOTENT = frozenset({"PING", "STATUS", "CAPS", "VERBS", "CFG"})   # CFG: read-only, Milestone E only
 CONFIRMATIONS = {"P": "propellers removed", "M": "motors disconnected", "R": "aircraft restrained or unpowered",
                  "F": "transmitter failsafe checked"}
 KEEPALIVE_S = 0.5                 # CODEX_HANDOFF: PING at least every 500 ms while armed (firmware watchdog 2 s)
@@ -48,6 +60,10 @@ class FirmwareChanged(ProtocolError):
 
 class FirmwareSuperseded(ProtocolError):
     """The module runs a control image that must not be used (a known-defective version)."""
+
+
+class UnknownFirmware(ProtocolError):
+    """The module reports an identity that is not in KNOWN_FW: it is not one of this host's images."""
 
 
 class Unsupported(ProtocolError):
@@ -168,10 +184,32 @@ def parse_caps(code: str):
     d = _semi(code, "CAPS")
     if d is None:
         return None
-    caps = {"p": int(d.get("p", "0")), "lm": int(d.get("lm", "0")), "lk": int(d.get("lk", "0")), "raw": code}
+    caps = {"p": int(d.get("p", "0")), "lm": int(d.get("lm", "0")), "lk": int(d.get("lk", "0")),
+            "cv": int(d.get("cv", "0")), "bw": int(d.get("bw", "0")), "raw": code}      # cv: runtime-candidate schema, 0 =
+    # presets only; bw: longest computer-initiated bind in seconds, 0 = not stated by the module
     lo, _, hi = d.get("pr", "0-0").partition("-")
     caps["presets"] = list(range(int(lo), int(hi or lo) + 1))
     return caps
+
+
+def parse_cfg(code: str):
+    """CFG;src=..;ad=..;row=..;ord=..;hop=..;a1=..;fl=..;ov=..;bd=..;dg=.. -> dict: the effective configuration the module
+    computed at its last F35 restart (milestone-e/RUNTIME_CONFIGURATION_CONTRACT.md §2). {"src": None} when it has none;
+    None when the text is not a well-formed CFG reply. Values are what the module said, never what the host expects."""
+    d = _semi(code, "CFG")
+    if d is None or "src" not in d:
+        return None
+    if d["src"] == "--":
+        return {"src": None}
+    try:
+        if (len(d["ad"]), len(d["hop"]), len(d["dg"])) != (10, 8, 8):
+            return None
+        int(d["ad"], 16); int(d["dg"], 16)
+        return {"src": d["src"], "address": d["ad"], "row": int(d["row"]), "order": int(d["ord"]),
+                "hops": [int(d["hop"][i:i + 2], 16) for i in range(0, 8, 2)], "a1_count": int(d["a1"]),
+                "flags": int(d["fl"], 16), "overrides": int(d["ov"], 16), "bind_context": int(d["bd"]), "digest": d["dg"]}
+    except (KeyError, ValueError):
+        return None
 
 
 def parse_verbs(code: str):
@@ -230,6 +268,8 @@ class Link:
     raw_sink: object = None          # binary file: every byte read, before parsing
     journal: object = None           # text file: one line per event (tx, replies, revocations)
     expect_fw: str | None = ACCEPTED_FW   # refuse any other control image; None accepts any non-superseded one
+    legacy_fw: str | None = None     # exact identity of an image that cannot echo the HELLO nonce (NO_NONCE_FW)
+    arm_without_nonce: bool = False  # separately allow ARM in a session whose nonce was not verified
     timeout: float = 1.0             # default per-command reply timeout (s)
     settle_s: float = 1.5            # how long apply_preset polls STATUS for the restart to take effect
     journal_log_lines: bool = False  # also journal every P, line (the CLI's timestamped capture log)
@@ -244,6 +284,11 @@ class Link:
     revocations: list = field(default_factory=list)
     bad_lines: int = 0
     other_lines: int = 0
+    session: int | None = None       # s= of the SESSION reply that echoed this host's nonce (c4 r3); None before open()
+    hello_nonce: str | None = None
+    nonce_verified: bool = False     # the SESSION reply in force echoed this host's nonce
+    unattributed: list = field(default_factory=list)   # Z lines not attributed to this connection (before the echo, other s=)
+    _opening: bool = False
     stale_replies: int = 0           # same-seq replies of the wrong kind (stale input executed after a reconnect)
     last_tx: float = -1e9
 
@@ -274,6 +319,15 @@ class Link:
             r = parse_reply(line)
             if r is None:
                 self.bad_lines += 1; self._log("bad", line); return
+            # c4 r3 (RA-01): while open() waits for the SESSION that echoes its nonce, only SESSION replies are kept
+            # (for open() to judge); nothing else is attributed to this connection. Afterwards a line of any other
+            # session is not attributed either: no reply, no revocation.
+            # A session with a named legacy image is not filtered: it cannot be verified, its number could be a stale one,
+            # and it is flagged nonce_verified=False instead.
+            if self._opening and self.legacy_fw is None and self.session is None and not r.code.startswith("SESSION"):
+                self.unattributed.append(r); self._log("unattributed", line); return
+            if self.session is not None and r.session != self.session:
+                self.unattributed.append(r); self.stale_replies += 1; self._log("stale", line); return
             if self.fw is not None and r.fw != self.fw:
                 self._log("bad", f"FW_CHANGED {self.fw}->{r.fw}")
                 raise FirmwareChanged(f"firmware identity changed from {self.fw} to {r.fw}")
@@ -281,6 +335,8 @@ class Link:
             if r.unsolicited:
                 self.revocations.append(r); self.armed = False; self._log("revoked", r.code)
         elif line.startswith("P,"):
+            if self._opening and self.legacy_fw is None and self.session is None:
+                self._log("unattributed", line); return   # a log line before the echo may belong to a dead connection
             if checksum_ok(line):
                 self.p_lines.append(line)
                 if self.journal_log_lines:
@@ -319,6 +375,10 @@ class Link:
             self.pump(0)
             for i, r in enumerate(self.replies[n0:], n0):
                 if r.seq == seq:
+                    if self.session is not None and r.session != self.session:   # another connection's session
+                        if i not in seen:
+                            seen.add(i); self.stale_replies += 1; self._log("stale", f"seq {seq} s={r.session}: {r.code}")
+                        continue
                     if expect is None or expect(r):
                         return r
                     if i not in seen:
@@ -333,6 +393,9 @@ class Link:
         timeout = self.timeout if timeout is None else timeout
         if self.verbs and verb not in self.verbs:
             raise Unsupported(f"{verb} is not advertised by {self.fw} (VERBS: {'.'.join(sorted(self.verbs))})")
+        if verb == "ARM" and not self.nonce_verified and not self.arm_without_nonce:
+            raise Unsupported("ARM refused: this session's nonce was not verified, so old replies cannot be told from "
+                              "its own; Link(arm_without_nonce=True) allows it explicitly")
         if retries is None:
             retries = 2 if verb in IDEMPOTENT else 0
         if verb in IDEMPOTENT or verb == "STOP":
@@ -344,12 +407,16 @@ class Link:
         if len(body) > 63:
             raise ValueError("command line exceeds 63 characters")
         n0 = len(self.replies)
+        if verb == "HELLO":
+            self.session = None                  # HELLO starts a new session; its own reply sets it again
+            self.nonce_verified = False
         for attempt in range(retries + 1):
             self._send(raw)                      # identical seq+text: the firmware replays, does not re-execute
             r = self._await(self.seq, n0, timeout, expect or EXPECT.get(verb))
             if r is not None:
                 if verb == "HELLO":
-                    self.fw = r.fw
+                    self.fw = r.fw; self.nonce_verified = bool(args) and r.code == f"SESSION;hn={args[0]}"
+                    self.session = r.session if self.nonce_verified else None
                 return r
         if verb not in IDEMPOTENT:
             self.uncertain = True
@@ -360,17 +427,38 @@ class Link:
     def open(self, hello_attempts=3):
         """Blank line, then HELLO (retried: HELLO is never blocked by duplicate memory and is safe to repeat), CAPS,
         VERBS. Required after every (re)connect before any other command (CONTROL_PROTOCOL.md §1). Never arms."""
-        self.verbs = frozenset()
+        self.verbs = frozenset(); self.session = None; self.nonce_verified = False; self._opening = True
+        try:
+            return self._open(hello_attempts)
+        finally:
+            self._opening = False
+
+    def _open(self, hello_attempts):
         self.transport.write(b"\r\n"); self._log("tx", "<blank line: resynchronise framing>")
         h = None
+        import secrets
         for _ in range(hello_attempts):
-            h = self.command("HELLO", retries=0)
+            # c4 r3 (RA-01): a fresh nonce per attempt. Only the SESSION reply that echoes it is this host's own; a
+            # SESSION formatted for a dead connection (at most one USB packet can survive a DTR boundary) is stale.
+            # A plain SESSION is taken only from the exact old image the caller named (legacy_fw); never by default.
+            hn = secrets.token_hex(4); self.hello_nonce = hn
+            legacy = self.legacy_fw if self.legacy_fw in NO_NONCE_FW else None
+            h = self.command("HELLO", hn, retries=0,
+                             expect=lambda r, hn=hn, legacy=legacy: r.code == f"SESSION;hn={hn}" or (legacy is not None and r.code == "SESSION" and r.fw == legacy))
             if h is not None:
                 break
         if h is None:
-            raise ProtocolError("no reply to HELLO: not a protocol-1 module, or not connected")
+            for r in self.replies:               # refused either way; say so by name when it is a superseded image
+                if r.code == "SESSION" and r.fw in SUPERSEDED_FW:
+                    raise FirmwareSuperseded(f"{r.fw}: {SUPERSEDED_FW[r.fw]}")
+            raise ProtocolError("no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, "
+                                "or an image that cannot echo (name it exactly in legacy_fw)")
+        if self.nonce_verified:                  # SESSION replies before ours were never this connection's
+            k = self.replies.index(h); self.unattributed.extend(self.replies[:k]); del self.replies[:k]
         if h.fw in SUPERSEDED_FW:
             raise FirmwareSuperseded(f"{h.fw}: {SUPERSEDED_FW[h.fw]}")
+        if h.fw not in KNOWN_FW:
+            raise UnknownFirmware(f"module reports fw={h.fw}, which this host does not know (KNOWN_FW)")
         if self.expect_fw and h.fw != self.expect_fw:
             raise FirmwareChanged(f"expected firmware {self.expect_fw}, module reports {h.fw}")
         c = self.command("CAPS")
@@ -382,7 +470,7 @@ class Link:
             raise ProtocolError("CAPS or VERBS unanswered or malformed")
         self.armed = False; self.uncertain = False
         return {"fw": h.fw, "session": last.session, "epoch": last.epoch, "caps": self.caps, "verbs": sorted(self.verbs),
-                "control_permitted": self.caps["p"] == PROTO}
+                "control_permitted": self.caps["p"] == PROTO, "nonce_verified": self.nonce_verified}
 
     def status(self):
         r = self.command("STATUS")
@@ -391,9 +479,23 @@ class Link:
         st = parse_status(r.code)
         if st is None:
             raise ProtocolError(f"malformed STATUS: {r.code}")
-        st.update(fw=r.fw, cfg=r.cfg, exp=r.exp, session=r.session, epoch=r.epoch)
+        st.update(fw=r.fw, cfg=r.cfg, exp=r.exp, session=r.session, epoch=r.epoch, nonce_verified=self.nonce_verified)
         self.armed = bool(st.get("arm"))
         return st
+
+    def cfg(self):
+        """The module's effective configuration (CFG), or None when unanswered. Raises Unsupported on an image without
+        it. `epoch` is the restart it belongs to. Compare `digest` with one computed independently; never assume it."""
+        if self.verbs and "CFG" not in self.verbs:
+            raise Unsupported(f"CFG is not advertised by {self.fw}: it has no runtime candidates")
+        r = self.command("CFG")
+        if r is None:
+            return None
+        c = parse_cfg(r.code)
+        if c is None:
+            raise ProtocolError(f"malformed CFG: {r.code}")
+        c.update(fw=r.fw, session=r.session, epoch=r.epoch, nonce_verified=self.nonce_verified)
+        return c
 
     def arm(self, nonce, lease_s, confirmed):
         """confirmed: mapping letter->True for all four of P, M, R, F (the operator's physical confirmations)."""

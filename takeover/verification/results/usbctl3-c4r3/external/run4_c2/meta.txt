@@ -1,0 +1,12 @@
+command: NM=/usr/bin/arm-none-eabi-nm python3 -u -W ignore test_usbctl3_r3.py --fw c2.elf --cases RA01a RA01h
+cwd: /home/claude/runs/run4/takeover/verification
+commit: 0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9
+start: 2026-12-22T04:51:12Z
+image: 5a45c491a0625758fe6d90bb1d2376467b9f3ccd165b13ab07f3c938686066e2  ../../hopdiag-usb-audit/fw/images/ctl-on-c2/P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin
+elf: c546df2ccc428c62c3c8bdadcba300634eb534c7cf5f2f9ebefd570a6818f0f6  c2.elf
+elf.xz: a06aee1f495dfc18ce718add08937e50ba5068a5ed774e83cc53f46a82dfc0ea  ../../hopdiag-usb-audit/fw/images/ctl-on-c2/firmware.elf.xz
+test: 89f489afce3dd6f30abc39231213e2627cdfa31771045e9dbca689067a21da5a  test_usbctl3_r3.py
+exit: 1
+runtime_s: 1324.670203006
+end: 2026-12-22T05:13:17Z
+log: 76e439637d7800f4e7ca98fe7d1d675878f7e2255af9b5cb7350219d2cf42339  /home/claude/evidence/run4/raw.log

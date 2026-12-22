@@ -63,6 +63,9 @@ def stop_at_iwdg(e):
 class Latch(unittest.TestCase):
     def mod(self):
         m = Mod(A.elf, A.nm); m.raw = False; stop_at_iwdg(m.e)
+        # usb_cdcacm_tx is stubbed in this emulator, so the IN endpoint is always idle: EP1R reads STAT_TX = NAK with no
+        # CTR_TX (c4 r3 checks it before every hand-over; earlier images do not read it)
+        m.e.u.mem_write(0x40005C04, (0x0021).to_bytes(4, "little"))
         return m, Usb(m, wrapped=True)
 
     def test_L0_begin_calls_the_wrapper(self):
@@ -76,11 +79,16 @@ class Latch(unittest.TestCase):
         m.raw = True; r0 = m.restarts
         m.e.rx += lines_of(["1 HELLO", "2 CAPS", f"5 APPLY {h}", "7 STATUS"])     # old host's unread lines
         u.line_state(0); u.line_state(1)                                          # both edges between two calls
-        link = L.Link(EmuTransport(m), expect_fw=A.fw); link.open()
+        link = L.Link(EmuTransport(m), expect_fw=A.fw, legacy_fw=A.fw if A.fw in L.NO_NONCE_FW else None,
+                      arm_without_nonce=A.fw in L.NO_NONCE_FW); link.open()
         for _ in range(5): link.transport.read()
         self.assertFalse([r for r in link.replies if r.seq in (5, 7)], "no stale line executed")
         self.assertEqual(link.stale_replies, 0, "no stale reply reached the new host")
-        self.assertTrue(any(r.code == "REVOKED_USB" for r in link.revocations))
+        # the firmware reports the revocation. An image that echoes the nonce sends it before the echo, so the library
+        # must receive it and hold it back (CONTROL_PROTOCOL.md 3.2.4, host rule); older images: attributed, as before
+        got, other = (link.revocations, link.unattributed) if A.fw in L.NO_NONCE_FW else (link.unattributed, link.revocations)
+        self.assertTrue(any(r.code == "REVOKED_USB" for r in got))
+        self.assertFalse(any(r.code == "REVOKED_USB" for r in other))
         self.assertEqual(m.restarts - r0, 0, "the stale APPLY never ran: no restart at all")
         st = link.status(); self.assertFalse(st.get("arm")); self.assertEqual(st.get("act"), "RX00")
 
@@ -91,22 +99,26 @@ class Latch(unittest.TestCase):
         u.line_state(0); m.poll(False)                       # one call sees the host absent: 64 drained
         self.assertEqual(len(m.e.rx), 200 - 64)
         u.line_state(1)
-        link = L.Link(EmuTransport(m), expect_fw=A.fw); link.open()
+        link = L.Link(EmuTransport(m), expect_fw=A.fw, legacy_fw=A.fw if A.fw in L.NO_NONCE_FW else None,
+                      arm_without_nonce=A.fw in L.NO_NONCE_FW); link.open()
         self.assertFalse([r for r in link.replies if r.seq >= 10], "no stale line, complete or partial, executed")
         self.assertIsNotNone(link.caps)
 
     def test_L3_new_connection_requires_hello(self):
         m, u = self.mod(); arm_validate(m)
         m.raw = True; u.line_state(0); u.line_state(1)
-        link = L.Link(EmuTransport(m), expect_fw=A.fw)
+        link = L.Link(EmuTransport(m), expect_fw=A.fw, legacy_fw=A.fw if A.fw in L.NO_NONCE_FW else None,
+                      arm_without_nonce=A.fw in L.NO_NONCE_FW)
         r = link.command("STATUS"); self.assertTrue(r.ok, "read-only verbs are answered before HELLO")
-        r = link.command("ARM", "n2", 60, "PMRF"); self.assertEqual(r.code, "NEED_HELLO")
+        q = link.next_seq(); r = link.send_raw(L.frame(f"{q} ARM n2 60 PMRF"), q)      # raw: the library itself refuses
+        self.assertEqual(r.code, "NEED_HELLO")                                         # ARM without a verified nonce
         link.open(); r = link.command("ARM", "n2", 60, "PMRF"); self.assertTrue(r.ok, r.code)
 
     def test_L4_line_change_without_dtr_rise_is_not_a_new_connection(self):
         m, u = self.mod(); m.raw = True
         u.line_state(1)                                     # the host opens the port: DTR rises once
-        link = L.Link(EmuTransport(m), expect_fw=A.fw); link.open()
+        link = L.Link(EmuTransport(m), expect_fw=A.fw, legacy_fw=A.fw if A.fw in L.NO_NONCE_FW else None,
+                      arm_without_nonce=A.fw in L.NO_NONCE_FW); link.open()
         gen = u.r32("p51ctl_gen"); self.assertEqual(gen, 1)
         u.line_state(1, rts=0); u.line_state(1, rts=1)        # RTS changes, DTR stays high (same host)
         self.assertEqual(u.r32("p51ctl_gen"), gen)
@@ -117,7 +129,8 @@ class Latch(unittest.TestCase):
         m, u = self.mod(); m.raw = True
         m.e.rx += lines_of(["9 STATUS"]); u.line_state(0); u.line_state(1)
         self.assertEqual(u.r32("p51ctl_cut") - u.r32("p51ctl_taken"), len(lines_of(["9 STATUS"])))
-        link = L.Link(EmuTransport(m), expect_fw=A.fw); info = link.open()       # written after the rise: all of it is served
+        link = L.Link(EmuTransport(m), expect_fw=A.fw, legacy_fw=A.fw if A.fw in L.NO_NONCE_FW else None,
+                      arm_without_nonce=A.fw in L.NO_NONCE_FW); info = link.open()       # written after the rise: all of it is served
         self.assertEqual(info["fw"], A.fw)
         self.assertFalse([r for r in link.replies if r.seq == 9])
 

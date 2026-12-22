@@ -1,0 +1,50 @@
+usb_audit_run_all                  PASS  ALL OFFLINE CHECKS PASSED
+c3x_core_corpus                    PASS  Ran 44 tests in 0.522s
+c3x_differential                   PASS  Ran 1 test in 1.504s
+restart_invariant                  PASS  Ran 2 tests in 1.885s
+c4_core_corpus                     PASS  Ran 44 tests in 0.547s
+c4r3_core_corpus                   PASS  Ran 44 tests in 0.572s
+usbctl3_matrix_stored              PASS  
+dtr_race                           PASS  Ran 7 tests in 20.639s
+reconnect_latch_c3x                PASS  Ran 8 tests in 37.099s
+c3x_adversarial                    PASS  Ran 14 tests in 315.068s
+reconnect_latch_c4                 PASS  Ran 8 tests in 18.701s
+reconnect_latch_c4r3               PASS  Ran 8 tests in 18.863s
+usbctl3_r3                         PASS  
+usbctl3_matrix_all_images          PASS  
+test_p51ctl_link                   PASS  Ran 24 tests in 0.590s
+test_p51ctl_experiment             PASS  Ran 6 tests in 0.036s
+test_p51_workflow                  PASS  Ran 12 tests in 0.055s
+test_experiment_api                PASS  Ran 1 test in 0.721s
+test_experiment_live               PASS  Ran 6 tests in 3.299s
+test_experiment_plan               PASS  Ran 5 tests in 0.002s
+test_experiment_dual               PASS  Ran 1 test in 9.499s
+test_recorder_lifecycle            PASS  Ran 1 test in 0.107s
+test_ng_reader                     PASS  
+test_hopdiag_log_analyze           PASS  HOPDIAG LOG ANALYSIS PASSED
+test_hopdiag_log_differential      PASS  HOPDIAG DIFFERENTIAL PASSED
+test_hopdiag_log_browser           PASS  HOPDIAG BROWSER PASSED
+test_transmitter_evidence          PASS  Ran 5 tests in 0.003s
+test_control_state                 PASS  Ran 8 tests in 0.009s
+test_single_instrument             PASS  Ran 6 tests in 0.028s
+test_control_experiment            PASS  Ran 3 tests in 2.074s
+test_control_simulator             PASS  Ran 4 tests in 2.016s
+test_computer_control_runner       PASS  Ran 4 tests in 0.001s
+test_hosted_api                    PASS  HOSTED API PASSED
+test_hosted_browser                PASS  HOSTED BROWSER PASSED
+shared_contracts                   PASS  Ran 3 tests in 0.054s
+review_manifests                   PASS  
+test_scheduler_service             PASS  Ran 14 tests in 0.012s
+test_option_logging                PASS  Ran 5 tests in 0.000s
+test_p51_decide                    PASS  Ran 9 tests in 0.104s
+host_harness                       PASS  Ran 43 tests in 46.222s
+verify_stage1                      PASS  
+verify_stage2                      PASS  
+verify_stage3                      PASS  
+verify_stage4                      PASS  
+verify_stage6                      PASS  
+ux_workflows                       PASS  
+app_gui                            PASS  
+gui_browser                        PASS  browser replay PASSED /home/claude/wt-r3/docs/screenshots/p51-replay.png
+extracted_gui_package              PASS  browser replay PASSED /tmp/tmpr2laz0wu/RC-Protocol-Lab-GUI-review/docs/screenshots/p51-replay.png
+overall: PASS

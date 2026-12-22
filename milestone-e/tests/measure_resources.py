@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Milestone E resource measurement: flash/RAM from the ELF sections; measured stack depth and instructions per call
-(main-loop service call and protocol callback) on the compiled images, c4 r2 vs e1, over the same scenarios.
+(main-loop service call and protocol callback) on the compiled images, c4 r3 vs e2, over the same scenarios.
 
 Stack depth is the deepest SP reached below the call's entry SP (0x20004FF0) by any instruction of the call, injected
 interrupts included. It is a measurement over the exercised paths, not a static worst-case bound.
@@ -66,16 +66,16 @@ def sections(elf):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--json"); a = ap.parse_args()
-    bins = {"c4": T.IMG / "ctl-on-c4/P51_R2_USBCTL3_C4_CANDIDATE_HW_UNVALIDATED_AETR.bin",
-            "e1": T.IMG / "development/e1/P51_R2_E1_DEVELOPMENT_HW_UNVALIDATED_AETR.bin"}
+    bins = {"c4r3": T.IMG / "ctl-on-c4r3/P51_R2_USBCTL3_C4R3_CANDIDATE_HW_UNVALIDATED_AETR.bin",
+            "e2": T.IMG / "development/e2/P51_R2_E2_DEVELOPMENT_HW_UNVALIDATED_AETR.bin"}
     res = {}
-    for name, elf, cand_path in (("c4", T.C4, False), ("e1", T.E1, True)):
+    for name, elf, cand_path in (("c4r3", T.C4, False), ("e2", T.E1, True)):
         w = scenario(elf, cand_path)
         res[name] = {"image_bytes": bins[name].stat().st_size, **sections(elf),
                      "max_instr_loop_call": w["loop"][0], "max_stack_loop_call": w["loop"][1],
                      "max_instr_callback": w["callback"][0], "max_stack_callback": w["callback"][1]}
-    res["delta"] = {k: res["e1"][k] - res["c4"][k] for k in res["e1"]}
-    res["flash_limit"] = 120808; res["e1_headroom"] = 120808 - res["e1"]["image_bytes"]
+    res["delta"] = {k: res["e2"][k] - res["c4r3"][k] for k in res["e2"]}
+    res["flash_limit"] = 120808; res["e2_headroom"] = 120808 - res["e2"]["image_bytes"]
     print(json.dumps(res, indent=1))
     if a.json: Path(a.json).write_text(json.dumps(res, indent=1) + "\n")
 

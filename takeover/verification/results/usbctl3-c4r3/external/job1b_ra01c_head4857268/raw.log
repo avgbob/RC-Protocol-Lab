@@ -1,0 +1,2 @@
+PASS  RA01c_sweep_reset  {'positions': 6362, 'calls': [0, 1, 2], 'in_driver_range': 2295, 'taken_on_a_driver_instruction': 0, 'held_back_by_masking': 4224}
+== /tmp/usbctl3r3_c4r3.elf: 1/1 PASS

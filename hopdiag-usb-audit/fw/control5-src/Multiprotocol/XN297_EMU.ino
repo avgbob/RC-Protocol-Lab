@@ -423,9 +423,22 @@ static uint8_t __attribute__((unused)) XN297_ReadEnhancedPayload(uint8_t* msg, u
 { //!!! Don't forget do a +2 and if using CRC add +4 on any of the used NRF24L01_11_RX_PW_Px !!!
 	uint8_t buffer[32];
 	uint8_t pcf_size;							// pcf payload size
+	uint8_t rx_len = len;
+
+	// buffer[32] holds the PCF, the payload and the CRC. ReceivePayload
+	// copies len+4 when CRC is on and len+2 when it is off.
+	if(xn297_crc)
+	{
+		if(rx_len>28)
+			rx_len=28;
+	}
+	else if(rx_len>30)
+		rx_len=30;
 
 	// Read payload
-	XN297_ReceivePayload(buffer, len+2);		// Read pcf + payload + CRC
+	XN297_ReceivePayload(buffer, rx_len+2);		// Read pcf + payload + CRC
+	if(rx_len!=len)
+		return 255;								// Request cannot fit buffer[32]
 	// Decode payload, calculate CRC
 	crc = 0xFFFF;
 	XN297_scramble_init();
@@ -434,11 +447,19 @@ static uint8_t __attribute__((unused)) XN297_ReadEnhancedPayload(uint8_t* msg, u
 	pcf_size = XN297_unscramble_crc(buffer[0]) >> 1;
 	if(pcf_size>32)
 		return 255;								// Error
-	for(uint8_t i=0; i< pcf_size; i++)
+	// len is a maximum. A longer PCF indexes bytes this read did not copy
+	// (and, at 29..32, bytes past buffer[]). Store only what was copied;
+	// OMP inspects msg[] when a fitting frame fails CRC.
+	uint8_t n=pcf_size;
+	if(n>len)
+		n=len;
+	for(uint8_t i=0; i<n; i++)
 	{	// payload is shifted by 2 bits: unscramble with bits 29..22 of the next scramble bits
 		msg[i] = bit_reverse(((buffer[i+1] << 2) | (buffer[i+2] >> 6)) ^ (xn297_lfsr >> 22));
 		XN297_unscramble_crc(buffer[i+1]);
 	}
+	if(pcf_size>len)
+		return 255;								// Longer than the requested maximum
 	crc16_update( (buffer[pcf_size+1] ^ (xn297_lfsr >> 24)) & 0xc0, 2);
 
 	if (!xn297_crc)

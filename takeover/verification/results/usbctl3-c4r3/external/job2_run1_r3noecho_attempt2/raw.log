@@ -1,0 +1,2 @@
+FAIL  RA01f_host_library  host library: 16 failure(s) {"first": [{"state": "ping", "boundary": "dtr_fast", "error": "ProtocolError(\"no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, or an image that ca"}, {"state": "ping", "boundary": "dtr_absent", "error": "ProtocolError(\"no SESSION rep
+== r3noecho.elf: 0/1 PASS

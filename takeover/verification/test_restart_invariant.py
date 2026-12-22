@@ -18,8 +18,10 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[2]
 TREES = [LAB / "hopdiag-usb-audit/fw/control-src/Multiprotocol",        # c2
          LAB / "hopdiag-usb-audit/fw/control3x-src/Multiprotocol",      # c3x r5
-         LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol"]       # c4 (USBCTL3)
-C4 = LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol"
+         LAB / "hopdiag-usb-audit/fw/control4-src/Multiprotocol",       # c4 r2 (USBCTL3)
+         LAB / "hopdiag-usb-audit/fw/control4r3-src/Multiprotocol",     # c4 r3
+         LAB / "hopdiag-usb-audit/fw/control5-src/Multiprotocol"]       # Milestone E (e2)
+C4 = TREES[2:]
 
 
 def functions(src):
@@ -112,13 +114,24 @@ class RestartInvariant(unittest.TestCase):
                                      "an early return in protocol_init() that is not the WAIT_BIND path leaves the flag set")
                 glue = strip_comments((tree / "SGF22_nrf24l01.ino").read_text(errors="replace")); gf = functions(glue)
                 ga, gb = gf["p51_ctl_service"]; gbody = glue[ga:gb]
-                withdraw_guard = re.search(r"if\(p51ctl_raised && \(!IS_CHANGE_PROTOCOL_FLAG_on \|\| IS_WAIT_BIND_on\)\)\s*p51ctl_raised = false", gbody)
+                withdraw_guard = re.search(r"if\(p51ctl_raised && \(!IS_CHANGE_PROTOCOL_FLAG_on \|\| IS_WAIT_BIND_on\)\)\s*\{?\s*p51ctl_raised = false", gbody)
                 raise_guard = re.search(r"!IS_WAIT_BIND_on && !IS_AUTOBIND_FLAG_on", gbody)
                 has_rule = bool(withdraw_guard and raise_guard)
-                if tree == C4:
+                if tree in C4:
                     self.assertTrue(has_rule, "c4 glue lacks the WAIT_BIND/autobind ownership rule (CONTROL_PROTOCOL §3.2.6)")
                 else:
                     self.assertFalse(has_rule, "historical tree unexpectedly changed")
+
+    def test_radio_bind_request_is_visible_at_the_restart(self):
+        """Milestone E (e2) tells the radio's bind from its own by cur_protocol[1] bit 7. update_serial_data() must copy
+        the frame there after raising the request, with no return in between, so that the restart in the same
+        Update_All() sees it."""
+        tree = TREES[-1]; src = strip_comments((tree / "Multiprotocol.ino").read_text(errors="replace"))
+        a, b = functions(src)["update_serial_data"]; body = src[a:b]
+        last = body.rindex("BIND_IN_PROGRESS;"); copy = re.search(r"cur_protocol\[i\]\s*=\s*rx_ok_buff\[i\]", body)
+        self.assertTrue(copy and copy.start() > last); self.assertNotRegex(body[last:copy.start()], r"\breturn\b")
+        glue = strip_comments((tree / "SGF22_nrf24l01.ino").read_text(errors="replace"))
+        self.assertRegex(glue, r"p51ctl_raised && p51ctl_bind_raised && !p51ctl_radio_asks_bind\(\)")
 
 
 if __name__ == "__main__":

@@ -188,7 +188,7 @@ def acceptance_gate(stage, review_path):
 def stage_c3x(link, op, st, reopen):
     """The USBCTL check set against c3x's identity, then the latch on hardware: a line left unread, the port closed
     and reopened at once (DTR falls and rises within milliseconds), no stale reply, and NEED_HELLO before HELLO."""
-    link.expect_fw = C3X_FW
+    link.expect_fw = link.legacy_fw = C3X_FW
     saved = L.ACCEPTED_FW; L.ACCEPTED_FW = C3X_FW
     try:
         final = stage_usbctl1(link, op, st) or link
@@ -198,7 +198,7 @@ def stage_c3x(link, op, st, reopen):
         return final
     final.transport.write((L.frame("71 HELLO") + "\r\n" + L.frame("77 STATUS") + "\r\n").encode())
     new = reopen(final)
-    new.expect_fw = C3X_FW
+    new.expect_fw = new.legacy_fw = C3X_FW
     r = new.send_raw(L.frame("5 SET preset RX01"), 5, timeout=1.0)
     st.check("R1", "new connection refuses state-changing commands before HELLO", r is not None and r.code == "NEED_HELLO",
              r and r.code, "NEED_HELLO")
@@ -212,7 +212,7 @@ def stage_c3x(link, op, st, reopen):
 def stage_timing_load(link, op, st, expect_fw="p51r2c2"):
     """Control-command workload on USBCTL2-TI: HELLO, then STATUS every 100 ms for 60 s of bind load. No ARM, no SET,
     no APPLY: STATUS is read-only and is the most expensive reply. Criteria as M5-M8, on the loaded windows."""
-    link.expect_fw = expect_fw
+    link.expect_fw = link.legacy_fw = expect_fw
     info = link.open()
     st.check("L1", f"module is the expected control build (fw {expect_fw})", info["fw"] == expect_fw, info["fw"], expect_fw)
     op.act("Press BIND on the radio now (aircraft stays OFF; the module sends A0 for up to a minute).")
@@ -528,7 +528,7 @@ def _reconnect(old, op):
             except Exception:
                 if time.monotonic() > end: raise
                 time.sleep(0.5)
-    return L.Link(t, raw_sink=old.raw_sink, journal=old.journal, journal_log_lines=True, timeout=old.timeout)
+    return L.Link(t, raw_sink=old.raw_sink, journal=old.journal, journal_log_lines=True, timeout=old.timeout, legacy_fw=old.legacy_fw, arm_without_nonce=True)
 
 
 def stage_tfix1(link, op, st):
@@ -645,7 +645,7 @@ def run_stage(stage, a, out):
         t = L.SerialTransport(a.port); op = Operator(None)
     file_check(st, stage, a.image)
     raw = open(sdir / f"usb_{stamp}.raw", "wb"); log = open(sdir / f"events_{stamp}.log", "w", encoding="latin-1", newline="")
-    link = L.Link(t, raw_sink=raw, journal=log, journal_log_lines=True)
+    link = L.Link(t, raw_sink=raw, journal=log, journal_log_lines=True, legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True)
     final = link
     try:
         if stage == "usbctl1":
@@ -660,10 +660,10 @@ def run_stage(stage, a, out):
             def reopen(old):
                 if a.selftest:
                     old.transport.reopen(); return L.Link(old.transport, raw_sink=old.raw_sink, journal=old.journal,
-                                                          journal_log_lines=True, timeout=old.timeout)
+                                                          journal_log_lines=True, timeout=old.timeout, legacy_fw=old.legacy_fw, arm_without_nonce=True)
                 port = old.transport.s.port; old.transport.close()
                 return L.Link(L.SerialTransport(port), raw_sink=old.raw_sink, journal=old.journal, journal_log_lines=True,
-                              timeout=old.timeout)
+                              timeout=old.timeout, legacy_fw=old.legacy_fw, arm_without_nonce=True)
             final = stage_c3x(link, op, st, reopen) or link
         else:
             stage_tfix1(link, op, st)

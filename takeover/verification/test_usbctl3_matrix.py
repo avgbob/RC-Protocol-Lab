@@ -35,10 +35,13 @@ IMAGES = {   # name: (ELF archive, image SHA-256 prefix, role)
     "c3x-r5": (IMG / "experimental/ctl3x-r5/firmware.elf.xz", "84c3d567", "historical"),
     "c4-r1": (IMG / "experimental/ctl4-r1/firmware.elf.xz", "23c1b078", "historical"),   # superseded by r2 (bind)
     "c4": (IMG / "ctl-on-c4/firmware.elf.xz", None, "candidate"),
-    # Milestone E development image (never flashed): every c4 obligation must still hold, so failures count like a candidate's
-    "e1": (IMG / "development/e1/firmware.elf.xz", "8b97eecd", "development"),
+    # Milestone E development images (never flashed): every c4 obligation must still hold, so failures count like a candidate's
+    "e1": (IMG / "development/e1/firmware.elf.xz", "8b97eecd", "historical"),   # on the rejected c4 r2
+    "e2": (IMG / "development/e2/firmware.elf.xz", "206e1528", "development"),
+    "c4r3": (IMG / "ctl-on-c4r3/firmware.elf.xz", "90b2833a", "candidate"),   # corrective revision for RA-01, RA-02
 }
 NM = os.environ.get("NM") or str(Path(os.environ.get("GCC_BIN", "/home/claude/tc/xpack-arm-none-eabi-gcc-8.3.1-1.4/bin")) / "arm-none-eabi-nm")
+FW = {"c4": "p51r2c4", "c4r3": "p51r2c4r3", "e1": "p51r2e1", "e2": "p51r2e2"}   # exact identity; older images: prefix only
 RATES = (0, 1, 8, 16, 32, 48, 64)
 REVS = {"STOP": "STOPPED", "DISARM": "DISARMED", "HELLO": "SESSION"}
 
@@ -116,7 +119,7 @@ def case_r01(name, tx_model, rate, rev, s=1, e=None, autobind=False):
     check(got[:2] == [(5, "APPLIED_RX04"), (6, REVS[rev])], "replies/order", got=got[:4])
     # no reply is shortened: the APPLY reply carries the full identity, the session and the epoch it was formatted with
     f = {k: Radio.field(app[0], k) for k in ("fw", "s", "e")}
-    check(f["s"] == str(s) and (e is None or f["e"] == str(e)) and f["fw"] and f["fw"].startswith("p51r2c"),
+    check(f["s"] == str(s) and (e is None or f["e"] == str(e)) and f["fw"] and (f["fw"] == FW[name] if name in FW else f["fw"].startswith("p51r2c")),
           "reply fields", fields=f, reply_len=len(app[0]) + 1)
     return {"apply_reply_bytes": len(app[0]) + 1, "fw": f["fw"]}
 

@@ -1,0 +1,13 @@
+test_B1_reset_state_and_1200_baud_reset_identical (__main__.Bootloader.test_B1_reset_state_and_1200_baud_reset_identical) ... ok
+test_B2_rx_hook_is_maple_unchanged (__main__.Bootloader.test_B2_rx_hook_is_maple_unchanged) ... ok
+test_L0_begin_calls_the_wrapper (__main__.Latch.test_L0_begin_calls_the_wrapper) ... ok
+test_L1_reconnect_between_service_calls_executes_nothing_stale (__main__.Latch.test_L1_reconnect_between_service_calls_executes_nothing_stale) ... ok
+test_L2_partially_drained_ring_then_fast_reconnect (__main__.Latch.test_L2_partially_drained_ring_then_fast_reconnect) ... ok
+test_L3_new_connection_requires_hello (__main__.Latch.test_L3_new_connection_requires_hello) ... ok
+test_L4_line_change_without_dtr_rise_is_not_a_new_connection (__main__.Latch.test_L4_line_change_without_dtr_rise_is_not_a_new_connection) ... ok
+test_L5_bytes_written_after_the_rise_are_kept (__main__.Latch.test_L5_bytes_written_after_the_rise_are_kept) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 28.368s
+
+OK

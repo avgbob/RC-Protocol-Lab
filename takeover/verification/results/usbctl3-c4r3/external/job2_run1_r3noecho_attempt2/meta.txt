@@ -1,0 +1,11 @@
+command: NM=/usr/bin/arm-none-eabi-nm python3 -u -W ignore test_usbctl3_r3.py --fw r3noecho.elf --cases RA01f
+cwd: /home/claude/work/repo/takeover/verification
+commit: 0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9
+tracked_changes: 0
+sha256_image: not checked (raw image not supplied)
+sha256_elf: 4f5e83b5ca6f030c650b4cc1105625da1ab4044b0e59cd9ecacc878d5a06aaa8
+start_utc: 2026-12-22T04:52:43Z
+end_utc: 2026-12-22T04:54:39Z
+exit_code: 1
+runtime_s: 116.078312007
+sha256_log: 60bab80785cc39d1608f1200e065792a08f0e531656c7f1ce94848597a7561bb

@@ -6,11 +6,11 @@ The host builds this document from what the connected firmware **says**: the `HE
 {
   "format": "rc-lab-capabilities/1",
   "source": "firmware",
-  "instrument": {"role": "primary", "port": "COM4", "transport": "usb-cdc", "fw": "p51r2e1",
+  "instrument": {"role": "primary", "port": "COM4", "transport": "usb-cdc", "fw": "p51r2e2",
                  "firmware_sha256": "<from the host's image registry, or null if unknown>",
                  "classification": "development, hardware-unvalidated"},
   "control": {"protocol": 1, "presets": "0-9", "lease_max_s": 120, "link_ms": 2000,
-              "commit_point": "restart", "revision": "c4r2+e1"},
+              "commit_point": "restart", "revision": "c4r3+e2"},
   "candidates": {"supported": true, "schema": 1,
                  "fields": ["id", "a0", "crc", "row", "ord", "hop", "a1", "grid", "lis", "cold", "rc"],
                  "readback": "CFG", "digest": "fnv1a32-effective-v1"},
@@ -29,7 +29,8 @@ The host builds this document from what the connected firmware **says**: the `HE
 
 | Firmware | `candidates.supported` | GUI |
 |---|---|---|
-| `p51r2e1` | true | arbitrary candidates |
-| `p51r2c4`, `p51r2c3x`, `p51r2c2` | false | reference presets only, through `SET preset` |
+| `p51r2e2` | true | arbitrary candidates |
+| `p51r2e1` | — | refused by the host library (built on the rejected c4 r2) |
+| `p51r2c4r3`, `p51r2c4`, `p51r2c3x`, `p51r2c2` | false | reference presets only, through `SET preset` |
 | `p51r2c1` | — | refused (superseded) |
-| anything else | false | read-only |
+| anything else | — | refused by the host library: unknown identity |

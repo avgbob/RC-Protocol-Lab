@@ -1,0 +1,34 @@
+{
+ "c4r3": {
+  "image_bytes": 69540,
+  "flash_text_rodata_data": 69508,
+  "ram_data_bss": 8552,
+  "control_state_bytes": 836,
+  "max_instr_loop_call": 9211,
+  "max_stack_loop_call": 840,
+  "max_instr_callback": 3537,
+  "max_stack_callback": 168
+ },
+ "e2": {
+  "image_bytes": 73228,
+  "flash_text_rodata_data": 73196,
+  "ram_data_bss": 8672,
+  "control_state_bytes": 948,
+  "max_instr_loop_call": 9261,
+  "max_stack_loop_call": 848,
+  "max_instr_callback": 3536,
+  "max_stack_callback": 168
+ },
+ "delta": {
+  "image_bytes": 3688,
+  "flash_text_rodata_data": 3688,
+  "ram_data_bss": 120,
+  "control_state_bytes": 112,
+  "max_instr_loop_call": 50,
+  "max_stack_loop_call": 8,
+  "max_instr_callback": -1,
+  "max_stack_callback": 0
+ },
+ "flash_limit": 120808,
+ "e2_headroom": 47580
+}

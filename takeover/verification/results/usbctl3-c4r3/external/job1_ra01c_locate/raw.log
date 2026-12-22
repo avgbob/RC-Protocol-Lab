@@ -1,0 +1,75 @@
+{
+ "total": 6411,
+ "fired": 6362,
+ "calls": {
+  "0": {
+   "trace_len_n": 4864,
+   "first_driver_instr": 3489,
+   "last_driver_instr": 4819,
+   "replay_len_no_irq": 4864,
+   "probe_instructions_seen": 4864,
+   "masked_at_last_instr": 0,
+   "positions": 1794,
+   "max_position": 4879,
+   "unfired": 15,
+   "unfired_ranges": [
+    [
+     4865,
+     4879
+    ]
+   ],
+   "unfired_reasons": [
+    "k beyond end of call"
+   ],
+   "fired_positions_with_violations": 0,
+   "violation_kinds": {},
+   "unfired_positions_with_violations": 15
+  },
+  "1": {
+   "trace_len_n": 8108,
+   "first_driver_instr": 6693,
+   "last_driver_instr": 8065,
+   "replay_len_no_irq": 8108,
+   "probe_instructions_seen": 8108,
+   "masked_at_last_instr": 0,
+   "positions": 2157,
+   "max_position": 8125,
+   "unfired": 17,
+   "unfired_ranges": [
+    [
+     8109,
+     8125
+    ]
+   ],
+   "unfired_reasons": [
+    "k beyond end of call"
+   ],
+   "fired_positions_with_violations": 0,
+   "violation_kinds": {},
+   "unfired_positions_with_violations": 17
+  },
+  "2": {
+   "trace_len_n": 11137,
+   "first_driver_instr": 9722,
+   "last_driver_instr": 11094,
+   "replay_len_no_irq": 11137,
+   "probe_instructions_seen": 11137,
+   "masked_at_last_instr": 0,
+   "positions": 2460,
+   "max_position": 11154,
+   "unfired": 17,
+   "unfired_ranges": [
+    [
+     11138,
+     11154
+    ]
+   ],
+   "unfired_reasons": [
+    "k beyond end of call"
+   ],
+   "fired_positions_with_violations": 0,
+   "violation_kinds": {},
+   "unfired_positions_with_violations": 17
+  }
+ }
+}

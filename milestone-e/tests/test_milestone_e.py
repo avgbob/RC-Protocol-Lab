@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Milestone E tests on the COMPILED e1 image (and c4 r2 as the reference implementation of the presets).
+"""Milestone E tests on the COMPILED development image, fw=p51r2e2 (and c4 r3 as the reference implementation of the
+presets). E1_ELF selects another image; the first one, fw=p51r2e1, is images/development/e1.
 
 Expected values come from the independent reference (milestone-e/reference) through the host candidate module, never
 from the firmware. RF content is compared as the encoded frames the firmware hands to the radio (rf_trace_emu.py).
-    E1_ELF=<e1 firmware.elf> C4_ELF=<c4 r2 firmware.elf> NM=<arm-none-eabi-nm> python3 test_milestone_e.py"""
+    E1_ELF=<e1 firmware.elf> C4_ELF=<c4 r3 firmware.elf> NM=<arm-none-eabi-nm> python3 test_milestone_e.py"""
 import os, random, sys, unittest
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -28,8 +29,8 @@ def _elf(env, rel):
     return str(out)
 
 
-E1 = _elf("E1_ELF", "development/e1")
-C4 = _elf("C4_ELF", "ctl-on-c4")
+E1 = _elf("E1_ELF", "development/e2")
+C4 = _elf("C4_ELF", "ctl-on-c4r3")      # the reference implementation of the presets, and a firmware without candidates
 
 
 def mk(elf, rx=0, ack_after=3, autobind=False):
@@ -81,7 +82,7 @@ def assert_cfg(t, got, exp, src):
 class Capabilities(unittest.TestCase):
     def test_e1_advertises_candidates(self):
         r, _ = mk(E1); c = Ctl(r); c("HELLO")
-        self.assertIn(";cv=1", c("CAPS")[-1]); self.assertIn(".CFG.", c("VERBS")[-1])
+        self.assertEqual(c("CAPS")[-1], "CAPS;p=1;pr=0-9;lm=120;lk=2000;cv=1;bw=30"); self.assertIn(".CFG.", c("VERBS")[-1])
 
     def test_c4_does_not(self):
         r, _ = mk(C4); c = Ctl(r); c("HELLO"); c.arm()
@@ -103,7 +104,7 @@ class Capabilities(unittest.TestCase):
 # ======================================================================================================================
 class ReferenceEquivalence(unittest.TestCase):
     """Every compiled preset, as an immutable reference candidate through the runtime path, reproduces the reference
-    implementation (c4 r2) byte for byte in what it hands to the radio, and in timing."""
+    implementation (c4 r3) byte for byte in what it hands to the radio, and in timing."""
 
     def test_flight_start_paths(self):
         for n in range(10):
@@ -357,6 +358,265 @@ class Ownership(unittest.TestCase):
         tr, _ = rf(b, 20)
         self.assertTrue(any(k == "FL" for k, _, _ in tr))
         self.assertEqual(c.cfg()["src"], "RX00")
+
+
+# ======================================================================================================================
+def flying(lease=60, rx=0, x=None):
+    """A session whose candidate is flying (no bind): the state CF-23 asks every session end to be tested from."""
+    r, b = mk(E1, rx=rx); c = Ctl(r); c.arm(lease=lease); x = x or cand("ABCDEF")
+    assert c.candidate(x) == "APPLIED_CU"
+    b.run_callbacks(30)
+    assert c.cfg()["src"] == "CU" and b.trace[-1]["kind"] == "FL"
+    return r, b, c
+
+
+class SessionEndsWhileACandidateFlies(unittest.TestCase):
+    """CF-23: every way a session ends, with a CANDIDATE in the air: exactly one restart, back to the EdgeTX preset,
+    CFG;src=RXnn with that preset's own digest, frames on its hops, nothing left staged or armed."""
+
+    def ends(self, trigger, note, lease=60, rx=0, after=None, reopen=False, restarts=1):
+        r, b, c = flying(lease=lease, rx=rx); r0, n0 = r.restarts, len(r.lines)
+        trigger(r, b, c); r.run(5)
+        self.assertEqual(r.restarts - r0, restarts)
+        if reopen: b.line_state(True); b.enumerate(); r.run(3); c("HELLO")
+        want = rx if after is None else after
+        assert_cfg(self, c.cfg(), C.preset_expected(want), f"RX{want:02d}")
+        st = c("STATUS")[-1]
+        for f in (f"act=RX{want:02d}", f"eff=RX{want:02d}", "arm=0", "req=RX--", "pend=RX--", "stg=RX--", "rst=0"):
+            self.assertIn(f, st)
+        if note: self.assertIn(note, [Radio.code(l) for l in r.lines[n0:]])
+        tr, _ = rf(b, 40); hops = C.preset_expected(want)["hops"]
+        self.assertEqual({ch for k, ch, _ in tr if k == "FL"}, set(hops))
+        r1 = r.restarts; r.run(10); self.assertEqual(r.restarts, r1, "a second restart followed")
+
+    def test_lease_expiry(self): self.ends(lambda r, b, c: r.pass_(ms=1200), "REVOKED_LEASE", lease=1)
+    def test_option_leaves_2(self): self.ends(lambda r, b, c: r.radio("option", v=0), "REVOKED_OPTION")
+    def test_receiver_number_change(self): self.ends(lambda r, b, c: r.radio("model", RX_num=1), "REVOKED_TX", after=1)
+    def test_usb_loss(self): self.ends(lambda r, b, c: b.line_state(False), None, reopen=True)
+    def test_usb_bus_reset(self): self.ends(lambda r, b, c: b.bus_reset(), None, reopen=True)
+    def test_link_watchdog(self): self.ends(lambda r, b, c: r.pass_(ms=2100), "REVOKED_LINK")
+    def test_stop(self): self.ends(lambda r, b, c: c("STOP"), None)
+    def test_disarm(self): self.ends(lambda r, b, c: c("DISARM"), None)
+    def test_hello(self): self.ends(lambda r, b, c: c("HELLO"), None)
+    def test_from_another_receiver_number(self): self.ends(lambda r, b, c: r.pass_(ms=1200), "REVOKED_LEASE", lease=1, rx=4)
+
+    def test_fast_reopen(self):
+        def reopen(r, b, c): b.line_state(False); b.line_state(True)
+        self.ends(reopen, None, reopen=True)
+
+
+# ======================================================================================================================
+class RevocationDuringTheA1Burst(unittest.TestCase):
+    """CF-27, contract 2.1 step 4: a revocation in the A1 burst of a computer bind ends the bind before its next A1,
+    then one restart reverts to the EdgeTX preset. Every bind behaviour, from every callback position in the burst."""
+    KINDS = {"plain": {}, "grid": {"grid": True}, "listen": {"listen": True}, "cold": {"cold_a1": True},
+             "grid+listen": {"grid": True, "listen": True}, "grid+cold": {"grid": True, "cold_a1": True}}
+
+    def burst(self, kind, extra, a1=8, lease=30, bind=5):
+        r, b = mk(E1, rx=0, ack_after=1); c = Ctl(r); c.arm(lease=lease)
+        self.assertEqual(c.candidate(cand("ABCDEF", a1=a1, **self.KINDS[kind]), bind_s=bind, passes=1), f"APPLIED_CU;bind={bind}")
+        r.pass_()
+        for _ in range(60):
+            if any(t["kind"] == "A1" for t in b.trace): break
+            b.run_callbacks(1)
+        else: self.fail("no A1 burst")
+        b.run_callbacks(extra)
+        return r, b, c
+
+    def finish(self, r, b, c, r0, cut, reopen=False):
+        for _ in range(12): b.run_callbacks(4); r.pass_()
+        if reopen: r.run(2); c("HELLO")
+        after = b.trace[cut:]
+        self.assertEqual(sum(t["kind"] == "A1" for t in after), 0, "A1 frames after the revocation")
+        self.assertEqual(sum(t["kind"] == "A0" for t in after), 0)
+        self.assertEqual(r.restarts - r0, 1)
+        self.assertTrue(r.flags() & 0x80, "still binding")
+        assert_cfg(self, c.cfg(), C.preset_expected(0), "RX00")
+        hops = set(C.preset_expected(0)["hops"])
+        self.assertTrue([t for t in after if t["kind"] == "FL"][-8:] and all(t["ch"] in hops for t in [t for t in after if t["kind"] == "FL"][-8:]))
+
+    def test_stop_at_every_position(self):
+        for kind in self.KINDS:
+            for extra in range(0, 7):
+                with self.subTest(kind=kind, callbacks_after_first_a1=extra):
+                    r, b, c = self.burst(kind, extra); self.assertFalse(r.flags() & 0x80, "burst already over")
+                    r0 = r.restarts; b.host_write(frame("900 STOP").encode() + b"\r\n"); r.pass_(); r.pass_()
+                    self.assertEqual(Radio.code(r.lines[-1]), "STOPPED")
+                    self.finish(r, b, c, r0, len(b.trace))
+
+    def test_every_other_revocation(self):
+        def send(v): return lambda r, b: (b.host_write(frame(f"900 {v}").encode() + b"\r\n"), r.pass_())
+        ev = {"disarm": (send("DISARM"), False), "hello": (send("HELLO"), False),
+              "lease": (lambda r, b: r.pass_(ms=3100), False), "link": (lambda r, b: r.pass_(ms=2100), False),
+              "option": (lambda r, b: r.radio("option", v=0), False),
+              "bus_reset": (lambda r, b: (b.bus_reset(), b.enumerate()), True),
+              "reopen": (lambda r, b: (b.line_state(False), b.line_state(True)), True)}
+        for name, (f, reopen) in ev.items():
+            for kind in ("plain", "grid+listen", "cold"):
+                with self.subTest(event=name, kind=kind):
+                    r, b, c = self.burst(kind, 2, lease=3 if name == "lease" else 30, bind=2 if name == "lease" else 5)
+                    r0 = r.restarts; f(r, b); r.pass_(); self.finish(r, b, c, r0, len(b.trace), reopen)
+
+    def test_end_of_window_alone_lets_the_burst_finish(self):
+        """Contract 2.1 step 2: the window bounds acquisition. A burst that has started is completed, control stays armed."""
+        r, b, c = self.burst("plain", 1, a1=10, bind=1); r0 = r.restarts
+        r.pass_(ms=1100); c("PING"); b.run_callbacks(30)
+        self.assertEqual(sum(t["kind"] == "A1" for t in b.trace), 10)
+        got = c.cfg(); self.assertEqual((got["src"], got["bind_context"]), ("CU", 1))
+        self.assertIn("arm=1", c("STATUS")[-1]); self.assertEqual(r.restarts, r0)
+
+    def test_a_later_bind_is_complete_again(self):
+        r, b, c = self.burst("plain", 2); r0 = r.restarts; c("STOP", passes=2); self.finish(r, b, c, r0, len(b.trace))
+        c.arm(); b.trace.clear(); b.a0_seen = 0
+        c.candidate(cand("ABCDEF", a1=8), bind_s=5, passes=1); r.pass_(); b.run_callbacks(40)
+        self.assertEqual(sum(t["kind"] == "A1" for t in b.trace), 8)
+
+    def test_radio_bind_burst_is_never_cut(self):
+        """Control has nothing to end in a radio bind: a STOP leaves the radio's own burst whole."""
+        r, b = mk(E1, rx=0, ack_after=1); r.radio("model", bind=True); r.pass_(); c = Ctl(r)
+        while not any(t["kind"] == "A1" for t in b.trace): b.run_callbacks(1)
+        c("STOP"); b.run_callbacks(60)
+        self.assertEqual(sum(t["kind"] == "A1" for t in b.trace), C.preset_expected(0)["a1_count"])
+
+
+# ======================================================================================================================
+class ComputerBindStarts(unittest.TestCase):
+    """The bind the computer asked for starts whatever the timing: line end, how the line is split into packets, which of
+    the service calls of a loop pass reads it (the loop runs 0-2 after each Update_All), and what follows it."""
+    def staged(self, svc=2):
+        r, b = mk(E1, rx=0, ack_after=999); c = Ctl(r); c.arm()
+        for l in C.wire(cand("ABCDEF")): c(l)
+        h = c("VALIDATE")[-1].rsplit("_", 1)[1]; b.svc_per_pass = svc
+        return r, b, frame(f"900 APPLY {h} BIND 5").encode()
+
+    def test_every_timing(self):
+        for svc in (1, 2, 3):
+            for end in (b"\n", b"\r\n", b"\r"):
+                for call in range(svc):
+                    for later in (b"", b"901 PI"):
+                        for split in (False, True):
+                            with self.subTest(svc=svc, end=end, call=call, later=later, split=split):
+                                r, b, line = self.staged(svc); r0, n0 = r.restarts, len(r.lines)
+                                first, second = (line[:20], line[20:] + end) if split else (line + end, b"")
+                                r.pass_(between=lambda i: b.host_write(first) if i == call else None)
+                                if split: r.pass_(between=lambda i: b.host_write(second) if i == call else None)
+                                r.pass_(between=lambda i: b.host_write(later) if i == call and later else None)   # APPLY has executed
+                                r.run(4)
+                                codes = [Radio.code(l) for l in r.lines[n0:]]
+                                self.assertEqual(codes[:1], ["APPLIED_CU;bind=5"]); self.assertNotIn("REVOKED_BIND", codes)
+                                self.assertEqual(r.restarts - r0, 1); self.assertFalse(r.flags() & 0x80, "not binding")
+                                b.host_write(b"\r\n"); r.run(1); c = Ctl(r); c.seq = 950
+                                got = c.cfg(); self.assertEqual((got["src"], got["bind_context"]), ("CU", 1))
+                                self.assertIn("arm=1", c("STATUS")[-1])
+
+    def test_partial_line_inside_the_snapshot_holds_it(self):
+        """Base contract 3.2.2: a partial line that was already received when APPLY executed is part of its snapshot."""
+        r, b, line = self.staged(); r0 = r.restarts; b.host_write(line + b"\r\n901 PI"); r.run(6)
+        self.assertEqual(r.restarts, r0); b.host_write(b"\r\n"); r.run(3)
+        self.assertEqual(r.restarts - r0, 1); self.assertFalse(r.flags() & 0x80)
+
+    def test_a_radio_bind_in_the_same_pass_wins(self):
+        """D2: the radio's bind request arrives in any pass around the computer's: the EdgeTX preset is bound, never the
+        candidate, and control is revoked."""
+        for svc in (1, 2, 3):
+            for end in (b"\n", b"\r\n"):
+                for passes in range(0, 4):
+                    with self.subTest(svc=svc, end=end, passes_before_radio=passes):
+                        r, b, line = self.staged(svc); b.host_write(line + end); r.run(passes)
+                        r.radio("model", bind=True); r.run(4); c = Ctl(r); c.seq = 950; got = c.cfg()
+                        self.assertEqual((got["src"], got["bind_context"], got["address"]), ("RX00", 2, C.preset_expected(0)["address"]))
+                        self.assertIn("arm=0", c("STATUS")[-1]); self.assertIn("REVOKED_BIND", [Radio.code(l) for l in r.lines])
+
+    def test_stop_right_behind_it(self):
+        """STOP in the same write cancels; STOP one service call later ends or withdraws it. Never a bind left running."""
+        for svc in (1, 2, 3):
+            for end in (b"\n", b"\r\n"):
+                for delay in (0, 1, 2):
+                    with self.subTest(svc=svc, end=end, delay=delay):
+                        r, b, line = self.staged(svc); r0 = r.restarts; stop = frame("901 STOP").encode() + end
+                        b.host_write(line + end + (b"" if delay else stop))
+                        r.run(delay)
+                        if delay: b.host_write(stop)
+                        r.run(3)
+                        for _ in range(8): b.run_callbacks(3); r.pass_()
+                        self.assertTrue(r.flags() & 0x80, "still binding"); c = Ctl(r); c.seq = 950
+                        self.assertEqual(c.cfg()["src"], "RX00"); self.assertIn(r.restarts - r0, (0, 2) if delay else (0,))
+
+
+# ======================================================================================================================
+class PresetBind(unittest.TestCase):
+    """CF-02, contract 2: only a candidate can be bound by the computer."""
+    def test_refused_and_nothing_happens(self):
+        for n in range(10):
+            with self.subTest(preset=n):
+                r, b = mk(E1); c = Ctl(r); c.arm(); c(f"SET preset RX{n:02d}"); h = c("VALIDATE")[-1].rsplit("_", 1)[1]; r0 = r.restarts
+                self.assertEqual(c(f"APPLY {h} BIND 5")[-1], "SYNTAX")
+                r.run(5); self.assertEqual(r.restarts, r0); self.assertTrue(r.flags() & 0x80)
+                self.assertIn(f"pend=RX{n:02d}", c("STATUS")[-1])                  # still pending: a plain APPLY works
+                self.assertEqual(c(f"APPLY {h}")[-1], f"APPLIED_RX{n:02d}")
+
+    def test_candidate_bind_still_works(self):
+        r, _ = mk(E1); c = Ctl(r); c.arm()
+        self.assertEqual(c.candidate(C.reference_candidate(0), bind_s=5), "APPLIED_CU;bind=5")
+
+    def test_nothing_pending(self):
+        r, _ = mk(E1); c = Ctl(r); c.arm(); self.assertEqual(c("APPLY 00000000 BIND 5")[-1], "APPLY_REFUSED")
+
+
+# ======================================================================================================================
+class NoCompiledStageLimit(unittest.TestCase):
+    """The first bench session's temporary limits are data outside the firmware. The image takes configurations far
+    outside them: any identity, channel, CRC, address byte 0, and binds up to its own ceilings (30 s bind, 120 s lease)."""
+    def test_accepted_applied_and_transmitted(self):
+        for x in (cand("41000F"), cand("123456"), cand("FFFFFF", a0="00", crc="FF"), cand("000000", hops=[28, 0, 83, 41]),
+                  cand("C0FFEE", a0="AA", crc="00", hops=[83, 28, 1, 60], a1=40), cand("0F1E2D", row=4, order=3)):
+            with self.subTest(x=x):
+                r, b = mk(E1); c = Ctl(r); self.assertEqual(c.arm(lease=120), "ARMED_120")
+                self.assertEqual(c.candidate(x), "APPLIED_CU"); exp = C.derived(x); assert_cfg(self, c.cfg(), exp, "CU")
+                tr, _ = rf(b, 40); self.assertEqual({ch for k, ch, _ in tr if k == "FL"}, set(exp["hops"]))
+
+    def test_ceilings(self):
+        r, _ = mk(E1); c = Ctl(r); self.assertEqual(c.arm(lease=121), "LEASE_RANGE"); self.assertEqual(c.arm(lease=120), "ARMED_120")
+        self.assertEqual(c.candidate(cand("123456"), bind_s=31), "SYNTAX")
+        r, _ = mk(E1); c = Ctl(r); c.arm(lease=120); self.assertEqual(c.candidate(cand("123456"), bind_s=30), "APPLIED_CU;bind=30")
+
+
+# ======================================================================================================================
+class Identity(unittest.TestCase):
+    """CF-20: the rebuilt image can be told from every earlier one by asking it."""
+    def test_unique(self):
+        import re
+        fw = {}
+        for d in sorted(p.parent for p in IMG.rglob("firmware.elf.xz")):
+            import lzma
+            ids = set(re.findall(rb",fw=(p51r2[0-9a-z]+),|\0(p51r2[0-9a-z]+)\0", lzma.decompress((d / "firmware.elf.xz").read_bytes())))
+            for i in ids: fw.setdefault((i[0] or i[1]).decode(), set()).add(str(d.relative_to(IMG)))
+        self.assertEqual(fw.get("p51r2e2"), {"development/e2"}, fw)
+        self.assertEqual(fw.get("p51r2e1"), {"development/e1"}, fw)
+
+    def test_reported(self):
+        r, _ = mk(E1); line = r.send("1 HELLO abc123")[-1]
+        self.assertEqual((Radio.field(line, "fw"), Radio.code(line)), ("p51r2e2", "SESSION;hn=abc123"))
+
+
+class HostLibrary(unittest.TestCase):
+    """CF-07, CF-20: hopdiag-ng/host/p51ctl_link.py against the image itself, USB transmit driver executed."""
+    def test_session_capability_and_readback(self):
+        import test_usbctl3_r3 as R3
+        L = R3._link_module(); R3.ELF = E1; r, b = R3.drv(); k = L.Link(R3.EmuTransport(r, b), expect_fw="p51r2e2")
+        o = k.open(); self.assertEqual((o["fw"], o["nonce_verified"], o["caps"]["cv"], o["caps"]["bw"]), ("p51r2e2", True, 1, 30))
+        got = k.cfg(); assert_cfg(self, got, C.preset_expected(0), "RX00"); self.assertTrue(got["nonce_verified"])
+        self.assertTrue(k.arm("n1", 60, {c: True for c in "PMRF"}).ok); x = cand("3A7C91", a1=20, hops=[28, 5, 77, 40])
+        for l in C.wire(x): self.assertEqual(k.command(*l.split()).code, "REQUESTED_CU")
+        h = k.command("VALIDATE").code.rsplit("_", 1)[1]; self.assertEqual(k.command("APPLY", h).code, "APPLIED_CU")
+        k.pump(0.1); got = k.cfg(); assert_cfg(self, got, C.derived(x), "CU"); self.assertEqual(got["epoch"], b.r16("p51_epoch"))
+        self.assertEqual(k.status()["act"], "RXCU"); self.assertEqual(k.stop().code, "STOPPED")
+        k.pump(0.1); assert_cfg(self, k.cfg(), C.preset_expected(0), "RX00")
+
+    def test_another_identity_is_expected(self):
+        import test_usbctl3_r3 as R3
+        L = R3._link_module(); R3.ELF = E1; r, b = R3.drv()
+        with self.assertRaises(L.FirmwareChanged): L.Link(R3.EmuTransport(r, b), expect_fw="p51r2c4r3").open()
 
 
 if __name__ == "__main__":

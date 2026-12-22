@@ -40,6 +40,10 @@
   - It corrects the 20 Dec "no published build source" finding: the manifest hashes are CRLF hashes of that branch's `SGF22_nrf24l01.ino`.
   - Not merged (it would import `codex/hopdiag-tx`). The branch is the preserved record.
 
+## COORDINATION (19:00): see `DEVELOPMENT_COORDINATION.md`
+
+That file is the single authoritative roadmap: workstreams, heads, owners, images, interfaces, gates, integration order and next actions. Milestone E proceeds on `claude/milestone-e-runtime-config`.
+
 ## USBCTL3 READY FOR INDEPENDENT REVIEW (18:45): c4 r2 `1fa0363e…`
 
 **Hand to the independent Claude reviewer.**
