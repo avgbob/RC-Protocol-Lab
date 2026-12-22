@@ -7,7 +7,8 @@ opened. The test files are not changed; this runner only changes what an operato
 
   * the port is named (here /dev/ttyADAPTER0) instead of "virtual";
   * the record is not marked test (a test record opens the virtual port only), made in a temporary folder;
-  * the run sentence is the one the backend asks for on a real port (G-10 point 3), as the page shows it.
+  * the run sentence is the one the backend asks for on a real port (G-10 point 3), as the page shows it;
+  * the record states the aircraft state ("off"), which a real port requires.
 
 test_run_continuity.py stays on the emulated mode (see below). Cases that need the emulator itself (its events, its clock, the module object behind the virtual port) or that check the
 virtual port's own labels stay on the virtual port; they are listed with the reason, and they pass there unchanged.
@@ -38,6 +39,7 @@ W.Workbench.__init__ = init
 
 _bench = G.Bench.__init__
 def bench(self, *a, test=True, **k):
+    k["record_extra"] = dict(k.get("record_extra") or {}, aircraft_state="off")      # a real port needs the aircraft state
     _bench(self, *a, test=False, **k)
 G.Bench.__init__ = bench
 

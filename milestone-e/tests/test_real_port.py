@@ -30,8 +30,11 @@ class Factory:
         return d
 
 
-def hw_bench(**kw):
-    b = Bench(test=False, **kw); f = Factory(); H._WB["impl"].serial_factory = f
+def hw_bench(aircraft="off", **kw):
+    extra = dict(kw.pop("record_extra", None) or {})
+    if aircraft is not None:
+        extra["aircraft_state"] = aircraft
+    b = Bench(test=False, record_extra=extra, **kw); f = Factory(); H._WB["impl"].serial_factory = f
     return b, f
 
 
@@ -86,7 +89,7 @@ class RefusedByDefault(unittest.TestCase):
 class PortInPlainWords(unittest.TestCase):
     def test_busy_and_missing(self):
         for kw, code, words in (({"busy": True}, "PORT_BUSY", "another program"), ({"missing": True}, "PORT_NOT_FOUND", "no port")):
-            b = Bench(test=False); H._WB["impl"].serial_factory = Factory(**kw)
+            b = Bench(test=False, record_extra={"aircraft_state": "off"}); H._WB["impl"].serial_factory = Factory(**kw)
             r = open_hw(b)
             self.assertEqual((r["ok"], r["error"]["code"]), (False, code)); self.assertIn(words, r["error"]["message"].lower()); self.assertIn(PORT, r["error"]["message"])
             self.assertEqual(b.call("GET", "state")["connection"], "closed")
@@ -194,6 +197,46 @@ class RunSentenceAndEvidence(unittest.TestCase):
         self.assertNotIn(b"\r\n", usb_b.replace(b"\\r\\n", b"")); self.assertEqual(hashlib.sha256(usb_b).hexdigest(), rec["usb_capture"]["sha256"])
         dirs = {json.loads(l)["dir"] for l in usb_b.decode().splitlines()}
         self.assertEqual(dirs, {"tx", "rx"})
+
+
+class AircraftState(unittest.TestCase):
+    """The aircraft state comes from the record (or its plan): the sentence, the step and the definition id follow it."""
+    def run_with(self, state):
+        b, f = hw_bench(aircraft=state); cid = b.save("T1", cand("0C0010")); r = open_hw(b)
+        self.assertTrue(r["ok"], r.get("error")); b.call("POST", "session/arm", {"confirmations": ALL, "lease_s": 60})
+        self.assertEqual(b.call("POST", "apply", {"candidate_id": cid})["final"], "effective")
+        au = b.call("GET", "capabilities")["authorization"]
+        self.assertTrue(au["run_sentence"].startswith(f"I authorize this aircraft-{state} run of configuration T1"), au["run_sentence"])
+        self.assertEqual((au["aircraft_state"], au["definition_id"]), (state, f"aircraft-{state}-observation"))
+        bad = au["run_sentence"].replace(f"aircraft-{state}", "aircraft-off" if state != "off" else "aircraft-on")
+        self.assertEqual(b.call("POST", "experiment/start", {"candidate_id": cid, "authorization_text": bad})["error"]["code"], "AUTHORIZATION_REQUIRED")
+        x = b.call("POST", "experiment/start", {"candidate_id": cid, "authorization_text": au["run_sentence"], "definition_id": "aircraft-off-observation"})
+        self.assertTrue(x["ok"], x.get("error")); self.assertIn(f"Aircraft {state}", x["steps"][0]["text"])
+        b.call("POST", "experiment/stop", {"run_id": x["run_id"]})
+        rec = b.call("GET", "evidence/" + x["run_id"])["run"]
+        self.assertEqual((rec["definition_id"], rec["aircraft_state"]), (f"aircraft-{state}-observation", state))
+
+    def test_aircraft_off(self):
+        self.run_with("off")
+
+    def test_another_state(self):
+        self.run_with("on-restrained")
+
+    def test_without_a_state_a_real_port_is_refused(self):
+        b, f = hw_bench(aircraft=None); r = open_hw(b)
+        self.assertEqual((r["ok"], r["error"]["kind"], r["error"]["rule"]), (False, "record", "aircraft-state")); self.assertEqual(f.opened, [])
+        self.assertTrue(b.call("POST", "session/open", {"mode": "serial", "port": "virtual"})["ok"])   # the virtual port needs none
+
+    def test_from_the_plan_and_a_contradiction(self):
+        import hashlib as _h
+        b, f = hw_bench(aircraft=None); plan = json.loads((b.d / "plan.json").read_text()); plan["aircraft_state"] = "off"
+        data = json.dumps(plan).encode(); (b.d / "plan.json").write_bytes(data)
+        rec = json.loads(b.rec.read_text()); rec["plan"]["sha256"] = _h.sha256(data).hexdigest(); b.rec.write_text(json.dumps(rec))
+        self.assertEqual(b.call("GET", "authorization")["loaded"], True)
+        r = open_hw(b); self.assertTrue(r["ok"], r.get("error")); self.assertEqual(b.call("GET", "capabilities")["authorization"]["aircraft_state"], "off")
+        rec["aircraft_state"] = "on-restrained"; rec["session"]["id"] = "other-session"; b.rec.write_text(json.dumps(rec))
+        r = b.call("POST", "session/open", {"mode": "serial", "port": "/dev/ttyTEST8"})
+        self.assertEqual((r["ok"], r["error"]["rule"]), (False, "aircraft-state"))
 
 
 class StartWithoutEmulator(unittest.TestCase):

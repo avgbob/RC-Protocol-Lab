@@ -330,7 +330,8 @@ class Workbench:
                 "classification": f"emulated compiled image {img.get('name')} (fw={s['fw']}), {status}; it runs in the emulator, not on a module"}
 
     def _run_sentence(self):
-        """G-10 point 3: with a record, the sentence names the image, the configuration, the bind time and "aircraft off".
+        """G-10 point 3: with a record, the sentence names the aircraft state (from the record or its plan), the image, the
+        configuration and the bind time.
         Without one (emulation), the placeholder of C-3."""
         s = self.s; tx = s["transaction"] or {}
         if not s.get("hardware"):                              # emulation and the virtual port keep the placeholder (no real run)
@@ -338,16 +339,21 @@ class Workbench:
         if not tx.get("authorized") or tx.get("final") != "effective":
             return None
         bind = (tx.get("bind") or {}).get("requested_s")
-        return (f"I authorize this aircraft-off run of configuration {tx['authorized']['configuration']} ({tx['candidate_id']}) "
+        return (f"I authorize this aircraft-{A.aircraft_state(s['auth'])} run of configuration {tx['authorized']['configuration']} ({tx['candidate_id']}) "
                 f"on image {s['auth']['record']['image_sha256'][:16]} (fw {s['fw']}), "
                 + (f"with a {bind} s computer bind" if bind else "without a computer bind"))
+
+    def _definition_id(self):
+        """The run's definition id on a real port follows the authorized aircraft state (the first session: aircraft-off)."""
+        return f"aircraft-{A.aircraft_state(self.s['auth'])}-observation"
 
     def _run_authorization(self):
         s = self.s
         if not s.get("hardware"):
             return {"run_sentence": PLACEHOLDER_SENTENCE, "placeholder": True, "operational": False}
         return {"run_sentence": self._run_sentence(), "placeholder": False, "operational": bool(s.get("hardware")),
-                "names": ["image", "configuration", "bind time", "aircraft off"],
+                "names": ["aircraft state", "image", "configuration", "bind time"],
+                "aircraft_state": A.aircraft_state(s["auth"]), "definition_id": self._definition_id(),
                 "note": None if s.get("hardware") else "a test record on the virtual port: the sentence has its real form, the run is not operational"}
 
     def capabilities(self):
@@ -847,7 +853,8 @@ class Workbench:
                    "sha256": s["auth"]["sha256"], "file": s["auth"]["file"], "test": s["auth"]["test"],
                    "session": s["auth"]["record"]["session"]["id"], "plan_sha256": s["auth"]["record"]["plan"]["sha256"],
                    "configuration": authorized["configuration"], "stage": authorized["stage"]},
-               "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [],
+               "definition_id": self._definition_id() if hw else body.get("definition_id", "aircraft-off-observation"),
+               "aircraft_state": A.aircraft_state(s["auth"]) if hw else None, "started_utc": utc(), "observations": [],
                "stopped_utc": None, "evidence_complete": None,
                "continuity": {"start_cfg": now, "rule": "complete only if CFG at the end shows the same source, digest, bind context and "
                               "epoch as at the start, and computer control never ended in between"}}
@@ -856,7 +863,8 @@ class Workbench:
         atomic_write((self.root / "runs" / (run_id + ".open.json")), json.dumps(rec, indent=1, sort_keys=True))
         s["run"] = run_id
         return {"run_id": run_id, "authorization_placeholder": not hw,
-                "steps": [{"step": "observe", "text": "Emulated module: there is no aircraft. Record what you check; answers are your statements."}]}
+                "steps": [{"step": "observe", "text": (f"Aircraft {A.aircraft_state(s['auth'])}, as the record authorizes. Record what you observe; answers are your statements."
+                                                       if hw else "Emulated module: there is no aircraft. Record what you check; answers are your statements.")}]}
 
     def experiment_observation(self, body):
         run_id = str(body.get("run_id", "")); f = self.root / "runs" / (run_id + ".open.json")

@@ -229,7 +229,7 @@
        <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
       <p><button type="button" id="wbapply" data-candidate="${esc(c ? c.candidate_id : "")}" ${st.ownership === "computer" && a.ok && st.connection !== "lost" && !W.applying ? "" : "disabled"}>${W.applying ? "Applying… waiting for the commit point" : "Apply " + esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage" aria-live="polite">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
     if (k === "readback") return P("7 · Readback", W.tx ? finalBox(W.tx) + recoveryButtons(W.tx) : "<p class='mut'>Nothing applied yet.</p>");
-    if (k === "run") return P("8 · Run (aircraft off)", runPanel(c));
+    if (k === "run") return P(`8 · Run (aircraft ${esc(airState())})`, runPanel(c));
     if (k === "record") return P("9 · Evidence", recordPanel());
     return P("10 · Compare and choose the next candidate", `<p class="row"><a class="btn" href="#/compare">Open the comparison</a><button type="button" class="sec" id="wbnext">Select another candidate</button></p>`);
   }
@@ -247,6 +247,9 @@
     if (!a.loaded) return `Authorization record: <b>none usable</b>${a.file ? ` (${esc(a.file)}: ${esc(a.refused ? a.refused.message : "")})` : `. ${esc(a.note || "")}`}`;
     return `Authorization record: <b>${esc(a.file)}</b> · sha256 <code>${esc(a.sha256.slice(0, 16))}…</code> · fw ${esc(a.fw)} · session ${esc(a.session)} until ${esc(a.not_after_utc)} · configurations ${esc(a.configurations.join(", "))} · bind ${a.bind_s == null ? "none" : esc(a.bind_s) + " s"} · opens ${esc(a.opens)}`;
   }
+  // the run's aircraft state and definition come from the authorization (record or plan) on a real port; emulation: aircraft off
+  const airState = () => ((W.caps && W.caps.authorization) || {}).aircraft_state || "off";
+  const runDefinition = () => ((W.caps && W.caps.authorization) || {}).definition_id || "aircraft-off-observation";
   function recordPanel() {
     if (!(W.run && W.run.sealed)) return "<p class='mut'>Finish a run first.</p>";
     const r = W.run.record || {}, dg = r.diagnostic || {};
@@ -416,7 +419,7 @@
       else { W.tx = r; W.stale = null; }
       W.stage = "readback"; await refreshAll(); };
     on("#wbrestore", async () => { const r = await wb("restore-baseline", "POST", {}); if (!r.ok) alertBox(r.error); W.tx = null; W.stage = "apply"; await refreshAll(); });
-    on("#wbstart", async () => { const r = await wb("experiment/start", "POST", { candidate_id: W.sel, definition_id: "aircraft-off-observation", authorization_text: $("#wbauth").value });
+    on("#wbstart", async () => { const r = await wb("experiment/start", "POST", { candidate_id: W.sel, definition_id: runDefinition(), authorization_text: $("#wbauth").value });
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.run = { run_id: r.run_id, steps: r.steps, n: 0 }; await workbenchView(); });
     on("#wbobsadd", async () => { const k = ($("input[name=wbobs]:checked") || {}).value; if (!k) { $("#wbobsn").textContent = "choose what you observed"; return; }
       const r = await wb("experiment/observation", "POST", { run_id: W.run.run_id, step: "observe", kind: k, value: $("#wbobsval").value, note: $("#wbobsval").value });

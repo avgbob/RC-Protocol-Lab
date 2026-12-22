@@ -16,6 +16,7 @@ import datetime as _dt
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -139,6 +140,23 @@ def _use_keys(auth):
     return [auth["sha256"], f"session:{rec['session']['id']}|image:{str(rec['image_sha256']).lower()}"]
 
 
+AIRCRAFT_STATE = re.compile(r"[a-z][a-z0-9-]{0,31}")
+
+
+def aircraft_state(auth):
+    """The aircraft state the run is authorized for (for example "off"): the record's `aircraft_state`, else the plan's.
+    Both given and different: refused. Neither: None (a real port refuses that; see check_before_open)."""
+    rec_v, plan_v = auth["record"].get("aircraft_state"), (auth.get("plan") or {}).get("aircraft_state")
+    for where, v in (("record", rec_v), ("plan", plan_v)):
+        if v is not None and not (isinstance(v, str) and AIRCRAFT_STATE.fullmatch(v)):
+            raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "aircraft-state",
+                          f"the {where}'s aircraft_state must be a short lower-case word such as \"off\"")
+    if rec_v is not None and plan_v is not None and rec_v != plan_v:
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "aircraft-state",
+                      f"the record says aircraft {rec_v}, the plan says aircraft {plan_v}")
+    return rec_v if rec_v is not None else plan_v
+
+
 def check_live(auth):
     """The record's end time, before every send and before a run starts (LK-02). STOP is never held back by it."""
     if _dt.datetime.now(_dt.timezone.utc) > auth["not_after"]:
@@ -152,6 +170,9 @@ def check_before_open(auth, image, uses_file, real_port):
     check_live(auth)
     if auth["test"] and real_port:
         raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "real-port", "a record marked test opens the virtual port only, never a real port")
+    if real_port and aircraft_state(auth) is None:   # never assumed: the record or the plan states it
+        raise Refused("HARDWARE_NOT_AUTHORIZED", "record", "aircraft-state",
+                      "the record states no aircraft state (aircraft_state, in the record or its plan); a real port is refused without one")
     used = {}
     try:
         used = json.loads(Path(uses_file).read_text(encoding="utf-8"))
