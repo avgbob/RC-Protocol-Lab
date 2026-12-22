@@ -1,0 +1,18 @@
+The emulator reads its symbols from the ELF. NM points to a file that does not exist, except where a line says otherwise.
+
+== accepted image p51r2e3, all of test_milestone_e.py without HostLibrary (that class uses the test-only USB driver board, which still calls nm): must pass
+Ran 63 tests in 237.066s
+
+OK
+== the same image, HostLibrary, with nm: must pass
+OK
+== p51r2e1, known faults CF-02, CF-27, CF-35: must fail
+FAILED (failures=116)
+== USBCTL2, known fault R-01 (B1_r01_cap_rate0_STOP): must fail
+FAIL  expected-historical  c2      B1_r01_cap_rate0_STOP  restarts {"window": 1, "total": 2}
+== c2: 0/1 PASS, 1 FAIL; max instructions per service call over passing cases: 0 (-)
+RESULT: OK
+== USBCTL3 c4 r2, known fault RA-02: must fail
+FAIL  RA02a_line_ends_partial_after  restart pass after APPLY differs by line end (partial line after APPLY) {"got": {"LF": 2, "CRLF": null, "CR": 2}}
+FAIL  RA02d_reviewer_repro  release postponed by a later partial line {"got": {"LF": 1, "CRLF": null}}
+== /tmp/usbctl3r3_c4.elf: 0/2 PASS

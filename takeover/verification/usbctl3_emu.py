@@ -25,7 +25,7 @@ Radio model (Multiprotocol.ino of the control trees):
     no bind request it does `WAIT_BIND_on; return;` with the flag STILL SET and RF stopped (`remote_callback = 0`)
     (:1328-1334); otherwise WAIT_BIND_off, flag off, the protocol's init (compiled SGF22_init() for SGF22) and RF on.
 Counts are instruction counts; any microsecond figure derived from them is an estimate."""
-import re, struct, subprocess, sys
+import re, struct, sys
 from pathlib import Path
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
 from unicorn.arm_const import (UC_ARM_REG_PC, UC_ARM_REG_LR, UC_ARM_REG_SP, UC_ARM_REG_R0, UC_ARM_REG_R1,
@@ -50,18 +50,105 @@ def frame(body):
     return f"{body}*{x:02X}"
 
 
-def nm_symbols(elf, nm):
+class _Demangler:
+    """The part of the Itanium C++ name encoding that these images use: functions, namespaces, constructors, conversion
+    operators, local statics, vtables, references, pointers, function pointers, substitutions, clone suffixes.
+    test_elf_symbols.py compares it with `nm -C` on every stored image. An unknown form raises ValueError."""
+    BUILTIN = {"v": "void", "b": "bool", "c": "char", "a": "signed char", "h": "unsigned char", "s": "short", "t": "unsigned short",
+               "i": "int", "j": "unsigned int", "l": "long", "m": "unsigned long", "x": "long long", "y": "unsigned long long",
+               "f": "float", "d": "double", "w": "wchar_t", "z": "..."}
+
+    def __init__(self, s): self.s, self.i, self.subs = s, 0, []
+    def at(self, t): return self.s.startswith(t, self.i)
+
+    def eat(self, t):
+        if self.at(t): self.i += len(t); return True
+        return False
+
+    def source(self):
+        m = re.compile(r"\d+").match(self.s, self.i)
+        if not m: raise ValueError(self.s)
+        self.i = m.end() + int(m.group()); return self.s[m.end():self.i]
+
+    def substitution(self):                             # after 'S'
+        m = re.compile(r"([0-9A-Z]*)_").match(self.s, self.i)
+        if not m: raise ValueError(self.s)
+        self.i = m.end(); return self.subs[int(m.group(1), 36) + 1 if m.group(1) else 0]
+
+    def nested(self):                                   # after 'N'
+        self.eat("K"); parts = []; last = ""
+        while not self.eat("E"):
+            if self.eat("S"): parts = [self.substitution()]; last = parts[0].split("::")[-1]; continue
+            self.eat("L")
+            if self.at("C") and self.s[self.i + 1] in "123": self.i += 2; n = last
+            elif self.at("D") and self.s[self.i + 1] in "012": self.i += 2; n = "~" + last
+            elif self.eat("cv"): n = "operator " + self.type()
+            else: n = last = self.source()
+            parts.append(n)
+            if not self.at("E"): self.subs.append("::".join(parts))
+        return "::".join(parts)
+
+    def type(self):
+        c = self.s[self.i:self.i + 1]
+        if c in self.BUILTIN: self.i += 1; return self.BUILTIN[c]
+        if self.eat("S"): return self.substitution()
+        if self.eat("P"): t = self.type(); t = t.replace("(*", "(**", 1) if "(*" in t else t.replace(" (", " (*)(", 1) if " (" in t else t + "*"
+        elif self.eat("R"): t = self.type() + "&"
+        elif self.eat("K"): t = self.type() + " const"
+        elif self.eat("V"): t = self.type() + " volatile"
+        elif self.eat("F"): r = self.type(); t = f"{r} ({self.params('E')})"
+        elif self.eat("N"): t = self.nested()
+        else: t = self.source()
+        self.subs.append(t); return t
+
+    def params(self, end=""):
+        p = []
+        while self.i < len(self.s) and not (end and self.at(end)): p.append(self.type())
+        if end and not self.eat(end): raise ValueError(self.s)
+        return "" if p == ["void"] else ", ".join(p)
+
+    def encoding(self, end=""):
+        if self.eat("TV"): return "vtable for " + self.type()
+        if self.eat("Z"):
+            f = self.encoding("E"); self.eat("L"); return f + "::" + self.source()
+        if self.eat("N"): n = self.nested()
+        else: self.eat("L"); n = self.source()
+        if self.i >= len(self.s): return n              # a variable has no parameter types
+        return f"{n}({self.params(end)})"
+
+
+def demangle(name):
+    """A C++ symbol name as `nm -C` prints it; any other name unchanged."""
+    if not name.startswith("_Z"): return name
+    base, *clones = re.split(r"(?=\.(?:part|isra|constprop|cold)\b)", name)
+    try: return _Demangler(base[2:]).encoding() + "".join(f" [clone {c}]" for c in clones)
+    except (ValueError, IndexError): return name
+
+
+def elf_symbols(elf):
+    """{demangled name: address} from the ELF's own symbol table, as `nm -C` lists it: no undefined, section, file or ARM
+    mapping symbols; the Thumb bit of functions cleared; of several symbols with one name, the first in nm's order."""
+    with open(elf, "rb") as f:
+        rows = []
+        for s in ELFFile(f).get_section_by_name(".symtab").iter_symbols():
+            t = s["st_info"]["type"]
+            if not s.name or s["st_shndx"] == "SHN_UNDEF" or t in ("STT_SECTION", "STT_FILE") or re.match(r"\$[atd](\.|$)", s.name): continue
+            rows.append((s.name, s["st_value"] & ~1 if t == "STT_FUNC" else s["st_value"]))
     sym = {}
-    for l in subprocess.run([nm, "-C", elf], capture_output=True, text=True, check=True).stdout.splitlines():
-        m = re.match(r"([0-9a-f]{8}) (\w) (.*)$", l)
-        if m: sym.setdefault(m.group(3), int(m.group(1), 16))
+    for n, v in sorted(rows, key=lambda r: r[0]): sym.setdefault(demangle(n), v)
     return sym
+
+
+def nm_symbols(elf, nm=None):
+    """The image's symbols. They are read from the ELF itself, so no toolchain is needed; `nm` is ignored and stays only
+    for callers that still pass it."""
+    return elf_symbols(elf)
 
 
 class Board:
     """The compiled image plus the USB boundary. Radio-side state is in protocol_flags / protocol_flags2 / RX_num."""
 
-    def __init__(self, elf, nm, tx_model="cap", rate=64, svc_per_pass=2):
+    def __init__(self, elf, nm=None, tx_model="cap", rate=64, svc_per_pass=2):
         self.sym = nm_symbols(elf, nm)
         self.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
         for base, size in ((0x08000000, 0x80000), (0x20000000, 0x10000), (0x40000000, 0x30000), (0xE0000000, 0x100000)):
