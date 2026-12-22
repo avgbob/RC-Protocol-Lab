@@ -162,9 +162,63 @@ def main():
                 shot("e04-second-candidate")
                 page.locator("#dstop").click(); page.wait_for_timeout(500)
 
+                # ===================================================== 1b. failure cases needing no fixture selector (CF-18)
+                # These run unchanged on the fixture and, with --backend, on the real backend in emulated mode.
+                def stop_enabled(timeout_ms=6000):
+                    for _ in range(timeout_ms // 100):
+                        if not page.locator("#dstop").is_disabled():
+                            return True
+                        page.wait_for_timeout(100)
+                    return False
+
+                # STOP CONTROL around an apply: wherever it lands, control returns to the radio and nothing is offered as effective for a run
+                open_session("e1"); pick(cid); arm()
+                page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply")
+                check(stop_enabled(), "STOP CONTROL is available while the computer owns the module")
+                page.locator("#wbapply").click(); page.locator("#dstop").click()
+                page.wait_for_timeout(2000)
+                st = api("workbench/state"); tx = st.get("transaction") or {}
+                check(st["ownership"] == "radio", "STOP CONTROL around an apply: ownership returns to the radio")
+                check(tx.get("final") in ("cancelled", "effective", "unknown", None), f"STOP CONTROL around an apply: transaction final is {tx.get('final')!r} (cancelled before the commit point, or committed and then stopped)")
+                page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
+                check(page.locator("#wbauth").count() == 0, "after STOP CONTROL no run can start from that transaction")
+                page.locator("[data-stage=readback]").click(); page.wait_for_selector("[data-stage-panel=readback]")
+                check(page.locator("[data-final=effective]").count() == 0, "after STOP CONTROL the readback is not shown as effective")
+                eff_now = (api("workbench/state").get("effective") or {}).get("digest")
+                check(eff_now is None or eff_now in page.locator("table.reqrep").first.inner_text(),
+                      "after STOP CONTROL the reported column shows the firmware's current configuration (digest %s), not the stopped candidate" % eff_now)
+                shot("e12-stop-around-apply")
+
+                # lease expiry
+                open_session("e1"); pick(cid); arm("2"); page.wait_for_timeout(2600)
+                api("workbench/state"); page.locator("[data-stage=apply]").click(); page.wait_for_timeout(1800)
+                st = api("workbench/state")
+                check(st["ownership"] == "radio", "lease expiry returns control to the radio")
+                check((st.get("revoked") or {}).get("reason") == "REVOKED_LEASE", f"lease expiry reason is REVOKED_LEASE (got {(st.get('revoked') or {}).get('reason')!r})")
+                check(page.locator("#wbapply").is_disabled(), "after the lease, Apply is unavailable until a new per-run authorization")
+                page.wait_for_timeout(3300)
+                check(page.locator("#dstop").is_disabled(), "STOP CONTROL disables itself once the radio owns the module again (nothing to stop; RF off stays in EdgeTX)")
+
+                # radio-side and transport events raised through the C-12 hook, if the backend accepts it
+                for ev, reason, banner in (("radio_tx_change", "REVOKED_TX", "revoked"), ("radio_bind", "REVOKED_BIND", "revoked"), ("usb_loss", "REVOKED_USB", "lost")):
+                    open_session("e1"); pick(cid); arm(); apply()
+                    r = api("workbench/fixture/inject", "POST", {"event": ev})
+                    if not r.get("ok"):
+                        e = r.get("error") or {}
+                        NA.append(f"{ev}: the backend refused the C-12 event hook ({e.get('code')}: {e.get('message')})")
+                        page.locator("#dstop").click(); page.wait_for_timeout(300)
+                        continue
+                    page.locator(f"[data-banner={banner}]").wait_for(timeout=6000)
+                    st = api("workbench/state")
+                    check(st["ownership"] == "radio" and (st.get("revoked") or {}).get("reason") == reason, f"{ev}: control returns to the radio, reason {reason} (got {(st.get('revoked') or {}).get('reason')!r})")
+                    page.locator("[data-stage=readback]").click(); page.wait_for_selector("[data-stage-panel=readback]")
+                    check(page.locator("[data-final=effective]").count() == 0, f"{ev}: the earlier readback is no longer shown as effective")
+                    if ev == "radio_bind":
+                        check((st.get("effective") or {}).get("bind_context") == 2, "radio bind: the reported configuration has bind context 2 (D2)")
+
                 if BACKEND:
-                    NA.append("failure scenarios driven by fixture selectors and injected radio events (stale, disconnect, delayed, STOP during pending, mismatch, c4 reconnect, radio TX change, radio bind, bd2_effective, lease expiry)")
-                    page.locator("#dstop").click(); page.wait_for_timeout(400)
+                    NA.append("fixture-selector cases with no emulated-mode equivalent yet (C-12): stale reply, readback mismatch, delayed APPLY with STOP before the commit point, capability change on reconnect (c4 image)")
+                    NA.append("deliberate contract violation, fixture-only by design: bd2_effective")
                 else:
                     # ===================================================== 2. failure scenarios
                     # stale response from an earlier connection
@@ -230,15 +284,6 @@ def main():
                     page.locator("[data-stage=run]").click(); page.wait_for_selector("[data-stage-panel=run]")
                     check(page.locator("#wbauth").count() == 0, "no run can start from a bd=2 readback")
                     page.locator("#dstop").click(); page.wait_for_timeout(400)
-                    # lease expiry
-                    open_session("e1"); pick(cid); arm("2"); page.wait_for_timeout(2600)
-                    api("workbench/state"); page.locator("[data-stage=apply]").click(); page.wait_for_timeout(1800)
-                    st = api("workbench/state")
-                    check(st["ownership"] == "radio" and st["revoked"]["reason"] == "REVOKED_LEASE", "lease expiry revokes computer control")
-                    check(page.locator("#wbapply").is_disabled(), "after the lease, Apply is unavailable until a new per-run authorization")
-                    page.wait_for_timeout(3300)
-                    check(page.locator("#dstop").is_disabled(), "STOP CONTROL disables itself once the radio owns the module again (nothing to stop; RF off stays in EdgeTX)")
-
                 # missing or incomplete diagnostic evidence (preserved R2 bench captures)
                 c = api("collections", "POST", {"name": "evidence gaps", "description": "e2e"})
                 none = api("p51/import", "POST", {"collection": c["id"], "fixture": "R2-opt0-20261220-230142"})

@@ -166,7 +166,7 @@
     <section><h2>Configuration</h2><dl>
       <dt>Effective</dt><dd>${eff ? `${esc(eff.src || "?")} · <span style="font-family:var(--upl-mono)">${esc(eff.address || "")}</span>${tag(fwSrc)}` : "not read back"}</dd>
       ${eff && eff.hops ? `<dt>Hops</dt><dd>${esc(eff.hops.join(", "))}</dd><dt>Digest</dt><dd style="font-family:var(--upl-mono)">${esc(eff.digest || "")}</dd>` : ""}
-      <dt>Transaction</dt><dd>${wb.transaction ? esc(wb.transaction.final || wb.transaction.states.at(-1).state) : "none"}</dd></dl></section>
+      <dt>Transaction</dt><dd>${wb.transaction ? esc(wb.transaction.final || wb.transaction.states.at(-1).state) + (wb.transaction.final === "effective" && (wb.revoked || wb.ownership !== "computer" || wb.connection === "lost") ? " (control since ended: " + esc(wb.connection === "lost" ? "connection lost" : wb.revoked ? wb.revoked.reason : "radio owns the module") + ")" : "") : "none"}</dd></dl></section>
     <section><h2>Recording</h2><dl>
       <dt>Capture session</dt><dd>${run ? '<span class="st st-rec">running</span> ' + esc(run.mode || "") : "idle"}</dd>
       <dt>Clock domains</dt><dd>module micros() · host monotonic · not synchronised</dd></dl></section>

@@ -75,7 +75,10 @@
   // Contract draft 2 / CF-13: "effective" needs a readback with bind context 0 or 1. bd=2 (radio bind) is never effective,
   // whatever the transaction's final says.
   const radioBound = tx => !!tx && !!tx.readback && tx.readback.bind_context === 2;
-  const isEffective = tx => !!tx && tx.final === "effective" && !tx.revoked && !radioBound(tx) && sameSession(tx) && W.state && W.state.connection !== "lost";
+  // CF-18: a readback is effective only while the computer control that produced it is still in force. STOP CONTROL,
+  // lease expiry, a radio-side revocation or a lost connection ends it, even when the transaction itself was effective.
+  const controlEnded = tx => !!tx && sameSession(tx) && !!W.state && (W.state.connection === "lost" || W.state.ownership !== "computer" || !!W.state.revoked);
+  const isEffective = tx => !!tx && tx.final === "effective" && !tx.revoked && !radioBound(tx) && sameSession(tx) && !controlEnded(tx);
   function stageDone() {
     const st = W.state || {}, tx = W.tx;
     return { open: !!st.session_id && st.connection !== "lost", caps: !!(W.caps && W.caps.instrument), candidate: !!W.sel, validate: !!(W.validation && W.validation.valid),
@@ -175,18 +178,22 @@
     cancelled: ["st-warn", "CANCELLED before the commit point"], unknown: ["st-warn", "UNKNOWN: no readback proves the configuration"] };
   function finalBox(tx) {
     if (tx.revoked) return `<p data-final="revoked"><span class="st st-bad">NOT EFFECTIVE: revoked (${esc(tx.revoked.reason)})</span></p><p class="small">It was effective until the revocation; the readback no longer applies.</p>`;
+    if (tx.final === "effective" && !radioBound(tx) && controlEnded(tx)) {
+      const why = W.state.connection === "lost" ? "connection lost" : W.state.revoked ? W.state.revoked.reason : "computer control ended";
+      return `<p data-final="ended"><span class="st st-bad">NOT EFFECTIVE NOW: ${esc(why)}</span></p><p class="small">This readback was effective while the computer held control. ${W.state.connection === "lost" ? "Without a connection nothing proves what the module runs now." : "Control has returned to the radio; the module runs the EdgeTX configuration."} Arm a new run and apply again to use this candidate.</p>`;
+    }
     if (radioBound(tx)) return `<p data-final="not-effective-bd2"><span class="st st-bad">NOT EFFECTIVE: radio bind (bd=2)</span></p><p class="small">The readback reports the radio's bind, which runs the EdgeTX identity (D2). A response that calls this effective contradicts the contract; it is not shown as effective.</p>`;
     const f = FINAL[tx.final] || ["st-idle", tx.final || "in progress"];
     return `<p data-final="${esc(tx.final || "")}"><span class="st ${f[0]}">${esc(f[1])}</span>${tx.bind && tx.bind.requested_s ? ` <span class="st st-info">bind window ${esc(tx.bind.requested_s)} s</span>` : ""}</p>${tx.error ? errBox(tx.error) : ""}${tx.mismatch ? `<p>Fields that differ: <b>${esc(tx.mismatch.join(", "))}</b>. The run is blocked.</p>` : ""}`;
   }
   function recoveryButtons(tx) {
     if (isEffective(tx)) return `<p><button type="button" data-goto="run">Continue to the run</button></p>`;
-    return `<p class="row"><button type="button" class="sec" id="wbrestore" ${W.state && W.state.connection === "lost" ? "disabled" : ""}>Restore baseline (EdgeTX preset)</button><span class="small mut">or STOP CONTROL in the header. Read back again before believing any configuration.</span></p>`;
+    return `<p class="row"><button type="button" class="sec" id="wbrestore" ${W.state && W.state.connection === "lost" ? "disabled" : ""}>Restore baseline (EdgeTX preset)</button><span class="small mut">${W.state && W.state.ownership === "computer" ? "or STOP CONTROL in the header. " : ""}Read back again before believing any configuration.</span></p>`;
   }
   function reqRep(c) {
     const d = c && c.derived, tx = W.tx && sameSession(W.tx) ? W.tx : null, ex = tx && tx.expected;
     const eff = W.state && W.state.effective;
-    const rb = tx && tx.revoked ? eff : (tx && tx.readback);                      // after a revocation the firmware's current readback is what counts
+    const rb = tx && (tx.revoked || (tx.final === "effective" && controlEnded(tx))) ? eff : (tx && tx.readback);   // once control has ended, the firmware's current readback is what counts
     const reqSrc = c ? (presetOf(c) && !(W.caps && W.caps.candidates && W.caps.candidates.supported) ? presetOf(c) : "CU") : "—";
     const rows = [["Configuration (RXnn preset, CU runtime candidate)", ex ? ex.src : reqSrc, rb ? rb.src : null],
       ["Flight address", ex ? ex.address : d && d.address, rb && rb.address], ["Hops (traversal order)", (ex ? ex.hops : d && d.hops || []).join(","), rb && rb.hops && rb.hops.join(",")],
