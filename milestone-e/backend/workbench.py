@@ -315,6 +315,26 @@ class Workbench:
                 self._revoked(code)
         s["n_notices"] = len(m.notices)
 
+    # ---------------------------------------------------------------- run continuity (PG-1)
+    # A run is complete evidence for a configuration only if that configuration stayed in effect, without a break, from the
+    # run's start to its end. Anything that ends or replaces it ends the transaction's effectiveness and interrupts an open
+    # run; the record is kept and labelled, never dropped. The backend enforces this itself, whatever the client does.
+    def _end_config(self, reason):
+        """The running configuration was ended or replaced by the host (STOP, restore, a new APPLY)."""
+        s = self.s
+        tx = s["transaction"]
+        if tx and tx.get("final") == "effective" and not tx.get("revoked"):
+            tx["revoked"] = {"reason": reason, "utc": utc()}
+        if s["run"]:
+            self._seal(s["run"], f"interrupted: {reason}")
+
+    def _cfg_now(self):
+        """What the firmware runs at this moment: (source, digest, bind context, epoch), from a CFG read now."""
+        if not self.s or self.s["connection"] != "open" or "CFG" not in self.s["verbs"]:
+            return None
+        rb = self._readback("now")
+        return None if rb is None else {"src": rb["src"], "digest": rb["digest"], "bind_context": rb["bind_context"], "fw_epoch": rb["fw_epoch"]}
+
     def _revoked(self, reason):
         s = self.s
         s.update(ownership="radio", lease_s=None, revoked={"reason": reason, "utc": utc()})
@@ -385,6 +405,8 @@ class Workbench:
             return end("refused", "HASH_MISMATCH", f"firmware pending hash {fh} differs from host hash {d['candidate_hash']}")
         st("validated", f"PENDING_CU_{fh} equals host hash {d['candidate_hash']}"); st("pending", "firmware pending hash")
         n0 = len(m.notices)
+        if s["run"]:                                           # PG-1: a new configuration replaces the one an open run is about
+            self._seal(s["run"], f"interrupted: REPLACED by {c['candidate_id']}")
         line = m.cmd(f"APPLY {fh}" + (f" BIND {bind_s}" if bind_s else ""), passes=0)
         code = EmulatedModule.code(line) or "NO_REPLY"
         if not code.startswith("APPLIED_CU"):
@@ -456,6 +478,8 @@ class Workbench:
         if tx and tx.get("final") is None:
             tx.update(final="cancelled", error={"code": "REVOKED_STOP", "message": "STOP CONTROL before the commit point", "recoverable": True})
         s.update(ownership="radio", lease_s=None, revoked={"reason": "STOPPED", "utc": utc()})
+        if tx and tx.get("final") == "effective" and not tx.get("revoked"):
+            tx["revoked"] = {"reason": "STOPPED", "utc": utc()}          # PG-1: STOP reverts to the EdgeTX preset
         if "CFG" in s["verbs"]:
             s["effective"] = self._readback("after STOP: revert to the EdgeTX preset")
         if s["run"]:
@@ -465,6 +489,7 @@ class Workbench:
 
     def restore(self):
         self._sync(); self.need(armed=True); m = self.s["m"]
+        self._end_config("RESTORED_BASELINE")                            # PG-1: the candidate no longer runs
         tx = m.cmd("STATUS"); rx = parse_kv(EmulatedModule.code(tx) or "").get("tx", "RX00")[2:]
         m.cmd(f"SET preset RX{rx}"); v = EmulatedModule.code(m.cmd("VALIDATE")) or ""
         if v.startswith("PENDING_"):
@@ -510,13 +535,23 @@ class Workbench:
         want = PLACEHOLDER_SENTENCE.format(cid=cid)
         if body.get("authorization_text") != want:
             raise Err(403, "AUTHORIZATION_REQUIRED", "type the placeholder sentence exactly: " + want, field="authorization_text")
+        # PG-1: the firmware must run the candidate at this moment, at the epoch of the verified readback (no restart since)
+        now, ex, rb = self._cfg_now(), tx.get("expected") or {}, tx.get("readback") or {}
+        diff = [] if now is None else [k for k in ("src", "digest", "bind_context") if now[k] != ex.get(k)]
+        if now is not None and now["fw_epoch"] != rb.get("fw_epoch"):
+            diff.append("fw_epoch")
+        if now is None or diff:
+            raise Err(409, "NOT_EFFECTIVE", "the firmware does not run the verified configuration now ("
+                      + ("no CFG readback" if now is None else "CFG differs in " + ", ".join(diff)) + "); apply and verify it again")
         run_id = f"run-{cid}-{int(time.time() * 1000) % 10 ** 10}"
         s["m"].p_lines = []
         rec = {"format": "rc-lab-run/emulated", "run_id": run_id, "mode": MODE, "hardware": False, "session_id": s["session_id"],
                "image": s["image"], "fw": s["fw"], "candidate": self.find(cid), "transaction": copy.deepcopy(tx),
                "authorization": {"text": body["authorization_text"], "placeholder": True, "operational": False},
                "definition_id": body.get("definition_id", "aircraft-off-observation"), "started_utc": utc(), "observations": [],
-               "stopped_utc": None, "evidence_complete": None}
+               "stopped_utc": None, "evidence_complete": None,
+               "continuity": {"start_cfg": now, "rule": "complete only if CFG at the end shows the same source, digest, bind context and "
+                              "epoch as at the start, and computer control never ended in between"}}
         (self.root / "runs" / (run_id + ".open.json")).write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
         s["run"] = run_id
         return {"run_id": run_id, "authorization_placeholder": True,
@@ -543,7 +578,7 @@ class Workbench:
         rec.update(stopped_utc=utc(), stop_reason=reason, aborted=reason != "operator",
                    diagnostic={"present": True, "source": "the emulated firmware's CFG readback and reply stream",
                                "readback_digest": rb.get("digest"), "fw_epoch": rb.get("fw_epoch")},
-                   evidence_complete=bool(rb) and reason == "operator")
+                   evidence_complete=bool(rb) and reason == "operator" and (rec.get("continuity") or {}).get("unbroken") is True)
         text = json.dumps(rec, indent=1, sort_keys=True)
         final = self.root / "runs" / (run_id + ".json")
         with open(final, "x", encoding="utf-8") as out:
@@ -558,13 +593,45 @@ class Workbench:
         run_id = str(body.get("run_id", ""))
         if not re.fullmatch(r"run-[A-Za-z0-9-]+", run_id):
             raise Err(400, "SYNTAX", "bad run id")
-        rec = self._seal(run_id, "operator")
+        reason = self._continuity(run_id)
+        rec = self._seal(run_id, reason)
         if rec is None:
             f = self.root / "runs" / (run_id + ".json")
             if f.is_file():
                 return {"run": json.loads(f.read_text(encoding="utf-8")), "already_sealed": True}
             raise Err(409, "RUN_NOT_OPEN", f"no open run {run_id}")
         return {"run": rec}
+
+    def _continuity(self, run_id):
+        """PG-1: before the operator's stop is sealed, ask the firmware. Pending notices are processed first (a revocation
+        the backend had not polled yet seals the run with its own reason); then CFG now must equal CFG at the start."""
+        f = self.root / "runs" / (run_id + ".open.json")
+        if not f.is_file():
+            return "operator"                                    # already sealed: _seal returns None and the caller reports it
+        if not self.s or self.s.get("run") != run_id:
+            res = {"unbroken": False, "why": "the run does not belong to this backend's open session (the backend restarted, "
+                                             "or a new session was opened)"}
+        else:
+            self._sync()
+            if not f.is_file():                                  # a pending revocation sealed it
+                return "operator"
+            s = self.s
+            start = json.loads(f.read_text(encoding="utf-8")).get("continuity", {}).get("start_cfg")
+            end = self._cfg_now()
+            if s["connection"] != "open" or s["ownership"] != "computer":
+                res = {"unbroken": False, "why": "computer control ended before the stop"}
+            elif start is None or end is None:
+                res = {"unbroken": False, "why": "no CFG readback at the start or at the end"}
+            elif end != start:
+                res = {"unbroken": False, "why": "CFG at the end differs from the start in "
+                       + ", ".join(k for k in start if start[k] != end.get(k))}
+            else:
+                res = {"unbroken": True, "why": "CFG at the end equals the start (source, digest, bind context, epoch)"}
+            res["end_cfg"] = end
+        rec = json.loads(f.read_text(encoding="utf-8"))
+        rec.setdefault("continuity", {}).update(res)
+        f.write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
+        return "operator" if res["unbroken"] else "incomplete: " + res["why"]
 
     def evidence(self, run_id):
         if not re.fullmatch(r"run-[A-Za-z0-9-]+", run_id):
@@ -580,13 +647,18 @@ class Workbench:
     def runs(self):
         out = []
         for f in sorted((self.root / "runs").glob("run-*.json")):
-            if f.name.endswith(".open.json"):
-                continue
             r = json.loads(f.read_text(encoding="utf-8"))
+            if f.name.endswith(".open.json"):                  # PG-1: never sealed; kept and listed as incomplete
+                mine = bool(self.s and self.s.get("run") == r["run_id"])
+                out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
+                            "final": (r.get("transaction") or {}).get("final"), "observations": len(r["observations"]),
+                            "stopped_utc": None, "stop_reason": None if mine else "not sealed: the backend stopped while the run was open",
+                            "aborted": None if mine else True, "evidence_complete": False, "open": mine, "sealed": False, "mode": r.get("mode")})
+                continue
             out.append({"run_id": r["run_id"], "candidate_id": r["candidate"]["candidate_id"], "label": r["candidate"].get("label"),
                         "final": (r.get("transaction") or {}).get("final"), "observations": len(r["observations"]),
                         "stopped_utc": r["stopped_utc"], "stop_reason": r.get("stop_reason"), "aborted": r.get("aborted"),
-                        "evidence_complete": r.get("evidence_complete"), "mode": r.get("mode")})
+                        "evidence_complete": r.get("evidence_complete"), "open": False, "sealed": True, "mode": r.get("mode")})
         return out
 
     # ---------------------------------------------------------------- routing
