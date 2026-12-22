@@ -1,0 +1,19 @@
+history 883
+instructions 15464 in_isr_excluded 15464 stale_discarded/state after: [] last []
+   2519 p51_service()
+   1814 _svfprintf_r
+   1695 usb_cdcacm_peek
+   1567 p51ctl::put(p51ctl::Out&, char const*)
+   1427 usb_cdcacm_rx
+   1299 p51ctl::ack(unsigned short, bool, char const*)
+   1078 p51ctl_take()
+    715 usb_set_ep_rx_stat
+    684 memmove
+    620 __ssprint_r
+    546 usb_cdcacm_data_available
+    346 strcmp
+    185 strlen
+    176 USBSerial::operator bool()
+    154 __strtok_r
+    109 memcpy
+HELD   c4 F1_random_interleavings {"sequences": 900, "steps": 27, "verbs": {"PING": 3, "DISARM": 3, "SET": 5, "APPLY": 10, "HELLO": 1, "VALIDATE": 3, "ARM": 2, "STATUS": 4, "BOGUS": 1, "RENEW": 1}, "violations": {}, "example": null}

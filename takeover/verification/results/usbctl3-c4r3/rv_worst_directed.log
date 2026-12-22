@@ -1,0 +1,26 @@
+14270 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'renew_long', 'retransmitted': 1, 'event': 'expire'}
+14221 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'unknown_long', 'retransmitted': 1, 'event': 'expire'}
+14087 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'set_long', 'retransmitted': 1, 'event': 'expire'}
+14035 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'arm_long', 'retransmitted': 1, 'event': 'expire'}
+13800 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'four_args', 'retransmitted': 1, 'event': 'expire'}
+12609 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'many_tokens', 'retransmitted': 0, 'event': 'expire'}
+12502 {'state': 'idle', 'stale_bytes': 0, 'queued': 0, 'line': 'status', 'retransmitted': 1, 'event': 'none'}
+12022 {'state': 'running', 'stale_bytes': 63, 'queued': 0, 'line': 'hello', 'retransmitted': 1, 'event': 'stale'}
+11979 {'state': 'running', 'stale_bytes': 0, 'queued': 0, 'line': 'bad_ck', 'retransmitted': 1, 'event': 'expire'}
+9414 {'state': 'idle', 'stale_bytes': 0, 'queued': 0, 'line': 'apply', 'retransmitted': 0, 'event': 'none'}
+9302 {'state': 'running', 'stale_bytes': 63, 'queued': 0, 'line': 'unknown_short', 'retransmitted': 1, 'event': 'stale'}
+9260 {'state': 'running', 'stale_bytes': 63, 'queued': 0, 'line': 'verbs', 'retransmitted': 1, 'event': 'stale'}
+cases 576
+profile of 14270 service call 1
+   3784 p51_service()
+   1320 usb_cdcacm_peek
+   1140 usb_cdcacm_rx
+    874 p51ctl::put(p51ctl::Out&, char const*)
+    840 p51ctl_take()
+    771 __strtok_r
+    771 vcomDataTxCb
+    770 p51ctl::ack(unsigned short, bool, char const*)
+    693 USBSerial::operator bool()
+    660 usb_set_ep_rx_stat
+    602 usb_cdcacm_tx.part.1
+    420 usb_cdcacm_data_available

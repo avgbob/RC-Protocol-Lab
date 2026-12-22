@@ -1,0 +1,6 @@
+FAIL H1 6 of 15 failed {'boundary': 'dtr_unseen', 'old': b'1 HELLO', 'accepted_first': [2], 'in_force': 3}
+FAIL H2 1 of 1 failed {'accepted_first': [1], 'in_force': 2, 'nonce': None}
+FAIL H3 6 of 15 failed {'boundary': 'dtr_unseen', 'replies': [(1, 'SESSION', 2), (1, 'SESSION', 3), (2, 'CAPS;p=1;pr=0-', 3), (3, 'VERBS;HELLO.PI', 3)]}
+FAIL H4 1 of 1 failed {'distinct': 1, 'sample': [None, None]}
+FAIL H5 1 of 1 failed {'note': 'open() succeeded without a nonce echo'}
+RESULT FAIL
