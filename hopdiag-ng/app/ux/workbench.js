@@ -22,7 +22,10 @@
     no_response: "No response", aircraft_led: "Aircraft LED (describe)", note: "Note" };
   const FIELD_KEY = { "identity.id": "id", "identity.a0": "a0", "overrides.crc": "crc", "overrides.row": "row", "overrides.order": "ord", "overrides.hops": "hop",
     "bind.a1_count": "a1", "bind.grid": "grid", "bind.listen": "lis", "bind.cold_a1": "cold", "bind.reconnect": "rc" };
-  let ctx = null, W = { caps: null, state: null, cands: null, sel: null, stage: null, tx: null, validation: null, run: null, campaign: null };
+  let ctx = null, W = { caps: null, state: null, cands: null, sel: null, stage: null, tx: null, validation: null, run: null, campaign: null,
+    // CF-37: what the operator entered in the Apply panel is kept here, for the candidate that panel names, so that a redraw
+    // that lands after the entry shows the same entry and Apply sends it; `drawGen` lets only the newest redraw draw
+    bindEntry: null, drawGen: 0, applying: false };
 
   async function wb(path, method = "GET", body) {
     const r = await fetch("/api/workbench/" + path, { method, credentials: "same-origin", headers: ctx.authHeaders(), body: body ? JSON.stringify(body) : undefined });
@@ -150,7 +153,13 @@
     return out.join("");
   }
   async function workbenchView() {
-    const caps = await loadBasics();
+    // CF-37: while a redraw is on its way the panel on the screen is about to be replaced; it can't be used meanwhile
+    // (inert), so nothing can be entered into it or pressed in it and then lost. STOP CONTROL is in the header, outside.
+    const gen = ++W.drawGen; ctx.main.setAttribute("data-redraw-pending", ""); ctx.main.inert = true;
+    let caps;
+    try { caps = await loadBasics(); }
+    finally { if (gen === W.drawGen) { ctx.main.inert = false; ctx.main.removeAttribute("data-redraw-pending"); } }
+    if (gen !== W.drawGen) return;                                             // a newer redraw is on its way and draws instead
     const done = stageDone(), tx = W.tx;
     const blocked = { readback: tx && (["mismatch", "refused", "cancelled", "unknown"].includes(tx.final) || tx.revoked), apply: tx && tx.final === "refused", open: W.state && W.state.connection === "lost" };
     const cur = W.stage || (STAGES.find(([k]) => !done[k]) || ["compare"])[0];
@@ -203,11 +212,12 @@
     if (k === "arm") return P("5 · Authorize computer control for this run", `<p>The radio owns the module until you arm. Arming needs Option 2 and autobind off at the radio, and the four physical confirmations below. They are verified by the backend and are not remembered.</p>
       <p><button type="button" id="wbarm" ${st.session_id && st.connection !== "lost" ? "" : "disabled"}>Review and authorize…</button> ${st.ownership === "computer" ? `<span class="st st-rf">armed for this run · lease ${esc(st.lease_s ?? "?")} s left</span>` : ""}</p><div id="wbmsg"></div>`);
     if (k === "apply") { const a = applicability(c), bmax = caps && caps.control && caps.control.bind_window_max_s, cand_ok = caps && caps.candidates && caps.candidates.supported;
+      const be = c && W.bindEntry && W.bindEntry.cand === c.candidate_id ? W.bindEntry : null;
       return P("6 · Apply", `<p>Apply stages the configuration. It takes effect only at the next protocol restart (the commit point). STOP CONTROL before that point withdraws it (0 restarts). The answer below is what the backend proved, not what was asked for.</p>
-      ${bmax && cand_ok ? `<fieldset><legend>Bind (D3)</legend><label class="in"><input type="checkbox" id="wbbind"> Computer-initiated bind of this candidate</label>
-       <label for="wbbinds">Bind window, seconds (1–${esc(bmax)}, no longer than the lease remaining)</label><input type="number" id="wbbinds" min="1" max="${esc(bmax)}" value="" disabled>
+      ${bmax && cand_ok ? `<fieldset><legend>Bind (D3)</legend><label class="in"><input type="checkbox" id="wbbind" ${be && be.checked ? "checked" : ""}> Computer-initiated bind of this candidate</label>
+       <label for="wbbinds">Bind window, seconds (1–${esc(bmax)}, no longer than the lease remaining)</label><input type="number" id="wbbinds" min="1" max="${esc(bmax)}" value="${esc(be && be.checked ? be.value : "")}" ${be && be.checked ? "" : "disabled"}>
        <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
-      <p><button type="button" id="wbapply" ${st.ownership === "computer" && a.ok && st.connection !== "lost" ? "" : "disabled"}>Apply ${esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage" aria-live="polite">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
+      <p><button type="button" id="wbapply" data-candidate="${esc(c ? c.candidate_id : "")}" ${st.ownership === "computer" && a.ok && st.connection !== "lost" && !W.applying ? "" : "disabled"}>${W.applying ? "Applying… waiting for the commit point" : "Apply " + esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage" aria-live="polite">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
     if (k === "readback") return P("7 · Readback", W.tx ? finalBox(W.tx) + recoveryButtons(W.tx) : "<p class='mut'>Nothing applied yet.</p>");
     if (k === "run") return P("8 · Run (aircraft off)", runPanel(c));
     if (k === "record") return P("9 · Evidence", recordPanel());
@@ -313,22 +323,31 @@
   function bindWorkbench() {
     $$("[data-stage]").forEach(b => b.onclick = () => { W.stage = b.dataset.stage; workbenchView(); });
     $$("[data-goto]").forEach(b => b.onclick = () => { W.stage = b.dataset.goto; workbenchView(); });
-    $$("[data-pick]").forEach(b => b.onclick = () => { W.sel = b.dataset.pick; W.validation = null; W.stage = "candidate"; workbenchView(); });
+    $$("[data-pick]").forEach(b => b.onclick = () => { const be = W.bindEntry;
+      if (be && be.cand !== b.dataset.pick) {                                   // dropped, and said so: it belongs to the other candidate
+        W.bindEntry = null;
+        if (be.checked) W.notice = { kind: "bind-dropped", text: `The computer bind entered for ${be.cand}${be.value ? ` (${be.value} s)` : ""} is not carried over to ${b.dataset.pick}. Enter it again in the Apply panel if you want it.` };
+      }
+      W.sel = b.dataset.pick; W.validation = null; W.stage = "candidate"; workbenchView(); });
     const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
     on("#wbopen", async () => { const pick = ($("input[name=wbmode]:checked") || {}).value || "fixture";
       const mode = pick.startsWith("serial") ? "serial" : pick, port = pick === "serial-real" ? "real" : pick === "serial-virtual" ? "virtual" : undefined;
       const r = await wb("session/open", "POST", { mode, port, fixture_profile: $("#fxprof") ? $("#fxprof").value : "e1", fixture_scenario: $("#fxscen") ? $("#fxscen").value : "normal" });
-      if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
+      if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; W.bindEntry = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
     on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
     on("#wbarm", armDialog);
-    const bc = $("#wbbind"); if (bc) bc.onchange = () => { $("#wbbinds").disabled = !bc.checked; if (!bc.checked) { $("#wbbinds").value = ""; } };
+    const panelCand = () => { const b = $("#wbapply"); return b ? b.dataset.candidate : null; };
+    const keepBind = (b, v) => { W.bindEntry = { cand: panelCand(), checked: !!(b && b.checked), value: v ? v.value : "" }; };
+    const bc = $("#wbbind"); if (bc) bc.onchange = () => { const v = bc.closest("fieldset").querySelector("#wbbinds");
+      v.disabled = !bc.checked; if (!bc.checked) { v.value = ""; } keepBind(bc, v); };
     // ONE stage result beside Apply: the candidate together with the bind window that Apply would send
     const bindNow = () => { const b = $("#wbbind"), v = $("#wbbinds"); return b && b.checked && v && /^\d+$/.test(v.value.trim()) ? +v.value.trim() : null; };
     const showStage = async () => { const c = cand(W.sel); if (!c) return; const b = bindNow(), o = await stageCheck(c, b);
       if (b !== bindNow()) return;                                              // a newer entry is on its way
       const w = $("#wbstage"); if (w) w.innerHTML = stageHtml(o) + (b != null ? `<p class="small mut" data-stage-bind="${b}">For ${esc(c.candidate_id)} with a ${b} s computer bind. The field keeps the firmware's range; emulation runs it.</p>` : ""); };
-    const bs = $("#wbbinds"); if (bs) bs.oninput = showStage;
+    const bs = $("#wbbinds"); if (bs) bs.oninput = () => { keepBind(bc, bs); showStage(); };
     if (bc) bc.addEventListener("change", showStage);
+    if (bc && bc.checked) showStage();                                          // an entry kept across a redraw
     // fill the stage marks for every listed candidate as the answers arrive, in place: a re-render here would reset what
     // the operator is entering (the bind window, for one)
     { const miss = allCands().filter(x => stageCached(x) === undefined);
@@ -336,15 +355,27 @@
         if (!b || b.querySelector("[data-stage-badge]") || !o || !o.stage || o.stage.result !== "outside") return;
         b.insertAdjacentHTML("beforeend", ` <span class="st st-warn" data-stage-badge="${esc(x.candidate_id)}" title="${esc(o.stage.outside.map(v => v.rule + " " + v.text).join("; "))}">outside ${esc(o.stage.stage)}</span>`);
         if (x.candidate_id === W.sel) { const w = $("#wbstage"); if (w) w.innerHTML = stageHtml(o); } }); }
-    on("#wbapply", async () => { const b = $("#wbapply"), sid = W.state && W.state.session_id; b.disabled = true; b.textContent = "Applying… waiting for the commit point";
+    // CF-37: Apply sends the candidate named on the button that was pressed and the bind shown for it, or nothing, saying why
+    const applyBtn = $("#wbapply"); if (applyBtn) applyBtn.onclick = async () => {
+      const b = applyBtn, named = b.dataset.candidate, msg = b.closest("[data-stage-panel]").querySelector("#wbmsg");
+      if (W.applying) return;
+      if (!named || named !== W.sel) {
+        W.notice = { kind: "apply-refused", text: `Nothing was sent. The Apply button named ${named || "no candidate"}, but ${W.sel} was picked since. Check the candidate and the bind, then press Apply again.` };
+        if (msg) msg.innerHTML = `<div class="err" role="alert" data-apply-refused>${esc(W.notice.text)}</div>`;
+        return;
+      }
+      const be = W.bindEntry && W.bindEntry.cand === named ? W.bindEntry : null;
+      const body = { candidate_id: named }; if (be && be.checked) body.bind_s = /^\d+$/.test(be.value.trim()) ? +be.value.trim() : be.value;
+      W.applying = true; b.disabled = true; b.textContent = "Applying… waiting for the commit point";
       $("#wbmsg").innerHTML = `<p class="small" data-pending>Pending: staged configurations take effect only at the next protocol restart. STOP CONTROL withdraws it.</p>`;
-      const body = { candidate_id: W.sel }; if ($("#wbbind") && $("#wbbind").checked) body.bind_s = /^\d+$/.test($("#wbbinds").value) ? +$("#wbbinds").value : $("#wbbinds").value;
-      const r = await wb("apply", "POST", body);
-      if (!r.ok && !r.final) { $("#wbmsg").innerHTML = errBox(r.error); b.disabled = false; b.textContent = "Apply"; return; }
+      let r; try { r = await wb("apply", "POST", body); } finally { W.applying = false; }
+      if (!r.ok && !r.final) { const m = $("#wbmsg"); if (m) m.innerHTML = errBox(r.error); const nb = $("#wbapply"); if (nb) { nb.disabled = false; nb.textContent = "Apply " + named; } return; }
+      if (W.notice && ["apply-refused", "bind-dropped"].includes(W.notice.kind)) W.notice = null;
+      W.bindEntry = null;
       const st = await wb("state");
       if (r.session_id && st.session_id && r.session_id !== st.session_id) { W.stale = r; W.tx = null; }
       else { W.tx = r; W.stale = null; }
-      W.stage = "readback"; await refreshAll(); });
+      W.stage = "readback"; await refreshAll(); };
     on("#wbrestore", async () => { const r = await wb("restore-baseline", "POST", {}); if (!r.ok) alertBox(r.error); W.tx = null; W.stage = "apply"; await refreshAll(); });
     on("#wbstart", async () => { const r = await wb("experiment/start", "POST", { candidate_id: W.sel, definition_id: "aircraft-off-observation", authorization_text: $("#wbauth").value });
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.run = { run_id: r.run_id, steps: r.steps, n: 0 }; await workbenchView(); });
@@ -547,6 +578,7 @@
 
   async function view(h, c) {
     ctx = c;
+    if (h[0] !== "workbench") { W.drawGen++; ctx.main.inert = false; ctx.main.removeAttribute("data-redraw-pending"); }   // a Workbench redraw still on its way does not draw over another page
     if (h[0] === "workbench") return workbenchView();
     if (h[0] === "candidates") return candidatesView(h[1]);
     if (h[0] === "compare") return compareView();

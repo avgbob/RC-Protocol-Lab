@@ -109,11 +109,8 @@ def main():
 
                 def apply(bind=None):
                     page.locator("[data-stage=apply]").click(); page.wait_for_selector("#wbapply")
-                    if bind:                               # the panel may be drawn again just after the click: set the bind
-                        for _ in range(5):                 # and see it held before applying
-                            page.locator("#wbbind").check(); page.locator("#wbbinds").fill(str(bind)); page.wait_for_timeout(250)
-                            if page.locator("#wbbind").is_checked() and page.locator("#wbbinds").input_value() == str(bind):
-                                break
+                    if bind:
+                        page.locator("#wbbind").check(); page.locator("#wbbinds").fill(str(bind))
                     page.locator("#wbapply").click(); page.wait_for_selector("[data-stage-panel=readback]", timeout=15000)
 
                 # ===================================================== 1. complete arbitrary-candidate workflow
