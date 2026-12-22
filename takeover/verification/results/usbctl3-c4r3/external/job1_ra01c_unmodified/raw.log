@@ -1,0 +1,2 @@
+FAIL  RA01c_sweep_reset  an injected interrupt did not fire {"fired": 6362, "total": 6411}
+== /tmp/usbctl3r3_c4r3.elf: 0/1 PASS

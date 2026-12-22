@@ -1,0 +1,2 @@
+PASS  RA01g_sweep_dtr_at_boundary  {'positions': 6359, 'calls': [0, 1, 2], 'in_driver_range': 2295, 'taken_on_a_driver_instruction': 0, 'held_back_by_masking': 4224}
+== /tmp/r3img/final.elf: 1/1 PASS

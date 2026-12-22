@@ -1,0 +1,4 @@
+FAIL  RA01d_reopen_100  a new connection's HELLO went unanswered {"reopens": [0, 1, 2, 3, 4]}
+FAIL  RA01e_hello_nonce  HELLO nonce handling {"got": {"1 HELLO": "SESSION", "2 HELLO 1a2B": "SESSION", "3 HELLO 0": "SESSION", "4 HELLO 12345678": "SESSION", "5 HELLO 123456789": "SESSION", "6 HELLO xyz": "SESSION", "7 HELLO 12 34": "SESSION", "8 HELLO n3wc0nn2": "SESSION", "9 HELLO ab;c": "SESSION", "10 HELLO a=b": "SESSI
+FAIL  RA01f_host_library  host library: 16 failure(s) {"first": [{"state": "ping", "boundary": "dtr_fast", "error": "ProtocolError(\"no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, or an image that ca"}, {"state": "ping", "boundary": "dtr_absent", "error": "ProtocolError(\"no SESSION rep
+== /tmp/attr/build/r3noecho/firmware.elf: 0/3 PASS

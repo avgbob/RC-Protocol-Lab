@@ -1,7 +1,0 @@
-PASS  state/dtr_unseen         0 of    45 failed  {}
-PASS  state/dtr_seen           0 of    45 failed  {}
-PASS  state/unconfigure        0 of    45 failed  {}
-PASS  state/bus_reset          0 of    45 failed  {}
-PASS  state/reset_no_dtr       0 of    45 failed  {}
-PASS  reopen100                0 of   100 failed  {}
-RESULT PASS old output reached the new host in 0 condition hits; 122 s

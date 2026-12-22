@@ -1,0 +1,13 @@
+command: NM=/usr/bin/arm-none-eabi-nm P51CTL_LINK=/home/claude/runs/oldlib/p51ctl_link.py python3 -u -W ignore test_usbctl3_r3.py --fw c4r3.elf --cases RA01f
+cwd: /home/claude/runs/run3/takeover/verification
+commit: 0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9
+start: 2026-12-22T04:51:12Z
+image: 90b2833a66e8a3131566245d5226a10b68e9063f051e7e2e5fb2d3bebe1b5273  ../../hopdiag-usb-audit/fw/images/ctl-on-c4r3/P51_R2_USBCTL3_C4R3_CANDIDATE_HW_UNVALIDATED_AETR.bin
+elf: dedb509856eb15837f42c37c0247c66840ff1dc4439ed1763ba7347fcaa81438  c4r3.elf
+elf.xz: 049dd1a5a5087108a01d5fca761cd3f16a5828200a2bded6c52ec35532ab9555  ../../hopdiag-usb-audit/fw/images/ctl-on-c4r3/firmware.elf.xz
+test: 89f489afce3dd6f30abc39231213e2627cdfa31771045e9dbca689067a21da5a  test_usbctl3_r3.py
+oldlib: 60c30066617c528bf98838aea0d9c0378461ae498fe1e7174ee39c5da0216082  /home/claude/runs/oldlib/p51ctl_link.py
+exit: 1
+runtime_s: 120.383647368
+end: 2026-12-22T04:53:13Z
+log: cbc6f33938a6a8ad8a463b9b693e9a1214ef846ee442ea9c3cbd5204ff932b74  /home/claude/evidence/run3/raw.log

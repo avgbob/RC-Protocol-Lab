@@ -315,7 +315,7 @@ Limit: one `p51_service()` call stays below **500 µs** (18,000 instructions at 
 
 | Figure, c4 r3 image `90b2833a…` | Instructions | Estimate, CPI 1–2 |
 |---|---:|---|
-| Largest `p51_service()` call found | @@MAX@@ | @@MAXUS@@ µs |
+| Largest `p51_service()` call found | 15,464 | 215–430 µs |
 | Longest run with interrupts masked, inside that call | 1,411 | 20–39 µs |
 
 - **Included:** the whole call with the compiled USB driver executed (`usb_cdcacm_rx`, `usb_cdcacm_tx`, `vcomDataTxCb`), the logger, stale input, long, unknown and malformed lines, retransmissions and revocations. **Not included:** interrupts taken during the call, and flash wait states beyond CPI 2.

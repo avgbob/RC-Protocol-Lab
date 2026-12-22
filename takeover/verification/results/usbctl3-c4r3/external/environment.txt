@@ -1,0 +1,7 @@
+cores: 2
+Python 3.13.18
+capstone                   5.0.9
+pyelftools                 0.33
+unicorn                    2.1.4
+GNU nm (2.42-1ubuntu1+23) 2.42
+Linux 6.18.44-fc-v4990 x86_64

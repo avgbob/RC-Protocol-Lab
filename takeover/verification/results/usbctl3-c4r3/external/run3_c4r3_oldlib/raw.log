@@ -1,0 +1,2 @@
+FAIL  RA01f_host_library  host library: 16 failure(s) {"first": [{"state": "ping", "boundary": "dtr_fast", "session": 2, "status": 2, "old": ["REVOKED_USB", "REVOKED_USB"]}, {"state": "ping", "boundary": "dtr_absent", "session": 2, "status": 2, "old": ["REVOKED_USB", "REVOKED_USB"]}, {"state": "ping", "boundary": "reset", "s
+== c4r3.elf: 0/1 PASS

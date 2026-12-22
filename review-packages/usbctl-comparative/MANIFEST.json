@@ -1,7 +1,7 @@
 {
  "package": "usbctl-comparative",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "0b6e4d2eb3a3deda9e34b264ce002bb44fcf19d9",
+ "built_from_commit": "48572682950bd95408186b03d1a4c5a80e20b1e4",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {
   "hopdiag-usb-audit/fw/images/ctl-on-c2/P51_R2_USBCTL2_BENCH_ONLY_HW_UNVALIDATED_AETR.bin": {
@@ -71,8 +71,8 @@
  },
  "documents": {
   "hopdiag-usb-audit/CONTROL_PROTOCOL.md": {
-   "sha256": "db363c7f95bdb68f3821f64022df90be672c536faa99bf8e800e920694c63ecf",
-   "bytes": 35174
+   "sha256": "2a07cbedcd49efa45a521e15abe44538ce893bcb12ec88dc4e74d5d58fe483a3",
+   "bytes": 35173
   },
   "takeover/verification/DTR_RECONNECT_GUARANTEES.md": {
    "sha256": "e6d0872143fbfb79743fe6d7d0832e60be940e18a701c602f5a407759dd663ea",

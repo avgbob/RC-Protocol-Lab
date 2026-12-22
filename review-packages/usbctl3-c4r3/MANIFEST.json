@@ -1,7 +1,7 @@
 {
  "package": "usbctl3-c4r3",
  "format": "rc-lab-review-package/1",
- "built_from_commit": "03c8150d3be9165739d48c9f4f2aa266f9bfc032",
+ "built_from_commit": "48572682950bd95408186b03d1a4c5a80e20b1e4",
  "note": "Hashes computed from the working tree by tools/build_review_packages.py; verify.py re-checks them.",
  "binaries": {
   "hopdiag-usb-audit/fw/images/ctl-on-c4r3/P51_R2_USBCTL3_C4R3_CANDIDATE_HW_UNVALIDATED_AETR.bin": {
@@ -79,12 +79,12 @@
  },
  "documents": {
   "hopdiag-usb-audit/CONTROL_PROTOCOL.md": {
-   "sha256": "db363c7f95bdb68f3821f64022df90be672c536faa99bf8e800e920694c63ecf",
-   "bytes": 35174
+   "sha256": "2a07cbedcd49efa45a521e15abe44538ce893bcb12ec88dc4e74d5d58fe483a3",
+   "bytes": 35173
   },
   "takeover/verification/USBCTL3_C4R3_REPORT.md": {
-   "sha256": "a6686149d17ab7d4cb5a548b30f11c59b7c1456cd31bcbddef3ded67e4782912",
-   "bytes": 113
+   "sha256": "b51ee23ddee53eaed92c84e317a05e57965bc5d403949868e854ec9d4dfa3dbf",
+   "bytes": 9847
   }
  },
  "source_trees": {
@@ -97,8 +97,8 @@
    "tree_sha256": "88fae2acf60744ce9bc756ff004efe9ce08f009ce772f678df5155451a8f2552"
   },
   "takeover/verification/results/usbctl3-c4r3": {
-   "files": 16,
-   "tree_sha256": "164b2f7bdee25985d2b6026d2750b55e260bb6230ee73dfcafb1f40ab6749c31"
+   "files": 45,
+   "tree_sha256": "5be665b750e028f808883a3a8a498ca39205ec9d2c37ef114e6b8d8a462034b2"
   }
  }
 }
