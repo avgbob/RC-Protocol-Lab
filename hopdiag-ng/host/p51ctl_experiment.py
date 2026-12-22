@@ -34,7 +34,7 @@ def _idents(p_lines):
 
 
 def execute(outdir, transport, *, confirmations, preset=1, baseline_s=1, capture_s=1, provenance="SIMULATED",
-            cancel=lambda: False, expect_fw=L.ACCEPTED_FW):
+            cancel=lambda: False, expect_fw=L.ACCEPTED_FW, legacy_fw=None, arm_without_nonce=False):
     if provenance not in ("SIMULATED", "LIVE-UNVALIDATED"):
         raise ValueError("unknown provenance")
     if not 1 <= baseline_s <= 60 or not 1 <= capture_s <= 60:
@@ -56,9 +56,10 @@ def execute(outdir, transport, *, confirmations, preset=1, baseline_s=1, capture
     link = None
     try:
         with (outdir / "usb.raw").open("wb") as raw, (outdir / "control.journal").open("w", encoding="ascii") as j:
-            link = L.Link(transport, raw_sink=raw, journal=j, expect_fw=expect_fw)
+            link = L.Link(transport, raw_sink=raw, journal=j, expect_fw=expect_fw, legacy_fw=legacy_fw,
+                          arm_without_nonce=arm_without_nonce)
             info = link.open()
-            s["firmware_identity"] = info["fw"]
+            s["firmware_identity"] = info["fw"]; s["nonce_verified"] = info["nonce_verified"]
             s["capabilities"] = info["caps"]["raw"] + " · VERBS " + ".".join(info["verbs"])
             st0 = link.status(); s["initial_status"] = st0
             if not step("option 2 at the radio", st0 and st0.get("opt") == 2, st0 and st0.get("opt")):
@@ -148,4 +149,5 @@ def _write(outdir, s):
 
 def simulate(outdir, *, confirmations, preset=1, baseline_s=1, capture_s=1, cancel=lambda: False, **model):
     return execute(outdir, L.ModelTransport(**model), confirmations=confirmations, preset=preset,
-                   baseline_s=baseline_s, capture_s=capture_s, provenance="SIMULATED", cancel=cancel)
+                   baseline_s=baseline_s, capture_s=capture_s, provenance="SIMULATED", cancel=cancel,
+                   legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True)   # the model is the c2 image: it cannot echo a nonce

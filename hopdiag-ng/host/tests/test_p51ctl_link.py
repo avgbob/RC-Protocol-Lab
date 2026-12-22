@@ -124,7 +124,7 @@ class Framing(unittest.TestCase):
 class Lifecycle(unittest.TestCase):
     def link(self, make, **kw):
         t = make(**kw)
-        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO()), t
+        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True), t
 
     def test_open_identity_caps_verbs(self):
         for name, make in devices():
@@ -248,6 +248,52 @@ class Lifecycle(unittest.TestCase):
         with self.assertRaises(L.FirmwareChanged):
             k.status()
 
+    def _answering_as(self, fw, **kw):
+        """The model, reporting another identity and echoing the nonce, as an image from c4 r3 on does."""
+        t = L.ModelTransport(); orig = t.module.ack; nonce = {}
+        w = t.write
+        def write(d):
+            if b" HELLO " in d: nonce["n"] = d.split(b" HELLO ")[1].split(b"*")[0].decode()
+            w(d)
+        t.write = write
+        def ack(seq, ok, code):
+            before = t.module.out
+            orig(seq, ok, f"SESSION;hn={nonce['n']}" if code == "SESSION" and nonce else code)
+            body = t.module.out[len(before):].rpartition("*")[0].replace(f"fw={L.ACCEPTED_FW}", f"fw={fw}")
+            t.module.out = f"{before}{body}*{L.xor(body.encode()):02X}\n"
+        t.module.ack = ack
+        k = L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), **kw); k.timeout = 0.3; return k
+
+    def test_unknown_identity_is_refused_whatever_is_expected(self):
+        """CF-20: also with expect_fw=None ("any image") and when the caller names the unknown identity itself."""
+        for fw in ("p51r2e3", "p51r2e", "p51r2e22", "p51r2c4r4", "other"):
+            for kw in ({}, {"expect_fw": None}, {"expect_fw": fw}):
+                with self.subTest(fw=fw, kw=kw), self.assertRaises(L.UnknownFirmware):
+                    self._answering_as(fw, **kw).open()
+
+    def test_rebuilt_image_is_told_from_the_first_one(self):
+        self.assertEqual(self._answering_as("p51r2e2", expect_fw="p51r2e2").open()["fw"], "p51r2e2")
+        self.assertTrue(self._answering_as("p51r2e2", expect_fw=None).open()["nonce_verified"])
+        with self.assertRaises(L.FirmwareSuperseded): self._answering_as("p51r2e1", expect_fw=None).open()
+        with self.assertRaises(L.FirmwareSuperseded): self._answering_as("p51r2e1", expect_fw="p51r2e2").open()
+        with self.assertRaises(L.FirmwareChanged): self._answering_as("p51r2c4r3", expect_fw="p51r2e2").open()
+
+    def test_cfg_and_cv_parsing(self):
+        c = L.parse_cfg("CFG;src=CU;ad=55090013F1;row=3;ord=0;hop=15342444;a1=28;fl=3;ov=00;bd=0;dg=1A2B3C4D")
+        self.assertEqual((c["src"], c["address"], c["row"], c["order"], c["hops"], c["a1_count"], c["flags"], c["overrides"], c["bind_context"], c["digest"]),
+                         ("CU", "55090013F1", 3, 0, [21, 52, 36, 68], 28, 3, 0, 0, "1A2B3C4D"))
+        self.assertEqual(L.parse_cfg("CFG;src=--"), {"src": None})
+        for bad in ("STATUS;src=CU", "CFG", "CFG;src=CU", "CFG;src=CU;ad=55;row=3;ord=0;hop=15342444;a1=28;fl=3;ov=00;bd=0;dg=1A2B3C4D",
+                    "CFG;src=CU;ad=55090013F1;row=x;ord=0;hop=15342444;a1=28;fl=3;ov=00;bd=0;dg=1A2B3C4D"):
+            self.assertIsNone(L.parse_cfg(bad), bad)
+        c = L.parse_caps("CAPS;p=1;pr=0-9;lm=120;lk=2000;cv=1;bw=30"); self.assertEqual((c["cv"], c["bw"]), (1, 30))
+        c = L.parse_caps("CAPS;p=1;pr=0-9;lm=120;lk=2000"); self.assertEqual((c["cv"], c["bw"]), (0, 0))
+
+    def test_cfg_is_refused_locally_on_an_image_without_it(self):
+        k, t = self.link(devices()[0][1]); k.open(); n = k.seq
+        with self.assertRaises(L.Unsupported): k.cfg()
+        self.assertEqual(k.seq, n, "a line was sent")
+
     def test_seq_wraps_within_1_65535(self):
         k, t = self.link(devices()[0][1]); k.open(); k.seq = 65534
         a = k.command("PING"); b = k.command("PING")
@@ -259,7 +305,7 @@ class C2Host(unittest.TestCase):
 
     def link(self, make=None, **kw):
         t = (make or L.ModelTransport)(**kw)
-        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO()), t
+        return L.Link(t, raw_sink=io.BytesIO(), journal=io.StringIO(), legacy_fw=L.ACCEPTED_FW, arm_without_nonce=True), t
 
     def test_superseded_c1_refused_by_name(self):
         k, t = self.link()
@@ -281,7 +327,24 @@ class C2Host(unittest.TestCase):
             real(data)
         t.write = lossy
         self.assertEqual(k.open()["fw"], L.ACCEPTED_FW)
-        self.assertEqual(k.journal.getvalue().count(" HELLO*"), 2)
+        import re
+        self.assertEqual(len(re.findall(r" HELLO [0-9a-f]{8}\*", k.journal.getvalue())), 2)   # c4 r3: HELLO carries a nonce
+
+    def test_open_refuses_a_stale_session_reply(self):
+        """RA-01 (c4 r3): a SESSION reply formatted for a dead connection arrives first, with the same seq. open()
+        takes only the SESSION that echoes its own nonce, and then accepts no reply of another session."""
+        k, t = self.link(); k.timeout = 0.5
+        real = t.write
+        def with_leftover(data):
+            if b"HELLO" in data and not getattr(t, "_leftover", False):
+                t._leftover = True
+                stale = L.frame("Z,1,OK,SESSION,fw=p51r2c4r3,exp=RX00,cfg=fb75353a,s=7,e=1")
+                t.pending += (stale + "\n").encode()               # already in flight before this host's reply
+            real(data)
+        t.write = with_leftover
+        o = k.open()
+        self.assertNotEqual(o["session"], 7)
+        self.assertGreaterEqual(k.stale_replies, 1)
 
     def test_replay_is_marked_and_state_fields_current(self):
         for name, make in devices():
