@@ -55,9 +55,9 @@ def _field(line, k):
     return None
 
 
-EMULATOR_MISSING = ("the emulated mode needs the Python packages unicorn and pyelftools (pip install unicorn pyelftools), "
-                    "and arm-none-eabi-nm from the GNU Arm toolchain (or NM=<path>) as long as the emulator reads symbols with nm; "
-                    "a session on the module's real port needs none of them")
+EMULATOR_MISSING = ("the emulated mode needs the Python packages listed in requirements-emulator.txt (unicorn and pyelftools); "
+                    "install them with: python -m pip install --require-hashes -r requirements-emulator.txt. "
+                    "A session on the module's real port needs none of them")
 
 
 def _emu():

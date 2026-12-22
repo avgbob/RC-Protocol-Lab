@@ -312,7 +312,7 @@ class StartWithoutEmulator(unittest.TestCase):
         p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
         out = json.loads(p.stdout.strip().splitlines()[-1])
         self.assertTrue(out["ports"]); self.assertEqual(out["real"], "no-record"); self.assertFalse(out["loaded"])
-        self.assertEqual(out["emu"]["code"], "EMULATOR_NOT_INSTALLED"); self.assertIn("pip install unicorn pyelftools", out["emu"]["message"])
+        self.assertEqual(out["emu"]["code"], "EMULATOR_NOT_INSTALLED"); self.assertIn("requirements-emulator.txt", out["emu"]["message"]); self.assertNotIn("arm-none-eabi-nm", out["emu"]["message"])
 
 
 if __name__ == "__main__":

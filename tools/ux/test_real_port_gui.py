@@ -69,9 +69,11 @@ def main():
                   "the bootloader (do not open) can't be chosen; the module's port can")
             check(opens == [], "listing sent no open")
             pg.locator("input[name=wbmode][value=serial-real]").check(); pg.locator("#wbopen").click()
+            pg.wait_for_function("() => (document.querySelector('#wbmsg') || {}).innerText", timeout=5000)   # the page's answer, not before
             msg = pg.locator("#wbmsg").inner_text()
             check(opens == [] and "choose the module's port" in msg, f"Open without a chosen port sends nothing and says why: '{msg[:80]}'")
-            pg.locator("[data-port='/dev/ttyACM0'] input").check(); pg.locator("#wbopen").click(); pg.wait_for_selector("#wbmsg [data-refusal-kind]")
+            pg.locator("[data-port='/dev/ttyACM0'] input").check(); pg.locator("#wbopen").click()
+            pg.wait_for_function("() => { const m = document.querySelector('#wbmsg'); return m && m.innerText && !m.innerText.includes('PORT_NOT_FOUND'); }", timeout=10000)
             msg = pg.locator("#wbmsg").inner_text()
             check(opens[-1] == {"mode": "serial", "port": "/dev/ttyACM0", "fixture_profile": "e1", "fixture_scenario": "normal"} and "HARDWARE_NOT_AUTHORIZED" in msg,
                   f"the chosen port is asked for by name; without a record the backend refuses: '{msg[:100]}'")
