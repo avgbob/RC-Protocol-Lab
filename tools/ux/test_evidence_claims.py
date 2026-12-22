@@ -26,8 +26,13 @@ def check(ok, msg):
 def main():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     with tempfile.TemporaryDirectory() as d:
+        # a copy of the example policy that this test replaces while the page is open (point 3)
+        import json as _j
+        ex = ROOT / "hopdiag-ng/app/stage_policy.example.json"; pol = _j.loads(ex.read_text())
+        (Path(d) / pol["plan"]["path"]).write_bytes((ex.parent / pol["plan"]["path"]).read_bytes())
+        pfile = Path(d) / "policy.json"; pfile.write_text(_j.dumps(pol))
         proc = subprocess.Popen([sys.executable, str(ROOT / "hopdiag-ng/app/hdng_app.py"), "--root", d, "--http-port", str(port), "--no-browser"],
-                                env=dict(os.environ, HDNG_WORKBENCH_FIXTURE="1"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                env=dict(os.environ, HDNG_WORKBENCH_FIXTURE="1", HDNG_STAGE_POLICY=str(pfile)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         base = f"http://127.0.0.1:{port}/"
         try:
             with sync_playwright() as pw:
@@ -101,6 +106,17 @@ def main():
                 page.locator("#dstop").click(); page.wait_for_timeout(400)
                 ready("label_missing"); apply()
                 check(page.locator("[data-wb-mode=unlabelled]").count() > 0 and not claims(), "PG-3: answers without a mode are shown unlabelled, no run"); shot("pg3-unlabelled")
+                page.locator("#dstop").click(); page.wait_for_timeout(400)
+                # the page follows a replaced policy file without a reload (the store is keyed by the policy's SHA-256)
+                ready(); page.locator("[data-pick='ref-RX01']").click(); stage("apply"); page.locator("#wbstage [data-stage-result]").wait_for()
+                before = page.locator("#wbstage").inner_text()
+                later = dict(pol, stage="Later stage", version="2", rules=[r for r in pol["rules"] if r["effect"] == "note"])
+                pfile.write_text(_j.dumps(later)); time.sleep(1.1)
+                page.goto(base + "#/candidates"); page.goto(base + "#/workbench"); page.wait_for_selector("[data-stage-panel]")
+                page.locator("[data-pick='ref-RX01']").click(); stage("apply"); page.locator("#wbstage", has_text="Later stage").wait_for(timeout=8000)
+                after = page.locator("#wbstage").inner_text()
+                check("Outside Example stage" in before and "Inside Later stage" in after and "Example stage" not in after,
+                      "a replaced policy file is followed on the same page, without a reload")
                 page.locator("#dstop").click(); page.wait_for_timeout(400)
                 check(not errors, "no JavaScript errors" + ("" if not errors else ": " + errors[0]))
                 br.close()

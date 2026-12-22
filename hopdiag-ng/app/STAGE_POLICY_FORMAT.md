@@ -54,6 +54,8 @@ Every rule has `id`, `kind`, `text` (shown to the operator), `lifted_by` (what l
 
 ### Result
 
+The host answers `POST /api/stage/check` with `{candidate, bind_s}`, and `GET /api/stage/policy` with the loaded policy (`stage`, `version`, `example`, `file`, `sha256`, `plan_sha256`, its rules), or with why none is loaded. A `bind_s` that is not a whole number gives `not_checked`. The plan's SHA-256 is checked on every use. An identity is compared without regard to case. A run record carries the same policy identity and the candidate's result in `stage`.
+
 ```json
 {"capability": {"valid": true, "errors": [], "source": "candidates.py"},
  "stage": {"checked": true, "stage": "Example stage", "version": "1", "example": true,
