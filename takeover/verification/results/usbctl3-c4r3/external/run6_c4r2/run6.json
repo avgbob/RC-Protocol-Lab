@@ -1,0 +1,17 @@
+{
+ "elf": "c4r2.elf",
+ "results": {
+  "RA01h_revoked_before_hello": {
+   "verdict": "FAIL",
+   "detail": "100 violations in 100 reopens {\"first\": [{\"i\": 0, \"hello\": [\"Z,41008,OK,SESSION,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=2,e=3*32\"]}, {\"i\": 1, \"hello\": [\"Z,41018,OK,SESSION,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=4,e=5*33\"]}, {\"i\": 2, \"hello\": [\"Z,41028,OK,SESSION,fw=p51r2c4,exp=RX00,cfg=fb75353a,s=6,e=7*30\"]}]}"
+  },
+  "RA01i_host_legacy_conditions": {
+   "verdict": "FAIL",
+   "detail": "open() accepted a session without an echo {\"got\": {\"default_old\": \"refused\", \"any_old\": \"refused\", \"prefix\": {\"fw\": \"p51r2c4\", \"session\": 1, \"epoch\": 1, \"caps\": {\"p\": 1, \"lm\": 120, \"lk\": 2000, \"raw\": \"CAPS;p=1;pr=0-9;lm=120;lk=2000\", \"presets\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}, \"verbs\": [\"APPLY\", \"ARM\", \"CAPS\", \"DISARM\", \"HELLO\", \"PING\", \"RENEW\", \"SET\", \"STATUS\", \"STOP\", \"VALIDATE\", \"VERBS\"], \"control_permitted\": true, \"nonce_verified\": false}, \"r3_no_echo_named\": \"refused\", \"other_old\": {\"fw\": \"p51r2c4\", \"session\": 1, \"epoch\": 1, \"caps\": {\"p\": 1, \"lm\": 120, \"lk\": 2000, \"raw\": \"CAPS;p=1;pr=0-9;lm=120;lk=2000\", \"presets\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}, \"verbs\": [\"APPLY\", \"ARM\", \"CAPS\", \"DISARM\", \"HELLO\", \"PING\", \"RENEW\", \"SET\", \"STATUS\", \"STOP\", \"VALIDATE\", \"VERBS\"], \"control_permitted\": true, \"nonce_verified\": false}}}"
+  },
+  "RA01j_nonce_contract_agreement": {
+   "verdict": "ERROR",
+   "detail": "Traceback (most recent call last):\n  File \"/home/claude/usbctl3/repo/takeover/verification/test_usbctl3_r3.py\", line 596, in main\n    try: d = fn(); v = \"PASS\"\n             ~~^^\n  File \"/home/claude/usbctl3/repo/takeover/verification/test_usbctl3_r3.py\", line 393, in case_RA01j_nonce_contract_agreement\n    k = L.Link(t, expect_fw=\"p51r2c4r3\"); k.open()\n                                          ~~~~~~^^\n  File \"/home/claude/usbctl3/repo/hopdiag-ng/host/p51ctl_link.py\", line 399, in open\n    return self._open(hello_attempts)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/claude/usbctl3/repo/hopdiag-ng/host/p51ctl_link.py\", line 421, in _open\n    raise ProtocolError(\"no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, \"\n                        \"or an image that cannot echo (name it exactly in legacy_fw)\")\np51ctl_link_2351876748684365741.ProtocolError: no SESSION reply echoing this open()'s nonce: not a protocol-1 module, not connected, or an image that cannot echo (name it exactly in legacy_fw)\n"
+  }
+ }
+}

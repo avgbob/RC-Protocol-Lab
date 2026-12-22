@@ -70,7 +70,7 @@ Logs: `takeover/verification/results/usbctl3-c4r3/`. "External" runs were done b
 | Reconnect and bootloader suite | 8 of 8 pass (also c4 r2 and c3x r5) |
 | Largest service call found | 15,464 instructions, an estimated 215–430 µs, limit 500 µs |
 | Longest run with interrupts masked | 1,411 instructions, an estimated 20–39 µs |
-| Combined regression | running at submission: the 13 suites finished so far pass, among them the c4 r3 cases, the control-core corpora and all reconnect suites. The result is added in a follow-up commit |
+| Combined regression at `03c8150` | 49 of 49 suites pass (`combined_regression_03c8150_SUMMARY.txt`). Later commits changed only the interrupt sweeps, which are not in it, and documents, evidence and manifests |
 
 **Negative controls.** They must fail:
 
@@ -81,7 +81,8 @@ Logs: `takeover/verification/results/usbctl3-c4r3/`. "External" runs were done b
 | c4 r3 with the host library of `9d9b248` (external) | RA01f | fails: old `REVOKED_USB` notices reach the caller; the old library also accepts an old `SESSION` and opens without an echo |
 | c2 (external) | RA01a, RA01h | fail; control is still armed after a fast reopen |
 | c4 r2, corrected DTR sweep in full | RA01g | fails at 6,911 of 6,911 positions; 2,272 interrupts were taken on a driver instruction |
-| c3x r5 | RA01a, RA01d, RA01e | all fail |
+| c3x r5 (RA01h external) | RA01a, RA01d, RA01e, RA01h | all fail; RA01h only because no nonce is echoed: control was revoked in all 100 reopens |
+| c4 r2 (external) | RA01h, RA01i, RA01j | RA01h fails for the same reason; RA01i fails and RA01j ends in an error. Those two are weak controls, because the cases assume c4 r3's identity and echo |
 | c2 | RA01d, RA01e | fail |
 
 **What the sweeps show, and what they don't.** On c4 r3 no interrupt is ever *taken* inside the USB driver. 2,295 positions aim at a driver instruction, and the firmware holds those interrupts back until the hand-over is finished. The sweeps show that this masking works and that nothing old follows. They do not show that a reset in the middle of the driver code would be harmless. On c4 r2, without the masking, such interrupts do land there, and the sweep fails. On hardware the USB peripheral also clears its endpoint registers by itself at a bus reset, even while the interrupt is masked. The emulator applies that change only when the handler runs.
