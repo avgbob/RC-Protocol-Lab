@@ -97,7 +97,7 @@ CFG;src=CU;ad=55090013F1;row=3;ord=0;hop=15342444;a1=28;fl=3;ov=00;bd=0;dg=1A2B3
 - The reply's own `e=` field is the logger epoch of that restart. The logger's `IDENT` record for that epoch carries the same address and hops, which ties diagnostic evidence to the exact configuration.
 
 **Hashes:**
-- `PENDING`/`APPLY` hash, and every reply's `cfg=` field for a candidate: FNV-1a-32 over `[1, 0xFE, id0, id1, id2, a0, ovmask, crc, row, ord, hop0..3, a1, fl]`.
+- `PENDING`/`APPLY` hash, and every reply's `cfg=` field for a candidate: FNV-1a-32 over `[1, 0xFE, id0, id1, id2, a0, ovmask, crc, row, ord, hop0..3, a1, fl]`. The hash covers the **stored** values: a field left `auto` is stored, and hashed, as 0 (its bit in `ovmask` is clear); the derived value is never hashed. `candidates.candidate_hash()` computes it this way.
 - For presets: unchanged from c2.
 
 ### 2.1 Computer-initiated bind

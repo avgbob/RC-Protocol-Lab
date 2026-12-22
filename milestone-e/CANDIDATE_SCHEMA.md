@@ -18,6 +18,8 @@ A candidate is a JSON document. Validation, derivation and wire encoding are imp
 }
 ```
 
+`origin` is `{"kind": "reference", "preset": n}` for the ten reference candidates, `{"kind": "duplicate", "of": "<candidate_id>"}` for a copy, `{"kind": "new"}` otherwise.
+
 | Field | Type | Rule | Class (inventory) |
 |---|---|---|---|
 | `identity.id` | 6 hex digits | required | operator input |
@@ -31,18 +33,23 @@ A candidate is a JSON document. Validation, derivation and wire encoding are imp
 | `aircraft_family` | `P-51` \| `F-35` \| `unknown` | **recorded, never used to change a rule** | — |
 | `immutable` | bool | `true` only for the ten reference candidates | — |
 
-**Derived view.** Computed by the independent reference `milestone-e/reference/sgf22_f35_reference.py` and returned by validation:
+**Derived view.** Computed by the independent reference `milestone-e/reference/sgf22_f35_reference.py` through `candidates.derived()`. It is published under two names, because the same candidate has two expected readbacks:
+- `derived_as_candidate`: applied as a runtime candidate (`src=CU`, digest over source byte 0xFE);
+- `derived_as_preset` (reference candidates only): applied as the compiled preset (`src=RXnn`, digest over source byte n).
 
 ```json
 {"selector": 28, "row": 3, "order": 0, "order_name": "table", "address": "550800148F",
- "hops": [21, 52, 36, 68], "overrides_in_effect": [], "expected_digest": "1A2B3C4D",
- "wire": ["SET id 080014", "SET a1 14", "SET grid 0", "SET lis 0", "SET cold 0", "SET rc 0"],
- "candidate_hash": "…"}
+ "hops": [21, 52, 36, 68], "a1_count": 14, "flags": 0, "overrides": 0, "overrides_in_effect": [],
+ "expected_digest": "F222F6F4", "candidate_hash": "…",
+ "wire": ["SET id 080014", "SET a0 55", "SET crc auto", "SET row auto", "SET ord auto", "SET hop auto",
+          "SET a1 14", "SET grid 0", "SET lis 0", "SET cold 0", "SET rc 0"]}
 ```
 
+`wire` always has all **11** SET lines: every field explicit, `auto` for a derived value (contract draft 2, candidate lifetime). (Values above: `ref-RX00` as a preset.)
+
 **Reference candidates.**
-- `milestone-e/fixtures/reference_candidates.json` holds `ref-RX00` to `ref-RX09`, immutable, with their derived values.
-- Duplicating one gives a mutable candidate whose `origin.of` names it.
+- `milestone-e/fixtures/reference_candidates.json` holds `ref-RX00` to `ref-RX09`, immutable, `origin {kind: "reference", preset: n}`, with `derived_as_candidate` and `derived_as_preset`. This fixture is the authoritative shape (the GUI reads it).
+- Duplicating one gives a mutable candidate with `origin {kind: "duplicate", of: "<candidate_id>"}`.
 
 **Validation errors.** Each has a stable `code`, the offending `field` and a sentence:
 
