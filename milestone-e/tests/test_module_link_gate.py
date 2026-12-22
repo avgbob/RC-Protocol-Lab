@@ -54,7 +54,7 @@ class Bench:
         (self.d / "plan.json").write_bytes(plan); ph = hashlib.sha256(plan).hexdigest()
         p = pol or policy(); p["plan"]["sha256"] = ph; (self.d / "policy.json").write_text(json.dumps(p))
         SP.configure(str(self.d / "policy.json"))
-        _, img = W.load_image("e2")                               # the serial link opens e2, the image that echoes the nonce
+        _, img = W.load_image("e3")                               # the serial link opens the final e1 (G-9)
         rec = {"format": "rc-lab-authorization/1", "test": test, "issued_by": "test", "image_sha256": image or img["binary_sha256"],
                "fw": fw or self.fw(), "session": {"id": "test-session", "not_after_utc": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")},
                "plan": {"path": "plan.json", "sha256": ph}, "configurations": list(names), "bind_s": bind_s}
@@ -66,7 +66,7 @@ class Bench:
     @staticmethod
     def fw():
         if not hasattr(Bench, "_fw"):
-            H._WB["impl"] = W.Workbench(tempfile.mkdtemp()); r = H.handle("POST", "/api/workbench/session/open", {"mode": "emulated", "image": "e2"})
+            H._WB["impl"] = W.Workbench(tempfile.mkdtemp()); r = H.handle("POST", "/api/workbench/session/open", {"mode": "emulated", "image": "e3"})
             Bench._fw = r["capabilities"]["instrument"]["fw"]
         return Bench._fw
 

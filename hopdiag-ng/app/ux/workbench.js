@@ -87,7 +87,8 @@
     return { ok: false, text: `needs runtime candidates; ${caps.instrument.fw} offers reference presets only` };
   }
   async function loadBasics() {
-    const [caps, st, cands, pol] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates"), ctx.api("stage/policy").catch(() => null)]);
+    const [caps, st, cands, pol, au] = await Promise.all([wb("capabilities"), wb("state"), wb("candidates"), ctx.api("stage/policy").catch(() => null), wb("authorization")]);
+    W.auth = au && au.ok ? au : { loaded: false, note: "this backend reports no authorization record" };
     const sha = pol && pol.loaded ? pol.sha256 : null;
     if (sha !== (W.policySha === undefined ? sha : W.policySha)) STAGE.clear();
     W.policySha = sha;
@@ -149,7 +150,11 @@
       const d2 = st.revoked.reason === "REVOKED_BIND";
       out.push(`<div class="warn" role="alert" data-banner="revoked"><b>Computer control revoked: ${esc(st.revoked.reason)}.</b> ${d2 ? `The radio's bind runs the EdgeTX identity (CFG <code>src=${esc(st.effective ? st.effective.src : "?")};bd=2</code>). The requested candidate is <b>not effective</b> (D2: no silent identity substitution).` : "Ownership returned to the radio; the module reverts to the EdgeTX preset."}${W.run && W.run.aborted ? " The run was ended and sealed as aborted." : ""}</div>`);
     }
+    if (st.ownership === "unconfirmed") out.push(`<div class="err" role="alert" data-banner="stop-unconfirmed"><b>STOP was not confirmed by the module.</b> It may still be under computer control until its own 2 s watchdog or its lease ends it; nothing here is shown as effective. Turn External RF off at the radio, and press STOP CONTROL again.</div>`);
+    if (st.ownership !== "unconfirmed" && st.stop_unconfirmed_ended) out.push(`<div class="warn" role="status" data-banner="stop-unconfirmed-ended"><b>STOP CONTROL was not confirmed by the module.</b> Computer control ended afterwards by the module's own ${esc(st.stop_unconfirmed_ended.ended_by)}.</div>`);
     if (W.notice) out.push(`<div class="note" role="status" data-banner="${esc(W.notice.kind)}">${esc(W.notice.text)}</div>`);
+    const lc = st.last_close;                          // G-10: how the last session on a real port ended
+    if (!st.session_id && lc && lc.hardware) out.push(`<div class="${lc.stop_confirmed === false || lc.port_freed !== true ? "warn" : "note"}" role="status" data-banner="port-closed" data-stop-confirmed="${esc(String(lc.stop_confirmed))}" data-port-freed="${esc(String(lc.port_freed))}">The session on ${esc(lc.port)} ended (${esc(lc.reason)}); ${lc.port_freed === true ? "the port is free." : "<b>the port could not be closed:</b> another program may get PORT_BUSY until this application ends."}${lc.stop_confirmed === false ? " <b>STOP was not confirmed:</b> the module may stay under computer control until its own 2 s watchdog or its lease ends it." : ""}</div>`);
     return out.join("");
   }
   async function workbenchView() {
@@ -193,8 +198,12 @@
       <div class="row"><label class="in"><input type="radio" name="wbmode" value="fixture" checked> Fixture data, no firmware</label>
       <label class="in"><input type="radio" name="wbmode" value="emulated"> Simulation: emulated firmware, no hardware</label>
       <label class="in"><input type="radio" name="wbmode" value="serial-virtual"> Serial link, virtual port (emulated module)</label>
-      <label class="in"><input type="radio" name="wbmode" value="serial-real"> Serial link, real port</label></div>
-      <p class="small mut">The backend decides whether a serial link opens: it needs an authorization record for this image, this firmware identity and this session, and this build opens no real port. The page only shows the answer.</p>
+      <label class="in"><input type="radio" name="wbmode" value="serial-real"> Serial link, the module's real port</label></div>
+      <fieldset id="wbports"><legend>The module's port (G-10)</legend>
+       <p class="small">Listing opens no port. Choose the port by name; nothing is chosen for you and nothing connects by itself. <button type="button" class="sec" id="wbportlist">List the ports</button></p>
+       <div id="wbportrows" data-port-list>${portRows()}</div>
+       <p class="small" data-authorization-loaded>${authLine()}</p></fieldset>
+      <p class="small mut">The backend decides whether a serial link opens: it needs Joseph's authorization record for this image, this firmware identity and this session. A record marked test opens the virtual port only. The page only shows the answer.</p>
       <details class="m-research-only"><summary class="small">Fixture options (interface testing only; no firmware behaviour is implied)</summary><div class="row"><label>Firmware profile <select id="fxprof"><option value="e1">p51r2e1 (runtime candidates)</option><option value="c4">p51r2c4 (presets only)</option></select></label>
       <label>Scenario <select id="fxscen">${["normal", "mismatch", "refused", "cancelled", "unknown", "delayed", "disconnect", "stale", "bd2_effective", "lie_no_readback", "lie_digest", "lie_src", "lie_no_bind", "label_contradictory", "label_missing"].map(x => `<option>${x}</option>`).join("")}</select></label></div></details>
       <p><button type="button" id="wbopen">Open session</button></p><div id="wbmsg"></div>`);
@@ -222,10 +231,27 @@
        <p class="small mut">Without it, the candidate starts in flight (no bind). A bind started at the radio always uses the EdgeTX identity and revokes control.</p></fieldset>` : `<p class="small mut">This firmware has no computer-initiated bind: a USB-applied configuration starts in flight. Bind tests use the radio (EdgeTX receiver number).</p>`}
       <p><button type="button" id="wbapply" data-candidate="${esc(c ? c.candidate_id : "")}" ${st.ownership === "computer" && a.ok && st.connection !== "lost" && !W.applying ? "" : "disabled"}>${W.applying ? "Applying… waiting for the commit point" : "Apply " + esc(c ? c.candidate_id : "")}</button> ${a.ok === false ? `<span class="st st-warn">${esc(a.text)}</span>` : ""}</p><div id="wbstage" aria-live="polite">${stageHtml(stageCached(c))}</div><div id="wbmsg" aria-live="polite"></div>${W.tx ? finalBox(W.tx) : ""}`); }
     if (k === "readback") return P("7 · Readback", W.tx ? finalBox(W.tx) + recoveryButtons(W.tx) : "<p class='mut'>Nothing applied yet.</p>");
-    if (k === "run") return P("8 · Run (aircraft off)", runPanel(c));
+    if (k === "run") return P(`8 · Run (aircraft ${esc(airState())})`, runPanel(c));
     if (k === "record") return P("9 · Evidence", recordPanel());
     return P("10 · Compare and choose the next candidate", `<p class="row"><a class="btn" href="#/compare">Open the comparison</a><button type="button" class="sec" id="wbnext">Select another candidate</button></p>`);
   }
+  // G-10 point 1: the port list, as the backend gives it (it opens none); "do not open" entries can't be chosen
+  function portRows() {
+    if (!W.ports) return `<span class="mut">Press "List the ports".</span>`;
+    if (W.ports.error) return `<span class="err">${esc(W.ports.error)}</span>`;
+    if (!W.ports.ports.length) return `<span class="mut">No serial port on this computer.</span>`;
+    return W.ports.ports.map(p => `<label class="in" data-port="${esc(p.port)}"${p.do_not_open ? " data-do-not-open" : ""}><input type="radio" name="wbport" value="${esc(p.port)}" ${p.choosable && !p.in_use ? "" : "disabled"}>
+      <b>${esc(p.port)}</b> ${esc(p.vid_pid || "")} · ${esc(p.what)}${p.caution ? ` <span class="st st-warn">${esc(p.caution)}</span>` : ""}${p.in_use ? ` <span class="st st-warn">${esc(p.in_use)}</span>` : ""}</label>`).join("<br>");
+  }
+  function authLine() {
+    const a = W.auth;
+    if (!a) return "Authorization record: not read yet.";
+    if (!a.loaded) return `Authorization record: <b>none usable</b>${a.file ? ` (${esc(a.file)}: ${esc(a.refused ? a.refused.message : "")})` : `. ${esc(a.note || "")}`}`;
+    return `Authorization record: <b>${esc(a.file)}</b> · sha256 <code>${esc(a.sha256.slice(0, 16))}…</code> · fw ${esc(a.fw)} · session ${esc(a.session)} until ${esc(a.not_after_utc)} · configurations ${esc(a.configurations.join(", "))} · bind ${a.bind_s == null ? "none" : esc(a.bind_s) + " s"} · opens ${esc(a.opens)}`;
+  }
+  // the run's aircraft state and definition come from the authorization (record or plan) on a real port; emulation: aircraft off
+  const airState = () => ((W.caps && W.caps.authorization) || {}).aircraft_state || "off";
+  const runDefinition = () => ((W.caps && W.caps.authorization) || {}).definition_id || "aircraft-off-observation";
   function recordPanel() {
     if (!(W.run && W.run.sealed)) return "<p class='mut'>Finish a run first.</p>";
     const r = W.run.record || {}, dg = r.diagnostic || {};
@@ -235,6 +261,8 @@
       <dt>Readback</dt><dd>${r.transaction && r.transaction.readback ? `src ${esc(r.transaction.readback.src)} · dg <code>${esc(r.transaction.readback.digest)}</code> · bd ${esc(r.transaction.readback.bind_context)}` : "none"}</dd>
       <dt>Authorization</dt><dd>${r.authorization && r.authorization.placeholder ? '<span class="st st-sim">fixture placeholder, not operational</span>' : esc(r.authorization ? r.authorization.text : "")}</dd>
       <dt>Diagnostic log</dt><dd data-diagnostic>${diagText(dg)}</dd>
+      ${r.usb_capture ? `<dt>Raw USB bytes</dt><dd data-usb-capture>${esc(r.usb_capture.file || "")} · ${esc(r.usb_capture.entries)} entries · sha256 <code>${esc(r.usb_capture.sha256 || "")}</code></dd>` : ""}
+      ${r.hardware ? `<dt>Port</dt><dd>${esc(r.port)} · ${esc((r.instrument || {}).classification || "")}</dd>` : ""}
       <dt>Observations</dt><dd>${esc((r.observations || []).length)} (operator)</dd></dl>
       <p class="row"><button type="button" id="wbnext">Select another candidate</button><a class="btn sec" href="#/compare">Compare</a></p>`;
   }
@@ -344,9 +372,12 @@
       W.sel = b.dataset.pick; W.validation = null; W.stage = "candidate"; workbenchView(); });
     const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
     on("#wbopen", async () => { const pick = ($("input[name=wbmode]:checked") || {}).value || "fixture";
-      const mode = pick.startsWith("serial") ? "serial" : pick, port = pick === "serial-real" ? "real" : pick === "serial-virtual" ? "virtual" : undefined;
+      const chosen = ($("input[name=wbport]:checked") || {}).value;
+      if (pick === "serial-real" && !chosen) { $("#wbmsg").innerHTML = `<div class="err" role="alert" data-refusal-kind="syntax"><b>PORT_NOT_FOUND</b>: choose the module's port from the list first. Listing opens no port.</div>`; return; }
+      const mode = pick.startsWith("serial") ? "serial" : pick, port = pick === "serial-real" ? chosen : pick === "serial-virtual" ? "virtual" : undefined;
       const r = await wb("session/open", "POST", { mode, port, fixture_profile: $("#fxprof") ? $("#fxprof").value : "e1", fixture_scenario: $("#fxscen") ? $("#fxscen").value : "normal" });
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.tx = null; W.stale = null; W.validation = null; W.bindEntry = null; if (W.run && !W.run.sealed) W.run = null; W.stage = "caps"; await refreshAll(); });
+    on("#wbportlist", async () => { W.ports = await wb("ports"); const d = $("#wbportrows"); if (d) d.innerHTML = portRows(); });
     on("#wbval", async () => { const c = cand(W.sel); W.validation = await wb("validate", "POST", { candidate: c }); W.stage = W.validation.valid ? "arm" : "validate"; await workbenchView(); });
     on("#wbarm", armDialog);
     const panelCand = () => { const b = $("#wbapply"); return b ? b.dataset.candidate : null; };
@@ -390,7 +421,7 @@
       else { W.tx = r; W.stale = null; }
       W.stage = "readback"; await refreshAll(); };
     on("#wbrestore", async () => { const r = await wb("restore-baseline", "POST", {}); if (!r.ok) alertBox(r.error); W.tx = null; W.stage = "apply"; await refreshAll(); });
-    on("#wbstart", async () => { const r = await wb("experiment/start", "POST", { candidate_id: W.sel, definition_id: "aircraft-off-observation", authorization_text: $("#wbauth").value });
+    on("#wbstart", async () => { const r = await wb("experiment/start", "POST", { candidate_id: W.sel, definition_id: runDefinition(), authorization_text: $("#wbauth").value });
       if (!r.ok) { $("#wbmsg").innerHTML = errBox(r.error); return; } W.run = { run_id: r.run_id, steps: r.steps, n: 0 }; await workbenchView(); });
     on("#wbobsadd", async () => { const k = ($("input[name=wbobs]:checked") || {}).value; if (!k) { $("#wbobsn").textContent = "choose what you observed"; return; }
       const r = await wb("experiment/observation", "POST", { run_id: W.run.run_id, step: "observe", kind: k, value: $("#wbobsval").value, note: $("#wbobsval").value });
@@ -401,13 +432,35 @@
     const g = $("#wbguide"); if (g && root.UPL.guide) root.UPL.guide.card(g, observeInstr(), root.UPL.guide.txConfig("workbench"), {});
   }
   /* watch the backend while on the Workbench: revocations, lease expiry and connection loss appear without a click */
-  setInterval(async () => {
+  // 0032: one watch at a time. A poll waits for the previous one (state, and the redraw it started) before it asks again;
+  // one that never comes back is given up after POLL_LOST_MS. After STOP CONTROL the page redraws from the next answer
+  // asked after the STOP, whatever its signature, so an older view (a green EFFECTIVE) can't stay standing.
+  const POLL_LOST_MS = 10000;
+  let polling = null, pollingSince = 0, redrawNext = false;
+  async function watchOnce(force) {
     if (!ctx || !/^#\/workbench/.test(location.hash) || doc.hidden || doc.querySelector("dialog[open]")) return;
-    const a = doc.activeElement; if (a && a.matches && a.matches("input,textarea,select")) return;
-    if (doc.querySelector("[data-pending]")) return;
+    if (!force) {
+      const a = doc.activeElement; if (a && a.matches && a.matches("input,textarea,select")) return;
+      if (doc.querySelector("[data-pending]")) return;
+    }
+    const must = redrawNext;                                   // only a poll asked after STOP CONTROL answers for it
     const st = await wb("state"); if (!st.ok) return;
-    const before = W.sig; W.state = st; if (sig() !== before) await workbenchView();
-  }, 1500);
+    const before = W.sig; W.state = st;
+    if (must || sig() !== before) { redrawNext = false; await workbenchView(); }
+  }
+  function watch(force) {
+    if (polling && Date.now() - pollingSince < POLL_LOST_MS) return polling;
+    const mine = polling = watchOnce(force).catch(() => null); pollingSince = Date.now();
+    mine.finally(() => { if (polling === mine) polling = null; });
+    return mine;
+  }
+  setInterval(() => { watch(false); }, 1500);
+  root.addEventListener("upl-stop", () => {                    // STOP CONTROL was pressed in the header
+    redrawNext = true;
+    const earlier = polling && Date.now() - pollingSince < POLL_LOST_MS ? polling : null;
+    (earlier ? Promise.race([earlier, new Promise(r => setTimeout(r, POLL_LOST_MS))]) : Promise.resolve())
+      .then(() => { if (polling === earlier) polling = null; return watch(true); });
+  });
   function alertBox(e) { const d = doc.createElement("div"); d.innerHTML = errBox(e); ctx.main.prepend(d.firstChild); }
   function observeInstr() {
     return { schema: root.UPL.instr.SCHEMA, source: { kind: "candidate-run", candidate: W.sel, run: W.run && W.run.run_id }, text: "Watch the aircraft. Record what you see.", kind: "sequence", stage: "act",

@@ -1,0 +1,3 @@
+== e3: 139/139 PASS, 0 FAIL; max instructions per service call over passing cases: 9266 (C4_lifecycle)
+== c4r3: 139/139 PASS, 0 FAIL; max instructions per service call over passing cases: 9274 (C4_lifecycle)
+RESULT: OK

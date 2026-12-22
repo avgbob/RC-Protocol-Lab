@@ -1,0 +1,5 @@
+Package    Version
+---------- -------
+pip        26.2.2
+pyelftools 0.33
+unicorn    2.1.4

@@ -600,6 +600,48 @@ class Identity(unittest.TestCase):
         self.assertEqual((Radio.field(line, "fw"), Radio.code(line)), ("p51r2e3", "SESSION;hn=abc123"))
 
 
+class DamagedReply(unittest.TestCase):
+    """CF-40 (P-13): the board model sets the CRC defaults of protocol_init(), so the image refuses a damaged XN297 reply
+    in emulation too. The reply is made by the image's own encoder; the aircraft model hands it over after an A1."""
+    def replies(self, damage):
+        r, b = mk(E1, rx=3); b.a1_reply = True; sink = []; keep = r.collect
+        def collect():
+            for l in bytes(b.host_in).split(b"\n")[:-1]:
+                if b",A1_REPLY," in l: sink.append(l.decode("latin-1"))
+            keep()
+        r.collect = collect
+        r.radio("model", bind=True); r.pass_(); ident = bytes(b.u.mem_read(b.sym["rx_tx_addr"], 5)); pk = b.sym["packet"]
+        # the bind address is transmit and receive address here, so the image's encoder makes a frame it must accept
+        enc = next(n for n in b.sym if n.startswith("XN297_WriteEnhancedPayload") and "::" not in n)
+        old = bytes(b.u.mem_read(pk, 16)); b.u.mem_write(pk, bytes([0x50, 0, 0]) + ident[1:4]); n0 = len(b.trace); b.call(enc, 6, 0)
+        frame_ok = bytes.fromhex(b.trace[-1]["raw"])[b.r8("xn297_addr_len"):]; del b.trace[n0:]; b.u.mem_write(pk, old)
+        x = bytearray(frame_ok)
+        if damage is not None: x[damage // 8] ^= 0x80 >> (damage % 8)
+        def recv(uc):
+            from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1
+            n = (uc.reg_read(UC_ARM_REG_R1) & 0xFF) + (2 if b.r8("xn297_crc") else 0)
+            uc.mem_write(uc.reg_read(UC_ARM_REG_R0), bytes(x[:n]).ljust(n, b"\0")); return 0
+        b.stub[b.sym["XN297_ReceivePayload(unsigned char*, unsigned char)"]] = ("ReceivePayload", recv)
+        for _ in range(12): b.run_callbacks(6); r.pass_(ms=1)
+        r.run(30); return {l.split(",A1_REPLY,")[1].split(",")[0] for l in sink}
+
+    def test_intact_reply_is_read(self): self.assertEqual(self.replies(None), {"6"})
+
+    def test_every_damaged_bit_is_refused(self):
+        for bit in range(74):                       # the frame is 74 bits long
+            with self.subTest(bit=bit): self.assertEqual(self.replies(bit), {"255"})
+
+    def test_model_sets_the_firmware_defaults(self):
+        src = (ROOT / "hopdiag-usb-audit/fw/control5-src/Multiprotocol/Multiprotocol.ino").read_text(errors="replace")
+        self.assertIn("crc16_polynomial = 0x1021;", src); self.assertIn("crc8_polynomial  = 0x31;", src)
+        r, b = mk(E1); real = b.call; seen = []
+        def call(name, *a, **k):
+            if name == "SGF22_init()": seen.append((b.r16("crc16_polynomial"), b.r8("crc8_polynomial")))
+            return real(name, *a, **k)
+        b.call = call; r.init_protocol(); self.assertEqual(seen, [(0x1021, 0x31)])
+        self.assertEqual((b.r16("crc16_polynomial"), b.r8("crc8_polynomial")), (0x1021, 0x07))   # SGF22_init sets its own CRC-8
+
+
 class HostLibrary(unittest.TestCase):
     """CF-07, CF-20: hopdiag-ng/host/p51ctl_link.py against the image itself, USB transmit driver executed."""
     def test_session_capability_and_readback(self):

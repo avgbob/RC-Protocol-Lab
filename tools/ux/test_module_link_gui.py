@@ -26,12 +26,12 @@ def app(d, env_extra):
 
 def main():
     import workbench as W
-    _, img = W.load_image("e2")
+    _, img = W.load_image("e3")
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         ex = json.loads((ROOT / "hopdiag-ng/app/stage_policy.example.json").read_text())
         plan = (ROOT / "hopdiag-ng/app" / ex["plan"]["path"]).read_bytes(); (d / "plan.json").write_bytes(plan)
-        rec = {"format": "rc-lab-authorization/1", "test": True, "issued_by": "test", "image_sha256": img["binary_sha256"], "fw": "p51r2e2",
+        rec = {"format": "rc-lab-authorization/1", "test": True, "issued_by": "test", "image_sha256": img["binary_sha256"], "fw": "p51r2e3",
                "session": {"id": "gui-test", "not_after_utc": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")},
                "plan": {"path": "plan.json", "sha256": hashlib.sha256(plan).hexdigest()}, "configurations": ["X1", "X2"], "bind_s": 7}
         (d / "record.json").write_text(json.dumps(rec))
@@ -61,7 +61,8 @@ def main():
                 st = pg.evaluate("fetch('/api/workbench/state',{headers:authHeaders()}).then(r=>r.json())")
                 check(not st.get("session_id") and "HARDWARE-REPORTED" not in pg.locator("body").inner_text(), "no record: no session is open, nothing claims hardware")
                 open_with(pg, base, "serial-real"); e = pg.locator("#wbmsg [data-refusal-kind]")
-                check(e.count() == 1 and "real-port" in e.inner_text(), "a real port is refused by the backend, with its rule")
+                # G-10: a real port is chosen by name from the list; with none chosen nothing is asked of the backend
+                check(e.count() == 1 and "choose the module's port" in e.inner_text(), "a real port without a chosen name: nothing is opened, the page says why")
             finally:
                 p.terminate(); p.wait(10)
             # 2. with a test record: the virtual link opens, labelled as no hardware, with the record and ceilings shown

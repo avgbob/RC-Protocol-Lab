@@ -1,0 +1,79 @@
+test_bind_frames_carry_the_candidate_identity (__main__.ArbitraryIdentities.test_bind_frames_carry_the_candidate_identity) ... ok
+test_flight_frames_follow_the_derived_hops (__main__.ArbitraryIdentities.test_flight_frames_follow_the_derived_hops) ... ok
+test_readback_matches_reference (__main__.ArbitraryIdentities.test_readback_matches_reference) ... ok
+test_c4_does_not (__main__.Capabilities.test_c4_does_not) ... ok
+test_e1_advertises_candidates (__main__.Capabilities.test_e1_advertises_candidates) ... ok
+test_readback_at_power_up_is_the_edgetx_preset (__main__.Capabilities.test_readback_at_power_up_is_the_edgetx_preset) ... ok
+test_unknown_param_and_verb (__main__.Capabilities.test_unknown_param_and_verb) ... ok
+test_a_radio_bind_in_the_same_pass_wins (__main__.ComputerBindStarts.test_a_radio_bind_in_the_same_pass_wins)
+D2: the radio's bind request arrives in any pass around the computer's: the EdgeTX preset is bound, never the ... ok
+test_every_timing (__main__.ComputerBindStarts.test_every_timing) ... ok
+test_partial_line_inside_the_snapshot_holds_it (__main__.ComputerBindStarts.test_partial_line_inside_the_snapshot_holds_it)
+Base contract 3.2.2: a partial line that was already received when APPLY executed is part of its snapshot. ... ok
+test_stop_right_behind_it (__main__.ComputerBindStarts.test_stop_right_behind_it)
+STOP in the same write cancels; STOP one service call later ends or withdraws it. Never a bind left running. ... ok
+test_every_damaged_bit_is_refused (__main__.DamagedReply.test_every_damaged_bit_is_refused) ... ok
+test_intact_reply_is_read (__main__.DamagedReply.test_intact_reply_is_read) ... ok
+test_model_sets_the_firmware_defaults (__main__.DamagedReply.test_model_sets_the_firmware_defaults) ... ok
+test_another_identity_is_expected (__main__.HostLibrary.test_another_identity_is_expected) ... ok
+test_session_capability_and_readback (__main__.HostLibrary.test_session_capability_and_readback) ... ok
+test_reported (__main__.Identity.test_reported) ... ok
+test_unique (__main__.Identity.test_unique) ... ok
+test_bind_window_bounds (__main__.Invalid.test_bind_window_bounds) ... ok
+test_field_level_errors (__main__.Invalid.test_field_level_errors) ... ok
+test_host_and_firmware_agree (__main__.Invalid.test_host_and_firmware_agree) ... ok
+test_no_identity (__main__.Invalid.test_no_identity) ... ok
+test_not_armed_and_scope_gates_unchanged (__main__.Invalid.test_not_armed_and_scope_gates_unchanged) ... ok
+test_accepted_applied_and_transmitted (__main__.NoCompiledStageLimit.test_accepted_applied_and_transmitted) ... ok
+test_ceilings (__main__.NoCompiledStageLimit.test_ceilings) ... ok
+test_auto_clears_an_override (__main__.Overrides.test_auto_clears_an_override) ... ok
+test_each_override (__main__.Overrides.test_each_override) ... ok
+test_hop_override_is_what_is_transmitted (__main__.Overrides.test_hop_override_is_what_is_transmitted) ... ok
+test_autobind_still_refused (__main__.Ownership.test_autobind_still_refused) ... ok
+test_computer_bind_window_is_bounded (__main__.Ownership.test_computer_bind_window_is_bounded)
+The aircraft never answers. The bind ends at its window through End_Bind (acquiring) and flight starts ... ok
+test_link_watchdog_during_computer_bind (__main__.Ownership.test_link_watchdog_during_computer_bind) ... ok
+test_radio_bind_during_a_computer_bind (__main__.Ownership.test_radio_bind_during_a_computer_bind) ... ok
+test_radio_bind_never_silently_substitutes (__main__.Ownership.test_radio_bind_never_silently_substitutes)
+D2: a radio bind while a candidate runs revokes control and runs the EdgeTX identity; CFG says so. ... ok
+test_stop_during_computer_bind_ends_it_then_reverts (__main__.Ownership.test_stop_during_computer_bind_ends_it_then_reverts) ... ok
+test_stop_is_not_rf_off (__main__.Ownership.test_stop_is_not_rf_off)
+D1: STOP returns ownership; the module keeps transmitting the EdgeTX configuration. ... ok
+test_candidate_bind_still_works (__main__.PresetBind.test_candidate_bind_still_works) ... ok
+test_nothing_pending (__main__.PresetBind.test_nothing_pending) ... ok
+test_refused_and_nothing_happens (__main__.PresetBind.test_refused_and_nothing_happens) ... ok
+test_bind_paths (__main__.ReferenceEquivalence.test_bind_paths)
+Reference: the radio binds preset n through EdgeTX (receiver number n). Candidate: computer-initiated bind of ... ok
+test_flight_start_paths (__main__.ReferenceEquivalence.test_flight_start_paths) ... ok
+test_preset_path_unchanged_in_e1 (__main__.ReferenceEquivalence.test_preset_path_unchanged_in_e1) ... ok
+test_a_later_bind_is_complete_again (__main__.RevocationDuringTheA1Burst.test_a_later_bind_is_complete_again) ... ok
+test_end_of_window_alone_lets_the_burst_finish (__main__.RevocationDuringTheA1Burst.test_end_of_window_alone_lets_the_burst_finish)
+Contract 2.1 step 2: the window bounds acquisition. A burst that has started is completed, control stays armed. ... ok
+test_every_other_revocation (__main__.RevocationDuringTheA1Burst.test_every_other_revocation) ... ok
+test_radio_bind_burst_is_never_cut (__main__.RevocationDuringTheA1Burst.test_radio_bind_burst_is_never_cut)
+Control has nothing to end in a radio bind: a STOP leaves the radio's own burst whole. ... ok
+test_stop_at_every_position (__main__.RevocationDuringTheA1Burst.test_stop_at_every_position) ... ok
+test_disarm (__main__.SessionEndsWhileACandidateFlies.test_disarm) ... ok
+test_fast_reopen (__main__.SessionEndsWhileACandidateFlies.test_fast_reopen) ... ok
+test_from_another_receiver_number (__main__.SessionEndsWhileACandidateFlies.test_from_another_receiver_number) ... ok
+test_hello (__main__.SessionEndsWhileACandidateFlies.test_hello) ... ok
+test_lease_expiry (__main__.SessionEndsWhileACandidateFlies.test_lease_expiry) ... ok
+test_link_watchdog (__main__.SessionEndsWhileACandidateFlies.test_link_watchdog) ... ok
+test_option_leaves_2 (__main__.SessionEndsWhileACandidateFlies.test_option_leaves_2) ... ok
+test_receiver_number_change (__main__.SessionEndsWhileACandidateFlies.test_receiver_number_change) ... ok
+test_stop (__main__.SessionEndsWhileACandidateFlies.test_stop) ... ok
+test_usb_bus_reset (__main__.SessionEndsWhileACandidateFlies.test_usb_bus_reset) ... ok
+test_usb_loss (__main__.SessionEndsWhileACandidateFlies.test_usb_loss) ... ok
+test_backpressure_host_reads_one_byte_per_call (__main__.Transactions.test_backpressure_host_reads_one_byte_per_call) ... ok
+test_baseline_restoration (__main__.Transactions.test_baseline_restoration) ... ok
+test_disconnect_and_bus_reset_while_pending (__main__.Transactions.test_disconnect_and_bus_reset_while_pending) ... ok
+test_evidence_association_epoch (__main__.Transactions.test_evidence_association_epoch) ... ok
+test_repeated_changes_without_reflash (__main__.Transactions.test_repeated_changes_without_reflash) ... ok
+test_same_candidate_twice_does_not_restart (__main__.Transactions.test_same_candidate_twice_does_not_restart) ... ok
+test_serialization_hash_matches_host (__main__.Transactions.test_serialization_hash_matches_host) ... ok
+test_stop_while_staged_never_applies (__main__.Transactions.test_stop_while_staged_never_applies) ... ok
+
+----------------------------------------------------------------------
+Ran 65 tests in 143.587s
+
+OK

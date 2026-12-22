@@ -1,0 +1,25 @@
+test_an_empty_kit_stops_the_build (__main__.BenchKit.test_an_empty_kit_stops_the_build) ... ok
+test_another_image_in_the_kit_stops_the_build (__main__.BenchKit.test_another_image_in_the_kit_stops_the_build) ... ok
+test_kit_is_added_and_listed (__main__.BenchKit.test_kit_is_added_and_listed) ... ok
+test_kit_never_goes_into_the_repository (__main__.BenchKit.test_kit_never_goes_into_the_repository) ... ok
+test_the_public_package_names_no_kit_file (__main__.BenchKit.test_the_public_package_names_no_kit_file) ... ok
+test_browser (__main__.Package.test_browser) ... ok
+test_emulated_session_on_the_accepted_image (__main__.Package.test_emulated_session_on_the_accepted_image) ... ok
+test_every_file_is_listed_with_its_hash (__main__.Package.test_every_file_is_listed_with_its_hash) ... ok
+test_self_test_of_the_app (__main__.Package.test_self_test_of_the_app) ... ok
+test_the_accepted_image_is_the_only_one (__main__.Package.test_the_accepted_image_is_the_only_one) ... ok
+test_the_package_is_built_from_this_commit (__main__.Package.test_the_package_is_built_from_this_commit)
+An older ZIP, or one built from uncommitted files, fails here. ... ok
+test_tools_start_with_plain_python (__main__.Package.test_tools_start_with_plain_python) ... ok
+test_what_the_operator_needs_is_there (__main__.Package.test_what_the_operator_needs_is_there) ... ok
+test_workbench_without_unicorn_and_nm (__main__.Package.test_workbench_without_unicorn_and_nm) ... ok
+test_every_file_is_marked (__main__.Rehearsal.test_every_file_is_marked) ... ok
+test_expected_result (__main__.Rehearsal.test_expected_result) ... ok
+test_it_does_not_start (__main__.Rehearsal.test_it_does_not_start) ... ok
+test_other_results_are_not_as_expected (__main__.Rehearsal.test_other_results_are_not_as_expected) ... ok
+test_public_package_has_no_rehearsal (__main__.Rehearsal.test_public_package_has_no_rehearsal) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 19.179s
+
+OK

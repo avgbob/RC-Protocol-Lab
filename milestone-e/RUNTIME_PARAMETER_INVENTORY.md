@@ -52,7 +52,7 @@ This inventory recovers what the repository already establishes. No new investig
 | Parameter | Location | Class | Milestone E |
 |---|---|---|---|
 | Telemetry status byte (bit 0 low battery, bits 7–4 level) | `F35_telem_decode` | **E** | read-only |
-| Over-long status replies | `XN297_ReadEnhancedPayload` | reads uninitialised stack (`HARNESS_UB_FINDING.md`) | documented limitation; not changed |
+| Over-long status replies | `XN297_ReadEnhancedPayload` | fixed in this image: the decoded length is held to the requested one; the older images read uninitialised stack (`HARNESS_UB_FINDING.md`) | corrected (CF-17) |
 | Logging on/off | EdgeTX option 0/1/2 | **C** | unchanged (option 2 = control permitted) |
 | Logger records IDENT / A0 / A1 / FLIGHT_START / EPOCH… | P51 logger | **C** (format) | the evidence link: every effective configuration appears in the IDENT record of its epoch |
 

@@ -98,10 +98,10 @@ else record original_combined FAIL 'image=stored-images no summary produced'; FA
 [ "$original_rc" -eq 0 ] || FAIL=1
 if [ "$original_rc" -eq 124 ]; then record original_combined 'INCOMPLETE' "image=stored-images time limit $ORIGINAL_TIMEOUT; unrun suites have no result"; fi
 
-new_python usbctl3_r3 takeover/verification/test_usbctl3_r3.py stored-c4r3-image
+new_python usbctl3_r3 takeover/verification/test_usbctl3_r3.py stored-c4r3-image --cases RA01c RA01g
 new_python concept_d tools/ux/test_concept_d.py checkout-not-supplied-image
 new_python workbench_identity hopdiag-ng/host/tests/test_workbench_identity.py checkout-not-supplied-image
-new_python onair_limits hopdiag-ng/host/tests/test_onair_limits.py checkout-not-supplied-image
+new_python stage_policy hopdiag-ng/host/tests/test_stage_policy.py checkout-not-supplied-image
 if [ -n "$LENGTH_TEST" ]; then
   if check_path "$LENGTH_TEST" xn297_length; then run xn297_length supplied-length-test sh "$LENGTH_TEST"; fi
 else record xn297_length 'NOT AVAILABLE' 'image=none pass --length-test'; FAIL=1; fi

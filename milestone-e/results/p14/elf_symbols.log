@@ -1,0 +1,10 @@
+test_names (__main__.Symbols.test_names) ... ok
+test_runs_without_any_toolchain (__main__.Symbols.test_runs_without_any_toolchain)
+A board starts and answers with no nm argument and an empty PATH. ... ok
+test_same_as_nm_on_every_stored_image (__main__.Symbols.test_same_as_nm_on_every_stored_image) ... 17 images compared
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.038s
+
+OK
