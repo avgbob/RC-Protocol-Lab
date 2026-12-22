@@ -37,6 +37,7 @@ for _p in (HERE, HERE.parent / "reference", HERE.parent / "tests", ROOT / "takeo
         sys.path.insert(0, str(_p))
 import candidates as C                      # noqa: E402
 import authorization as A                   # noqa: E402  (G-5: the gate in front of the module link)
+import module_link as ML                    # noqa: E402  (G-5: the connection, through p51ctl_link.Link)
 from unicorn import UC_HOOK_CODE              # noqa: E402
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_PC, UC_ARM_REG_LR  # noqa: E402
 from usbctl3_emu import Board, Radio, frame  # noqa: E402
@@ -334,21 +335,37 @@ class Workbench:
             raise Err(400, "SYNTAX", "mode must be emulated or serial")
         if self.s and self.s.get("run"):
             self._seal(self.s["run"], "connection boundary: a new session was opened")
-        elf, image = load_image(body.get("image"))
+        if self.s and hasattr(self.s.get("m"), "close"):       # an earlier serial link ends with STOP if it may be armed
+            try:
+                self.s["m"].close()
+            except Exception:
+                pass
+        elf, image = load_image(body.get("image") or ("e2" if auth else None))   # the link uses the image that echoes the nonce
         m = EmulatedModule(elf, edgetx_rx=int(body.get("edgetx_rx", 0)))
-        h = m.cmd("HELLO"); c = m.cmd("CAPS"); v = m.cmd("VERBS")
-        if not (h and c and v):
-            raise Err(502, "NO_REPLY", "the emulated module did not answer HELLO, CAPS and VERBS")
+        if auth is not None:                                   # the serial session talks through p51ctl_link.Link
+            m = ML.LinkModule(m, expect_fw=auth["record"]["fw"])
+            try:
+                info = m.open()
+            except ML.L.FirmwareChanged as e:
+                raise Err(403, "FW_MISMATCH", str(e), kind="session_authorization", rule="fw")
+            except (ML.L.FirmwareSuperseded, ML.L.ProtocolError) as e:
+                raise Err(502, "LINK_OPEN_FAILED", str(e), kind="session_authorization", rule="link")
+            fw_open, caps_open, verbs_open = info["fw"], parse_kv(info["caps"]["raw"]), list(info["verbs"])
+        else:
+            h = m.cmd("HELLO"); c = m.cmd("CAPS"); v = m.cmd("VERBS")
+            if not (h and c and v):
+                raise Err(502, "NO_REPLY", "the emulated module did not answer HELLO, CAPS and VERBS")
+            fw_open, caps_open = Radio.field(h, "fw"), parse_kv(EmulatedModule.code(c))
+            verbs_open = EmulatedModule.code(v).split(";", 1)[1].split(".")
         uses = self.root / "authorization_uses.json"
         if auth is not None:
             try:
-                A.check_open(auth, image.get("binary_sha256"), Radio.field(h, "fw"), uses, real_port=False)
+                A.check_open(auth, image.get("binary_sha256"), fw_open, uses, real_port=False)
             except A.Refused as r:
                 raise refused(r)
         self.gen += 1
         self.s = {"session_id": f"em-{int(time.time()) % 100000}-{self.gen}", "generation": self.gen, "m": m, "image": image,
-                  "fw": Radio.field(h, "fw"), "caps": parse_kv(EmulatedModule.code(c)),
-                  "verbs": EmulatedModule.code(v).split(";", 1)[1].split("."), "ownership": "radio", "lease_s": None,
+                  "fw": fw_open, "caps": caps_open, "verbs": verbs_open, "ownership": "radio", "lease_s": None,
                   "transaction": None, "run": None, "revoked": None, "connection": "open", "n_notices": 0,
                   "mode": "serial-virtual" if auth else MODE, "hardware": False, "auth": auth}
         if auth is not None:

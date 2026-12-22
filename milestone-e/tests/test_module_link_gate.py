@@ -54,7 +54,7 @@ class Bench:
         (self.d / "plan.json").write_bytes(plan); ph = hashlib.sha256(plan).hexdigest()
         p = pol or policy(); p["plan"]["sha256"] = ph; (self.d / "policy.json").write_text(json.dumps(p))
         SP.configure(str(self.d / "policy.json"))
-        _, img = W.load_image(None)
+        _, img = W.load_image("e2")                               # the serial link opens e2, the image that echoes the nonce
         rec = {"format": "rc-lab-authorization/1", "test": test, "issued_by": "test", "image_sha256": image or img["binary_sha256"],
                "fw": fw or self.fw(), "session": {"id": "test-session", "not_after_utc": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")},
                "plan": {"path": "plan.json", "sha256": ph}, "configurations": list(names), "bind_s": bind_s}
@@ -66,7 +66,7 @@ class Bench:
     @staticmethod
     def fw():
         if not hasattr(Bench, "_fw"):
-            H._WB["impl"] = W.Workbench(tempfile.mkdtemp()); r = H.handle("POST", "/api/workbench/session/open", {"mode": "emulated"})
+            H._WB["impl"] = W.Workbench(tempfile.mkdtemp()); r = H.handle("POST", "/api/workbench/session/open", {"mode": "emulated", "image": "e2"})
             Bench._fw = r["capabilities"]["instrument"]["fw"]
         return Bench._fw
 
@@ -194,6 +194,36 @@ class RecordRefused(unittest.TestCase):
         r = b.call("POST", "session/open", {"mode": "emulated"}); self.assertEqual((r["ok"], r["mode"]), (True, "emulated"))
         b.call("POST", "session/arm", {"confirmations": ALL, "lease_s": 60})
         self.assertEqual(b.call("POST", "apply", {"candidate_id": b.ids["x"], "bind_s": 30})["final"], "effective")
+
+
+class ContinuityOnTheLink(unittest.TestCase):
+    """G-6 holds on the serial link too: a lost port, a radio-side revocation or a new session ends continuity."""
+    def run_then(self, event):
+        b = Bench(); cid = b.save("T1", cand("0C0010")); b.open_arm(); self.assertEqual(b.call("POST", "apply", {"candidate_id": cid})["final"], "effective")
+        rid = b.call("POST", "experiment/start", {"candidate_id": cid, "authorization_text": W.PLACEHOLDER_SENTENCE.format(cid=cid)})["run_id"]
+        event(b); b.call("POST", "experiment/stop", {"run_id": rid})
+        return b, b.call("GET", "evidence/" + rid)["run"]
+
+    def test_uninterrupted_run_is_complete(self):
+        _, ev = self.run_then(lambda b: None)
+        self.assertTrue(ev["evidence_complete"]); self.assertEqual(ev["authorization_record"]["configuration"], "T1")
+
+    def test_usb_loss_ends_it(self):
+        _, ev = self.run_then(lambda b: b.call("POST", "emulator/event", {"event": "usb_loss"}))
+        self.assertFalse(ev["evidence_complete"]); self.assertTrue(ev["aborted"])
+
+    def test_radio_revocation_reaches_the_run_through_the_link(self):
+        b, ev = self.run_then(lambda b: b.call("POST", "emulator/event", {"event": "radio_tx_change"}))
+        self.assertFalse(ev["evidence_complete"]); self.assertIn("REVOKED", ev["stop_reason"])
+        self.assertIn("REVOKED_TX", H._WB["impl"].s["m"].link_state()["revocations"])
+
+    def test_a_new_session_ends_it_and_the_record_is_not_reused(self):
+        def reopen(b):
+            r = b.call("POST", "session/open", {"mode": "serial", "port": "virtual"})
+            self.assertEqual((r["ok"], r["error"]["rule"]), (False, "second-use"))
+            b.call("POST", "session/open", {"mode": "emulated"})
+        _, ev = self.run_then(reopen)
+        self.assertFalse(ev["evidence_complete"]); self.assertTrue(ev["aborted"])
 
 
 class WiderRecordNoCodeChange(unittest.TestCase):

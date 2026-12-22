@@ -156,3 +156,11 @@ The whole record is refused (`kind: record`) when any of these holds:
 **Shown and recorded.**
 - `capabilities.session_authorization` names the record's file, test flag, fw, session, end, configurations, bind time and the plan's SHA-256.
 - A run record's `authorization_record` holds the record's SHA-256, file, test flag, session, the plan's SHA-256, the configuration's name and the stage result. Its `stage` holds the loaded stage policy's identity and SHA-256.
+
+**The connection (G-5, part 2).** A serial session talks to the module through `hopdiag-ng/host/p51ctl_link.py` as it is at `933c493`, through `milestone-e/backend/module_link.py`:
+- The transport is a virtual port. Bytes written go to the emulated module's USB input. Each read lets the emulated firmware run 10 ms and returns what it sent, with the firmware's clock as the link's clock.
+- Open is `Link.open()`. It sends a fresh nonce, requires the echo (`nonce_verified`), and requires the record's `fw=` identity (a different identity is refused as `FW_MISMATCH`, `rule: fw`; a link that cannot open, as `LINK_OPEN_FAILED`).
+- With no `image` given, a serial session uses `development/e2`, the image that echoes the nonce and reports `bw` in CAPS. An emulated session still defaults to `development/e1`.
+- Every command after open goes through `Link.command`: stale replies from an earlier connection are dropped, and unsolicited `REVOKED_*` lines are collected by the link and seal an open run exactly as in an emulated session.
+- Closing a serial session (a new open, or the end of the backend) goes through `Link.close()`, which sends STOP first if the module may still be armed.
+- The transaction, continuity and evidence code is the same for both modes. Only the module object differs.
