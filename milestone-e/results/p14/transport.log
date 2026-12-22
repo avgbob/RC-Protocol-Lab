@@ -71,7 +71,43 @@ test_unknown_identity_is_refused_whatever_is_expected (test_p51ctl_link.Lifecycl
 CF-20: also with expect_fw=None ("any image") and when the caller names the unknown identity itself. ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 32.156s
+Ran 29 tests in 32.134s
 
 OK
 62 connections went through SerialTransport
+==== test_dtr_race.py over the adapter
+test_G5_no_repository_tool_opens_the_module_at_1200_baud (test_dtr_race.HostOpenRate.test_G5_no_repository_tool_opens_the_module_at_1200_baud)
+G5 depends on this: libmaple resets the MCU (IWDG) on a DTR falling edge while the CDC line coding is ... ok
+test_G1_absence_seen_for_enough_polls_drains_everything (test_dtr_race.Races.test_G1_absence_seen_for_enough_polls_drains_everything)
+G1: with the host absent for ceil(U/64) consecutive service calls, all U stale bytes are discarded; none runs. ... ok
+test_G2_absence_seen_once_revokes_ownership (test_dtr_race.Races.test_G2_absence_seen_once_revokes_ownership)
+G2: a single observed absent call revokes control (W_USB) and clears the partial line. ... ok
+test_N1_host_rule_is_needed (test_dtr_race.Races.test_N1_host_rule_is_needed)
+Mutation of the host rule: without reply-kind checking, a stale reply with the HELLO's seq is accepted. ... ok
+test_N1_reconnect_between_two_service_calls_is_invisible (test_dtr_race.Races.test_N1_reconnect_between_two_service_calls_is_invisible)
+N1 (non-guarantee): DTR low then high between two calls is never seen. Ownership persists until the new ... ok
+test_N1_stale_apply_bounded (test_dtr_race.Races.test_N1_stale_apply_bounded)
+Bound on N1's effect. An authorised APPLY the old host wrote just before an invisible reconnect executes in ... ok
+test_N2_absence_seen_for_too_few_calls_leaves_a_residual (test_dtr_race.Races.test_N2_absence_seen_for_too_few_calls_leaves_a_residual)
+N2 (non-guarantee): the drain is bounded (64 bytes per call). U stale bytes and k observed absent calls leave ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 15.991s
+
+OK
+8 connections went through SerialTransport
+==== test_reconnect_latch_c3x.py over the adapter, accepted image
+test_B1_reset_state_and_1200_baud_reset_identical (test_reconnect_latch_c3x.Bootloader.test_B1_reset_state_and_1200_baud_reset_identical) ... ok
+test_B2_rx_hook_is_maple_unchanged (test_reconnect_latch_c3x.Bootloader.test_B2_rx_hook_is_maple_unchanged) ... ok
+test_L0_begin_calls_the_wrapper (test_reconnect_latch_c3x.Latch.test_L0_begin_calls_the_wrapper) ... ok
+test_L1_reconnect_between_service_calls_executes_nothing_stale (test_reconnect_latch_c3x.Latch.test_L1_reconnect_between_service_calls_executes_nothing_stale) ... ok
+test_L2_partially_drained_ring_then_fast_reconnect (test_reconnect_latch_c3x.Latch.test_L2_partially_drained_ring_then_fast_reconnect) ... ok
+test_L3_new_connection_requires_hello (test_reconnect_latch_c3x.Latch.test_L3_new_connection_requires_hello) ... ok
+test_L4_line_change_without_dtr_rise_is_not_a_new_connection (test_reconnect_latch_c3x.Latch.test_L4_line_change_without_dtr_rise_is_not_a_new_connection) ... ok
+test_L5_bytes_written_after_the_rise_are_kept (test_reconnect_latch_c3x.Latch.test_L5_bytes_written_after_the_rise_are_kept) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 32.365s
+
+OK
+5 connections went through SerialTransport
