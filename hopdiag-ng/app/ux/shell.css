@@ -1,0 +1,160 @@
+/* Concept D (Protocol Lab Bench) application shell. Loaded after tokens.css and app.css by ui.html, p51.html and guide.html.
+ * - Theme: Concept D values for the existing --upl-* tokens. Dark is the default; the operator's choice is stored per browser
+ *   (shell.js sets <html data-theme>). Every existing component keeps its class names and keeps working.
+ * - Layout: header (scope claims, mode, theme, STOP CONTROL) · boundary strip · labelled collapsible navigation · main ·
+ *   resizable/collapsible bench panel. STOP CONTROL and the RF-off statement never collapse.
+ * No framework, no build step, no external fonts. */
+:root[data-theme="dark"] {
+  --upl-bg: #141619; --upl-surface: #1b1e22; --upl-surface-2: #22262b; --upl-ink: #e6e8eb; --upl-ink-2: #9aa3ad;
+  --upl-line: #30363d; --upl-accent: #f2a93b; --upl-accent-ink: #1a1205; --upl-focus: #f2a93b;
+  --upl-ok: #46c28a; --upl-ok-bg: #16332a; --upl-warn: #e7b43f; --upl-warn-bg: #3a2f12;
+  --upl-bad: #f06363; --upl-bad-bg: #3d1b1d; --upl-info: #56b6dc; --upl-info-bg: #15303b;
+  --upl-sim: #b993f5; --upl-sim-bg: #2b2240; --upl-rf: #ff7a45; --upl-rf-bg: #3d2115;
+  --upl-chrome: #0f1113; --upl-stop: #d7263d; --tx-body: #252c36; --tx-edge: #4a5563; color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --upl-bg: #f6f6f7; --upl-surface: #ffffff; --upl-surface-2: #f1f1f3; --upl-ink: #18181b; --upl-ink-2: #52525b;
+  --upl-line: #d4d4d8; --upl-accent: #9c5a00; --upl-accent-ink: #ffffff; --upl-focus: #9c5a00;
+  --upl-ok: #17703f; --upl-ok-bg: #e3f2e8; --upl-warn: #8a5300; --upl-warn-bg: #fbefd5;
+  --upl-bad: #b42318; --upl-bad-bg: #fbe4e2; --upl-info: #1b6c94; --upl-info-bg: #e1f0f7;
+  --upl-sim: #6d3fc0; --upl-sim-bg: #efe8fb; --upl-rf: #b03a0a; --upl-rf-bg: #fdeae0;
+  --upl-chrome: #ffffff; --upl-stop: #c8102e; color-scheme: light;
+}
+:root { --nav-w: 208px; --bench-w: 300px; --mono: var(--upl-mono); }
+
+/* ---------------------------------------------------------------- grid */
+body.dshell-on { height: 100vh; overflow: hidden; }
+.dshell { display: grid; height: 100vh; grid-template-columns: var(--nav-w) minmax(0, 1fr) 4px var(--bench-w);
+  grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "top top top top" "strip strip strip strip" "alert alert alert alert" "nav main grip bench"; }
+.dshell > .dalert { grid-area: alert; }
+.dalert .stopbar { position: static; }
+.dshell > .appbar { grid-area: top; position: static; background: var(--upl-chrome); }
+.dshell > .dstrip { grid-area: strip; }
+.dshell > .dnav { grid-area: nav; }
+.dshell > main { grid-area: main; overflow: auto; max-width: none; margin: 0; padding: 14px 18px 48px; min-width: 0; }
+.dshell > .dgrip { grid-area: grip; }
+.dshell > .dbench { grid-area: bench; }
+body.bench-off .dshell { grid-template-columns: var(--nav-w) minmax(0, 1fr) 0 0; }
+body.bench-off .dbench, body.bench-off .dgrip { display: none; }
+body.nav-off { --nav-w: 0px; }
+body.nav-off .dnav { display: none; }
+
+/* ---------------------------------------------------------------- header additions */
+.appbar .dmode { display: inline-flex; border: 1px solid var(--upl-line); border-radius: 4px; overflow: hidden; }
+.appbar .dmode button { min-height: 28px; padding: 2px 10px; border: 0; border-radius: 0; background: transparent; color: var(--upl-ink-2); font-size: var(--upl-fs-sm); }
+.appbar .dmode button[aria-pressed="true"] { background: var(--upl-accent); color: var(--upl-accent-ink); }
+.appbar .dsmall { min-height: 28px; padding: 2px 10px; font-size: var(--upl-fs-sm); background: transparent; color: var(--upl-ink); border-color: var(--upl-line); }
+.appbar .dstop { min-height: 30px; padding: 3px 12px; font-weight: 800; letter-spacing: .03em; border: 2px solid var(--upl-stop);
+  background: var(--upl-stop); color: #fff; border-radius: 4px; }
+.appbar .dstop:disabled { background: transparent; color: var(--upl-stop); opacity: .6; }
+.appbar .dstop::before { content: "■ "; }
+.appbar .dnavbtn { min-height: 28px; padding: 2px 8px; background: transparent; color: var(--upl-ink); border-color: var(--upl-line); }
+
+/* ---------------------------------------------------------------- boundary strip */
+.dstrip { display: flex; align-items: center; gap: 10px; padding: 4px 16px; font-size: var(--upl-fs-sm); border-bottom: 1px solid var(--upl-line);
+  background: var(--upl-surface-2); min-height: 30px; flex-wrap: wrap; }
+.dstrip b { font-weight: 800; letter-spacing: .03em; }
+.dstrip.b-sim { background: var(--upl-sim-bg); } .dstrip.b-armed { background: var(--upl-rf-bg); } .dstrip.b-bad { background: var(--upl-bad-bg); }
+.dstrip .rfoff { margin-left: auto; }
+
+/* ---------------------------------------------------------------- navigation */
+.dnav { background: var(--upl-chrome); border-right: 1px solid var(--upl-line); overflow: auto; padding: 6px 0 24px; }
+.dnav nav { display: block !important; margin: 0 !important; }
+.dnav .grp { font-size: var(--upl-fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--upl-ink-2); padding: 10px 14px 3px; }
+.dnav a { display: flex !important; align-items: center; gap: 8px; padding: 6px 14px !important; border-radius: 0 !important; color: var(--upl-ink) !important;
+  text-decoration: none; font-weight: 600; font-size: var(--upl-fs-sm); border-left: 3px solid transparent; box-shadow: none !important; }
+.dnav a:hover { background: var(--upl-surface-2); }
+.dnav a[aria-current="page"] { border-left-color: var(--upl-accent); background: var(--upl-surface-2) !important; }
+.dnav a .k { margin-left: auto; font: 600 10px/1 var(--upl-mono); color: var(--upl-ink-2); border: 1px solid var(--upl-line); border-radius: 3px; padding: 2px 4px; }
+body[data-mode="learn"] .dnav .m-work, body[data-mode="learn"] .dnav .m-research,
+body[data-mode="workbench"] .dnav .m-research { display: none !important; }
+body:not([data-mode="learn"]) .m-learn-only { display: none !important; }
+body[data-mode="learn"] .m-hide-learn, body[data-mode="workbench"] .m-research-only { display: none !important; }
+
+/* ---------------------------------------------------------------- bench panel */
+.dgrip { cursor: col-resize; background: var(--upl-line); }
+.dgrip:hover, .dgrip:focus { background: var(--upl-accent); }
+.dbench { background: var(--upl-surface); border-left: 1px solid var(--upl-line); overflow: auto; font-size: var(--upl-fs-sm); }
+.dbench h2 { font-size: var(--upl-fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--upl-ink-2); margin: 0; padding: 10px 12px 4px;
+  display: flex; align-items: center; gap: 6px; }
+.dbench section { border-bottom: 1px solid var(--upl-line); padding-bottom: 8px; }
+.dbench dl { display: grid; grid-template-columns: 112px 1fr; gap: 3px 8px; margin: 0; padding: 0 12px; font-size: var(--upl-fs-xs); }
+.dbench dt { color: var(--upl-ink-2); } .dbench dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.dbench .opt { color: var(--upl-ink-2); font-size: var(--upl-fs-xs); padding: 2px 12px; margin: 0; }
+.dbench .hide { min-height: 22px; padding: 0 6px; margin-left: auto; background: transparent; color: var(--upl-ink); border-color: var(--upl-line); }
+.src { font: 700 9px/1 var(--upl-mono); padding: 1px 3px; border-radius: 2px; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
+.src.rep { color: var(--upl-ok); border: 1px solid var(--upl-ok); } .src.inf { color: var(--upl-warn); border: 1px dotted var(--upl-warn); }
+.src.stale { color: var(--upl-ink-2); border: 1px solid var(--upl-ink-2); text-decoration: line-through; }
+.src.sim { color: var(--upl-sim); border: 1px dashed var(--upl-sim); } .src.host { color: var(--upl-info); border: 1px solid var(--upl-info); }
+.src.op { color: var(--upl-info); border: 1px dashed var(--upl-info); } .src.fix { color: var(--upl-sim); border: 1px dashed var(--upl-sim); }
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 1399px) { body:not(.bench-pinned) .dshell { grid-template-columns: var(--nav-w) minmax(0, 1fr) 0 0; }
+  body:not(.bench-pinned) .dbench, body:not(.bench-pinned) .dgrip { display: none; } }
+@media (max-width: 1100px) { :root { --nav-w: 0px; } .dnav { display: none; }
+  body.nav-open .dnav { display: block; position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 240px; box-shadow: 0 0 30px rgba(0,0,0,.4); } }
+@media (max-width: 760px) { .dshell > main { padding: 10px 10px 48px; } .appbar .dhide-s { display: none; } .dstrip { font-size: var(--upl-fs-xs); padding: 4px 10px; } }
+@media print { .dshell { display: block; height: auto; } .dnav, .dbench, .dgrip, .dstrip { display: none; } body.dshell-on { overflow: visible; height: auto; } }
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- Experiment Workbench (ux/workbench.js) */
+.wbpipe { list-style: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 0; margin: 10px 0 14px; }
+.wbpipe li button { width: 100%; min-height: 54px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 7px; border-radius: 0;
+  border: 0; border-top: 3px solid var(--upl-line); background: var(--upl-surface-2); color: var(--upl-ink); font-size: var(--upl-fs-sm); text-align: left; }
+.wbpipe li button span { font: 600 10.5px var(--upl-mono); color: var(--upl-ink-2); }
+.wbpipe li button small { color: var(--upl-ink-2); font-weight: 400; font-size: 11px; }
+.wbpipe li.done button { border-top-color: var(--upl-ok); } .wbpipe li.cur button { border-top-color: var(--upl-accent); background: var(--upl-surface); box-shadow: inset 0 0 0 1px var(--upl-accent); }
+.wbpipe li.blocked button { border-top-color: var(--upl-bad); }
+.wbgrid { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+.wbgrid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.wbq { max-height: calc(100vh - 220px); overflow: auto; }
+.wbc { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; text-align: left; padding: 6px 8px; margin: 0 0 2px; border-radius: 0; min-height: 0;
+  background: transparent; color: var(--upl-ink); border: 0; border-left: 3px solid transparent; font-weight: 400; }
+.wbc b { grid-column: 1; } .wbc .st { grid-column: 2; grid-row: 1; } .wbc span.small { grid-column: 1 / 3; }
+.wbc:hover { background: var(--upl-surface-2); } .wbc.sel { background: var(--upl-surface-2); border-left-color: var(--upl-accent); }
+.reqrep { width: 100%; border-collapse: collapse; font-size: var(--upl-fs-sm); }
+.reqrep th, .reqrep td { padding: 4px 8px; border-bottom: 1px solid var(--upl-line); text-align: left; vertical-align: top; }
+.reqrep td.eq { color: var(--upl-ok); } .reqrep td.ne { color: var(--upl-bad); font-weight: 700; } .reqrep td.un { color: var(--upl-ink-2); font-style: italic; }
+.wbedit { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+.wbf { display: grid; grid-template-columns: 190px 170px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--upl-line); }
+.wbf label { margin: 0; } .wbf.bad input { border-color: var(--upl-bad); } .wbf .ferr { color: var(--upl-bad); font-weight: 600; }
+table.cmp td.diff { background: var(--upl-warn-bg); font-weight: 700; }
+ol.cq { padding-left: 20px; } ol.cq li { padding: 6px 0; border-bottom: 1px solid var(--upl-line); } ol.cq li.sel { box-shadow: inset 3px 0 var(--upl-accent); padding-left: 6px; }
+ol.cq button { min-height: 24px; padding: 1px 7px; font-size: var(--upl-fs-xs); }
+@media (max-width: 1100px) { .wbgrid, .wbgrid2, .wbedit { grid-template-columns: 1fr; } .wbpipe { grid-template-columns: repeat(5, minmax(0, 1fr)); } .wbf { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .wbpipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------------------------------------------------------------- carried forward from claude/gui-refinement (05154c5), adapted
+ * Kept: compact form grid, quiet technical notes for explanations only, accordion cards for long plans (the active or
+ * paused step opens itself), summary tiles. Not carried: the app-bar rules (the shell replaces them) and the collapsed
+ * RF section (stop controls and critical warnings never sit inside a collapsed panel). */
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px 16px; align-items: end; max-width: 900px; }
+.fields label { margin-top: 6px; } .fields input, .fields select { width: 100%; }
+details.tech { margin: 6px 0 4px; font-size: var(--upl-fs-sm); color: var(--upl-ink-2); }
+details.tech > summary { font-weight: 600; font-size: var(--upl-fs-sm); color: var(--upl-ink-2); padding: 2px 0; list-style: none; cursor: pointer; }
+details.tech > summary::before { content: "▸ "; } details.tech[open] > summary::before { content: "▾ "; }
+details.tech > *:not(summary) { margin: 4px 0 0 12px; }
+details.card > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 2px 0; font-weight: 700; cursor: pointer; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "Show"; margin-left: auto; font-size: var(--upl-fs-xs); font-weight: 700; color: var(--upl-accent); border: 1px solid var(--upl-line); border-radius: 999px; padding: 1px 9px; }
+details.card[open] > summary::after { content: "Hide"; }
+details.card > summary h3, details.card > summary h2 { margin: 0; }
+details.card[open] > summary { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--upl-line); }
+details.stepcard > summary .sp { flex: 1; } details.stepcard:not([open]) { padding-top: 10px; padding-bottom: 10px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
+.facts > div { background: var(--upl-surface-2); border-radius: 8px; padding: 8px 12px; }
+.facts dt { font-size: var(--upl-fs-xs); color: var(--upl-ink-2); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; } .facts dd { margin: 2px 0 0; font-weight: 600; }
+
+/* ---------------------------------------------------------------- bench panel and header: no clipping at any width */
+.dbench dl { grid-template-columns: minmax(0, 104px) minmax(0, 1fr); }
+.dbench dd { min-width: 0; }
+.dbench .st { white-space: normal; max-width: 100%; line-height: 1.3; }
+.dbench .src { display: inline-block; margin-top: 1px; }
+.appbar { overflow: visible; }
+@media (max-width: 1480px) { .appbar .ver { display: none; } }
+@media (max-width: 1360px) { .appbar { flex-wrap: wrap; height: auto; min-height: 48px; padding: 6px 12px; row-gap: 6px; white-space: normal; }
+  .appbar .st { font-size: .72rem; } }
+/* candidate editor: capability badges wrap instead of clipping; field grid narrows below 1600 px */
+.wbf > *, .wbf .st { min-width: 0; } .wbf .st { white-space: normal; max-width: 100%; line-height: 1.3; }
+@media (max-width: 1600px) { .wbf { grid-template-columns: 150px 150px minmax(0, 1fr); } }
+@media (max-width: 1400px) { .wbedit { grid-template-columns: 1fr; } }

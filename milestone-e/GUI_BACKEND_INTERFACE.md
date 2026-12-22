@@ -96,3 +96,79 @@ Observations are the **operator's** statements. They are stored apart from firmw
 - **The backend, not the browser, keeps the link alive**: while the computer holds control it sends `PING` every 500 ms of module time. In emulated mode module time advances with the wall clock at each request, in steps of at most 500 ms with a PING at every step; there is no background thread, so between requests the emulated module simply has not run yet. A hardware backend needs a real keepalive thread.
 - **The browser closes:** nothing changes on the module. Control continues until the lease ends, STOP, or another revocation; an open run stays open until then and is sealed by that event (or by the next `session/open`). The GUI should send STOP CONTROL when the page is closed deliberately.
 - **The backend stops:** no more PING, so the firmware revokes within 2,000 ms (`REVOKED_LINK`) and reverts; the module keeps transmitting the EdgeTX configuration (STOP CONTROL is not RF OFF). An open run is not sealed (its `.open.json` remains, never shown as sealed evidence).
+
+## Changes after 75c3a4c (G-3)
+
+All of these are additions; no field or code changed meaning.
+
+| Where | Addition |
+|---|---|
+| `transaction.expected` | `row`, `order`, `a1_count`, `flags`, next to `src`, `digest`, `address`, `hops` and `bind_context` |
+| `GET candidates`, each reference and user candidate | `derived`: `candidates.derived()` plus `rule_defaults` (the rule's own CRC, row, order and hops that an override replaces) and `ident_record` (the IDENT record the firmware logger writes) |
+| `POST validate` | `derived` has the same two helpers |
+| `GET capabilities` (with a session) | `authorization {run_sentence, placeholder: true, operational: false}`. The GUI labels the sentence a placeholder unless `operational` is `true` (C-3) |
+| `transaction.revoked.reason` | also `STOPPED` and `RESTORED_BASELINE` (`backend/RUN_CONTINUITY.md`) |
+| run records | `continuity {start_cfg, end_cfg, unbroken, why}`; `GET runs` lists unsealed runs (`sealed: false`) and unreadable records (`unreadable: true`, never complete) |
+| `experiment/start` | `409 NOT_EFFECTIVE` when `CFG` now differs from the verified readback; `409 RUN_OPEN` while a run is open |
+| `apply` refused with `BIND_ACTIVE` | the open run is not sealed: the firmware changed nothing. `state.bind_until_host_ms` and `state.host_ms` say when to retry |
+| storage | every record is written whole (temporary file, then rename; a sealed record is linked in and never replaced). The GUI sets `WORKBENCH_DIR` to `<app folder>/workbench` unless it is set already |
+| closing the page | the GUI sends `POST stop` when the page is closed or reloaded while the computer owns the module (CF-22) |
+
+## The module link (G-5): serial mode, the authorization record and the gate
+
+A real send needs three separate results, each refused on its own and named in the error's `kind` and `rule`:
+
+| Result | Comes from | Refused as `kind` |
+|---|---|---|
+| capability | `candidates.py`, and the firmware's ceilings read from CAPS (`lm`, `lk`, `bw`) | `syntax` (for example a `bind_s` that is not a whole number) or `firmware_ceiling` |
+| stage | the stage policy loaded at start (`hopdiag-ng/app/STAGE_POLICY_FORMAT.md`): it must say `inside` | `stage_policy`. `not_checked` (no policy) is refused too, as `STAGE_NOT_CHECKED` |
+| authorization | the record (below) names the configuration, by its name in the plan, and allows the bind time | `session_authorization` |
+
+**Opening.** `session/open {mode: "serial", port: "virtual"}` opens the link to the emulated module behind a virtual port. It answers `mode: "serial-virtual"` and `hardware: false`. Any other `port` is refused (`rule: real-port`), because this build opens no real port. `hardware` is `true` only with a real port open. Without a record, `serial` answers `403 HARDWARE_NOT_AUTHORIZED` (`kind: record`). No flag and no click replaces the record. `mode: "emulated"` needs no record and accepts every valid candidate and every bind from 1 to 30 s, as before.
+
+**The record** (`rc-lab-authorization/1`, path given at start as `RC_LAB_AUTHORIZATION`):
+
+```json
+{"format": "rc-lab-authorization/1", "test": false, "issued_by": "...",
+ "image_sha256": "<the image>", "fw": "<the fw= identity>",
+ "session": {"id": "...", "not_after_utc": "2026-12-22T18:00:00Z"},
+ "plan": {"path": "<relative to the record>", "sha256": "<of the plan file>"},
+ "configurations": ["<names in the plan>"], "presets": ["<names in the plan>"], "bind_s": 5}
+```
+
+The whole record is refused (`kind: record`) when any of these holds:
+- it can't be read;
+- it names something the plan doesn't have;
+- the plan's SHA-256 differs from the record's (checked when the record is loaded and again at every session open);
+- it carries a value (address, hops, digest, identity, CRC, row, order, A1, flags, bind context, source, expected results), because values come only from the plan;
+- it has expired;
+- it is used a second time;
+- it is a test record and a real port was asked for.
+
+**Identity.** The module's `fw=` identity, and the image's SHA-256 where it is known, must equal the record's. This is checked at open and again before arming (`FW_MISMATCH`).
+
+**The gate.** It runs before the first line of an apply goes to the module, again before APPLY, and again before a run starts. It compares the address, hops and digest of what would be sent with the named configurations' values in the plan. How the candidate was entered doesn't matter: a row override that gives a named configuration's values is that configuration. The transaction answers `authorized {configuration, stage}`. A refused request sends nothing.
+
+**Limits, two kinds (J-19).**
+- *Firmware ceilings:* in `capabilities.ceilings`, each with its source: `CAPS bw`, `CAPS lm`, `CAPS lk`. An image without `bw` reports "known from the contract, not read".
+- *Session policy:* only from the record (`bind_s`) and the stage policy. A wider record or policy allows more, with no code change.
+
+**Shown and recorded.**
+- `capabilities.session_authorization` names the record's file, test flag, fw, session, end, configurations, bind time and the plan's SHA-256.
+- A run record's `authorization_record` holds the record's SHA-256, file, test flag, session, the plan's SHA-256, the configuration's name and the stage result. Its `stage` holds the loaded stage policy's identity and SHA-256.
+
+**The connection (G-5, part 2).** A serial session talks to the module through `hopdiag-ng/host/p51ctl_link.py` as it is at `933c493`, through `milestone-e/backend/module_link.py`:
+- The transport is a virtual port. Bytes written go to the emulated module's USB input. Each read lets the emulated firmware run 10 ms and returns what it sent, with the firmware's clock as the link's clock.
+- Open is `Link.open()`. It sends a fresh nonce, requires the echo (`nonce_verified`), and requires the record's `fw=` identity (a different identity is refused as `FW_MISMATCH`, `rule: fw`; a link that cannot open, as `LINK_OPEN_FAILED`).
+- With no `image` given, a serial session uses `development/e2`, the image that echoes the nonce and reports `bw` in CAPS. An emulated session still defaults to `development/e1`.
+- Every command after open goes through `Link.command`: stale replies from an earlier connection are dropped, and unsolicited `REVOKED_*` lines are collected by the link and seal an open run exactly as in an emulated session.
+- Closing a serial session goes through `Link.close()`. When a new open ends it, the backend sends STOP first whenever it holds control (armed, or an apply not finished), then seals the open run and closes the link (CF-38, LK-05).
+- The transaction, continuity and evidence code is the same for both modes. Only the module object differs.
+
+**Corrections after the U-8 review (CF-38).**
+- *Order of the checks at open (LK-01, LK-06).* Everything that needs no module is checked before the port is touched: the plan's hash, the end time, a test record on a real port, a second use, and the image's SHA-256. A refusal there changes nothing: the earlier session, its control and its run stay as they were. Only the `fw=` identity needs the HELLO. Once these checks pass, the earlier session is ended completely (STOP if the backend holds control, run sealed, link closed). If the new open then fails, there is no session: `state` answers `connection: "closed"`.
+- *Second use (LK-03).* A record counts as used by its file's SHA-256 and by its own session id together with its image, so the same record saved again in another layout is still refused.
+- *End time (LK-02).* The record's end time is part of the gate before every send (arm, apply, restore) and before a run starts. STOP is never held back by it.
+- *Port failure (LK-04).* When the port's read or write fails, the connection ends as for a lost connection: the open run is sealed as incomplete ("connection lost: the port failed"), `state` answers `connection: "lost"`, `stop` answers ownership `radio`, and every other request answers `409 CONNECTION_LOST`.
+- *Firmware ceilings (LK-07).* The lease, the bind window and the watchdog come from CAPS (`lm`, `bw`, `lk`) and are refused as `kind: firmware_ceiling` with `rule` `lm` or `bw` (`LEASE_OVER_CEILING`, `BIND_OVER_CEILING`). `control.lease_max_s`, `control.bind_window_max_s` and `candidates.bind_window_max_s` show the same values as `ceilings`. A value that isn't a whole number of at least 1 stays `kind: syntax`. An image that reports no `lm` or `bw` gets 120 s and 30 s from the contract, and says so in `source`.
+- *Record shape (LK-08).* `configurations` and `presets` must be lists of names; the plan path must be relative and inside the record's folder; a plan that isn't JSON, or a record of the wrong shape, is refused as `kind: record` before any port is opened.

@@ -3,6 +3,7 @@
 <title>Practice and guidance preview | RC Protocol Lab</title>
 <link rel="stylesheet" href="/ux/tokens.css">
 <link rel="stylesheet" href="/ux/app.css">
+<link rel="stylesheet" href="/ux/shell.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="appbar">
@@ -32,7 +33,7 @@
   <p><button class="sec" id="prev">◀ Previous</button> <button class="sec" id="next">Next ▶</button> <span id="pos" class="small mut"></span></p></section>
  <section class="card" id="ds"><h2>Component reference</h2><p class="mut small">Every instruction component in its states, for review and visual regression. Rendered with the transmitter settings above.</p><div id="dsbody"></div></section>
 </main>
-<script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script>
+<script src="/ux/transmitter.js"></script><script src="/ux/instructions.js"></script><script src="/ux/guidance.js"></script><script src="/ux/shell.js"></script><script>UPL.shell.init({offline: true, page: "guide"});</script>
 <script>
 "use strict";
 const {tx:TX,instr:I,guide:G}=UPL,$=s=>document.querySelector(s);

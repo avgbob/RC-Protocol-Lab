@@ -1,0 +1,74 @@
+{
+ "format": "rc-lab-stage-policy/1",
+ "stage": "Example stage",
+ "version": "1",
+ "example": true,
+ "description": "EXAMPLE policy with invented rules, for tests and screenshots. It belongs to no session and authorizes nothing.",
+ "plan": {
+  "path": "stage_plan.example.json",
+  "sha256": "b83e3c6de7731d1af0baec40d40c49b5d3e1633953100efee49ae7cc36da0c72"
+ },
+ "configurations": [
+  "X2"
+ ],
+ "rules": [
+  {
+   "id": "E-1",
+   "kind": "in",
+   "field": "identity.id",
+   "values": [
+    "0C0010",
+    "0D0020"
+   ],
+   "effect": "outside",
+   "text": "Example: only the two example identities",
+   "basis": "example",
+   "lifted_by": "a later example stage"
+  },
+  {
+   "id": "E-2",
+   "kind": "selected_configuration",
+   "fields": [
+    "hops"
+   ],
+   "when": {
+    "set": "overrides.hops"
+   },
+   "effect": "outside",
+   "text": "Example: a hop override only as in a selected configuration of the plan",
+   "basis": "example",
+   "lifted_by": "selecting another configuration"
+  },
+  {
+   "id": "E-3",
+   "kind": "at_most",
+   "field": "bind.a1_count",
+   "value": 20,
+   "effect": "outside",
+   "text": "Example: A1 count at most 20",
+   "basis": "example",
+   "lifted_by": "a later example stage"
+  },
+  {
+   "id": "E-4",
+   "kind": "always",
+   "when": {
+    "set": "bind_s"
+   },
+   "effect": "note",
+   "text": "Example: every computer bind needs its own go-ahead",
+   "basis": "example",
+   "lifted_by": "never in this example"
+  },
+  {
+   "id": "E-5",
+   "kind": "at_most",
+   "field": "bind_s",
+   "value": 8,
+   "effect": "outside",
+   "text": "Example: binds longer than 8 s are outside the example stage",
+   "basis": "example",
+   "lifted_by": "a later example stage"
+  }
+ ]
+}

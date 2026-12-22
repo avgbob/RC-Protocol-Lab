@@ -79,7 +79,9 @@ class Transaction(unittest.TestCase):
 
     def test_bind_window_bounds(self):
         fresh(lease=5); c = cand()
-        self.assertEqual(call("POST", "apply", {"candidate_id": c["candidate_id"], "bind_s": 31})["error"]["code"], "SYNTAX")
+        e = call("POST", "apply", {"candidate_id": c["candidate_id"], "bind_s": 31})["error"]      # over the firmware's ceiling (CF-38, LK-07)
+        self.assertEqual((e["code"], e["kind"], e["rule"]), ("BIND_OVER_CEILING", "firmware_ceiling", "bw"))
+        self.assertEqual(call("POST", "apply", {"candidate_id": c["candidate_id"], "bind_s": 0})["error"]["code"], "SYNTAX")
         self.assertEqual(call("POST", "apply", {"candidate_id": c["candidate_id"], "bind_s": 8})["error"]["code"], "BIND_EXCEEDS_LEASE")
 
     def test_not_armed_and_prereq(self):
