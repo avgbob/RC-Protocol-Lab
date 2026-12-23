@@ -1,0 +1,30 @@
+{
+  "label": "BENCH-ONLY UNVALIDATED",
+  "source_commit": "35b400c5391694f1ba9a9dfd5516dd375407b28b",
+  "binary": "P51_BENCH_OPTION_GATE_UNVALIDATED_AETR.bin",
+  "bytes": 61588,
+  "sha256": "0d42c629ed999226335393dc13789b9d7ff7ea05e3b5ef182fea59bff2aa9512",
+  "compiler": "arm-none-eabi-g++ (xPack GNU Arm Embedded GCC, 64-bit) 8.3.1 20190703 (release) [gcc-8-branch revision 273027]",
+  "board_package": "/workspace/p51-build/packages/multi4in1/hardware/STM32F1/1.3.1",
+  "linker": "/workspace/p51-build/packages/multi4in1/hardware/STM32F1/1.3.1/variants/generic_stm32f103c/ld/bootloader_20.ld",
+  "pinned_objects": {
+    "board.cpp.o": "35657e857351bfed01009b8b6902eac9a07907e9a2ce421872afa672fa58ff12",
+    "boards.cpp.o": "80ad3376950e95d2053f040527c2998a3c17ebbdbeea0940e098a1d08ac3da14",
+    "boards_setup.cpp.o": "3957d5a1ce848b8c33e0da80680ec09258f36584c048ea5b7eb0dd8d54472fe5",
+    "start.S.o": "a8f75a8ffc81a1d861408c769cf455d18568016afc238b527ec0304ce618bcce",
+    "start_c.c.o": "c5163951d411490b5fb9dcc84e96138b00265afd0ea450cd1bf966f30ca4cdef",
+    "EEPROM.cpp.o": "ad61daf281d0bd72c7d04a329b7e8768188277ff9f1f232a4b2c9ae6b600d836",
+    "flash_stm32.c.o": "dc140597c7ee564fe7c28d1c016953dd300dd4b8a97f7a4abaf54ba1a0e9c688",
+    "SPI.cpp.o": "09a080910afe587a865794bffa53351e5589ce640fe95c8bf02d99feec8666e6",
+    "core.a": "d442d717fd9de9003084a68924a5a7c87ebd5109016b84084a3af91baff2e10c"
+  },
+  "source_files": {
+    "SGF22_nrf24l01.ino": "c389747aa327e4e2b3e5a11e7111b5f278ace166ce163e470522971f10c4cecc",
+    "Multiprotocol.ino": "dd29e15745e5f501db7a7f6d2ca6d543bf80f0920a58836d8b442aaffcbf2a80",
+    "Multi_Protos.ino": "cb0199ca2365b60f2e9ce7c8971b113dc2ac34840310003b9093d58feea93895"
+  },
+  "original_binary_sha256": "a6252868aa24b36f5d4e35a26317af4d441df3edb177a3874127e772a621077d",
+  "tested_parent_binary_sha256": "7298e090a06c41d558d794a89c7d62c8c59335a1ef7671b48a88bb7579118d99",
+  "hardware_validation": "not performed",
+  "signature_method": "append 24-byte MULTI signature to linked raw image"
+}

@@ -32,6 +32,8 @@ uint8_t selector = sum & 3;                     // channel order within the row
 
 The HOPDIAG binaries (`research/F35_SGF22_FINAL_20261217/firmware/bin/`) and the diagnostic builds inside the raw bench archive are **bench diagnostics**, to be used only with motors physically disconnected. After an explicit operator confirmation they can command a small throttle step. **They are not flight firmware. Do not fly them.** Their readable source, for every version from 3.0 to 3.4.1, is in [`hopdiag/`](hopdiag/).
 
+The P-51 and Experiment Workbench diagnostic images are collected in [`diagnostic-firmware/`](diagnostic-firmware/README.md), each with its description, test status, hash and source commit. They are bench diagnostics too, under the same conditions.
+
 The raw bench archive also contains earlier A/B builds, kept as evidence only.
 
 The experimental V13 firmware is on [`sayzon-f35-v13-experimental`](https://github.com/avgbob/DIY-Multiprotocol-TX-Module/tree/sayzon-f35-v13-experimental). It has not been flight-tested.
