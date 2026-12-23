@@ -2,7 +2,7 @@
 
 Every firmware image built during the SAYZON P-51 bind investigation and the Experiment Workbench work in this repository, collected in one place with what each one is and how far it has been tested. 27 images, all for the same target.
 
-**These are research builds, not releases.** None is a flight firmware, and none has been shown to bind a P-51.
+**These are research builds, not releases.** None is a flight firmware. Only one, `V13 STOCK_ID`, has a reported P-51 bind, from a single contributor run.
 
 ## Before you flash anything
 
@@ -57,7 +57,7 @@ Four compile-time variants of the F35 V13 SGF22 source with passive USB event lo
 |---|---|---|---|---|
 | **V13 STOCK_HANDSHAKE** | `stock-handshake` | V13 with the module's generated identity. After the first valid empty reply to A0 it sends two more A0 packets, then V13's 14 A1 packets. No listening during A1. | Bench-run | Reported result: no bind. |
 | **V13 GENERATED** | `generated` | Unchanged V13 handshake with the module's generated identity, plus passive USB event logging. | Bench-run | Reported result: no bind. |
-| **V13 STOCK_ID** | `stock-id` | V13 handshake with the identity fixed at `08 00 14` (the stock P-51 transmitter's identity). Tests identity only. | Bench-run | Bound an F-35 with working controls. Not shown on a P-51. |
+| **V13 STOCK_ID** | `stock-id` | V13 handshake with the identity fixed at `08 00 14` (the stock P-51 transmitter's identity). Tests identity only. | Bench-run | Reported result: bound a P-51, motor and control surfaces working. One contributor run. |
 | **V13 CONFIRM_LISTEN** | `confirm-listen` | V13 handshake with the generated identity and a 700 µs receive window after each A1. | Bench-run | Reported result: no bind. |
 
 ## 2. Configurable diagnostic
