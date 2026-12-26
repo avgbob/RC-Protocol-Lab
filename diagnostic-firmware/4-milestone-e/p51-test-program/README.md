@@ -2,7 +2,7 @@
 
 A small Windows program that helps find out how the SAYZON P-51 toy plane connects to a radio. It talks to a 4-in-1 module over USB, goes through a list of tests, says when to plug the plane's battery in or out, and saves one results file on the desktop. Nothing is installed, and the program doesn't use the internet.
 
-**[Download P51-Test-Package-2026.12.25-1bbbce87.zip](P51-Test-Package-2026.12.25-1bbbce87.zip)**, unpack it, and open `START-HERE.html`. It explains every step.
+**[Download P51-Test-Package-2026.12.26-fadf84b.zip](P51-Test-Package-2026.12.26-fadf84b.zip)**, unpack it, and open `START-HERE.html`. It explains every step.
 
 ## Safety
 
@@ -22,7 +22,7 @@ A small Windows program that helps find out how the SAYZON P-51 toy plane connec
 | What | Result |
 | --- | --- |
 | The test list, on the compiled e3 firmware in an emulator with made-up planes | Passes |
-| Start on a real Windows PC | One PC: it started and Windows didn't block it. That was the build just before this one. Since then, one line of the start file and the version text changed. |
+| Start on Windows | On two clean Windows machines it started and ended normally, without a module, and Windows Defender found nothing. Another PC can judge differently. An earlier build also started on one real PC. |
 | With a real module and a real P-51 | **Not confirmed yet** |
 
 "Connected" means at least 5 good answers from the plane in 3 seconds. That limit is a guess.
