@@ -1,0 +1,7 @@
+P-51 test program
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your option) any later version. It comes without any warranty. The license is
+in the file LICENSE. The source is in this folder: the program runs from it.
+
+It contains pyserial 3.5 (PYSERIAL_LICENSE.txt, BSD-3-Clause). It runs with the Python that is installed on the computer.

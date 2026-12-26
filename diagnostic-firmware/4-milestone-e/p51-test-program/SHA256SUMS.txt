@@ -1,1 +1,2 @@
+18d0b1b2aa4b0c2151a047f8323bd4fa5b534d869fe26ee9ceaeee2ab57703cd  P51-Test-Package-2026.12.26-fadf84b-needs-python.zip
 3fcfda365b4b1035b101469cadde750ff4f505aee31faf4b940457371018d60b  P51-Test-Package-2026.12.26-fadf84b.zip
