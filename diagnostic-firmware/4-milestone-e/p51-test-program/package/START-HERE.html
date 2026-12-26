@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P-51 test: instructions</title>
+<style>
+body{margin:0;background:#eef1f4;color:#1c2530;font:18px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:800px;margin:0 auto;background:#fff;padding:44px 56px 60px}
+h1{font-size:36px;line-height:1.2;margin:0 0 10px}h2{font-size:25px;margin:42px 0 10px;padding-top:18px;border-top:3px solid #3a6ea5}h3{margin:24px 0 6px;font-size:19px}
+li{margin:7px 0}ol,ul{padding-left:28px}a{color:#235a92}
+.warn{background:#fdecea;border:2px solid #c4201d;border-radius:8px;padding:12px 20px;margin:20px 0}
+.note{background:#fff6dc;border-radius:8px;padding:12px 20px;margin:16px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid #cfd6dd;padding:9px 12px 9px 0;text-align:left;vertical-align:top}
+b.key{white-space:nowrap}
+@media(max-width:600px){main{padding:24px 20px}}
+@media print{body{background:#fff;font-size:11.5pt}main{max-width:none;padding:0}h2{break-after:avoid}li,tr,.warn,.note{break-inside:avoid}}
+</style></head><body><main>
+<h1>P-51 test</h1>
+<p>Thank you for helping! This test finds out how the P-51 toy plane connects to a radio. A small Windows program tells you what to do, one step at a time. You plug the plane's battery in and out and answer two short questions after each step.</p>
+<p>Preparing takes about 20 minutes the first time. The main test takes about 10 minutes. After that you can go on with an extra part of about 20 minutes, or stop.</p>
+
+<div class="warn"><b>Keep it safe</b>
+<ul><li>Take the <b>propeller off</b> the plane before you begin, and leave it off until the end.</li>
+<li>Hold the plane down so that it can't roll away. Keep the throttle stick all the way down.</li>
+<li>The computer <b>can't switch the radio's signal off</b>. Not with STOP, not by closing the program, not by pulling the cable. Only switching off the radio ends it.</li>
+<li>This firmware is for tests on a table. Never fly with it.</li></ul></div>
+
+<h2>What you need</h2>
+<ul><li>The P-51 plane with a full battery</li>
+<li>A radio with EdgeTX and an <b>iRangeX IRX4 Plus</b> module at the back. The firmware was made for this module. If yours is a different one, please ask before you go on.</li>
+<li>A USB cable that fits the module and also carries data. Some cables only charge.</li>
+<li>A computer with Windows 10 or 11, 64-bit</li></ul>
+<p>First <b>unpack the zip file</b>: right-click it, choose <b>Extract All</b>, and work in the new folder.</p>
+
+<h2>1. Save your module's own firmware</h2>
+<p>You will put test firmware on the module. This backup lets you go back afterwards.</p>
+<ol><li>Switch the radio <b>off</b>.</li>
+<li>Get the free program Flash Multi: <a href="https://github.com/benlye/flash-multi/releases/latest">github.com/benlye/flash-multi/releases/latest</a>. Unpack it and start <b>flash-multi.exe</b>.</li>
+<li>Connect the module to the computer. Use the USB socket on the <b>module</b>, not the one on the radio.</li>
+<li>If the module isn't listed, choose <b>Advanced</b>, <b>Actions</b>, <b>Install USB Drivers</b>. Then unplug the cable and plug it in again.</li>
+<li>Click <b>Read Module</b>, then <b>Save Backup</b>. Keep the file in a safe place.</li>
+<li>Close Flash Multi and <b>unplug the USB cable</b>.</li></ol>
+
+<h2>2. Put the test firmware on the module</h2>
+<p>If your module already has this firmware (its name is <b>p51r2e3</b>), go to part 3. <b>P51_T3</b> (its name is <b>p51r2t3</b>) works too. With any other firmware the test doesn't run.</p>
+<ol><li>Copy the file <b>P51_E3.bin</b> from the folder <b>firmware</b> to the folder <b>FIRMWARE</b> on the radio's SD card.</li>
+<li>Unplug the plane's battery. The module's USB cable must be <b>unplugged</b>, or flashing can fail.</li>
+<li>Switch the radio on. Press <b>SYS</b>, open the page for the SD card, then the folder <b>FIRMWARE</b>.</li>
+<li>Hold ENTER on <b>P51_E3.bin</b> and choose <b>Flash External Multi</b>. On small screens it says <b>Flash Ext. Multi</b>.</li>
+<li>Wait until the radio says that it is done. Don't switch it off before that.</li></ol>
+<div class="note">If the radio can't do it, use Flash Multi instead: radio off, module connected by USB, <b>Browse</b> to P51_E3.bin, <b>Write Module</b>.</div>
+
+<h2>3. Make a model for the test</h2>
+<p>On the radio, make a new model. Your other models stay as they are. In its settings, switch the internal module off and set the external module like this:</p>
+<table><tr><th>Setting</th><th>Value</th></tr>
+<tr><td>External RF, mode</td><td><b>MULTI</b></td></tr>
+<tr><td>Protocol</td><td><b>SGF22</b>. If the radio only shows numbers: 97</td></tr>
+<tr><td>Subtype</td><td><b>F35</b>. If the radio only shows numbers: 5</td></tr>
+<tr><td>Receiver No. (RxNum)</td><td><b>5</b></td></tr>
+<tr><td>Option value</td><td><b>2</b></td></tr>
+<tr><td>Bind on channel (Bind Ch.)</td><td><b>off</b></td></tr></table>
+<p>On the Mixes page, the first four channels must be in this order: aileron, elevator, throttle, rudder.</p>
+<div class="note"><b>Don't press Bind</b> on the radio, now or during the test. The program does that by itself.<br>With the test firmware, the module can take half a minute to start after you switch the radio on. That is normal.</div>
+
+<h2>4. Run the test</h2>
+<ol><li>Propeller off, plane held down, throttle down, and the plane's own transmitter <b>switched off</b>.</li>
+<li>Switch the radio on with the test model, then connect the USB cable to the <b>module</b>.</li>
+<li>Double-click <b>P51-Test.cmd</b>. Windows may ask whether you want to run it. If you got it from somebody you trust, choose <b>Run</b>, or <b>More info</b> and then <b>Run anyway</b>. A small black window opens too. Leave it open; it closes by itself at the end.</li>
+<li>A page opens in your browser. It works only on your computer and uses no internet. Follow what it says.</li>
+<li>Leave the page open. If you close it, the program ends. Start it again and it goes on where it stopped.</li></ol>
+<p>After each step you are asked whether the plane follows the stick, and what its light does. <b>It is normal that many steps don't connect.</b> Those answers matter just as much.</p>
+<p>If something goes wrong, such as a loose cable, the program says so and offers the step again.</p>
+
+<h2>5. Send the results</h2>
+<p>At the end there is a file on your desktop, named <b>P51-results-</b> and the date. Please send it to the person who gave you this package. It holds the test steps, your answers and everything the module said. It doesn't hold your name, your computer's name or any folder names.</p>
+
+<h2>6. Go back to normal</h2>
+<ol><li>Switch the radio off and unplug the plane's battery.</li>
+<li>Start Flash Multi and connect the module by USB, with the radio still off.</li>
+<li>Click <b>Browse</b>, choose your backup from part 1, then <b>Write Module</b>.</li>
+<li>Unplug the cable. Your module is as it was before. You can delete the test model.</li>
+<li>The plane may have learned another ID during the test. If its own transmitter doesn't connect at once, switch the plane and the transmitter off and on again, close to each other.</li></ol>
+
+<h2>If something doesn't work</h2>
+<table><tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>The module isn't connected</td><td>Check that the cable is in the module and not in the radio. Try another cable. Install the drivers as in part 1.</td></tr>
+<tr><td>Another program is using the module</td><td>Close RC Protocol Lab completely if you have it, not only its page in the browser. Also close Flash Multi and any serial monitor. The test goes on by itself. If the message stays, unplug the USB cable, wait five seconds and plug it in again.</td></tr>
+<tr><td>Your antivirus removes or blocks something</td><td>Stop, leave it blocked, and tell the person who gave you this package.</td></tr>
+<tr><td>The module doesn't answer</td><td>Is the radio on, with the test model? Wait half a minute.</td></tr>
+<tr><td>The module has other firmware</td><td>Do part 2 again.</td></tr>
+<tr><td>The first step doesn't connect</td><td>Charge the plane's battery, hold the plane close to the radio, and check that its own transmitter is off. Then press <b>Try again</b>.</td></tr>
+<tr><td>Anything else</td><td>Press <b>End here and save</b> and send the results file. Unfinished results help too.</td></tr></table>
+<p style="margin-top:36px;color:#55616f;font-size:15px">The firmware and the program are free software under the GNU General Public License, version 3 or later, and come without any warranty. The firmware is based on the DIY Multiprotocol TX Module by Pascal Langer and contributors. Its source is in <b>firmware/for-programmers</b>.</p>
+</main></body></html>
