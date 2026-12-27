@@ -1,6 +1,6 @@
 # P-51 candidate firmware: test with the propeller off
 
-About ten minutes, plus flashing. **Take the propeller off before you start, and leave it off.** This is candidate firmware, meant to become the one for flying. So far it has only run in simulation, never on a real module. Please don't fly with it.
+About ten minutes, plus flashing. **Take the propeller off before you start, and leave it off.** This is candidate firmware, meant to become the one for flying. It has run on one real plane so far, on the bench only. There, the motor started by itself when the radio was switched off and on with the throttle up. Please don't fly with it.
 
 It shows three things: whether the plane connects by itself without the Bind button, what happens when only the radio restarts, and whether the motor stops when the signal does.
 
@@ -77,7 +77,7 @@ If nothing comes back within 30 seconds, write that down and unplug the plane.
 - **Then:** pull the throttle all the way down, then raise it a little. Now the motor should turn. Throttle down again.
 - **Write down:** Did the motor stay off? Did it follow the stick after it was down once?
 
-**Don't switch the radio off and on in this step while the plane is plugged in.** With the stick up, the motor could start. To repeat the step, unplug the plane first.
+**Don't switch the radio off and on in this step while the plane is plugged in.** With the stick up, the motor starts. To repeat the step, unplug the plane first.
 
 ## Afterwards
 
