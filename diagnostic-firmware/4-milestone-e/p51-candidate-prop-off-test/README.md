@@ -5,20 +5,30 @@
 
 This is **candidate** firmware: it is meant to become the firmware for flying the SAYZON P-51, and this is its test on a bench. It isn't part of the [diagnostic test program](../p51-test-program), and that program doesn't work with it.
 
-**[Open the test sheet](TEST-SHEET.md)** for flashing, six steps of about ten minutes in all, and the way back.
+**[Open the second test sheet](TEST-SHEET-2.md).** It uses the new complete file, `P51_CANDIDATE_FULL.bin`, and takes about 50 minutes. The [first test sheet](TEST-SHEET.md) belongs to the small file and has been done once, with the results below.
 
 | File | What it is |
 | --- | --- |
-| [P51_CANDIDATE_PROP_OFF_TEST.bin](P51_CANDIDATE_PROP_OFF_TEST.bin) | The candidate firmware, 33,720 bytes |
-| [TEST-SHEET.md](TEST-SHEET.md) | What to do, what to watch, what to write down |
-| [P51_CANDIDATE-source.zip](P51_CANDIDATE-source.zip) | Its complete source and how it was built |
+| **[P51_CANDIDATE_FULL.bin](P51_CANDIDATE_FULL.bin)** | **The complete candidate firmware for the second test, 118,136 bytes** |
+| [TEST-SHEET-2.md](TEST-SHEET-2.md) | Second test: what to do, what to watch, what to write down |
+| [P51_CANDIDATE_FULL-source.zip](P51_CANDIDATE_FULL-source.zip) | Its complete source and how it was built |
+| [P51_CANDIDATE_PROP_OFF_TEST.bin](P51_CANDIDATE_PROP_OFF_TEST.bin) | The small file of the first test, SGF22 only, 33,720 bytes |
+| [TEST-SHEET.md](TEST-SHEET.md) | First test |
+| [P51_CANDIDATE-source.zip](P51_CANDIDATE-source.zip) | Source of the small file |
 | [SHA256SUMS.txt](SHA256SUMS.txt) | Checksums |
 
 For the iRangeX IRX4 Plus, channel order AETR. The way back is the diagnostic firmware [P51_E3_AETR.bin](../e3-channel-orders/P51_E3_AETR.bin), or a backup of your module's own firmware.
 
+## The complete file
+
+`P51_CANDIDATE_FULL.bin` has the same aircraft protocols as the [F-35 V13 release](https://github.com/avgbob/DIY-Multiprotocol-TX-Module/releases/tag/sayzon-f35-v13-exp.1), and the P-51 as a type of its own beside the F-35. Like that release it leaves out the car and boat protocols, CFlie, MJXq and a few rare ones, because the module has no room for everything.
+
+- **Checked in an emulator:** in five compared runs it sent a P-51 the same packets at the same times as the small file. In five more runs, F-35, F22 and J20 got the same packets as from the V13 release.
+- **Not checked:** it has not run on a real module yet, and the other protocols were not tried one by one.
+
 ## First result on a real plane
 
-On 27 December 2026 it ran on one iRangeX IRX4 Plus module with one P-51, propeller off. This was reported in words, without a log. One plane doesn't show how others behave.
+On 27 December 2026 the small file ran on one iRangeX IRX4 Plus module with one P-51, propeller off. This was reported in words, without a log. One plane doesn't show how others behave.
 
 | Question | Result |
 | --- | --- |
@@ -28,7 +38,7 @@ On 27 December 2026 it ran on one iRangeX IRX4 Plus module with one P-51, propel
 | Does the motor stop when the signal stops? | Yes, at once |
 | Paired with the throttle at half | The motor stayed off until the stick had been all the way down |
 | **Radio off and on with the throttle at half** | **The motor started again by itself** |
-| Plane battery changed, radio left on | It doesn't connect by itself. Press Bind, or switch the radio off and on |
+| Plane battery changed, radio left on | It doesn't connect by itself. Press Bind, or switch the radio off and on. This is normal for this plane: with its original transmitter it didn't come back by itself either |
 
 Not tested: range, a whole battery, the direction of the controls, the flight modes, and flying.
 
@@ -46,7 +56,7 @@ Not tested: range, a whole battery, the direction of the controls, the flight mo
 
 ## One plane at a time
 
-Everybody who uses this file sends the same IDs. Two of these radios near each other could control the same plane. The firmware also connects to any plane of this kind that is waiting nearby, so switch on only your own.
+Everybody who uses one of these files sends the same IDs. Two of these radios near each other could control the same plane. The firmware also connects to any plane of this kind that is waiting nearby, so switch on only your own.
 
 ## License
 
