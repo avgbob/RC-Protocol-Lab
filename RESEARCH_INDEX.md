@@ -71,7 +71,7 @@
 
 | Item | Location in this repository | Status |
 |---|---|---|
-| Step 8 bind log read; next bind chosen and not run. Identity `0xA5` at multiplier 13, shift 0, then the shift walk only if that bind holds. | `research/SANWA_92224_STEP8_NEXT_20261228/` | **Unresolved** |
+| Step 8 read. The path to a minted identity is `PLAN.md` in that folder (captured Aero #1 first, then one new `c` in each band, then a reject, then four free bytes). Not run. The earlier `0xA5` comparison is kept and superseded. | `research/SANWA_92224_STEP8_NEXT_20261228/` | **Unresolved** |
 
 The F-35 findings above are unchanged.
 

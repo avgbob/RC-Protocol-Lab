@@ -1,15 +1,15 @@
-# Sanwa FHSS-1, 92224, Step 8: what the next test is (28 December 2026)
+# Sanwa FHSS-1, 92224: from Step 8 to a module identity (28 December 2026)
 
-**Status: Unresolved.** Step 8 has been read. The next bench test has been chosen and has not been run.
+**Status: Unresolved.** The logs have been read. The binds in the plan have not been run.
 
-This note is the choice of that test, and the rule for what to do with each result. It is not a hop formula.
+**Read first:** [`PLAN.md`](PLAN.md). It is the path from the identities already tried to a rule a module can use, and the stop at each failed step.
 
-**Read first:** [`NEXT_EXPERIMENT.md`](NEXT_EXPERIMENT.md). Every statement there is labelled Measured, Derived or Untested.
+[`NEXT_EXPERIMENT.md`](NEXT_EXPERIMENT.md) is the earlier comparison, kept as a record. Its choice, rebind `0xA5` at multiplier 13, is superseded. Page 25 had already bound that identity on multiplier 13.
 
-The scores in that note are recomputed by [`analysis/score_next.py`](analysis/score_next.py). The committed printout is [`analysis/output/score.txt`](analysis/output/score.txt).
+The identity bytes are recomputed by [`analysis/plan_ids.py`](analysis/plan_ids.py). The earlier scores are [`analysis/score_next.py`](analysis/score_next.py).
 
 ## What this does not contain
 
-The raw Step 8 capture is not in this repository. The measured facts used here are the bind identity byte, the 32-bit header, whether the light went solid, and whether the channel list and the 8-byte code changed when the identity, the multiplier or the shift changed.
+The raw Step 8 capture is not in this repository. Captured-radio maps are in raphaelcoeffic/mpmv2, commit `6b494da`, `tools/sniffer_web/index.html`. They are not copied here.
 
-Documentation in this folder is CC BY 4.0. See [`LICENSE-docs.md`](../../LICENSE-docs.md) at the repository root.
+Documentation in this folder is CC BY 4.0. See [`LICENSE-docs.md`](../../LICENSE-docs.md).

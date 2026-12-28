@@ -53,7 +53,7 @@ The working history of this project, including preservation archives and earlier
 
 ## Also in this repository
 
-Sanwa / Airtronics FHSS-1 on a 92224, after the Step 8 bind test: the next bench bind is chosen in [`research/SANWA_92224_STEP8_NEXT_20261228/`](research/SANWA_92224_STEP8_NEXT_20261228/). That test has not been run. The F-35 result above is unchanged.
+Sanwa / Airtronics FHSS-1 on a 92224: the path from the Step 8 log to a module identity is [`research/SANWA_92224_STEP8_NEXT_20261228/PLAN.md`](research/SANWA_92224_STEP8_NEXT_20261228/PLAN.md). Not run. The F-35 result above is unchanged.
 
 ## Licence
 

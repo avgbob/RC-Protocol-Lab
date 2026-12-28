@@ -1,5 +1,9 @@
 # Next experiment after Step 8
 
+**Superseded as a plan.** The comparison below is the record of choosing among three one-bind tests from the Step 8 log alone. It treats multiplier 13 as untried for `0xA5`. Page 25 had already bound that identity on multiplier 13. The path that replaces it is [`PLAN.md`](PLAN.md).
+
+---
+
 Receiver: Sanwa / Airtronics 92224. Capture: `sanwa-Step8-Stick-Bind-to-92224-Test-2026-12-28` (saved 2026-12-28T04:07:48Z). The stick sent four identities. The operator reported a solid light and moving servos for two of them, and neither for the other two.
 
 The question this series is trying to answer is which identities this receiver will bind, and which multiplier and shift have to be offered at bind time. Step 8 did not answer it. One more bind answers more of it than any other single action.
