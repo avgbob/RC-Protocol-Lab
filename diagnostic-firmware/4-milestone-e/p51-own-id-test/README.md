@@ -5,6 +5,12 @@
 
 **[Download the zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-iaf81f/diagnostic-firmware/4-milestone-e/p51-own-id-test/P51-own-ID-test.zip)** and follow the [test sheet](TEST-SHEET.txt), which is also in the zip. The test takes about 5 to 10 minutes, plus flashing.
 
+**Only the firmware file:** [`P51_OWN_ID_13480_AETR.bin`](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-iaf81f/diagnostic-firmware/4-milestone-e/p51-own-id-test/P51_OWN_ID_13480_AETR.bin), 117,616 bytes, the same file as in the zip. Read the [test sheet](TEST-SHEET.txt) before you flash it. Its complete source is in the zip, in the folder `source/`. SHA-256:
+
+```
+844841873643b0ac0bfec820814c60cc2c73da1662ee8582e25b58e7e564f165
+```
+
 The earlier file, [`P51_CANDIDATE_FULL.bin`](../p51-candidate-prop-off-test), sends the same IDs on every module. This one makes them from the module's own ID and the receiver number. The test answers one question: does the plane accept the new IDs?
 
 | In the zip | What it is |
