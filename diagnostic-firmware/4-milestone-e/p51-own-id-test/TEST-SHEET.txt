@@ -1,0 +1,116 @@
+P-51: SHORT TEST OF THE NEW FILE, PROPELLER OFF
+===============================================
+
+About 5 to 10 minutes, plus flashing. This is a test build. Please don't
+fly with it. This exact file has not run on a real module yet.
+
+WHY
+The file you tested (P51_CANDIDATE_FULL.bin) sends the same IDs on every
+module. This new file makes its own IDs from your module. Everything else
+about the P-51 is meant to be the same, so your tests of the controls,
+range and the long run don't need repeating. The only question now: does
+the plane accept the new IDs?
+
+
+SAFETY
+- Take the propeller off and leave it off.
+- Pull the throttle ALL THE WAY DOWN before you switch the radio on, every
+  time. If the radio restarts while the plane is connected and the stick is
+  up, the motor starts by itself.
+- Hold the plane down and keep its battery plug within reach. If something
+  runs when it shouldn't, unplug the plane's battery.
+- Keep other planes of this kind, and any F-35, switched off.
+
+
+FLASH IT (RadioMaster TX16S Mk3 with iRangeX IRX4 Plus)
+1. The file is:
+     P51_OWN_ID_13480_AETR.bin
+   Size: 117,616 bytes. SHA-256:
+     844841873643b0ac0bfec820814c60cc2c73da1662ee8582e25b58e7e564f165
+   To check it on Windows, open PowerShell in this folder and type:
+     Get-FileHash .\P51_OWN_ID_13480_AETR.bin
+   Capital or small letters don't matter. If it differs, don't flash it.
+2. Plane unplugged, no USB cable on the module. Copy the file to the
+   FIRMWARE folder on the SD card, hold ENTER on it and choose
+   "Flash External Multi". Wait until the radio says that it is done.
+3. Switch the radio off and on, throttle down. Open the page of the
+   external module in the model. The module status should show version
+   1.3.4.80. If it still shows 1.3.4.77, the old file is running. If it
+   shows "No telemetry", stop and send a photo of that page.
+
+WAY BACK: flash way-back\P51_CANDIDATE_FULL.bin the same way. It is the file
+you tested last time (118,136 bytes, SHA-256 starts with 7d01d604).
+
+
+SET UP
+Copy the model from your last test. Keep everything: SGF22, type P51,
+channel order aileron, elevator, throttle, rudder, "Bind on channel" off.
+Only the receiver number changes in this test.
+In the channel monitor, channel 3 must read -100 with the stick down.
+
+
+THE TEST: receiver numbers 0, 1, 2 and 3
+Do this once for each number. Don't press Bind.
+1. Unplug the plane. Set the receiver number.
+2. Radio off. Throttle all the way down. Radio on.
+3. Plug the plane in and count the seconds until its light is steady.
+4. Raise the throttle a little, then pull it all the way down again.
+5. Move all sticks for about 30 seconds.
+6. Throttle down, unplug the plane.
+
+If it doesn't connect within 30 seconds, unplug the plane and try once more
+from step 1. Write down both tries and go on with the next number.
+A "no" is as useful as a "yes".
+
+  Receiver no. | connected? | after how    | sticks  | light blinked or
+               | yes / no   | many seconds | work?   | controls stopped?
+  -------------+------------+--------------+---------+------------------
+       0       |            |              |         |
+       1       |            |              |         |
+       2       |            |              |         |
+       3       |            |              |         |
+
+  Module status showed version: ____________
+
+
+PLEASE ALSO SEND: your notes from last time
+You wrote that you saw something on channel 6 and in the flight mode throws
+with the motor running. Yes please, we would like those notes, just as you
+have them. No new test is needed for this. If you remember it, add for each
+point: the position of channel 5, the position of channel 6, whether the
+throttle was up, and whether the motor changed its speed by itself.
+
+
+OPTIONAL: only if you also have a SAYZON F-35
+Its part of this file is also new on upstream's code and has not run on a
+module yet. Unplug the P-51 first, and DISCONNECT THE F-35's MOTOR.
+1. Use your F-35 model: SGF22, type F35, your usual receiver number.
+   Radio off, throttle down, radio on.
+2. Plug the F-35 in. If it was paired with this module and receiver number
+   under V13, it should connect without Bind. If not, press Bind.
+3. Throttle up a little and down again. Until then the F-35 ignores the
+   sticks. That is normal, also after every power interruption.
+   Move all sticks for 30 seconds and try the three positions of channel 5.
+4. Look at the telemetry page of the radio ("Discover new" if it is empty):
+   do A1 and A2 appear?
+5. Switch the F-35 off and on, then throttle up a little and down again.
+   Does it come back without Bind?
+6. Now one fresh pairing: unplug the F-35, set the receiver number one
+   higher, plug it in and press Bind. Throttle up a little and down again,
+   and move all sticks for 30 seconds.
+   To go back, set your usual receiver number and press Bind once.
+
+  Connected without Bind: ______   Sticks right: ______
+  Three modes: ______   A1 and A2 seen: ______   Came back: ______
+  Fresh Bind on receiver no. ____ : connected ______   sticks right ______
+
+
+NOT IN THIS FILE
+Like your last file, it holds the aircraft protocols only: no car and boat
+protocols, no CFlie (Crazyflie), no MJXq, and no PPM. For other models flash
+your usual Multi firmware again.
+
+LICENSE
+A changed version of the DIY Multiprotocol TX Module firmware, copyright
+Pascal Langer and contributors. GNU General Public License, version 3 or
+later. No warranty. The complete source is in the folder "source".
