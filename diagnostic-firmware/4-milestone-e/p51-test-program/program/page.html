@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P-51 test</title>
+<style>
+:root{--ink:#1c2530;--soft:#55616f;--paper:#fff;--ground:#eef1f4;--c:#3a6ea5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:22px/1.5 "Segoe UI",system-ui,sans-serif}
+header{display:flex;gap:24px;align-items:center;padding:14px 28px;font-size:18px;color:var(--soft)}
+header b{color:var(--ink)}#bar{flex:1;height:10px;border-radius:5px;background:#d5dbe1;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--c)}
+#sim{background:#ffe08a;color:#4a3800;text-align:center;font-size:16px;padding:4px}
+main{flex:1;width:min(1060px,calc(100% - 32px));margin:8px auto 20px;background:var(--paper);border-radius:18px;border-top:16px solid var(--c);display:grid;grid-template-columns:300px 1fr;gap:12px 44px;padding:36px 44px;align-items:center;align-content:center}
+main.plain{grid-template-columns:1fr}main.plain #pic{display:none}
+#pic svg{width:100%;display:block}
+h1{font-size:42px;line-height:1.15;margin:0 0 16px}
+#text p{margin:0 0 10px}#text ul{margin:0 0 12px;padding-left:26px}#text li{margin:5px 0}
+#buttons{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+button{font-family:inherit;font-size:23px;font-weight:600;line-height:1.2;padding:17px 28px;border-radius:12px;border:3px solid var(--c);background:#fff;color:var(--ink);cursor:pointer}
+button.first{background:var(--c);color:#fff}button:focus-visible{outline:4px solid #111;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #d5dbe1;display:flex;align-items:center;gap:28px;padding:14px 28px}
+#live{flex:1;font-size:24px}#live b{padding:3px 14px;border-radius:8px;color:#fff;background:#6b7683}#live.yes b{background:#1d7a3c}
+#stop{background:#c4201d;border-color:#c4201d;color:#fff;font-size:28px;padding:16px 54px}
+[hidden]{display:none!important}
+.spin{transform-origin:150px 150px;animation:s 1.6s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:8s}}
+@media(max-width:820px){main{grid-template-columns:1fr;padding:24px}#pic{max-width:190px}h1{font-size:32px}}
+</style></head><body>
+<div id="sim" hidden></div>
+<header><b>P-51 test</b><span id="where"></span><div id="bar"><i></i></div></header>
+<main aria-live="polite"><div id="pic" aria-hidden="true"></div><div><h1></h1><div id="text"></div><div id="buttons"></div></div></main>
+<footer><div id="live"></div><button id="stop">STOP</button></footer>
+<script>
+const $=s=>document.querySelector(s),key=location.search,L='stroke="#1c2530" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"'
+const battery=x=>`<rect x="${x}" y="186" width="96" height="62" rx="9" fill="#ffd257" ${L}/><path d="M${x+22} 217h18M${x+31} 208v18M${x+60} 217h16" fill="none" ${L}/>`
+const plane=`<path d="M22 96 L60 82 Q170 58 262 84 Q282 92 262 104 Q170 128 60 112 Z" fill="#c9d4df" ${L}/><path d="M120 92 L168 24 L196 24 L186 92Z" fill="#9fb0c1" ${L}/><path d="M28 92 L18 44 L50 44 L66 84Z" fill="#9fb0c1" ${L}/><path d="M208 76q18-22 38 2" fill="#fff" ${L}/>`
+const svg=x=>`<svg viewBox="0 0 300 300">${x}</svg>`
+const P={
+ unplug:["#d96a00",svg(plane+battery(180)+`<path d="M110 116v98h16" fill="none" ${L}/><rect x="122" y="202" width="22" height="24" fill="#d96a00" ${L}/><path d="M180 217h-14" ${L}/><path d="M196 276h74m-22-18 24 18-24 18" fill="none" stroke="#d96a00" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ plug:["#1d7a3c",svg(plane+battery(150)+`<path d="M90 116v101h28" fill="none" ${L}/><rect x="114" y="203" width="36" height="28" fill="#1d7a3c" ${L}/><path d="M250 276h-90m24-18-24 18 24 18" fill="none" stroke="#1d7a3c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ wait:["#3a6ea5",svg(`<circle cx="150" cy="150" r="104" fill="none" stroke="#d5dbe1" stroke-width="24"/><path class="spin" d="M150 46a104 104 0 0 1 104 104" fill="none" stroke="#3a6ea5" stroke-width="24" stroke-linecap="round"/>`)],
+ stick:["#6b3fa0",svg(`<rect x="40" y="80" width="220" height="180" rx="26" fill="#c9d4df" ${L}/><circle cx="150" cy="170" r="58" fill="#fff" ${L}/><path d="M150 170 190 120" stroke="#1c2530" stroke-width="16" stroke-linecap="round"/><circle cx="194" cy="114" r="20" fill="#6b3fa0" ${L}/><path d="M84 44h132M104 24 84 44l20 20M196 24l20 20-20 20" fill="none" stroke="#6b3fa0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ light:["#6b3fa0",svg(`<path d="M92 200V132a58 58 0 0 1 116 0v68Z" fill="#ff8f8a" ${L}/><rect x="74" y="200" width="152" height="30" rx="8" fill="#c9d4df" ${L}/><path d="M116 230v46M184 230v46M150 48V18M72 78 50 56M228 78l22-22M50 146H20M250 146h30" fill="none" ${L}/>`)],
+ radio:["#3a6ea5",svg(`<path d="M196 92 236 20" ${L}/><rect x="30" y="92" width="240" height="172" rx="28" fill="#c9d4df" ${L}/><circle cx="88" cy="146" r="28" fill="#fff" ${L}/><circle cx="212" cy="146" r="28" fill="#fff" ${L}/><path d="M88 146v-22M212 146v-22" ${L}/><rect x="96" y="196" width="108" height="46" rx="6" fill="#fff" ${L}/>`)],
+ check:["#3a6ea5",svg(`<rect x="56" y="34" width="188" height="240" rx="16" fill="#fff" ${L}/><rect x="110" y="18" width="80" height="34" rx="8" fill="#c9d4df" ${L}/><path d="m84 98 12 12 20-24M84 158l12 12 20-24M84 218l12 12 20-24M140 100h74M140 160h74M140 220h74" fill="none" ${L}/>`)],
+ done:["#1d7a3c",svg(`<circle cx="150" cy="150" r="112" fill="#1d7a3c"/><path d="m96 154 38 38 72-82" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ again:["#b07800",svg(`<path d="M236 104A98 98 0 1 0 250 172" fill="none" stroke="#b07800" stroke-width="24" stroke-linecap="round"/><path d="M250 44v66h-66" fill="none" stroke="#b07800" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ help:["#b07800",svg(`<circle cx="150" cy="150" r="112" fill="#b07800"/><path d="M116 122q2-38 36-38 34 2 34 34 0 22-34 40v16" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="152" cy="214" r="13" fill="#fff"/>`)]}
+let n=-1,over=false
+const send=(what,d)=>fetch(what+key,{method:'POST',body:JSON.stringify(d||{})}).catch(()=>{})
+function text(t){const box=$('#text');box.textContent='';let ul=null
+ for(const line of t.split('\n')){if(!line)continue
+  if(line.startsWith('• ')){if(!ul)box.append(ul=document.createElement('ul'));const li=document.createElement('li');li.textContent=line.slice(2);ul.append(li)}
+  else{ul=null;const p=document.createElement('p');p.textContent=line;box.append(p)}}}
+function draw(s){
+ const l=$('#live');l.className=s.answers||'';l.textContent=''
+ if(s.answers){const b=document.createElement('b');b.textContent=s.answers==='yes'?'yes':'no';l.append('The plane answers: ',b)}
+ $('#sim').hidden=!s.simulated;$('#sim').textContent='Simulated module and made-up plane: '+s.simulated
+ if(s.n===n)return
+ n=s.n;const[c,pic]=P[s.picture]||['#55616f','']
+ document.documentElement.style.setProperty('--c',c);$('#pic').innerHTML=pic;$('main').className=pic?'':'plain'
+ $('h1').textContent=s.title;text(s.text||'');document.body.dataset.screen=s.name;document.body.dataset.step=s.step||''
+ $('#where').textContent=s.progress?`Step ${s.progress[0]} of ${s.progress[1]}`:'';$('#bar i').style.width=s.progress?100*s.progress[0]/s.progress[1]+'%':0
+ const box=$('#buttons');box.textContent='';s.buttons.forEach(([id,label],i)=>{const b=document.createElement('button');b.textContent=label;b.dataset.id=id
+  const question=s.name==='controls'||s.name==='light';b.className=i||question?'':'first';b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);send('/press',{n:s.n,button:id})};box.append(b)})
+ over=s.name==='closed';$('footer').hidden=over||s.name==='end'}
+$('#stop').onclick=()=>send('/stop')
+let last=null;const ev=new EventSource('/events'+key)
+ev.onmessage=e=>{last=JSON.parse(e.data);window.last=last;draw(last);if(over)ev.close()}
+ev.onerror=()=>{if(!over){n=-1;draw({n:-2,name:'lost',title:'The program is not running any more',text:'Start the program again. It goes on where it stopped.\nThe radio is still sending. Only switching off the radio ends that.',picture:'help',buttons:[]});$('footer').hidden=true;n=-1}}
+</script></body></html>
