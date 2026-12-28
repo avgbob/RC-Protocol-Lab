@@ -1,0 +1,7 @@
+weighted prior entropy 1.985 bits
+flat prior entropy     2.322 bits
+
+experiment       IG_w  worst_w  IG_flat  worst_n   bind nobind
+E_A5_13_0       0.934     0.65    0.971        3      2      3
+E_1B_13_0       0.811     0.75    0.971        3      3      2
+E_A5_21_0       0.469     0.90    0.722        4      1      4

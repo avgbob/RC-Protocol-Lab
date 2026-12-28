@@ -66,3 +66,12 @@
 | `research/cross-family-mod4-validation-20261217`, `research/upstream-mod4-census-20261217` | Cross-family census | Supporting (third-party captures cited by link) |
 | `research/pascal-dec17-auto-dumps`, `research/scanner-offsets-20261217` | Stock AUTO dumps, scanner offsets | Supporting |
 | `research/receiver-reacquisition-20261217` | HOPDIAG 3/3.1/3.2 records | Consolidated into `data/` |
+
+## Sanwa 92224 (open)
+
+| Item | Location in this repository | Status |
+|---|---|---|
+| Step 8 bind log read; next bind chosen and not run. Identity `0xA5` at multiplier 13, shift 0, then the shift walk only if that bind holds. | `research/SANWA_92224_STEP8_NEXT_20261228/` | **Unresolved** |
+
+The F-35 findings above are unchanged.
+

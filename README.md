@@ -51,6 +51,10 @@ The working history of this project, including preservation archives and earlier
 - Timing calibration (TX completion, receive window, constants): [`research/F35_TIMING_CALIBRATION_20261217/`](research/F35_TIMING_CALIBRATION_20261217/)
 - V11 vs V13 recovery re-analysis (receiver step timing, retain-one disadvantage): [`research/F35_V11_V13_RECOVERY_REANALYSIS_20261217/`](research/F35_V11_V13_RECOVERY_REANALYSIS_20261217/)
 
+## Also in this repository
+
+Sanwa / Airtronics FHSS-1 on a 92224, after the Step 8 bind test: the next bench bind is chosen in [`research/SANWA_92224_STEP8_NEXT_20261228/`](research/SANWA_92224_STEP8_NEXT_20261228/). That test has not been run. The F-35 result above is unchanged.
+
 ## Licence
 
 - Code, firmware source and binaries: GPL-3.0-or-later ([`LICENSE`](LICENSE)).
