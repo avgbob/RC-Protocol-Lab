@@ -1,0 +1,102 @@
+P-51: RECORD WHAT ITS OWN TRANSMITTER AND THE PLANE SAY
+=======================================================
+
+This finds out what the Stunt button and the other functions of the plane's own
+transmitter really send, and what the plane answers. The MULTI module only
+LISTENS here. You fly nothing and it sends nothing.
+
+About 35 minutes, plus flashing. A short extra part follows, and you can leave
+it out. You can stop at any time and still send what was recorded.
+
+
+SAFETY
+- TAKE THE PROPELLER OFF and leave it off. In a stunt the motor speeds up by
+  itself.
+- Hold the plane down or lay it where it can't fall. If something runs when it
+  shouldn't, unplug the plane's battery.
+- Keep other planes of this kind switched off.
+- Don't try to fly with the listening firmware. Flash your flight file again
+  before you use the plane with your radio (see WAY BACK).
+
+
+WHAT YOU NEED
+- the P-51 with a full battery, and ITS OWN transmitter
+- if you have one: a voltmeter or battery checker for the plane's battery. The
+  page asks for the voltage before and after; you can skip it
+- the radio with the iRangeX IRX4 Plus module
+- a Windows computer, and a USB cable that carries data, for the module's own
+  USB socket (not the radio's)
+- Python 3.10 or newer: https://www.python.org/downloads/windows/
+  In the installer, tick "Add python.exe to PATH". Nothing else is needed.
+
+
+1. FLASH THE LISTENING FIRMWARE
+Your flight file can't listen, so the module needs another one for this.
+   File: firmware\P51_M3N.bin       75,296 bytes, SHA-256
+   2bde264a852291da0c4e9d55f3d05a50d6bfd677910ef3f773a297f8518d43c8
+   To check it, open PowerShell in that folder and type:
+   Get-FileHash .\P51_M3N.bin       If it differs, don't flash it.
+- Plane unplugged, NO USB CABLE on the module.
+- Copy the file to the FIRMWARE folder on the radio's SD card, hold ENTER on it
+  and choose "Flash External Multi". Wait until the radio says it is done.
+- Switch the radio off and on, and select the model you used for the P-51.
+  The radio may now say that the protocol is invalid. That is normal.
+
+
+2. PLACE THEM
+- Plane: about 30 cm from the module. Its answers are weak.
+- The plane's transmitter, with you: a metre or more away.
+
+
+3. START THE PROGRAM
+- Unpack this zip into a folder of its own.
+- Connect the module's USB socket to the computer. The radio stays on, it
+  gives the module its power.
+- Open the folder "program", click into the address bar at the top, type
+      py app.py
+  and press Enter. A page opens in your browser. Nothing goes to the internet.
+  If "py" isn't found, type   python app.py
+- Follow the page. For each step it says what to set first. Press Ready, take
+  your hands off, and do it when the page turns green and says NOW.
+- After each step the program checks what it recorded. If too little was heard,
+  or the expected change is missing, it says so at once and asks you to do the
+  step again.
+- Pressed the wrong thing? "Repeat the last step".
+- If a function doesn't exist on your transmitter, press Skip.
+
+
+4. SEND THE FILE
+At the end there is one file on your desktop, P51-capture-(date).zip. Please
+send it. It holds the radio packets and your answers, but no names of your
+computer, user or folders. summary.txt in it is readable.
+
+
+WAY BACK
+Unplug the module's USB cable, then flash way-back\P51_OWN_ID_13480_AETR.bin the
+same way as above. It is the file you tested last.
+   117,616 bytes, SHA-256
+   844841873643b0ac0bfec820814c60cc2c73da1662ee8582e25b58e7e564f165
+The module status should show 1.3.4.80 again.
+
+
+IF SOMETHING DOESN'T WORK
+- The page says what is wrong and goes on by itself when it is put right.
+- "The module doesn't answer": wrong firmware on the module, or the radio is
+  off, or the cable only charges.
+- "The plane is not heard": put the module closer to the plane.
+- If your antivirus blocks something, leave it blocked and tell us.
+
+
+WHAT HAS BEEN CHECKED
+The program: every step with a made-up transmitter and plane, and with real recordings of
+a P-51 transmitter from 20 December 2026. Not with a real module yet.
+The firmware: it has been listening on another IRX4 Plus since 25 December 2026.
+
+
+LICENSE
+Free software, GNU General Public License, version 3 or later, no warranty
+(program\LICENSE). The firmware files are changed versions of the DIY
+Multiprotocol TX Module, copyright Pascal Langer and contributors. Their
+source comes from the same place as this zip. The program contains pyserial
+(BSD-3-Clause, program\PYSERIAL_LICENSE.txt) and a part made from mpm-v2,
+copyright Raphael Coeffic (GPL-3.0).
