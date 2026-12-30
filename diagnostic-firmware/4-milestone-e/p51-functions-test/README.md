@@ -4,7 +4,7 @@
 > **The motor can start by itself:** a stunt speeds it up, and if the radio is switched off and on while the plane is connected and the throttle is up, the motor runs again at once. Pull the throttle all the way down before you switch the radio on.
 > **Channels 10, 11 and 12 must be in the middle or empty.** At either end the plane gets a full trim.
 
-**[Download the zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test.zip)** and follow the [test sheet](TEST-SHEET.txt), which is also in the zip. The test takes about 10 minutes, plus flashing.
+**[Download the zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test.zip)** and follow the [test sheet](TEST-SHEET.txt), which is also in the zip. The test takes about 20 minutes, plus flashing.
 
 **Only the firmware file:** [`P51_FUNCTIONS_13490_AETR.bin`](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13490_AETR.bin), 117,920 bytes, the same file as in the zip. Read the test sheet before you flash it. SHA-256:
 
@@ -21,6 +21,26 @@ It is `P51_OWN_ID_13480_AETR.bin` with three functions of the plane's own transm
 | **8** | **Light.** High is off |
 | 9 | Nothing |
 | **10, 11, 12** | **Trims:** aileron, elevator, rudder. The middle is neutral |
+
+## Stunt and a stick direction
+
+Stunt and a stick work together. Start Stunt on channel 7, then push aileron or elevator all the way within 4 seconds. The plane does the trick, and Stunt switches itself off about 0.4 seconds after the stick reaches its end. A half stick or the rudder doesn't end it.
+
+The plane's own transmitter sends no separate code for a roll or a loop. In all 32 recorded stunts it sent the Stunt bit and the normal stick position, nothing else.
+
+What the plane did with **its own transmitter**, on the bench, as its owner reported it:
+
+| Stick during Stunt | 6G | 3G | Manual |
+| --- | --- | --- | --- |
+| Aileron right | roll | "something else" | nothing |
+| Aileron left | roll | not recorded | not recorded |
+| Elevator back | loop | nothing | nothing |
+| Elevator forward | nothing | not recorded | not recorded |
+| Aileron and elevator together, or half stick | not recorded | not recorded | not recorded |
+
+**This firmware, in an emulator only:** it sends every one of these combinations in the same way, as the Stunt bit and the stick. With the stick movements of the 32 recorded stunts, 31 end within 0.1 seconds of the original. The other one ended early in the recording without a stick being moved, probably by a second press of the button. What the plane does with this firmware isn't known yet; that is what the test sheet asks.
+
+## Files
 
 | In the zip | What it is |
 | --- | --- |

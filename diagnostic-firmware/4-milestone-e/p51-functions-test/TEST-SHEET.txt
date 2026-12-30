@@ -1,7 +1,7 @@
 P-51: STUNT, LIGHT AND TRIMS FROM THE RADIO, PROPELLER OFF
 ==========================================================
 
-About 10 minutes, plus flashing. This is a test build. It has only run in an
+About 20 minutes, plus flashing. This is a test build. It has only run in an
 emulator, never on a real module. Please don't fly with it.
 
 
@@ -63,16 +63,46 @@ transmitter.
     one back to 0.
  3. Throttle all the way down. Channel 7 to +100: nothing should happen.
     Back to -100.
- 4. Motor slow. Channel 7 to +100 and back to -100, then the aileron stick
-    fully right: do the beeps come, and then a roll movement?
- 5. The same with aileron left, then with elevator back.
- 6. Motor slow. Channel 7 to +100 and back, then move nothing: is it over
+ 4. Motor slow. Channel 7 to +100 and back, then move nothing: is it over
     after about 4 seconds?
- 7. Motor slow. Channel 7 to +100 and back, once more to +100 and back:
+ 5. Motor slow. Channel 7 to +100 and back, once more to +100 and back:
     does the second time stop it?
- 8. Start a stunt and pull the throttle all the way down in the middle of it.
-    Does the motor stop? If not, unplug the battery.
- 9. Do the sticks, the three modes and channel 6 (Hover) work as before?
+ 6. Start a stunt and pull the throttle all the way down in the middle of it.
+    Does the motor stop? If not, unplug the battery and stop here.
+ 7. Do the sticks, the three modes and channel 6 (Hover) work as before?
+
+
+STUNT AND A STICK DIRECTION
+The stunt button and a stick work together: Stunt first, then the stick within
+4 seconds. Stunt switches itself off about 0.4 seconds after aileron or
+elevator reaches its end. The rudder doesn't end it.
+
+Propeller off, plane held firmly, motor slow. For each line: channel 7 to +100
+and back to -100, then push the stick ALL THE WAY in that direction and let
+go. Wait until the plane is quiet before the next one. Write down what the
+control surfaces and the motor do.
+
+  Mode 6G (channel 5 at +100)            the plane's own transmitter:
+    8. aileron right                     roll
+    9. aileron left                      roll
+   10. elevator back                     loop
+   11. elevator forward                  nothing
+   12. aileron right and elevator back
+       together                          not recorded
+  Mode 3G (channel 5 at 0)
+   13. aileron right                     something else
+   14. aileron left                      not recorded
+   15. elevator back                     nothing
+   16. elevator forward                  not recorded
+  Mode Manual (channel 5 at -100)
+   17. aileron right                     nothing
+   18. aileron left                      not recorded
+   19. elevator back                     nothing
+   20. elevator forward                  not recorded
+
+"Not recorded" means that we don't know what the plane does there. If it does
+something wild, unplug the battery and leave out the rest.
+
 
 If the plane doesn't connect, or anything runs that shouldn't, stop there,
 unplug the battery and tell us at which line.
