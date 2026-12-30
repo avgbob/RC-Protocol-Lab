@@ -4,9 +4,17 @@
 > **The motor can start by itself:** a stunt speeds it up, and if the radio is switched off and on while the plane is connected and the throttle is up, the motor runs again at once. Pull the throttle all the way down before you switch the radio on.
 > **Channels 10, 11 and 12 must be in the middle or empty.** At either end the plane gets a full trim.
 
-**[Download the zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test.zip)** and follow the [test sheet](TEST-SHEET.txt), which is also in the zip. The test takes about 20 minutes, plus flashing.
+## Ready to flash, nothing to compile
 
-**Only the firmware file:** [`P51_FUNCTIONS_13490_AETR.bin`](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13490_AETR.bin), 117,920 bytes, the same file as in the zip. Read the test sheet before you flash it. SHA-256:
+| File | What it is for |
+| --- | --- |
+| **[P51_FUNCTIONS_13490_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13490_AETR.bin)** (117,920 bytes) | **The firmware to test.** Copy it to the radio's SD card and flash it as it is |
+| [P51_OWN_ID_13480_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_OWN_ID_13480_AETR.bin) (117,616 bytes) | The way back: the earlier file |
+| [TEST-SHEET.txt](TEST-SHEET.txt) | How to flash it, and what to try. About 20 minutes, plus flashing. **Read it first** |
+
+You need no compiler and no other program. The [zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test.zip) holds the same files and the source code. The source is there because the license asks for it; **you don't need it for the test.**
+
+SHA-256 of the firmware to test:
 
 ```
 fbc3edb863f16cc67793e1ff57afe679bfa1c70ac0d297e812ae7a1a5593c638
@@ -47,7 +55,7 @@ What the plane did with **its own transmitter**, on the bench, as its owner repo
 | `P51_FUNCTIONS_13490_AETR.bin` | The firmware to test, version 1.3.4.90, for the iRangeX IRX4 Plus, channel order AETR |
 | `TEST-SHEET.txt` | What to do and what to write down |
 | `way-back/P51_OWN_ID_13480_AETR.bin` | The earlier file, to go back to |
-| `source/` | The complete source and how it was built |
+| `source/` | Only for people who want to read or change the code. Not needed for the test |
 
 Checked in an emulator only: with the new channels at rest it sends the same packets as the earlier file, and it makes the same Stunt, light, Hover, flight mode and trim settings as a recording of the plane's own transmitter. Not included: throttle trim up, and holding both sticks down and outwards, because it isn't known what that does. Checksums are in [SHA256SUMS.txt](SHA256SUMS.txt).
 

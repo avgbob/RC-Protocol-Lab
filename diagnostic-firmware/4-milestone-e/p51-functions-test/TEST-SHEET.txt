@@ -4,6 +4,9 @@ P-51: STUNT, LIGHT AND TRIMS FROM THE RADIO, PROPELLER OFF
 About 20 minutes, plus flashing. This is a test build. It has only run in an
 emulator, never on a real module. Please don't fly with it.
 
+The .bin file is READY TO FLASH. There is nothing to compile. The folder
+"source" is only for people who want to read the code; leave it alone.
+
 
 SAFETY
 - Take the propeller off and leave it off. A stunt speeds the motor up BY
