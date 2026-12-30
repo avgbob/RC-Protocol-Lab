@@ -1,12 +1,20 @@
 P-51: RECORD WHAT ITS OWN TRANSMITTER AND THE PLANE SAY
 =======================================================
 
-This finds out what the Stunt button and the other functions of the plane's own
-transmitter really send, and what the plane answers. The MULTI module only
-LISTENS here. You fly nothing and it sends nothing.
+THE SECOND RUN. The first one showed what Stunt, the light and the trims send.
+This one asks only what is still open: does a short press switch between high
+and low rate, is there a second shoulder button, what happens with Stunt and
+the stick directions that we don't have yet, what do both sticks down and
+outwards do, and what does the plane say when its battery gets weak. The MULTI
+module only LISTENS here. You fly nothing and it sends nothing.
 
-About 35 minutes, plus flashing. A short extra part follows, and you can leave
-it out. You can stop at any time and still send what was recorded.
+New: the program now follows the plane when it changes its channel. The first
+one didn't, and that is why it said that it couldn't hear the plane. That was
+our mistake, not yours.
+
+About 15 to 20 minutes, plus flashing. The battery run at the end takes up to
+20 minutes more, and you can leave it out. You can stop at any time and still
+send what was recorded. You don't need to carry anything around.
 
 
 SAFETY
@@ -31,7 +39,8 @@ WHAT YOU NEED
 
 
 1. FLASH THE LISTENING FIRMWARE
-Your flight file can't listen, so the module needs another one for this.
+Your flight file can't listen, so the module needs another one for this. It is
+ready to flash, nothing to compile.
    File: firmware\P51_M3N.bin       75,296 bytes, SHA-256
    2bde264a852291da0c4e9d55f3d05a50d6bfd677910ef3f773a297f8518d43c8
    To check it, open PowerShell in that folder and type:
@@ -73,7 +82,8 @@ computer, user or folders. summary.txt in it is readable.
 
 WAY BACK
 Unplug the module's USB cable, then flash way-back\P51_OWN_ID_13480_AETR.bin the
-same way as above. It is the file you tested last.
+same way as above. It is the file from before the Stunt test. You can also flash
+the Stunt test file P51_FUNCTIONS_13490_AETR.bin again instead.
    117,616 bytes, SHA-256
    844841873643b0ac0bfec820814c60cc2c73da1662ee8582e25b58e7e564f165
 The module status should show 1.3.4.80 again.
@@ -88,8 +98,8 @@ IF SOMETHING DOESN'T WORK
 
 
 WHAT HAS BEEN CHECKED
-The program: every step with a made-up transmitter and plane, and with real recordings of
-a P-51 transmitter from 20 December 2026. Not with a real module yet.
+The first version ran on a real module on 30 December 2026. The changes since then
+(following the plane, the new steps) were tried only with a made-up transmitter and plane.
 The firmware: it has been listening on another IRX4 Plus since 25 December 2026.
 
 
