@@ -1,0 +1,36 @@
+# P-51 with Stunt, light and trims: untested bench file
+
+> **Take the propeller off, and don't fly with it.** This firmware has only run in an emulator, never on a real module.
+> **The motor can start by itself:** a stunt speeds it up, and if the radio is switched off and on while the plane is connected and the throttle is up, the motor runs again at once. Pull the throttle all the way down before you switch the radio on.
+> **Channels 10, 11 and 12 must be in the middle or empty.** At either end the plane gets a full trim.
+
+**[Download the zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test.zip)** and follow the [test sheet](TEST-SHEET.txt), which is also in the zip. The test takes about 10 minutes, plus flashing.
+
+**Only the firmware file:** [`P51_FUNCTIONS_13490_AETR.bin`](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13490_AETR.bin), 117,920 bytes, the same file as in the zip. Read the test sheet before you flash it. SHA-256:
+
+```
+fbc3edb863f16cc67793e1ff57afe679bfa1c70ac0d297e812ae7a1a5593c638
+```
+
+It is `P51_OWN_ID_13480_AETR.bin` with three functions of the plane's own transmitter added. IDs, pairing and throttle are unchanged.
+
+| Channel | Function |
+| --- | --- |
+| 1 to 6 | As before: aileron, elevator, throttle, rudder, flight mode, Hover |
+| **7** | **Stunt.** Switching to high starts it, once more stops it. It ends by itself after 4 seconds, or about 0.4 seconds after aileron or elevator goes far out. It doesn't start with the throttle at its lowest |
+| **8** | **Light.** High is off |
+| 9 | Nothing |
+| **10, 11, 12** | **Trims:** aileron, elevator, rudder. The middle is neutral |
+
+| In the zip | What it is |
+| --- | --- |
+| `P51_FUNCTIONS_13490_AETR.bin` | The firmware to test, version 1.3.4.90, for the iRangeX IRX4 Plus, channel order AETR |
+| `TEST-SHEET.txt` | What to do and what to write down |
+| `way-back/P51_OWN_ID_13480_AETR.bin` | The earlier file, to go back to |
+| `source/` | The complete source and how it was built |
+
+Checked in an emulator only: with the new channels at rest it sends the same packets as the earlier file, and it makes the same Stunt, light, Hover, flight mode and trim settings as a recording of the plane's own transmitter. Not included: throttle trim up, and holding both sticks down and outwards, because it isn't known what that does. Checksums are in [SHA256SUMS.txt](SHA256SUMS.txt).
+
+## License
+
+A changed version of the [DIY Multiprotocol TX Module](https://github.com/pascallanger/DIY-Multiprotocol-TX-Module) firmware, copyright Pascal Langer and contributors. GNU General Public License, version 3 or later ([`LICENSE`](../../../LICENSE), [`NOTICE.md`](../../../NOTICE.md)). No warranty.

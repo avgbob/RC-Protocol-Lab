@@ -1,0 +1,78 @@
+P-51: STUNT, LIGHT AND TRIMS FROM THE RADIO, PROPELLER OFF
+==========================================================
+
+About 10 minutes, plus flashing. This is a test build. It has only run in an
+emulator, never on a real module. Please don't fly with it.
+
+
+SAFETY
+- Take the propeller off and leave it off. A stunt speeds the motor up BY
+  ITSELF.
+- Pull the throttle ALL THE WAY DOWN before you switch the radio on, every
+  time. If the radio restarts while the plane is connected and the stick is
+  up, the motor starts by itself.
+- Hold the plane down and keep its battery plug within reach. If something
+  runs when it shouldn't, unplug the plane's battery.
+- Keep other planes of this kind, and any F-35, switched off.
+
+
+FLASH IT (RadioMaster TX16S Mk3 with iRangeX IRX4 Plus)
+1. The file is:
+     P51_FUNCTIONS_13490_AETR.bin
+   Size: 117,920 bytes. SHA-256:
+     fbc3edb863f16cc67793e1ff57afe679bfa1c70ac0d297e812ae7a1a5593c638
+   To check it on Windows, open PowerShell in this folder and type:
+     Get-FileHash .\P51_FUNCTIONS_13490_AETR.bin
+   Capital or small letters don't matter. If it differs, don't flash it.
+2. Plane unplugged, no USB cable on the module. Copy the file to the
+   FIRMWARE folder on the SD card, hold ENTER on it and choose
+   "Flash External Multi". Wait until the radio says that it is done.
+3. Throttle down, switch the radio off and on. The module status should show
+   version 1.3.4.90. If it shows another version or "No telemetry", stop and
+   send a photo of that page.
+
+WAY BACK: flash way-back\P51_OWN_ID_13480_AETR.bin the same way (117,616
+bytes, shows 1.3.4.80, SHA-256 starts with 84484187).
+
+
+SET UP
+Copy the P-51 model that works now. Keep channels 1 to 6 as they are, and set
+the module's channel range to CH1 to CH16. Add:
+
+  Channel 7          Stunt       a switch, best one that springs back
+  Channel 8          Light       a switch, +100 = off, -100 = on
+  Channel 10         Trim        aileron,  a knob or slider
+  Channel 11         Trim        elevator, a knob or slider
+  Channel 12         Trim        rudder,   a knob or slider
+
+IMPORTANT: look at the channel monitor before you connect the plane.
+Channels 10, 11 and 12 must read 0 (the middle). At -100 or +100 the plane
+gets a full trim. If you don't use one, leave that channel empty.
+Channel 9 does nothing in this file.
+
+
+TEST
+Throttle down, radio on, plug the plane in. Raise the throttle a little and
+pull it all the way down again. Mode 6G (channel 5 at +100). Write down yes
+or no for each line, and anything that differs from the plane's own
+transmitter.
+
+ 1. Channel 8 to +100: does the light go off? Back to -100: on again?
+ 2. Turn channel 10, then 11, then 12 slowly to both ends. Does the matching
+    surface move a little, and to the same side as with the stick? Set each
+    one back to 0.
+ 3. Throttle all the way down. Channel 7 to +100: nothing should happen.
+    Back to -100.
+ 4. Motor slow. Channel 7 to +100 and back to -100, then the aileron stick
+    fully right: do the beeps come, and then a roll movement?
+ 5. The same with aileron left, then with elevator back.
+ 6. Motor slow. Channel 7 to +100 and back, then move nothing: is it over
+    after about 4 seconds?
+ 7. Motor slow. Channel 7 to +100 and back, once more to +100 and back:
+    does the second time stop it?
+ 8. Start a stunt and pull the throttle all the way down in the middle of it.
+    Does the motor stop? If not, unplug the battery.
+ 9. Do the sticks, the three modes and channel 6 (Hover) work as before?
+
+If the plane doesn't connect, or anything runs that shouldn't, stop there,
+unplug the battery and tell us at which line.
