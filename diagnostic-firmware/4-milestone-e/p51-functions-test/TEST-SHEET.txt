@@ -1,11 +1,20 @@
-P-51: STUNT, LIGHT AND TRIMS FROM THE RADIO, PROPELLER OFF
-==========================================================
+P-51: HOVER REPAIRED, SHORT CHECK, PROPELLER OFF
+================================================
 
-About 20 minutes, plus flashing. This is a test build. It has only run in an
-emulator, never on a real module. Please don't fly with it.
+About 5 to 10 minutes, plus flashing. This is a test build. It has only run in
+an emulator, never on a real module. Please don't fly with it.
 
 The .bin file is READY TO FLASH. There is nothing to compile. The folder
 "source" is only for people who want to read the code; leave it alone.
+
+
+WHAT IS NEW
+- Hover: switching channel 6 back to -100 ends Hover, and no longer starts it
+  again after a stick or the throttle has ended it.
+- Stunt: it now ends about 0.4 seconds after the stick passes 40 %, where the
+  plane starts the trick. Before, it waited for 70 %.
+- Two new telemetry values, TQly and RQly. See the end of this sheet.
+Everything else is meant to be as in 1.3.4.90.
 
 
 SAFETY
@@ -21,91 +30,59 @@ SAFETY
 
 FLASH IT (RadioMaster TX16S Mk3 with iRangeX IRX4 Plus)
 1. The file is:
-     P51_FUNCTIONS_13490_AETR.bin
-   Size: 117,920 bytes. SHA-256:
-     fbc3edb863f16cc67793e1ff57afe679bfa1c70ac0d297e812ae7a1a5593c638
+     P51_FUNCTIONS_13492_AETR.bin
+   Size: 118,544 bytes. SHA-256:
+     898479292c0d75b370144635b1ac4981c220bffa1e67d74e86fd43f0dfdf2a63
    To check it on Windows, open PowerShell in this folder and type:
-     Get-FileHash .\P51_FUNCTIONS_13490_AETR.bin
+     Get-FileHash .\P51_FUNCTIONS_13492_AETR.bin
    Capital or small letters don't matter. If it differs, don't flash it.
 2. Plane unplugged, no USB cable on the module. Copy the file to the
    FIRMWARE folder on the SD card, hold ENTER on it and choose
    "Flash External Multi". Wait until the radio says that it is done.
 3. Throttle down, switch the radio off and on. The module status should show
-   version 1.3.4.90. If it shows another version or "No telemetry", stop and
+   version 1.3.4.92. If it shows another version or "No telemetry", stop and
    send a photo of that page.
 
-WAY BACK: flash way-back\P51_OWN_ID_13480_AETR.bin the same way (117,616
-bytes, shows 1.3.4.80, SHA-256 starts with 84484187).
+WAY BACK: flash way-back\P51_FUNCTIONS_13490_AETR.bin the same way (117,920
+bytes, shows 1.3.4.90, SHA-256 starts with fbc3edb8).
 
 
 SET UP
-Copy the P-51 model that works now. Keep channels 1 to 6 as they are, and set
-the module's channel range to CH1 to CH16. Add:
-
-  Channel 7          Stunt       a switch, best one that springs back
-  Channel 8          Light       a switch, +100 = off, -100 = on
-  Channel 10         Trim        aileron,  a knob or slider
-  Channel 11         Trim        elevator, a knob or slider
-  Channel 12         Trim        rudder,   a knob or slider
-
-IMPORTANT: look at the channel monitor before you connect the plane.
-Channels 10, 11 and 12 must read 0 (the middle). At -100 or +100 the plane
-gets a full trim. If you don't use one, leave that channel empty.
-Channel 9 does nothing in this file.
+Use the same model as for 1.3.4.90, nothing to change. Channel 6 needs a
+switch that STAYS where you put it. One that springs back starts Hover and
+ends it at once.
+Before you connect the plane, channels 10, 11 and 12 must read 0 (the middle)
+or be empty. At -100 or +100 the plane gets a full trim.
 
 
 TEST
-Throttle down, radio on, plug the plane in. Raise the throttle a little and
-pull it all the way down again. Mode 6G (channel 5 at +100). Write down yes
-or no for each line, and anything that differs from the plane's own
-transmitter.
+Channel 6 at -100. Throttle down, radio on, plug the plane in. Raise the
+throttle a little and pull it all the way down again. Mode 6G. Write down yes
+or no for each line, and anything that looks odd.
 
- 1. Channel 8 to +100: does the light go off? Back to -100: on again?
- 2. Turn channel 10, then 11, then 12 slowly to both ends. Does the matching
-    surface move a little, and to the same side as with the stick? Set each
-    one back to 0.
- 3. Throttle all the way down. Channel 7 to +100: nothing should happen.
-    Back to -100.
- 4. Motor slow. Channel 7 to +100 and back, then move nothing: is it over
-    after about 4 seconds?
- 5. Motor slow. Channel 7 to +100 and back, once more to +100 and back:
-    does the second time stop it?
- 6. Start a stunt and pull the throttle all the way down in the middle of it.
-    Does the motor stop? If not, unplug the battery and stop here.
- 7. Do the sticks, the three modes and channel 6 (Hover) work as before?
+ 1. Motor slow. Channel 6 to +100: does Hover start? Back to -100: does it
+    end?
+ 2. Channel 6 to +100, Hover on. Move the aileron stick clearly and let go:
+    does Hover end? Now channel 6 back to -100: does Hover STAY OFF?
+ 3. Channel 6 to +100 once more: does Hover start again? Back to -100.
+ 4. The same as line 2 with the elevator, then with the rudder.
+ 5. Channel 6 to +100, Hover on. Throttle all the way down: does Hover end?
+    Raise the throttle a little, then channel 6 back to -100: does Hover
+    STAY OFF?
+ 6. Channel 6 to +100, Hover on. Move a stick only a LITTLE, about a tenth of
+    its way, and let go. Is Hover still on? Now channel 6 back to -100: is it
+    off? If Hover stays on here, move a stick clearly to end it, and write it
+    down. This is the one place where the module has to guess.
+ 7. Stunt with aileron right, aileron left and elevator back: as before?
+ 8. Sticks, the three modes, light and trims: as before?
 
-
-STUNT AND A STICK DIRECTION
-The stunt button and a stick work together: Stunt first, then the stick within
-4 seconds. Stunt switches itself off about 0.4 seconds after aileron or
-elevator reaches its end. The rudder doesn't end it.
-
-Propeller off, plane held firmly, motor slow. For each line: channel 7 to +100
-and back to -100, then push the stick ALL THE WAY in that direction and let
-go. Wait until the plane is quiet before the next one. Write down what the
-control surfaces and the motor do.
-
-  Mode 6G (channel 5 at +100)            the plane's own transmitter:
-    8. aileron right                     roll
-    9. aileron left                      roll
-   10. elevator back                     loop
-   11. elevator forward                  nothing
-   12. aileron right and elevator back
-       together                          not recorded
-  Mode 3G (channel 5 at 0)
-   13. aileron right                     something else
-   14. aileron left                      not recorded
-   15. elevator back                     nothing
-   16. elevator forward                  not recorded
-  Mode Manual (channel 5 at -100)
-   17. aileron right                     nothing
-   18. aileron left                      not recorded
-   19. elevator back                     nothing
-   20. elevator forward                  not recorded
-
-"Not recorded" means that we don't know what the plane does there. If it does
-something wild, unplug the battery and leave out the rest.
-
+NUMBERS, WITHOUT WALKING AROUND
+ 9. On the model's TELEMETRY page choose "Discover new sensors". With the
+    plane connected on the bench, write down roughly what TQly and RQly show
+    over half a minute.
+    TQly is only an estimate of how many of the plane's answers arrive, and
+    it will jump around. RQly says how many % of them were strong. RSSI
+    always says 100 and is not a signal strength.
 
 If the plane doesn't connect, or anything runs that shouldn't, stop there,
 unplug the battery and tell us at which line.
