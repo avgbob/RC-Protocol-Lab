@@ -1,39 +1,23 @@
-NO FURTHER TEST IS NEEDED. Thank you!
-=====================================
+P-51: HOVER AS A BUTTON, 1.3.4.95, PROPELLER OFF THE WHOLE TIME
+===============================================================
 
-This test was done on 1 January 2027 with 1.3.4.93 and everything was
-answered. The short extra check of 1.3.4.94 is cancelled and that file is
-withdrawn: please don't flash it. If you already have, go back to
-P51_FUNCTIONS_13493_AETR.bin in the same way.
-
-The sheet below stays here only for how to flash the file, for the safety
-part and as a record of what was asked.
-
-
-P-51: LAST BENCH TEST, PROPELLER OFF THE WHOLE TIME
-===================================================
-
-This is the last one, so this time we do ask you to move around a little. That
-way nothing stays open.
-
-About 45 minutes, plus flashing and one long battery run at the end. Parts A to
-E fit on one battery, part F needs a full one. You can stop after any part and
-still send your notes. This version has only run in an emulator so far. Please
+About 2 minutes, plus flashing. Only Hover is different from 1.3.4.93, the one
+you tested in full. This version has only run in an emulator so far. Please
 don't fly with it.
 
 The .bin file is READY TO FLASH. There is nothing to compile.
 
-Sticks are named by what they do (aileron, elevator, rudder, throttle), so it
-doesn't matter that your transmitter is Mode 1. One thing to watch in Mode 1:
-aileron and throttle are on the same stick. Move aileron straight sideways.
-If the throttle drops to the bottom, that ends Hover too.
+If you flashed 1.3.4.94: skip its test. This file replaces it, flash it right
+over. TQly and RQly are back in this one.
 
 
-WHAT IS NEW SINCE 1.3.4.92
-- Hover ends in the module at the same point as in the plane, the 39 % you
-  measured. Before, the module thought so at 8 %, and that turned the switch
-  around.
-- TQly has a new scale. 255 was only the top of the old one.
+WHAT IS NEW
+Channel 6 now works like the Hover button on the plane's own transmitter.
+- Each time channel 6 goes to HIGH is one press: it starts Hover, or ends it.
+- Channel 6 going back to LOW does nothing.
+- The switch position no longer tells you whether Hover is on. Look at the
+  plane. A switch that springs back suits it best, but any switch works.
+"One press" below means: channel 6 to +100 and back to -100.
 
 
 SAFETY
@@ -47,93 +31,33 @@ SAFETY
 
 
 FLASH IT, the same way as the last one
-File: P51_FUNCTIONS_13493_AETR.bin   Size: 118,592 bytes   SHA-256:
-  1035941ea2423541b0485d5eb3e3267699293a1bee79e33057729af7be76f3e7
+File: P51_FUNCTIONS_13495_AETR.bin   Size: 118,320 bytes   SHA-256:
+  ffb9833a119c96538d09afca051869bda5a2cf70c67c99cdfdf3c3394710ab13
 Plane unplugged, no USB cable on the module. Afterwards the module status
-should show 1.3.4.93. If not, stop and send a photo of that page.
-WAY BACK: way-back\P51_FUNCTIONS_13492_AETR.bin, the one you have now.
+should show 1.3.4.95. If not, stop and send a photo of that page.
+WAY BACK: P51_FUNCTIONS_13493_AETR.bin, the one you tested in full.
 Same model as before. Channels 10, 11 and 12 in the middle or empty.
 
 
-PART A: HOVER (5 minutes)
-Connect, raise the throttle a little, pull it all the way down. Mode 6G, motor
-slow, channel 6 at -100.
+THE TEST
+Connect, raise the throttle a little, pull it all the way down. Mode 6G, then
+motor slow, channel 6 at -100, Hover off.
 
-A1. Channel 6 to +100, Hover on. Move a stick about a tenth and let go.
-    Channel 6 to -100: does Hover end? To +100: on? To -100: off?
-A2. The same with about 30 % aileron, then elevator, then rudder.
-A3. Channel 6 to +100. Move elevator slowly until Hover just ends, let go.
-    Channel 6 to -100: does Hover STAY OFF?
-A4. Move a stick clearly past half and let go. Channel 6 to +100: on? To
-    -100: off?
-Between about 36 % and 42 % the module can't be sure. If a stick stopped there,
-channel 6 may not end Hover. A stick past half ends it, and from then on the
-switch is right again. Hover should never START when channel 6 goes to -100.
+1. Channel 6 to +100: does Hover START? Back to -100: does it STAY ON?
+2. Channel 6 to +100 again: does Hover END? Back to -100: does it STAY OFF?
+3. One press, Hover on. Move elevator to about 37 % and let go. Look whether
+   the plane still hovers. Then one press: does it switch over (off if it was
+   on, on if it was off)? The same with about 40 %.
+   This is the spot where the old version got confused.
+4. One press so that Hover is on. Move a stick clearly past half and let go,
+   Hover ends. Then ONE press: does Hover start again?
+5. Throttle ALL THE WAY DOWN, so the motor is off. One press. Does anything
+   happen? We have no recording of this, so just write down what you see.
+   Then motor slow again. Is Hover on or off now? One press: does it switch
+   over?
 
-A5. Hover on. Now start Stunt with channel 7 and leave the sticks alone: does
-    Hover stay, does the motor speed up? Once more, and this time push aileron
-    past half while it waits: does the plane do the roll, or does Hover only
-    end?
+In Mode 1, aileron and throttle are on the same stick. If the throttle drops
+to the bottom, that ends Hover too.
 
-PART B: NUMBERS (1 minute)
-B1. Plane connected on the bench. Roughly what do TQly and RQly show over half
-    a minute? A TQly of around 20 can still be a good link.
-
-PART C: RADIO OFF FOR 30 SECONDS (2 minutes)
-C1. Connected, controls work, throttle ALL THE WAY DOWN. Radio off, wait 30
-    seconds, radio on. Don't touch the plane.
-    How many seconds until the plane's light is steady? Do the controls work
-    at once, or only after you raise the throttle a little and pull it down?
-    Does the motor stay off?
-
-PART D: RANGE, RADIO STAYS ON (15 minutes, outside, open place)
-The throttle stays ALL THE WAY DOWN, so the motor is off. The radio stays in
-one place at about waist height, switched on. You carry the plane away.
-D1. Connect, check the sticks. On the model page of the external module, turn
-    on "Range". It lowers the power. If it isn't there, write that down and go
-    on with D3.
-D2. Walk away slowly and watch the plane's light. When it starts to blink, the
-    signal is gone. How many steps? Walk back without touching anything. Does
-    the light get steady by itself, and at how many steps? If it never blinks,
-    turn round after 100 steps.
-D3. Switch "Range" OFF. The same once more at full power. Turn round after 200
-    steps, or earlier if there is no more room.
-D4. Back at the radio, with the light steady: do the sticks work at once, or
-    only after you raise the throttle a little and pull it down?
-D5. Now the way back, from the plane to the radio. Put the plane down where it
-    can't fall, pick up the radio and walk away with it, full power, throttle
-    down, telemetry page open. At how many steps does TQly go to 0, or the
-    radio say that telemetry is lost? Turn round after 200 steps.
-
-PART E: TWO THINGS ON THE PLANE'S OWN TRANSMITTER (5 minutes)
-E1. First with the RadioMaster, throttle ALL THE WAY DOWN, mode 6G: aileron
-    right, elevator back (towards you), rudder right. Write down which way each
-    surface goes, seen from behind the plane. Unplug the plane, switch the
-    RadioMaster off, connect the plane to its own transmitter as usual, and do
-    the same. Does every surface go the SAME WAY as before?
-E2. Own transmitter, mode 6G, throttle ALL THE WAY DOWN, plane level and still.
-    Hold both sticks down and outwards until it beeps, then let go. What
-    exactly does the light do? Do the surfaces now rest in another place, or
-    move differently when you tilt the plane? Do it once more, so that it is as
-    before. Then switch the transmitter off.
-
-PART F: ONE WHOLE BATTERY, WITH THE RADIOMASTER (up to 45 minutes)
-F1. First make the radio beep for the low battery, so you can't miss it:
-    - Model, Logical Switches, a free one (say L10): function a<x, V1 = A1,
-      V2 = 6.6
-    - Model, Special Functions, a free one: switch L10, Play Sound, Warn1,
-      repeat 1 second, enabled
-    Connect the plane. A1 should show about 13.2. To try the beep, set V2 to
-    14.0: it must beep. Set V2 back to 6.6: it must stop.
-F2. Fully charged battery. If you can, measure its voltage first. Connect, and
-    let the motor turn slowly. Stay near it and move a stick now and then.
-F3. Twice, hold the plane firmly and raise the throttle slowly all the way up
-    for about 5 seconds. Does the motor run evenly, does the light stay steady?
-F4. A1 drops to 0 and the radio beeps when the plane says its battery is low.
-    We have never seen that happen yet. Watch the plane's light too.
-F5. Stop when the radio beeps, when the plane gets weak, when anything gets
-    hot, or after 45 minutes. Throttle down, unplug the plane, measure the
-    voltage. How long did it run? Did it beep? Did the light blink or the motor
-    stop in between? What did A1 and A2 show at the end?
-
-A "no" is as useful as a "yes".
+If one press ever does nothing, or Hover changes when channel 6 goes back to
+-100, write down what you did just before. A "no" is as useful as a "yes".
