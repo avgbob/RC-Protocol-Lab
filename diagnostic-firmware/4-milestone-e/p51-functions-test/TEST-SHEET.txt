@@ -4,7 +4,7 @@ P-51: LAST BENCH TEST, PROPELLER OFF THE WHOLE TIME
 This is the last one, so this time we do ask you to move around a little. That
 way nothing stays open.
 
-About 40 minutes, plus flashing and one long battery run at the end. Parts A to
+About 45 minutes, plus flashing and one long battery run at the end. Parts A to
 E fit on one battery, part F needs a full one. You can stop after any part and
 still send your notes. This version has only run in an emulator so far. Please
 don't fly with it.
@@ -88,25 +88,40 @@ D3. Switch "Range" OFF. The same once more at full power. Turn round after 200
     steps, or earlier if there is no more room.
 D4. Back at the radio, with the light steady: do the sticks work at once, or
     only after you raise the throttle a little and pull it down?
+D5. Now the way back, from the plane to the radio. Put the plane down where it
+    can't fall, pick up the radio and walk away with it, full power, throttle
+    down, telemetry page open. At how many steps does TQly go to 0, or the
+    radio say that telemetry is lost? Turn round after 200 steps.
 
-PART E: ONE THING ON THE PLANE'S OWN TRANSMITTER (3 minutes)
-Unplug the plane, switch the RadioMaster off. Connect the plane to its own
-transmitter as usual. Mode 6G, throttle ALL THE WAY DOWN.
-E1. Throttle all the way down, plane level and still. Hold both sticks down and
-    outwards until it beeps, then let go. What exactly does the light do? Do
-    the surfaces now rest in another place, or move differently when you tilt
-    the plane? Do it once more, so that it is as before. Then switch the
-    transmitter off.
+PART E: TWO THINGS ON THE PLANE'S OWN TRANSMITTER (5 minutes)
+E1. First with the RadioMaster, throttle ALL THE WAY DOWN, mode 6G: aileron
+    right, elevator back (towards you), rudder right. Write down which way each
+    surface goes, seen from behind the plane. Unplug the plane, switch the
+    RadioMaster off, connect the plane to its own transmitter as usual, and do
+    the same. Does every surface go the SAME WAY as before?
+E2. Own transmitter, mode 6G, throttle ALL THE WAY DOWN, plane level and still.
+    Hold both sticks down and outwards until it beeps, then let go. What
+    exactly does the light do? Do the surfaces now rest in another place, or
+    move differently when you tilt the plane? Do it once more, so that it is as
+    before. Then switch the transmitter off.
 
 PART F: ONE WHOLE BATTERY, WITH THE RADIOMASTER (up to 45 minutes)
-F1. Fully charged battery. If you can, measure its voltage first. Connect, and
+F1. First make the radio beep for the low battery, so you can't miss it:
+    - Model, Logical Switches, a free one (say L10): function a<x, V1 = A1,
+      V2 = 6.6
+    - Model, Special Functions, a free one: switch L10, Play Sound, Warn1,
+      repeat 1 second, enabled
+    Connect the plane. A1 should show about 13.2. To try the beep, set V2 to
+    14.0: it must beep. Set V2 back to 6.6: it must stop.
+F2. Fully charged battery. If you can, measure its voltage first. Connect, and
     let the motor turn slowly. Stay near it and move a stick now and then.
-F2. Watch the plane's light, and the sensors A1 and A2 on the telemetry page.
-    A1 should drop to its lowest value when the plane says its battery is low.
-    We have never seen that happen yet.
-F3. Stop when the plane warns or gets weak, when anything gets hot, or after
-    45 minutes. Throttle down, unplug the plane, measure the voltage.
-    How long did it run? Did the light blink or the motor stop in between?
-    What did A1, A2 and the plane do at the end?
+F3. Twice, hold the plane firmly and raise the throttle slowly all the way up
+    for about 5 seconds. Does the motor run evenly, does the light stay steady?
+F4. A1 drops to 0 and the radio beeps when the plane says its battery is low.
+    We have never seen that happen yet. Watch the plane's light too.
+F5. Stop when the radio beeps, when the plane gets weak, when anything gets
+    hot, or after 45 minutes. Throttle down, unplug the plane, measure the
+    voltage. How long did it run? Did it beep? Did the light blink or the motor
+    stop in between? What did A1 and A2 show at the end?
 
 A "no" is as useful as a "yes".

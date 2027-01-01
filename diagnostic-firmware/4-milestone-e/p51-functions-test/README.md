@@ -10,7 +10,7 @@
 | --- | --- |
 | **[P51_FUNCTIONS_13493_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13493_AETR.bin)** (118,592 bytes) | **The firmware to test.** Copy it to the radio's SD card and flash it as it is |
 | [P51_FUNCTIONS_13492_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13492_AETR.bin) (118,544 bytes) | The way back: the version before, **with the Hover fault below** |
-| [TEST-SHEET.txt](TEST-SHEET.txt) | How to flash it, and the test: Hover, radio off, range, one thing on the original transmitter, one battery. **Read it first** |
+| [TEST-SHEET.txt](TEST-SHEET.txt) | How to flash it, and the test: Hover, radio off, range, two things on the original transmitter, one battery. **Read it first** |
 
 You need no compiler and no other program. The [zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test-13493.zip) holds the same files and the source code. The source is there because the license asks for it; **you don't need it for the test.**
 
