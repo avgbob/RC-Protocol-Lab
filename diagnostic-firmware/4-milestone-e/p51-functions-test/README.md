@@ -1,29 +1,32 @@
-# P-51 with Stunt, light, trims and Hover: one short check
+# P-51 with Stunt, light, trims and Hover
 
-> **Take the propeller off, and don't fly with it.** This version, 1.3.4.94, has only run in an emulator. The version before it, 1.3.4.93, passed its test on a real plane on the bench, except for the Hover zone below.
+> **Take the propeller off, and don't fly with it.** This version, 1.3.4.93, passed its bench test on one real plane, with one Hover quirk described below. It has never flown.
 > **The motor can start by itself:** a stunt speeds it up, and if the radio is switched off and on while the plane is connected and the throttle is up, the motor runs again at once. Pull the throttle all the way down before you switch the radio on.
 > **Channels 10, 11 and 12 must be in the middle or empty.** At either end the plane gets a full trim.
+
+**No further test is needed.** 1.3.4.94 was withdrawn on 1 January 2027; please go back to 1.3.4.93 if you have flashed it.
 
 ## Ready to flash, nothing to compile
 
 | File | What it is for |
 | --- | --- |
-| **[P51_CLEAN_13494_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_CLEAN_13494_AETR.bin)** (117,668 bytes) | **The firmware to check.** Copy it to the radio's SD card and flash it as it is |
-| [P51_FUNCTIONS_13493_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13493_AETR.bin) (118,592 bytes) | The way back: the version before |
-| [TEST-SHEET.txt](TEST-SHEET.txt) | Four short checks, 5 minutes. **Read it first** |
+| **[P51_FUNCTIONS_13493_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13493_AETR.bin)** (118,592 bytes) | **The current firmware.** Copy it to the radio's SD card and flash it as it is |
+| [P51_FUNCTIONS_13492_AETR.bin](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51_FUNCTIONS_13492_AETR.bin) (118,544 bytes) | The way back: the version before, **with the Hover fault below** |
+| [TEST-SHEET.txt](TEST-SHEET.txt) | How to flash it, and the bench test, which was done on 1 January 2027. **Read the flashing and safety part first** |
 
-You need no compiler and no other program. The [zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-clean-test-13494.zip) holds the same files and the source code. The source is there because the license asks for it; **you don't need it for the test.**
+You need no compiler and no other program. The [zip](https://github.com/avgbob/RC-Protocol-Lab/raw/claude/project-thread-d8wfpt/diagnostic-firmware/4-milestone-e/p51-functions-test/P51-functions-test-13493.zip) holds the same files and the source code. The source is there because the license asks for it; **you don't need it for the test.**
 
-SHA-256 of the firmware to test:
+SHA-256 of the current firmware:
 
 ```
-3f83b1a26baffdbcd008848e847da0b7d4fa24a0265736358d650dac1bdeea3e
+1035941ea2423541b0485d5eb3e3267699293a1bee79e33057729af7be76f3e7
 ```
 
 ## What is new
 
-- **Tidied up and smaller:** same functions, and in an emulator the same packets as 1.3.4.93 apart from Hover below. TQly and RQly are gone. The plane sends no signal strength, and RSSI is always 100.
-- **Hover:** the plane ends Hover when aileron, elevator or rudder passes 39 to 40 %. If a stick stops right there, the module can't know whether Hover is still on. Then channel 6 back does nothing, and each change to high switches Hover over, until a stick goes past half. In 1.3.4.93 that zone went from 36 to 42 %, now from about 38 to 41 %.
+- **Hover (1.3.4.93):** the plane ends Hover when aileron, elevator or rudder passes about 39 %. In 1.3.4.92 the module assumed that at 8 %, so after a small stick movement channel 6 worked the wrong way round. Now both use the same limit. **One quirk:** between about 36 % and 42 % the module can't be sure. If a stick is let go in that range before the plane has ended Hover, moving channel 6 back does nothing and each change to high switches Hover over. A stick past half or zero throttle puts everything right.
+- **TQly (1.3.4.93):** a new scale. In 1.3.4.92 it stood at 255, the top of the scale. Now 100 means about 29 answers a second. In the bench test it showed 172 to 193. The plane answers less often on some channels, so around 20 can still be a good link. RQly is how many % of the answers were strong. The plane sends no signal strength, and RSSI is always 100.
+- **Since 1.3.4.92:** Hover no longer starts again when channel 6 goes back, and Stunt ends once the stick passes 40 %.
 
 | Channel | Function |
 | --- | --- |
@@ -48,12 +51,11 @@ Seen on a real plane on the bench with 1.3.4.90, propeller off, as its owner rep
 
 ## What has been checked
 
-- **On a real plane, with 1.3.4.93, propeller off, reported in words:** Hover, Stunt during Hover, 30 seconds with the radio off (connected again in 2 seconds, motor off), range (312 paces at full power, 120 steps in range mode), surface directions as with the plane's own transmitter, full throttle, 45 minutes on one battery.
-- **In an emulator only, with this version:** everything.
-- **Never seen:** the plane's low battery warning. **Never flown** with any of these versions.
+- **On one real plane, with this version, propeller off, reported in words:** Hover, Stunt during Hover, 30 seconds with the radio off (connected again in about 2 seconds, motor off), range (312 paces at full power, 120 steps in range mode), surface directions as with the plane's own transmitter, full throttle, 45 minutes on one battery. Sticks, modes, light, trims and Stunt in 6G were checked with 1.3.4.92.
+- **Never seen:** the plane's low battery warning. **Never flown.**
 - **Not included:** throttle trim up, and holding both sticks down and outwards, because it isn't known what they do.
 
-The type F35 in this file is a shorter version too, and hasn't been tried on a plane. The source of `P51_FUNCTIONS_13493_AETR.bin` is in [its own zip](P51-functions-test-13493.zip), together with the long test sheet. `P51_FUNCTIONS_13492_AETR.bin` is older and has a Hover fault; don't use it. Checksums are in [SHA256SUMS.txt](SHA256SUMS.txt).
+The source of `P51_FUNCTIONS_13492_AETR.bin` is the same without patch 6 in the folder `source/` of the zip. Checksums are in [SHA256SUMS.txt](SHA256SUMS.txt).
 
 ## License
 
