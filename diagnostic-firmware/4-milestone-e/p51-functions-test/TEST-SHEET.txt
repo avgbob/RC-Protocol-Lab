@@ -1,9 +1,25 @@
+THIS CHECK IS DONE. Thank you!
+==============================
+
+Done on 1 January 2027 with 1.3.4.95 on one real plane, propeller off. No
+further test is needed. Results, as reported:
+1. Starts on +100, stays on at -100: yes
+2. Ends on +100, stays off at -100: yes
+3. At 37 % Hover stays on, and one press ends it. At 40 % the stick ends it,
+   and one press starts it again. No confusion at either spot.
+4. Starts again with one press: yes
+5. Throttle closed: a press does nothing. At slow idle Hover is still off, and
+   one press starts it.
+
+The sheet below stays for how to flash the file and for the safety part.
+
+
 P-51: HOVER AS A BUTTON, 1.3.4.95, PROPELLER OFF THE WHOLE TIME
 ===============================================================
 
-About 2 minutes, plus flashing. Only Hover is different from 1.3.4.93, the one
-you tested in full. This version has only run in an emulator so far. Please
-don't fly with it.
+About 2 minutes, plus flashing. Only Hover is different from 1.3.4.93, which
+was tested in full on the bench. Neither version has flown yet. Please don't
+fly with it.
 
 The .bin file is READY TO FLASH. There is nothing to compile.
 
@@ -35,7 +51,7 @@ File: P51_FUNCTIONS_13495_AETR.bin   Size: 118,320 bytes   SHA-256:
   ffb9833a119c96538d09afca051869bda5a2cf70c67c99cdfdf3c3394710ab13
 Plane unplugged, no USB cable on the module. Afterwards the module status
 should show 1.3.4.95. If not, stop and send a photo of that page.
-WAY BACK: P51_FUNCTIONS_13493_AETR.bin, the one you tested in full.
+WAY BACK: P51_FUNCTIONS_13493_AETR.bin, tested in full on the bench.
 Same model as before. Channels 10, 11 and 12 in the middle or empty.
 
 
